@@ -59,7 +59,7 @@ import PlaylistSelectionDialog from '../../../../components/shared/PlaylistSelec
 import TextInputDialog from '../../../../components/shared/TextInputDialog';
 import ConfirmDialog from '../../../../components/shared/ConfirmDialog';
 import GridDailyRecommendationControls from './GridDailyRecommendationControls';
-import { getYtmUploadPageUrl, isYtmPrivateUpload, playYtmUploadOnYouTubeMusic } from '../../../../services/onlineMusic/ytmUploadPage';
+import { getYtmUploadPageUrl } from '../../../../services/onlineMusic/ytmUploadPage';
 import { SidePanelList, TrackListItem } from '../../../../components/shared/SidePanelList';
 import { GridListSearchButton } from '../../../../components/shared/GridListSearchButton';
 import { LocalTrackSortDirectionButton, LocalTrackSortMenu } from '../../../../components/shared/LocalTrackSortMenu';
@@ -99,12 +99,12 @@ interface GridViewProps {
     items?: GridItem[];
     mode: 'collection' | 'tracks';
     onBack: () => void;
-    /** 返回按钮：看完了（宿主清会话与布局记录再返回）。 */
+    /** 返回按鈕：看完了（宿主清會話與佈局記錄再返回）。 */
     onDone: () => void;
     onSelectTrack?: (track: SongResult, queue: SongResult[]) => void;
     onSelectCollection?: (item: any) => void;
     onAddTrackToQueue?: (track: SongResult) => void;
-    /** fb3：「留在原处」时正在播放的那首的卡片画成暂停 / 继续（useGridStayPlayback.markFor）；不给就是普通的播放键。 */
+    /** fb3：「留在原處」時正在播放的那首的卡片畫成暫停 / 繼續（useGridStayPlayback.markFor）；不給就是普通的播放鍵。 */
     trackPlaybackMark?: (track: SongResult | undefined) => GridPlaybackMark | null;
     isLoading?: boolean;
     theme: Theme;
@@ -113,26 +113,26 @@ interface GridViewProps {
     // Optional self-contained collection props
     collection?: any;
     onPlayAll?: (songs: SongResult[]) => void;
-    /** 随机播放当前范围（声明了 shuffle-scope 才给）：给了，信息面板的「播放全部」切成两半，右边一格是它。 */
+    /** 隨機播放當前範圍（聲明瞭 shuffle-scope 才給）：給了，資訊面板的「播放全部」切成兩半，右邊一格是它。 */
     onShufflePlayAll?: (songs: SongResult[]) => void;
     onAddAllToQueue?: (songs: SongResult[], options?: { suppressToast?: boolean }) => number | void;
-    /** 收进速记簿：聚焦卡片与曲目侧栏行上的一首（suite 声明了 collect 才给）。出处由这里按显示的集合名补上。 */
+    /** 收進速記簿：聚焦卡片與曲目側欄行上的一首（suite 聲明瞭 collect 才給）。出處由這裡按顯示的集合名補上。 */
     collectTrack?: (songs: SongResult[], origin?: LibraryCollectOrigin) => void;
-    /** 收进速记簿：信息面板与命令面板的当前范围（声明了 collect-scope 才给）。 */
+    /** 收進速記簿：資訊面板與命令面板的當前範圍（聲明瞭 collect-scope 才給）。 */
     collectScope?: (songs: SongResult[], origin?: LibraryCollectOrigin) => void;
-    /** 卡片上悬浮的「收藏到歌单」：应用的歌单选择器（声明了 save-to-playlist 才给），能不能给某首由 canSaveToPlaylist 说。 */
+    /** 卡片上懸浮的「收藏到歌單」：應用的歌單選擇器（聲明瞭 save-to-playlist 才給），能不能給某首由 canSaveToPlaylist 說。 */
     saveToPlaylist?: (songs: SongResult[]) => void;
     canSaveToPlaylist?: (track: SongResult) => boolean;
     onSelectAlbum?: (albumId: number | string, album?: any, track?: SongResult) => void;
     onSelectArtist?: (artistId: number | string, artist?: any, track?: SongResult) => void;
     /**
-     * 曲目的来源：加载、缓存、后台补页、错误与重新拉取都在资源里（见 library/core/collection/resource）。
-     * 宿主持有它，切换 renderer 不会重新请求。
+     * 曲目的來源：載入、快取、後臺補頁、錯誤與重新拉取都在資源裡（見 library/core/collection/resource）。
+     * 宿主持有它，切換 renderer 不會重新請求。
      */
     resource?: CollectionResource | null;
     /**
-     * 集合的变更动作控制器（宿主按集合会话持有，见 library/core/collection/mutations/collectionMutations.service）：删条目、订阅、
-     * 改名、删除、重扫、导出、加入歌单……都经它，按钮的可见与可点也读它的快照。没有时（性能探针）什么都不支持。
+     * 集合的變更動作控制器（宿主按集合會話持有，見 library/core/collection/mutations/collectionMutations.service）：刪條目、訂閱、
+     * 改名、刪除、重掃、匯出、加入歌單……都經它，按鈕的可見與可點也讀它的快照。沒有時（效能探針）什麼都不支援。
      */
     mutations?: CollectionMutationController | null;
     localSongs?: LocalSong[];
@@ -145,7 +145,7 @@ interface GridViewProps {
      */
     navigationKey?: string;
     /**
-     * Optional shared-element「移形换影」plan, as it stands when the page is
+     * Optional shared-element「移形換影」plan, as it stands when the page is
      * first rendered. Either way every non-hero card settles into its grid
      * slot from a short push, in a distance sequence; `kind: 'morph'`
      * additionally means a cover is flying to this page: the page puts up a
@@ -157,8 +157,8 @@ interface GridViewProps {
      */
     morphPlan?: CollectionMorphPlan | null;
     /**
-     * 网格 suite 在 entry.ts 里为集合 surface 声明的动作（宿主经 registry 解析后传入）。命令面板只发布
-     * 声明过的；直接挂 GridView 的探针不传，不过滤。
+     * 網格 suite 在 entry.ts 裡為集合 surface 宣告的動作（宿主經 registry 解析後傳入）。命令面板只發布
+     * 宣告過的；直接掛 GridView 的探針不傳，不過濾。
      */
     declaredActions?: LibraryDeclaredActions;
 }
@@ -405,24 +405,24 @@ export const GridView: React.FC<GridViewProps> = ({
         minCardScale,
     ]);
 
-    // 恢复记录按集合身份分开存：只用 id 时，不同来源、不同 provider 下同 id 的集合会互相恢复对方的焦点和筛选。
+    // 恢復記錄按集合身份分開存：只用 id 時，不同來源、不同 provider 下同 id 的集合會互相恢復對方的焦點和篩選。
     const collectionIdentity = collection?.source ? collectionKey(collection) : '';
     const navigationStorageKey = useMemo(() => {
         if (mode !== 'tracks' || !collection) return null;
         return gridViewStateStorageKey(collectionIdentity || collection.name || title);
     }, [collection, collectionIdentity, mode, title]);
-    // 浏览会话（筛选词、看到哪首）的键：与列表等别的 renderer 共用，换 renderer 时会话还在。
+    // 瀏覽會話（篩選詞、看到哪首）的鍵：與列表等別的 renderer 共用，換 renderer 時會話還在。
     const sessionKey = collectionIdentity || `${mode}:${title}`;
-    // 恢复目标在挂载时定下（网格按集合 key 挂载）：恢复 effect 和移形换影的 hero 用同一份。
+    // 恢復目標在掛載時定下（網格按集合 key 掛載）：恢復 effect 和移形換影的 hero 用同一份。
     const [initialRestoreTarget] = useState<GridRestoreTarget | null>(() => (
         navigationStorageKey
             ? resolveGridRestoreTarget(readStoredGridViewState(navigationStorageKey), getLibraryBrowseSession(sessionKey))
             : null
     ));
 
-    // 曲目来自集合资源：加载、缓存、后台补页、错误都在资源里。拖拽中到达的分页先暂存，松手再提交——
-    // 整表更新会重算网格项并重渲染整个渲染环，不能和拖拽抢主线程。
-    // 删卡的退出动画也靠这道门：动画期间按住展示（holdPresentation），资源与变更控制器照常立即提交。
+    // 曲目來自集合資源：載入、快取、後臺補頁、錯誤都在資源裡。拖拽中到達的分頁先暫存，鬆手再提交——
+    // 整表更新會重算網格項並重渲染整個渲染環，不能和拖拽搶主執行緒。
+    // 刪卡的退出動畫也靠這道門：動畫期間按住展示（holdPresentation），資源與變更控制器照常立即提交。
     const {
         snapshot: resourceSnapshot,
         flushHeld: flushHeldResourceSnapshot,
@@ -435,13 +435,13 @@ export const GridView: React.FC<GridViewProps> = ({
     const isOnlineResource = resource?.kind === 'online';
     const loading = resourceSnapshot ? resourceSnapshot.status === 'idle' || resourceSnapshot.status === 'loading' : false;
     const backgroundLoading = resourceSnapshot?.sync.status === 'syncing';
-    // 后台补齐中断时记下原因和上游 offset：界面要能说明为什么少了歌，重试要从中断处续上。
+    // 後臺補齊中斷時記下原因和上游 offset：介面要能說明為什麼少了歌，重試要從中斷處續上。
     const backgroundLoadError = resourceSnapshot?.sync.status === 'interrupted'
         ? { message: resourceSnapshot.sync.message, offset: resourceSnapshot.sync.offset, cause: resourceSnapshot.sync.cause }
         : null;
-    // 在线集合加载失败必须和「集合确实是空的」分开显示：两者都渲染成空网格的话，
-    // provider 侧的鉴权、协议或网络故障在界面上就完全不可见。
-    // 存判别式而不是成品文案：翻译要在渲染时做，切换语言才能跟着变。
+    // 線上集合載入失敗必須和「集合確實是空的」分開顯示：兩者都渲染成空網格的話，
+    // provider 側的鑑權、協議或網路故障在介面上就完全不可見。
+    // 存判別式而不是成品文案：翻譯要在渲染時做，切換語言才能跟著變。
     const loadError = resourceSnapshot?.error ?? null;
     // An online collection's failure, sorted into a named case (onlineFailureOf) from what was
     // thrown, which the resource hands on: the empty page and the background banner say which case
@@ -454,15 +454,15 @@ export const GridView: React.FC<GridViewProps> = ({
     const loadFailure = loadError && isOnlineResource ? failureOf(loadError.cause, loadError.kind === 'not-public') : null;
     const backgroundFailure = backgroundLoadError ? failureOf(backgroundLoadError.cause) : null;
     const collectionDetail = resourceSnapshot?.detail ?? null;
-    // 变更动作的状态（订阅、每日推荐的日期与次数、进行中标记、候选歌单）、来源分支与能力都在控制器里，
-    // 网格只订阅；按钮的可见 / 可点条件是原先 GridView 的分支布尔逐字搬过去的（见 collectionMutationCapabilities）。
+    // 變更動作的狀態（訂閱、每日推薦的日期與次數、進行中標記、候選歌單）、來源分支與能力都在控制器裡，
+    // 網格只訂閱；按鈕的可見 / 可點條件是原先 GridView 的分支布林逐字搬過去的（見 collectionMutationCapabilities）。
     const mutationSnapshot = useCollectionMutationSnapshot(mutations);
     const { branches: mutationBranches, capabilities: mutationCapabilities } = mutationSnapshot;
     const isSourceActionPending = mutationSnapshot.sourceActionPending;
     const [removingTrackKeys, setRemovingTrackKeys] = useState<Set<string>>(() => new Set());
     const trackRemovalTimeoutsRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
     const trackRemovalSeqRef = useRef(0);
-    // 本地排序选择跨 renderer 共用（见 useLocalTrackSortStore）。
+    // 本地排序選擇跨 renderer 共用（見 useLocalTrackSortStore）。
     const localTrackSortField = useLocalTrackSortStore(state => state.field);
     const localTrackSortDirection = useLocalTrackSortStore(state => state.direction);
     const handleLocalTrackSortFieldChange = useLocalTrackSortStore(state => state.setField);
@@ -472,17 +472,17 @@ export const GridView: React.FC<GridViewProps> = ({
     const [isPlaylistPickerOpen, setIsPlaylistPickerOpen] = useState(false);
     const [isCreatePlaylistOpen, setIsCreatePlaylistOpen] = useState(false);
     const [isDeleteFolderOpen, setIsDeleteFolderOpen] = useState(false);
-    // 删歌单（Folia 歌单、Navidrome 歌单）也先问一句：删了找不回来。
+    // 刪歌單（Folia 歌單、Navidrome 歌單）也先問一句：刪了找不回來。
     const [isDeletePlaylistOpen, setIsDeletePlaylistOpen] = useState(false);
     const [showCutInPanel, setShowCutInPanel] = useState(false);
     const [showSidePanel, setShowSidePanel] = useState(false);
-    // 退场动画期间旧网格仍挂着：只有在场的那一个接键盘、筛选框和命令面板，
-    // 否则在上一个网格还没退完时按下的 Enter 会落到它身上。
+    // 退場動畫期間舊網格仍掛著：只有在場的那一個接鍵盤、篩選框和命令面板，
+    // 否則在上一個網格還沒退完時按下的 Enter 會落到它身上。
     const isPresent = useIsPresent();
     const isActive = isInteractive && isPresent;
     // The filter box is the command palette now; this grid only says who owns typing and where the
     // box belongs. See useGridCommandFilter for why all three grids stopped carrying their own.
-    // 筛选词存在浏览会话里（见 useLibrarySessionQuery），换 renderer 不丢。
+    // 篩選詞存在瀏覽會話裡（見 useLibrarySessionQuery），換 renderer 不丟。
     const { query: searchQuery, setQuery: setSearchQuery, port: searchQueryPort } = useLibrarySessionQuery(sessionKey);
     const isFiltering = useGridCommandFilter({
         isInteractive: isActive,
@@ -493,7 +493,7 @@ export const GridView: React.FC<GridViewProps> = ({
     });
     const deferredSearchQuery = useCommittedQuery(searchQuery);
 
-    // 删除的结果可能在网格卸载之后才回来（控制器属于集合会话，不随网格卸载）：那时什么都不用做。
+    // 刪除的結果可能在網格解除安裝之後才回來（控制器屬於集合會話，不隨網格解除安裝）：那時什麼都不用做。
     const isMountedRef = useRef(false);
     useEffect(() => {
         isMountedRef.current = true;
@@ -525,20 +525,20 @@ export const GridView: React.FC<GridViewProps> = ({
 
     const collectionSource = collection?.source as string | undefined;
     const isLocalCollection = collectionSource === 'local';
-    // Folia 聚合歌单（本地集合里带 playlistId 的那种）混着各个来源的歌：每行标出来源。
-    // 卡片记着上一次的属性不重画：来源的状态变了，靠这个版本号让它们跟上。
+    // Folia 聚合歌單（本地集合裡帶 playlistId 的那種）混著各個來源的歌：每行標出來源。
+    // 卡片記著上一次的屬性不重畫：來源的狀態變了，靠這個版本號讓它們跟上。
     const sourcesVersion = useSyncExternalStore(subscribeTrackSources, readTrackSourcesVersion);
     const showTrackSource = isLocalCollection && Boolean((collection as { playlistId?: string } | null)?.playlistId);
     const isNavidromeCollection = collectionSource === 'navidrome';
     const isAlbumCollection = collection?.type === 'album';
     const isDailyRecommendationsCollection = collectionSource === 'online' && collection?.type === 'daily_recommendations';
-    // 每日推荐自带「刷新」，私人 FM 不分页；其余在线集合都能跳过缓存整张重新拉取。
+    // 每日推薦自帶「重新整理」，私人 FM 不分頁；其餘線上集合都能跳過快取整張重新拉取。
     const canReloadOnlineCollection = mode === 'tracks'
         && collectionSource === 'online'
         && isOnlineResource
         && !isDailyRecommendationsCollection
         && collection?.type !== 'radio';
-    // 本地排序只给文件夹（含虚拟的「全部歌曲」）：这是视图规则，不随变更能力走。
+    // 本地排序只給資料夾（含虛擬的「全部歌曲」）：這是檢視規則，不隨變更能力走。
     const supportsLocalTrackSorting = isLocalCollection && collection?.type === 'folder';
     const {
         isLocalFolderCollection,
@@ -549,9 +549,9 @@ export const GridView: React.FC<GridViewProps> = ({
         isOnlineAlbum,
         canAddNavidromeToPlaylist,
     } = mutationBranches;
-    // 改名成功、宿主的描述还没跟上时，显示控制器记下的新名字（不改描述本身，它可能是导航栈里共用的对象）。
+    // 改名成功、宿主的描述還沒跟上時，顯示控制器記下的新名字（不改描述本身，它可能是導航棧裡共用的物件）。
     const collectionName: string | undefined = mutationSnapshot.renamedTo ?? collection?.name;
-    // 收进速记簿时记下的出处：和标题一样用改名后的名字。身份稳定：onCollectTrack 在卡片渲染的依赖里。
+    // 收進速記簿時記下的出處：和標題一樣用改名後的名字。身份穩定：onCollectTrack 在卡片渲染的依賴裡。
     const onCollectTrack = useMemo(() => {
         if (!collectTrack) return undefined;
         const origin = collectionName ? { label: collectionName } : undefined;
@@ -563,7 +563,7 @@ export const GridView: React.FC<GridViewProps> = ({
         return (songs: SongResult[]) => collectScope(songs, origin);
     }, [collectScope, collectionName]);
     const localSongsById = useMemo(() => new Map(localSongs?.map(song => [song.id, song])), [localSongs]);
-    // 只有能选专辑号排序的本地列表才挂轨道号；本地歌单等自定义顺序的列表不属于这个语境。
+    // 只有能選專輯號排序的本地列表才掛軌道號；本地歌單等自定義順序的列表不屬於這個語境。
     const getAlbumTrackLabel = useCallback((track: SongResult): string | null => {
         if (!supportsLocalTrackSorting) return null;
         const localRef = (track as UnifiedSong).localRef;
@@ -571,8 +571,8 @@ export const GridView: React.FC<GridViewProps> = ({
         const localSong = localSongsById.get(localRef.songId);
         return localSong ? formatLocalAlbumTrackLabel(localSong) : null;
     }, [localSongsById, supportsLocalTrackSorting]);
-    // 隐藏、本地排序、筛选与操作范围的规则见 library/core/collection/collectionView（专辑归属以本地曲库的
-    // 专辑实体为准）；别的 renderer 用同一个 hook，所以同一个筛选在两边命中同一批歌。
+    // 隱藏、本地排序、篩選與操作範圍的規則見 library/core/collection/collectionView（專輯歸屬以本地曲庫的
+    // 專輯實體為準）；別的 renderer 用同一個 hook，所以同一個篩選在兩邊命中同一批歌。
     const localSortContext = useMemo(() => (
         supportsLocalTrackSorting
             ? { songsById: localSongsById, field: localTrackSortField, direction: localTrackSortDirection }
@@ -617,7 +617,7 @@ export const GridView: React.FC<GridViewProps> = ({
             return;
         }
 
-        // 改名经控制器（空名字或没变时它直接返回 ok）；没改成就留在编辑模式。不能改名的集合（每日推荐）直接退出。
+        // 改名經控制器（空名字或沒變時它直接返回 ok）；沒改成就留在編輯模式。不能改名的集合（每日推薦）直接退出。
         if (canRename && mutations) {
             const result = await mutations.rename(editableTitle);
             if (!result.ok) return;
@@ -633,7 +633,7 @@ export const GridView: React.FC<GridViewProps> = ({
         title,
     ]);
 
-    // 删除成功才返回上一层（文件夹、歌单都先经确认对话框）。
+    // 刪除成功才返回上一層（資料夾、歌單都先經確認對話方塊）。
     const handleDeleteSourceCollection = useCallback(async () => {
         const result = await mutations?.deleteCollection();
         if (result?.ok) onBack();
@@ -655,7 +655,7 @@ export const GridView: React.FC<GridViewProps> = ({
         if (result?.ok) setIsCreatePlaylistOpen(false);
     }, [mutations, playableTracks]);
 
-    // 续传、重新拉取都交给资源；资源负责作废晚到的旧结果。
+    // 續傳、重新拉取都交給資源；資源負責作廢晚到的舊結果。
     const resumeBackgroundSync = () => resource?.resumeSync();
     const reloadOnlineCollection = () => resource?.reload();
 
@@ -669,8 +669,8 @@ export const GridView: React.FC<GridViewProps> = ({
         void handleSourceEditToggle();
     }, [canEditOwnedPlaylist, canEditProviderPlaylist, handleSourceEditToggle]);
 
-    // 订阅状态在控制器第一次被订阅时取。星星一按就变：控制器先改显示，再在后台问平台，请求期间再按只改「要的」，
-    // 请求跟着它走；平台没答应时星星回到平台上的样子，这里说一句（按下时的那一页已经关了也说）。
+    // 訂閱狀態在控制器第一次被訂閱時取。星星一按就變：控制器先改顯示，再在後臺問平臺，請求期間再按只改「要的」，
+    // 請求跟著它走；平臺沒答應時星星迴到平臺上的樣子，這裡說一句（按下時的那一頁已經關了也說）。
     const playlistSubscribed = mutationSnapshot.subscribed;
     const [starPresses, setStarPresses] = useState(0);
     const handleToggleSubscribe = async () => {
@@ -688,13 +688,13 @@ export const GridView: React.FC<GridViewProps> = ({
 
     const exitEditMode = useCallback(() => setIsEditMode(false), []);
 
-    // 删一个条目（每日推荐是「不喜欢并换一首」）：先按住展示，控制器在上游确认后立即提交给资源；成功就给卡片
-    // 打上 removing 播退出动画，动画结束再放开展示，失败立即放开。entryKey 就是卡片 id：重复序号在完整的
-    // 展示列表上算（不受筛选影响），控制器自己在资源里解出原始下标。
+    // 刪一個條目（每日推薦是「不喜歡並換一首」）：先按住展示，控制器在上游確認後立即提交給資源；成功就給卡片
+    // 打上 removing 播退出動畫，動畫結束再放開展示，失敗立即放開。entryKey 就是卡片 id：重複序號在完整的
+    // 展示列表上算（不受篩選影響），控制器自己在資源裡解出原始下標。
     const handleRemoveTrack = useCallback(async (track: SongResult, entryKey: string) => {
         if (!mutations || trackRemovalTimeoutsRef.current.has(entryKey)) return;
         trackRemovalSeqRef.current += 1;
-        // 每次点击一个 token：同一张卡连点时，被挡掉（busy）的那一次只放开自己的，不会提前放开第一次的。
+        // 每次點選一個 token：同一張卡連點時，被擋掉（busy）的那一次只放開自己的，不會提前放開第一次的。
         const holdToken = `remove:${entryKey}:${trackRemovalSeqRef.current}`;
         holdPresentation(holdToken);
         let result: LibraryMutationResult;
@@ -733,9 +733,9 @@ export const GridView: React.FC<GridViewProps> = ({
         t,
     ]);
 
-    // 网格项**惰性**塑形（见 lazyGridItems.ts）：length 立刻可用，真对象只在被读到下标时才塑形。
-    // 原来整表 map 一遍，5000 首实测 120ms，而分页每来一页都要重算 —— 大歌单打开时卡在这里。
-    // 重复序号由集合视图维护（分页追加时复用前缀），与条目键是同一份。
+    // 網格項**惰性**塑形（見 lazyGridItems.ts）：length 立刻可用，真物件只在被讀到下標時才塑形。
+    // 原來整表 map 一遍，5000 首實測 120ms，而分頁每來一頁都要重算 —— 大歌單開啟時卡在這裡。
+    // 重複序號由集合檢視維護（分頁追加時複用字首），與條目鍵是同一份。
     const allGridItems = useMemo((): GridItem[] => {
         if (mode === 'collection') {
             return items || [];
@@ -743,12 +743,12 @@ export const GridView: React.FC<GridViewProps> = ({
         return createLazyGridItems(displayTracks, trackOccurrences);
     }, [mode, items, displayTracks, trackOccurrences]);
 
-    // 曲目模式按曲目本身做匹配，只取命中的网格项：不必为了筛选把整张歌单的卡片都塑形一遍。
+    // 曲目模式按曲目本身做匹配，只取命中的網格項：不必為了篩選把整張歌單的卡片都塑形一遍。
     const gridItems = useMemo(() => {
         if (mode === 'tracks') {
             return matchIndexes ? matchIndexes.map(index => allGridItems[index]) : allGridItems;
         }
-        // 集合模式（目前没有调用方）沿用对网格项的匹配。
+        // 集合模式（目前沒有呼叫方）沿用對網格項的匹配。
         const query = deferredSearchQuery.trim().toLowerCase();
         if (!query) return allGridItems;
 
@@ -777,7 +777,7 @@ export const GridView: React.FC<GridViewProps> = ({
     const dragX = useMotionValue(0);
     const dragY = useMotionValue(0);
 
-    // 「看到哪首」以条目键写进浏览会话（别的 renderer 也认），网格自己的布局另存一份。
+    // 「看到哪首」以條目鍵寫進瀏覽會話（別的 renderer 也認），網格自己的佈局另存一份。
     const persistNavigationState = useCallback((index: number) => {
         if (!navigationStorageKey) return;
 
@@ -794,8 +794,8 @@ export const GridView: React.FC<GridViewProps> = ({
         useLibraryBrowseSessionStore.getState().setFocusedEntry(sessionKey, focusedEntryKey ?? null);
     }, [dragX, dragY, gridItems, navigationStorageKey, sessionKey]);
 
-    // 切换 renderer 之前，切换器会让当前网格把焦点写回会话。写的是已提交的焦点（Enter 播放的那张），
-    // 不是拖拽帧循环里的 focusedIndexRef：筛选刚变化时那个值可能还来自旧的渲染环。
+    // 切換 renderer 之前，切換器會讓當前網格把焦點寫回會話。寫的是已提交的焦點（Enter 播放的那張），
+    // 不是拖拽幀迴圈裡的 focusedIndexRef：篩選剛變化時那個值可能還來自舊的渲染環。
     const committedFocusIndexRef = useRef(focusedIndex);
     committedFocusIndexRef.current = focusedIndex;
     useEffect(() => registerLibrarySessionFlush(sessionKey, () => persistNavigationState(committedFocusIndexRef.current)), [
@@ -828,8 +828,8 @@ export const GridView: React.FC<GridViewProps> = ({
         renderRing,
         fallbackIndexRef: focusedIndexRef,
     });
-    // 封面按需取：预加载只需要「视口附近那几个下标」的封面，不必先把整张歌单的 URL 映成数组
-    // （5000 首那种列表里，这个数组以前每页都要重建一次）。
+    // 封面按需取：預載入只需要「視口附近那幾個下標」的封面，不必先把整張歌單的 URL 映成陣列
+    // （5000 首那種列表裡，這個陣列以前每頁都要重建一次）。
     const getItemCoverUrl = useCallback(
         (index: number) => gridItems[index]?.coverUrl,
         [gridItems],
@@ -1085,7 +1085,7 @@ export const GridView: React.FC<GridViewProps> = ({
             return null;
         }
         const hero = baseCoords[heroIndex];
-        // 入场的推进距离是短距离的「就位」，不是从屏幕外飞进来（见 morphGeometry 的说明）。
+        // 入場的推進距離是短距離的「就位」，不是從螢幕外飛進來（見 morphGeometry 的說明）。
         const reach = collectionMorphEntranceTravel(containerSize);
         const spacing = Math.max(layoutConfig.spacingX, layoutConfig.spacingY) || 1;
         return { hero, reach, spacing };
@@ -1104,13 +1104,13 @@ export const GridView: React.FC<GridViewProps> = ({
             const animateEntrance = shouldAnimateItemEntrance(String(item.id));
             const trackKey = String(item.id);
             const isRemovingTrack = removingTrackKeys.has(trackKey);
-            // 「移形换影」: the hero (the card the viewport restores onto + centres)
+            // 「移形換影」: the hero (the card the viewport restores onto + centres)
             // stays in its place while `kind === 'morph'` (the stand-in covers it,
             // and hands over to it); every other card that is actually on screen
             // settles into its slot from a short radial push, staggered by distance.
             //
-            // 屏外的卡不参与：渲染环本身带 200px 缓冲，那些卡用户根本看不见，却要付一次
-            // 动画（大歌单打开时正是这些并发的动画和首帧的挂载一起把主线程压住）。
+            // 屏外的卡不參與：渲染環本身帶 200px 緩衝，那些卡使用者根本看不見，卻要付一次
+            // 動畫（大歌單開啟時正是這些併發的動畫和首幀的掛載一起把主執行緒壓住）。
             const cardOnScreen = initialFrame.display !== 'none' && Number.parseFloat(initialFrame.opacity) > 0.05;
             const isMorphHero = Boolean(entranceKind === 'morph' && cardFlyInOffset && idx === morphHeroIndex);
             const isMorphFlyIn = Boolean(entranceKind && cardFlyInOffset && cardOnScreen && !isMorphHero);
@@ -1233,7 +1233,7 @@ export const GridView: React.FC<GridViewProps> = ({
                                     return () => void mutations?.matchSong(track);
                                 })()}
                                 onSelect={() => {
-                                    if (mode === 'tracks' && onSelectTrack && item.rawTrack && !isYtmPrivateUpload(item.rawTrack)) {
+                                    if (mode === 'tracks' && onSelectTrack && item.rawTrack) {
                                         persistNavigationState(idx);
                                         onSelectTrack(item.rawTrack, playableTracks);
                                     } else if (mode === 'collection' && onSelectCollection) {
@@ -1249,7 +1249,7 @@ export const GridView: React.FC<GridViewProps> = ({
                                         onAddTrackToQueue(item.rawTrack);
                                     }
                                 }}
-                                // 封面右上角悬浮才出现的两颗（每张歌曲卡片都有，平时看不见）。
+                                // 封面右上角懸浮才出現的兩顆（每張歌曲卡片都有，平時看不見）。
                                 onCollect={mode === 'tracks' && onCollectTrack && item.rawTrack
                                     ? () => onCollectTrack(item.rawTrack!)
                                     : undefined}
@@ -1405,10 +1405,7 @@ export const GridView: React.FC<GridViewProps> = ({
 
                 const focusedItem = gridItems[focusedIndex];
                 if (!focusedItem) return;
-                if (mode === 'tracks' && focusedItem.rawTrack && isYtmPrivateUpload(focusedItem.rawTrack)) {
-                    e.preventDefault();
-                    void playYtmUploadOnYouTubeMusic(focusedItem.rawTrack).catch(() => console.warn('[Library] Could not open YouTube Music'));
-                } else if (mode === 'tracks' && onSelectTrack && focusedItem.rawTrack) {
+                if (mode === 'tracks' && onSelectTrack && focusedItem.rawTrack) {
                     e.preventDefault();
                     persistNavigationState(focusedIndex);
                     onSelectTrack(focusedItem.rawTrack, playableTracks);
@@ -1532,7 +1529,7 @@ export const GridView: React.FC<GridViewProps> = ({
     // the background; a read that failed (the first page, a page of the background fill, or a
     // Navidrome read) brings nothing more and leaves the list short of what it did not reach. The
     // snapshot says both in one update with the tracks they speak of.
-    // 重读失败但手上还是上次整张读完的那份（resource 的 tracksWhole）：列表是全的，不算「没读全」。
+    // 重讀失敗但手上還是上次整張讀完的那份（resource 的 tracksWhole）：列表是全的，不算「沒讀全」。
     const hasReadFailed = Boolean((loadError && !resourceSnapshot?.tracksWhole) || backgroundLoadError);
     const cardsStillArriving = isLoading || loading || backgroundLoading;
     const pageKey = navigationKey ?? collectionKey(collection);
@@ -1573,7 +1570,7 @@ export const GridView: React.FC<GridViewProps> = ({
         }
         answerLocateRequest(locateRequest.nonce, step.answer);
     }, [backgroundLoading, cardsStillArriving, displayTracks.length, gridItems, hasReadFailed, hasSearchQuery, isActive, isLoading, isLocateAsked, loading, locateRequest, searchQuery]);
-    // 大歌单要分几十页补齐，只写「加载中」用户会以为歌丢了；拿得到总数就把进度写出来。
+    // 大歌單要分幾十頁補齊，只寫「載入中」使用者會以為歌丟了；拿得到總數就把進度寫出來。
     const backgroundSyncTotal = collectionDetail?.trackCount ?? collection?.trackCount;
     const backgroundSyncCounts = resolveCollectionSyncCounts(tracks.length, backgroundSyncTotal);
     const backgroundSyncLabel = backgroundLoadError
@@ -1587,14 +1584,14 @@ export const GridView: React.FC<GridViewProps> = ({
     const infoCollection = collectionDetail ? { ...displayCollection, ...collectionDetail } : displayCollection;
     const coverUrl = infoCollection?.coverUrl || '';
     const infoPanelCoverUrl = infoCollection?.coverUrl || '';
-    // 只有 tracks 模式下的合集才有切入面板，没有面板时标题不做成可点控件
+    // 只有 tracks 模式下的合集才有切入面板，沒有面板時標題不做成可點控制元件
     const hasCutInPanel = mode === 'tracks' && Boolean(collection);
 
     // Everything the palette is allowed to do to this grid, and the branch rules that decide which
     // of it applies. Declared next to the buttons it mirrors so the two cannot disagree; the actual
     // gating and dispatch live in ../library/core/collection/collectionSurface.
-    // core 动作（播放范围、排序、重新拉取、来源维护、订阅）与 TUI 同一个构建函数、同一份控制器快照；
-    // 网格只补自己的信息面板、曲目侧栏与编辑模式。
+    // core 動作（播放範圍、排序、重新拉取、來源維護、訂閱）與 TUI 同一個建置函式、同一份控制器快照；
+    // 網格只補自己的資訊面板、曲目側欄與編輯模式。
     const gridSurfaceParams = buildCoreSurfaceParams({
         declaredActions,
         filteredTrackCount: contextActionTracks.length,
@@ -1629,7 +1626,7 @@ export const GridView: React.FC<GridViewProps> = ({
         run: (action) => runGridSurfaceAction(action, gridSurfaceParams),
     });
 
-    // 专辑歌手：能打开的才做成按钮（与 Bravais 专辑海报同一条规则，在线的问平台，占位 id 不当真）。
+    // 專輯歌手：能開啟的才做成按鈕（與 Bravais 專輯海報同一條規則，線上的問平臺，佔位 id 不當真）。
     const albumArtists = infoCollection && Array.isArray(infoCollection.artists)
         ? resolveCollectionArtistLinks(infoCollection, resolveCollectionArtistCatalogId)
         : [];
@@ -1663,13 +1660,13 @@ export const GridView: React.FC<GridViewProps> = ({
                     />
                 </div>
             )}
-            {/* 「我是当前这层网格」的标记，放在根节点里：移形换影的测量只在这个子树里找卡片和
-                落点，否则正在退出的上一层网格会被当成落点。订阅关在子组件里，见 ActiveGridMarker。 */}
+            {/* 「我是當前這層網格」的標記，放在根節點裡：移形換影的測量只在這個子樹裡找卡片和
+                落點，否則正在退出的上一層網格會被當成落點。訂閱關在子元件裡，見 ActiveGridMarker。 */}
             <ActiveGridMarker />
 
             <button
-                // 返回按钮表示看完了（onDone）：宿主清掉浏览会话、让每套 suite 忘掉布局记录（网格的 sessionStorage
-                // 记录经 entry 的 layout.forget），再返回。Escape 与浏览器后退保留（onBack）。P4.5 起不在这里清。
+                // 返回按鈕表示看完了（onDone）：宿主清掉瀏覽會話、讓每套 suite 忘掉佈局記錄（網格的 sessionStorage
+                // 記錄經 entry 的 layout.forget），再返回。Escape 與瀏覽器後退保留（onBack）。P4.5 起不在這裡清。
                 onClick={onDone}
                 className={`absolute left-6 ${lowerBackButton ? 'top-12' : 'top-5'} w-10 h-10 rounded-full flex items-center justify-center transition-all shadow-lg hover:scale-105 active:scale-95 z-[70]`}
                 style={{
@@ -1728,10 +1725,10 @@ export const GridView: React.FC<GridViewProps> = ({
             <div
                 ref={containerRef}
                 onPointerDown={(event) => {
-                    if (event.button !== 0) return; // 仅限鼠标左键或主要指针拖动
+                    if (event.button !== 0) return; // 僅限滑鼠左鍵或主要指標拖動
 
                     const target = event.target as HTMLElement;
-                    // 如果点击了按钮、输入框、链接或设置面板，则不触发拖动
+                    // 如果點選了按鈕、輸入框、連結或設定面板，則不觸發拖動
                     if (
                         target.closest('button') ||
                         target.closest('input') ||
@@ -1742,7 +1739,7 @@ export const GridView: React.FC<GridViewProps> = ({
                         return;
                     }
 
-                    // 向上遍历判断是否在卡片内部点击了具有 cursor-pointer 的非卡片元素（例如歌手、专辑链接）
+                    // 向上遍歷判斷是否在卡片內部點選了具有 cursor-pointer 的非卡片元素（例如歌手、專輯連結）
                     let current: HTMLElement | null = target;
                     while (current && !current.classList.contains('theme-polaroid-card')) {
                         if (current.classList.contains('cursor-pointer')) {
@@ -2017,13 +2014,13 @@ export const GridView: React.FC<GridViewProps> = ({
 
                             {/* Buttons Area */}
                             <div
-                                // 这一排里有重扫、整理 tag 和删除，删除是不可逆的 ——
-                                // 思索把整块认成一个目标，指着哪一颗都讲得到。
+                                // 這一排裡有重掃、整理 tag 和刪除，刪除是不可逆的 ——
+                                // 思索把整塊認成一個目標，指著哪一顆都講得到。
                                 data-ponder={isLocalCollection ? 'local-folder-actions' : 'online-collection-actions'}
                                 className="space-y-2 mt-4 pt-4 border-t shrink-0"
                                 style={{ borderTopColor: 'color-mix(in srgb, var(--text-primary) 12%, transparent)' }}
                             >
-                                {/* 「播放全部」：声明了随机播放时切成两半，右边一格随机播放（当前范围打乱后成为队列）。 */}
+                                {/* 「播放全部」：聲明瞭隨機播放時切成兩半，右邊一格隨機播放（當前範圍打亂後成為佇列）。 */}
                                 <div
                                     role={onShufflePlayAll ? 'group' : undefined}
                                     aria-label={onShufflePlayAll ? t('playlist.playAll') : undefined}
@@ -2163,7 +2160,7 @@ export const GridView: React.FC<GridViewProps> = ({
                                     <button
                                         onClick={handleEditModeToggle}
                                         disabled={isSourceActionPending}
-                                        // 思索靠这个属性认出它。类名会改，属性不会。
+                                        // 思索靠這個屬性認出它。類名會改，屬性不會。
                                         data-ponder="grid-view-edit-mode"
                                         className={`w-full py-2.5 rounded-full text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${isEditMode ? 'bg-red-500/20 text-red-500 border border-red-500/30' : 'bg-zinc-800/10 dark:bg-zinc-100/10 hover:bg-zinc-900 hover:text-zinc-100 dark:hover:bg-zinc-100 dark:hover:text-zinc-900'}`}
                                     >
@@ -2353,7 +2350,7 @@ export const GridView: React.FC<GridViewProps> = ({
                             style={style}
                             isUnavailable={isTrackShownUnplayable(track)}
                             ytmUploadPageUrl={getYtmUploadPageUrl(track)}
-                            // 列表里一行只有一串字：换过来源的在来源后面带同一个记号（悬停说明在卡片上）。
+                            // 列表裡一行只有一串字：換過來源的在來源後面帶同一個記號（懸停說明在卡片上）。
                             sourceLabel={showTrackSource ? `${getTrackSourceLabel(track, t)}${getTrackSwappedFromLabel(track, t) ? ` ${TRACK_SWAPPED_MARK}` : ''}` : undefined}
                             unavailableLabel={getTrackUnplayableLabel(track, t, t('status.songUnavailableTag'))}
                             isActive={index === listFocusedIndex}

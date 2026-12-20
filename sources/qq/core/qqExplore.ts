@@ -12,47 +12,47 @@ import { normalizeQqCollection, normalizeQqSong, qqSongIdNumberOf } from './qqNo
 import { hasUsableQqSession, requestQq } from './qqTransport';
 
 // sources/qq/core/qqExplore.ts
-// QQ 音乐的探索页：个人化的在前，往下相似歌曲和公开的栏交替。
-//  1. 第一页：刷歌模式（`/recommend/radar`，客户端的「雷达」，一页约 10 首，没登录也有，放最上面）、
-//     每日 30 首（要登录）、客户端首页 feed 的几架（`/recommend/feed`，要登录，只有第 1 页，
-//     只有歌曲与歌单；架子每次读取都不同）、推荐歌单（`/recommend/playlists`）、
-//     全部榜单的卡片（`/recommend/toplists`，点开读那个榜的歌，见 qqLists.ts）。
-//  2. 后面的几部分，相似歌曲和公开的栏交替：相似歌曲 → 新歌速递与新碟上架 → 相似歌曲 →
-//     榜单的歌（照 QQ 的榜单顺序每次轮 4 个）→ 相似歌曲 → 歌单分类 → 电台。
-//     「与《某首歌》相似」（`/song/similar`，要登录）问的歌先用听的人在应用里听过的，再用每日 30 首；
-//     一部分做三栏，一次读取最多九栏。歌单分类每次轮到 3 个、各一栏。
-//     电台（要登录）每次轮到 2 组、各一栏电台卡片，点开现给一批歌（`/radio/list`、`/radio/tracks`）；
-//     「猜你喜欢」（电台 99）和账号的收听记录「最近」都不放。
-// 「换一批」：大部分栏只有重读才换得了（分类、电台、相似歌曲的栏每次换一组），所以在第一页声明
-// `refreshReadsAnew`，每次换一批都从头重读；每栏一次读取交一批，交过什么记在 exploreReads.ts 的共用记忆里，
-// 下一次先交没交过的。一栏的游标只给「更多」用：把这一栏接着展开，不换内容。
+// QQ 音樂的探索頁：個人化的在前，往下相似歌曲和公開的欄交替。
+//  1. 第一頁：刷歌模式（`/recommend/radar`，客戶端的「雷達」，一頁約 10 首，沒登入也有，放最上面）、
+//     每日 30 首（要登入）、客戶端首頁 feed 的幾架（`/recommend/feed`，要登入，只有第 1 頁，
+//     只有歌曲與歌單；架子每次讀取都不同）、推薦歌單（`/recommend/playlists`）、
+//     全部榜單的卡片（`/recommend/toplists`，點開讀那個榜的歌，見 qqLists.ts）。
+//  2. 後面的幾部分，相似歌曲和公開的欄交替：相似歌曲 → 新歌速遞與新碟上架 → 相似歌曲 →
+//     榜單的歌（照 QQ 的榜單順序每次輪 4 個）→ 相似歌曲 → 歌單分類 → 電臺。
+//     「與《某首歌》相似」（`/song/similar`，要登入）問的歌先用聽的人在應用裡聽過的，再用每日 30 首；
+//     一部分做三欄，一次讀取最多九欄。歌單分類每次輪到 3 個、各一欄。
+//     電臺（要登入）每次輪到 2 組、各一欄電臺卡片，點開現給一批歌（`/radio/list`、`/radio/tracks`）；
+//     「猜您喜歡」（電臺 99）和賬號的收聽記錄「最近」都不放。
+// 「換一批」：大部分欄只有重讀才換得了（分類、電臺、相似歌曲的欄每次換一組），所以在第一頁宣告
+// `refreshReadsAnew`，每次換一批都從頭重讀；每欄一次讀取交一批，交過什麼記在 exploreReads.ts 的共用記憶裡，
+// 下一次先交沒交過的。一欄的游標只給「更多」用：把這一欄接著展開，不換內容。
 
-/** 一栏一次交出的条数，「更多」每次也是这么多。 */
+/** 一欄一次交出的條數，「更多」每次也是這麼多。 */
 const BATCH = 12;
-// 一部分做几栏相似歌曲、一次读取最多几栏（每栏一个请求），一栏至少要几首不在别栏里的歌。
+// 一部分做幾欄相似歌曲、一次讀取最多幾欄（每欄一個請求），一欄至少要幾首不在別欄裡的歌。
 const SIMILAR_A_PART = 3;
 const MAX_SIMILAR = 9;
 const SIMILAR_MIN = 4;
-// 一次读取轮到几个分类、几组电台。
+// 一次讀取輪到幾個分類、幾組電臺。
 const CATEGORIES_A_READ = 3;
 const RADIO_GROUPS_A_READ = 2;
-// 榜单的歌一次读取轮几个榜，各一栏；照 QQ 的榜单顺序（巅峰、地区、特色、全球）轮下去。
+// 榜單的歌一次讀取輪幾個榜，各一欄；照 QQ 的榜單順序（巔峰、地區、特色、全球）輪下去。
 const CHARTS_A_READ = 4;
-// 电台 99 是「猜你喜欢」；私人 FM 读 `/user/personal-fm`，只有旧后端才退回猜你喜欢。
+// 電臺 99 是「猜您喜歡」；私人 FM 讀 `/user/personal-fm`，只有舊後端才退回猜您喜歡。
 const GUESS_YOU_LIKE_RADIO = 99;
-// 账号自己的收听记录（客户端电台页的「最近」）不属于探索页（EXPLORE_ADAPTER.md 规则 4）。
+// 賬號自己的收聽記錄（客戶端電臺頁的「最近」）不屬於探索頁（EXPLORE_ADAPTER.md 規則 4）。
 const isListeningRecord = (title: string) => title.startsWith('最近');
 
-// 首页 feed 一架的标题。`{String}` 有两种用法：放在开头的是打招呼加昵称，去掉只留后面的话（昵称不进栏标题）；
-// 夹在引号里的（「{String}」也会喜欢）是作种子的歌名，填进去，填不了就用通用的「为你推荐」。
-// 没有占位的标题后面接上填进去的字；没有标题也用「为你推荐」。
+// 首頁 feed 一架的標題。`{String}` 有兩種用法：放在開頭的是打招呼加暱稱，去掉只留後面的話（暱稱不進欄標題）；
+// 夾在引號裡的（「{String}」也會喜歡）是作種子的歌名，填進去，填不了就用通用的「為您推薦」。
+// 沒有佔位的標題後面接上填進去的字；沒有標題也用「為您推薦」。
 const FEED_PLACEHOLDER = '{String}';
 const QUOTED_PLACEHOLDER = /[「《“"]\{String\}[」》”"]/;
 const feedTitleOf = (template: unknown, content: unknown): string => {
     const words = typeof template === 'string' ? template : '';
     const filled = typeof content === 'string' ? content.trim() : '';
     if (QUOTED_PLACEHOLDER.test(words)) {
-        // 用函数替换：歌名里的 `$` 原样填进去，不当替换语法。
+        // 用函式替換：歌名裡的 `$` 原樣填進去，不當替換語法。
         return filled ? words.replace(FEED_PLACEHOLDER, () => filled).trim() : qqText('explore.feedForYou');
     }
     const at = words.indexOf(FEED_PLACEHOLDER);
@@ -61,8 +61,8 @@ const feedTitleOf = (template: unknown, content: unknown): string => {
     return at < 0 && filled ? `${title} · ${filled}` : title;
 };
 
-// 游标：读取的序号之后，是页面的下一部分，或一栏「更多」接着的位置（`HELD` 是这次读取持有的整份列表，
-// `PAGED` 是要接着向 QQ 读的列表）。
+// 游標：讀取的序號之後，是頁面的下一部分，或一欄「更多」接著的位置（`HELD` 是這次讀取持有的整份列表，
+// `PAGED` 是要接著向 QQ 讀的列表）。
 const PART = 'part ';
 const HELD = 'held ';
 const PAGED = 'paged ';
@@ -76,21 +76,21 @@ const NEW_SONGS_ID = 'qq-new-songs';
 const CHARTS_ID = 'qq-charts';
 const DAILY_SONGS_ID = 'qq-daily-songs';
 const PLAYLISTS_ID = 'qq-recommended-playlists';
-// 交过什么记在这几个范围下（`handedOut`）：问过的歌、轮过的分类、轮过的电台组。
+// 交過什麼記在這幾個範圍下（`handedOut`）：問過的歌、輪過的分類、輪過的電臺組。
 const SEEDS = 'seeds';
 const CHART_TURN = 'charts';
 const CATEGORIES = 'categories';
 const RADIO_GROUPS = 'radio-groups';
 
-// `id` 是数字歌曲 id（`/song/similar` 认它），`mid` 是这首歌在 Folia 里的 id（songmid）。
+// `id` 是數字歌曲 id（`/song/similar` 認它），`mid` 是這首歌在 Folia 裡的 id（songmid）。
 interface Seed { id: string; mid: string; name: string }
 interface Named { id: string; name: string }
 interface RadioGroup { id: string; name: string; radios: FoliumSourceExploreItem[] }
 
 const newMemory = () => ({
-    /** 分页读的列表上一次停在哪里（刷歌模式是第几页，其余是位置）：下一次读取从那里接着读。 */
+    /** 分頁讀的列表上一次停在哪裡（刷歌模式是第幾頁，其餘是位置）：下一次讀取從那裡接著讀。 */
     reached: new Map<string, number>(),
-    /** 前几次读取交过的条目、问过的歌、轮过的分类和电台组（exploreReads.ts）。 */
+    /** 前幾次讀取交過的條目、問過的歌、輪過的分類和電臺組（exploreReads.ts）。 */
     handedOut: createHandedOut(),
 });
 
@@ -98,18 +98,18 @@ const newRead = (number: number, memory: ReturnType<typeof newMemory>, signedIn:
     number,
     memory,
     signedIn,
-    /** 听的人在应用里听过的歌，拿来问相似歌曲。 */
+    /** 聽的人在應用裡聽過的歌，拿來問相似歌曲。 */
     listened,
-    /** 每日 30 首，一次读取只要一次：一栏用它，问相似歌曲也用它。 */
+    /** 每日 30 首，一次讀取只要一次：一欄用它，問相似歌曲也用它。 */
     daily: undefined as Promise<FoliumSourceSong[]> | undefined,
-    /** 这次读取要问的歌，和已经用掉几首。 */
+    /** 這次讀取要問的歌，和已經用掉幾首。 */
     seeds: undefined as Promise<Seed[]> | undefined,
     seedsUsed: 0,
-    /** 整份读来的列表，按栏的范围，按这次交出的顺序：这一批，然后是「更多」接着给的。 */
+    /** 整份讀來的列表，按欄的範圍，按這次交出的順序：這一批，然後是「更多」接著給的。 */
     held: new Map<string, FoliumSourceExploreItem[]>(),
-    /** 一首歌只出现在一栏相似歌曲里。 */
+    /** 一首歌只出現在一欄相似歌曲裡。 */
     onShelf: new Set<string>(),
-    /** 排行榜清单（按组），一次读取只要一次。 */
+    /** 排行榜清單（按組），一次讀取只要一次。 */
     toplists: undefined as Promise<any[][]> | undefined,
 });
 type Read = ReturnType<typeof newRead>;
@@ -123,7 +123,7 @@ const songsIn = (answer: any): FoliumSourceSong[] => (
 );
 const listOf = (value: unknown): any[] => (Array.isArray(value) ? value : []);
 
-// 422 是「上游成功但没有数据」：这一栏这次没有东西，不是失败。
+// 422 是「上游成功但沒有資料」：這一欄這次沒有東西，不是失敗。
 const isEmptyAnswer = (error: unknown): boolean => (
     isQqError(error, 'network') && error.httpStatus === 422
 );
@@ -136,7 +136,7 @@ const orEmpty = async <T>(asked: Promise<T>, empty: T): Promise<T> => {
     }
 };
 
-/** 几个请求里到了的，按位置，没到的是 null。全都没到才失败（EXPLORE_ADAPTER.md 规则 6）。 */
+/** 幾個請求裡到了的，按位置，沒到的是 null。全都沒到才失敗（EXPLORE_ADAPTER.md 規則 6）。 */
 const arrivedOf = async <T>(what: string, asked: Array<Promise<T>>): Promise<Array<T | null>> => {
     const answers = await Promise.allSettled(asked);
     const failed = answers.filter((answer): answer is PromiseRejectedResult => answer.status === 'rejected');
@@ -148,23 +148,23 @@ const arrivedOf = async <T>(what: string, asked: Array<Promise<T>>): Promise<Arr
 export const createQqExplore = (): FoliumSourceExplore => {
     let reads = 0;
     let memory = newMemory();
-    // 画面上那一次读取。从头读的那一次在第一页到了之后接替它。
+    // 畫面上那一次讀取。從頭讀的那一次在第一頁到了之後接替它。
     let page = newRead(0, memory, false);
-    // 一次只有一个从头读：有效的游标是最后到的那次读取的，它也得是最后要的那次。
+    // 一次只有一個從頭讀：有效的游標是最後到的那次讀取的，它也得是最後要的那次。
     let lastRead: Promise<unknown> = Promise.resolve();
-    // 相似歌曲、分类、电台的栏每次读取都是另一栏，靠做出来的先后认。
+    // 相似歌曲、分類、電臺的欄每次讀取都是另一欄，靠做出來的先後認。
     let shelvesMade = 0;
-    // 首页 feed 的架子每次读取都不同，靠做出来的先后认。
+    // 首頁 feed 的架子每次讀取都不同，靠做出來的先後認。
     let feedShelvesMade = 0;
-    // 上一次读取有没有登录。登录状态变了就另起一份记忆，访客读过的不排账号的栏，反过来也一样。
+    // 上一次讀取有沒有登入。登入狀態變了就另起一份記憶，訪客讀過的不排賬號的欄，反過來也一樣。
     let hadAccount: boolean | undefined;
 
     const stamp = (read: Read, words: string) => stampCursor(read.number, words);
     const wordsIn = (cursor: string): string | null => cursorWords(cursor, page.number);
 
     /**
-     * 范围 `scope` 下一整份列表的一批：这一栏没交过的在前，交过的按最久以前交过的在前。
-     * 比一批长的，剩下的留在这次读取里，「更多」接着给。
+     * 範圍 `scope` 下一整份列表的一批：這一欄沒交過的在前，交過的按最久以前交過的在前。
+     * 比一批長的，剩下的留在這次讀取裡，「更多」接著給。
      */
     const handOut = (read: Read, scope: string, listed: FoliumSourceExploreItem[]): Pick<FoliumSourceExploreSection, 'items' | 'moreCursor'> => {
         const all = [...new Map(listed.map(item => [keyOf(item), item] as const)).values()];
@@ -175,17 +175,17 @@ export const createQqExplore = (): FoliumSourceExplore => {
         return { items, ...(inTurn.length > BATCH ? { moreCursor: stamp(read, `${HELD}${BATCH} ${scope}`) } : {}) };
     };
 
-    /** 一份整读来的列表做成一栏；空的不出。`id` 不给就用范围当 id。 */
+    /** 一份整讀來的列表做成一欄；空的不出。`id` 不給就用範圍當 id。 */
     const listShelf = (read: Read, scope: string, title: string, all: FoliumSourceExploreItem[], made?: string): FoliumSourceExploreSection | null => (
         all.length > 0
             ? { id: made ?? scope, title, ...handOut(read, scope, all), ...(made ? { changesWithRead: true } : {}) }
             : null
     );
 
-    /** 列表 `key` 从 `from` 起的一批，和下一批从哪里起；`hasMore` 是 QQ 说后面还有。 */
+    /** 列表 `key` 從 `from` 起的一批，和下一批從哪裡起；`hasMore` 是 QQ 說後面還有。 */
     const readPaged = async (key: string, from: number): Promise<{ items: FoliumSourceExploreItem[]; hasMore: boolean; next: number }> => {
         if (key === RADAR) {
-            // 刷歌模式按页读，`from` 是已经读过几页。
+            // 刷歌模式按頁讀，`from` 是已經讀過幾頁。
             const answer = await orEmpty(requestQq<any>('recommend_radar', { page: from + 1 }), null);
             const items = songsIn(answer).map(songItem);
             return { items, hasMore: answer?.more === true, next: from + 1 };
@@ -197,11 +197,11 @@ export const createQqExplore = (): FoliumSourceExplore => {
                 .map(album => normalizeQqCollection(album, 'album'))
                 .filter(album => album.id !== '' && album.name)
                 .map((collection): FoliumSourceExploreItem => ({ kind: 'collection', collection }));
-            // 下一批从后端给了几条算起，不从滤掉坏条目后剩几条算：否则下一批会和这一批重叠。
+            // 下一批從後端給了幾條算起，不從濾掉壞條目後剩幾條算：否則下一批會和這一批重疊。
             return { items, hasMore: answer?.more === true, next: from + albums.length };
         }
         if (key.startsWith(CATEGORY)) {
-            // 分类歌单按页码读：一页一批。
+            // 分類歌單按頁碼讀：一頁一批。
             const answer = await orEmpty(requestQq<any>('recommend_category_playlists', {
                 id: Number(key.slice(CATEGORY.length)),
                 page: Math.floor(from / BATCH) + 1,
@@ -219,13 +219,13 @@ export const createQqExplore = (): FoliumSourceExplore => {
     };
 
     /**
-     * 分页读的列表 `key` 做成一栏：接着上一次读取（自己或「更多」）交到的地方读一批，读到头就从头再来。
-     * 后面还有就给游标。
+     * 分頁讀的列表 `key` 做成一欄：接著上一次讀取（自己或「更多」）交到的地方讀一批，讀到頭就從頭再來。
+     * 後面還有就給游標。
      */
     const pagedShelf = async (read: Read, key: string, title: string, made?: string): Promise<FoliumSourceExploreSection | null> => {
         let from = read.memory.reached.get(key) ?? 0;
         let batch = await readPaged(key, from);
-        // 列表比上次停的地方短了：从头读。
+        // 列表比上次停的地方短了：從頭讀。
         if (batch.items.length === 0 && from > 0) {
             from = 0;
             batch = await readPaged(key, 0);
@@ -242,7 +242,7 @@ export const createQqExplore = (): FoliumSourceExplore => {
         };
     };
 
-    /** 这次读取的每日 30 首；没登录不问，读不到当没有。 */
+    /** 這次讀取的每日 30 首；沒登入不問，讀不到當沒有。 */
     const dailyOf = (read: Read): Promise<FoliumSourceSong[]> => {
         if (!read.daily) {
             read.daily = read.signedIn
@@ -255,7 +255,7 @@ export const createQqExplore = (): FoliumSourceExplore => {
         return read.daily;
     };
 
-    /** 这次读取要问的歌：听过的在前，再来是每日 30 首；前几次读取问过的排后面，最多 `MAX_SIMILAR` 首。 */
+    /** 這次讀取要問的歌：聽過的在前，再來是每日 30 首；前幾次讀取問過的排後面，最多 `MAX_SIMILAR` 首。 */
     const seedsOf = (read: Read): Promise<Seed[]> => {
         read.seeds ??= collectSeeds(read);
         return read.seeds;
@@ -264,20 +264,20 @@ export const createQqExplore = (): FoliumSourceExplore => {
         const seeds: Seed[] = [];
         const known = new Set<string>();
         const add = (songs: FoliumSourceSong[]) => songs.forEach(song => {
-            // `/song/similar` 认数字歌曲 id：歌里记着的（data.songId），旧版存下的歌 id 本身就是数字。
+            // `/song/similar` 認數字歌曲 id：歌裡記著的（data.songId），舊版存下的歌 id 本身就是數字。
             const numeric = qqSongIdNumberOf(song) ?? Number(song.id);
             const id = String(numeric);
             if (!song.title || !Number.isSafeInteger(numeric) || numeric <= 0 || known.has(id)) return;
             known.add(id);
             seeds.push({ id, mid: song.id, name: song.title });
         });
-        // 宿主交来的就是在应用里听过的这个音源的歌。
+        // 宿主交來的就是在應用裡聽過的這個音源的歌。
         add(read.listened);
         if (seeds.length < MAX_SIMILAR) add(await dailyOf(read));
         return read.memory.handedOut.inTurn(SEEDS, seeds, seed => seed.id).slice(0, MAX_SIMILAR);
     };
 
-    /** 和 `seed` 相似、又不在别栏里的歌做成一栏；太少或读不到就不出。 */
+    /** 和 `seed` 相似、又不在別欄裡的歌做成一欄；太少或讀不到就不出。 */
     const similarShelf = async (read: Read, seed: Seed): Promise<FoliumSourceExploreSection | null> => {
         try {
             const found = songsIn(await orEmpty(requestQq<any>('song_similar', { id: Number(seed.id) }), null));
@@ -298,7 +298,7 @@ export const createQqExplore = (): FoliumSourceExplore => {
                 id: `qq-similar-${++shelvesMade}`,
                 title: qqText('explore.similar', { name: seed.name }),
                 items: songs.slice(0, BATCH).map(songItem),
-                // 下一次读取问别的歌：它的栏接替这几栏的位置。
+                // 下一次讀取問別的歌：它的欄接替這幾欄的位置。
                 changesWithRead: true,
             };
         } catch (error) {
@@ -311,7 +311,7 @@ export const createQqExplore = (): FoliumSourceExplore => {
         if (!read.toplists) {
             read.toplists = orEmpty(requestQq<any>('recommend_toplists'), null)
                 .then(answer => listOf(answer?.groups).map(group => listOf(group?.toplists)));
-            // 失败的那次下回再要。
+            // 失敗的那次下回再要。
             read.toplists.catch(() => { read.toplists = undefined; });
         }
         return read.toplists;
@@ -323,7 +323,7 @@ export const createQqExplore = (): FoliumSourceExplore => {
         pagedShelf(read, NEW_ALBUMS, qqText('explore.newAlbums')),
     ])).filter(present);
 
-    /** 下一部分的相似歌曲：接着这次读取要问的歌往下用 `SIMILAR_A_PART` 首；没登录没有。 */
+    /** 下一部分的相似歌曲：接著這次讀取要問的歌往下用 `SIMILAR_A_PART` 首；沒登入沒有。 */
     const similarPart = async (read: Read): Promise<FoliumSourceExploreSection[]> => {
         if (!read.signedIn) return [];
         const seeds = (await seedsOf(read)).slice(read.seedsUsed, read.seedsUsed + SIMILAR_A_PART);
@@ -332,7 +332,7 @@ export const createQqExplore = (): FoliumSourceExplore => {
         return (await Promise.all(seeds.map(seed => similarShelf(read, seed)))).filter(present);
     };
 
-    /** 榜单的歌：照 QQ 的榜单顺序，这次轮到的几个榜各一栏；前几次读取轮过的排后面。 */
+    /** 榜單的歌：照 QQ 的榜單順序，這次輪到的幾個榜各一欄；前幾次讀取輪過的排後面。 */
     const chartSongsPart = async (read: Read): Promise<FoliumSourceExploreSection[]> => {
         const charts = (await toplistsOf(read)).flat()
             .filter(toplist => Number.isSafeInteger(Number(toplist?.id)) && Number(toplist.id) > 0);
@@ -345,7 +345,7 @@ export const createQqExplore = (): FoliumSourceExplore => {
 
     const categoriesPart = async (read: Read): Promise<FoliumSourceExploreSection[]> => {
         const answer = await orEmpty(requestQq<any>('recommend_categories'), null);
-        // 热门那一组（第一组）里的分类轮流出。
+        // 熱門那一組（第一組）裡的分類輪流出。
         const categories: Named[] = listOf(listOf(answer?.groups)[0]?.categories)
             .map(category => ({ id: String(category?.id ?? ''), name: typeof category?.name === 'string' ? category.name.trim() : '' }))
             .filter(category => Number(category.id) > 0 && category.name);
@@ -377,7 +377,7 @@ export const createQqExplore = (): FoliumSourceExplore => {
 
     const PARTS = [similarPart, newPart, similarPart, chartSongsPart, similarPart, categoriesPart, radioPart];
 
-    // 从第 `from` 部分起，第一个有栏的部分。读不到的部分略过，失败记进 `failures`。
+    // 從第 `from` 部分起，第一個有欄的部分。讀不到的部分略過，失敗記進 `failures`。
     const madeHere = async (read: Read, from: number, failures: unknown[] = []): Promise<FoliumSourceExplorePage> => {
         for (let index = from; index < PARTS.length; index += 1) {
             let sections: FoliumSourceExploreSection[] = [];
@@ -395,10 +395,10 @@ export const createQqExplore = (): FoliumSourceExplore => {
         return { sections: [] };
     };
 
-    /** 首页 feed 的几架（要登录）；旧后端没有这条路由、没有可用架子都只是不出。 */
+    /** 首頁 feed 的幾架（要登入）；舊後端沒有這條路由、沒有可用架子都只是不出。 */
     const feedShelvesOf = async (read: Read): Promise<FoliumSourceExploreSection[]> => {
         if (!read.signedIn) return [];
-        // 旧后端没有这条路由（404／旧 Serverless 的 501，transport 报成 unsupported）是常态，不当成读失败。
+        // 舊後端沒有這條路由（404／舊 Serverless 的 501，transport 報成 unsupported）是常態，不當成讀失敗。
         const answer = await orEmpty(requestQq<any>('recommend_feed'), null).catch(error => {
             if (isQqError(error, 'unsupported')) return null;
             throw error;
@@ -419,7 +419,7 @@ export const createQqExplore = (): FoliumSourceExplore => {
     };
 
     const firstPage = async (listened: FoliumSourceSong[]): Promise<FoliumSourceExplorePage> => {
-        // 停用的会话（isQqSessionParked）请求不带，照游客读。
+        // 停用的會話（isQqSessionParked）請求不帶，照遊客讀。
         const signedIn = hasUsableQqSession();
         if (hadAccount !== undefined && hadAccount !== signedIn) {
             memory = newMemory();
@@ -450,7 +450,7 @@ export const createQqExplore = (): FoliumSourceExplore => {
         page = read;
         console.log(`[QQ] Explore page: ${sections.length} shelves, ${countOf(sections)} entries; ${signedIn ? 'signed in' : 'a guest: no daily songs, no similar songs and no radio'}`);
         if (sections.length === 0) {
-            // 第一页什么都没有：直接给后面第一个有栏的部分。整页都读不到才算失败（EXPLORE_ADAPTER.md 规则 6）。
+            // 第一頁什麼都沒有：直接給後面第一個有欄的部分。整頁都讀不到才算失敗（EXPLORE_ADAPTER.md 規則 6）。
             const rest = await madeHere(read, 0, failures);
             if (rest.sections.length === 0 && failures.length > 0) throw failures[0];
             return { ...rest, refreshReadsAnew: true };
@@ -473,7 +473,7 @@ export const createQqExplore = (): FoliumSourceExplore => {
             if (words.startsWith(PART)) return madeHere(page, Number(words.slice(PART.length)) || 0);
             return { sections: [] };
         },
-        // 一栏的「更多」：接着它交出的往下给。（换一批不走这里：第一页说了换一批要整页重读。）
+        // 一欄的「更多」：接著它交出的往下給。（換一批不走這裡：第一頁說了換一批要整頁重讀。）
         async getSectionItems(cursor): Promise<{ items: FoliumSourceExploreItem[]; moreCursor?: string }> {
             const read = page;
             const words = wordsIn(cursor);
@@ -490,7 +490,7 @@ export const createQqExplore = (): FoliumSourceExplore => {
                 const held = read.held.get(scope) ?? [];
                 const end = place + BATCH;
                 const items = held.slice(place, end);
-                // 算这次读取交过的：下一次读取先给没展开到的。
+                // 算這次讀取交過的：下一次讀取先給沒展開到的。
                 read.memory.handedOut.note(scope, items.map(keyOf));
                 console.log(`[QQ] Explore shelf ${scope}: ${items.length} further entries from place ${place}, ${Math.max(0, held.length - end)} after them`);
                 return { items, ...(end < held.length ? { moreCursor: stamp(read, `${HELD}${end} ${scope}`) } : {}) };
@@ -500,7 +500,7 @@ export const createQqExplore = (): FoliumSourceExplore => {
                 const batch = await readPaged(key, from);
                 if (read !== page) return { items: [] };
                 const goesOn = batch.hasMore && batch.items.length > 0;
-                // 下一次读取接着「更多」读到的地方；读到头就从头再来。
+                // 下一次讀取接著「更多」讀到的地方；讀到頭就從頭再來。
                 read.memory.reached.set(key, goesOn ? batch.next : 0);
                 console.log(`[QQ] Explore shelf ${key}: ${batch.items.length} further entries from place ${from}${goesOn ? '' : ', the last of the list'}`);
                 return { items: batch.items, ...(goesOn ? { moreCursor: stamp(read, `${PAGED}${batch.next} ${key}`) } : {}) };

@@ -1,5 +1,5 @@
 // .github/scripts/triage/io/notify.mjs
-// 熔断 / 余额不足时通知维护者：维护一条固定标题的通知 issue，每个熔断窗口只追加一条评论。
+// 熔斷 / 餘額不足時通知維護者：維護一條固定標題的通知 issue，每個熔斷視窗只追加一條評論。
 
 import { parseMarker, renderBreakerNotice } from '../lib/comments.mjs';
 import { executePlan } from './execute.mjs';
@@ -15,7 +15,7 @@ export async function notifyMaintainers(gh, config, { windowKey, reasons, now })
             body: '本 issue 由 triage bot 维护：LLM 熔断或 DeepSeek 余额不足时会在这里留言。确认处理后可以关闭，下次触发时会重新开一条。',
         });
         number = created.data.number;
-        // 自己开的通知 issue 不参与 triage。
+        // 自己開的通知 issue 不參與 triage。
         const plan = createPlan(number, 'issue');
         plan.labelsAdd.push('bot: skip');
         await executePlan(gh, plan, config, { comments: [] });

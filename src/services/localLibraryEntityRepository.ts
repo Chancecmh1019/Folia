@@ -27,18 +27,18 @@ type LocalLibraryCatalogSnapshot = {
 const CATALOG_TABLE_NAMES = ['local_library_entities', 'local_library_assignments'] as const;
 const catalogPartPrefixes = CATALOG_TABLE_NAMES.map(tableName => `idb://${appDatabase.name}/${tableName}/`);
 
-// 进行中或已完成的目录快照读取；目录两张表任何一次写提交后清空。
+// 進行中或已完成的目錄快照讀取；目錄兩張表任何一次寫提交後清空。
 let cachedCatalogSnapshot: Promise<LocalLibraryCatalogSnapshot> | null = null;
 
-/** 丢弃缓存的目录快照，下一次读取重新访问 IndexedDB。 */
+/** 丟棄快取的目錄快照，下一次讀取重新訪問 IndexedDB。 */
 export const invalidateLocalLibraryCatalogSnapshot = (): void => {
   cachedCatalogSnapshot = null;
 };
 
-// storagemutated 在写事务提交后触发，覆盖 put / bulkPut / delete / clear，也覆盖 clearAllData 删库重建
-// （重建时 Dexie 以全部表为范围触发一次）和其它标签页经 BroadcastChannel 传来的写入。
-// 在提交后而不是写入时失效：写入时失效的话，提交前开始的读还会把旧数据重新放回缓存。
-// 页面从 bfcache 恢复时 Dexie 发的是 { all }，不带表名，期间别的标签页可能写过目录，同样要失效。
+// storagemutated 在寫事務提交後觸發，覆蓋 put / bulkPut / delete / clear，也覆蓋 clearAllData 刪庫重建
+// （重建時 Dexie 以全部表為範圍觸發一次）和其它標籤頁經 BroadcastChannel 傳來的寫入。
+// 在提交後而不是寫入時失效：寫入時失效的話，提交前開始的讀還會把舊資料重新放回快取。
+// 頁面從 bfcache 恢復時 Dexie 發的是 { all }，不帶表名，期間別的標籤頁可能寫過目錄，同樣要失效。
 Dexie.on('storagemutated', parts => {
   if ('all' in parts || Object.keys(parts).some(part => catalogPartPrefixes.some(prefix => part.startsWith(prefix)))) {
     invalidateLocalLibraryCatalogSnapshot();
@@ -57,9 +57,9 @@ const readLocalLibraryCatalogSnapshot = (): Promise<LocalLibraryCatalogSnapshot>
 /**
  * Reads both entity tables in one transaction so consumers never combine different catalog revisions.
  *
- * 结果在目录表下一次写提交前一直复用：每次切本地歌都要读它，两张表随曲库线性增长，整表读放在出声前太贵。
- * 返回的数组和对象被所有调用方共享，只读使用，不要原地修改。
- * 在 Dexie 事务里调用时不走缓存：事务内自己的写还没提交，缓存看不到。
+ * 結果在目錄表下一次寫提交前一直複用：每次切本地歌都要讀它，兩張表隨曲庫線性增長，整表讀放在出聲前太貴。
+ * 返回的陣列和物件被所有呼叫方共享，只讀使用，不要原地修改。
+ * 在 Dexie 事務裡呼叫時不走快取：事務內自己的寫還沒提交，快取看不到。
  */
 export const getLocalLibraryCatalogSnapshot = async (): Promise<LocalLibraryCatalogSnapshot> => {
   if (Dexie.currentTransaction) return await readLocalLibraryCatalogSnapshot();
@@ -67,7 +67,7 @@ export const getLocalLibraryCatalogSnapshot = async (): Promise<LocalLibraryCata
 
   const pending = readLocalLibraryCatalogSnapshot();
   cachedCatalogSnapshot = pending;
-  // 读失败不缓存；读的过程中目录被写过时，上面的监听已经把 cachedCatalogSnapshot 清掉，这次结果只交给本次调用方。
+  // 讀失敗不快取；讀的過程中目錄被寫過時，上面的監聽已經把 cachedCatalogSnapshot 清掉，這次結果只交給本次呼叫方。
   pending.catch(() => {
     if (cachedCatalogSnapshot === pending) cachedCatalogSnapshot = null;
   });

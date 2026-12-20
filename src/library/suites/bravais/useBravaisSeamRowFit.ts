@@ -2,20 +2,20 @@ import { useLayoutEffect, useState, type RefObject } from 'react';
 import type { BravaisSeamTabsFit } from './useBravaisSeamTabsFit';
 
 // src/library/suites/bravais/useBravaisSeamRowFit.ts
-// 信息条横向时首页横条（BravaisSeamHomeRow）放不放得下：与竖的窄缝（useBravaisSeamTabsFit）同一套退让顺序，量的是宽度。
-// 横条里只有「导航段」（「书库」、页签、扫描进度、二级切换、直达入口、管理隐藏、状态）与账户入口会随级别变宽变窄；
-// 折叠、过滤位、工具格、展开按钮是自然宽度。退让：带「书库」→ 不带 → 直达入口挪进「⋯」→ 账户入口只留头像 → 页签与
-// 激活的二级切换缩成一个字 → 还放不下，导航段在里面横向滚（overflowing）。账户名先于页签让位：页签是首页的导航，名字在
-// 头像的 title / aria-label 里仍在。
-// 各级要多宽量的是看不见的测量副本（与导航段同一身样式，width: max-content）；扫描进度、管理隐藏、状态不随级别变，量
-// 此刻的（data-bravais-row-extra）。可用宽度 = 横条内容宽 − 其余各段 − 段间距，与此刻是哪一级无关，所以不会来回跳。
-// 方案 C（2026-11-13）：工具格前面多了「本页」一组（目录、导入文件夹、刷新……），它也占横条的宽。账户入口只留头像之后、
-// 页签缩成一个字之前，本页一格一格地让进「⋯」（pageRows 在横条里就是格数，一行一格）；可用宽度按本页一组不画折算。
+// 資訊條橫向時首頁橫條（BravaisSeamHomeRow）放不放得下：與豎的窄縫（useBravaisSeamTabsFit）同一套退讓順序，量的是寬度。
+// 橫條裡只有「導航段」（「書庫」、頁籤、掃描進度、二級切換、直達入口、管理隱藏、狀態）與賬戶入口會隨級別變寬變窄；
+// 摺疊、過濾位、工具格、展開按鈕是自然寬度。退讓：帶「書庫」→ 不帶 → 直達入口挪進「⋯」→ 賬戶入口只留頭像 → 頁籤與
+// 啟用的二級切換縮成一個字 → 還放不下，導航段在裡面橫向滾（overflowing）。賬戶名先於頁籤讓位：頁籤是首頁的導航，名字在
+// 頭像的 title / aria-label 裡仍在。
+// 各級要多寬量的是看不見的測量副本（與導航段同一身樣式，width: max-content）；掃描進度、管理隱藏、狀態不隨級別變，量
+// 此刻的（data-bravais-row-extra）。可用寬度 = 橫條內容寬 − 其餘各段 − 段間距，與此刻是哪一級無關，所以不會來回跳。
+// 方案 C（2026-11-13）：工具格前面多了「本頁」一組（目錄、匯入資料夾、重新整理……），它也佔橫條的寬。賬戶入口只留頭像之後、
+// 頁籤縮成一個字之前，本頁一格一格地讓進「⋯」（pageRows 在橫條裡就是格數，一行一格）；可用寬度按本頁一組不畫折算。
 
-/** 横条的退让结果：竖的窄缝那几项，加上账户入口是否只留头像（pageRows 在横条里是本页画几格）。 */
+/** 橫條的退讓結果：豎的窄縫那幾項，加上賬戶入口是否只留頭像（pageRows 在橫條裡是本頁畫幾格）。 */
 export type BravaisSeamRowFit = BravaisSeamTabsFit & { accountCompact: boolean };
 
-/** 各级导航段测量副本的宽度（不含扫描进度、管理隐藏、状态）。 */
+/** 各級導航段測量副本的寬度（不含掃描進度、管理隱藏、狀態）。 */
 export type BravaisSeamRowWidths = {
     titled: number;
     untitled: number;
@@ -23,7 +23,7 @@ export type BravaisSeamRowWidths = {
     short: number;
 };
 
-/** 由测量值定级（纯函数）：第一个放得下的级别；都放不下时取最窄的一级并在导航段里滚。 */
+/** 由測量值定級（純函式）：第一個放得下的級別；都放不下時取最窄的一級並在導航段裡滾。 */
 export const resolveSeamRowFit = ({
     available,
     extras,
@@ -31,14 +31,14 @@ export const resolveSeamRowFit = ({
     account,
     pageWidths = [0],
 }: {
-    /** 导航段与账户入口一共能用的宽度。 */
+    /** 導航段與賬戶入口一共能用的寬度。 */
     available: number;
-    /** 扫描进度、管理隐藏、状态（含它们前面的段间距）。 */
+    /** 掃描進度、管理隱藏、狀態（含它們前面的段間距）。 */
     extras: number;
     nav: BravaisSeamRowWidths;
-    /** 账户入口带名字 / 只留头像的宽度（没有账户入口时都是 0）。 */
+    /** 賬戶入口帶名字 / 只留頭像的寬度（沒有賬戶入口時都是 0）。 */
     account: { full: number; compact: number };
-    /** 本页一组画 n 格时占的宽（下标是格数，[0] 是 0；含它与工具格之间的间距）。available 按本页一组不画算。 */
+    /** 本頁一組畫 n 格時佔的寬（下標是格數，[0] 是 0；含它與工具格之間的間距）。available 按本頁一組不畫算。 */
     pageWidths?: readonly number[];
 }): BravaisSeamRowFit => {
     const max = pageWidths.length - 1;
@@ -54,7 +54,7 @@ export const resolveSeamRowFit = ({
 
 const FITS: BravaisSeamRowFit = { level: 'titled', shortcuts: true, accountCompact: false, pageRows: Number.POSITIVE_INFINITY, overflowing: false };
 
-/** 本页一组与后面工具格之间的间距：本页一组的右外边距 + 工具格那一段的列间距（bravaisSeamRow.css）。 */
+/** 本頁一組與後面工具格之間的間距：本頁一組的右外邊距 + 工具格那一段的列間距（bravaisSeamRow.css）。 */
 const PAGE_ROW_GAP = 19;
 
 const widthOf = (element: Element | null) => (element ? element.getBoundingClientRect().width : 0);
@@ -66,15 +66,15 @@ export const useBravaisSeamRowFit = ({
     measureRef,
     pageCells = 0,
 }: {
-    /** 整条横条（flex 一行）。 */
+    /** 整條橫條（flex 一行）。 */
     rowRef: RefObject<HTMLElement | null>;
-    /** 导航段（唯一可伸缩、放不下时在里面滚的一段）。 */
+    /** 導航段（唯一可伸縮、放不下時在裡面滾的一段）。 */
     navRef: RefObject<HTMLElement | null>;
-    /** 此刻的账户入口（没有时为 null）。 */
+    /** 此刻的賬戶入口（沒有時為 null）。 */
     accountRef: RefObject<HTMLElement | null>;
-    /** 测量副本的容器：里面是 data-bravais-row-measure="titled|untitled|no-shortcuts|short|account-full|account-compact"。 */
+    /** 測量副本的容器：裡面是 data-bravais-row-measure="titled|untitled|no-shortcuts|short|account-full|account-compact"。 */
     measureRef: RefObject<HTMLElement | null>;
-    /** 本页一组最多几格。 */
+    /** 本頁一組最多幾格。 */
     pageCells?: number;
 }): BravaisSeamRowFit => {
     const [fit, setFit] = useState<BravaisSeamRowFit>(FITS);
@@ -96,9 +96,9 @@ export const useBravaisSeamRowFit = ({
                 count += 1;
                 if (child !== nav && child !== accountRef.current) others += widthOf(child);
             }
-            // 没有账户入口时副本也是空的（宽 0），段间距少算一个。
+            // 沒有賬戶入口時副本也是空的（寬 0），段間距少算一個。
             const hasAccount = Boolean(accountRef.current);
-            // 本页一组（在工具格那一段里）：格宽与格距取工具格，此刻画着的宽折回可用宽里。
+            // 本頁一組（在工具格那一段裡）：格寬與格距取工具格，此刻畫著的寬折回可用寬裡。
             const tools = row.querySelector<HTMLElement>('.bravais-seam-tools:not(.is-page)');
             const page = row.querySelector<HTMLElement>('.bravais-seam-tools.is-page');
             const cell = widthOf(tools?.querySelector('.bravais-seam-icon:not(.is-wide)') ?? null);
@@ -126,7 +126,7 @@ export const useBravaisSeamRowFit = ({
         for (const child of Array.from(row.children)) if (child !== nav) observer.observe(child);
         for (const child of Array.from(measureBox.children)) observer.observe(child);
         for (const extra of Array.from(nav.querySelectorAll('[data-bravais-row-extra]'))) observer.observe(extra);
-        // 扫描进度、管理隐藏、状态、过滤位会出现 / 消失：子节点变了重新挂观察。
+        // 掃描進度、管理隱藏、狀態、過濾位會出現 / 消失：子節點變了重新掛觀察。
         const mutations = new MutationObserver(() => {
             observer.disconnect();
             observer.observe(row);

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BRAVAIS_SEAM_TITLE_DRAG_PX, shouldToggleSeamFromTitle } from '@/library/suites/bravais/bravaisSeamTitleClick';
 
 // test/unit/library/bravais/bravaisSeamTitleClick.test.ts
-// 点缝里的竖排标题切换开口（fb10）：键盘激活总是切；指针点按在原地松开才切，拖了一段或有文字选区时不切。
+// 點縫裡的豎排標題切換開口（fb10）：鍵盤啟用總是切；指標點按在原地鬆開才切，拖了一段或有文字選區時不切。
 
 const at = { x: 100, y: 200 };
 

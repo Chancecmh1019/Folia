@@ -5,9 +5,9 @@ import type { Container, GlProgram, GlProgramData, Renderer, Shader, WebGLRender
 // and without holding the page. Pixi links a program the first time it draws with it and at once
 // asks whether the link worked; the answer waits for the GPU process. A program whose vertex source
 // is not GLSL ES 3.00 it then links a second time, its attributes bound in name order, and the next
-// question waits for that link too. So the first frame of 商籁, 凝彩 and 绘光 held the main thread for
+// question waits for that link too. So the first frame of 商籟, 凝彩 and 繪光 held the main thread for
 // each of their programs in turn, twice: 32 to 52 ms a start on a fast PC, 55 to 190 ms on four slow
-// cores, and 850 ms there the first time 绘光 was drawn (its light field compiles for hundreds of ms).
+// cores, and 850 ms there the first time 繪光 was drawn (its light field compiles for hundreds of ms).
 // Here every program the stage is seen to draw with is handed to the GPU process together, its
 // attributes already bound as Pixi binds them, the page goes on while they link side by side
 // (KHR_parallel_shader_compile), and each is given to the renderer once linked, as Pixi would have
@@ -39,7 +39,7 @@ interface PendingLink {
 
 /**
  * The programs `stage` draws with that can be seen before it is drawn: each filter's, and those of
- * the passes a filter keeps as fields (Pixi's blur, 绘光's bloom); a mesh's shader; the shader of
+ * the passes a filter keeps as fields (Pixi's blur, 繪光's bloom); a mesh's shader; the shader of
  * Graphics; the back buffer's, where the renderer uses one; and the batch program text and sprites
  * draw with.
  */

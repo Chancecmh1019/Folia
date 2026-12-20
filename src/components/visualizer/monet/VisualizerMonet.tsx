@@ -55,7 +55,7 @@ const VisualizerMonet: React.FC<VisualizerMonetProps> = (props) => {
     } = props;
     const { t } = useTranslation();
     const tooltipTheme = useMemo(() => ({ isDaylight: props.isDaylight ?? false }), [props.isDaylight]);
-    // 底部音频条的分辨率倍数（#929）：全局挡位叠上这个样式的覆盖；预览不跟。
+    // 底部音訊條的解析度倍數（#929）：全域性擋位疊上這個樣式的覆蓋；預覽不跟。
     const renderQuality = useLyricRenderQuality(monetTuning.render);
     const audioRenderScale = isPreviewMode ? 1 : renderQuality.scale;
 
@@ -98,11 +98,11 @@ const VisualizerMonet: React.FC<VisualizerMonetProps> = (props) => {
 
     const handleSetMonetTuning = onMonetTuningChange;
 
-    // 歌词左右镜像（#1124）：肖像在左、文字靠右，整幅画面左右对称。`side` 把原版里朝右的量翻过来。
+    // 歌詞左右映象（#1124）：肖像在左、文字靠右，整幅畫面左右對稱。`side` 把原版裡朝右的量翻過來。
     const mirrored = monetTuning.mirrorLayout === true;
     const side = mirrored ? -1 : 1;
     const showPortrait = monetTuning.portraitSource !== 'none';
-    // 歌曲描述和拖动按钮：自动隐藏（鼠标移上去才出现）、常显、隐藏。
+    // 歌曲描述和拖動按鈕：自動隱藏（滑鼠移上去才出現）、常顯、隱藏。
     const descriptionVisibility = resolveMonetChromeVisibility(monetTuning.descriptionVisibility, monetTuning.showDescription);
     const hangerVisibility = resolveMonetChromeVisibility(monetTuning.portraitHangerVisibility, monetTuning.showPortraitDragHanger);
 

@@ -1,13 +1,13 @@
 import { FLAKE_FLOATS } from './nebbiaSnowGl';
 
 // src/components/visualizer/nebbia/nebbiaSnowFall.ts
-// 融雪窗外正在下的雪（nebbiaSnow.ts 用）：远、中两层一直往下落，远的小、糊、淡、慢，中的大一点、清楚一点；
-// 跟着车速往后斜（越快越斜），左右轻轻晃，转得慢。落出画面从顶上再来。排成和玻璃上的雪一样的实例（nebbiaSnowGl.ts 画），
-// 飘过来的进度当糊的程度用（进度小 = 糊）。贴上玻璃的雪从中层里出（nebbiaSnow.ts 的 newFlake）。
+// 融雪窗外正在下的雪（nebbiaSnow.ts 用）：遠、中兩層一直往下落，遠的小、糊、淡、慢，中的大一點、清楚一點；
+// 跟著車速往後斜（越快越斜），左右輕輕晃，轉得慢。落出畫面從頂上再來。排成和玻璃上的雪一樣的例項（nebbiaSnowGl.ts 畫），
+// 飄過來的進度當糊的程度用（進度小 = 糊）。貼上玻璃的雪從中層裡出（nebbiaSnow.ts 的 newFlake）。
 
 interface Falling { x: number; y: number; r: number; rot: number; spin: number; row: number; vy: number; sa: number; sf: number; sp: number }
 
-/** 两层：画面 1280×720、雪量 1 时几片，半径、下落速度（画面高 1000 时），透明度，糊的程度（飘过来的进度，越小越糊），左右晃的幅度。 */
+/** 兩層：畫面 1280×720、雪量 1 時幾片，半徑、下落速度（畫面高 1000 時），透明度，糊的程度（飄過來的進度，越小越糊），左右晃的幅度。 */
 const LAYERS = [
     { n: 240, r: [0.9, 1.7], vy: [45, 75], alpha: 0.3, p: 0.2, sway: [1, 3] },
     { n: 70, r: [2, 3.2], vy: [95, 140], alpha: 0.5, p: 0.55, sway: [2, 5] },
@@ -15,9 +15,9 @@ const LAYERS = [
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
-/** 车速带的风：比车速涨得快（和贴玻璃的雪用同一个）。 */
+/** 車速帶的風：比車速漲得快（和貼玻璃的雪用同一個）。 */
 const gustOf = (wind: number) => wind * (1 + 0.5 * (wind - 1));
-/** 风把雪往后（画面左边）带：每往下落 1 像素横着走几像素。 */
+/** 風把雪往後（畫面左邊）帶：每往下落 1 畫素橫著走幾畫素。 */
 export const slantOf = (wind: number) => -0.45 * Math.max(0, gustOf(wind));
 
 export class NebbiaSnowFall {
@@ -33,7 +33,7 @@ export class NebbiaSnowFall {
 
     get count() { return this.layers[0].length + this.layers[1].length; }
 
-    /** 走 dt 秒：amount 是雪量（tuning.snow，0 = 不下），wind 是车速；片数按画面大小和雪量补足、多了从末尾去掉。 */
+    /** 走 dt 秒：amount 是雪量（tuning.snow，0 = 不下），wind 是車速；片數按畫面大小和雪量補足、多了從末尾去掉。 */
     step(dt: number, amount: number, wind: number) {
         const { W, H, k } = this, slant = slantOf(wind), area = W * H / (1280 * 720);
         LAYERS.forEach((spec, li) => {
@@ -46,7 +46,7 @@ export class NebbiaSnowFall {
                 f.x += f.vy * slant * dt;
                 f.rot += f.spin * dt;
                 if (f.y > H + m) Object.assign(f, this.make(li, -m));
-                // 被风横着带出去的从另一边进来
+                // 被風橫著帶出去的從另一邊進來
                 if (f.x < -m) f.x += W + 2 * m; else if (f.x > W + m) f.x -= W + 2 * m;
             }
         });
@@ -61,7 +61,7 @@ export class NebbiaSnowFall {
         };
     }
 
-    /** 排进 out（从第 0 片起）：远层在前（先画、在底下）。 */
+    /** 排進 out（從第 0 片起）：遠層在前（先畫、在底下）。 */
     pack(out: Float32Array, t: number) {
         let o = 0;
         LAYERS.forEach((spec, li) => {

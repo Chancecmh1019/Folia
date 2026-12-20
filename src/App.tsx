@@ -549,7 +549,7 @@ export default function App() {
         }),
         [lyricLineRules, lyricStaffPolicy, lyricStaffMinDwellSeconds, lyricStaffAbsorbMode, lyricStaffPattern],
     );
-    // 保存过滤设置后要用新设置重新铺一遍当前歌词，而此时闭包里的 setLyrics 还是旧的。
+    // 儲存過濾設定後要用新設定重新鋪一遍當前歌詞，而此時閉包裡的 setLyrics 還是舊的。
     const setLyricsRef = useRef(setLyrics);
     setLyricsRef.current = setLyrics;
     const setLyricsStable = useCallback((nextLyrics: LyricData | null) => setLyricsRef.current(nextLyrics), []);
@@ -768,8 +768,8 @@ export default function App() {
 
     // Every platform's account is read and signed out of through omni (services/onlineMusic/account/),
     // NetEase like the others.
-    // 在线账户 controller（Library v2 · A4）：登录、选平台、切换确认与登出都在 core，App 只交出退出与退出前的那一问
-    // （useProviderSignOut），以及平台换了时的播放器端口（切换退出私人 FM，退出登录移出那个平台的歌）。端口读的句柄都是稳定引用，建一次。
+    // 線上賬戶 controller（Library v2 · A4）：登入、選平臺、切換確認與登出都在 core，App 只交出退出與退出前的那一問
+    // （useProviderSignOut），以及平臺換了時的播放器埠（切換退出私人 FM，退出登入移出那個平臺的歌）。埠讀的控制程式碼都是穩定引用，建一次。
     const { confirmLogout, signOut, dialog: signOutDialog } = useProviderSignOut();
     const [providerSwitchCleanup] = useState(() => createLibraryAccountSwitchCleanupPort(() => ({
         audioRef,
@@ -788,11 +788,11 @@ export default function App() {
         () => resolveActiveProviderSummary(onlineProviders, activeProviderId),
         [activeProviderId, onlineProviders],
     );
-    // 保留 App 对整张账户表的订阅（原先 useOnlineProviderPlatform 订阅它）：底栏与命令面板的收藏心形
-    // （resolveSongLiked → omni.isSongLiked）经 getState 读各平台的 likedSongIds，账户摘要里没有它，
-    // 只订阅 controller 快照的话收藏之后心形不会当场更新。取值没有用处。
+    // 保留 App 對整張賬戶表的訂閱（原先 useOnlineProviderPlatform 訂閱它）：底欄與命令面板的收藏心形
+    // （resolveSongLiked → omni.isSongLiked）經 getState 讀各平臺的 likedSongIds，賬戶摘要裡沒有它，
+    // 只訂閱 controller 快照的話收藏之後心形不會當場更新。取值沒有用處。
     useOnlineProviderAccountStore(state => state.accounts);
-    // 面板账户页的「同步数据」：经账户 controller 同步当前平台（和登录窗口账号那一幅同一条路，同一时间一个）。
+    // 面板賬戶頁的「同步資料」：經賬戶 controller 同步當前平臺（和登入視窗賬號那一幅同一條路，同一時間一個）。
     const isProviderSyncing = useLibraryAccountSelector(accountController, selectAccountSyncPending);
     const handleActiveProviderSyncData = useCallback(() => {
         void syncAccountData(accountController, activeProviderId, t);
@@ -1080,7 +1080,7 @@ export default function App() {
         setStatusMsg({ type: 'error', text: t('search.catalogUnavailable') });
     }, [navigateToCollection, setStatusMsg, t]);
     const handleSearchResultCollectionOpen = useCallback((collection: SearchCollectionResult) => {
-        // 本地与 Navidrome 的结果本来就是集合描述；在线平台的 omni 集合要转一下。
+        // 本地與 Navidrome 的結果本來就是集合描述；線上平臺的 omni 集合要轉一下。
         navigateToCollection(
             isLibrarySearchCollection(collection) ? collection : createSearchResultCollection(collection),
             'search',
@@ -1112,7 +1112,7 @@ export default function App() {
         const local = localSongs.find(candidate => candidate.id === song.localRef.songId);
         return getLocalSongArrayBuffer((local ?? song) as unknown as LocalSong);
     }, [localSongs]);
-    // The same reader for every analyser (analysis/trackAudio.ts): 智能动感模式 and automix's
+    // The same reader for every analyser (analysis/trackAudio.ts): 智慧動感模式 and automix's
     // profile read a local track that has no URL in hand through it too.
     useEffect(() => {
         registerLocalTrackFileReader(getLocalStemBytes);
@@ -1148,7 +1148,7 @@ export default function App() {
     });
 
     automixRef.current = automix;
-    // 分轨调音台：automix 关着、不在 HiFi / 外部播放器上时，在 deck 上按四轨强度改写元素的声音（services/stemMixer）。
+    // 分軌調音臺：automix 關著、不在 HiFi / 外部播放器上時，在 deck 上按四軌強度改寫元素的聲音（services/stemMixer）。
     useStemMixer({
         audioRef,
         audioContextRef,
@@ -1223,7 +1223,7 @@ export default function App() {
         mode: stageTrackPillMode,
         view: currentView,
         showOnHome: stageTrackPillOnHome,
-        // bravais 的墙与 Lattice 同类：卡片在墙上常在，不看「在首页显示」（2026-10-10）。
+        // bravais 的牆與 Lattice 同類：卡片在牆上常在，不看「在首頁顯示」（2026-10-10）。
         homeIsWall: isWallLibrarySuite(activeLibrarySuiteId),
     });
 
@@ -1635,16 +1635,16 @@ export default function App() {
         playbackRoute,
         stageActiveEntryKind,
     ]);
-    // 播放页空闲时连指针一起隐藏。复用控制栏的自动隐藏时钟（3 秒无鼠标移动），不新开计时器：
-    // 只有「自动隐藏」模式下才成立，`always-hidden` 是常驻隐藏、没有唤回时机，不参与。
-    // 点击穿透（桌面宠物）也排除：那种状态下控制栏被钉成隐藏、鼠标移动不再唤回，跟着它走会把
-    // 指针永久藏掉；而真正穿透时画的是下层窗口的指针，隐藏本来也没有收益。
+    // 播放頁空閒時連指標一起隱藏。複用控制欄的自動隱藏時鐘（3 秒無滑鼠移動），不新開計時器：
+    // 只有「自動隱藏」模式下才成立，`always-hidden` 是常駐隱藏、沒有喚回時機，不參與。
+    // 點選穿透（桌面寵物）也排除：那種狀態下控制欄被釘成隱藏、滑鼠移動不再喚回，跟著它走會把
+    // 指標永久藏掉；而真正穿透時畫的是下層視窗的指標，隱藏本來也沒有收益。
     const shouldHidePlayerCursor = isPlayerView
         && autoHideCursorWithPlayerChrome
         && playerChromeVisibilityMode === 'auto-hide'
         && !isMainWindowClickThroughEnabled
         && isPlayerChromeHidden;
-    // 独立隐藏指针：空闲一段就自己藏起来，控制栏保持显示。与控制栏的自动隐藏互不依赖，谁满足谁藏。
+    // 獨立隱藏指標：空閒一段就自己藏起來，控制欄保持顯示。與控制欄的自動隱藏互不依賴，誰滿足誰藏。
     const idleCursorHidden = useIdleCursorHide(isPlayerView && hideCursorWhenIdle && !isMainWindowClickThroughEnabled);
     const isSettingsModalOpen = settingsModalState.isOpen;
     const {
@@ -2062,7 +2062,7 @@ export default function App() {
             return;
         }
 
-        // Not lyricCurrentTime itself: 后台节流 holds that still while the window is hidden and playback runs on.
+        // Not lyricCurrentTime itself: 後臺節流 holds that still while the window is hidden and playback runs on.
         const playbackTime = Math.max(0, lyricTimeSec + currentTime.get() - readLiveLyricTime());
         if (activePlaybackContext === 'stage' && stageActiveEntryKind === 'lyrics' && !audioSrc) {
             syncStageLyricsClock(playbackTime, duration, playerState, stageLyricsClockRef.current.startTimeSec);
@@ -2168,7 +2168,7 @@ export default function App() {
         setStatusMsg({ type: 'error', text: t('search.catalogUnavailable') });
     }, [navigateToCollection, setStatusMsg, t]);
 
-    // 两面墙（bravais 与 Lattice）右下角工具面板的宿主动作：命令面板的同一套命令与队列操作，host 身份稳定。
+    // 兩面牆（bravais 與 Lattice）右下角工具面板的宿主動作：命令面板的同一套命令與佇列操作，host 身份穩定。
     const wallToolsHost = useAppWallToolsHost({
         invokeCommandById: commandPalette.invokeCommandById,
         canInvokeCommandById: commandPalette.canInvokeCommandById,
@@ -2184,7 +2184,7 @@ export default function App() {
         clearQueue,
         saveCurrentQueueAsPlaylist,
     });
-    // 遥控窗口展开的队列：点歌、下一首播放、移到末尾、移除，走浮岛的同一组队列动作。
+    // 遙控視窗展開的佇列：點歌、下一首播放、移到末尾、移除，走浮島的同一組佇列動作。
     useRemoteQueueCommands(wallToolsHost, playQueue, isNowPlayingControlDisabledRef);
     const homeModel = useHomeModel({
         account: accountController,
@@ -2236,7 +2236,7 @@ export default function App() {
     const playerDisplayQueue = useMemo(() => (
         playQueue.map(song => applyLocalLibraryEntityDisplay(song, localLibraryCatalog, playerDisplayCatalogIndex))
     ), [localLibraryCatalog, playQueue, playerDisplayCatalogIndex]);
-    // 搜索结果同样在展示时按当前目录重算：结果是提交那一刻的快照，导入后紧接着搜，实体目录可能还没加载完。
+    // 搜尋結果同樣在展示時按當前目錄重算：結果是提交那一刻的快照，匯入後緊接著搜，實體目錄可能還沒載入完。
     const resolveSearchResultDisplay = useCallback((track: UnifiedSong) => (
         track.isLocal
             ? applyLocalLibraryEntityDisplay(track, localLibraryCatalog, playerDisplayCatalogIndex)
@@ -2390,12 +2390,12 @@ export default function App() {
 
     // Optimize background layout cost: completely hide home surface when player is active.
     // Keep the mount state separate from opacity so transparent player mode never reveals Home during delayed unmount.
-    // 翻牌交接（资料库墙 ↔ Lattice，设计稿 §7「进入队列」）：director 在视图切换的同一刻开会话，这里按会话决定首页层 /
-    // Lattice 要不要留着、visualizer 要不要垫着。grid / TUI 没有会话，下面的一切照旧。
+    // 翻牌交接（資料庫牆 ↔ Lattice，設計稿 §7「進入佇列」）：director 在檢視切換的同一刻開會話，這裡按會話決定首頁層 /
+    // Lattice 要不要留著、visualizer 要不要墊著。grid / TUI 沒有會話，下面的一切照舊。
     useWallHandoffDirector();
     const wallHandoffSession = useWallHandoffStore(state => state.session);
     const wallHandoff = resolveWallHandoffPresentation(wallHandoffSession);
-    // 首页墙能交接（bravais 的 stage 挂着）时空闲里先把 Lattice 的 chunk 取下来：第一次进 Lattice 也不用等它加载才开翻。
+    // 首頁牆能交接（bravais 的 stage 掛著）時空閒裡先把 Lattice 的 chunk 取下來：第一次進 Lattice 也不用等它載入才開翻。
     const hasHomeWallPeer = useWallHandoffStore(state => state.homePeer !== null);
     useEffect(() => {
         if (!hasHomeWallPeer) return undefined;
@@ -2423,8 +2423,8 @@ export default function App() {
             return () => clearTimeout(timer);
         }
     }, [shouldKeepHomeMounted, holdsHomeForFlight]);
-    // 资料库 stage 完全遮挡播放页时（bravais 实色档，stage 自己报告）也卸载 visualizer：首页淡入结束后才卸载，
-    // 首页一被面板盖住 / 离开就立即重挂；设置弹窗盖着时首页仍显示在遮罩下面，不重挂。App 只认报告，不认识 suite。
+    // 資料庫 stage 完全遮擋播放頁時（bravais 實色檔，stage 自己報告）也解除安裝 visualizer：首頁淡入結束後才解除安裝，
+    // 首頁一被面板蓋住 / 離開就立即重掛；設定彈窗蓋著時首頁仍顯示在遮罩下面，不重掛。App 只認報告，不認識 suite。
     const libraryOccludesPlayer = useLibraryPlayerOcclusionStore(selectLibraryOccludesPlayer);
     const hasLibraryOcclusionSettled = useLibraryOcclusionSettled(shouldRevealHomeSurface && libraryOccludesPlayer);
     const shouldMountVisualizer = shouldMountPlayerVisualizer({
@@ -2436,7 +2436,7 @@ export default function App() {
         hasLibraryOcclusionSettled,
         handoffKeepsVisualizer: wallHandoff.keepsVisualizer,
     });
-    // 首页墙透出来的 visualizer 加模糊（bravais「墙后的画面」，stage 报告；只在首页墙露着时）。
+    // 首頁牆透出來的 visualizer 加模糊（bravais「牆後的畫面」，stage 報告；只在首頁牆露著時）。
     const libraryBackdropBlur = useLibraryPlayerOcclusionStore(state => selectLibraryPlayerBackdrop(state).blur);
     const blursVisualizerBackdrop = resolveVisualizerBackdropBlur({ shouldRevealHomeSurface, backdropBlur: libraryBackdropBlur });
 
@@ -2755,7 +2755,7 @@ export default function App() {
             </>}
         >
 
-            {/* 首页层、Lattice 与两面墙共用的右下角工具按钮（WallToolsDock：交接时按钮节点不重建）。 */}
+            {/* 首頁層、Lattice 與兩面牆共用的右下角工具按鈕（WallToolsDock：交接時按鈕節點不重建）。 */}
             <WallToolsDockHost host={wallToolsHost}>
             {/* Home Mount Point */}
             <div
@@ -2774,7 +2774,7 @@ export default function App() {
                     className="absolute inset-0"
                     initial={false}
                     animate={{ opacity: isHomeSurfaceRevealed ? 1 : 0 }}
-                    // 交接期间不跑整层淡入淡出：进 Lattice 时首页墙保持完全显示，回来时下面的墙要立刻是实的。
+                    // 交接期間不跑整層淡入淡出：進 Lattice 時首頁牆保持完全顯示，回來時下面的牆要立刻是實的。
                     // Come up from the wall (it has not left the screen yet), Home is shown at
                     // once too: the wall is over it, and is what fades. A fade of both at a time
                     // lets what is under them through.
@@ -2803,7 +2803,7 @@ export default function App() {
                             ? { opacity: wallHandoff.latticeOpacity.initial }
                             : false}
                         animate={{ opacity: wallHandoff.latticeOpacity?.animate ?? 1 }}
-                        // 交接期间：淡入淡出交叉用它自己的时长；翻牌交接时 Lattice 在翻完那一刻卸载，不再淡出。
+                        // 交接期間：淡入淡出交叉用它自己的時長；翻牌交接時 Lattice 在翻完那一刻解除安裝，不再淡出。
                         // Otherwise how long the layer takes to leave depends on what the wall is left
                         // for, which is known when it leaves and not before (wallLayer.ts).
                         variants={WALL_LAYER}
@@ -2859,9 +2859,9 @@ export default function App() {
             <SurfacePlaybackHost visible={currentView === 'player'} />
 
             {/* --- VISUALIZER (Background Layer & Main Click Target) --- */}
-            {/* 指针隐藏跟着控制栏的空闲时钟走，不另起一套计时：控件收起时页面上已经没有可点的东西，
-                所以指针一起消失；任何鼠标移动都会同时唤回两者。class 只挂在这个视觉层容器上，
-                弹窗、命令面板、浮动控件和标题栏按钮都是它的兄弟节点，不在作用域内。 */}
+            {/* 指標隱藏跟著控制欄的空閒時鐘走，不另起一套計時：控制元件收起時頁面上已經沒有可點的東西，
+                所以指標一起消失；任何滑鼠移動都會同時喚回兩者。class 只掛在這個視覺層容器上，
+                彈窗、命令面板、浮動控制元件和標題欄按鈕都是它的兄弟節點，不在作用域內。 */}
             {/* The visualizer is away while the wall covers it. When it is taken down and put
                 back, and when it comes up in a fade of this layer, is wallLayer.ts's. */}
             <div
@@ -2908,11 +2908,11 @@ export default function App() {
                 </Suspense>
             )}
 
-            {/* 旧版 automix 模型留在用户自选目录里时，问一次要不要删；没有就什么都不画。 */}
+            {/* 舊版 automix 模型留在使用者自選目錄裡時，問一次要不要刪；沒有就什麼都不畫。 */}
             <LegacyModelsPrompt isDaylight={isDaylight} />
 
-            {/* 思索教程。常驻的只有悬停探测和提示胶囊；教程层自己走 React.lazy，
-                animejs 不进 bootstrap chunk。 */}
+            {/* 思索教程。常駐的只有懸停探測和提示膠囊；教程層自己走 React.lazy，
+                animejs 不進 bootstrap chunk。 */}
             <PonderHost theme={theme} isDaylight={isDaylight} />
 
             {currentView === 'player' && !(isLyricMatchOpen && isLocalPlaybackSong(currentSong)) && (
@@ -2932,7 +2932,7 @@ export default function App() {
                 isFoliaSongLiked={isFoliaSongLiked}
             />
 
-            {/* 速记簿：左缘的把手与滑出的抽屉，非模态，三个视图里都在；播放页隐藏 UI 时把手跟着藏起来。 */}
+            {/* 速記簿：左緣的把手與滑出的抽屜，非模態，三個視圖裡都在；播放頁隱藏 UI 時把手跟著藏起來。 */}
             <ScratchpadHost
                 isDaylight={isDaylight}
                 playback={scratchpadPlayback}
@@ -2940,7 +2940,7 @@ export default function App() {
                 isHandleHidden={currentView === 'player' && isPlayerChromeHidden}
             />
 
-            {/* 胶囊槽位「记下这个时刻」弹出的小框：全局一份，钉在点下的那个按钮上方。 */}
+            {/* 膠囊槽位「記下這個時刻」彈出的小框：全域性一份，釘在點下的那個按鈕上方。 */}
             <SongNotePinHost />
 
             <CommandPalette
@@ -2973,7 +2973,7 @@ export default function App() {
             />
 
             <AppDialogs model={appDialogsModel} />
-            {/* 登录窗口挂在最外层：每个资料库界面（网格、Bravais、文本）都用 openLoginWindow 打开同一个窗口。 */}
+            {/* 登入視窗掛在最外層：每個資料庫介面（網格、Bravais、文本）都用 openLoginWindow 開啟同一個視窗。 */}
             <LoginHost account={accountController} />
             {signOutDialog}
             <ReleaseNotesDialog
@@ -2985,7 +2985,7 @@ export default function App() {
             <PlaybackEntryViewPrompt theme={theme} />
             <LocalFolderAccessPrompt theme={theme} />
             <QishuiRetiredPrompt />
-            {/* With 自动 AI 分词 on, segments a song that has no saved split by itself (issue #960). */}
+            {/* With 自動 AI 分詞 on, segments a song that has no saved split by itself (issue #960). */}
             <AutoLyricSegmentationHost visualizerMode={visualizerMode} isLyricsLoading={isLyricsLoading} save={lyricSegmentationActions.save} />
             <TrackEndCountdownHost enabled={stageTrackPillOnScreen && nextUpTrack !== null} duration={displayDuration} />
         </AppShell>

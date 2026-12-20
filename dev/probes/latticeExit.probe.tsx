@@ -13,7 +13,7 @@ function LatticeExitProbe() {
     const [present, setPresent] = useState(true);
     const [gone, setGone] = useState(false);
     return <div style={{ height: '100vh', position: 'relative' }} data-gone={gone}>
-        <button style={{ position: 'absolute', zIndex: 50 }} onClick={() => setPresent(false)}>离开</button>
+        <button style={{ position: 'absolute', zIndex: 50 }} onClick={() => setPresent(false)}>離開</button>
         <AnimatePresence initial={false} onExitComplete={() => setGone(true)}>
             {present && <motion.div key="lattice" style={{ position: 'absolute', inset: 0 }}
                 initial={false} exit={{ opacity: 0 }} transition={{ duration: 0.62, ease: 'easeIn' }}>

@@ -3,15 +3,15 @@ import type { ProviderCollection } from '../../../types/onlineMusic';
 import type { LibraryHomeCard, LibraryHomeRadioFeed } from './homeModel.contract';
 
 // src/library/core/home/homeCards.ts
-// 在线首页三个页签的卡片视图模型（纯函数，原样搬自 Grid3D）：账户歌单、收藏专辑、电台（私人 FM、每日推荐、
-// 推荐歌单）。卡片的 raw 是打开集合时交给描述工厂的来源对象，形状与原先一致，所以宿主收到的集合描述不变。
+// 線上首頁三個頁籤的卡片檢視模型（純函式，原樣搬自 Grid3D）：賬戶歌單、收藏專輯、電臺（私人 FM、每日推薦、
+// 推薦歌單）。卡片的 raw 是開啟集合時交給描述工廠的來源物件，形狀與原先一致，所以宿主收到的集合描述不變。
 
-/** 电台页签里的私人 FM 卡：点它直接播放，不打开集合。 */
+/** 電臺頁籤裡的私人 FM 卡：點它直接播放，不開啟集合。 */
 export const PERSONAL_FM_CARD_ID = 'personal_fm';
-/** 电台页签里的每日推荐卡。 */
+/** 電臺頁籤裡的每日推薦卡。 */
 export const DAILY_RECOMMENDATIONS_CARD_ID = 'daily_recommendations';
 
-/** 在线集合卡片上的「作者」：专辑的歌手（逗号连接），没有就用创建者昵称。 */
+/** 線上集合卡片上的「作者」：專輯的歌手（逗號連線），沒有就用建立者暱稱。 */
 export const getProviderCollectionArtistLabel = (
     collection: Pick<ProviderCollection, 'artists' | 'creator'> | null | undefined,
 ): string => {
@@ -22,7 +22,7 @@ export const getProviderCollectionArtistLabel = (
     return artists || collection?.creator?.nickname || '';
 };
 
-/** 账户歌单页签（含云盘）。 */
+/** 賬戶歌單頁籤（含雲盤）。 */
 export const buildOnlinePlaylistCards = (collections: readonly ProviderCollection[], t: TFunction): LibraryHomeCard[] => (
     collections.map(collection => ({
         id: collection.id,
@@ -36,7 +36,7 @@ export const buildOnlinePlaylistCards = (collections: readonly ProviderCollectio
     }))
 );
 
-/** 收藏专辑页签。 */
+/** 收藏專輯頁籤。 */
 export const buildOnlineAlbumCards = (albums: readonly ProviderCollection[], t: TFunction): LibraryHomeCard[] => (
     albums.map(album => ({
         id: album.id,
@@ -63,8 +63,8 @@ type RadioSource = {
 };
 
 /**
- * 电台页签：私人 FM、每日推荐排在推荐歌单前面。私人 FM 卡的描述是当前的 FM 模式（provider 支持模式时），
- * 否则是「私人 FM」。provider 没给 FM 的歌时没有 FM 卡（放不出来的卡不摆出来）。feed 还没读到时为空。
+ * 電臺頁籤：私人 FM、每日推薦排在推薦歌單前面。私人 FM 卡的描述是當前的 FM 模式（provider 支援模式時），
+ * 否則是「私人 FM」。provider 沒給 FM 的歌時沒有 FM 卡（放不出來的卡不擺出來）。feed 還沒讀到時為空。
  */
 export const buildOnlineRadioCards = (
     feed: LibraryHomeRadioFeed | null,
@@ -115,18 +115,18 @@ export const buildOnlineRadioCards = (
     }));
 };
 
-/** 这张卡是私人 FM（直接播放，不打开集合）。 */
+/** 這張卡是私人 FM（直接播放，不開啟集合）。 */
 export const isPersonalFmCard = (card: Pick<LibraryHomeCard, 'id' | 'raw'>): boolean => (
     card.id === PERSONAL_FM_CARD_ID || (card.raw as { id?: unknown } | undefined)?.id === PERSONAL_FM_CARD_ID
     || Boolean((card.raw as ProviderCollection | undefined)?.personalFm)
 );
 
-/** 这张卡是 provider 的额外电台（卡片带 personalFm.station）：和私人 FM 一样直接播放，但不是私人 FM 本身。 */
+/** 這張卡是 provider 的額外電臺（卡片帶 personalFm.station）：和私人 FM 一樣直接播放，但不是私人 FM 本身。 */
 export const isStationCard = (card: Pick<LibraryHomeCard, 'raw'>): boolean => (
     Boolean((card.raw as ProviderCollection | undefined)?.personalFm?.station)
 );
 
-/** 打开在线卡片时交给集合描述工厂的对象：来源对象带上卡片的类型（电台里的推荐歌单记作 playlist）。 */
+/** 開啟線上卡片時交給集合描述工廠的物件：來源物件帶上卡片的型別（電臺裡的推薦歌單記作 playlist）。 */
 export const onlineCardCollection = (card: LibraryHomeCard): Record<string, unknown> => (
     card.raw
         ? { ...(card.raw as Record<string, unknown>), type: card.type }

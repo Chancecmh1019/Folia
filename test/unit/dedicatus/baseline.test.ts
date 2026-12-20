@@ -8,8 +8,8 @@ import {
 } from '../../../dev/dedicatus/baseline.mjs';
 
 // test/unit/dedicatus/baseline.test.ts
-// Dedicatus 的基线只减不增：新违规（不在基线里）、已修好但还留在基线里（D002）、代码不存在（D003）、
-// 比目标分支多出的条目（D001）、ESLint 抑制计数变大（D001）。
+// Dedicatus 的基線只減不增：新違規（不在基線裡）、已修好但還留在基線裡（D002）、程式碼不存在（D003）、
+// 比目標分支多出的條目（D001）、ESLint 抑制計數變大（D001）。
 
 const finding = (key: string) => ({ code: key.split(':')[0], file: 'src/a.ts', message: '', key });
 

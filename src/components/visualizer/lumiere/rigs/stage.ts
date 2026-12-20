@@ -7,8 +7,8 @@ import type { LumiereProfile, RigContext } from '../types';
 import { FOG, familyOf, MOTES, shaft } from './base';
 
 // src/components/visualizer/lumiere/rigs/stage.ts
-// 追光族（舞台）：聚光灯、探照、脚光、逆光、频闪、激光、放映机。烟机的烟更浓，光源处画灯头。
-// 排版 4 横 / 3 竖 / 3 纵横。
+// 追光族（舞臺）：聚光燈、探照、腳光、逆光、頻閃、雷射、放映機。煙機的煙更濃，光源處畫燈頭。
+// 排版 4 橫 / 3 豎 / 3 縱橫。
 const stage = familyOf('stage', {
     motes: { ...MOTES, count: 200 },
 });
@@ -17,7 +17,7 @@ const HAZE = { ...FOG, density: 1.25, tyndallBase: 0.08, scale: 2, driftX: 0.01,
 
 type Frac = [number, number];
 
-/** 从 a 指向 b（画面比例）的一盏灯。 */
+/** 從 a 指向 b（畫面比例）的一盞燈。 */
 const lamp = (aspect: number, a: Frac, b: Frac, overrides: Partial<BeamSpec> = {}): BeamSpec => shaft({
     x: a[0], y: a[1], angle: Math.atan2(b[1] - a[1], (b[0] - a[0]) * aspect), spread: 0.08, width: 0.03, length: 1.3, softness: 0.55,
     intensity: 1, streaks: 0.4, streakFreq: 6, core: 0.6, sway: undefined,
@@ -26,7 +26,7 @@ const lamp = (aspect: number, a: Frac, b: Frac, overrides: Partial<BeamSpec> = {
 
 const stageRig = (beams: BeamSpec[], glare: LightRig['glare'] = null, fog: Partial<LightRig['fog']> = {}): LightRig => ({ beams, fog: { ...HAZE, ...fog }, glare });
 
-/** 每盏灯的灯头线稿 + 闪点。 */
+/** 每盞燈的燈頭線稿 + 閃點。 */
 const lampsArt = (context: RigContext, beams: BeamSpec[]): LineArtSpec => mergeDiagrams(
     ...beams.map((beam, i) => lampHead(beam.x * context.aspect, beam.y, beam.angle, 0.035, { delay: i * 0.05 })),
     scatteredSparks({ aspect: context.aspect, count: 10, random: context.random, delay: 0.3 }),
@@ -39,7 +39,7 @@ const withLamps = (build: (context: RigContext) => LightRig) => ({
 
 const CENTER: Frac = [0.5, 0.56];
 
-/** 独光（n）：一束追光从左上斜打在字上。 */
+/** 獨光（n）：一束追光從左上斜打在字上。 */
 export const stageSpot = stage({
     kind: 'stage-spot',
     label: '獨光',
@@ -49,7 +49,7 @@ export const stageSpot = stage({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 交叉（l）：两束光从上方两角打下，交点正是字。 */
+/** 交叉（l）：兩束光從上方兩角打下，交點正是字。 */
 export const stageCross = stage({
     kind: 'stage-cross',
     label: '交叉',
@@ -63,7 +63,7 @@ export const stageCross = stage({
     decay: { strength: 1.3, delay: 0.7 },
 });
 
-/** 探照（l）：底下几盏探照灯在烟里来回扫。 */
+/** 探照（l）：底下幾盞探照燈在煙裡來回掃。 */
 export const stageSearch = stage({
     kind: 'stage-search',
     label: '探照',
@@ -77,7 +77,7 @@ export const stageSearch = stage({
     decay: { strength: 1.3, delay: 0.7 },
 });
 
-/** 脚光（q）：台口的一排暖光自下而上。 */
+/** 腳光（q）：臺口的一排暖光自下而上。 */
 export const stageFootlight = stage({
     kind: 'stage-footlight',
     label: '腳光',
@@ -91,7 +91,7 @@ export const stageFootlight = stage({
     decay: { strength: 0.6, delay: 1.6 },
 });
 
-/** 逆光（n）：字后面一团强光，光束从背后往外放射，字像剪影。 */
+/** 逆光（n）：字後面一團強光，光束從背後往外放射，字像剪影。 */
 export const stageBacklight = stage({
     kind: 'stage-backlight',
     label: '逆光',
@@ -106,7 +106,7 @@ export const stageBacklight = stage({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 针光（q）：一道极窄的光锥，只照亮字那一小块。 */
+/** 針光（q）：一道極窄的光錐，只照亮字那一小塊。 */
 export const stagePinspot = stage({
     kind: 'stage-pinspot',
     label: '針光',
@@ -116,7 +116,7 @@ export const stagePinspot = stage({
     decay: { strength: 0.6, delay: 1.6 },
 });
 
-/** 频闪（l）：几盏灯随节拍一明一灭地频闪。 */
+/** 頻閃（l）：幾盞燈隨節拍一明一滅地頻閃。 */
 export const stageStrobe = stage({
     kind: 'stage-strobe',
     label: '頻閃',
@@ -129,7 +129,7 @@ export const stageStrobe = stage({
     decay: { strength: 1.4, delay: 0.6 },
 });
 
-/** 幕缝（q）：帷幕的缝隙里透出一道竖直的光。 */
+/** 幕縫（q）：帷幕的縫隙裡透出一道豎直的光。 */
 export const stageCurtain = stage({
     kind: 'stage-curtain',
     label: '幕縫',
@@ -142,7 +142,7 @@ export const stageCurtain = stage({
     decay: { strength: 0.6, delay: 1.6 },
 });
 
-/** 激光（l）：台底一扇细锐的激光线，在烟里扫动。 */
+/** 雷射（l）：臺底一扇細銳的雷射線，在煙裡掃動。 */
 export const stageLaser = stage({
     kind: 'stage-laser',
     label: '激光',
@@ -156,7 +156,7 @@ export const stageLaser = stage({
     decay: { strength: 1.3, delay: 0.7 },
 });
 
-/** 放映（n）：左边一台放映机，光锥里满是浮尘，字像投在光里。 */
+/** 放映（n）：左邊一臺放映機，光錐裡滿是浮塵，字像投在光裡。 */
 export const stageProjector = stage({
     kind: 'stage-projector',
     label: '放映',

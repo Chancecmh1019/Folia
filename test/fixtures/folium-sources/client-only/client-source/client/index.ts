@@ -1,6 +1,6 @@
 import type { FoliumClientApi } from '@folia/folium';
 // test/fixtures/folium-sources/client-only/client-source/client/index.ts
-// 没有 core 的音源：client 入口自己注册，按 id 取歌经 folium.rpc 问 main 入口（单测里由 setBuiltinSourceRpc 答）。
+// 沒有 core 的音源：client 入口自己註冊，按 id 取歌經 folium.rpc 問 main 入口（單測裡由 setBuiltinSourceRpc 答）。
 
 /** client 入口。 */
 export default function activate(folium: FoliumClientApi): void {

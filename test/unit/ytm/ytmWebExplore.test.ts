@@ -25,6 +25,18 @@ const { createWebExplore, exploreItemFromEntry, readWebShelves } = require('../.
 const { ytmError } = require('../../../sources/ytm/main/errors.cjs');
 const fixtures = require('./ytmWebExploreFixtures.json');
 
+it('reads an account Mix from the play overlay when the card has no navigation endpoint', () => {
+    const playlistId = 'RDMMfixturefixturefixture01';
+    const card = { title: { runs: [{ text: 'My Mix' }] }, thumbnailOverlay: {
+        musicItemThumbnailOverlayRenderer: { content: { musicPlayButtonRenderer: {
+            playNavigationEndpoint: { watchPlaylistEndpoint: { playlistId } },
+        } } },
+    } };
+    expect(exploreItemFromEntry({ musicTwoRowItemRenderer: card })).toMatchObject({
+        collection: { id: playlistId, mix: true },
+    });
+});
+
 const shelvesOf = (answer: any) => (
     answer.contents?.singleColumnBrowseResultsRenderer.tabs[0].tabRenderer.content.sectionListRenderer ?? answer.continuationContents.sectionListContinuation
 ).contents;

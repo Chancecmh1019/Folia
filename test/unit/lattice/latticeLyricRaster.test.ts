@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type * as Pixi from 'pixi.js';
 
 // test/unit/lattice/latticeLyricRaster.test.ts
-// 歌词场景的测量缓存跨挂载共享（电台墙每次切歌、浏览、拖动都会重建场景），网页字体加载完时作废。
+// 歌詞場景的測量快取跨掛載共享（電臺牆每次切歌、瀏覽、拖動都會重建場景），網頁字型載入完時作廢。
 
 type Listener = () => void;
 

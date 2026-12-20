@@ -6,7 +6,7 @@ import type { LyricData, SongResult, VisualizerMode } from '@/types';
 import type { LyricSegmentationActions } from '@/components/app/playback/createLyricSegmentationActions';
 
 // test/unit/hooks/useAutoLyricSegmentation.test.ts
-// 自动 AI 分词的时序 (issue #960)：each run is a paid request, so these pin when one starts, when
+// 自動 AI 分詞的時序 (issue #960)：each run is a paid request, so these pin when one starts, when
 // it is called off, and what happens to its answer — once per song, kept across a skip, never
 // over a split the user saved, retried only when the lyrics really changed.
 

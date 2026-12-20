@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/library/core/librarySuiteStore.test.ts
-// suite 选择的持久化（B0）：只在选择时写 localStorage `library_suite`，读回的是上次的选择；
-// 没有记录时用初始选择（LIBRARY_SUITE_INITIAL_CHOICE，开发阶段 bravais，可被 VITE_LIBRARY_INITIAL_SUITE 覆盖）；
-// 存储坏了退回初始选择、写不进去时这次会话仍然生效。合法性不归 store 管（见 librarySuiteChoice.test）。
+// suite 選擇的持久化（B0）：只在選擇時寫 localStorage `library_suite`，讀回的是上次的選擇；
+// 沒有記錄時用初始選擇（LIBRARY_SUITE_INITIAL_CHOICE，開發階段 bravais，可被 VITE_LIBRARY_INITIAL_SUITE 覆蓋）；
+// 儲存壞了退回初始選擇、寫不進去時這次會話仍然生效。合法性不歸 store 管（見 librarySuiteChoice.test）。
 
 const STORAGE_KEY = 'library_suite';
 
@@ -33,7 +33,7 @@ describe('library suite store', () => {
     });
 
     it('starts from the initial choice and writes nothing until the user chooses', async () => {
-        // 测试配置把初始选择钉在 grid（vitest.config.ts 的 test.env）。
+        // 測試配置把初始選擇釘在 grid（vitest.config.ts 的 test.env）。
         const { useLibrarySuiteStore, setItem } = await loadStore();
         expect(useLibrarySuiteStore.getState().suite).toBe('grid');
         expect(setItem).not.toHaveBeenCalled();
@@ -57,7 +57,7 @@ describe('library suite store', () => {
     });
 
     it('keeps a stored choice over the initial choice, even one this build does not have', async () => {
-        // 合法性由 registry 在渲染时判定：store 原样保留，bravais 合入之后这条记录就会生效。
+        // 合法性由 registry 在渲染時判定：store 原樣保留，bravais 合入之後這條記錄就會生效。
         const { useLibrarySuiteStore } = await loadStore('some-future-suite');
         expect(useLibrarySuiteStore.getState().suite).toBe('some-future-suite');
     });

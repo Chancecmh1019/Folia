@@ -29,6 +29,6 @@ Keep the PR to one subject. Explain the problem, reason for the change, test res
 
 ## Documentation and license
 
-Traditional Chinese is authoritative for documentation; English, Japanese, and Korean equivalents are maintained. The application has a different language scope. Do not remove its Simplified Chinese resource. See the [documentation index](docs/README.en.md) and [release policy](docs/release-policy.en.md).
+Traditional Chinese is authoritative for documentation; English, Japanese, and Korean equivalents are maintained. See the [documentation index](docs/README.en.md) and [release policy](docs/release-policy.en.md).
 
 Submit only material you have the right to contribute under the [repository license](LICENSE). Preserve original authorship, [contributor records](CONTRIBUTORS.md), and required third-party notices.

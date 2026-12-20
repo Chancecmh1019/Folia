@@ -9,12 +9,12 @@ import type { LightSprites } from './light/sprites';
 import type { LumiereSceneTuning } from './types';
 
 // src/components/visualizer/lumiere/lumiereCreditsLayer.ts
-// 运行时里的片尾卡层：最后一句唱完前几秒才建（它有自己的光场、线稿和曲名光栅化，整首歌都挂着不划算），
-// 歌曲信息、主题、尺寸或需要重建的 tuning 变了就作废，下次需要时再建。纯音乐（lyricEndTime 为 null）
-// 与没有任何歌曲信息时没有片尾卡，歌词也不会淡出。
+// 執行時裡的片尾卡層：最後一句唱完前幾秒才建（它有自己的光場、線稿和曲名光柵化，整首歌都掛著不划算），
+// 歌曲資訊、主題、尺寸或需要重建的 tuning 變了就作廢，下次需要時再建。純音樂（lyricEndTime 為 null）
+// 與沒有任何歌曲資訊時沒有片尾卡，歌詞也不會淡出。
 type PixiModule = typeof import('pixi.js');
 
-/** 最后一句唱完前多少秒开始预建。 */
+/** 最後一句唱完前多少秒開始預建。 */
 const PREBUILD_SECONDS = 4;
 
 const INACTIVE: CreditsFrame = { active: false, lyricAlpha: 1, lyricBlur: 0, posterAlpha: 0, posterOffsetY: 0, posterScale: 1 };
@@ -59,7 +59,7 @@ export class LumiereCreditsLayer {
         return hasLumiereCredits(toSongMetadata(metadata));
     }
 
-    /** 片尾时间线帧；没有片尾卡时恒为 inactive（歌词不淡出）。 */
+    /** 片尾時間線幀；沒有片尾卡時恆為 inactive（歌詞不淡出）。 */
     resolveFrame(time: number, program: LumiereProgram, metadata: LumiereCreditsMetadata): CreditsFrame {
         if (program.lyricEndTime === null || !this.hasMetadata(metadata)) return INACTIVE;
         this.lyricEndTime = program.lyricEndTime;
@@ -93,7 +93,7 @@ export class LumiereCreditsLayer {
         if (this.credits) applyLumiereSceneQuality(this.credits, quality);
     }
 
-    /** 片尾卡以画面中心缩放、上下偏移；没激活时整层不画。 */
+    /** 片尾卡以畫面中心縮放、上下偏移；沒啟用時整層不畫。 */
     update(time: number, frame: CreditsFrame, width: number, height: number) {
         const credits = this.credits;
         this.holder.visible = Boolean(credits) && frame.active && frame.posterAlpha > 0.002;
@@ -104,13 +104,13 @@ export class LumiereCreditsLayer {
         credits.update(time - this.lyricEndTime);
     }
 
-    /** 作废当前片尾卡（下次需要时重建）。 */
+    /** 作廢當前片尾卡（下次需要時重建）。 */
     invalidate() {
         if (!this.credits) return;
         const credits = this.credits;
         this.credits = null;
         this.holder.removeChild(credits.view);
-        // 运行时挂的共享直通 filter 不归片尾卡销毁。
+        // 執行時掛的共享直通 filter 不歸片尾卡銷燬。
         credits.graphics.filters = [];
         credits.destroy();
         this.holder.visible = false;

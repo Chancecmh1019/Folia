@@ -32,7 +32,7 @@ export const detectChorusLines = (lrcString: string): Set<string> => {
     // A line is considered a chorus candidate if it appears frequently.
     // Heuristic: If maxCount > 2, take lines with count >= maxCount - 1?
     // Or just take the most frequent ones?
-    // User request: "认为重复次数最多的歌词文本属于高潮阶段" (Consider the most repeated lyric text as the climax/chorus)
+    // User request: "認為重複次數最多的歌詞文本屬於高潮階段" (Consider the most repeated lyric text as the climax/chorus)
 
     const chorusLines = new Set<string>();
 
@@ -41,7 +41,7 @@ export const detectChorusLines = (lrcString: string): Set<string> => {
 
     lineCounts.forEach((count, text) => {
         // Strict: only the absolute max? Or near max?
-        // "重复次数最多的" implies absolute max.
+        // "重複次數最多的" implies absolute max.
         if (count === maxCount) {
             chorusLines.add(text);
         }

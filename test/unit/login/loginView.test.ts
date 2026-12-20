@@ -365,7 +365,7 @@ describe('the texts the window can ask for', () => {
         const notes = Object.fromEntries(listOnlineMusicProviders().map(provider => [provider.id, omni.getLoginTexts(provider.id)?.caseNotes ?? null]));
         expect(notes).toEqual({
             kugou: null, bodian: null, fnmusic: null, appleMusic: null, lxmusic: null,
-            // 扫错 App 的那一句按后端有没有 QQ 音乐 App 扫码说（这里还没问到后端）。
+            // 掃錯 App 的那一句按後端有沒有 QQ 音樂 App 掃碼說（這裡還沒問到後端）。
             qq: { 'local-service-unavailable': 'folium-mod/qq:login.case.restart', 'wrong-scan-app': 'folium-mod/qq:login.case.wrongScanAppMobileOnly', 'device-limit': 'folium-mod/qq:login.case.deviceLimit' },
             ytm: { 'browser-unfinished': 'folium-mod/ytm:login.unfinished', 'no-browser': 'folium-mod/ytm:login.noBrowser' },
             spotify: { 'browser-unfinished': 'folium-mod/spotify:login.unfinished', 'not-authorized': 'folium-mod/spotify:login.denied', 'cannot-listen': 'folium-mod/spotify:login.port' },

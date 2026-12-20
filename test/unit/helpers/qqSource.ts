@@ -6,31 +6,31 @@ import { toHostCollection } from '@/mods/folium/registries/sourceDtos';
 import { normalizeQqCollection, normalizeQqSong } from '../../../sources/qq/core/qqNormalize';
 import { setBuiltinSourceRpc } from './builtinSources';
 // test/unit/helpers/qqSource.ts
-// QQ 音乐音源模组（sources/qq/）在单测里的样子，照 kugouSource.ts。两种用法：
-//   - 经注册的模组（测试文件写一行 // @builtin-sources）：setupFiles（builtinSources.ts）用 core 的 createSource(测试 env)
-//     经适配层注册它，测试拿到的是宿主的 provider（qqProvider / lazyQq），走桌面版的 transport：到 main 入口的调用由
-//     answerQqBackend 接住，照 main/index.ts 的样子答 —— `status` 答内嵌后端的端口（请求随后发到 http://127.0.0.1:<端口>，
-//     测试照旧替换 fetch），`musicu` 答 QQ 的状态与正文，`diagnostics` / `selfCheck` 答快照与自检。
-//   - 只测 core（transport、归一化这些模块级的函数，常和 vi.resetModules 一起用）：createQqCore 现载 core/index.ts，用一份
-//     轻量的 env 调 createSource（不注册），默认是网页版（VITE_QQ_API_BASE 每次现读 process.env），desktop() 换成桌面版。
-// 窗口里的会话（opaque 的 qqmusic_session）在页面存储 online_provider:qq:cookie，由 signInQq 写。
+// QQ 音樂音源模組（sources/qq/）在單測裡的樣子，照 kugouSource.ts。兩種用法：
+//   - 經註冊的模組（測試檔案寫一行 // @builtin-sources）：setupFiles（builtinSources.ts）用 core 的 createSource(測試 env)
+//     經適配層註冊它，測試拿到的是宿主的 provider（qqProvider / lazyQq），走桌面版的 transport：到 main 入口的呼叫由
+//     answerQqBackend 接住，照 main/index.ts 的樣子答 —— `status` 答內嵌後端的埠（請求隨後發到 http://127.0.0.1:<埠>，
+//     測試照舊替換 fetch），`musicu` 答 QQ 的狀態與正文，`diagnostics` / `selfCheck` 答快照與自檢。
+//   - 只測 core（transport、歸一化這些模組級的函式，常和 vi.resetModules 一起用）：createQqCore 現載 core/index.ts，用一份
+//     輕量的 env 調 createSource（不註冊），預設是網頁版（VITE_QQ_API_BASE 每次現讀 process.env），desktop() 換成桌面版。
+// 窗口裡的會話（opaque 的 qqmusic_session）在頁面儲存 online_provider:qq:cookie，由 signInQq 寫。
 
-/** 注册着的 QQ provider（适配层组装的那一个）。 */
+/** 註冊著的 QQ provider（適配層組裝的那一個）。 */
 export const qqProvider = (): OnlineMusicProvider => {
     const provider = getOnlineMusicProvider('qq');
     if (!provider) throw new Error('[qqSource] qq 没有注册：测试文件要写一行 // @builtin-sources（helpers/builtinSources.ts），并且在用例或 beforeAll 里取');
     return provider;
 };
 
-/** 注册着的 QQ provider，在第一次用到时才去取（内置音源在 setup 的 beforeAll 里注册）。 */
+/** 註冊著的 QQ provider，在第一次用到時才去取（內建音源在 setup 的 beforeAll 裡註冊）。 */
 export const lazyQq = (): OnlineMusicProvider => new Proxy({} as OnlineMusicProvider, {
     get: (_target, key) => Reflect.get(qqProvider(), key),
 });
 
-/** 迁之前 normalizeQqSong 的宿主形状：原始记录经模组变成 DTO，再经宿主的 normalizeSong 变成宿主的歌。 */
+/** 遷之前 normalizeQqSong 的宿主形狀：原始記錄經模組變成 DTO，再經宿主的 normalizeSong 變成宿主的歌。 */
 export const hostQqSong = (raw: unknown): UnifiedSong => qqProvider().normalizeSong(normalizeQqSong(raw));
 
-/** 迁之前 normalizeQqCollection 的宿主形状：原始条目经模组变成 DTO，再按宿主的样子换成宿主的集合。 */
+/** 遷之前 normalizeQqCollection 的宿主形狀：原始條目經模組變成 DTO，再按宿主的樣子換成宿主的集合。 */
 export const hostQqCollection = (raw: unknown, type?: string): ProviderCollection => toHostCollection('qq', normalizeQqCollection(raw, type));
 
 /** A host song's numeric QQ songid: the source mod keeps it in the song's data (`sourceRef.providerData.songId`). */
@@ -38,7 +38,7 @@ export const songIdOf = (song: UnifiedSong): unknown => (song.sourceRef?.kind ==
 
 export const QQ_SESSION_KEY = 'online_provider:qq:cookie';
 
-/** 窗口里存着的后端会话：给了就是登录着，null 就是没有。 */
+/** 窗口裡存著的後端會話：給了就是登入著，null 就是沒有。 */
 export const signInQq = (session: string | null = 'qqmusic_session=opaque-token'): void => {
     if (session) localStorage.setItem(QQ_SESSION_KEY, session);
     else localStorage.removeItem(QQ_SESSION_KEY);
@@ -46,12 +46,12 @@ export const signInQq = (session: string | null = 'qqmusic_session=opaque-token'
 
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
-/** QQ 回的非 2xx（musicu 的替身抛它）。 */
+/** QQ 回的非 2xx（musicu 的替身拋它）。 */
 export const qqHttpAnswer = (status: number, retryAfter: string | null = null): Error => (
     Object.assign(new Error(`HTTP ${status}`), { httpStatus: status, retryAfter })
 );
 
-/** 替身的答复照 main 入口 `musicu` 的样子包起来：正文、QQ 回的状态，或者问不到。 */
+/** 替身的答覆照 main 入口 `musicu` 的樣子包起來：正文、QQ 回的狀態，或者問不到。 */
 const musicuAnswer = async (answer: () => unknown) => {
     try {
         const body = await answer();
@@ -95,8 +95,8 @@ const rpcHandlersOf = (answer: QqBackendStatusAnswer) => {
 };
 
 /**
- * 接住注册着的模组到 main 入口的调用；交回记下每次参数的 vi.fn（`status` 缺省答 port 4000 的 running，
- * mockReturnValue 换掉它；`musicu` 回的值当作 QQ 的正文，抛 qqHttpAnswer 是 QQ 回的状态，抛别的是没问到）。
+ * 接住註冊著的模組到 main 入口的呼叫；交回記下每次引數的 vi.fn（`status` 預設答 port 4000 的 running，
+ * mockReturnValue 換掉它；`musicu` 回的值當作 QQ 的正文，拋 qqHttpAnswer 是 QQ 回的狀態，拋別的是沒問到）。
  */
 export const answerQqBackend = (answer: QqBackendStatusAnswer = {}) => {
     const { handlers, ...fns } = rpcHandlersOf(answer);
@@ -104,7 +104,7 @@ export const answerQqBackend = (answer: QqBackendStatusAnswer = {}) => {
     return { ...fns, off };
 };
 
-// 页面存储（folium.sources.pageStore）的样子，直接用全局的 localStorage：测试常把它换成一个 Map。
+// 頁面儲存（folium.sources.pageStore）的樣子，直接用全域性的 localStorage：測試常把它換成一個 Map。
 const localPageStore = (sourceId: string) => ({
     get: (key: string) => localStorage.getItem(`online_provider:${sourceId}:${key}`),
     set: (key: string, value: string | null) => {
@@ -114,19 +114,19 @@ const localPageStore = (sourceId: string) => ({
     keys: () => [] as string[],
 });
 
-/** 只测 core 时那一份 env 的开关。 */
+/** 只測 core 時那一份 env 的開關。 */
 export interface QqTestCore {
-    /** 换成桌面版：请求经 rpc（answer 同 answerQqBackend）。交回那几个 vi.fn。 */
+    /** 換成桌面版：請求經 rpc（answer 同 answerQqBackend）。交回那幾個 vi.fn。 */
     desktop(answer?: QqBackendStatusAnswer): ReturnType<typeof rpcHandlersOf>;
-    /** 换回网页版（VITE_QQ_API_BASE）。 */
+    /** 換回網頁版（VITE_QQ_API_BASE）。 */
     web(): void;
-    /** createSource 交回的定义。 */
+    /** createSource 交回的定義。 */
     def: unknown;
 }
 
 /**
- * 现载 core/index.ts，用一份轻量的 env 调 createSource（不注册）：文字就是键名（带参数的括上参数），错是宿主的 createFoliumSourceError，
- * 页面存储直接读写全局的 localStorage（同一个键；宿主的那一个在没有 window 的环境里什么都不存）。缺省是网页版；`desktop` 为 true 时一开始就是桌面版。
+ * 現載 core/index.ts，用一份輕量的 env 調 createSource（不註冊）：文字就是鍵名（帶引數的括上引數），錯是宿主的 createFoliumSourceError，
+ * 頁面儲存直接讀寫全域性的 localStorage（同一個鍵；宿主的那一個在沒有 window 的環境裡什麼都不存）。預設是網頁版；`desktop` 為 true 時一開始就是桌面版。
  */
 export const createQqCore = async ({ desktop = false }: { desktop?: boolean } = {}): Promise<QqTestCore> => {
     const [core, errors, folium18n, lyricProxy, sharedHelpers] = await Promise.all([
@@ -138,7 +138,7 @@ export const createQqCore = async ({ desktop = false }: { desktop?: boolean } = 
     ]);
     let handlers: Record<string, (...args: unknown[]) => unknown> = {};
     let isDesktop = desktop;
-    // 文字就是键名；带参数的在后面括上参数（explore.similar(name=某首歌)），好分得出是哪一栏。
+    // 文字就是鍵名；帶引數的在後面括上引數（explore.similar(name=某首歌)），好分得出是哪一欄。
     const i18n = folium18n.createFoliumI18n((key, params) => (params && Object.keys(params).length > 0
         ? `${key}(${Object.entries(params).map(([name, value]) => `${name}=${value}`).join(',')})`
         : key));

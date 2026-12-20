@@ -795,7 +795,7 @@ describe('Diorama theme-adaptive contrast', () => {
     });
 
     it('leaves a colour that is already legible on screen alone', () => {
-        // "调整幅度必须受限，不能破坏主题配色": adaptation is a correction, not a normalisation. White on
+        // "調整幅度必須受限，不能破壞主題配色": adaptation is a correction, not a normalisation. White on
         // near-black is already far past the target and must come back untouched.
         const background = new THREE.Color('#0a0a0c');
         const white = new THREE.Color('#ffffff');
@@ -806,7 +806,7 @@ describe('Diorama theme-adaptive contrast', () => {
     });
 
     it('does not blow a point out to pure white to buy contrast', () => {
-        // "不能造成过曝". The search stops at the smallest correction that clears the target, so even the
+        // "不能造成過曝". The search stops at the smallest correction that clears the target, so even the
         // hardest case (a point almost exactly the background colour) keeps some of its own hue.
         const background = new THREE.Color('#243044');
         const adapted = resolveDioramaParticleContrastColors({
@@ -847,7 +847,7 @@ describe('Diorama corridor window', () => {
     });
 
     it('leaves no gap between rings, across the lyric/extension handover', () => {
-        // "相机视锥范围内不能出现圆柱环缺口": every span must start exactly where the previous one ended,
+        // "相機視錐範圍內不能出現圓柱環缺口": every span must start exactly where the previous one ended,
         // including where the real path runs out and the extension takes over.
         const state = createSequencerState();
         appendSegment(state, { seed: 'gap', lines: mkLines(10), round: 0, placementOrigin: { x: 0, y: 0, z: 0 } });
@@ -858,7 +858,7 @@ describe('Diorama corridor window', () => {
     });
 
     it('does not change the tunnel where the lyrics stop', () => {
-        // "末端处理不能突然改变圆柱半径、点间距、亮度或振幅" - the extension is the same cylinder. Every
+        // "末端處理不能突然改變圓柱半徑、點間距、亮度或振幅" - the extension is the same cylinder. Every
         // span covers exactly one step of path, so ring spacing is identical inside and outside the lyrics.
         const state = createSequencerState();
         appendSegment(state, { seed: 'even', lines: mkLines(10), round: 0, placementOrigin: { x: 0, y: 0, z: 0 } });
@@ -981,12 +981,12 @@ describe('渐变跟唱 unit energy', () => {
     it('runs 出现 / 保持 / 衰减 for each unit off its OWN timing', () => {
         const unit = units[3];
         expect(resolveGradientEnergy(unit.startTime - 0.01, unit)).toBe(0);       // 未唱: untouched
-        expect(resolveGradientEnergy(unit.startTime + 0.75, unit)).toBeCloseTo(0.5, 5); // 出现
+        expect(resolveGradientEnergy(unit.startTime + 0.75, unit)).toBeCloseTo(0.5, 5); // 出現
         expect(resolveGradientEnergy(unit.endTime, unit)).toBe(1);                // peak
         expect(resolveGradientEnergy(unit.endTime + 0.2, unit)).toBe(1);          // 保持
         const decaying = resolveGradientEnergy(unit.endTime + 1.0, unit);
         expect(decaying).toBeGreaterThan(0);
-        expect(decaying).toBeLessThan(1);                                          // 衰减
+        expect(decaying).toBeLessThan(1);                                          // 衰減
     });
 
     it('is monotonic: rises only while sung, falls only after', () => {
@@ -1066,7 +1066,7 @@ describe('Diorama 关键字着色', () => {
     it('colours only the characters that are really part of a keyword', () => {
         // The reason this resolves by RANGE and not by token text like Fume does. Fume matches a token's
         // text with `bidirectional-contains`, which is safe for its whole-word tokens; on the diorama's
-        // single-character units it also matches the 火 of 火车 (a train), colouring a character that
+        // single-character units it also matches the 火 of 火車 (a train), colouring a character that
         // belongs to no keyword. Measured against the shared matcher: text matching hits indices 0, 4, 5.
         const line = '火车经过花火大会';
         const resolved = resolve(line, [{ word: '花火', color: '#ff5566' }]);
@@ -1183,7 +1183,7 @@ describe('Diorama 关键字着色', () => {
     });
 
     it('gives two adjacent keywords their own timing rather than lighting the phrase at once', () => {
-        // 多个连续关键字应分别根据各自时间进度显示 - the second must still be plain while the first peaks.
+        // 多個連續關鍵字應分別根據各自時間進度顯示 - the second must still be plain while the first peaks.
         const primary = new THREE.Color('#e8e4dc');
         const keyword = new THREE.Color('#ffcc33');
         const first = { startTime: 4, endTime: 5 };
@@ -1360,7 +1360,7 @@ describe('Diorama 每字状态 reallocation', () => {
     // line. It fails silently (a TypedArray swallows both the out-of-range read and the write), so the
     // length is the only honest thing to key on.
     it('reallocates when the words change under a STABLE global index', () => {
-        // 'Hi' (1 unit) reprocessed into '你好世界啊' (5 units) while parked on the same line.
+        // 'Hi' (1 unit) reprocessed into '您好世界啊' (5 units) while parked on the same line.
         expect(shouldResetDioramaUnitState(7, 7, 1, 5)).toBe(true);
     });
 

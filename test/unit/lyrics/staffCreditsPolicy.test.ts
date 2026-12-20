@@ -243,7 +243,7 @@ describe('lyric staff credit policy', () => {
 });
 
 describe('lyric staff credit absorption', () => {
-    // 块首前面是一条 0.5 秒的标题行，后面是一条词表没认出来的署名行（同样 0.5 秒）。
+    // 塊首前面是一條 0.5 秒的標題行，後面是一條詞表沒認出來的署名行（同樣 0.5 秒）。
     const WITH_NEIGHBOURS = [
         '[00:00.00]某首歌 - 某歌手',
         '[00:01.00]作词 : A',
@@ -268,12 +268,12 @@ describe('lyric staff credit absorption', () => {
 
         expect(preview.decision.absorbedLineCount).toBe(1);
         expect(preview.decision.absorbedIndexes).toEqual([0]);
-        // 吸收行进了 memberIndexes，隐藏判定下和署名行一起消失。
+        // 吸收行進了 memberIndexes，隱藏判定下和署名行一起消失。
         expect(texts(applyLyricStaffPolicy(lyrics, { absorbMode: 'before' }))).toEqual(['第一句歌词']);
     });
 
     it('folds short lines on both sides of the block into it', () => {
-        // 块后这条没有冒号，进不了词表也进不了结构续接，只能靠吸收带走。
+        // 塊後這條沒有冒號，進不了詞表也進不了結構續接，只能靠吸收帶走。
         const lyrics = parse([
             '[00:00.00]某首歌 - 某歌手',
             '[00:01.00]作词 : A',
@@ -290,8 +290,8 @@ describe('lyric staff credit absorption', () => {
     });
 
     it('folds a run of short lines however long it is', () => {
-        // 边界只由「耗时过短」决定，不设行数上限：块后连续 6 条 0.2 秒的碎片要整段带走，
-        // 末尾那条 Ah~ 唱足 5 秒，是耗时达标后停下来的地方。
+        // 邊界只由「耗時過短」決定，不設行數上限：塊後連續 6 條 0.2 秒的碎片要整段帶走，
+        // 末尾那條 Ah~ 唱足 5 秒，是耗時達標後停下來的地方。
         const lyrics = parse([
             '[00:00.00]作词 : A',
             '[00:00.20]作曲 : B',
@@ -314,7 +314,7 @@ describe('lyric staff credit absorption', () => {
     });
 
     it('judges absorption by duration, not by text length', () => {
-        // 唱足 3 秒的 "Ah~" 字数很短，但耗时达标，不能被吸走。
+        // 唱足 3 秒的 "Ah~" 字數很短，但耗時達標，不能被吸走。
         const lyrics = parse([
             '[00:00.00]作词 : A',
             '[00:00.20]作曲 : B',
@@ -360,7 +360,7 @@ describe('lyric staff credit absorption', () => {
         const without = buildLyricStaffPreview(lyrics, { absorbMode: 'off' }).decision;
         const withAbsorb = buildLyricStaffPreview(lyrics, { absorbMode: 'before' }).decision;
 
-        // 吸收进来的一行也要占一份停留时间，需要的秒数比不吸收时多一个 minDwell。
+        // 吸收進來的一行也要佔一份停留時間，需要的秒數比不吸收時多一個 minDwell。
         expect(withAbsorb.requiredSeconds - without.requiredSeconds).toBeCloseTo(1.5, 5);
     });
 

@@ -5,7 +5,7 @@ import type { LumiereProfile, RigContext } from '../types';
 import { fan, familyOf, GLARE, MOTES, rig, shaft, STARFALL } from './base';
 
 // src/components/visualizer/lumiere/rigs/botany.ts
-// 叶脉族（光合）：嫩叶、叶脉、林冠、花与藤的线稿在光里生长。「萌芽」是 L0 的第一个光位（参考图底部）。
+// 葉脈族（光合）：嫩葉、葉脈、林冠、花與藤的線稿在光裡生長。「萌芽」是 L0 的第一個光位（參考圖底部）。
 export const botanySprout: LumiereProfile = {
     kind: 'botany-sprout',
     label: '萌芽',
@@ -42,10 +42,10 @@ export const botanySprout: LumiereProfile = {
         viewfinderFrame({ aspect, left: 0.07, top: 0.22, right: 0.93, bottom: 0.8, delay: 0.25, alpha: 0.22 }),
         scatteredSparks({ aspect, count: 12, random, delay: 0.35, region: [0.2, 0.3, 0.8, 0.9] }),
     ),
-    // 竖排为主：当前行竖在光柱里，像茎一样从叶上长出来。
+    // 豎排為主：當前行豎在光柱裡，像莖一樣從葉上長出來。
     region: { cx: 0.5, cy: 0.44, w: 0.72, h: 0.6 },
     heroSize: 0.08,
-    // 光柱窄，背景碎片小一点。
+    // 光柱窄，背景碎片小一點。
     echo: { size: 0.28 },
     typography: 'vertical',
     decay: { strength: 0.75, delay: 1.2 },
@@ -54,18 +54,18 @@ export const botanySprout: LumiereProfile = {
 };
 
 // ---------------------------------------------------------------------------------------------
-// 叶脉族其余 9 种。排版（连萌芽）4 横 / 3 竖 / 3 纵横。
+// 葉脈族其餘 9 種。排版（連萌芽）4 橫 / 3 豎 / 3 縱橫。
 
 const botany = familyOf('botany', {
     motes: { ...MOTES, count: 220, driftY: -0.012 },
-    // 叶、蕨、花、藤的线稿是这一族的主角。
+    // 葉、蕨、花、藤的線稿是這一族的主角。
     artGain: 1.7,
     starfall: { ...STARFALL, rain: 40 },
 });
 
 const sparks = ({ aspect, random }: RigContext) => scatteredSparks({ aspect, count: 12, random, delay: 0.3 });
 
-/** 叶脉（n）：一片大叶斜在画面上，脉络被斜光一段段点亮。 */
+/** 葉脈（n）：一片大葉斜在畫面上，脈絡被斜光一段段點亮。 */
 export const botanyVeins = botany({
     kind: 'botany-veins',
     label: '葉脈',
@@ -78,7 +78,7 @@ export const botanyVeins = botany({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 林冠（l）：仰视树冠，几道光从叶间射下。 */
+/** 林冠（l）：仰視樹冠，幾道光從葉間射下。 */
 export const botanyCanopy = botany({
     kind: 'botany-canopy',
     label: '林冠',
@@ -94,7 +94,7 @@ export const botanyCanopy = botany({
     starfall: { ...STARFALL, rain: 90, rainSpread: 1.2 },
 });
 
-/** 蕨卷（n）：一枝蕨叶卷曲着，随唱缓缓展开。 */
+/** 蕨卷（n）：一枝蕨葉捲曲著，隨唱緩緩展開。 */
 export const botanyFern = botany({
     kind: 'botany-fern',
     label: '蕨卷',
@@ -106,7 +106,7 @@ export const botanyFern = botany({
     decay: { strength: 0.8, delay: 1.2 },
 });
 
-/** 种子（q）：一道光落在一粒种子上，根须往下长。 */
+/** 種子（q）：一道光落在一粒種子上，根鬚往下長。 */
 export const botanySeed = botany({
     kind: 'botany-seed',
     label: '種子',
@@ -118,7 +118,7 @@ export const botanySeed = botany({
     decay: { strength: 0.6, delay: 1.6 },
 });
 
-/** 绽放（l）：以光点为中心，花瓣线稿一片片打开。 */
+/** 綻放（l）：以光點為中心，花瓣線稿一片片開啟。 */
 export const botanyBloom = botany({
     kind: 'botany-bloom',
     label: '綻放',
@@ -145,7 +145,7 @@ export const botanyVine = botany({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 叶绿（q）：显微镜视野里，叶绿体的小圆点在光里发亮。 */
+/** 葉綠（q）：顯微鏡視野裡，葉綠體的小圓點在光裡發亮。 */
 export const botanyChloro = botany({
     kind: 'botany-chloro',
     label: '葉綠',
@@ -158,7 +158,7 @@ export const botanyChloro = botany({
     decay: { strength: 0.6, delay: 1.6 },
 });
 
-/** 光合式（n）：分子结构的线稿与量角器光环，致敬参考图里的化学式。 */
+/** 光合式（n）：分子結構的線稿與量角器光環，致敬參考圖裡的化學式。 */
 export const botanyFormula = botany({
     kind: 'botany-formula',
     label: '光合式',
@@ -174,7 +174,7 @@ export const botanyFormula = botany({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 花粉（l）：斜光里漂着大颗的花粉粒子。 */
+/** 花粉（l）：斜光裡漂著大顆的花粉粒子。 */
 export const botanyPollen = botany({
     kind: 'botany-pollen',
     label: '花粉',

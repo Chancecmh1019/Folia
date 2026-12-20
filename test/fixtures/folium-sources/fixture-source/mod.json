@@ -1,10 +1,10 @@
 {
   "folium": 2,
   "id": "fixture-source",
-  "name": "构建夹具音源",
+  "name": "建置夾具音源",
   "version": "1.0.0",
   "author": "Folia",
-  "description": "Folium 2.0 S4 的构建与测试夹具：走一遍 dev/sources/build.mjs 的每条路径（client、main、worker、语言表、deps 归档、vendor、原生件声明）。不连任何平台，只给测试和验收用。",
+  "description": "Folium 2.0 S4 的建置與測試夾具：走一遍 dev/sources/build.mjs 的每條路徑（client、main、worker、語言表、deps 歸檔、vendor、原生件宣告）。不連任何平臺，只給測試和驗收用。",
   "client": "client.mjs",
   "main": "index.cjs",
   "locales": "locales",
@@ -12,7 +12,7 @@
   "sources": [
     {
       "id": "probe",
-      "name": { "zh-CN": "构建夹具", "en": "Build fixture", "in": "Fixture build", "vi": "Thử bản dựng" },
+      "name": { "zh-TW": "建置測試", "en": "Build fixture", "ja": "ビルドテスト", "ko": "빌드 테스트" },
       "requires": ["search@1", "songs@1"]
     }
   ]

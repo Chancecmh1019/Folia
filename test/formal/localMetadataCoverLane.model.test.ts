@@ -7,17 +7,17 @@ import {
 import { explore, type FormalAction } from './explorer';
 
 // test/formal/localMetadataCoverLane.model.test.ts
-// 匹配上的封面单独下载的那一路（src/services/localMetadataCoverLane.ts）的有界穷举模型：三首歌各自由后台（bg）或文件夹批量
-// （batch，加急）要一张封面（同一首再要就是新的一张，不管谁要的）、在下的那张下完 / 回 false / 抛错 / 抛 AbortError、放弃一首
-// （还原那首时，不分谁要的）、批量放弃一首（只放弃仍是批量要的那张）、全部取消、只取消后台的，这些动作的所有交错。
-// 要保证的是：同一首同时最多一个在下，同时在下的不超过并发数；名额空着又有能下的歌时一定开下，加急的先开；同一首最多一张在等，
-// 而且是最后要的那张；不是最后要的那张、还在下的都已 abort；放弃一首只动那一首（指定了谁就只动那人要的）；取消（指定了谁就只取消
-// 那人的）之后没有那些在等的、在下的都已 abort、这一步不开下新的；按人数的进度和那一路的状态对得上；每次要的封面恰好结束一次
-// （在等时被替掉、放弃、取消是 dropped；abort 过的不管下载怎么回都是 dropped；下完是 done，回 false 或抛错是 failed）；放着不管
-// （在下的都下完）最终停下，每次要的都结束了。
+// 匹配上的封面單獨下載的那一路（src/services/localMetadataCoverLane.ts）的有界窮舉模型：三首歌各自由後臺（bg）或資料夾批次
+// （batch，加急）要一張封面（同一首再要就是新的一張，不管誰要的）、在下的那張下完 / 回 false / 拋錯 / 拋 AbortError、放棄一首
+// （還原那首時，不分誰要的）、批次放棄一首（只放棄仍是批次要的那張）、全部取消、只取消後臺的，這些動作的所有交錯。
+// 要保證的是：同一首同時最多一個在下，同時在下的不超過併發數；名額空著又有能下的歌時一定開下，加急的先開；同一首最多一張在等，
+// 而且是最後要的那張；不是最後要的那張、還在下的都已 abort；放棄一首隻動那一首（指定了誰就只動那人要的）；取消（指定了誰就只取消
+// 那人的）之後沒有那些在等的、在下的都已 abort、這一步不開下新的；按人數的進度和那一路的狀態對得上；每次要的封面恰好結束一次
+// （在等時被替掉、放棄、取消是 dropped；abort 過的不管下載怎麼回都是 dropped；下完是 done，回 false 或拋錯是 failed）；放著不管
+// （在下的都下完）最終停下，每次要的都結束了。
 //
-// download 换成替身：调用时记下来，交回一个由动作来了结的 promise。每个动作之后等到微任务全部跑完再看结果。
-// 每次要的封面 URL 按次编号（只增），观察值里只记“是不是这首最后要的那张”，状态才走得完。
+// download 換成替身：呼叫時記下來，交回一個由動作來了結的 promise。每個動作之後等到微任務全部跑完再看結果。
+// 每次要的封面 URL 按次編號（只增），觀察值裡只記“是不是這首最後要的那張”，狀態才走得完。
 
 const SONGS = ['a', 'b', 'c'] as const;
 type Song = typeof SONGS[number];
@@ -37,9 +37,9 @@ interface Request {
     song: Song;
     owner: Owner;
     coverUrl: string;
-    /** 这次要的封面结束时听到的结果，按顺序记下（应当恰好一个）。 */
+    /** 這次要的封面結束時聽到的結果，按順序記下（應當恰好一個）。 */
     ends: LocalMetadataCoverResult[];
-    /** 按规格它该怎么结束：被替掉、放弃、取消时就定了 dropped；开下之后由下载的结果和有没有 abort 决定。 */
+    /** 按規格它該怎麼結束：被替掉、放棄、取消時就定了 dropped；開下之後由下載的結果和有沒有 abort 決定。 */
     expected?: LocalMetadataCoverResult;
 }
 
@@ -47,9 +47,9 @@ interface System {
     lane: LocalMetadataCoverLane;
     downloads: Download[];
     requests: Request[];
-    /** 每首最后要的那张。 */
+    /** 每首最後要的那張。 */
     latest: Partial<Record<Song, string>>;
-    /** 这一步里开下的：歌和谁要的。 */
+    /** 這一步裡開下的：歌和誰要的。 */
     started: Array<{ song: Song; owner: Owner }>;
     counter: number;
     violations: string[];
@@ -59,12 +59,12 @@ interface System {
 interface Observed {
     pending: Array<{ song: Song; owner: Owner }>;
     running: Array<{ song: Song; owner: Owner; latest: boolean; aborted: boolean }>;
-    /** 还没结束的要求：歌、是不是最后要的那张、在下还是在等（没有它的下载就算在等）。 */
+    /** 還沒結束的要求：歌、是不是最後要的那張、在下還是在等（沒有它的下載就算在等）。 */
     open: Array<{ song: Song; latest: boolean; downloading: boolean }>;
-    /** 那一路按人报的进度和状态里数出来的不一致的地方。 */
+    /** 那一路按人報的進度和狀態裡數出來的不一致的地方。 */
     progress: string[];
     violations: string[];
-    /** 不可枚举，不算进状态的指纹。 */
+    /** 不可列舉，不算進狀態的指紋。 */
     started?: Array<{ song: Song; owner: Owner }>;
 }
 
@@ -90,7 +90,7 @@ const step = async (system: System, act: () => void) => {
 
 const requestOf = (system: System, coverUrl: string) => system.requests.find(request => request.coverUrl === coverUrl)!;
 
-/** 一次下载以 outcome 结束：按规格它那次要求该得到什么。 */
+/** 一次下載以 outcome 結束：按規格它那次要求該得到什麼。 */
 const finish = (system: System, download: Download, outcome: 'done' | 'false' | 'throws' | 'abort-error') => {
     system.downloads = system.downloads.filter(candidate => candidate !== download);
     const request = requestOf(system, download.coverUrl);
@@ -104,7 +104,7 @@ const finish = (system: System, download: Download, outcome: 'done' | 'false' | 
 };
 
 const submit = (system: System, song: Song, owner: Owner) => {
-    // 还在等着的旧要求按规格作废。
+    // 還在等著的舊要求按規格作廢。
     system.requests
         .filter(request => request.song === song && request.ends.length === 0 && !system.downloads.some(download => download.coverUrl === request.coverUrl))
         .forEach(request => { request.expected = 'dropped'; });
@@ -124,7 +124,7 @@ const submit = (system: System, song: Song, owner: Owner) => {
     } });
 };
 
-/** 放弃这些歌（指定了谁就只放弃那人要的）：按规格，它们还在等的要求作废。 */
+/** 放棄這些歌（指定了誰就只放棄那人要的）：按規格，它們還在等的要求作廢。 */
 const markDropped = (system: System, songs: readonly Song[], owner?: Owner) => {
     system.requests
         .filter(request => songs.includes(request.song) && request.ends.length === 0
@@ -205,7 +205,7 @@ const observe = (system: System): Observed => {
     return observed;
 };
 
-/** 放着不管：在下的都下完，直到没有事可做。 */
+/** 放著不管：在下的都下完，直到沒有事可做。 */
 const drain = async (system: System) => {
     for (let guard = 0; guard < 50; guard += 1) {
         const download = system.downloads[0];

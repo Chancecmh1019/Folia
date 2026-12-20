@@ -3,56 +3,56 @@ import type { OnlineProviderId } from '../../../types/onlineMusic';
 import type { LoginScene } from '../window/loginView';
 
 // src/components/login/done/loginDoneFrame.ts
-// 登录成功的动画，写成时间的一个函数：给出离每一件事过了多久（扫了码、手机上确认了、读到了账号），
-// 回这一刻画什么。它不碰界面，也不看钟：画的人（LoginDone.tsx）每一帧来问一次，测试直接问某一刻。
-// 跳过就是问「结束的那一刻」。数都照样机的那一份（u5-signin 的 paint）。
+// 登入成功的動畫，寫成時間的一個函式：給出離每一件事過了多久（掃了碼、手機上確認了、讀到了賬號），
+// 回這一刻畫什麼。它不碰介面，也不看鐘：畫的人（LoginDone.tsx）每一幀來問一次，測試直接問某一刻。
+// 跳過就是問「結束的那一刻」。數都照樣機的那一份（u5-signin 的 paint）。
 //
-// 先后：扫码之后平台的颜色从那一块画的中间长满它，出现手机；确认之后手机换成人、一道弧绕着转；
-// 读到账号之后那一块画收成一个圆，颜色从它铺满整个窗口，头像和两行字落下，记号作水印，一个圈和对勾；
-// 站 520 毫秒；然后窗口放大着淡出，头像飞向切换器。从读到账号到回到应用 1.8 秒。
+// 先後：掃碼之後平臺的顏色從那一塊畫的中間長滿它，出現手機；確認之後手機換成人、一道弧繞著轉；
+// 讀到賬號之後那一塊畫收成一個圓，顏色從它鋪滿整個視窗，頭像和兩行字落下，記號作水印，一個圈和對勾；
+// 站 520 毫秒；然後視窗放大著淡出，頭像飛向切換器。從讀到賬號到回到應用 1.8 秒。
 
-/** 离每一件事过了多少毫秒；还没有发生的是 null。没有「已扫码」这一步的登录（浏览器登录）scan 一直是 null。 */
+/** 離每一件事過了多少毫秒；還沒有發生的是 null。沒有「已掃碼」這一步的登入（瀏覽器登入）scan 一直是 null。 */
 export type LoginDoneSince = { scan: number | null; confirm: number | null; read: number | null };
 
-/** 读到账号之后的几个时刻（毫秒）：颜色离开那一块画，全都到齐，窗口开始离开，结束。 */
+/** 讀到賬號之後的幾個時刻（毫秒）：顏色離開那一塊畫，全都到齊，視窗開始離開，結束。 */
 export const LOGIN_DONE = { front: 110, shown: 740, leave: 1260, end: 1800 } as const;
 
 export interface LoginDoneFrame {
-    /** 那一块画里：二维码（或者浏览器的小画）和它的白底还剩多少。 */
+    /** 那一塊畫裡：二維碼（或者瀏覽器的小畫）和它的白底還剩多少。 */
     source: number;
-    /** 颜色在那一块画上长到哪了：0 是中间一个点，1 是长满，圆角也跟着从圆到方。 */
+    /** 顏色在那一塊畫上長到哪了：0 是中間一個點，1 是長滿，圓角也跟著從圓到方。 */
     cover: number;
-    /** 图形后面那个柔和的圆。 */
+    /** 圖形後面那個柔和的圓。 */
     disc: number;
     phone: number;
     person: number;
-    /** 等手机确认时从图形往外走的两个圈：各自走到哪了（0 到 1）和有多显。 */
+    /** 等手機確認時從圖形往外走的兩個圈：各自走到哪了（0 到 1）和有多顯。 */
     rings: Array<{ at: number; opacity: number }>;
-    /** 读账号时绕着转的那道弧：有多显，转到几度。 */
+    /** 讀賬號時繞著轉的那道弧：有多顯，轉到幾度。 */
     arc: { opacity: number; turn: number };
-    /** 那一块画收成圆：0 是原来的圆角，1 是一个圆。 */
+    /** 那一塊畫收成圓：0 是原來的圓角，1 是一個圓。 */
     gather: number;
-    /** 颜色的前沿从那一块画走到窗口最远的角：还没离开那一块画是 null。 */
+    /** 顏色的前沿從那一塊畫走到視窗最遠的角：還沒離開那一塊畫是 null。 */
     front: number | null;
-    /** 紧跟在前沿后面的那一道光有多亮。 */
+    /** 緊跟在前沿後面的那一道光有多亮。 */
     light: number;
-    /** 头像：有多显，离落定的位置还差多少（1 是还在那一块画的高度），多大，影子落定了多少。 */
+    /** 頭像：有多顯，離落定的位置還差多少（1 是還在那一塊畫的高度），多大，影子落定了多少。 */
     picture: { opacity: number; lift: number; scale: number; settle: number };
-    /** 「登录成功！」和名字：各自出现了多少（还差的那一截乘上 10 和 12 像素就是它们还要升的高度）。 */
+    /** 「登入成功！」和名字：各自出現了多少（還差的那一截乘上 10 和 12 畫素就是它們還要升的高度）。 */
     line1: number;
     line2: number;
-    /** 平台的记号作水印：有多显，离落定的位置还差多少。 */
+    /** 平臺的記號作水印：有多顯，離落定的位置還差多少。 */
     watermark: { opacity: number; drift: number };
-    /** 从头像往外走的那一个圈。 */
+    /** 從頭像往外走的那一個圈。 */
     ping: { opacity: number; scale: number };
     tick: number;
-    /** 窗口该离开了：它自己放大着淡出。 */
+    /** 視窗該離開了：它自己放大著淡出。 */
     leaving: boolean;
-    /** 离开时两行字、对勾和水印先走：它们还剩多少。 */
+    /** 離開時兩行字、對勾和水印先走：它們還剩多少。 */
     words: number;
     /**
-     * 头像飞向切换器：横着走了多少（两头慢），往下走了多少（先落出窗口，再滑过去），还剩多显，
-     * 白圈还剩多少，角上平台的记号出现了多少。窗口还没离开时是 null。
+     * 頭像飛向切換器：橫著走了多少（兩頭慢），往下走了多少（先落出視窗，再滑過去），還剩多顯，
+     * 白圈還剩多少，角上平臺的記號出現了多少。視窗還沒離開時是 null。
      */
     flight: { across: number; down: number; opacity: number; ring: number; mark: number } | null;
     ended: boolean;
@@ -60,7 +60,7 @@ export interface LoginDoneFrame {
 
 type Ease = (x: number) => number;
 
-// 把 CSS 的 cubic-bezier 算成函数：给走过的时间的比例，回走过的路的比例。
+// 把 CSS 的 cubic-bezier 算成函式：給走過的時間的比例，回走過的路的比例。
 const bezier = ([x1, y1, x2, y2]: readonly number[]): Ease => {
     const curve = (t: number, a: number, b: number) => (((1 - 3 * b + 3 * a) * t + (3 * b - 6 * a)) * t + 3 * a) * t;
     const slope = (t: number, a: number, b: number) => (3 * (1 - 3 * b + 3 * a) * t + 2 * (3 * b - 6 * a)) * t + 3 * a;
@@ -82,26 +82,26 @@ const STANDARD = bezier(KIT_EASE.standard);
 const IN_OUT = bezier(KIT_EASE.inOut);
 const LINEAR: Ease = x => x;
 
-/** 一段从 `from` 走到 `to`（毫秒）的变化在 t 这一刻走了多少：之前是 0，之后是 1。 */
+/** 一段從 `from` 走到 `to`（毫秒）的變化在 t 這一刻走了多少：之前是 0，之後是 1。 */
 const part = (t: number, from: number, to: number, ease: Ease = OUT): number => ease(Math.min(1, Math.max(0, (t - from) / (to - from))));
 const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
 
-/** 两个圈一轮走多久。 */
+/** 兩個圈一輪走多久。 */
 const RING_PERIOD_MS = 1800;
 
 /**
- * 这一刻画什么。`clock` 是一只一直走的钟（毫秒），只管转着的东西：圈走到哪、弧转到几度。
- * 没有「已扫码」这一步的登录，颜色在确认的那一刻长出来，手机和圈不出现。
+ * 這一刻畫什麼。`clock` 是一隻一直走的鐘（毫秒），只管轉著的東西：圈走到哪、弧轉到幾度。
+ * 沒有「已掃碼」這一步的登入，顏色在確認的那一刻長出來，手機和圈不出現。
  */
 export const loginDoneFrame = (since: LoginDoneSince, clock: number): LoginDoneFrame => {
-    // 还没有发生的事当它在很久以后：所有跟着它的变化都还是 0。没有「已扫码」的登录，扫码和确认是同一刻：
-    // 手机和圈要到扫码之后 200 毫秒才出来，而确认之后 200 毫秒它们已经走完了，所以一直是 0。
+    // 還沒有發生的事當它在很久以後：所有跟著它的變化都還是 0。沒有「已掃碼」的登入，掃碼和確認是同一刻：
+    // 手機和圈要到掃碼之後 200 毫秒才出來，而確認之後 200 毫秒它們已經走完了，所以一直是 0。
     const s = since.scan ?? since.confirm ?? -Infinity;
     const c = since.confirm ?? -Infinity;
     const g = since.read ?? -Infinity;
     const l = g - LOGIN_DONE.leave;
 
-    // 读到账号之后，那一块画里的东西 140 毫秒走掉。
+    // 讀到賬號之後，那一塊畫裡的東西 140 毫秒走掉。
     const gone = 1 - part(g, 0, 140, STANDARD);
     const ringStrength = part(s, 450, 650) * (1 - part(c, 0, 150, STANDARD));
     const landed = part(g, 200, 640);
@@ -111,7 +111,7 @@ export const loginDoneFrame = (since: LoginDoneSince, clock: number): LoginDoneF
 
     return {
         source: 1 - part(s, 0, 110, STANDARD),
-        // 颜色自己长满要 420 毫秒；账号读到得早，就在它离开那一块画之前的这一段里长满。
+        // 顏色自己長滿要 420 毫秒；賬號讀到得早，就在它離開那一塊畫之前的這一段里長滿。
         cover: Math.max(part(s, 0, 420), part(g, 0, LOGIN_DONE.front)),
         disc: part(s, 180, 460) * gone,
         phone: part(s, 200, 460) * (1 - part(c, 0, 200, STANDARD)),
@@ -143,23 +143,23 @@ export const loginDoneFrame = (since: LoginDoneSince, clock: number): LoginDoneF
     };
 };
 
-/** 动效关着的时候没有这段动画：读到账号就是结束，窗口照常关掉。开着的时候窗口留到动画让它走。 */
+/** 動效關著的時候沒有這段動畫：讀到賬號就是結束，視窗照常關掉。開著的時候視窗留到動畫讓它走。 */
 export const loginDonePlays = (reducedMotion: boolean): boolean => !reducedMotion;
 
 /**
- * 这一刻动画放不放，也就是画它的那个循环转不转。动效关着（`still`）不放。读到账号之后（`done`）一直放到
- * 它自己说结束：窗口在那之前就走了，头像还在路上。读到账号之前，只在窗口开着、扫了码或者正在读账号的
- * 时候放：窗口一关那一次登录就停了，可登录的状态要留到下一次打开才清（画面留到窗口淡出），只看状态
- * 会一直放下去。
+ * 這一刻動畫放不放，也就是畫它的那個迴圈轉不轉。動效關著（`still`）不放。讀到賬號之後（`done`）一直放到
+ * 它自己說結束：視窗在那之前就走了，頭像還在路上。讀到賬號之前，只在視窗開著、掃了碼或者正在讀賬號的
+ * 時候放：視窗一關那一次登入就停了，可登入的狀態要留到下一次開啟才清（畫面留到視窗淡出），只看狀態
+ * 會一直放下去。
  */
 export const loginDonePlaying = ({ open, still, scene, done }: { open: boolean; still: boolean; scene: LoginScene; done: boolean }): boolean => (
-    // 登录之后的检查（checking）接着读账号的那一段放：人和弧留着，等检查有了结果。
+    // 登入之後的檢查（checking）接著讀賬號的那一段放：人和弧留著，等檢查有了結果。
     !still && (done || (open && (scene === 'scanned' || scene === 'reading' || scene === 'checking')))
 );
 
 /**
- * 谁的头像正要从窗口飞向切换器（没有就是 null）：选中的那个平台的，从确认之后读账号起（账号读到的那一刻
- * 切换器就认得它了，要赶在那之前说），到动画放完。动效关着没有；窗口在读账号的时候关了也没有。
+ * 誰的頭像正要從視窗飛向切換器（沒有就是 null）：選中的那個平臺的，從確認之後讀賬號起（賬號讀到的那一刻
+ * 切換器就認得它了，要趕在那之前說），到動畫放完。動效關著沒有；視窗在讀賬號的時候關了也沒有。
  */
 export const loginDoneLanding = ({ open, still, confirmed, done, providerId }: {
     open: boolean; still: boolean; confirmed: boolean; done: boolean; providerId: OnlineProviderId | null;

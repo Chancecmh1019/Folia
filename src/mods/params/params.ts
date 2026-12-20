@@ -185,17 +185,17 @@ export const mergeFoliumParamValues = (
 };
 
 /*
- * 没声明 step 的 numeric 参数用什么步进：整数型（像素、帧率、条数）按 1，倍率型按 0.01。
+ * 沒宣告 step 的 numeric 引數用什麼步進：整數型（畫素、幀率、條數）按 1，倍率型按 0.01。
  *
- * 判据是**声明的 step 缺席时，这个旋钮是不是整数语义**，而不是一个和几何无关的跨度常数：
- * 按跨度推会让 `min:0,max:99.9` 落到 0.01、`min:0,max:100` 落到 1，两条手感只差 0.1 的
- * 上界。整数判据是「上下界都是整数」——像素/帧率/条数天然是整数，倍率型（0.6~1.4、
- * 0~3）上下界带小数，正好分在两边；没声明上下界时按整数处理（缺省 0~100，与写死
- * step 之前的缺省值 1 一致）。
+ * 判據是**宣告的 step 缺席時，這個旋鈕是不是整數語義**，而不是一個和幾何無關的跨度常數：
+ * 按跨度推會讓 `min:0,max:99.9` 落到 0.01、`min:0,max:100` 落到 1，兩條手感只差 0.1 的
+ * 上界。整數判據是「上下界都是整數」——畫素/幀率/條數天然是整數，倍率型（0.6~1.4、
+ * 0~3）上下界帶小數，正好分在兩邊；沒宣告上下界時按整數處理（預設 0~100，與寫死
+ * step 之前的預設值 1 一致）。
  *
- * `sample-transparent-mov-export` 的「宽度 320~3840 / 高度 180~2160 / 帧率 10~60」
- * 走这一条回到整数手感：一屏 ~350px 的滑块表达 3520 个值，0.01 拖不到具体数值。
- * 表单与 sanitize 共用这一份推导，两边不会给出不同的步长。
+ * `sample-transparent-mov-export` 的「寬度 320~3840 / 高度 180~2160 / 幀率 10~60」
+ * 走這一條回到整數手感：一屏 ~350px 的滑塊表達 3520 個值，0.01 拖不到具體數值。
+ * 表單與 sanitize 共用這一份推導，兩邊不會給出不同的步長。
  */
 const DEFAULT_STEP_INTEGER = 1;
 const DEFAULT_STEP_FRACTIONAL = 0.01;
@@ -206,7 +206,7 @@ const isIntegerBound = (value: number | undefined, fallback: number) => (
 
 export const resolveFoliumParamStep = (param: Pick<FoliumSetting, 'step' | 'min' | 'max'>): number => {
     if (isFiniteNumber(param.step) && param.step > 0) return param.step;
-    // 上下界**都**是整数才当整数型；缺省的 0 / 100 本身是整数，所以没声明上下界时落在 1。
+    // 上下界**都**是整數才當整數型；預設的 0 / 100 本身是整數，所以沒宣告上下界時落在 1。
     return isIntegerBound(param.min, 0) && isIntegerBound(param.max, 100)
         ? DEFAULT_STEP_INTEGER
         : DEFAULT_STEP_FRACTIONAL;

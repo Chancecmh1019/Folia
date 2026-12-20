@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { STATE_FILE, parseArgs } from './common.mjs';
 // packages/coven/src/setup.mjs
-// 按适配层准备一个工作 worktree（Folia：装依赖、要跑 ESLint 时装隔离环境）。generator 开工第一步在自己的 worktree 根目录里跑，
-// 不要自己想办法绕过装不上的依赖：退路由适配层统一定，verify 会把“少装了什么”记进结果。
+// 按適配層準備一個工作 worktree（Folia：裝依賴、要跑 ESLint 時裝隔離環境）。generator 開工第一步在自己的 worktree 根目錄裡跑，
+// 不要自己想辦法繞過裝不上的依賴：退路由適配層統一定，verify 會把“少裝了什麼”記進結果。
 
 export const usage = ({ adapter }) => {
     const flags = adapter.worktree.flags ?? [];
@@ -18,7 +18,7 @@ export const usage = ({ adapter }) => {
 export async function run(host, argv) {
     const flags = host.adapter.worktree.flags ?? [];
     const { options } = parseArgs(argv, flags, ['worktree']);
-    // 监控 session 的检出里有 .coven/state.json：没写 --worktree 多半是在错的目录里跑（子代理的工作目录被重置回了监控 session 那里）
+    // 監控 session 的檢出裡有 .coven/state.json：沒寫 --worktree 多半是在錯的目錄裡跑（子代理的工作目錄被重置回了監控 session 那裡）
     if (!options.worktree && fs.existsSync(path.join(host.root, STATE_FILE))) {
         throw new Error('这里是监控 session 的检出，不是工作 worktree：先 cd 进你的 worktree，或者写 --worktree <路径>');
     }

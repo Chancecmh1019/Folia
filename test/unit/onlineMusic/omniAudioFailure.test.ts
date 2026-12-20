@@ -3,7 +3,7 @@ import type { UnifiedSong } from '@/types';
 import { OnlineProviderError, type OnlineMusicProvider, type ProviderCapabilities } from '@/types/onlineMusic';
 
 // test/unit/onlineMusic/omniAudioFailure.test.ts
-// provider 拒绝给音源时，已安装的音频钩子仍可补救；补救不了就原样重抛同一个错误实例，且不保存 ReplayGain。
+// provider 拒絕給音源時，已安裝的音訊鉤子仍可補救；補救不了就原樣重拋同一個錯誤例項，且不儲存 ReplayGain。
 
 const mocks = vi.hoisted(() => ({
     applyOmniAudioHook: vi.fn(),

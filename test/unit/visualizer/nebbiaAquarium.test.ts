@@ -4,15 +4,15 @@ import { NebbiaAquarium, type NebbiaAquaBeats } from '@/components/visualizer/ne
 import { DEFAULT_NEBBIA_TUNING } from '@/components/visualizer/nebbia/types';
 
 // test/unit/visualizer/nebbiaAquarium.test.ts
-// 水族箱：设置里的水母只数和大小、气泡多少交给着色器；「舞潮踏拍」开着时走过一拍，水母收一下（小节第一拍全收）、
-// 水草左右交替摇、沙底冒一排大泡，三项各按自己的强度，没有节拍的小节不动；拖进度、换节拍表只挪游标，不补拍。
+// 水族箱：設定裡的水母只數和大小、氣泡多少交給著色器；「舞潮踏拍」開著時走過一拍，水母收一下（小節第一拍全收）、
+// 水草左右交替搖、沙底冒一排大泡，三項各按自己的強度，沒有節拍的小節不動；拖進度、換節拍表只挪游標，不補拍。
 
 const DT = 1 / 60;
 const tuning = { ...DEFAULT_NEBBIA_TUNING, behind: 'aquarium' as const };
 const all = (events: BeatFxEvent[], patch: Partial<NebbiaAquaBeats> = {}): NebbiaAquaBeats => ({ events, heard: 0, jelly: 1, weed: 1, bubble: 1, spot: 1, ...patch });
 const pulses = (out: { jelly: Float32Array; count: number }) => Array.from({ length: out.count }, (_, i) => out.jelly[i * 4 + 3]);
 
-/** 跟拍走到 T（每帧 DT，听到的时刻就是 T），返回最后一帧的 uniform。 */
+/** 跟拍走到 T（每幀 DT，聽到的時刻就是 T），返回最後一幀的 uniform。 */
 const runTo = (aquarium: NebbiaAquarium, beats: NebbiaAquaBeats | null, from: number, to: number, onFrame?: (out: ReturnType<NebbiaAquarium['step']>) => void) => {
     const at = (T: number) => (beats ? { ...beats, heard: T } : null);
     let out = aquarium.step(0, from, 1.6, tuning, at(from));
@@ -58,7 +58,7 @@ describe('nebbia aquarium', () => {
             min = Math.min(min, out.sway[0]);
             max = Math.max(max, out.sway[0]);
         });
-        // 每帧只挪一小段（弹簧的速度），摆幅不越拍越大
+        // 每幀只挪一小段（彈簧的速度），擺幅不越拍越大
         expect(maxStep).toBeLessThan(0.3);
         expect(min).toBeLessThan(-0.3);
         expect(max).toBeGreaterThan(0.3);
@@ -70,10 +70,10 @@ describe('nebbia aquarium', () => {
         let worst = Infinity, T = 0;
         runTo(new NebbiaAquarium(), all(events), 0, 4.4, out => {
             T += DT;
-            // 浮出上沿、换到底下画面外重来的那只不算（新的一只，还没收过）
+            // 浮出上沿、換到底下畫面外重來的那隻不算（新的一隻，還沒收過）
             if (T > 1.1) pulses(out).forEach((p, i) => { if (out.jelly[i * 4 + 1] < 1.2) worst = Math.min(worst, p); });
         });
-        // 跟拍时最松的时候也还留着上一下的收缩（不会掉回 0 再收）
+        // 跟拍時最松的時候也還留著上一下的收縮（不會掉回 0 再收）
         expect(worst).toBeGreaterThan(0.2);
     });
 
@@ -110,7 +110,7 @@ describe('nebbia aquarium', () => {
         const events: BeatFxEvent[] = Array.from({ length: 20 }, (_, i) => ({ t: 1 + i * 0.5, kind: 'downbeat', impact: 1 }));
         const aquarium = new NebbiaAquarium();
         runTo(aquarium, all(events), 0, 0.5);
-        // 跳到 8.2 秒：中间 14 拍都不补
+        // 跳到 8.2 秒：中間 14 拍都不補
         const out = aquarium.step(DT, 0.5 + DT, 1.6, tuning, { ...all(events), heard: 8.2 });
         expect(Math.min(...pulses(out))).toBeLessThan(0.8);
         expect(out.burstCount).toBe(0);
@@ -125,11 +125,11 @@ describe('nebbia aquarium', () => {
     it('fades the idle weed sway out while the weed follows the beat, and back in when it stops', () => {
         const aquarium = new NebbiaAquarium();
         expect(runTo(aquarium, null, 0, 1).weedIdle).toBe(1);
-        // 水草一项开着：一下子不跳，几秒内收到 0
+        // 水草一項開著：一下子不跳，幾秒內收到 0
         const first = aquarium.step(DT, 1, 1.6, tuning, all([]));
         expect(first.weedIdle).toBeGreaterThan(0.9);
         expect(runTo(aquarium, all([]), 1, 4).weedIdle).toBeLessThan(0.01);
-        // 水草一项关掉（或不跟拍）：慢慢摆回来
+        // 水草一項關掉（或不跟拍）：慢慢擺回來
         expect(runTo(aquarium, all([], { weed: 0 }), 4, 4.1).weedIdle).toBeLessThan(0.5);
         expect(runTo(aquarium, null, 4.1, 8).weedIdle).toBeGreaterThan(0.99);
     });

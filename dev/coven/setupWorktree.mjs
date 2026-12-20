@@ -2,22 +2,22 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 // dev/coven/setupWorktree.mjs
-// Folia 的工作 worktree 怎么准备（Coven 适配层的 worktree.setup，generator 开工时跑 npm run coven:setup）。
-// 先 npm ci --ignore-scripts；失败、而且失败的是下面登记过的“可能被挡的包”时，在 worktree 旁边的临时目录里
-// 用去掉这些包的 package.json 和 lock 再装一次，把 node_modules 挪进 worktree。worktree 里跟踪的文件一个都不动，
-// 少装了什么由 inspect 告诉 verify，写进结果。2026-11-09 云端干跑（WoO 1）时 KuGouMusicApi 的 tarball 返回 403，
-// generator 自己想了这个办法；用户定把它写成固定的准备步骤，generator 不再各自想办法。
+// Folia 的工作 worktree 怎麼準備（Coven 適配層的 worktree.setup，generator 開工時跑 npm run coven:setup）。
+// 先 npm ci --ignore-scripts；失敗、而且失敗的是下面登記過的“可能被擋的包”時，在 worktree 旁邊的臨時目錄裡
+// 用去掉這些包的 package.json 和 lock 再裝一次，把 node_modules 挪進 worktree。worktree 裡跟蹤的檔案一個都不動，
+// 少裝了什麼由 inspect 告訴 verify，寫進結果。2026-11-09 雲端幹跑（WoO 1）時 KuGouMusicApi 的 tarball 返回 403，
+// generator 自己想了這個辦法；使用者定把它寫成固定的準備步驟，generator 不再各自想辦法。
 
-/** 可能在某些环境装不上、少了它也能做大部分验证的包。 */
+/** 可能在某些環境裝不上、少了它也能做大部分驗證的包。 */
 export const BLOCKABLE_PACKAGES = [
     { name: 'kugoumusicapi', why: '酷狗的 API 包，从 GitHub 下载 tarball，部分云端环境会被挡（403）', affects: '涉及酷狗的单测和真跑' },
 ];
 
 /**
- * 跑 npm。Windows 上 npm 是 .cmd，要经过 shell；参数都是这里写死的常量，拼成一条命令字符串交给 shell
- * （数组加 shell: true 会触发 Node 的 DEP0190 警告：参数不转义、直接拼接）。
+ * 跑 npm。Windows 上 npm 是 .cmd，要經過 shell；引數都是這裡寫死的常量，拼成一條命令字串交給 shell
+ * （陣列加 shell: true 會觸發 Node 的 DEP0190 警告：引數不轉義、直接拼接）。
  * @param {string} cwd
- * @param {string[]} args 只能是写死的常量
+ * @param {string[]} args 只能是寫死的常量
  */
 const NPM_TIMEOUT_MS = 20 * 60_000;
 const npm = (cwd, args) => (process.platform === 'win32'
@@ -26,10 +26,10 @@ const npm = (cwd, args) => (process.platform === 'win32'
 
 const outputOf = result => `${result.stdout ?? ''}${result.stderr ?? ''}`;
 
-/** 下载失败的迹象。只有和登记过的包名或下载地址同时出现才算“被挡”：lock 对不上、文件被占用（EPERM）这类失败不能悄悄跳过包。 */
+/** 下載失敗的跡象。只有和登記過的包名或下載地址同時出現才算“被擋”：lock 對不上、檔案被佔用（EPERM）這類失敗不能悄悄跳過包。 */
 const DOWNLOAD_FAILURE = /\b(?:403|e403|e404|etarget|econnreset|etimedout|enotfound|eai_again|econnrefused)\b|forbidden|tarball|fetch failed|unable to (?:access|get)/i;
 
-/** 失败输出里，哪些登记过的包下载失败了（包名或它在 lock 里的下载地址，加上下载失败的迹象）。 */
+/** 失敗輸出裡，哪些登記過的包下載失敗了（包名或它在 lock 裡的下載地址，加上下載失敗的跡象）。 */
 export function blockedPackagesIn(output, lock) {
     const text = output.toLowerCase();
     if (!DOWNLOAD_FAILURE.test(output)) return [];
@@ -40,8 +40,8 @@ export function blockedPackagesIn(output, lock) {
 }
 
 /**
- * 去掉一些包以后的 package.json 和 lock（纯函数，不改传进来的对象）。
- * lock 里删掉这个包和它自己 node_modules 下的全部条目，以及根条目里对它的依赖。
+ * 去掉一些包以後的 package.json 和 lock（純函式，不改傳進來的物件）。
+ * lock 裡刪掉這個包和它自己 node_modules 下的全部條目，以及根條目裡對它的依賴。
  */
 export function withoutPackages(pkg, lock, names) {
     const nextPkg = structuredClone(pkg);
@@ -59,7 +59,7 @@ export function withoutPackages(pkg, lock, names) {
 }
 
 /**
- * 准备 worktree：装依赖（必要时跳过被挡的包），要跑 ESLint 时再装隔离环境。
+ * 準備 worktree：裝依賴（必要時跳過被擋的包），要跑 ESLint 時再裝隔離環境。
  * @param {string} worktree
  * @param {{ lint?: boolean }} [options]
  */
@@ -73,17 +73,17 @@ export function setupWorktree(worktree, { lint = false } = {}) {
         console.log(`装不上 ${blocked.map(entry => entry.name).join('、')}（${blocked.map(entry => entry.why).join('；')}），去掉它们再装一次。`);
         const pkg = JSON.parse(fs.readFileSync(path.join(worktree, 'package.json'), 'utf8'));
         const stripped = withoutPackages(pkg, lock, blocked.map(entry => entry.name));
-        // 放在 worktree 旁边（同一个盘，挪 node_modules 只是改名；也不会让 worktree 多出未跟踪的文件）
+        // 放在 worktree 旁邊（同一個盤，挪 node_modules 只是改名；也不會讓 worktree 多出未跟蹤的檔案）
         const temp = fs.mkdtempSync(path.join(path.dirname(worktree), `.coven-setup-${path.basename(worktree)}-`));
         try {
             fs.writeFileSync(path.join(temp, 'package.json'), `${JSON.stringify(stripped.pkg, null, 2)}\n`);
             fs.writeFileSync(path.join(temp, 'package-lock.json'), `${JSON.stringify(stripped.lock, null, 2)}\n`);
-            // 项目的 npm 设置（registry、allow-remote 之类）要跟过去，两次安装的行为才一致
+            // 專案的 npm 設定（registry、allow-remote 之類）要跟過去，兩次安裝的行為才一致
             if (fs.existsSync(path.join(worktree, '.npmrc'))) fs.copyFileSync(path.join(worktree, '.npmrc'), path.join(temp, '.npmrc'));
             const second = npm(temp, ['ci', '--ignore-scripts', '--no-audit', '--no-fund']);
             if (second.status !== 0) throw new Error(`去掉 ${blocked.map(entry => entry.name).join('、')} 以后 npm ci 还是失败：\n${outputOf(second).split('\n').slice(-30).join('\n')}`);
-            // 旧的 node_modules 先挪进临时目录留着，新的挪进去成功了再删（worktree 和临时目录不在一个文件系统上时 rename 会失败）；
-            // 备份在临时目录里，finally 一起清掉，worktree 里不会留下未跟踪的目录
+            // 舊的 node_modules 先挪進臨時目錄留著，新的挪進去成功了再刪（worktree 和臨時目錄不在一個檔案系統上時 rename 會失敗）；
+            // 備份在臨時目錄裡，finally 一起清掉，worktree 裡不會留下未跟蹤的目錄
             const target = path.join(worktree, 'node_modules');
             const backup = path.join(temp, 'node_modules.old');
             if (fs.existsSync(target)) fs.renameSync(target, backup);
@@ -106,7 +106,7 @@ export function setupWorktree(worktree, { lint = false } = {}) {
     console.log('worktree 准备好了。');
 }
 
-/** 少装了哪些登记过的包（verify 写进结果，evaluator 据此判断某些失败是不是环境造成的）。 */
+/** 少裝了哪些登記過的包（verify 寫進結果，evaluator 據此判斷某些失敗是不是環境造成的）。 */
 export function missingPackageNotes(worktree) {
     const pkgFile = path.join(worktree, 'package.json');
     if (!fs.existsSync(pkgFile) || !fs.existsSync(path.join(worktree, 'node_modules'))) return [];

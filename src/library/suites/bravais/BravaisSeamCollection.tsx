@@ -17,19 +17,19 @@ import { useBravaisSeamQuickSlots } from './useBravaisSeamQuickSlots';
 import './bravaisCollection.css';
 
 // src/library/suites/bravais/BravaisSeamCollection.tsx
-// 完整信息条里集合层的那几块（设计稿 §10.1 放置原则、§10.2、§10.6）：
-// （过滤输入位每面墙都有，在 BravaisSeamFilterField。）
-// - 元数据行（「N 首」）：集合能重新拉取时整行是一个按钮，计数后面一个刷新图标（不再进「⋯ 更多」）；
-// - 收藏星标（subscribing 时转圈；fb10 起在按钮行末尾）；元数据行的补页进度（中断时整行是「续传」）；每日推荐的日期步进
-//   （平台有风格推荐时上面多一行「默认推荐 / 风格推荐」，看风格推荐时步进换成选中的风格；平台声明了偏好入口时那个位置是「偏好设置」）；
-// - 状态行：加载中、错误（重试）、空、过滤无结果（清除过滤）——图标与文案各不相同；
-// - 高频动作之外的「列表」与「⋯ 更多」（低频的集合动作，内联展开，不弹浮层）；fb10：「⋯ 更多」末尾是「折叠信息条」
-//   （原来面包屑行右侧的「折叠」按钮挪进来，歌手页没有集合动作时菜单里只有它）；
-//   方案 C（2026-11-13 用户选定，「让关键功能更容易直达，不要全都收在更多菜单里」）：播放 / 入队那一行下面是一排同样大小的
-//   图标格——收藏星标、列表是固定格，剩下的格子按优先级从菜单里补（加入歌单、收进速记簿、改名、设置封面……，
-//   bravaisSeamQuickCells），放不下的和删除、折叠才在「⋯」里。格子数按这一排的宽度量（竖条、横条、海报各自放得下几格）；
-// - 缝底的结果提示（几秒后由 surface 撤掉，不走 toast）。
-// 动效（设计稿 §7「缝内的过渡」）：状态行、日期换了，新的一行翻进来；「⋯ 更多」是弹出（从按钮下方长出来），结果提示淡入 / 淡出。
+// 完整資訊條裡集合層的那幾塊（設計稿 §10.1 放置原則、§10.2、§10.6）：
+// （過濾輸入位每面牆都有，在 BravaisSeamFilterField。）
+// - 後設資料行（「N 首」）：集合能重新拉取時整行是一個按鈕，計數後面一個重新整理圖示（不再進「⋯ 更多」）；
+// - 收藏星標（subscribing 時轉圈；fb10 起在按鈕行末尾）；後設資料行的補頁進度（中斷時整行是「續傳」）；每日推薦的日期步進
+//   （平臺有風格推薦時上面多一行「預設推薦 / 風格推薦」，看風格推薦時步進換成選中的風格；平臺聲明瞭偏好入口時那個位置是「偏好設定」）；
+// - 狀態行：載入中、錯誤（重試）、空、過濾無結果（清除過濾）——圖示與文案各不相同；
+// - 高頻動作之外的「列表」與「⋯ 更多」（低頻的集合動作，內聯展開，不彈浮層）；fb10：「⋯ 更多」末尾是「摺疊資訊條」
+//   （原來麵包屑行右側的「摺疊」按鈕挪進來，歌手頁沒有集合動作時選單裡只有它）；
+//   方案 C（2026-11-13 使用者選定，「讓關鍵功能更容易直達，不要全都收在更多選單裡」）：播放 / 入隊那一行下面是一排同樣大小的
+//   圖示格——收藏星標、列表是固定格，剩下的格子按優先順序從選單裡補（加入歌單、收進速記簿、改名、設定封面……，
+//   bravaisSeamQuickCells），放不下的和刪除、摺疊才在「⋯」裡。格子數按這一排的寬度量（豎條、橫條、海報各自放得下幾格）；
+// - 縫底的結果提示（幾秒後由 surface 撤掉，不走 toast）。
+// 動效（設計稿 §7「縫內的過渡」）：狀態行、日期換了，新的一行翻進來；「⋯ 更多」是彈出（從按鈕下方長出來），結果提示淡入 / 淡出。
 
 const TONE_ICONS: Record<BravaisSeamTone, React.ComponentType<{ 'aria-hidden'?: boolean; className?: string }>> = {
     loading: Loader2,
@@ -55,8 +55,8 @@ export const BravaisSeamStatusLine: React.FC<{ status: BravaisSeamStatus }> = ({
 };
 
 /**
- * 收藏星标（订阅 / 取消订阅；subscribing 时转圈、禁用）。方案 C 起是动作格的第一格（BravaisSeamCollectionMenu），
- * 不再挤在「播放全部 / 加入队列」那一行的末尾（拆出随机播放后那一行放不下它）。
+ * 收藏星標（訂閱 / 取消訂閱；subscribing 時轉圈、停用）。方案 C 起是動作格的第一格（BravaisSeamCollectionMenu），
+ * 不再擠在「播放全部 / 加入佇列」那一行的末尾（拆出隨機播放後那一行放不下它）。
  */
 export const BravaisSeamStar: React.FC<{ subscribe: BravaisSeamSubscribe }> = ({ subscribe }) => (
     <button
@@ -75,9 +75,9 @@ export const BravaisSeamStar: React.FC<{ subscribe: BravaisSeamSubscribe }> = ({
 );
 
 /**
- * 元数据行（「N 首」，过滤中是匹配数）。给了 `reload` 时计数就是「重新拉取」按钮：计数照常翻页，后面跟一个刷新图标，
- * 读首页时图标转圈、按钮禁用。完整信息条（竖 / 横）与专辑海报共用，外观的类名由各处给；按钮套在带这个类名的
- * 元素里面，所在行的排版（专辑海报事实行的基线对齐与「·」分隔）照旧落在外层。
+ * 後設資料行（「N 首」，過濾中是匹配數）。給了 `reload` 時計數就是「重新拉取」按鈕：計數照常翻頁，後面跟一個重新整理圖示，
+ * 讀首頁時圖示轉圈、按鈕停用。完整資訊條（豎 / 橫）與專輯海報共用，外觀的類名由各處給；按鈕套在帶這個類名的
+ * 元素裡面，所在行的排版（專輯海報事實行的基線對齊與「·」分隔）照舊落在外層。
  */
 export const BravaisSeamMetaLine: React.FC<{
     meta: string;
@@ -98,7 +98,7 @@ export const BravaisSeamMetaLine: React.FC<{
     );
 };
 
-/** 元数据行的补页进度、每日推荐的日期步进与风格推荐。 */
+/** 後設資料行的補頁進度、每日推薦的日期步進與風格推薦。 */
 export const BravaisSeamCollectionMeta: React.FC<{ collection: BravaisSeamCollectionModel }> = ({ collection }) => {
     const { sync, daily } = collection;
     return (
@@ -163,13 +163,13 @@ export const BravaisSeamCollectionMeta: React.FC<{ collection: BravaisSeamCollec
     );
 };
 
-/** 「⋯ 更多」末尾的开口动作（折叠信息条）。 */
+/** 「⋯ 更多」末尾的開口動作（摺疊資訊條）。 */
 export type BravaisSeamMenuFold = { label: string; run: () => void };
 
 /**
- * 动作格（方案 C）与「⋯ 更多」；以及缝底的结果提示。格子从左到右：收藏星标、「列表」、按优先级补上的菜单项、「⋯」。
- * `fold` 排在菜单最后，与集合动作之间一道分隔线。菜单悬浮在按钮行上方（绝对定位，不推挤缝里的其它内容，实测反馈）；
- * 点别处或 Esc 收起。`cellClassName` 是格子的样式（缝里是 bravais-seam-quick-cell，海报上再加海报的按钮样式）。
+ * 動作格（方案 C）與「⋯ 更多」；以及縫底的結果提示。格子從左到右：收藏星標、「列表」、按優先順序補上的選單項、「⋯」。
+ * `fold` 排在選單最後，與集合動作之間一道分隔線。選單懸浮在按鈕行上方（絕對定位，不推擠縫裡的其它內容，實測意見回饋）；
+ * 點別處或 Esc 收起。`cellClassName` 是格子的樣式（縫裡是 bravais-seam-quick-cell，海報上再加海報的按鈕樣式）。
  */
 export const BravaisSeamCollectionMenu: React.FC<{
     collection?: BravaisSeamCollectionModel;
@@ -183,7 +183,7 @@ export const BravaisSeamCollectionMenu: React.FC<{
     const anchorRef = useRef<HTMLDivElement>(null);
     const stripRef = useRef<HTMLDivElement>(null);
     const slots = useBravaisSeamQuickSlots(stripRef);
-    // 横的信息条在视口上半时菜单往下弹（按钮行一直挂着，anchorRef 在打开菜单的那次渲染里已经有值）。
+    // 橫的資訊條在視口上半時選單往下彈（按鈕行一直掛著，anchorRef 在開啟選單的那次渲染裡已經有值）。
     const pop = bravaisPopMotion(seamPopAnchorFor(anchorRef.current), reduced);
     const reveal = bravaisRevealMotion(reduced);
     const subscribe = collection?.subscribe;
@@ -194,7 +194,7 @@ export const BravaisSeamCollectionMenu: React.FC<{
     const moreLabel = collection?.moreLabel ?? t('libraryBravaisCollection.more');
     const menuOpen = isOpen && hasMenu;
 
-    // 菜单开着时点别处收起（缝里、墙上都算）。
+    // 選單開著時點別處收起（縫裡、牆上都算）。
     useEffect(() => {
         if (!menuOpen) return undefined;
         const onPointerDown = (event: PointerEvent) => {
@@ -205,7 +205,7 @@ export const BravaisSeamCollectionMenu: React.FC<{
         return () => document.removeEventListener('pointerdown', onPointerDown, true);
     }, [menuOpen]);
 
-    // 菜单开着时 Esc 先收起它（preventDefault 让墙的 Esc 阶梯跳过这次按键）。
+    // 選單開著時 Esc 先收起它（preventDefault 讓牆的 Esc 階梯跳過這次按鍵）。
     const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         if (event.key !== 'Escape' || !menuOpen) return;
         event.preventDefault();

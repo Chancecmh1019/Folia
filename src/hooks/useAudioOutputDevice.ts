@@ -20,7 +20,7 @@ type AudioOutputDeviceParams = {
     gainNodeRef: MutableRefObject<GainNode | null>;
 };
 
-// 自动重新套用失败、已经提示过的那个设备（见下面的 catch）。
+// 自動重新套用失敗、已經提示過的那個裝置（見下面的 catch）。
 let silentFailureReportedFor: string | null = null;
 
 export const useAudioOutputDevice = ({
@@ -109,8 +109,8 @@ export const useAudioOutputDevice = ({
                     targetDeviceId: normalizedTargetDeviceId,
                     sinkTarget: audioSinkTarget === audioContext ? 'audio-context' : 'audio-element',
                 });
-                // 自动重新套用（换歌、元素重建）失败时以前不说话：设置里还写着选的设备，声音却从系统默认设备出来。
-                // 同一个设备只说一次，换过设备或套用成功过再说。
+                // 自動重新套用（換歌、元素重建）失敗時以前不說話：設定裡還寫著選的裝置，聲音卻從系統預設裝置出來。
+                // 同一個裝置只說一次，換過裝置或套用成功過再說。
                 if (!reportError && normalizedTargetDeviceId && silentFailureReportedFor !== normalizedTargetDeviceId) {
                     silentFailureReportedFor = normalizedTargetDeviceId;
                     const missing = error instanceof DOMException && error.name === 'NotFoundError';

@@ -11,7 +11,7 @@ export default function activate(folium) {
     if (handle) return;
     handle = folium.registries.homeTabs.register({
       id: 'notes', order: 200,
-      label: { 'zh-CN': '首页示例', en: 'Home demo' },
+      label: { 'zh-TW': '首頁示例', en: 'Home demo' },
       mount(container, ctx) {
         const zh = ctx.locale.startsWith('zh');
         mounts++;
@@ -28,20 +28,20 @@ export default function activate(folium) {
         `;
         const root = document.createElement('div'); root.className = 'demo';
         const aside = document.createElement('aside');
-        const title = document.createElement('h2'); title.textContent = zh ? '完整首页页面' : 'Full home page';
+        const title = document.createElement('h2'); title.textContent = zh ? '完整首頁頁面' : 'Full home page';
         const help = document.createElement('p'); help.textContent = zh
-          ? '这里没有联网。输入文字、回车、Tab，然后返回书库。宿主搜索不应接管输入。'
+          ? '這裡沒有聯網。輸入文字、回車、Tab，然後返回書庫。宿主搜尋不應接管輸入。'
           : 'This demo is offline. Type, press Enter and Tab, then return to the library. Host search must leave input alone.';
-        const count = document.createElement('p'); count.textContent = `${zh ? '挂载 / 清理' : 'Mounts / cleanups'}: ${mounts} / ${cleanups}`;
+        const count = document.createElement('p'); count.textContent = `${zh ? '掛載 / 清理' : 'Mounts / cleanups'}: ${mounts} / ${cleanups}`;
         aside.append(title, help, count);
         const main = document.createElement('main');
         const input = document.createElement('textarea'); input.value = draft;
-        input.setAttribute('aria-label', zh ? '测试输入' : 'Test input');
+        input.setAttribute('aria-label', zh ? '測試輸入' : 'Test input');
         input.addEventListener('input', () => { draft = input.value; });
-        const remove = document.createElement('button'); remove.textContent = zh ? '移除页面入口' : 'Remove page entry';
+        const remove = document.createElement('button'); remove.textContent = zh ? '移除頁面入口' : 'Remove page entry';
         remove.onclick = () => { handle?.unregister(); handle = null; };
         const instructions = document.createElement('p'); instructions.textContent = zh
-          ? '移除后应返回原生首页。在命令面板运行“打开首页示例”可以重新注册。禁用模组将清理页面和命令。'
+          ? '移除後應返回原生首頁。在命令面板執行“開啟首頁示例”可以重新註冊。停用模組將清理頁面和命令。'
           : 'Removal returns to the native home. Run “Open home demo” in the command palette to register it again. Disabling the mod removes the page and command.';
         main.append(input, remove, instructions);
         root.append(aside, main); container.append(style, root);
@@ -51,7 +51,7 @@ export default function activate(folium) {
   };
   register();
   const command = folium.registries.commands.register({
-    id: 'open', label: { 'zh-CN': '打开首页示例', en: 'Open home demo' }, icon: 'notebook',
+    id: 'open', label: { 'zh-TW': '開啟首頁示例', en: 'Open home demo' }, icon: 'notebook',
     run: () => { register(); folium.ui.openHomeTab('notes'); },
   });
   return () => { handle?.unregister(); handle = null; command.unregister(); };

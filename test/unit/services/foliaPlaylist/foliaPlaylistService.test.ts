@@ -33,8 +33,8 @@ import type { LocalSong, SongResult, UnifiedSong } from '@/types';
 import type { FoliaPlaylistInfo } from '@/types/foliaPlaylist';
 
 // test/unit/services/foliaPlaylist/foliaPlaylistService.test.ts
-// Folia 聚合歌单的读写：建、改名、删、加歌去重、移除、重排、红心、删本地歌时的清理、并发写。
-// 写操作返回的是摘要；条目存成什么样用 keysOf / getFoliaPlaylist 从库里读回来看。
+// Folia 聚合歌單的讀寫：建、改名、刪、加歌去重、移除、重排、紅心、刪本地歌時的清理、併發寫。
+// 寫操作返回的是摘要；條目存成什麼樣用 keysOf / getFoliaPlaylist 從庫裡讀回來看。
 
 const createSong = (patch: Partial<LocalSong> & Pick<LocalSong, 'id' | 'filePath' | 'folderName'>): LocalSong => {
     const { id, filePath, folderName, ...songPatch } = patch;
@@ -84,7 +84,7 @@ const localPlaybackSong = (id: string): SongResult => ({
     sourceRef: { kind: 'local', mediaId: id },
     localData: { id, fileHandle: {} },
 } as unknown as SongResult);
-/** 这张歌单现在在库里的条目 key，按顺序（不触发对着曲库的修复）。 */
+/** 這張歌單現在在庫裡的條目 key，按順序（不觸發對著曲庫的修復）。 */
 const keysOf = async (playlist: Pick<FoliaPlaylistInfo, 'id'> | null | undefined) => (
     playlist ? (await getFoliaPlaylist(playlist.id))?.entries.map(entry => entry.key) : undefined
 );
@@ -116,7 +116,7 @@ describe('foliaPlaylistService', () => {
             ['online:netease:1', playlist.id],
             ['online:qq:2', playlist.id],
         ]);
-        // 歌单不在 KineticPlayerDB 里：整库清缓存带不走它。
+        // 歌單不在 KineticPlayerDB 裡：整庫清快取帶不走它。
         expect(await appDatabase.api_cache.count()).toBe(0);
         await clearCacheTables();
         expect(await keysOf(playlist)).toEqual(['online:netease:1', 'online:qq:2']);
@@ -139,12 +139,12 @@ describe('foliaPlaylistService', () => {
         expect(updated).toMatchObject({ id: playlist.id, entryCount: 4 });
         const stored = await getFoliaPlaylist(playlist.id);
         expect(stored?.entries.map(entry => entry.key)).toEqual(['online:netease:1', 'local:a', 'online:qq:1', 'navidrome:n1']);
-        // 第一次加进去的快照不被后来的重复项改掉。
+        // 第一次加進去的快照不被後來的重複項改掉。
         expect(stored?.entries[0].song.name).toBe('song 1');
-        // 本地歌只留引用：文件句柄之类不进存储。
+        // 本地歌只留引用：檔案控制程式碼之類不進儲存。
         expect(stored?.entries[1].song).not.toHaveProperty('localData');
         expect((stored?.entries[1].song as UnifiedSong).localRef).toEqual({ songId: 'a' });
-        // 行上的归属与位置不漏到条目上。
+        // 行上的歸屬與位置不漏到條目上。
         expect(stored?.entries[0]).not.toHaveProperty('playlistId');
         expect(stored?.entries[0]).not.toHaveProperty('pos');
     });
@@ -211,12 +211,12 @@ describe('foliaPlaylistService', () => {
         const first = await addPickedSongsToFoliaPlaylist(playlist.id, [localPlaybackSong('a'), onlineSong('lxmusic', 7), localPlaybackSong('gone')]);
         expect(first.result).toEqual({ added: 2, duplicates: 0, rejected: 1 });
         expect(await keysOf(first.playlist)).toEqual(['local:a', 'online:lxmusic:7']);
-        // 存下的是曲库记录的快照，不是播放用的那份（它带着句柄）。
+        // 存下的是曲庫記錄的快照，不是播放用的那份（它帶著控制程式碼）。
         const stored = await getFoliaPlaylist(playlist.id);
         expect(stored?.entries[0].song.name).toBe('a');
         expect(JSON.stringify(stored?.entries[0].song)).not.toContain('fileHandle');
 
-        // 再存一遍只追加还不在里面的。
+        // 再存一遍只追加還不在裡面的。
         const second = await addPickedSongsToFoliaPlaylist(playlist.id, [localPlaybackSong('a'), localPlaybackSong('b'), onlineSong('lxmusic', 7)]);
         expect(second.result).toEqual({ added: 1, duplicates: 2, rejected: 0 });
         expect(await keysOf(second.playlist)).toEqual(['local:a', 'online:lxmusic:7', 'local:b']);
@@ -281,7 +281,7 @@ describe('foliaPlaylistService', () => {
 
         it('favorites and unfavorites a repeated import through the canonical song id', async () => {
             await appDatabase.local_music.bulkPut([original, duplicate]);
-            // 播放中的是第二次导入的副本，但歌单里只会留下 canonical 那一份。
+            // 播放中的是第二次匯入的副本，但歌單裡只會留下 canonical 那一份。
             expect(await keysOf(await setLocalSongFavorite(duplicate, true))).toEqual(['local:original']);
             expect(await keysOf((await getFoliaPlaylists()).find(item => item.isFavorite))).toEqual(['local:original']);
             expect(await keysOf(await setLocalSongFavorite(duplicate, false))).toEqual([]);
@@ -421,7 +421,7 @@ describe('foliaPlaylistService', () => {
 
         await addSongsToFoliaPlaylist(playlist.id, [onlineSong('netease', 2)]);
         await renameFoliaPlaylist(playlist.id, 'Renamed');
-        // 重排会重写挪了地方的那一行：它带着的字段也得留着。
+        // 重排會重寫挪了地方的那一行：它帶著的欄位也得留著。
         await reorderFoliaPlaylistEntries(
             playlist.id,
             ['online:netease:3', 'online:netease:2', 'online:netease:1'],
@@ -441,9 +441,9 @@ describe('foliaPlaylistService', () => {
         await appDatabase.local_music.bulkPut([track('a')]);
         const playlist = await createFoliaPlaylistFromLocalSongs('Local', [track('a')]);
         await foliaPlaylistsDatabase.meta.update(FOLIA_PLAYLISTS_STATE_KEY, { version: 2 });
-        // 像重开应用那样重新准备存储：这回看到的是更新的版本。
+        // 像重開應用那樣重新準備儲存：這回看到的是更新的版本。
         await resetFoliaPlaylistStorage({ keepData: true });
-        // 曲库里那首歌没了：平时读的时候会把这一条修掉，这里不许动。
+        // 曲庫裡那首歌沒了：平時讀的時候會把這一條修掉，這裡不許動。
         await appDatabase.local_music.clear();
 
         const playlists = await getFoliaPlaylists();

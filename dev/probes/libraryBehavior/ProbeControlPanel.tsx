@@ -7,12 +7,12 @@ import type { LibraryProbeHarness } from './useLibraryProbeHarness';
 import { clearProbeCalls, clearProbeRequests, getProbeLog, subscribeProbeLog } from './probeLog';
 
 // dev/probes/libraryBehavior/ProbeControlPanel.tsx
-// 探针左侧的手动点检面板：打开 fixture、改筛选、跑 surface 动作，并实时看请求与回调两本账。
-// 用例不点这里（走 window.__libraryProbe），面板只给人用。
+// 探針左側的手動點檢面板：開啟 fixture、改篩選、跑 surface 動作，並即時看請求與回撥兩本賬。
+// 用例不點這裡（走 window.__libraryProbe），面板只給人用。
 
 const SANDBOX_ONLY = new Set(['local-playlist', 'local-album', 'navi-album', 'navi-playlist']);
 
-// surface 的 getState 每次都是新读，不会通知；面板低频轮询即可。
+// surface 的 getState 每次都是新讀，不會通知；面板低頻輪詢即可。
 const useSurfaceSnapshot = (): GridSurfaceState | null => {
     const [snapshot, setSnapshot] = useState<GridSurfaceState | null>(null);
     useEffect(() => {

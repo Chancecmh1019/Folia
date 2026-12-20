@@ -3,36 +3,36 @@ import { canRenderFogToFloat, NebbiaProgramBuild } from './nebbiaPrograms';
 import nebbiaTuning from './tuning';
 
 // src/components/visualizer/nebbia/nebbiaShaderWarmup.ts
-// 启动时预先编雾笺的着色器（entry.tsx 的 prewarm：保存的歌词样式是雾笺时应用一启动就调，否则首屏出来后空闲时调）。在一个不上屏的
-// WebGL2 上下文里按运行时同样的编法编一遍，编好就丢掉上下文：GPU 进程留着编好的程序（内存里，也写进磁盘缓存），
-// 雾笺真正挂上时链接直接命中，不用再等将近 1 秒的冷编。编译在 GPU 进程的后台线程上跑，这里只每隔一会儿问一次，不占主线程。
+// 啟動時預先編霧箋的著色器（entry.tsx 的 prewarm：儲存的歌詞樣式是霧箋時應用一啟動就調，否則首屏出來後空閒時調）。在一個不上屏的
+// WebGL2 上下文裡按執行時同樣的編法編一遍，編好就丟掉上下文：GPU 程序留著編好的程式（記憶體裡，也寫進磁碟快取），
+// 霧箋真正掛上時連結直接命中，不用再等將近 1 秒的冷編。編譯在 GPU 程序的後臺執行緒上跑，這裡只每隔一會兒問一次，不佔主執行緒。
 
 const POLL_MS = 100;
-/** 最多等这么久：还编不完（驱动卡住之类）就放弃，运行时自己再编。 */
+/** 最多等這麼久：還編不完（驅動卡住之類）就放棄，執行時自己再編。 */
 const GIVE_UP_MS = 30_000;
 
 let started = false;
 
-/** 预热一次（同一个窗口里只做一次）；没有 WebGL2 或编不过时什么都不做，运行时照常处理。 */
+/** 預熱一次（同一個窗口裡只做一次）；沒有 WebGL2 或編不過時什麼都不做，執行時照常處理。 */
 export const warmNebbiaShaders = (): void => {
     if (started || typeof document === 'undefined') return;
     started = true;
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 1;
-    // 上下文参数和运行时（nebbiaGl.ts）一样；透明时运行时带透明通道，程序缓存按源码命中，不影响
+    // 上下文引數和執行時（nebbiaGl.ts）一樣；透明時執行時帶透明通道，程式快取按原始碼命中，不影響
     const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: false });
     if (!gl) {
         console.info('[Nebbia] shader warm-up skipped: no WebGL2');
         return;
     }
-    // 没有并行编译扩展时查结果会卡住主线程：那就不预热，留给运行时
+    // 沒有並行編譯擴充套件時查結果會卡住主執行緒：那就不預熱，留給執行時
     if (!gl.getExtension('KHR_parallel_shader_compile')) {
         gl.getExtension('WEBGL_lose_context')?.loseContext();
         console.info('[Nebbia] shader warm-up skipped: no KHR_parallel_shader_compile');
         return;
     }
     const startedAt = performance.now();
-    // 窗外是哪套场景、玻璃是哪种是着色器变体：按保存的那套编
+    // 窗外是哪套場景、玻璃是哪種是著色器變體：按儲存的那套編
     const { defaults, storage } = nebbiaTuning;
     const saved = storage ? readStoredTuning({ defaults, storage }) : defaults;
     const scene = saved.behind === 'aquarium' ? 'aquarium' : 'night';

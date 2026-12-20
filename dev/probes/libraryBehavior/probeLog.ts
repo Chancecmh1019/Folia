@@ -1,6 +1,6 @@
 // dev/probes/libraryBehavior/probeLog.ts
-// 行为探针的两本账：上游请求（假 provider、Navidrome 垫片）和宿主收到的回调（播放、入队、刷新）。
-// 用例只读这两本账做语义断言，所以 renderer 换成别的形态时同一批断言仍然成立。
+// 行為探針的兩本賬：上游請求（假 provider、Navidrome 墊片）和宿主收到的回撥（播放、入隊、重新整理）。
+// 用例只讀這兩本賬做語義斷言，所以 renderer 換成別的形態時同一批斷言仍然成立。
 
 export type ProbeRequest = {
     seq: number;
@@ -24,23 +24,23 @@ export type ProbeCallKind =
     | 'refreshUser'
     | 'refreshLocalSongs'
     | 'statusMessage'
-    // 全局 toast 通道（useStatusMessageStore）上出现的每一条：歌手页的入队提示、假队列自己的提示都走它。
+    // 全域性 toast 通道（useStatusMessageStore）上出現的每一條：歌手頁的入隊提示、假佇列自己的提示都走它。
     | 'toast'
-    // 以下几种只有首页探针会记：打开集合（宿主收到的描述）、经由探针替身的服务调用、搜索提交。
+    // 以下幾種只有首頁探針會記：開啟集合（宿主收到的描述）、經由探針替身的服務呼叫、搜尋提交。
     | 'openCollection'
     | 'service'
     | 'searchCommitted'
-    // 回到播放页（宿主的 onBackToPlayer：bravais 左上角的隐藏式返回、首页缝里的「回到播放页」）。
+    // 回到播放頁（宿主的 onBackToPlayer：bravais 左上角的隱藏式返回、首頁縫裡的「回到播放頁」）。
     | 'backToPlayer'
-    // fb3：暂停 / 继续（宿主的播放开关：正在播放的卡片上的播放键）与进入播放视图（bravais 聚焦卡的「进入」）。
+    // fb3：暫停 / 繼續（宿主的播放開關：正在播放的卡片上的播放鍵）與進入播放檢視（bravais 聚焦卡的「進入」）。
     | 'togglePlayback'
     | 'enterPlaybackView'
-    // bravais 右下角工具面板：前往 Lattice（宿主的 onOpenLattice）、队列洗牌 / 生成主题 / 音量预览（墙面工具宿主 wallToolsHost）。
+    // bravais 右下角工具面板：前往 Lattice（宿主的 onOpenLattice）、佇列洗牌 / 生成主題 / 音量預覽（牆面工具宿主 wallToolsHost）。
     | 'openLattice'
     | 'shuffleQueue'
     | 'generateTheme'
     | 'previewVolume'
-    // 墙面工具宿主的其余动作：前往播放页、打开设置与队列编辑（队列浮岛用；ids 是歌的 playback key，detail 是下标 / 歌单名）。
+    // 牆面工具宿主的其餘動作：前往播放頁、開啟設定與佇列編輯（佇列浮島用；ids 是歌的 playback key，detail 是下標 / 歌單名）。
     | 'openPlayer'
     | 'openSettings'
     | 'playQueueSong'
@@ -54,22 +54,22 @@ export type ProbeCallKind =
 export type ProbeCall = {
     seq: number;
     kind: ProbeCallKind;
-    /** 播放/入队涉及的歌曲（playback key 或本地/Navidrome 原始 id）。 */
+    /** 播放/入隊涉及的歌曲（playback key 或本地/Navidrome 原始 id）。 */
     ids: string[];
-    /** playSong 的上下文队列。 */
+    /** playSong 的上下文佇列。 */
     queueIds?: string[];
-    /** playAll：随机播放（宿主拿到的是要打乱的那批，顺序仍是原顺序）。 */
+    /** playAll：隨機播放（宿主拿到的是要打亂的那批，順序仍是原順序）。 */
     shuffle?: boolean;
     text?: string;
-    /** statusMessage 的类型（success / info / error）；playSong 是否来自私人 FM。 */
+    /** statusMessage 的型別（success / info / error）；playSong 是否來自私人 FM。 */
     status?: string;
     isFm?: boolean;
-    /** addAllToQueue：调用方要求静默（不弹队列自己的 toast）；假队列实际收下的条数。 */
+    /** addAllToQueue：呼叫方要求靜默（不彈佇列自己的 toast）；假佇列實際收下的條數。 */
     suppressToast?: boolean;
     accepted?: number;
-    /** openCollection：集合身份键；service：服务名。 */
+    /** openCollection：集合身份鍵；service：服務名。 */
     key?: string;
-    /** openCollection 的描述摘要、service 的参数（都可 JSON 序列化）。 */
+    /** openCollection 的描述摘要、service 的引數（都可 JSON 序列化）。 */
     detail?: unknown;
 };
 

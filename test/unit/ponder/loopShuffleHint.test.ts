@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { advanceLoopPressStreak, type LoopPressStreak } from '@/services/ponder/loopShuffleHint';
 
 // test/unit/ponder/loopShuffleHint.test.ts
-// 连点循环按钮三下弹「想找随机播放吗」，间隔太长不算连点，整个生命周期最多弹两次。
-// 提示在连点停下之后才弹（否则会被循环模式 toast 盖掉），次数在弹出之后才记。
+// 連點迴圈按鈕三下彈「想找隨機播放嗎」，間隔太長不算連點，整個生命週期最多彈兩次。
+// 提示在連點停下之後才彈（否則會被迴圈模式 toast 蓋掉），次數在彈出之後才記。
 
 const fresh: LoopPressStreak = { count: 0, lastAt: -Infinity };
 
@@ -53,8 +53,8 @@ describe('noteLoopButtonPress（按真实按钮的调用顺序：切循环 → �
         const { useAudioSettingsStore } = await import('@/stores/useAudioSettingsStore');
         const { resolvePlayerControlSlot } = await import('@/components/floating-player/playerControlSlotActions');
 
-        // 浮动播放器的循环槽位：真实的 handleToggleLoopMode 先弹模式 toast，再记一下。
-        // SoundTiles 的循环那一块的 onClick 是同一个顺序（onToggleLoop(event) 之后 noteLoopButtonPress()）。
+        // 浮動播放器的迴圈槽位：真實的 handleToggleLoopMode 先彈模式 toast，再記一下。
+        // SoundTiles 的迴圈那一塊的 onClick 是同一個順序（onToggleLoop(event) 之後 noteLoopButtonPress()）。
         const slot = resolvePlayerControlSlot('loop', {
             loopMode: 'off',
             onToggleLoop: () => useAudioSettingsStore.getState().handleToggleLoopMode(),
@@ -62,7 +62,7 @@ describe('noteLoopButtonPress（按真实按钮的调用顺序：切循环 → �
 
         const message = () => useStatusMessageStore.getState().message;
         const isHint = () => message()?.onAction !== undefined;
-        /** 先等 gapMs，再按一下循环按钮。 */
+        /** 先等 gapMs，再按一下迴圈按鈕。 */
         const click = (gapMs = 0) => {
             vi.advanceTimersByTime(gapMs);
             slot.onActivate();
@@ -76,7 +76,7 @@ describe('noteLoopButtonPress（按真实按钮的调用顺序：切循环 → �
     it('连点 4 次：第 4 下的模式 toast 不会盖掉提示，停下 1.5 秒后提示可见且只记 1 次', async () => {
         const { message, isHint, clickTimes } = await load();
         clickTimes(4);
-        // 第三下凑满时不立刻弹，当前显示的是第四下的循环模式 toast，额度也没动。
+        // 第三下湊滿時不立刻彈，當前顯示的是第四下的迴圈模式 toast，額度也沒動。
         expect(isHint()).toBe(false);
         expect(message()?.type).toBe('success');
         expect(storage.has(COUNT_KEY)).toBe(false);
@@ -90,7 +90,7 @@ describe('noteLoopButtonPress（按真实按钮的调用顺序：切循环 → �
         expect(message()?.actionLabel).toBeTruthy();
         expect(storage.get(COUNT_KEY)).toBe('1');
 
-        // 之后不会再冒第二条。
+        // 之後不會再冒第二條。
         vi.advanceTimersByTime(60_000);
         expect(storage.get(COUNT_KEY)).toBe('1');
     });
@@ -147,7 +147,7 @@ describe('noteLoopButtonPress（按真实按钮的调用顺序：切循环 → �
         expect(isHint()).toBe(false);
         expect(storage.has(COUNT_KEY)).toBe(false);
 
-        // 前两下贴着、第三下隔太久：从第三下重新数。
+        // 前兩下貼著、第三下隔太久：從第三下重新數。
         click(200);
         click(200);
         click(2000);

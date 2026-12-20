@@ -9,11 +9,11 @@ import {
 } from '@/components/visualizer/metaphor/metaphorShapes';
 
 // test/unit/visualizer/metaphor/metaphorBeatFx.test.ts
-// 隐喻的「湮灭对撞」：对撞挪到拍上、平常的拍从对撞点放小环。
+// 隱喻的「湮滅對撞」：對撞挪到拍上、平常的拍從對撞點放小環。
 
 const hit = (time: number, x = 0): MetaphorCollision => ({ time, x, y: 0, angle: 0, unit: 1, fragments: [] });
 
-// 每拍 0.5 秒、四拍一小节，从 0 秒起
+// 每拍 0.5 秒、四拍一小節，從 0 秒起
 const beats = (count: number, extra: Partial<BeatFxEvent> = {}): BeatFxEvent[] =>
     Array.from({ length: count }, (_, index) => ({ t: index * 0.5, kind: index % 4 === 0 ? 'downbeat' : 'beat', ...extra }));
 
@@ -65,7 +65,7 @@ describe('拍上的小环', () => {
 
     it('每一拍从对撞点放一圈，撞上的那一拍自己不放', () => {
         const data = out();
-        // 4 秒撞上；4.9 秒时还活着的拍是 3、3.5、4、4.5，其中 4 是撞上的那一拍
+        // 4 秒撞上；4.9 秒時還活著的拍是 3、3.5、4、4.5，其中 4 是撞上的那一拍
         const count = writeMetaphorBeatRings([hit(4, 7)], beats(16), 4.9, 0, 1, 1, data, 0);
         expect(count).toBe(3);
         for (const ring of rings(data, count)) {

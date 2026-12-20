@@ -2,11 +2,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
 // test/unit/player-panel/playerPanelLikedState.test.ts
-// 播放器面板红心的响应性。App 把 isFoliaSongLiked 经 useStableActionSurface 交给面板，
-// 身份永久不变，所以任何以它为依赖的 memo 都会永远停在第一帧的答案。
+// 播放器面板紅心的響應性。App 把 isFoliaSongLiked 經 useStableActionSurface 交給面板，
+// 身份永久不變，所以任何以它為依賴的 memo 都會永遠停在第一幀的答案。
 
 vi.hoisted(() => {
-    // jsdom 环境下 node 自带的 localStorage 占位没有 getItem，i18n 初始化会直接抛。
+    // jsdom 環境下 node 自帶的 localStorage 佔位沒有 getItem，i18n 初始化會直接拋。
     const entries = new Map<string, string>();
     Object.defineProperty(globalThis, 'localStorage', {
         value: {
@@ -32,7 +32,7 @@ import { useOnlineProviderAccountStore } from '@/stores/useOnlineProviderAccount
 import { usePlaybackStore } from '@/stores/usePlaybackStore';
 import type { SongResult } from '@/types';
 
-// 必须是常量：App 传进来的是稳定的 Set，每帧新建会让 memo 无条件重算，掩盖问题。
+// 必須是常量：App 傳進來的是穩定的 Set，每幀新建會讓 memo 無條件重算，掩蓋問題。
 const emptyLocalLibraryCatalog = { entities: [], assignments: [] };
 
 const localSong = {
@@ -55,7 +55,7 @@ describe('player panel liked state', () => {
         const Probe: React.FC = () => {
             const [favoriteSongIds, setSongIds] = useState<string[]>([]);
             setFavoriteSongIds = setSongIds;
-            // App 的真实形态：收藏数据每次变化都会换新闭包，但交出去的函数身份是永久的。
+            // App 的真實形態：收藏資料每次變化都會換新閉包，但交出去的函式身份是永久的。
             const surface = useStableActionSurface({
                 isFoliaSongLiked: (song: SongResult | null) => Boolean(
                     song && favoriteSongIds.includes((song as { localRef?: { songId?: string } }).localRef?.songId || ''),

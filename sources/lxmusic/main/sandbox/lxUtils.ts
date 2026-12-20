@@ -1,7 +1,7 @@
 // sources/lxmusic/main/sandbox/lxUtils.ts
-// 洛雪脚本用的 lx.utils（buffer、crypto、zlib）：沙箱页面里的纯 JS 实现，不碰 Node，也不联网。
-// md5、AES（ECB / CBC）、无填充的 RSA 公钥加密和字节容器取自 PR #1177（作者 baixiao0919）的 lxRuntime.ts；
-// zlib 换成浏览器自带的压缩流（洛雪桌面版的 zlib 本来就返回 Promise），不再带 fflate。
+// 洛雪指令碼用的 lx.utils（buffer、crypto、zlib）：沙箱頁面裡的純 JS 實現，不碰 Node，也不聯網。
+// md5、AES（ECB / CBC）、無填充的 RSA 公鑰加密和位元組容器取自 PR #1177（作者 baixiao0919）的 lxRuntime.ts；
+// zlib 換成瀏覽器自帶的壓縮流（洛雪桌面版的 zlib 本來就返回 Promise），不再帶 fflate。
 
 // ---------------------------------------------------------------------------
 // 工具方法：MD5
@@ -20,7 +20,7 @@ const MD5_K = (() => {
     return table;
 })();
 
-/** 标准 MD5，输入按 UTF-8 处理，输出 32 位小写十六进制。 */
+/** 標準 MD5，輸入按 UTF-8 處理，輸出 32 位小寫十六進位制。 */
 export const md5 = (input: string): string => {
     const bytes = new TextEncoder().encode(input);
     const bitLen = BigInt(bytes.length) * 8n;
@@ -66,7 +66,7 @@ export const md5 = (input: string): string => {
         d0 = (d0 + d) | 0;
     }
 
-    // 输出时每个 32 位字按小端字节序展开。
+    // 輸出時每個 32 位字按小端位元組序展開。
     const toHex = (value: number): string => {
         let out = '';
         for (let i = 0; i < 4; i += 1) out += ((value >>> (i * 8)) & 0xff).toString(16).padStart(2, '0');
@@ -76,7 +76,7 @@ export const md5 = (input: string): string => {
 };
 
 // ---------------------------------------------------------------------------
-// 工具方法：字节容器（贴近 Node Buffer 的用法，脚本会 .toString('hex')）
+// 工具方法：位元組容器（貼近 Node Buffer 的用法，指令碼會 .toString('hex')）
 // ---------------------------------------------------------------------------
 
 const bytesToString = (buffer: Uint8Array, format?: string): string => {
@@ -95,7 +95,7 @@ const bytesToString = (buffer: Uint8Array, format?: string): string => {
     return new TextDecoder().decode(buffer);
 };
 
-/** Uint8Array + Node Buffer 里的 toString(encoding)，音源的 md5/base64 处理全靠它。 */
+/** Uint8Array + Node Buffer 裡的 toString(encoding)，音源的 md5/base64 處理全靠它。 */
 class LxBuffer extends Uint8Array {
     toString(encoding?: string, start = 0, end = this.length): string {
         return bytesToString(this.subarray(start, end), encoding);
@@ -141,7 +141,7 @@ const bufferApi = {
 };
 
 // ---------------------------------------------------------------------------
-// 工具方法：AES（同步，纯 JS；WebCrypto 是异步的，脚本等不了）
+// 工具方法：AES（同步，純 JS；WebCrypto 是非同步的，指令碼等不了）
 // ---------------------------------------------------------------------------
 
 const AES_SBOX = new Uint8Array([
@@ -222,7 +222,7 @@ const addRoundKey = (state: Uint8Array, roundKeys: Uint8Array, round: number): v
 };
 
 const shiftRows = (state: Uint8Array): void => {
-    // 行 r 左移 r（state 为列优先：state[r + 4c]）
+    // 行 r 左移 r（state 為列優先：state[r + 4c]）
     for (let r = 1; r < 4; r += 1) {
         const row = [state[r], state[r + 4], state[r + 8], state[r + 12]];
         for (let c = 0; c < 4; c += 1) state[r + 4 * c] = row[(c + r) % 4];
@@ -282,7 +282,7 @@ const decryptBlock = (block: Uint8Array, roundKeys: Uint8Array, rounds: number):
     return s;
 };
 
-/** pkcs7 补齐到 16 字节。 */
+/** pkcs7 補齊到 16 位元組。 */
 const pkcs7Pad = (data: Uint8Array): Uint8Array => {
     const pad = 16 - (data.length % 16);
     const out = new Uint8Array(data.length + pad);
@@ -339,7 +339,7 @@ const aesCipher = (
 };
 
 // ---------------------------------------------------------------------------
-// 工具方法：RSA（只用公钥，PKCS#1 DER，无填充 —— 与 LX 的 rsaEncrypt 一致）
+// 工具方法：RSA（只用公鑰，PKCS#1 DER，無填充 —— 與 LX 的 rsaEncrypt 一致）
 // ---------------------------------------------------------------------------
 
 const bytesToBigInt = (bytes: Uint8Array): bigint => {
@@ -378,7 +378,7 @@ const pemToDer = (pem: string): Uint8Array => {
     return out;
 };
 
-/** 从 SubjectPublicKeyInfo（或裸 RSAPublicKey）里取 n / e。 */
+/** 從 SubjectPublicKeyInfo（或裸 RSAPublicKey）裡取 n / e。 */
 const parseRsaPublicKey = (der: Uint8Array): { modulus: bigint; exponent: bigint } => {
     let offset = 0;
     const readLength = (): number => {
@@ -432,7 +432,7 @@ const cryptoApi = {
     md5,
     randomBytes(size: number): LxBuffer {
         const arr = new LxBuffer(size);
-        // 一次最多取 65536 字节（getRandomValues 的上限），分段填。
+        // 一次最多取 65536 位元組（getRandomValues 的上限），分段填。
         for (let offset = 0; offset < size; offset += 65536) crypto.getRandomValues(arr.subarray(offset, Math.min(size, offset + 65536)));
         return arr;
     },
@@ -457,16 +457,16 @@ const cryptoApi = {
     },
 };
 
-/** LX 的 zlib 默认是 zlib 格式（带 0x78 头）；个别脚本给的是裸 deflate，兜一下。 */
+/** LX 的 zlib 預設是 zlib 格式（帶 0x78 頭）；個別指令碼給的是裸 deflate，兜一下。 */
 
 const pipeThrough = async (data: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> => {
     const writer = stream.writable.getWriter();
-    // 写和读要同时进行；写这一侧的错在读那一侧也会冒出来，这里只是不让它成为没人接的拒绝。
+    // 寫和讀要同時進行；寫這一側的錯在讀那一側也會冒出來，這裡只是不讓它成為沒人接的拒絕。
     void writer.write(data as BufferSource).then(() => writer.close()).catch(() => undefined);
     return new Uint8Array(await new Response(stream.readable).arrayBuffer());
 };
 
-/** 洛雪的 zlib 默认是 zlib 格式（带 0x78 头）；个别脚本给的是裸 deflate，兜一下。 */
+/** 洛雪的 zlib 預設是 zlib 格式（帶 0x78 頭）；個別指令碼給的是裸 deflate，兜一下。 */
 const zlibApi = {
     async inflate(data: Uint8Array | string, options?: { to?: string }): Promise<LxBuffer | string> {
         const input = toLxBuffer(data);

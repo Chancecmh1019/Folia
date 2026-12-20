@@ -74,12 +74,12 @@ const VisualizerRenderer: React.FC<VisualizerRendererProps> = ({ mode, animateSt
     return (
         <>
             {/*
-              * renderer 是按模式懒加载的（见 definition.ts 的 render 说明）。fallback 给 null 而不是
-              * 占位图：visualizer 是整块背景，任何占位物都会闪一下，留空反而看不出来。切换模式时
-              * 上面的 shownMode 让旧样式留到新样式的代码到了，fallback 只在刚挂上时出现；背景在
-              * 边界里面，和第一个样式一起出现，换样式时留着不动。换样式的过渡只动背景里面的样式那一层
-              * （styleTransition/）；新样式画在另一种背景上时（比如 Still 不画背景），背景在同一次渲染里
-              * 放同一个过渡，换背景种类也是。
+              * renderer 是按模式懶載入的（見 definition.ts 的 render 說明）。fallback 給 null 而不是
+              * 佔位圖：visualizer 是整塊背景，任何佔位物都會閃一下，留空反而看不出來。切換模式時
+              * 上面的 shownMode 讓舊樣式留到新樣式的程式碼到了，fallback 只在剛掛上時出現；背景在
+              * 邊界裡面，和第一個樣式一起出現，換樣式時留著不動。換樣式的過渡只動背景裡面的樣式那一層
+              * （styleTransition/）；新樣式畫在另一種背景上時（比如 Still 不畫背景），背景在同一次渲染裡
+              * 放同一個過渡，換背景種類也是。
               */}
             <React.Suspense fallback={null}>
                 <VisualizerBackdrop entry={entry} props={backdropProps} transition={backgroundTransition} waits={styleSwitch.waits}>

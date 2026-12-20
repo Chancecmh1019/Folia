@@ -3,30 +3,30 @@ import type { syncNow as SyncNow } from '../../src/services/sync/syncCoordinator
 import { explore, type FormalAction } from './explorer';
 
 // test/formal/syncCoordinator.model.test.ts
-// 手动 / 启动同步的协调器（src/services/sync/syncCoordinator.ts）里 syncNow 的有界穷举模型：发起一次同步（只同步主题、
-// 只拉取并推送设置、全部都做）、最早那个还在路上的远端请求成功、它失败、同步配置被打开或关掉、
-// 本地应用远端设置这一步变成会抛错或不抛错，这些动作的所有交错。
-// 要保证的是：同一时刻最多一次同步在跑，跑着的时候再来的 syncNow 直接交回 null、不碰远端；“正在同步”的标记一定会放开
-// （请求都有了结果之后，新的 syncNow 又能开始，成功和失败两条路都是）；状态只按 syncing → success | error 走，
-// 没有请求在等时不会停在 syncing；失败的那次不报成功，失败之后不再发任何远端请求（包括推送设置）。
+// 手動 / 啟動同步的協調器（src/services/sync/syncCoordinator.ts）裡 syncNow 的有界窮舉模型：發起一次同步（只同步主題、
+// 只拉取並推送設定、全部都做）、最早那個還在路上的遠端請求成功、它失敗、同步配置被開啟或關掉、
+// 本地應用遠端設定這一步變成會拋錯或不拋錯，這些動作的所有交錯。
+// 要保證的是：同一時刻最多一次同步在跑，跑著的時候再來的 syncNow 直接交回 null、不碰遠端；“正在同步”的標記一定會放開
+// （請求都有了結果之後，新的 syncNow 又能開始，成功和失敗兩條路都是）；狀態只按 syncing → success | error 走，
+// 沒有請求在等時不會停在 syncing；失敗的那次不報成功，失敗之後不再發任何遠端請求（包括推送設定）。
 //
-// 协调器的四个依赖（syncConfig、syncClient、syncRepository、settingsSnapshot）都换成这里的替身：远端请求交回一个由动作来
-// 了结的 promise。每个动作之后等到微任务全部跑完再看结果。每一步模块做了什么（last）只给“每一步”的性质看，不算进状态的指纹。
+// 協調器的四個依賴（syncConfig、syncClient、syncRepository、settingsSnapshot）都換成這裡的替身：遠端請求交回一個由動作來
+// 了結的 promise。每個動作之後等到微任務全部跑完再看結果。每一步模組做了什麼（last）只給“每一步”的性質看，不算進狀態的指紋。
 
 type RemoteCall = 'state' | 'themes' | 'pull' | 'push';
 
 const remote = vi.hoisted(() => {
     const state = {
         configured: true,
-        /** 把拉到的远端设置应用到本地时抛不抛错：远端请求之外的另一个失败点。 */
+        /** 把拉到的遠端設定應用到本地時拋不拋錯：遠端請求之外的另一個失敗點。 */
         applyFails: false,
-        /** 还没有结果的远端请求，最早的在前。 */
+        /** 還沒有結果的遠端請求，最早的在前。 */
         pending: [] as Array<{ name: string; resolve: () => void; reject: () => void }>,
-        /** 发出过的远端请求，按先后。 */
+        /** 發出過的遠端請求，按先後。 */
         calls: [] as string[],
-        /** setSyncStatus 收到过的状态，按先后。 */
+        /** setSyncStatus 收到過的狀態，按先後。 */
         statuses: [] as string[],
-        /** 造一个远端请求的替身：记下它被调用，交回一个等动作来了结的 promise。 */
+        /** 造一個遠端請求的替身：記下它被呼叫，交回一個等動作來了結的 promise。 */
         deferred: (name: string, value: unknown) => () => new Promise<unknown>((resolve, reject) => {
             state.calls.push(name);
             state.pending.push({ name, resolve: () => resolve(value), reject: () => reject(new Error(`${name} failed`)) });
@@ -69,7 +69,7 @@ const VARIANTS = {
 } as const;
 type Variant = keyof typeof VARIANTS;
 
-/** 每种同步允许发的远端请求。 */
+/** 每種同步允許發的遠端請求。 */
 const ALLOWED: Record<Variant, RemoteCall[]> = {
     themes: ['state', 'themes'],
     settings: ['state', 'pull', 'push'],
@@ -83,26 +83,26 @@ interface Run {
     outcome: Outcome;
 }
 
-/** 最后一个动作里模块做了什么。 */
+/** 最後一個動作裡模組做了什麼。 */
 interface Last {
-    /** 这一步里 setSyncStatus 收到的状态。 */
+    /** 這一步裡 setSyncStatus 收到的狀態。 */
     emitted: string[];
-    /** 这一步里新发出的远端请求。 */
+    /** 這一步裡新發出的遠端請求。 */
     calls: string[];
-    /** 在跑的那次同步如果在这一步了结：交回的是结果还是 null。 */
+    /** 在跑的那次同步如果在這一步了結：交回的是結果還是 null。 */
     finished?: Outcome;
-    /** 这一步发起的 syncNow 到这一步结束时怎么样了。 */
+    /** 這一步發起的 syncNow 到這一步結束時怎麼樣了。 */
     started?: Outcome;
 }
 
 interface System {
     syncNow: typeof SyncNow;
-    /** 被接受、还没交回结果的那次同步。按规格记：空闲且配置好时发起的才算被接受。 */
+    /** 被接受、還沒交回結果的那次同步。按規格記：空閒且配置好時發起的才算被接受。 */
     run: Run | null;
     last: Last | null;
-    /** 最近一次调用模块或了结远端请求的动作（改配置、改本地会不会抛错不碰模块，不算）。 */
+    /** 最近一次呼叫模組或了結遠端請求的動作（改配置、改本地會不會拋錯不碰模組，不算）。 */
     trail: string | null;
-    /** 活性检查用：请求都了结之后的状态，和再发起一次有没有被接受。 */
+    /** 活性檢查用：請求都了結之後的狀態，和再發起一次有沒有被接受。 */
     settledStatus?: string | null;
     probeAccepted?: boolean;
 }
@@ -111,22 +111,22 @@ interface Observed {
     configured: boolean;
     applyFails: boolean;
     run: Variant | null;
-    /** 还在路上的远端请求。 */
+    /** 還在路上的遠端請求。 */
     pending: string[];
     status: string | null;
     /**
-     * 最近一次调用模块的是哪个动作。账只记规格关心的事，模块里藏着的状态却可能被一次“按规格什么都不该变”的调用改掉；
-     * 把它算进指纹，这样的调用之后的状态也会被展开一遍，而不是和调用之前并成同一个。
+     * 最近一次呼叫模組的是哪個動作。賬只記規格關心的事，模組裡藏著的狀態卻可能被一次“按規格什麼都不該變”的呼叫改掉；
+     * 把它算進指紋，這樣的呼叫之後的狀態也會被展開一遍，而不是和呼叫之前併成同一個。
      */
     trail: string | null;
-    /** 不可枚举，JSON.stringify 看不到。 */
+    /** 不可列舉，JSON.stringify 看不到。 */
     last?: Last | null;
 }
 
-/** 等到微任务全部跑完：下一个宏任务开始前，微任务队列一定是空的。 */
+/** 等到微任務全部跑完：下一個宏任務開始前，微任務佇列一定是空的。 */
 const quiesce = () => new Promise<void>((resolve) => { setImmediate(resolve); });
 
-/** 做一个动作，等它引起的事都跑完，记下这一步里模块发了哪些请求、报了哪些状态。 */
+/** 做一個動作，等它引起的事都跑完，記下這一步裡模組發了哪些請求、報了哪些狀態。 */
 const step = async (system: System, act: () => Run | undefined) => {
     const calls = remote.calls.length;
     const statuses = remote.statuses.length;
@@ -188,7 +188,7 @@ const observe = (system: System): Observed => {
     return observed;
 };
 
-/** 活性检查的收尾：把在路上的请求挨个了结，再看状态，然后在配置好的情况下再发起一次，看它有没有被接受。 */
+/** 活性檢查的收尾：把在路上的請求挨個了結，再看狀態，然後在配置好的情況下再發起一次，看它有沒有被接受。 */
 const settleThenProbe = (settle: 'resolve' | 'reject') => async (system: System) => {
     while (remote.pending.length > 0) {
         remote.pending.shift()?.[settle]();
@@ -209,7 +209,7 @@ const released = (_observed: Observed, system: System) => {
 
 const same = (first: string[], second: string[]) => first.length === second.length && first.every((value, index) => value === second[index]);
 const isSync = (label: string) => label.startsWith('sync ');
-/** 这一步是不是让在跑的同步失败：远端请求失败，或者拉到了远端设置而本地应用时抛错。 */
+/** 這一步是不是讓在跑的同步失敗：遠端請求失敗，或者拉到了遠端設定而本地應用時拋錯。 */
 const fails = (before: Observed, label: string) => label === 'reject' || (label === 'resolve' && before.pending[0] === 'pull' && before.applyFails);
 
 describe('formal: sync coordinator', () => {
@@ -305,7 +305,7 @@ describe('formal: sync coordinator', () => {
                 '请求都失败之后，新的 syncNow 又能开始': { drive: settleThenProbe('reject'), holds: released },
             },
         });
-        // 状态空间是有限的：深度内必须走完，否则上面的结论只对短序列成立。
+        // 狀態空間是有限的：深度內必須走完，否則上面的結論只對短序列成立。
         expect(result.exhausted).toBe(true);
         expect(result.states).toBeGreaterThan(100);
     });

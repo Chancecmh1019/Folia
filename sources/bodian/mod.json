@@ -11,7 +11,7 @@
   "sources": [
     {
       "id": "bodian",
-      "name": { "zh-TW": "波點音樂", "en": "Bodian Music", "ja": "Bodian Music (波点音楽)", "ko": "Bodian Music (보디안 뮤직)" },
+      "name": { "zh-TW": "波點音樂", "en": "Bodian Music", "ja": "Bodian Music (波點音楽)", "ko": "Bodian Music (보디안 뮤직)" },
       "requires": ["search@1", "songs@1", "playback.audio@1", "lyrics@1", "auth@1", "library@1", "catalog@1", "mutations@1", "recommendations@1", "covers@1"]
     }
   ]

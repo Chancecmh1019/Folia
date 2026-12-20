@@ -14,11 +14,11 @@ import { errorMessage } from '../../../utils/errorText';
 import { canSwitchToProviderDirectly } from './onlineProviderAccountView';
 
 // src/library/core/account/accountRules.ts
-// 在线账户的纯规则（Library v2 · A1）：选平台走哪一支、当前平台的回落、切换确认的文案、能否登出、登录会话的派生
-// （是否在选方式、是否在登录途中、能否重来、等待再试到什么时刻、本地服务能否重启）、诊断报告交给谁、写进日志的
-// 错误描述。任何 suite、登录窗口与账户 controller 共用；这里只返回 i18n key，翻译在绑定 / UI。
+// 線上賬戶的純規則（Library v2 · A1）：選平臺走哪一支、當前平臺的回落、切換確認的文案、能否登出、登入會話的派生
+// （是否在選方式、是否在登入途中、能否重來、等待再試到什麼時刻、本地服務能否重啟）、診斷報告交給誰、寫進日誌的
+// 錯誤描述。任何 suite、登入視窗與賬戶 controller 共用；這裡只返回 i18n key，翻譯在繫結 / UI。
 
-// ─── 选平台 ─────────────────────────────────────────────────────────────
+// ─── 選平臺 ─────────────────────────────────────────────────────────────
 
 export type LibraryProviderSelection =
     | { kind: 'unavailable'; reason: LibraryProviderUnavailableReason }
@@ -26,8 +26,8 @@ export type LibraryProviderSelection =
     | { kind: 'login' };
 
 /**
- * 选一个平台时走哪一支：不在列表里 / 未配置 → unavailable；能直接切（已登录，或 mod 源这类无账户的）→ switch；
- * 否则 → login（未登录、登录失效、账户还在解析都要登录）。
+ * 選一個平臺時走哪一支：不在列表裡 / 未配置 → unavailable；能直接切（已登入，或 mod 源這類無賬戶的）→ switch；
+ * 否則 → login（未登入、登入失效、賬戶還在解析都要登入）。
  */
 export const resolveProviderSelection = (provider: ProviderAccountSummary | undefined): LibraryProviderSelection => {
     if (!provider) return { kind: 'unavailable', reason: 'unknown-provider' };
@@ -36,18 +36,18 @@ export const resolveProviderSelection = (provider: ProviderAccountSummary | unde
     return { kind: 'login' };
 };
 
-/** 平台列表上的动作文案：能直接切是「切换到」，否则「登录」。 */
+/** 平臺列表上的動作文案：能直接切是「切換到」，否則「登入」。 */
 export const resolveProviderSelectLabel = (provider: ProviderAccountSummary): LibraryHomeMessage => ({
     key: canSwitchToProviderDirectly(provider) ? 'home.switchToProvider' : 'home.loginToProvider',
     values: { provider: provider.shortName || provider.displayName },
 });
 
-// ─── 当前平台 ───────────────────────────────────────────────────────────
+// ─── 當前平臺 ───────────────────────────────────────────────────────────
 
 /**
- * 存的当前平台不在 provider 列表里（音源还没注册、被停用，mod 源被关掉）时，只在内存里回落到列表里的第一个；
- * 列表是空的（零音源）时仍是存的那个，界面按「没有这个平台」走空状态。没有默认平台；存的值和账户缓存都不动，
- * 那个平台回来时它又是当前平台。
+ * 存的當前平臺不在 provider 列表裡（音源還沒註冊、被停用，mod 源被關掉）時，只在記憶體裡回落到列表裡的第一個；
+ * 列表是空的（零音源）時仍是存的那個，介面按「沒有這個平臺」走空狀態。沒有預設平臺；存的值和賬戶快取都不動，
+ * 那個平臺回來時它又是當前平臺。
  */
 export const resolveActiveProviderId = (
     providers: readonly ProviderAccountSummary[],
@@ -58,7 +58,7 @@ export const resolveActiveProviderId = (
         : providers[0]?.providerId ?? storedProviderId
 );
 
-/** 当前平台的摘要；列表为空时没有。 */
+/** 當前平臺的摘要；列表為空時沒有。 */
 export const resolveActiveProviderSummary = (
     providers: readonly ProviderAccountSummary[],
     activeProviderId: OnlineProviderId,
@@ -66,9 +66,9 @@ export const resolveActiveProviderSummary = (
     providers.find(provider => provider.providerId === activeProviderId) || providers[0]
 );
 
-// ─── 切换确认 ───────────────────────────────────────────────────────────
+// ─── 切換確認 ───────────────────────────────────────────────────────────
 
-/** 切换确认框的文案（播放器里有歌时才问）；平台名由调用方经账户端口的 getProviderLabel 取。 */
+/** 切換確認框的文案（播放器裡有歌時才問）；平臺名由呼叫方經賬戶埠的 getProviderLabel 取。 */
 export const resolveProviderSwitchCopy = (providerLabel: string): { title: LibraryHomeMessage; description: LibraryHomeMessage } => ({
     title: { key: 'home.switchOnlineProvider' },
     description: { key: 'home.confirmOnlineProviderSwitch', values: { provider: providerLabel } },
@@ -80,27 +80,27 @@ export type LibraryLogoutEligibility =
     | { allowed: true }
     | { allowed: false; reason: LibraryLogoutRejectReason };
 
-/** 已登录的平台可以登出（不只是当前平台：登录窗口里选中的任何一个已登录的平台都有「退出登录」）。 */
+/** 已登入的平臺可以登出（不只是當前平臺：登入窗口裡選中的任何一個已登入的平臺都有「退出登入」）。 */
 export const resolveLogoutEligibility = (provider: ProviderAccountSummary | undefined): LibraryLogoutEligibility => {
     if (!provider) return { allowed: false, reason: 'unknown-provider' };
     if (provider.status !== 'authenticated') return { allowed: false, reason: 'not-authenticated' };
     return { allowed: true };
 };
 
-/** 登出入口可用（与 controller 的判定相同）；平台列表只在哪一行放它（例如只在当前平台那一行）由界面自己定。 */
+/** 登出入口可用（與 controller 的判定相同）；平臺列表只在哪一行放它（例如只在當前平臺那一行）由介面自己定。 */
 export const canLogoutProvider = (provider: ProviderAccountSummary | undefined): boolean => (
     resolveLogoutEligibility(provider).allowed
 );
 
-// ─── 同步数据 ───────────────────────────────────────────────────────────
+// ─── 同步資料 ───────────────────────────────────────────────────────────
 
 export type LibraryAccountSyncEligibility =
     | { allowed: true }
     | { allowed: false; reason: LibraryAccountSyncRejectReason };
 
 /**
- * 有账号的平台可以同步数据：平台确认了登录着，或者账号已经显示（启动时存着的账号先显示、平台还没回答的那一会儿，
- * 同步就是再问一次）。不用登录的平台、没有人登录的平台没有账户数据可同步。
+ * 有賬號的平臺可以同步資料：平臺確認了登入著，或者賬號已經顯示（啟動時存著的賬號先顯示、平臺還沒回答的那一會兒，
+ * 同步就是再問一次）。不用登入的平臺、沒有人登入的平臺沒有賬戶資料可同步。
  */
 export const resolveAccountSyncEligibility = (provider: ProviderAccountSummary | undefined): LibraryAccountSyncEligibility => {
     if (!provider) return { allowed: false, reason: 'unknown-provider' };
@@ -108,48 +108,48 @@ export const resolveAccountSyncEligibility = (provider: ProviderAccountSummary |
     return { allowed: true };
 };
 
-// ─── 登录会话的派生 ─────────────────────────────────────────────────────
+// ─── 登入會話的派生 ─────────────────────────────────────────────────────
 
 type LoginMethodState = Pick<LibraryLoginSessionSnapshot, 'methods' | 'selectedMethodId'>;
 
-/** 多方式且还没选：停在第一步，不向平台要码。 */
+/** 多方式且還沒選：停在第一步，不向平臺要碼。 */
 export const isAwaitingLoginMethod = ({ methods, selectedMethodId }: LoginMethodState): boolean => (
     methods.length > 0 && selectedMethodId == null
 );
 
 /**
- * 登录正在进行：平台还在说有哪几种登录方式、正在要码、等着扫或等着确认、确认了正在读账号，或者读到了正在做登录
- * 之后的检查。这时再来一次会取消掉它、向平台再要一把新的 key（再选一次同一行什么都不做；本地服务重启之后不再开始一次）。
+ * 登入正在進行：平臺還在說有哪幾種登入方式、正在要碼、等著掃或等著確認、確認了正在讀賬號，或者讀到了正在做登入
+ * 之後的檢查。這時再來一次會取消掉它、向平臺再要一把新的 key（再選一次同一行什麼都不做；本地服務重啟之後不再開始一次）。
  */
 export const isLoginUnderWay = (phase: LibraryLoginPhase): boolean => (
     phase === 'resolving-methods' || phase === 'loading' || phase === 'waiting' || phase === 'scanned' || phase === 'confirmed'
     || phase === 'checking'
 );
 
-/** 平台要求稍后再试、又没说等多久时等的时间。 */
+/** 平臺要求稍後再試、又沒說等多久時等的時間。 */
 const DEFAULT_RETRY_WAIT_MS = 20_000;
-/** 倒数最多数这么久：平台说得再久（或者把单位说错了），五分钟后按钮也能点；还不行，平台会再说一次。 */
+/** 倒數最多數這麼久：平臺說得再久（或者把單位說錯了），五分鐘後按鈕也能點；還不行，平臺會再說一次。 */
 const MAX_RETRY_WAIT_MS = 5 * 60_000;
 
-/** 「稍后再试」等到什么时刻（毫秒时间戳）：从失败的那一刻算起，等平台说的那么久，至多五分钟。 */
+/** 「稍後再試」等到什麼時刻（毫秒時間戳）：從失敗的那一刻算起，等平臺說的那麼久，至多五分鐘。 */
 export const retryWaitEndsAt = (failure: LoginFailure): number => (
     failure.at + Math.min(failure.facts.retryAfterMs ?? DEFAULT_RETRY_WAIT_MS, MAX_RETRY_WAIT_MS)
 );
 
-/** 离那个时刻还有几秒，向上取整；到了或者过了是 0。 */
+/** 離那個時刻還有幾秒，向上取整；到了或者過了是 0。 */
 export const secondsLeft = (endsAt: number, now: number): number => Math.max(0, Math.ceil((endsAt - now) / 1000));
 
 /**
- * 重来从什么时刻起可以（毫秒时间戳）：要先等的情况（wait-then-retry）等到 retryWaitEndsAt，别的不用等（0）。
- * 窗口里的按钮、二维码那一块上的刷新和 controller 守同一个时刻：不然重来会撞上平台的拦截。
+ * 重來從什麼時刻起可以（毫秒時間戳）：要先等的情況（wait-then-retry）等到 retryWaitEndsAt，別的不用等（0）。
+ * 窗口裡的按鈕、二維碼那一塊上的重新整理和 controller 守同一個時刻：不然重來會撞上平臺的攔截。
  */
 export const retryOpensAt = (failure: LoginFailure): number => (
     failure.case.action === 'wait-then-retry' ? retryWaitEndsAt(failure) : 0
 );
 
 /**
- * 能不能（重新）开始：等用的人打开浏览器（ready）、过期或出错之后，且不在选方式的第一步、没有在等平台要求的时刻。
- * `now` 是此刻（毫秒时间戳）。
+ * 能不能（重新）開始：等用的人開啟瀏覽器（ready）、過期或出錯之後，且不在選方式的第一步、沒有在等平臺要求的時刻。
+ * `now` 是此刻（毫秒時間戳）。
  */
 export const canRetryLogin = (
     session: Pick<LibraryLoginSessionSnapshot, 'phase' | 'methods' | 'selectedMethodId' | 'failure'>,
@@ -162,15 +162,15 @@ export const canRetryLogin = (
 
 const NO_LOCAL_SERVICE: LibraryLoginLocalServiceState = Object.freeze({ available: false, failed: false, error: null, restarting: false });
 
-/** 本地服务的样子（provider 没有这样的服务时 status 是 null）。 */
+/** 本地服務的樣子（provider 沒有這樣的服務時 status 是 null）。 */
 export const resolveLocalServiceState = (status: LoginLocalServiceStatus | null): LibraryLoginLocalServiceState => (
     status ? { available: true, failed: status.failed, error: status.error, restarting: status.restarting } : NO_LOCAL_SERVICE
 );
 
-/** 本地服务此刻能不能重启：有这样的服务，而且没有正在重启。 */
+/** 本地服務此刻能不能重啟：有這樣的服務，而且沒有正在重啟。 */
 export const canRestartLocalService = (state: LibraryLoginLocalServiceState): boolean => state.available && !state.restarting;
 
-// ─── 诊断报告交给谁 ─────────────────────────────────────────────────────
+// ─── 診斷報告交給誰 ─────────────────────────────────────────────────────
 
 export type LibraryLoginReportEnvironment = { web: boolean };
 export type LibraryLoginReportRoute = 'github' | 'web-deployment';
@@ -180,21 +180,21 @@ export const resolveLoginReportRoute = (
     session: Pick<LibraryLoginSessionSnapshot, 'failure' | 'selfCheck'>,
 ): LibraryLoginReportRoute => {
     const remoteUnreachable = session.selfCheck?.status === 'done' && session.selfCheck.verdict.kind === 'remote-unreachable';
-    // 网页版一开始就失败（没配 VITE_*_API_BASE、Failed to fetch、跨域）几乎都是部署配置问题。
+    // 網頁版一開始就失敗（沒配 VITE_*_API_BASE、Failed to fetch、跨域）幾乎都是部署配置問題。
     if (environment.web && (session.failure?.facts.step === 'start' || remoteUnreachable)) return 'web-deployment';
     return 'github';
 };
 
-/** 不去 GitHub 时代替反馈按钮的那句说明。 */
+/** 不去 GitHub 時代替意見回饋按鈕的那句說明。 */
 export const LOGIN_REPORT_ELSEWHERE_COPY: Readonly<Record<Exclude<LibraryLoginReportRoute, 'github'>, LibraryHomeMessage>> = {
     'web-deployment': { key: 'home.qrReportWebDeployment' },
 };
 
-// ─── 登录 / 账户错误的日志描述 ──────────────────────────────────────────
+// ─── 登入 / 賬戶錯誤的日誌描述 ──────────────────────────────────────────
 
 /**
- * 写进日志与诊断时间线的错误描述（登录会话与账户 controller 共用，不分 provider）：错误名、原文与代号，
- * OnlineProviderError 的 HTTP 状态、平台要求的等待时长和是否网络层的瞬时失败，以及它的 cause。
+ * 寫進日誌與診斷時間線的錯誤描述（登入會話與賬戶 controller 共用，不分 provider）：錯誤名、原文與代號，
+ * OnlineProviderError 的 HTTP 狀態、平臺要求的等待時長和是否網路層的瞬時失敗，以及它的 cause。
  */
 export const describeLoginError = (error: unknown): Record<string, unknown> => {
     if (!(error instanceof Error)) return { name: 'Error', message: errorMessage(error) };

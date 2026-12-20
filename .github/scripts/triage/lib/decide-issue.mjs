@@ -1,6 +1,6 @@
 // .github/scripts/triage/lib/decide-issue.mjs
-// issue 决策：把确定性事实、校验过的 LLM 分类、重复确认结果和上一次的 bot 状态合成一份 Plan。
-// 纯函数；所有网络结果由调用方查好传入，便于单测和本地回放。
+// issue 決策：把確定性事實、校驗過的 LLM 分類、重複確認結果和上一次的 bot 狀態合成一份 Plan。
+// 純函式；所有網路結果由呼叫方查好傳入，便於單測和本地回放。
 
 import { canClose } from './guards.mjs';
 import { isMaintainerAssociation, moduleLabel } from './config.mjs';
@@ -11,7 +11,7 @@ import { compareVersions } from './version.mjs';
 const TYPE_LABELS = ['bug', 'enhancement', 'question', 'documentation'];
 const CLOSE_TRIGGERS = new Set(['opened', 'manual', 'rerun']);
 const FOLLOWUP_TRIGGERS = new Set(['edited', 'author-comment']);
-// 已知原因表里属于「网页版部署没配好后端」的条目（login-playbook.json），命中就按部署问题关闭。
+// 已知原因表裡屬於「網頁版部署沒配好後端」的條目（login-playbook.json），命中就按部署問題關閉。
 const WEB_DEPLOYMENT_CAUSES = new Set(['web-api-not-configured', 'web-api-loopback', 'web-api-unreachable']);
 
 function typeLabelFor(type) {
@@ -36,28 +36,28 @@ function providerRequestFor({ facts, llm, isBugLike, config, issue }) {
 
 const WISHLIST_TYPES = new Set(['feature', 'other']);
 
-// 「愿望清单」：一个 issue 塞进一长串互不相关的需求（#1298）。LLM 判断加确定性的结构门槛，两道都过才请作者拆分或改写，
-// 到期未改由 decide-stale 关闭。返回 marker 里的 rewrite 状态：null（没有）、{ askedAt }（等待修改）、{ cancelled: true }（维护者撤了标签）。
+// 「願望清單」：一個 issue 塞進一長串互不相關的需求（#1298）。LLM 判斷加確定性的結構門檻，兩道都過才請作者拆分或改寫，
+// 到期未改由 decide-stale 關閉。返回 marker 裡的 rewrite 狀態：null（沒有）、{ askedAt }（等待修改）、{ cancelled: true }（維護者撤了標籤）。
 function rewriteFor({ facts, llm, previous, issue, isBugLike, providerRequest, config, nowIso }) {
     const before = previous?.rewrite ?? null;
     if (before?.cancelled) return before;
-    // 标记过、标签却不在了：维护者手动撤掉，之后不再追究。
+    // 標記過、標籤卻不在了：維護者手動撤掉，之後不再追究。
     if (before?.askedAt && !issue.labels.includes('needs-rewrite')) return { cancelled: true };
     if (isBugLike || providerRequest) return null;
     const { minListItems, minSections, confidence, exemptAssociations } = config.wishlist;
-    // 合并过 PR 的贡献者常写结构完整的长提案（#403、#496、#1090），不按这条规则追究。
+    // 合併過 PR 的貢獻者常寫結構完整的長提案（#403、#496、#1090），不按這條規則追究。
     if (exemptAssociations.includes(issue.authorAssociation)) return null;
     if (facts.structure.listItems < minListItems || facts.structure.sections < minSections) return null;
-    // 这次没拿到 LLM 结论（熔断、作者回复不重跑分类）：维持上一次的判断，不凭结构单独起一次标记。
+    // 這次沒拿到 LLM 結論（熔斷、作者回復不重跑分類）：維持上一次的判斷，不憑結構單獨起一次標記。
     if (!llm) return before;
     if (!WISHLIST_TYPES.has(llm.type) || !(llm.wishlistConfidence >= confidence)) return null;
-    // 截止时间从第一次标记算起，作者反复编辑不会续期。
+    // 截止時間從第一次標記算起，作者反覆編輯不會續期。
     return { askedAt: before?.askedAt ?? nowIso };
 }
 
 export const rewriteDeadline = (askedAt, config) => new Date(Date.parse(askedAt) + config.wishlist.graceDays * 24 * 60 * 60 * 1000).toISOString();
 
-// 旧版本的扫码诊断要并入的汇总 issue；新版本的诊断更完整，可能是新问题，返回 null。
+// 舊版本的掃碼診斷要併入的彙總 issue；新版本的診斷更完整，可能是新問題，返回 null。
 export function qrAggregateFor(facts, config, issueNumber) {
     if (!facts.qr?.hasDiagnostics) return null;
     const aggregate = config.aggregates.find(item => item.provider === facts.qr.provider);
@@ -66,7 +66,7 @@ export function qrAggregateFor(facts, config, issueNumber) {
     return versionOk ? aggregate : null;
 }
 
-// 依次尝试各个关闭理由，第一条通过护栏的生效；被拦下的记进 plan.blocked。
+// 依次嘗試各個關閉理由，第一條通過護欄的生效；被攔下的記進 plan.blocked。
 function tryClose(plan, attempts, context) {
     for (const attempt of attempts) {
         const verdict = canClose({ ...context, reason: attempt.reason, evidence: attempt.evidence });
@@ -76,7 +76,7 @@ function tryClose(plan, attempts, context) {
     return null;
 }
 
-// 主入口。参数说明见 run-issue.mjs 的调用处。
+// 主入口。引數說明見 run-issue.mjs 的呼叫處。
 export function decideIssue(input) {
     const { issue, facts, config, mode, trigger, now, breaker, duplicate, candidateNumbers = [], previous, history, closesSoFar = 0, bodyHash, manualRuns = [], diagnosis = null } = input;
     const llm = input.llm?.status === 'ok' ? input.llm.value : null;
@@ -119,11 +119,11 @@ export function decideIssue(input) {
     if (facts.unofficialBuild) plan.labelsAdd.push('unofficial build');
     else if (facts.selfHosted) plan.labelsAdd.push('self-hosted');
 
-    // ---- 关闭 ----
+    // ---- 關閉 ----
     const related = [];
     const closeAttempts = [];
     if (isQr && facts.qr.hasDiagnostics) {
-        // 部署问题与非官方构建都不在本仓库处理：只看诊断报告的确定性规则与 build 行，不看 LLM。
+        // 部署問題與非官方建置都不在本儲存庫處理：只看診斷報告的確定性規則與 build 行，不看 LLM。
         const webCauses = (diagnosis?.ruleCauses ?? []).filter(id => WEB_DEPLOYMENT_CAUSES.has(id));
         if (webCauses.length) {
             closeAttempts.push({
@@ -139,7 +139,7 @@ export function decideIssue(input) {
         }
         const aggregate = config.aggregates.find(item => item.provider === facts.qr.provider);
         if (aggregate && aggregate.issue !== issue.number) {
-            // 新版本的诊断更完整，可能是新问题：不并入，但仍然链接汇总 issue 方便对照。
+            // 新版本的診斷更完整，可能是新問題：不併入，但仍然連結彙總 issue 方便對照。
             if (qrAggregateFor(facts, config, issue.number)) closeAttempts.push({ reason: 'qr-aggregate', stateReason: 'duplicate', label: 'duplicate', evidence: { target: input.aggregateTarget }, target: aggregate.issue });
             related.push(aggregate.issue);
         }
@@ -175,7 +175,7 @@ export function decideIssue(input) {
         related.push(llm.duplicateOf);
     }
 
-    // ---- 需求过散：请作者拆分或改写 ----
+    // ---- 需求過散：請作者拆分或改寫 ----
     const rewrite = rewriteFor({ facts, llm, previous, issue, isBugLike, providerRequest, config, nowIso });
     const rewritePending = Boolean(rewrite?.askedAt);
     const rewriteReceived = !rewrite && Boolean(previous?.rewrite?.askedAt);
@@ -183,7 +183,7 @@ export function decideIssue(input) {
     else plan.labelsRemove.push('needs-rewrite');
     const rewriteSection = rewritePending ? { deadline: rewriteDeadline(rewrite.askedAt, config), days: config.wishlist.graceDays } : null;
 
-    // ---- 追问 ----
+    // ---- 追問 ----
     const needsErrorLog = llm ? llm.needsErrorLog : previous?.needsErrorLog ?? null;
     const missing = [];
     if (isQr) {
@@ -247,11 +247,11 @@ export function decideIssue(input) {
             }),
         };
     }
-    // 已有 triage 评论时（例如熔断后补跑才判出来）原地更新不会通知作者：第一次标记单独回一条，好让作者知道有期限。
+    // 已有 triage 評論時（例如熔斷後補跑才判出來）原地更新不會通知作者：第一次標記單獨回一條，好讓作者知道有期限。
     if (rewritePending && !previous?.rewrite?.askedAt && previous) {
         plan.comments.push(renderRewriteComment({ at: nowIso, ...rewriteSection }));
     }
-    // 作者后来补了新的诊断报告：triage 评论是原地更新的，不会通知，单独回一条诊断。
+    // 作者後來補了新的診斷報告：triage 評論是原地更新的，不會通知，單獨回一條診斷。
     if (diagnosis && previous && FOLLOWUP_TRIGGERS.has(trigger) && diagnosis.reportHash !== previous.diagnosis?.reportHash) {
         const section = renderDiagnosisSection(diagnosis, config.loginPlaybook);
         if (section) plan.comments.push(renderDiagnosisComment({ at: nowIso, reportHash: diagnosis.reportHash, section }));

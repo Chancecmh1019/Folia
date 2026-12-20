@@ -5,81 +5,81 @@ description: Use when you need to locate code in this repository - unfamiliar ar
 
 # Codebase Navigation
 
-**先读 `docs/CODEMAP.md`，再用 rg，最后才用 cli。**
+**先讀 `docs/CODEMAP.md`，再用 rg，最后才用 cli。**
 
-这份 skill 不维护路径表。`docs/CODEMAP.md` 由 `npm run codemap` 从编译器和模块图生成，main 上由 workflow 自动重生成；PR 不校验它，不用手动同步。
+這份 skill 不維護路徑表。`docs/CODEMAP.md` 由 `npm run codemap` 從編譯器和模組圖生成，main 上由 workflow 自動重生成；PR 不校驗它，不用手動同步。
 
-## 三层，按成本从低到高
+## 三層，按成本從低到高
 
-**1. 结构性问题读 `docs/CODEMAP.md`。** 有哪些区域、入口在哪、哪些是枢纽模块、某个 registry 当前有哪些成员、哪里违反分层边界。
+**1. 結構性問題讀 `docs/CODEMAP.md`。** 有哪些區域、入口在哪、哪些是樞紐模組、某個 registry 當前有哪些成員、哪裡違反分層邊界。
 
-**2. 符号级问题默认用 rg。** 它还覆盖 `.md`、`.json`、CSS、shader 这些 LSP 看不到的地方。
+**2. 符號級問題預設用 rg。** 它還覆蓋 `.md`、`.json`、CSS、shader 這些 LSP 看不到的地方。
 
-**3. rg 拿不准时才升级到 cli。**
+**3. rg 拿不準時才升級到 cli。**
 
 ```
 node dev/mcp/ts-code-map/cli.mjs <tool> '<JSON>'
 node dev/mcp/ts-code-map/cli.mjs list      # 全部工具和用法
-node dev/mcp/ts-code-map/cli.mjs doctor    # 环境自检
+node dev/mcp/ts-code-map/cli.mjs doctor    # 環境自檢
 ```
 
-同一套能力也能作为 MCP server 挂载（`dev/mcp/ts-code-map/server.mjs`），默认不加载：工具 schema 会常驻每个会话的上下文。
+同一套能力也能作為 MCP server 掛載（`dev/mcp/ts-code-map/server.mjs`），預設不載入：工具 schema 會常駐每個會話的上下文。
 
-## 什么时候该从 rg 升级到 cli
+## 什麼時候該從 rg 升級到 cli
 
-| 情况 | 用 | 原因 |
+| 情況 | 用 | 原因 |
 | --- | --- | --- |
-| 同名符号太多，分不清哪个是定义 | `references` | rg 区分不了声明、引用、字符串和注释；cli 会列出候选声明让你用 `file`/`line` 限定 |
-| 要确认「所有用到的地方都改到了」 | `references` | rg 证明不了完备性；cli 给出语义引用、同名声明、仅文本命中三段，可信度分开标注 |
-| 这个引用是读还是写 | `references` | rg 分不出 |
-| 谁调用了这个函数，往上追几层 | `callers` / `callees` | rg 做不到调用链 |
-| 改这里会波及多大范围 | `impact` | 需要模块依赖图 |
-| 想知道大文件里有什么，又不想读全文 | `file_outline` | 只输出提纲 |
-| 要签名、类型、JSDoc | `inspect_symbol` | rg 只能看到文本 |
+| 同名符號太多，分不清哪個是定義 | `references` | rg 區分不了宣告、引用、字串和註釋；cli 會列出候選宣告讓您用 `file`/`line` 限定 |
+| 要確認「所有用到的地方都改到了」 | `references` | rg 證明不了完備性；cli 給出語義引用、同名宣告、僅文本命中三段，可信度分開標註 |
+| 這個引用是讀還是寫 | `references` | rg 分不出 |
+| 誰呼叫了這個函式，往上追幾層 | `callers` / `callees` | rg 做不到呼叫鏈 |
+| 改這裡會波及多大範圍 | `impact` | 需要模組依賴圖 |
+| 想知道大檔案裡有什麼，又不想讀全文 | `file_outline` | 只輸出提綱 |
+| 要簽名、型別、JSDoc | `inspect_symbol` | rg 只能看到文本 |
 
-同一个概念常在多处各自声明（例如 `lyricsFontScale` 在 store、OBS 配置类型、编解码、每个 visualizer 模式里各有一份）。这时 `references` 的第一个结果是按分层角色猜的，不一定是你要的：看它列出的候选声明。
+同一個概念常在多處各自宣告（例如 `lyricsFontScale` 在 store、OBS 配置型別、編解碼、每個 visualizer 模式裡各有一份）。這時 `references` 的第一個結果是按分層角色猜的，不一定是您要的：看它列出的候選宣告。
 
 ## Boundaries
 
-定位之后，改动要落在正确的地方。依赖方向由 Dedicatus 按路径检查（`dev/dedicatus/rules.mjs` 的 `BOUNDARY_RULES`，现有违规列在 `docs/CODEMAP.md` 的“分层边界违规”）；下面只写检查之外要判断的事。
+定位之後，改動要落在正確的地方。依賴方向由 Dedicatus 按路徑檢查（`dev/dedicatus/rules.mjs` 的 `BOUNDARY_RULES`，現有違規列在 `docs/CODEMAP.md` 的“分層邊界違規”）；下面只寫檢查之外要判斷的事。
 
-- 新代码按功能放，旧代码留在它所在的地方：见 `skills/file-modularization/SKILL.md`。
-- `utils` 是叶子层，不能读 store。要读实时状态才能得出结果的「收集器」放 `services`（例如 `src/services/obs/` 里的 OBS 导出），纯编解码留在 `utils`。
-- 普通在线歌曲调用走 `omni`（D110）；见 `skills/online-song-omni-routing/SKILL.md`。
-- Visualizer 消费已解析的 `LyricData` / `Line` / `Word`；格式解析留在 `src/utils/lyrics` 和 workers 里（D113）。
-- Visualizer 模式和背景由 registry 从各自目录的 `entry.tsx` 自动发现，不在 `App.tsx` 里加 switch。entry 里的 renderer 必须包成 `React.lazy`：registry 用 eager glob 发现 entry，静态 import renderer 会把全部样式的 renderer 和 three.js 带进任何碰 visualizer 设置的模块。
-- 只是校验「某字符串是不是合法模式」时用 `src/types/visualizerModes.ts` 的 `isBuiltinVisualizerMode` / `isBuiltinVisualizerBackgroundMode`，不 import registry；要认 mod 投稿的模式时才用 registry 的 `hasVisualizerMode`。
-- 资料库（`src/library/`）分 headless core、UI suite、宿主 `app/` 和 `registry.ts`，层由文件名后缀决定，判断在 `dev/mcp/ts-code-map/libraryLayers.mjs` 一处，import 规则是 D201–D211，suite 入口的 lazy 是 D309。接口、各 suite 的分工和加一套 suite 的步骤见 `docs/library-suites.md`。检查查不出的几条：
-  - suite 不读账户 store（数据来自账户 controller），不直连 Omni 的扫码和登出；登录一律调 `openLoginWindow`。
-  - 设置 UI 不能 import suite，所以 suite 专属的偏好放 app 层 store（例如 `useLibraryWallLookStore`），由 suite 读它。
-  - bravais 是 **stage 画、surface 投影**：新的墙面行为放 stage 一侧，新的数据投影放 surface 一侧；stage 不直接调 controller。
-  - 开发验证用的 tui suite 只在 `import.meta.env.DEV` 且 `VITE_LIBRARY_TUI=true` 时启用（测试配置自动开启）。
-- `src/components/wall/` 是与内容无关的墙面引擎，Lattice 与 bravais 共用。它不依赖 `src/components/app/**` 与 `src/library/**`（`dev/dedicatus/importPins.mjs`）；要动应用的动作经 `wallToolsHost` 上下文由 App 注入。新几何写成不 import React 的纯函数放这里；bravais 专属的透光、底板和 Lattice 的队列模型、键盘焦点不放这里。CSS 类名与变量是 `.lattice-*` / `--lattice-*`，bravais 的 DOM 也用它们，测试选择器依赖这些名字，不要改名。
-- `App.tsx` 已经很大：新行为放进相邻的 `components/app/*`、hooks、stores、services，见 `skills/file-modularization/SKILL.md`。
+- 新程式碼按功能放，舊程式碼留在它所在的地方：見 `skills/file-modularization/SKILL.md`。
+- `utils` 是葉子層，不能讀 store。要讀即時狀態才能得出結果的「收集器」放 `services`（例如 `src/services/obs/` 里的 OBS 匯出），純編解碼留在 `utils`。
+- 普通線上歌曲呼叫走 `omni`（D110）；見 `skills/online-song-omni-routing/SKILL.md`。
+- Visualizer 消費已解析的 `LyricData` / `Line` / `Word`；格式解析留在 `src/utils/lyrics` 和 workers 里（D113）。
+- Visualizer 模式和背景由 registry 從各自目錄的 `entry.tsx` 自動發現，不在 `App.tsx` 里加 switch。entry 里的 renderer 必須包成 `React.lazy`：registry 用 eager glob 發現 entry，靜態 import renderer 會把全部樣式的 renderer 和 three.js 帶進任何碰 visualizer 設定的模組。
+- 只是校驗「某字串是不是合法模式」時用 `src/types/visualizerModes.ts` 的 `isBuiltinVisualizerMode` / `isBuiltinVisualizerBackgroundMode`，不 import registry；要認 mod 投稿的模式時才用 registry 的 `hasVisualizerMode`。
+- 資料庫（`src/library/`）分 headless core、UI suite、宿主 `app/` 和 `registry.ts`，層由檔名字尾決定，判斷在 `dev/mcp/ts-code-map/libraryLayers.mjs` 一處，import 規則是 D201–D211，suite 入口的 lazy 是 D309。接口、各 suite 的分工和加一套 suite 的步驟見 `docs/library-suites.md`。檢查查不出的幾條：
+  - suite 不讀帳戶 store（資料來自帳戶 controller），不直連 Omni 的掃碼和登出；登入一律調 `openLoginWindow`。
+  - 設定 UI 不能 import suite，所以 suite 專屬的偏好放 app 層 store（例如 `useLibraryWallLookStore`），由 suite 讀它。
+  - bravais 是 **stage 畫、surface 投影**：新的牆面行為放 stage 一側，新的資料投影放 surface 一側；stage 不直接調 controller。
+  - 開發驗證用的 tui suite 只在 `import.meta.env.DEV` 且 `VITE_LIBRARY_TUI=true` 時啟用（測試配置自動開啟）。
+- `src/components/wall/` 是與內容無關的牆面引擎，Lattice 與 bravais 共用。它不依賴 `src/components/app/**` 與 `src/library/**`（`dev/dedicatus/importPins.mjs`）；要動應用的動作經 `wallToolsHost` 上下文由 App 注入。新幾何寫成不 import React 的純函式放這裡；bravais 專屬的透光、底板和 Lattice 的佇列模型、鍵盤焦點不放這裡。CSS 類名與變數是 `.lattice-*` / `--lattice-*`，bravais 的 DOM 也用它們，測試選擇器依賴這些名字，不要改名。
+- `App.tsx` 已經很大：新行為放進相鄰的 `components/app/*`、hooks、stores、services，見 `skills/file-modularization/SKILL.md`。
 
-## 这些名字已经不是当前入口
+## 這些名字已經不是當前入口
 
-需求或旧文档里出现下面的名字时，换成右边的再搜：
+需求或舊文件裡出現下面的名字時，換成右邊的再搜：
 
-- `LocalMusicView`、`local/LocalPlaylistView`、旧的 `components/Home.tsx` → 本地库和 Navidrome 的首页面是 `LocalGrid3DView`、`NavidromeGrid3DView`，首页入口在 `components/app/home/*`。
+- `LocalMusicView`、`local/LocalPlaylistView`、舊的 `components/Home.tsx` → 本地庫和 Navidrome 的首頁面是 `LocalGrid3DView`、`NavidromeGrid3DView`，首頁入口在 `components/app/home/*`。
 - `components/app/views/*`、`SearchResultsOverlay` → `SearchWorkspace`（`components/app/search/`）。
-- `src/services/onlineMusic/<平台>/`、`electron/<平台>/` → 各平台的音源模组 `sources/<id>/`（`core/`、`client/`、`main/`）。旧目录可能还以未追踪的空目录留在工作树里。
-- `useSettingsUiStore` → 不是改名：设置弹窗的 UI 状态在 `useSettingsModalStore`，设置值按领域拆在各个 `use*SettingsStore`。
+- `src/services/onlineMusic/<平台>/`、`electron/<平台>/` → 各平臺的音源模組 `sources/<id>/`（`core/`、`client/`、`main/`）。舊目錄可能還以未追蹤的空目錄留在工作樹裡。
+- `useSettingsUiStore` → 不是改名：設定彈窗的 UI 狀態在 `useSettingsModalStore`，設定值按領域拆在各個 `use*SettingsStore`。
 - `buildCommandPaletteContext` → `useCommandPaletteContext`。
-- `components/app/lattice/` 下的 `layout`、`blockTemplates`、`blockReflows`、`wallNavigation`、`useWallCameraPan`、`useWallPointerPan`、`LatticeTitle`、`useLatticePosterArtwork` → `src/components/wall/`（后两个现在叫 `WallTitle`、`useWallPosterArtwork`）。`useWallKeyboardFocus` 名字带 Wall，但和队列模型耦合，仍在 Lattice 目录。
-- bravais 透光的「纱层」「遮罩」（`bravaisPlateMask`、`useBravaisPlate`、`useBravaisLivePlate`）→ 按块的内联 SVG 底板 `BravaisBlockPlates`、`useBravaisBlockPlates`、`bravaisBlockPlate`。
+- `components/app/lattice/` 下的 `layout`、`blockTemplates`、`blockReflows`、`wallNavigation`、`useWallCameraPan`、`useWallPointerPan`、`LatticeTitle`、`useLatticePosterArtwork` → `src/components/wall/`（後兩個現在叫 `WallTitle`、`useWallPosterArtwork`）。`useWallKeyboardFocus` 名字帶 Wall，但和佇列模型耦合，仍在 Lattice 目錄。
+- bravais 透光的「紗層」「遮罩」（`bravaisPlateMask`、`useBravaisPlate`、`useBravaisLivePlate`）→ 按塊的內聯 SVG 底板 `BravaisBlockPlates`、`useBravaisBlockPlates`、`bravaisBlockPlate`。
 
-发现文档里有死路径，直接改掉。
+發現文件裡有死路徑，直接改掉。
 
-## 并行 worktree
+## 並行 worktree
 
-同一个仓库常有几个并行的 worktree（`folia-*` 兄弟目录，各自一个分支）。
+同一個儲存庫常有幾個並行的 worktree（`folia-*` 兄弟目錄，各自一個分支）。
 
-- 定位只看当前 worktree：rg、CODEMAP 和 cli 都按当前工作目录算。
-- 分支里的 `docs/CODEMAP.md` 可能落后于代码。结构性问题拿不准时本地跑 `npm run codemap` 看一眼；这时 `npm run codemap:check` 报不一致是预期的，只核对违规清单有没有新增。
-- 新 worktree 用 `npm ci --ignore-scripts` 装自己的 `node_modules`，不要 junction 或链接主检出的 `node_modules`。
-- Playwright 固定用 4173 端口并复用已有服务器，两个 worktree 同时跑要换端口。
+- 定位只看當前 worktree：rg、CODEMAP 和 cli 都按當前工作目錄算。
+- 分支里的 `docs/CODEMAP.md` 可能落後於程式碼。結構性問題拿不準時本地跑 `npm run codemap` 看一眼；這時 `npm run codemap:check` 報不一致是預期的，只核對違規清單有沒有新增。
+- 新 worktree 用 `npm ci --ignore-scripts` 裝自己的 `node_modules`，不要 junction 或連結主檢出的 `node_modules`。
+- Playwright 固定用 4173 埠並複用已有伺服器，兩個 worktree 同時跑要換埠。
 
 ## Validation
 
-改代码前先读 `skills/testing-strategy/SKILL.md` 选最小验证方式。纯文档改动时，用 rg 把提到的路径和符号核一遍。
+改程式碼前先讀 `skills/testing-strategy/SKILL.md` 選最小驗證方式。純文件改動時，用 rg 把提到的路徑和符號核一遍。

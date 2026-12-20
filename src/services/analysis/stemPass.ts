@@ -4,7 +4,7 @@ import { separateStemSegment, STEM_SOURCES, stemSegmentStarts, stemSegmentWindow
 
 // src/services/analysis/stemPass.ts
 // One pass over a track's htdemucs segments for whatever reads its stems: the drum hits (drumHits.ts)
-// and 雾笺's voice (vocalStemRun.ts) today. The model gives all four stems for every segment, so a segment
+// and 霧箋's voice (vocalStemRun.ts) today. The model gives all four stems for every segment, so a segment
 // is separated once for every reader that needs it, whichever stems they read.
 //
 // A reader (StemReader) names its stem (mono, or one channel of it), the next segment it needs and a window to lay that stem
@@ -23,7 +23,7 @@ import { separateStemSegment, STEM_SOURCES, stemSegmentStarts, stemSegmentWindow
 // weight behind it. A reader starting part way has its stem whole from where the segment before its
 // first one ends (`stemWholeFrom`); before that it lacks that segment's share, and is left at zero.
 //
-// A reader can be held (not fed for now: 分轨调音台 once far enough ahead of the playhead), urgent
+// A reader can be held (not fed for now: 分軌調音臺 once far enough ahead of the playhead), urgent
 // (its segments first, ahead of a reader further back: what is about to be heard) and pace the others
 // (they go no further than it, so the segments both want are separated once).
 //
@@ -42,23 +42,23 @@ export interface StemWindow { samples: Float32Array; base: number }
 export interface StemReader {
     readonly source: StemSource;
     /**
-     * One channel of the stem, for a reader that plays it (分轨调音台); without it the two are averaged
+     * One channel of the stem, for a reader that plays it (分軌調音臺); without it the two are averaged
      * to mono, which is what the analyses read.
      */
     readonly channel?: 'left' | 'right';
     /**
-     * Not to be fed now (分轨调音台, far enough ahead of the playhead): skipped, neither waiting nor
+     * Not to be fed now (分軌調音臺, far enough ahead of the playhead): skipped, neither waiting nor
      * through. The pass goes on for the others; with only held readers left it waits (HELD_POLL_MS) and
      * asks again.
      */
     readonly held?: () => boolean;
     /**
-     * Whether its segments go first now (分轨调音台: what is about to be heard), before the lowest segment
+     * Whether its segments go first now (分軌調音臺: what is about to be heard), before the lowest segment
      * of the others. Asked each turn, so it can be urgent only while short of what it needs soon.
      */
     readonly urgent?: () => boolean;
     /**
-     * The others go no further than it (分轨调音台 with 智能动感模式 on): while it is on the pass, a reader
+     * The others go no further than it (分軌調音臺 with 智慧動感模式 on): while it is on the pass, a reader
      * without it is fed only up to its next segment, and below that while it is held - so a segment both
      * want is separated once, for both, instead of once ahead for the others and again when it comes.
      */

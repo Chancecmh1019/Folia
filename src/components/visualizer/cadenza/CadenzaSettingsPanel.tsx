@@ -6,7 +6,7 @@ import { type VisualizerSettingsPanelProps } from '../definition';
 import LyricRenderQualityRows from '../renderQuality/LyricRenderQualityRows';
 
 // src/components/visualizer/cadenza/CadenzaSettingsPanel.tsx
-// 心象的设置面板：只有「渲染」一组（#929），文字画布是 canvas 2D，只给分辨率一行，不给抗锯齿。
+// 心象的設定面板：只有「渲染」一組（#929），文字畫布是 canvas 2D，只給解析度一行，不給抗鋸齒。
 const RENDER_GROUP: SettingsGroupDef = { id: 'vis-cadenza-render', titleKey: 'options.lyricRenderSection' };
 
 const CadenzaSettingsPanel: React.FC<VisualizerSettingsPanelProps<CadenzaTuning>> = ({

@@ -96,7 +96,7 @@ const toSimplified = (text: string): string => (HAN_CHARACTER.test(text) ? japan
 
 /**
  * A normalized name with the ways one name is written folded together: Japanese forms of a character as simplified
- * ones ("茅原実里", "茅原实里"), accents dropped from Latin letters ("Kōtarō"), long vowels written once ("Yuuki",
+ * ones ("茅原実裡", "茅原實裡"), accents dropped from Latin letters ("Kōtarō"), long vowels written once ("Yuuki",
  * "Kotarou", "Ootsuka").
  */
 const nameKey = (name: string): string => toSimplified(name)
@@ -121,8 +121,8 @@ export function readArtistName(written: string, normalized: string): ArtistNameF
 const sortedWords = (name: string): string => name.split(' ').sort().join(' ');
 
 // The least share of characters two names in Han and kana alone have in common to be taken for one name written with
-// other forms of a character: one of four (斉藤壮馬, 斎藤壮馬), or an iteration mark (水樹奈々, 水樹奈奈). One of three
-// differing is too much of a name that short (周杰伦, 周华健), and names of two characters are compared whole. Each name
+// other forms of a character: one of four (斉藤壯馬, 斎藤壯馬), or an iteration mark (水樹奈々, 水樹奈奈). One of three
+// differing is too much of a name that short (周杰倫, 周華健), and names of two characters are compared whole. Each name
 // needs that many Han characters: kana spell sounds, and names in them share their characters by chance
 // (ジョン・レノン, ジョン). Two names of four characters with one other (鈴木愛理, 鈴木愛奈) are taken for one: the cost
 // of taking the forms of a character for one name, and as before this score compared characters.
@@ -191,7 +191,7 @@ export function areWrittenAlike(a: ArtistCreditForMatch, b: ArtistCreditForMatch
 /**
  * Whether one name has kana and the other Han alone, with more than half of the Han characters of the one with fewer
  * in common: Chinese catalogs write Japanese names in Han characters, keeping those the name has and putting others
- * for its kana (中島みゆき, 中岛美雪: both of two; 宇多田ヒカル, 宇多田光: three of three). Names sharing no more are
+ * for its kana (中島みゆき, 中島美雪: both of two; 宇多田ヒカル, 宇多田光: three of three). Names sharing no more are
  * two names, written alike (中島みゆき, 島津亜矢; 美空ひばり, 美波). Names sharing their family name are not told
  * apart: 中島美嘉 is taken for a writing of 中島みゆき.
  */

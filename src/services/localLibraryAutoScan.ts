@@ -121,12 +121,12 @@ const drainScanQueue = async (): Promise<void> => {
             pendingScanRoots.delete(rootFolderName);
 
             try {
-                // 文件夹读不到时不弹提示（没有人在等这次扫描），原因只记在 lastError 里。
+                // 資料夾讀不到時不彈提示（沒有人在等這次掃描），原因只記在 lastError 裡。
                 await resyncFolder(rootFolderName, { announceUnavailable: false, reauthorizeIfLost: false });
                 patchState({ lastScanAt: Date.now(), lastScanRootFolderName: rootFolderName, lastError: null });
             } catch (error) {
                 if (error instanceof LocalFolderUnavailableError) {
-                    // 盘没插、NAS 离线：扫描已经整个放弃，曲库没有动。不算故障，记一行就够。
+                    // 盤沒插、NAS 離線：掃描已經整個放棄，曲庫沒有動。不算故障，記一行就夠。
                     console.warn(`[LocalLibraryWatch] "${rootFolderName}" is not readable right now; the auto rescan was skipped and the library left as it is.`);
                     patchState({ lastScanAt: Date.now(), lastScanRootFolderName: rootFolderName, lastError: error.message });
                     continue;

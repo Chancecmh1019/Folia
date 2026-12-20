@@ -1,12 +1,12 @@
 import type { BravaisKeyInput } from './bravaisKeyboardModel';
 
 // src/library/suites/bravais/bravaisHomeKeys.ts
-// 首页墙上额外的按键（设计稿 §7.6，纯规则）：F6 / Shift+F6 切页签（TUI 切换来源的同一对键）；`/` 打开缝里的全局搜索框；批量模式（目录树面板
-// 开着）照搬 TUI 目录页（useLibraryTuiDirectoryKeys）——Insert 切换选中并下移、Ctrl+A 全选、Ctrl+Enter /
-// Ctrl+Shift+Enter 播放 / 加入队列所选、Delete 移除所选（先翻成确认态）。批量模式下 Enter 也是切换选中，那一条走
-// 墙的 Enter（useBravaisInteractions 的 activate），不在这里。
-// 这里只把按键翻成动作；能不能做（是不是首页、批量模式开没开）由处理器判断，不处理就不 preventDefault（Ctrl+A
-// 在别处照常是全选文字）。重复按键（repeat）一律忽略。
+// 首頁牆上額外的按鍵（設計稿 §7.6，純規則）：F6 / Shift+F6 切頁籤（TUI 切換來源的同一對鍵）；`/` 開啟縫裡的全域性搜尋框；批次模式（目錄樹面板
+// 開著）照搬 TUI 目錄頁（useLibraryTuiDirectoryKeys）——Insert 切換選中並下移、Ctrl+A 全選、Ctrl+Enter /
+// Ctrl+Shift+Enter 播放 / 加入佇列所選、Delete 移除所選（先翻成確認態）。批次模式下 Enter 也是切換選中，那一條走
+// 牆的 Enter（useBravaisInteractions 的 activate），不在這裡。
+// 這裡只把按鍵翻成動作；能不能做（是不是首頁、批次模式開沒開）由處理器判斷，不處理就不 preventDefault（Ctrl+A
+// 在別處照常是全選文字）。重複按鍵（repeat）一律忽略。
 
 export type BravaisHomeKeyAction =
     | { type: 'cycle-tab'; delta: 1 | -1 }
@@ -26,8 +26,8 @@ export const resolveBravaisHomeKey = (input: BravaisKeyInput): BravaisHomeKeyAct
         if (!shiftKey && (key === 'a' || key === 'A')) return { type: 'batch-select-all' };
         return null;
     }
-    // `/`：首页缝里的全局搜索框（「搜索在线平台」）。首页的过滤注册把 `/` 声明为保留键（批量模式除外），命令面板不把它
-    // 当过滤字符交给缝；批量模式下处理器不接，它照常是过滤字符。
+    // `/`：首頁縫裡的全域性搜尋框（「搜尋線上平臺」）。首頁的過濾註冊把 `/` 宣告為保留鍵（批次模式除外），命令面板不把它
+    // 當過濾字元交給縫；批次模式下處理器不接，它照常是過濾字元。
     if (key === '/') return { type: 'open-search' };
     if (shiftKey) return null;
     if (key === 'Insert') return { type: 'batch-toggle' };

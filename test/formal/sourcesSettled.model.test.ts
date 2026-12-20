@@ -3,16 +3,16 @@ import type * as ReadinessModule from '../../src/services/onlineMusic/sourceRead
 import { explore, type FormalAction } from './explorer';
 
 // test/formal/sourcesSettled.model.test.ts
-// 音源是否已稳定（src/services/onlineMusic/sourceReadiness.ts 的 builtinSourcesSettled / sourcesSettledNow /
-// subscribeSourcesSettled）的有界穷举模型。等待有两种：setBuiltinSourcesSettled 交进来的那份（后交的替掉先交的，只看最新的）
-// 和 addSourcesSettledWait 加的（每份都要等）。动作是交进最多两份主等待、加最多两份附加等待，以及每份还开着的等待以成功或
-// 失败了结，这些动作的所有交错。
-// 要保证的是（文件头和几个导出函数的承诺）：
-//   - sourcesSettledNow 为真，当且仅当最新的主等待已了结、附加等待都已了结；被替掉的旧等待晚到不算数；
-//   - 此刻调用 builtinSourcesSettled，等微任务跑完后它已 resolve，当且仅当 sourcesSettledNow 为真（同步读与异步等待说法一致）；
-//   - 订阅者听到的最后一个值就是 sourcesSettledNow 的现值，而且每次听到的都是一次变化（不重复报同一个值）；
-//   - 放着不管，所有等待了结后已稳定，订阅者听到的也是已稳定。
-// 依赖（providerRegistry、sourceStates）换成空的替身：这个模型只看等待。每个动作之后把微任务跑完再观察。
+// 音源是否已穩定（src/services/onlineMusic/sourceReadiness.ts 的 builtinSourcesSettled / sourcesSettledNow /
+// subscribeSourcesSettled）的有界窮舉模型。等待有兩種：setBuiltinSourcesSettled 交進來的那份（後交的替掉先交的，只看最新的）
+// 和 addSourcesSettledWait 加的（每份都要等）。動作是交進最多兩份主等待、加最多兩份附加等待，以及每份還開著的等待以成功或
+// 失敗了結，這些動作的所有交錯。
+// 要保證的是（檔案頭和幾個匯出函式的承諾）：
+//   - sourcesSettledNow 為真，當且僅當最新的主等待已了結、附加等待都已了結；被替掉的舊等待晚到不算數；
+//   - 此刻呼叫 builtinSourcesSettled，等微任務跑完後它已 resolve，當且僅當 sourcesSettledNow 為真（同步讀與非同步等待說法一致）；
+//   - 訂閱者聽到的最後一個值就是 sourcesSettledNow 的現值，而且每次聽到的都是一次變化（不重複報同一個值）；
+//   - 放著不管，所有等待了結後已穩定，訂閱者聽到的也是已穩定。
+// 依賴（providerRegistry、sourceStates）換成空的替身：這個模型只看等待。每個動作之後把微任務跑完再觀察。
 
 vi.mock('../../src/services/onlineMusic/providerRegistry', () => ({
     getOnlineMusicProvider: () => null,
@@ -35,9 +35,9 @@ interface Wait {
 interface System {
     readiness: typeof ReadinessModule;
     waits: Wait[];
-    /** 订阅者依次听到的值。 */
+    /** 訂閱者依次聽到的值。 */
     heard: boolean[];
-    /** 上一个动作之后调用 builtinSourcesSettled，微任务跑完时它 resolve 了没有。 */
+    /** 上一個動作之後呼叫 builtinSourcesSettled，微任務跑完時它 resolve 了沒有。 */
     resolvesNow: boolean;
 }
 
@@ -56,7 +56,7 @@ const newWait = (system: System, kind: Wait['kind']) => {
     else system.readiness.addSourcesSettledWait(promise);
 };
 
-/** 此刻调用 builtinSourcesSettled，微任务跑完后它 resolve 了没有。 */
+/** 此刻呼叫 builtinSourcesSettled，微任務跑完後它 resolve 了沒有。 */
 const resolvesNow = async (system: System): Promise<boolean> => {
     let done = false;
     void system.readiness.builtinSourcesSettled().then(() => { done = true; });
@@ -64,7 +64,7 @@ const resolvesNow = async (system: System): Promise<boolean> => {
     return done;
 };
 
-/** 跑完微任务，再记下此刻调用 builtinSourcesSettled 会不会马上 resolve。 */
+/** 跑完微任務，再記下此刻呼叫 builtinSourcesSettled 會不會馬上 resolve。 */
 const settleDown = async (system: System) => {
     await flush();
     system.resolvesNow = await resolvesNow(system);

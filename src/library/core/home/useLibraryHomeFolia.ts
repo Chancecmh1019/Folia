@@ -10,14 +10,14 @@ import { applyLocalCollectionCoverOverrides } from '../collection/cover/localCol
 import { useLocalCollectionCoverUrls } from '../collection/cover/useLocalCollectionCoverUrls';
 
 // src/library/core/home/useLibraryHomeFolia.ts
-// 首页 Folia 组的模型：聚合歌单的分组与卡片（core/home/foliaHomeModel），设了自定义封面的换上那张
-// （和本地歌单时期同一个键：歌单 id，所以迁来的歌单封面还在）。grid 与 Bravais 的 Folia 页共用。
+// 首頁 Folia 組的模型：聚合歌單的分組與卡片（core/home/foliaHomeModel），設了自定義封面的換上那張
+// （和本地歌單時期同一個鍵：歌單 id，所以遷來的歌單封面還在）。grid 與 Bravais 的 Folia 頁共用。
 
 export type LibraryHomeFolia = {
-    /** 「我喜欢的音乐」在最前；打开集合时用。 */
+    /** 「我喜歡的音樂」在最前；開啟集合時用。 */
     groups: LocalLibraryGroup[];
     cards: LibraryHomeCard[];
-    /** 除「我喜欢的音乐」外的歌单数（调整歌单顺序要至少两张）。 */
+    /** 除「我喜歡的音樂」外的歌單數（調整歌單順序要至少兩張）。 */
     reorderableCount: number;
 };
 

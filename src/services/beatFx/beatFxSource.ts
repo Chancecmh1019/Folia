@@ -52,10 +52,10 @@ import type { PlaybackRepresentation } from '../../types/playbackRecovery';
 //
 // The track's drum hits (`loadBeatFxTrackDrums`, analysis/drumHits.ts: htdemucs' drum stem on the
 // GPU) are read on their own, from the same bytes, only when a live effect
-// on screen plays them (时计's 仿真鼓面), as they cost the track's bytes and seconds of GPU. They no
+// on screen plays them (時計's 模擬鼓面), as they cost the track's bytes and seconds of GPU. They no
 // longer wait on the beats: a picture that plays only drum hits never runs beat_this.
 //
-// Under 智能动感模式's `cached` (`storedOnly`) both are read from what is stored and nothing else: no
+// Under 智慧動感模式's `cached` (`storedOnly`) both are read from what is stored and nothing else: no
 // bytes read, no decode, no model run - not even the accents of a list stored without them, which
 // then plays without, as a CPU-stored list always did. A beat list automix is analysing right now is
 // waited for, as it runs either way. A track with nothing stored answers 'none' and is not asked
@@ -78,7 +78,7 @@ export interface BeatFxTrackBeats {
 
 const memory = new Map<string, Promise<BeatFxTrackBeats>>();
 
-/** Why a track has no bytes to read, for what says so on screen (分轨调音台). */
+/** Why a track has no bytes to read, for what says so on screen (分軌調音臺). */
 export type TrackBytesMissing =
     /** Nothing here has it and no stream URL was there to read: an online track not cached, before playback resolved it. */
     | 'notCached'
@@ -159,7 +159,7 @@ export const whyNoTrackBytes = (key: string): TrackBytesMissing | undefined => m
 
 /**
  * The track's bytes as `key` names them: the representation's, or the local copy, or its stream -
- * or another analyser's read of them (trackBytes.ts). 分轨调音台 reads through it too
+ * or another analyser's read of them (trackBytes.ts). 分軌調音臺 reads through it too
  * (services/stemMixer/useStemMixer.ts): the same bytes, read once.
  */
 export const readTrackBytes = async (song: SongResult, key: string, representation: PlaybackRepresentation | null): Promise<TrackBytes> => {
@@ -269,7 +269,7 @@ const resolveTrackBeats = async (
  * The beat list for a track and the analysis key it belongs to, computed once per session and shared
  * by concurrent callers. The key and the representation whose bytes are read are resolved together,
  * so a transcode registering mid-analysis cannot file one's beats under the other's key. `storedOnly`
- * (智能动感模式's `cached`) is remembered apart: its answer may lack the accents an `on` lookup adds.
+ * (智慧動感模式's `cached`) is remembered apart: its answer may lack the accents an `on` lookup adds.
  */
 export const loadBeatFxTrackBeats = (song: SongResult, { storedOnly = false } = {}): { key: string; beats: Promise<BeatFxTrackBeats> } => {
     const { key, representation } = getPlaybackAnalysisTarget(song);
@@ -302,10 +302,10 @@ export type BeatFxTrackDrums = 'hits' | 'none' | 'retry';
  * left (`claimStemTrack('beatFx', null)`) - on a track change or the switch going off, not a picture switch.
  * (Since the analysis service's 2b, a picture switch too: the separation stops and keeps where it was,
  * DrumResume in drumHits.ts; from the PR #750 review.)
- * `storedOnly` (智能动感模式's `cached`): the cache alone, 'hits' or 'none', and no track is wanted.
+ * `storedOnly` (智慧動感模式's `cached`): the cache alone, 'hits' or 'none', and no track is wanted.
  * `vocals`: the vocal envelope is read too (analysis/vocalStemRun.ts, a task on the same stem run as
  * the drum hits), and 'hits' once either is in (`getVocalEnvelope` answers for the key). Without it, a
- * voice still being read for the track is let go there (雾笺 back to 时计): the drums carry on.
+ * voice still being read for the track is let go there (霧箋 back to 時計): the drums carry on.
  */
 export const loadBeatFxTrackDrums = (song: SongResult, { storedOnly = false, vocals = false } = {}): { key: string; drums: Promise<BeatFxTrackDrums> } => {
     const { key, representation } = getPlaybackAnalysisTarget(song);
@@ -318,7 +318,7 @@ export const loadBeatFxTrackDrums = (song: SongResult, { storedOnly = false, voc
     claimStemTrack('beatFx', key);
     let missing = false;
     let read = false;
-    // Joining a run another claimant started (分轨调音台): the run reads through its bytes, not these, so
+    // Joining a run another claimant started (分軌調音臺): the run reads through its bytes, not these, so
     // a missing stream shows here only as no hits - taken as one to retry, like a missing one of ours.
     const joined = stemRunGoing(key);
     const readBytes = async () => {

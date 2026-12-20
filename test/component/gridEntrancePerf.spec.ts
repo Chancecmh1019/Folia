@@ -1,12 +1,12 @@
 import { expect, test } from './fixtures';
 
 // test/component/gridEntrancePerf.spec.ts
-// 大歌单打开的帧预算。为什么值得一条常驻用例：这块的成本是「几十张真实卡片同时挂载 +
-// 同时做入场动画」，靠读代码判断不出主线程还剩多少，只能量。
+// 大歌單開啟的幀預算。為什麼值得一條常駐用例：這塊的成本是「幾十張真實卡片同時掛載 +
+// 同時做入場動畫」，靠讀程式碼判斷不出主執行緒還剩多少，只能量。
 //
-// 断言的是**规模不变量**，不是精确时间：曲目数翻十倍，挂载的卡片数、主线程块、掉帧都不该
-// 跟着涨（这才是「惰性塑形」修掉的东西）。绝对值在这台机器上会因为同时跑几个 worker 而翻倍，
-// 所以判据写成两档之间的**差**，只兜一个很宽的天花板防灾难性回归。
+// 斷言的是**規模不變數**，不是精確時間：曲目數翻十倍，掛載的卡片數、主執行緒塊、掉幀都不該
+// 跟著漲（這才是「惰性塑形」修掉的東西）。絕對值在這臺機器上會因為同時跑幾個 worker 而翻倍，
+// 所以判據寫成兩檔之間的**差**，只兜一個很寬的天花板防災難性迴歸。
 
 type PerfReading = {
     longTaskTotal: number;
@@ -30,7 +30,7 @@ const openAndMeasure = async (page: import('@playwright/test').Page, root: impor
     return (await readPerf(page))!;
 };
 
-/** 先空跑一次丢掉读数：第一次挂载要付 JIT/CSS/图片解码的冷启动，不丢掉的话 A/B 比的是冷热。 */
+/** 先空跑一次丟掉讀數：第一次掛載要付 JIT/CSS/圖片解碼的冷啟動，不丟掉的話 A/B 比的是冷熱。 */
 const warmUp = async (page: import('@playwright/test').Page, root: import('@playwright/test').Locator) => {
     await openAndMeasure(page, root, 2000);
 };
@@ -208,13 +208,13 @@ test('the grid mounts only the cards near the viewport, however big the playlist
     const large = await openAndMeasure(page, root, 5000);
     console.log('PERF cards', JSON.stringify({ small, large }));
 
-    // 渲染环是「视口附近的卡」：曲目数翻十倍，挂载的卡片数不该跟着涨。
+    // 渲染環是「視口附近的卡」：曲目數翻十倍，掛載的卡片數不該跟著漲。
     expect(large.cards).toBeLessThan(small.cards * 1.5 + 10);
-    // 塑形是惰性的：曲目数翻十倍，主线程块也不该跟着涨。
-    // 判据写成「500 首与 5000 首的差」，而不是绝对毫秒 —— 这台机器同时跑几个 worker 时，
-    // 连 500 首的挂载都会蹦到 200ms，绝对值判不出来是「大歌单的问题」还是「机器忙」。
+    // 塑形是惰性的：曲目數翻十倍，主執行緒塊也不該跟著漲。
+    // 判據寫成「500 首與 5000 首的差」，而不是絕對毫秒 —— 這臺機器同時跑幾個 worker 時，
+    // 連 500 首的掛載都會蹦到 200ms，絕對值判不出來是「大歌單的問題」還是「機器忙」。
     expect(large.longTaskMax - small.longTaskMax).toBeLessThan(150);
-    // 再兜一个很宽的天花板：回归成整表塑形时（5000 首实测 ~700ms）这里会直接爆掉。
+    // 再兜一個很寬的天花板：迴歸成整表塑形時（5000 首實測 ~700ms）這裡會直接爆掉。
     expect(large.longTaskMax).toBeLessThan(400);
 });
 
@@ -223,7 +223,7 @@ test('the entrance animation is not what eats the main thread', async ({ mount, 
     await warmUp(page, root);
     await root.locator('[data-probe-size="2000"]').click();
 
-    // 对照组：同样的挂载成本，不给入场计划（卡片走网格自带的入场：原地翻进来）。
+    // 對照組：同樣的掛載成本，不給入場計劃（卡片走網格自帶的入場：原地翻進來）。
     if (await root.locator('[data-probe-entrance]').getAttribute('data-probe-entrance') !== 'off') {
         await root.locator('[data-probe-entrance]').click();
     }
@@ -245,8 +245,8 @@ test('the entrance animation is not what eats the main thread', async ({ mount, 
     expect(entranceCard!.travel).toBeGreaterThan(50);
     expect(entranceCard!.opacityAtMount).toBeLessThan(0.1);
 
-    // 入场动画只该占一小部分：如果它成了主线程块的主因，说明「几十张卡各跑一条动画」又回来了。
-    // 同样比「开/关的差」，机器忙的时候两边一起变慢，不该因此误报。
+    // 入場動畫只該佔一小部分：如果它成了主執行緒塊的主因，說明「幾十張卡各跑一條動畫」又回來了。
+    // 同樣比「開/關的差」，機器忙的時候兩邊一起變慢，不該因此誤報。
     expect(withEntrance.longTaskMax).toBeLessThan(withoutEntrance.longTaskMax + 120);
     expect(withEntrance.slowFrames).toBeLessThan(withoutEntrance.slowFrames + 6);
 });
@@ -266,8 +266,8 @@ test('paging the rest of a big playlist in the background does not cost frames',
     const paged = await openAndMeasure(page, root, 5000);
     console.log('PERF paging', JSON.stringify({ atOnce, paged }));
 
-    // 分页按后台更新提交（transition），每页重算网格项也只塑形视口附近的卡：五次整表更新落在测量窗口里，
-    // 主线程块与掉帧都不该比「一次给全」明显变多。同样比差值，不比绝对值。
+    // 分頁按後臺更新提交（transition），每頁重算網格項也只塑形視口附近的卡：五次整表更新落在測量窗口裡，
+    // 主執行緒塊與掉幀都不該比「一次給全」明顯變多。同樣比差值，不比絕對值。
     expect(paged.longTaskMax - atOnce.longTaskMax).toBeLessThan(150);
     expect(paged.slowFrames - atOnce.slowFrames).toBeLessThan(6);
     expect(paged.cards).toBeLessThan(atOnce.cards * 1.5 + 10);

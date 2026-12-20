@@ -4,12 +4,12 @@ import type { OrnamentBuilder, Site, SitePos } from './ornamentKit';
 import { beatSteps, clamp01, easeInBack, easeInCubic, easeOutBack, easeOutCubic, easeOutExpo, fract, hash01, lerp, spring, TAU } from './mgMath';
 
 // src/components/visualizer/hanabi/mg/ornamentShapes.ts
-// 几何类装饰件：扩散圆环、集中线、环绕点阵、角括号、虚线圆、同心方框、旭日放射、印章、网点。
-// 形状在构建时画好（Graphics / 共享纹理的 Sprite），逐帧只改 transform 与 alpha。
+// 幾何類裝飾件：擴散圓環、集中線、環繞點陣、角括號、虛線圓、同心方框、旭日放射、印章、網點。
+// 形狀在建置時畫好（Graphics / 共享紋理的 Sprite），逐幀只改 transform 與 alpha。
 
 const newPos = (): SitePos => ({ x: 0, y: 0, alpha: 1, size: 0 });
 
-/** 落点的「大件」半径：behind / around 围住字组，其余是小件。 */
+/** 落點的「大件」半徑：behind / around 圍住字組，其餘是小件。 */
 const siteRadius = (placement: string, site: Site, fallback: number) => {
     if (placement === 'behind') return Math.hypot(site.w, site.h) * 0.8;
     if (placement === 'around') return Math.hypot(site.w, site.h) * 0.95;
@@ -17,7 +17,7 @@ const siteRadius = (placement: string, site: Site, fallback: number) => {
     return Math.max(site.w, fallback) * 1.3;
 };
 
-// ─── ring：扩散的描边圆环 ──────────────────────────────────────────────
+// ─── ring：擴散的描邊圓環 ──────────────────────────────────────────────
 export const ringOrnament: OrnamentBuilder = kit => {
     const oneShot = kit.spec.placement === 'glyphs';
     const layers = oneShot ? 1 : Math.min(3, kit.count(2.4, 1));
@@ -80,7 +80,7 @@ export const ringOrnament: OrnamentBuilder = kit => {
     };
 };
 
-// ─── spokes：集中线 ────────────────────────────────────────────────────
+// ─── spokes：集中線 ────────────────────────────────────────────────────
 export const spokesOrnament: OrnamentBuilder = kit => {
     const oneShot = kit.spec.placement === 'glyphs';
     const big = kit.spec.placement === 'behind' || kit.spec.placement === 'around' || kit.spec.placement === 'screen';
@@ -91,7 +91,7 @@ export const spokesOrnament: OrnamentBuilder = kit => {
             const angle = (TAU * i) / n + (kit.rng() - 0.5) * (TAU / n) * 0.7;
             const cos = Math.cos(angle);
             const sin = Math.sin(angle);
-            // 大件：内缘贴着字组的椭圆包络，线从字组外面向外放射。
+            // 大件：內緣貼著字組的橢圓包絡，線從字組外面向外放射。
             const inner = big
                 ? 1 / Math.sqrt((cos / (site.w + pad)) ** 2 + (sin / (site.h + pad)) ** 2)
                 : site.w * 1.1;
@@ -123,7 +123,7 @@ export const spokesOrnament: OrnamentBuilder = kit => {
                     continue;
                 }
                 const grow = easeOutExpo(local / 0.25);
-                // 一拍一格的抖动：漫画集中线的「颤」。
+                // 一拍一格的抖動：漫畫集中線的「顫」。
                 const jitter = 0.72 + 0.45 * hash01(beat, s.salt);
                 let length = s.length * grow * jitter * (1 - x);
                 let push = kit.size * 2.5 * easeInCubic(x);
@@ -145,14 +145,14 @@ export const spokesOrnament: OrnamentBuilder = kit => {
     };
 };
 
-// ─── orbit：绕字组旋转的点阵（带一点纵深） ─────────────────────────────
+// ─── orbit：繞字組旋轉的點陣（帶一點縱深） ─────────────────────────────
 export const orbitOrnament: OrnamentBuilder = kit => {
     const big = kit.spec.placement === 'behind' || kit.spec.placement === 'around' || kit.spec.placement === 'screen';
     const tilt = -0.18;
     const units = kit.sites('single', 4).map((site, si) => {
         const rx = big ? site.w + kit.size * 0.5 : site.w * 1.5;
         const ry = big ? site.h + kit.size * 0.6 : site.h * 0.8;
-        // 每圈几列「车厢」：一颗领头的四角星 + 后面渐小的一串点，两圈反向转。
+        // 每圈幾列「車廂」：一顆領頭的四角星 + 後面漸小的一串點，兩圈反向轉。
         const trains = big ? Math.max(2, Math.min(6, kit.count(4, 2))) : 2;
         const cars = big ? 5 : 3;
         const rings = [
@@ -212,7 +212,7 @@ export const orbitOrnament: OrnamentBuilder = kit => {
                 const theta = d.theta + d.omega * time - Math.sign(d.omega) * 2.2 * (1 - easeOutCubic(local / 0.9));
                 const ox = Math.cos(theta) * d.rx * reach;
                 const oy = Math.sin(theta) * d.ry * reach;
-                // 椭圆下半圈在前、上半圈在后：后面的小一点、暗一点。
+                // 橢圓下半圈在前、上半圈在後：後面的小一點、暗一點。
                 const near = 0.5 + 0.5 * Math.sin(theta);
                 d.sprite.visible = true;
                 d.sprite.position.set(p.x + ox * cosT - oy * sinT, p.y + ox * sinT + oy * cosT);
@@ -226,7 +226,7 @@ export const orbitOrnament: OrnamentBuilder = kit => {
     };
 };
 
-// ─── brackets：「」角括号 / 四角取景框 / 跟着唱到的字跳的准星 ─────────────
+// ─── brackets：「」角括號 / 四角取景框 / 跟著唱到的字跳的準星 ─────────────
 export const bracketsOrnament: OrnamentBuilder = kit => {
     const placement = kit.spec.placement;
     const thick = Math.max(2, kit.size * 0.08);
@@ -238,7 +238,7 @@ export const bracketsOrnament: OrnamentBuilder = kit => {
         g.tint = color;
         return g;
     };
-    // 四个角的旋转：TL 0、TR π/2、BR π、BL 3π/2。
+    // 四個角的旋轉：TL 0、TR π/2、BR π、BL 3π/2。
     const CORNERS: Array<[number, number, number]> = [[-1, -1, 0], [1, -1, Math.PI / 2], [1, 1, Math.PI], [-1, 1, Math.PI * 1.5]];
 
     if (placement === 'glyphs' && kit.glyphs.length > 0) {
@@ -283,13 +283,13 @@ export const bracketsOrnament: OrnamentBuilder = kit => {
     let armA = Math.min(rw * 0.35, kit.size * 0.9);
     let armB = armA;
     if (placement === 'behind' || placement === 'around' || placement === 'line-start' || placement === 'line-end') {
-        // 「」：横臂短、竖臂长（竖排时反过来）。
+        // 「」：橫臂短、豎臂長（豎排時反過來）。
         chosen = placement === 'line-start' ? [CORNERS[0]!] : placement === 'line-end' ? [CORNERS[2]!] : [CORNERS[0]!, CORNERS[2]!];
         armA = kit.vertical ? rw * 1.2 : kit.size * 0.55;
         armB = kit.vertical ? kit.size * 0.55 : rh * 1.2;
     }
     const pieces = chosen.map(([sx, sy, rot], k) => {
-        // 旋转过的角：臂长按旋转后的方向交换。
+        // 旋轉過的角：臂長按旋轉後的方向交換。
         const swap = k % 2 === 1 && chosen.length === 4;
         return { g: make(swap ? armB : armA, swap ? armA : armB, rot, kit.color(k)), sx, sy, delay: k * 0.06 };
     });
@@ -305,7 +305,7 @@ export const bracketsOrnament: OrnamentBuilder = kit => {
             let off = (1 - easeOutBack(local / 0.45, 2.6)) * kit.size * 1.4;
             off += kit.size * 0.06 * Math.sin(TAU * time * 0.7) - kit.size * 0.15 * beat;
             off += easeInCubic(x) * kit.size * 2;
-            // 入场前 0.12 秒像信号不稳一样闪两下。
+            // 入場前 0.12 秒像訊號不穩一樣閃兩下。
             const flick = local < 0.12 ? (Math.floor(local * 40) % 2 === 0 ? 1 : 0.25) : 1;
             piece.g.visible = true;
             piece.g.position.set(cx + piece.sx * (rw + off), cy + piece.sy * (rh + off));
@@ -314,7 +314,7 @@ export const bracketsOrnament: OrnamentBuilder = kit => {
     };
 };
 
-// ─── dash-circle：虚线圆 + 点线内圈，反向旋转 ───────────────────────────
+// ─── dash-circle：虛線圓 + 點線內圈，反向旋轉 ───────────────────────────
 export const dashCircleOrnament: OrnamentBuilder = kit => {
     const oneShot = kit.spec.placement === 'glyphs';
     const line = Math.max(1.5, kit.size * 0.05);
@@ -347,7 +347,7 @@ export const dashCircleOrnament: OrnamentBuilder = kit => {
         for (const u of units) {
             kit.pos(u.site, anchors, p);
             const local = time - u.site.start;
-            // 贴字时只陪着这个字转一会儿（1.4 秒后淡出），不在整行上堆满圆。
+            // 貼字時只陪著這個字轉一會兒（1.4 秒後淡出），不在整行上堆滿圓。
             const fadeOut = oneShot ? clamp01((local - 1) / 0.4) : 0;
             const visible = local >= 0 && x < 1 && fadeOut < 1;
             u.outer.visible = visible;
@@ -362,14 +362,14 @@ export const dashCircleOrnament: OrnamentBuilder = kit => {
             u.outer.alpha = alpha;
             u.inner.position.set(p.x, p.y);
             u.inner.scale.set(scale);
-            // 内圈一拍一格地转。
+            // 內圈一拍一格地轉。
             u.inner.rotation = -beatSteps((time - u.site.start) / 0.5) * (Math.PI / 18) - spinIn;
             u.inner.alpha = alpha * 0.85;
         }
     };
 };
 
-// ─── squares：同心方框，交错旋转 ───────────────────────────────────────
+// ─── squares：同心方框，交錯旋轉 ───────────────────────────────────────
 export const squaresOrnament: OrnamentBuilder = kit => {
     const big = kit.spec.placement === 'behind' || kit.spec.placement === 'around' || kit.spec.placement === 'screen';
     const oneShot = kit.spec.placement === 'glyphs';
@@ -379,7 +379,7 @@ export const squaresOrnament: OrnamentBuilder = kit => {
     const units = kit.sites('single', 5).map((site, si) => {
         const squares = Array.from({ length: layers }, (_, j) => {
             const g = kit.graphics();
-            // 大件跟着字组的长宽比，只小角度来回摆；小件是正方形，一拍转 45°。
+            // 大件跟著字組的長寬比，只小角度來回擺；小件是正方形，一拍轉 45°。
             const w = big ? site.w + pad * (j + 1) : site.w * (1.1 + 0.3 * j);
             const h = big ? site.h + pad * (j + 1) : w;
             g.rect(-w, -h, w * 2, h * 2).stroke({ width: line * (j === 0 ? 1.5 : 1), color: 0xffffff, join: 'miter' });
@@ -395,7 +395,7 @@ export const squaresOrnament: OrnamentBuilder = kit => {
             kit.pos(u.site, anchors, p);
             u.squares.forEach((s, j) => {
                 const local = time - u.site.start - s.delay;
-                // 贴字时唱完就转着收掉（一拍半），退场时整组收掉。
+                // 貼字時唱完就轉著收掉（一拍半），退場時整組收掉。
                 const x = Math.max(kit.exit(time, (layers - 1 - j) * 0.05), oneShot ? clamp01((local - 1.1) / 0.4) : 0);
                 if (local < 0 || x >= 1) {
                     s.g.visible = false;
@@ -420,7 +420,7 @@ export const squaresOrnament: OrnamentBuilder = kit => {
     };
 };
 
-// ─── rays：字组背后的放射扇形（旭日） ───────────────────────────────────
+// ─── rays：字組背後的放射扇形（旭日） ───────────────────────────────────
 export const raysOrnament: OrnamentBuilder = kit => {
     const oneShot = kit.spec.placement === 'glyphs';
     const faint = kit.spec.placement === 'behind' || kit.spec.placement === 'screen';
@@ -470,7 +470,7 @@ export const raysOrnament: OrnamentBuilder = kit => {
     };
 };
 
-// ─── stamp：圆框印章里一个字，盖下去时回弹 ───────────────────────────────
+// ─── stamp：圓框印章裡一個字，蓋下去時回彈 ───────────────────────────────
 const STAMP_CHARS = ['花', '火', '夏', '夜', '空', '光'];
 const STAMP_FONT = '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif SC", "Songti SC", serif';
 
@@ -539,7 +539,7 @@ export const stampOrnament: OrnamentBuilder = kit => {
         let scale: number;
         let rotation: number;
         if (local < slam) {
-            // 从 2.4 倍加速砸下。
+            // 從 2.4 倍加速砸下。
             const k = easeInCubic(local / slam);
             scale = lerp(2.4, 1, k);
             rotation = lerp(-0.5, tilt, k);
@@ -565,7 +565,7 @@ export const stampOrnament: OrnamentBuilder = kit => {
     };
 };
 
-// ─── halftone：网点渐变块（在色块后） ─────────────────────────────────
+// ─── halftone：網點漸變塊（在色塊後） ─────────────────────────────────
 export const halftoneOrnament: OrnamentBuilder = kit => {
     const placement = kit.spec.placement;
     const perSite = placement === 'glyphs' ? 25 : placement === 'corners' ? 36 : kit.count(170, 40);
@@ -576,7 +576,7 @@ export const halftoneOrnament: OrnamentBuilder = kit => {
             w = w * 1.2 + kit.size * 0.4;
             h = h * 1.35 + kit.size * 0.6;
         } else if (placement === 'behind') {
-            // 网点块比字组宽一圈、上下更高，斜着露出来。
+            // 網點塊比字組寬一圈、上下更高，斜著露出來。
             w = w * 1.15 + kit.size * 0.3;
             h = h * 1.6 + kit.size * 0.4;
         } else if (placement === 'glyphs') {
@@ -586,7 +586,7 @@ export const halftoneOrnament: OrnamentBuilder = kit => {
         const spacing = Math.max(kit.size * 0.18, Math.sqrt((4 * w * h) / Math.min(260, perSite)));
         const cols = Math.max(2, Math.round((2 * w) / spacing));
         const rows = Math.max(2, Math.round((2 * h) / spacing));
-        // 渐变方向：沿对角线，按种子选四个方向之一。
+        // 漸變方向：沿對角線，按種子選四個方向之一。
         const dirA = (Math.floor(kit.rng() * 4) * Math.PI) / 2 + Math.PI / 4;
         const dx = Math.cos(dirA);
         const dy = Math.sin(dirA);
@@ -611,7 +611,7 @@ export const halftoneOrnament: OrnamentBuilder = kit => {
             kit.pos(u.site, anchors, p);
             const local = time - u.site.start;
             for (const d of u.dots) {
-                // 入场沿渐变方向扫进来，退场反向扫掉。
+                // 入場沿漸變方向掃進來，退場反向掃掉。
                 const reveal = local - d.proj * 0.55;
                 const leave = x * 1.6 - (1 - d.proj) * 0.6;
                 const pop = easeOutBack(reveal / 0.22, 2.5) * (1 - clamp01(leave / 0.4));

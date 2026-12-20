@@ -3,8 +3,8 @@ import { pickStyleFixTargets } from '../../../dev/dedicatus/eslint/fixStyle.mjs'
 import { compressForReaders, FIX_STYLE_COMMAND } from '../../../dev/dedicatus/report.mjs';
 
 // test/unit/dedicatus/reportForReaders.test.ts
-// 给人看的输出先合并：一个缩进不对的新文件会有几百条，GitHub 每个步骤只显示前 10 个注解，
-// 不合并的话真正要看的项目规则问题（D311、D611……）就被挤掉了（2026-11-08 拿 #1109 演习时看到 1819 条）。
+// 給人看的輸出先合併：一個縮排不對的新檔案會有幾百條，GitHub 每個步驟只顯示前 10 個註解，
+// 不合並的話真正要看的專案規則問題（D311、D611……）就被擠掉了（2026-11-08 拿 #1109 演習時看到 1819 條）。
 
 const indent = (file: string, line: number) => ({ code: 'D430', file, line, rule: '@stylistic/indent', message: 'Expected indentation of 4 spaces but found 2.', key: `D430:${file}:${line}` });
 const strict = (file: string, line: number) => ({ code: 'D490', file, line, rule: '@typescript-eslint/no-unnecessary-condition', message: 'Unnecessary conditional.', key: `D490:${file}:${line}` });
@@ -40,7 +40,7 @@ describe('dedicatus output for readers', () => {
         const logs = [1, 2, 3, 4].map(line => ({ code: 'D413', file: 'src/b.ts', line, rule: 'dedicatus/log-module-prefix', message: '缺模块前缀', key: `D413:${line}` }));
         const { findings } = compressForReaders([notice, stale, ...logs]);
         expect(findings.filter(finding => finding.code !== 'D413')).toEqual([stale, notice]);
-        // warning 级的合成一行，级别不变（按代码表）
+        // warning 級的合成一行，級別不變（按程式碼表）
         expect(findings.filter(finding => finding.code === 'D413')).toHaveLength(1);
     });
 
@@ -74,7 +74,7 @@ describe('lint:fix-style picks the files to fix', () => {
         expect(pickStyleFixTargets(changed, suppressions)).toEqual({
             groups: [
                 { files: ['electron/lan.cjs', 'src/lan/Cast.tsx', 'src/services/x.ts'], keep: [] },
-                // 只记了缩进旧账：引号、换行照修，缩进不动
+                // 只記了縮排舊賬：引號、換行照修，縮排不動
                 { files: ['src/App.tsx'], keep: ['@stylistic/indent'] },
             ],
             skipped: ['src/legacy.ts'],

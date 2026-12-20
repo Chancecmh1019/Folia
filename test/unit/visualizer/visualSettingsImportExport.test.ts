@@ -420,7 +420,7 @@ describe('Visual Settings Import and Export', () => {
         };
         const decoded = decompressConfig(compressConfig({ temperaTuning }));
 
-        // 旧的单独短码字段不带 render（分辨率与抗锯齿的覆盖随 visualizerTunings 那一包走），导入时本机的保留。
+        // 舊的單獨短碼欄位不帶 render（解析度與抗鋸齒的覆蓋隨 visualizerTunings 那一包走），匯入時本機的保留。
         const { render: _render, ...carried } = temperaTuning;
         expect(decoded.temperaTuning).toEqual(carried);
     });

@@ -17,7 +17,7 @@ export interface ConfirmDialogProps {
     onClose: () => void;
 }
 
-// 渲染应用内统一样式的确认弹窗
+// 渲染應用內統一樣式的確認彈窗
 const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     isOpen,
     title,

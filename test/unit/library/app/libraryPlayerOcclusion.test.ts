@@ -16,9 +16,9 @@ import {
 import type { Theme } from '@/types';
 
 // test/unit/library/app/libraryPlayerOcclusion.test.ts
-// stage 报告遮挡的通道（B6b）：stage 经 reportPlayerOcclusion 报告，挂载位写进 useLibraryPlayerOcclusionStore。
-// 用测试夹具里的假 suite（不进生产 registry）：报 true / false 生效；挂载位卸载、换 suite、换成没有 stage 的 suite
-// 都自动复位为 false（stage 不必自己报 false）；旧 stage 晚到的报告不生效；grid（没有 stage）永远是 false。
+// stage 報告遮擋的通道（B6b）：stage 經 reportPlayerOcclusion 報告，掛載位寫進 useLibraryPlayerOcclusionStore。
+// 用測試夾具裡的假 suite（不進生產 registry）：報 true / false 生效；掛載位解除安裝、換 suite、換成沒有 stage 的 suite
+// 都自動復位為 false（stage 不必自己報 false）；舊 stage 晚到的報告不生效；grid（沒有 stage）永遠是 false。
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -35,11 +35,11 @@ const gridLike: LibrarySuiteManifest = {
     },
 };
 
-/** 每个假 stage 最近一次拿到的报告函数，测试借它模拟 stage 的报告（含卸载后晚到的报告）。 */
+/** 每個假 stage 最近一次拿到的報告函式，測試借它模擬 stage 的報告（含解除安裝後晚到的報告）。 */
 const reporters: Record<string, LibrarySuiteStageProps['reportPlayerOcclusion']> = {};
-/** 同上，透出画面的报告函数（2026-10-09）。 */
+/** 同上，透出畫面的報告函式（2026-10-09）。 */
 const backdropReporters: Record<string, LibrarySuiteStageProps['reportPlayerBackdrop']> = {};
-/** 挂载时就报告的初值（模拟 bravais：实色档挂载即报 true）。 */
+/** 掛載時就報告的初值（模擬 bravais：實色檔掛載即報 true）。 */
 const initialReports: Record<string, boolean | undefined> = {};
 
 const createFakeStage = (id: string) => (props: LibrarySuiteStageProps) => {
@@ -98,7 +98,7 @@ afterEach(() => {
 
 const occludes = () => selectLibraryOccludesPlayer(useLibraryPlayerOcclusionStore.getState());
 
-/** 照宿主的做法：store 里的 suite id → resolveStage → 挂载位；等 lazy 解析完。strict 时包 StrictMode。 */
+/** 照宿主的做法：store 裡的 suite id → resolveStage → 掛載位；等 lazy 解析完。strict 時包 StrictMode。 */
 const renderSlot = async (suiteId: string, { strict = false } = {}) => {
     const slot = createElement(LibrarySuiteStageSlot, {
         stage: index.resolveStage(suiteId) as unknown as ResolvedLibraryStage | null,
@@ -160,7 +160,7 @@ describe('library player occlusion channel (B6b)', () => {
 
         await renderSlot('grid');
         expect(occludes()).toBe(false);
-        // 旧 stage 卸载后晚到的报告不生效。
+        // 舊 stage 解除安裝後晚到的報告不生效。
         await report('wall', true);
         expect(occludes()).toBe(false);
     });
@@ -175,7 +175,7 @@ describe('library player occlusion channel (B6b)', () => {
 
         await report('other', true);
         expect(occludes()).toBe(true);
-        // 旧 stage 晚到的 false 不能顶掉新 stage 的 true。
+        // 舊 stage 晚到的 false 不能頂掉新 stage 的 true。
         await act(async () => staleWall(false));
         expect(occludes()).toBe(true);
         await report('other', false);
@@ -193,7 +193,7 @@ describe('library player occlusion channel (B6b)', () => {
         await renderSlot('wall');
         expect(reporters.wall).not.toBe(firstReporter);
         expect(occludes()).toBe(false);
-        // 上一次挂载的报告函数已经作废。
+        // 上一次掛載的報告函式已經作廢。
         await act(async () => firstReporter(true));
         expect(occludes()).toBe(false);
         await report('wall', true);
@@ -249,7 +249,7 @@ describe('library player occlusion store', () => {
     });
 });
 
-// 2026-10-09：同一个持有者还报告透出的画面（歌词 / 模糊）。生效规则与遮挡相同：只认当前挂着的 stage，卸载、换 suite 复位。
+// 2026-10-09：同一個持有者還報告透出的畫面（歌詞 / 模糊）。生效規則與遮擋相同：只認當前掛著的 stage，解除安裝、換 suite 復位。
 describe('library player backdrop channel', () => {
     const backdrop = () => selectLibraryPlayerBackdrop(useLibraryPlayerOcclusionStore.getState());
 
@@ -263,7 +263,7 @@ describe('library player backdrop channel', () => {
         await act(async () => backdropReporters.wall({ lyrics: true, blur: false }));
         expect(backdrop()).toBe(reported);
 
-        // 换成另一套带 stage 的 suite：旧报告不再生效，旧 stage 晚到的报告也不算。
+        // 換成另一套帶 stage 的 suite：舊報告不再生效，舊 stage 晚到的報告也不算。
         const stale = backdropReporters.wall;
         await renderSlot('other');
         expect(backdrop()).toBe(NO_LIBRARY_PLAYER_BACKDROP);
@@ -272,7 +272,7 @@ describe('library player backdrop channel', () => {
         await act(async () => backdropReporters.other({ lyrics: false, blur: true }));
         expect(backdrop()).toEqual({ lyrics: false, blur: true });
 
-        // 挂载位卸载（Home 返回 null）：复位。
+        // 掛載位解除安裝（Home 返回 null）：復位。
         await act(async () => root.unmount());
         root = createRoot(container);
         expect(backdrop()).toBe(NO_LIBRARY_PLAYER_BACKDROP);

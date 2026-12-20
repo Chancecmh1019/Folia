@@ -4,7 +4,7 @@ import type { GraphemeTiming } from '../../../utils/lyrics/graphemeTiming';
 import type { LineTransitionTiming } from '../../../utils/lyrics/renderHints';
 
 // src/components/visualizer/cadenza/cadenzaTypes.ts
-// Cadenza 的布局 / 动画中间结构：pretext 分段元信息、词范围、跨行片段、落点，以及运行时缓存的准备态。
+// Cadenza 的佈局 / 動畫中間結構：pretext 分段元資訊、詞範圍、跨行片段、落點，以及執行時快取的準備態。
 
 export interface SegmentMeta {
     graphemeStart: number;

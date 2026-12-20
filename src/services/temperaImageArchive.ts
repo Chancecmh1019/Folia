@@ -32,11 +32,11 @@ import { buildTemperaArchiveEntryPath, collectTemperaArchiveEntries } from './te
 const ARCHIVE_KIND = 'folia-tempera-pool';
 const SCHEMA_VERSION = 1;
 
-// 解压后总大小上限。超过即视为损坏或压缩炸弹并拒绝导入，避免把整个 zip 一次性
-// inflate 进内存（实测 51KB 的 zip 可产出 50MB 字节，令浏览器瞬间吃掉数百 MB）。
+// 解壓後總大小上限。超過即視為損壞或壓縮炸彈並拒絕匯入，避免把整個 zip 一次性
+// inflate 進記憶體（實測 51KB 的 zip 可產出 50MB 位元組，令瀏覽器瞬間吃掉數百 MB）。
 const TEMPERA_ARCHIVE_MAX_UNCOMPRESSED_BYTES = 512 * 1024 * 1024; // 512 MB
 
-/** 备份解压后预计超过上限时抛出，UI 据此显示警告并取消导入。 */
+/** 備份解壓後預計超過上限時丟擲，UI 據此顯示警告並取消匯入。 */
 export class TemperaArchiveTooLargeError extends Error {
     constructor() {
         super('Tempera pool backup is too large to import');
@@ -45,8 +45,8 @@ export class TemperaArchiveTooLargeError extends Error {
 }
 
 /**
- * 只解析 zip 中央目录、对每条目的 originalSize 求和，不做任何解压：filter 始终返回
- * false，fflate 因此不会 inflate 任何条目。返回解压后的总字节数。
+ * 只解析 zip 中央目錄、對每條目的 originalSize 求和，不做任何解壓：filter 始終返回
+ * false，fflate 因此不會 inflate 任何條目。返回解壓後的總位元組數。
  */
 const probeUncompressedSize = (bytes: Uint8Array): number => {
     let total = 0;
@@ -149,8 +149,8 @@ export const readTemperaImageArchiveFile = async (
     const maxImages = options.maxImages ?? TEMPERA_MAX_LAYER_IMAGES;
     const bytes = new Uint8Array(await file.arrayBuffer());
 
-    // 解压前先判断总体积：中央目录里声明的解压后大小之和超过阈值就直接拒绝，
-    // 这样永远不会把整个 zip inflate 进内存。
+    // 解壓前先判斷總體積：中央目錄裡宣告的解壓後大小之和超過閾值就直接拒絕，
+    // 這樣永遠不會把整個 zip inflate 進記憶體。
     if (probeUncompressedSize(bytes) > TEMPERA_ARCHIVE_MAX_UNCOMPRESSED_BYTES) {
         throw new TemperaArchiveTooLargeError();
     }

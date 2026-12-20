@@ -6,12 +6,12 @@ import monetTuning from '@/components/visualizer/monet/tuning';
 import { DEFAULT_CADENZA_TUNING, DEFAULT_DIORAMA_TUNING, DEFAULT_FUME_TUNING, DEFAULT_MONET_TUNING } from '@/types';
 
 // test/unit/visualizer/canvasStyleRenderOverride.test.ts
-// 镜台、浮名、心象、莫奈 tuning 里的分辨率 / 抗锯齿覆盖（#929）：旧存档没有 render 就全跟随全局，
-// 存着的 render 原样读回，不认识的值回退到「跟随全局」，改动只换 render 不碰别的项。
+// 鏡臺、浮名、心象、莫奈 tuning 裡的解析度 / 抗鋸齒覆蓋（#929）：舊存檔沒有 render 就全跟隨全域性，
+// 存著的 render 原樣讀回，不認識的值回退到「跟隨全域性」，改動只換 render 不碰別的項。
 
 const GLOBAL = { scale: 'global', antialias: 'global' };
 
-/** 四个样式的 storage 放在一张表里比，只看共同的形状。 */
+/** 四個樣式的 storage 放在一張表裡比，只看共同的形狀。 */
 type HeldTuning = Record<string, unknown> & { render: unknown };
 type TuningStorage = { read: (stored: unknown) => HeldTuning; merge: (held: HeldTuning, patch: Record<string, unknown>) => HeldTuning };
 
@@ -47,7 +47,7 @@ describe.each(styles)('$name render override', ({ tuning, defaults }) => {
         const merged = storage.merge(held, { render: { scale: 2, antialias: 'on' } });
         expect(merged.render).toEqual({ scale: 2, antialias: 'on' });
         expect({ ...merged, render: GLOBAL }).toEqual({ ...held, render: GLOBAL });
-        // 不提 render 的改动不动它
+        // 不提 render 的改動不動它
         const { render: _render, ...rest } = held;
         expect(storage.merge(merged, rest).render).toEqual({ scale: 2, antialias: 'on' });
     });

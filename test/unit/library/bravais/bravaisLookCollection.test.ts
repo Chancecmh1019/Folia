@@ -14,9 +14,9 @@ import { findDisplayItemSlot } from '@/library/suites/bravais/bravaisItemSlots';
 import { detectRemovedEntries, maskRemovedEntries } from '@/library/suites/bravais/bravaisRemoval';
 
 // test/unit/library/bravais/bravaisLookCollection.test.ts
-// B6b③ 透光 × B7 集合页（合并后）：部分透明的结构窗贯穿 B7 的所有 slot 计算——有限拼贴（rank i → 第 i 个非窗 slot、
-// 剩下的空 slot 是窗、换窗数时不沿用旧规划）、补页周期（新页只填原本的墙面，窗不动）、remove-entry 的两段翻牌（rank
-// 前移时跳过窗）、列表定位（反查落在显示那一项的非窗 slot 上）。
+// B6b③ 透光 × B7 集合頁（合併後）：部分透明的結構窗貫穿 B7 的所有 slot 計算——有限拼貼（rank i → 第 i 個非窗 slot、
+// 剩下的空 slot 是窗、換窗數時不沿用舊規劃）、補頁週期（新頁只填原本的牆面，窗不動）、remove-entry 的兩段翻牌（rank
+// 前移時跳過窗）、列表定位（反查落在顯示那一項的非窗 slot 上）。
 
 const metrics = { cellSize: 128, gap: 8 };
 const view = { width: 1140, height: 1100, scale: 0.76 };
@@ -47,7 +47,7 @@ const around = (center: { x: number; y: number }, radius = 1600) => collectWallS
 );
 const reserved = (slot: WallSlot, k: number) => isReservedSlot(slot.column, slot.row, slot.slotIndex, k);
 
-/** 有限态的显示：与 useBravaisDisplay 一样，用显示的每块窗数规划。 */
+/** 有限態的顯示：與 useBravaisDisplay 一樣，用顯示的每塊窗數規劃。 */
 const finiteDisplay = (entries: BravaisItem[], count: number, k: number): BravaisDisplay => {
     const base = createBravaisDisplay(layer(entries, 'finite'), null, undefined, partial(k));
     const finite = planBravaisFinite({ count, anchorX: 0, center: { x: 0, y: 0 }, view, reservedPerBlock: base.reservedPerBlock });
@@ -63,7 +63,7 @@ describe('finite tiling skips the structural windows', () => {
         order.slice(0, 25).forEach((slot, rank) => {
             expect(resolveSlotFace(display, slot)).toEqual({ item: all[rank], kind: 'content' });
         });
-        // 有内容的 rank 之后、以及有限世界里的窗位，在透明档都是窗（不是空画框）。
+        // 有內容的 rank 之後、以及有限世界裡的窗位，在透明檔都是窗（不是空畫框）。
         for (const slot of around({ x: 0, y: 0 }, 900)) {
             if (resolveSlotItem(display, slot)) continue;
             expect(resolveSlotFace(display, slot).kind).toBe('window');
@@ -100,7 +100,7 @@ describe('background paging keeps the infinite period with windows', () => {
         const shownStart = slots.find(slot => slot.key === startKey)!;
         expect(reserved(shownStart, 3)).toBe(false);
         expect(resolveSlotItem(after, shownStart)?.key).toBe('t0');
-        // 还没补到的周期位置（≥ 条目数）在无限墙上仍是空画框，不是窗。
+        // 還沒補到的週期位置（≥ 條目數）在無限牆上仍是空畫框，不是窗。
         expect(slots.some(slot => !reserved(slot, 3) && resolveSlotFace(after, slot).kind === 'wall')).toBe(true);
     });
 });
@@ -115,7 +115,7 @@ describe('remove-entry with windows', () => {
         const slots = around({ x: 0, y: 0 }, 900);
         const phaseOne = maskRemovedEntries(old, removed);
         const firstChanges = diffDisplays(old, phaseOne, slots).filter(change => change.from !== change.to);
-        // 透明档的有限墙：被删的那一格先成窗（有限墙的空 slot），其余不动。
+        // 透明檔的有限牆：被刪的那一格先成窗（有限牆的空 slot），其餘不動。
         expect(firstChanges.map(change => [change.slot.key, change.from, change.to])).toEqual([[order[3].key, 't3', 'window']]);
 
         const next = { ...createBravaisDisplay(layer(before.filter(item => item.key !== 't3'), 'finite'), null, undefined, partial(4)), finite: old.finite };

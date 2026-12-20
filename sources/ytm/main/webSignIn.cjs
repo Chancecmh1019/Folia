@@ -95,7 +95,8 @@ function createYtmWebSessionRepository({
   };
   return {
     get() {
-      if (loaded) return current;
+      if (loaded && (!unread || !canEncrypt())) return current;
+      unread = false;
       loaded = true;
       try {
         const sealed = store.get(WEB_SESSION_KEY);
@@ -113,7 +114,11 @@ function createYtmWebSessionRepository({
         }
         const value = JSON.parse(safeStorage.decryptString(Buffer.from(sealed, 'base64')));
         if (isWebSession(value)) current = value;
-      } catch { /* damaged, or sealed by another OS account: reported below */ }
+      } catch {
+        // A locked macOS keychain can fail even when encryption is advertised.
+        // Leave the encrypted value intact and try again on the next account read.
+        unread = true;
+      }
       if (current) log(`[Ytm] Stored web sign-in restored, made ${Math.round((now() - current.storedAt) / 3600000)}h ago`);
       else warn('[Ytm] Stored web sign-in could not be restored');
       return current;
@@ -125,6 +130,7 @@ function createYtmWebSessionRepository({
       const replaced = canEncrypt() ? this.get() : null;
       loaded = true;
       current = value;
+      unread = false;
       persist(replaced);
     },
     // Whether the account has Premium was learnt anew (`user.premium`). The stored sign-in stays
@@ -137,7 +143,7 @@ function createYtmWebSessionRepository({
     // Whether a sign-in is stored that this run could not read (see `get`): who is signed in is
     // then not known, which is not the same as nobody.
     unreadable() {
-      return !this.get() && unread;
+      return unread && !current;
     },
     clear() {
       loaded = true;

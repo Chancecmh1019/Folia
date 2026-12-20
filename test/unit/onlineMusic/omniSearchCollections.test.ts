@@ -4,7 +4,7 @@ import { registerOnlineMusicProvider, unregisterOnlineMusicProvider } from '@/se
 import type { OnlineMusicProvider, ProviderCapabilities, ProviderCollection } from '@/types/onlineMusic';
 
 // test/unit/onlineMusic/omniSearchCollections.test.ts
-// 专辑与歌单搜索经 omni：哪些种类搜得到、按种类分给平台、只收这个平台自己的集合。
+// 專輯與歌單搜尋經 omni：哪些種類搜得到、按種類分給平臺、只收這個平臺自己的集合。
 
 const providerId = 'omni-collection-search-test';
 const capabilities: ProviderCapabilities = {

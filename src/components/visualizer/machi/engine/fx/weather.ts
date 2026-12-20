@@ -2,17 +2,17 @@ import * as THREE from 'three';
 import type { MachiColorBlend, MachiMaterials } from '../materials';
 
 // src/components/visualizer/machi/engine/fx/weather.ts
-// 雨：雨丝（一个 LineSegments，几千条，顶点着色器按氛围时钟往下推、绕回顶上；落在屋顶上的停在屋顶）、
-// 落地水花（InstancedMesh 的扁圆环，每个实例按周期换位置）、屋檐与落水管口的滴水（InstancedMesh，
-// 一段下落、一段溅开），还有雪（一个 Points，慢慢落、左右飘，落到地面或屋顶上淡掉）。都只读 uTime，暂停时定格；
-// 不写深度，所以不被描边。雨和雪的量由环境给（晴天整组藏起来，不占 draw call）。
-// 底座多大、屋顶在哪、哪里滴水、哪里有灯照亮雨丝，都由场景给（MachiWeatherLayout），换场景时重建。
+// 雨：雨絲（一個 LineSegments，幾千條，頂點著色器按氛圍時鐘往下推、繞回頂上；落在屋頂上的停在屋頂）、
+// 落地水花（InstancedMesh 的扁圓環，每個例項按週期換位置）、屋簷與落水管口的滴水（InstancedMesh，
+// 一段下落、一段濺開），還有雪（一個 Points，慢慢落、左右飄，落到地面或屋頂上淡掉）。都只讀 uTime，暫停時定格；
+// 不寫深度，所以不被描邊。雨和雪的量由環境給（晴天整組藏起來，不佔 draw call）。
+// 底座多大、屋頂在哪、哪裡滴水、哪裡有燈照亮雨絲，都由場景給（MachiWeatherLayout），換場景時重建。
 
 const RAIN_TOP = 9.5;
-/** 最多几块屋顶（雨停在屋顶上）。 */
+/** 最多幾塊屋頂（雨停在屋頂上）。 */
 const MAX_ROOFS = 4;
 
-/** 一处滴水：位置、从多高滴到多高、周期与相位（0..1）。 */
+/** 一處滴水：位置、從多高滴到多高、週期與相位（0..1）。 */
 export interface MachiDrip {
     x: number;
     z: number;
@@ -23,16 +23,16 @@ export interface MachiDrip {
 }
 
 export interface MachiWeatherLayout {
-    /** 底座半宽：雨下在 |x|、|z| ≤ half 里。 */
+    /** 底座半寬：雨下在 |x|、|z| ≤ half 裡。 */
     half: number;
-    /** 屋顶以外雨落到的高度（路面与场地之间取个中）。 */
+    /** 屋頂以外雨落到的高度（路面與場地之間取箇中）。 */
     groundY: number;
-    /** 屋顶范围与高度（x0, z0, x1, z1, y），最多 4 块。 */
+    /** 屋頂範圍與高度（x0, z0, x1, z1, y），最多 4 塊。 */
     roofs: { x0: number; z0: number; x1: number; z1: number; y: number }[];
     drips: MachiDrip[];
-    /** 灯光里的雨丝被照亮：最多 3 处，位置与半径。 */
+    /** 燈光裡的雨絲被照亮：最多 3 處，位置與半徑。 */
     glints: { position: THREE.Vector3; radius: number }[];
-    /** 风向偏角（弧度，绕 y）与倾斜量（每米下落的水平位移）。 */
+    /** 風向偏角（弧度，繞 y）與傾斜量（每米下落的水平位移）。 */
     windYaw: number;
     windSlant: number;
 }
@@ -79,7 +79,7 @@ void main() {
     float inside = step(abs(head.x), uHalf + 0.1) * step(abs(head.z), uHalf + 0.1);
     float visible = step(aSeed.w, uDensity);
     vAlpha = (1.0 - aEnd * 0.85) * inside * visible * smoothstep(0.0, 0.6, y - ground);
-    // 落进灯光里的雨丝被照亮（场景给的几处灯）。
+    // 落進燈光裡的雨絲被照亮（場景給的幾處燈）。
     vGlint = 0.0;
     for (int i = 0; i < 3; i++) {
         vec3 d = head - uGlints[i].xyz;
@@ -145,7 +145,7 @@ void main() {
 
 const DRIP_VERTEX = /* glsl */ `
 uniform float uTime;
-attribute vec4 aDrip; // x, z, 起点高度, 落点高度
+attribute vec4 aDrip; // x, z, 起點高度, 落點高度
 attribute vec2 aTiming; // 周期, 相位
 varying vec2 vUv;
 varying float vMode;
@@ -159,14 +159,14 @@ void main() {
     vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
     vec3 world;
     if (t < fallTime) {
-        // 下落：越落越拉长的水滴，朝镜头的小竖条。
+        // 下落：越落越拉長的水滴，朝鏡頭的小豎條。
         float y = aDrip.z - 0.5 * 9.8 * t * t;
         float stretch = 0.03 + 0.05 * (t / fallTime);
         world = vec3(aDrip.x, y, aDrip.y) + right * position.x * 0.026 + vec3(0.0, 1.0, 0.0) * position.y * stretch;
         vMode = 0.0;
         vFade = 1.0;
     } else if (t < fallTime + splashTime) {
-        // 溅开：地上一个扩散的扁圆环。
+        // 濺開：地上一個擴散的扁圓環。
         float s = (t - fallTime) / splashTime;
         world = vec3(aDrip.x + position.x * (0.05 + 0.16 * s), aDrip.w + 0.014, aDrip.y + position.y * (0.05 + 0.16 * s));
         vMode = 1.0;
@@ -198,7 +198,7 @@ void main() {
     float speed = 0.75 + 0.45 * aSeed.w;
     float y = ${RAIN_TOP.toFixed(2)} - mod(uTime * speed + aSeed.z * fall, fall);
     float drop = ${RAIN_TOP.toFixed(2)} - y;
-    // 左右飘：两层不同周期的摆，加上风。
+    // 左右飄：兩層不同週期的擺，加上風。
     float sway = sin(uTime * 1.1 + aSeed.z * 40.0) * 0.22 + sin(uTime * 2.3 + aSeed.w * 23.0) * 0.08;
     vec3 position = vec3(base.x + uWind.x * drop * 0.6 + sway, y, base.y + uWind.y * drop * 0.6 + sway * 0.6);
     float inside = step(abs(position.x), uHalf + 0.1) * step(abs(position.z), uHalf + 0.1);
@@ -260,15 +260,15 @@ const additive = (material: THREE.ShaderMaterial) => {
 
 export interface MachiWeatherFrame {
     time: number;
-    /** 雨量（环境的雨 × 音频、主题动效强度、副歌），0 是不下雨。 */
+    /** 雨量（環境的雨 × 音訊、主題動效強度、副歌），0 是不下雨。 */
     rain: number;
-    /** 雪量（环境的雪 × 主题动效强度），0 是不下雪。 */
+    /** 雪量（環境的雪 × 主題動效強度），0 是不下雪。 */
     snow: number;
-    /** 路面湿度：屋檐滴水跟着它（雨停了还滴一会儿）。 */
+    /** 路面溼度：屋簷滴水跟著它（雨停了還滴一會兒）。 */
     wetness: number;
-    /** 灯照亮雨丝、雪花的程度（白天几乎没有）。 */
+    /** 燈照亮雨絲、雪花的程度（白天幾乎沒有）。 */
     glint: number;
-    /** 每个世界单位多少像素（雪花按它定大小）。 */
+    /** 每個世界單位多少畫素（雪花按它定大小）。 */
     pixelsPerUnit: number;
 }
 
@@ -304,7 +304,7 @@ export class MachiWeather {
         this.glintRadii = [0, 1, 2].map(index => glints[index]?.radius ?? 0.001);
         const wind = new THREE.Vector2(Math.sin(layout.windYaw), Math.cos(layout.windYaw)).multiplyScalar(layout.windSlant);
 
-        // 雨丝。
+        // 雨絲。
         const rainGeometry = new THREE.BufferGeometry();
         const seeds = new Float32Array(counts.rain * 2 * 4);
         const ends = new Float32Array(counts.rain * 2);
@@ -374,7 +374,7 @@ export class MachiWeather {
         splashes.renderOrder = 4;
         this.splashes = splashes;
 
-        // 滴水：场景给的屋檐、落水管口。
+        // 滴水：場景給的屋簷、落水管口。
         const drips = layout.drips.map(drip => [drip.x, drip.z, drip.from, drip.to]);
         const timings = layout.drips.map(drip => [drip.period, drip.phase]);
         const dripGeometry = new THREE.InstancedBufferGeometry();
@@ -396,7 +396,7 @@ export class MachiWeather {
         dripMesh.renderOrder = 5;
         this.drips = dripMesh;
 
-        // 雪花：位置、相位、大小与密度门槛按点存，下落、飘动都在着色器里。
+        // 雪花：位置、相位、大小與密度門檻按點存，下落、飄動都在著色器裡。
         const snowGeometry = new THREE.BufferGeometry();
         const snowSeeds = new Float32Array(counts.snow * 4);
         for (let index = 0; index < counts.snow; index += 1) {
@@ -432,13 +432,13 @@ export class MachiWeather {
     }
 
     syncColors() {
-        // 雨丝偏天空色、提亮；被店里的暖光照着的部分由加色混合自然带出。
+        // 雨絲偏天空色、提亮；被店裡的暖光照著的部分由加色混合自然帶出。
         const rain = this.blend.get('skyBottom').clone().lerp(new THREE.Color(0xdfe9ff), 0.72);
         (this.rainMaterial.uniforms.uColor!.value as THREE.Color).copy(rain);
         (this.rainMaterial.uniforms.uGlintColor!.value as THREE.Color).copy(this.blend.get('streetLight')).lerp(this.blend.get('interiorLight'), 0.4);
         (this.splashMaterial.uniforms.uColor!.value as THREE.Color).copy(rain).multiplyScalar(0.8);
         (this.dripMaterial.uniforms.uColor!.value as THREE.Color).copy(rain).lerp(this.blend.get('interiorLight'), 0.25);
-        // 雪花：白里带一点天光的颜色。
+        // 雪花：白裡帶一點天光的顏色。
         (this.snowMaterial.uniforms.uColor!.value as THREE.Color).set(0xf4f7fc).lerp(this.blend.get('hemiSky'), 0.18);
         (this.snowMaterial.uniforms.uGlintColor!.value as THREE.Color).copy(this.blend.get('streetLight'));
     }
@@ -452,7 +452,7 @@ export class MachiWeather {
         this.rainMaterial.uniforms.uDensity!.value = Math.min(1, rain * 4) * (0.35 + 0.65 * density);
         this.splashMaterial.uniforms.uTime!.value = frame.time;
         this.splashMaterial.uniforms.uDensity!.value = Math.min(1, rain * 4) * (0.3 + 0.7 * density);
-        // 雨停了屋檐还滴一会儿：跟着路面湿度。
+        // 雨停了屋簷還滴一會兒：跟著路面溼度。
         this.drips.visible = frame.wetness > 0.05;
         this.dripMaterial.uniforms.uTime!.value = frame.time;
         this.dripMaterial.uniforms.uAmount!.value = Math.min(1, frame.wetness * 1.2);
@@ -461,7 +461,7 @@ export class MachiWeather {
         this.snowMaterial.uniforms.uTime!.value = frame.time;
         this.snowMaterial.uniforms.uDensity!.value = snow * 0.85;
         this.snowMaterial.uniforms.uPixelsPerUnit!.value = frame.pixelsPerUnit;
-        // 灯照亮雨丝、雪花：白天几乎没有。
+        // 燈照亮雨絲、雪花：白天幾乎沒有。
         (this.rainMaterial.uniforms.uGlints!.value as THREE.Vector4[]).forEach((glint, index) => {
             glint.w = Math.max(0.001, this.glintRadii[index]! * frame.glint);
         });

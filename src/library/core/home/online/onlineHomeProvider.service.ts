@@ -2,8 +2,8 @@ import type { OmniProviderCapabilities } from '../../../../types/onlineMusic';
 import { omni } from '../../../../services/onlineMusic/omni';
 
 // src/library/core/home/online/onlineHomeProvider.service.ts
-// 首页读当前在线 provider 的能力与名字（经 omni）。原先在 Grid3D 里：provider 可能被 Folium mod 随时移除，
-// 读一个刚消失的 provider 不能在渲染时抛错把首页带崩，所以读不到时按「什么都不支持」处理。
+// 首頁讀當前線上 provider 的能力與名字（經 omni）。原先在 Grid3D 裡：provider 可能被 Folium mod 隨時移除，
+// 讀一個剛消失的 provider 不能在渲染時拋錯把首頁帶崩，所以讀不到時按「什麼都不支援」處理。
 
 export const NO_PROVIDER_CAPABILITIES: OmniProviderCapabilities = {
     search: false,

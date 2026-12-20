@@ -1,25 +1,25 @@
 // src/types/ponder.ts
-// 「思索」教程系统的跨层合同：目标注册、场景 DSL、编译产物。
+// 「思索」教程系統的跨層合同：目標註冊、場景 DSL、編譯產物。
 //
-// 放在 types 而不是 components/ponder 下，是因为 store（离散会话状态）、utils（锚点解析与
-// 时间线编译）、hooks（悬停与长按状态机）和组件层都要引用同一批类型；任何一边单独持有都会
-// 让另外三边反向依赖它。
+// 放在 types 而不是 components/ponder 下，是因為 store（離散會話狀態）、utils（錨點解析與
+// 時間線編譯）、hooks（懸停與長按狀態機）和元件層都要引用同一批型別；任何一邊單獨持有都會
+// 讓另外三邊反向依賴它。
 //
-// 这里只有类型和字面量常量，没有 DOM、没有 animejs —— vitest 跑在 node 环境（vitest.config.ts:17），
-// 依赖这份合同的纯函数必须能在没有 window 的情况下被单测。
+// 這裡只有型別和字面量常量，沒有 DOM、沒有 animejs —— vitest 跑在 node 環境（vitest.config.ts:17），
+// 依賴這份合同的純函式必須能在沒有 window 的情況下被單測。
 
-/** 可教学区域。新增一个 target 要同时在这里登记 id，注册表才认。 */
+/** 可教學區域。新增一個 target 要同時在這裡登記 id，登入檔才認。 */
 /**
- * 可教学区域，按**用户会单独指着问的那个东西**划分。
+ * 可教學區域，按**使用者會單獨指著問的那個東西**劃分。
  *
- * 大多数时候那就是一个组件整体：用户对着看得见的一整条控制条大致比划着按 G，
- * 指望他先精确命中右边某个 20px 的槽位再按，等于这条教程没人看得到 ——
- * 所以底部控制条是一个目标、里面分章节，而不是「高度」「槽位」「随机」「音量」四个。
+ * 大多數時候那就是一個元件整體：使用者對著看得見的一整條控制條大致比劃著按 G，
+ * 指望他先精確命中右邊某個 20px 的槽位再按，等於這條教程沒人看得到 ——
+ * 所以底部控制條是一個目標、裡面分章節，而不是「高度」「槽位」「隨機」「音量」四個。
  *
- * 但组件本身就是一排选项卡、或者角上摆着几颗互不相干的按钮时，那一格、那一颗才是
- * 被指的东西。控制面板的四个标签页和封面四角那四颗隐藏按钮属于这一类：合进 side-panel
- * 的话，想问「队列页是什么」得先看完从封面讲起的六章。判据是「指针停在那儿时，
- * 用户想知道的是什么」，不是 DOM 的粗细。
+ * 但元件本身就是一排選項卡、或者角上擺著幾顆互不相干的按鈕時，那一格、那一顆才是
+ * 被指的東西。控制面板的四個標籤頁和封面四角那四顆隱藏按鈕屬於這一類：合進 side-panel
+ * 的話，想問「佇列頁是什麼」得先看完從封面講起的六章。判據是「指標停在那兒時，
+ * 使用者想知道的是什麼」，不是 DOM 的粗細。
  */
 export type PonderTargetId =
     | 'panel-slide'
@@ -33,9 +33,9 @@ export type PonderTargetId =
     | 'settings-page'
     | 'command-palette'
     | 'side-panel'
-    // 控制面板里各自成立的那几处：封面四角那四颗隐藏按钮，以及四个标签页。
-    // 它们是「按组件划分」的下一层 —— 一格标签、一颗角上的按钮本身就是用户会单独
-    // 指着问的那个东西，合进 side-panel 的话，问一页要先看完六章。
+    // 控制面板裡各自成立的那幾處：封面四角那四顆隱藏按鈕，以及四個標籤頁。
+    // 它們是「按元件劃分」的下一層 —— 一格標籤、一顆角上的按鈕本身就是使用者會單獨
+    // 指著問的那個東西，合進 side-panel 的話，問一頁要先看完六章。
     | 'panel-cover-actions'
     | 'panel-cover-tab'
     | 'panel-source-tab'
@@ -56,7 +56,7 @@ export type PonderTargetId =
     | 'local-grid-controls'
     | 'online-collection-actions'
     | 'local-grid-map-directory-tree'
-    // 从 help-page 拆出来的详细教程：入门页只留四章概览，细节各自成目标。
+    // 從 help-page 拆出來的詳細教程：入門頁只留四章概覽，細節各自成目標。
     | 'ponder-basics'
     | 'folia-transport'
     | 'folia-shortcuts'
@@ -67,12 +67,12 @@ export type PonderTargetId =
     | 'queue-settings'
     | 'lyrics-settings'
     | 'grid-palette-hotkey'
-    // 设置里剩下那几处「界面上没写、但改错了会一直别扭」的：修饰键固定成 Alt 的自定义
-    // 快捷键、和最近用过分属两套机制的固定命令、与来源页同一个值的音频增益，以及
-    // 只备份视觉那一套、却叫「备份与导入」的那一组。
+    // 設定裡剩下那幾處「介面上沒寫、但改錯了會一直彆扭」的：修飾鍵固定成 Alt 的自定義
+    // 快捷鍵、和最近用過分屬兩套機制的固定命令、與來源頁同一個值的音訊增益，以及
+    // 只備份視覺那一套、卻叫「備份與匯入」的那一組。
     //
-    // 后面三个是藏在对话框和整屏编辑器里的：均衡器拖一根推子就会静默换槽并覆写、
-    // 调参台预览上那三块看不见的热区、以及 Theme Park 整屏编辑器本身。
+    // 後面三個是藏在對話方塊和整屏編輯器裡的：均衡器拖一根推子就會靜默換槽並覆寫、
+    // 調參臺預覽上那三塊看不見的熱區、以及 Theme Park 整屏編輯器本身。
     | 'custom-shortcut-settings'
     | 'pinned-commands'
     | 'replay-gain-settings'
@@ -81,26 +81,26 @@ export type PonderTargetId =
     | 'vis-playground'
     | 'theme-park'
     | 'lyric-style'
-    // 歌词导出：命令面板里那一页批量导出。面板上那颗单曲导出按钮归 panel-source-tab 讲。
+    // 歌詞匯出：命令面板裡那一頁批次匯出。面板上那顆單曲匯出按鈕歸 panel-source-tab 講。
     | 'lyric-export'
-    // 随机播放在哪：没有随机模式，只有打乱队列，以及它的四个入口。连点循环按钮的提示送人来这里。
+    // 隨機播放在哪：沒有隨機模式，只有打亂佇列，以及它的四個入口。連點迴圈按鈕的提示送人來這裡。
     | 'queue-shuffle'
-    // bravais 资料库：墙（页面教程，bravais 的首页 / 集合 / 歌手页都映射到它；平移、翻牌、磁贴、聚焦卡、透光）与中间那道缝（信息条）各是一篇，互为 related。
+    // bravais 資料庫：牆（頁面教程，bravais 的首頁 / 集合 / 歌手頁都對映到它；平移、翻牌、磁貼、聚焦卡、透光）與中間那道縫（資訊條）各是一篇，互為 related。
     | 'bravais-wall'
     | 'bravais-seam'
-    // 登录：主页的登录按钮、右下角那一枚，和它们打开的登录窗口。
+    // 登入：主頁的登入按鈕、右下角那一枚，和它們開啟的登入視窗。
     | 'sign-in'
-    // 匹配歌词的窗口：面板来源页的「匹配歌词」打开它。
+    // 匹配歌詞的視窗：面板來源頁的「匹配歌詞」開啟它。
     | 'lyric-match'
-    // 速记簿：左缘滑出的歌曲暂存区（收进来、按来源分组处理、展开成画布）。
+    // 速記簿：左緣滑出的歌曲暫存區（收進來、按來源分組處理、展開成畫布）。
     | 'scratchpad';
 
 /**
- * 导航页把目标按这个分组。
+ * 導航頁把目標按這個分組。
  *
- * 存在的理由是入门教程不能无限长：总览只说一段，剩下的靠导航页把人送到具体那一条。
- * 分组写在目标自己身上而不是导航页里维护一张表 —— 表和注册表必然走散，
- * 新加的目标会静悄悄地不出现在导航页上。
+ * 存在的理由是入門教程不能無限長：總覽只說一段，剩下的靠導航頁把人送到具體那一條。
+ * 分組寫在目標自己身上而不是導航頁裡維護一張表 —— 表和登入檔必然走散，
+ * 新加的目標會靜悄悄地不出現在導航頁上。
  */
 export type PonderTargetCategory = 'basics' | 'playback' | 'browsing' | 'appearance' | 'desktop';
 
@@ -108,7 +108,7 @@ export const PONDER_TARGET_CATEGORIES: readonly PonderTargetCategory[] = [
     'basics', 'playback', 'browsing', 'appearance', 'desktop',
 ];
 
-/** 悬停提示的三档可见性。 */
+/** 懸停提示的三檔可見性。 */
 export type PonderHintVisibility = 'always' | 'unseen' | 'off';
 
 export const PONDER_HINT_VISIBILITY_VALUES: readonly PonderHintVisibility[] = ['always', 'unseen', 'off'];
@@ -118,10 +118,10 @@ export const isPonderHintVisibility = (value: unknown): value is PonderHintVisib
 );
 
 /**
- * 视口坐标下的矩形，单位 px。骨架层画的每个框最终都是它。
+ * 視口座標下的矩形，單位 px。骨架層畫的每個框最終都是它。
  *
- * radius 是从真实元素上量来的 border-radius 原样字符串：圆形按钮要得到圆形骨架，
- * 靠的是量而不是靠场景脚本去描述形状 —— 描述一遍就会和真实组件走散。
+ * radius 是從真實元素上量來的 border-radius 原樣字串：圓形按鈕要得到圓形骨架，
+ * 靠的是量而不是靠場景指令碼去描述形狀 —— 描述一遍就會和真實元件走散。
  */
 export type PonderRect = {
     left: number;
@@ -131,69 +131,69 @@ export type PonderRect = {
     radius?: string;
 };
 
-/** 按视口比例表达的矩形，给进入时不在 DOM 里的元素用。anchorX/anchorY 决定 left/top 是边还是中心。 */
+/** 按視口比例表達的矩形，給進入時不在 DOM 裡的元素用。anchorX/anchorY 決定 left/top 是邊還是中心。 */
 export type PonderViewportRect = {
     left: number;
     top: number;
     width: number;
     height: number;
     /**
-     * 高宽比（height ÷ width，像素）。给出它时高度由宽度算，`height` 只作兜底。
+     * 高寬比（height ÷ width，畫素）。給出它時高度由寬度算，`height` 只作兜底。
      *
-     * 存在的理由：宽按视口宽算、高按视口高算，同一个 surface 的形状就随窗口比例变。
-     * 里面还摆着按**宽度**定尺寸的方块（控制面板顶上那张正方形封面）而其余各块按
-     * **高度**的百分比定位时，这两套单位会在宽屏上错开 —— 16:9 下封面会直接压到
-     * 标签排上。锁死比例之后，一份百分比在任何窗口下都成立。
+     * 存在的理由：寬按視口寬算、高按視口高算，同一個 surface 的形狀就隨視窗比例變。
+     * 裡面還擺著按**寬度**定尺寸的方塊（控制面板頂上那張正方形封面）而其餘各塊按
+     * **高度**的百分比定位時，這兩套單位會在寬屏上錯開 —— 16:9 下封面會直接壓到
+     * 標籤排上。鎖死比例之後，一份百分比在任何視窗下都成立。
      */
     aspect?: number;
     anchorX?: 'left' | 'center' | 'right';
     anchorY?: 'top' | 'center' | 'bottom';
 };
 
-/** 锚在某个骨架框上的一个点：归一化坐标 + 像素偏移。光标和按键提示的落点都用它。 */
+/** 錨在某個骨架框上的一個點：歸一化座標 + 畫素偏移。游標和按鍵提示的落點都用它。 */
 export type PonderAnchorPoint = {
     anchor: string;
-    /** 0..1，默认 0.5 */
+    /** 0..1，預設 0.5 */
     x?: number;
-    /** 0..1，默认 0.5 */
+    /** 0..1，預設 0.5 */
     y?: number;
     offset?: { x?: number; y?: number };
 };
 
 /**
- * 一个骨架框的来源。
+ * 一個骨架框的來源。
  *
- * `dom` 是「按真实 DOM 矩形生成骨架」那条决定的落点：进入瞬间量一次，之后不再订阅。
- * `derived` 给那些量不到、但几何完全由另一个框确定的东西（滑轨宽度写死、判定线在按钮左 36px）；
- * 推导比查询稳，还不受目标元素显隐状态影响。
- * `synthetic` 给进入时根本不在场的元素（尚未打开的命令面板、音量面板）。
+ * `dom` 是「按真實 DOM 矩形生成骨架」那條決定的落點：進入瞬間量一次，之後不再訂閱。
+ * `derived` 給那些量不到、但幾何完全由另一個框確定的東西（滑軌寬度寫死、判定線在按鈕左 36px）；
+ * 推導比查詢穩，還不受目標元素顯隱狀態影響。
+ * `synthetic` 給進入時根本不在場的元素（尚未開啟的命令面板、音量面板）。
  */
 /**
- * 骨架框画成什么样。纯色块读起来像色块，不像界面 —— 角色决定它的边框、内部纹理和标签位置。
+ * 骨架框畫成什麼樣。純色塊讀起來像色塊，不像介面 —— 角色決定它的邊框、內部紋理和標籤位置。
  */
 export type PonderAnchorRole =
-    /** 一个面板/容器，画成带标题栏和几行占位内容的面。 */
+    /** 一個面板/容器，畫成帶標題欄和幾行佔位內容的面。 */
     | 'surface'
-    /** 一个可按的控件，画成圆角实心小块。 */
+    /** 一個可按的控制元件，畫成圓角實心小塊。 */
     | 'control'
-    /** 一条轨道/滑槽，画成细长的胶囊。 */
+    /** 一條軌道/滑槽，畫成細長的膠囊。 */
     | 'rail'
-    /** 一条判定线/刻度，画成一根竖线，不画框。 */
+    /** 一條判定線/刻度，畫成一根豎線，不畫框。 */
     | 'marker'
     /**
-     * 只有几何、不画任何东西的区域。
+     * 只有幾何、不畫任何東西的區域。
      *
-     * synthetic surface 已经把真实界面的轮廓画出来了，再给里面每个区域套一个描边框，
-     * 就是把同一个东西画两遍 —— 框和标签互相压着，反而看不出界面长什么样。
-     * region 只提供高亮填充和指向线的落点，框本身不可见。
+     * synthetic surface 已經把真實介面的輪廓畫出來了，再給裡面每個區域套一個描邊框，
+     * 就是把同一個東西畫兩遍 —— 框和標籤互相壓著，反而看不出介面長什麼樣。
+     * region 只提供高亮填充和指向線的落點，框本身不可見。
      */
     | 'region';
 
-/** surface 骨架里面的界面类型；只画结构，不复制真实界面的业务状态。 */
+/** surface 骨架裡面的介面型別；只畫結構，不復制真實介面的業務狀態。 */
 export type PonderSurfaceKind =
     /**
-     * 只有面板外框，里面什么都不画。模组的面板默认用它：模组画不出自己界面的骨架，
-     * 与其套一个像命令面板的占位，不如留白，让骨架框和字幕去讲。
+     * 只有面板外框，裡面什麼都不畫。模組的面板預設用它：模組畫不出自己介面的骨架，
+     * 與其套一個像命令面板的佔位，不如留白，讓骨架框和字幕去講。
      */
     | 'plain'
     | 'palette'
@@ -207,13 +207,13 @@ export type PonderSurfaceKind =
     | 'lattice-page'
     | 'settings-page'
     | 'player-bar'
-    /** 指针停在胶囊上时浮在它上方的那一排快捷操作。 */
+    /** 指標停在膠囊上時浮在它上方的那一排快捷操作。 */
     | 'capsule-quick-actions'
-    /** 从胶囊原地长出来的命令窗口：输入行在底，结果在上。 */
+    /** 從膠囊原地長出來的命令視窗：輸入行在底，結果在上。 */
     | 'capsule-palette'
-    /** 右键或按住槽位时在它正上方弹出的那块换按钮的浮层。 */
+    /** 右鍵或按住槽位時在它正上方彈出的那塊換按鈕的浮層。 */
     | 'slot-picker'
-    /** 入门教程的示意图：思索自己是怎么用的，不对应任何一个真实页面。 */
+    /** 入門教程的示意圖：思索自己是怎麼用的，不對應任何一個真實頁面。 */
     | 'ponder-onboarding'
     | 'bottom-ui-settings'
     | 'side-panel'
@@ -243,31 +243,31 @@ export type PonderSurfaceKind =
     | 'audio-equalizer'
     | 'vis-playground'
     | 'theme-park'
-    /** 歌词样式：调参台的布局，预览和右栏各自可换，背景和歌词也各自可换。 */
+    /** 歌詞樣式：調參臺的佈局，預覽和右欄各自可換，背景和歌詞也各自可換。 */
     | 'lyric-style'
-    /** 命令面板里的批量导出歌词页：输入行、三节多选卡（范围 / 格式 / 命名），底边一条操作栏。 */
+    /** 命令面板裡的批次匯出歌詞頁：輸入行、三節多選卡（範圍 / 格式 / 命名），底邊一條操作欄。 */
     | 'lyric-export'
-    /** bravais 的墙：缝在正中、左右两半的磁贴墙，以及平移、翻牌、聚焦卡、透光、进 Lattice 的结果层。 */
+    /** bravais 的牆：縫在正中、左右兩半的磁貼牆，以及平移、翻牌、聚焦卡、透光、進 Lattice 的結果層。 */
     | 'bravais-wall'
-    /** bravais 首页：墙中间 120px 的窄缝（页签、二级切换、直达、账户、工具格）。 */
+    /** bravais 首頁：牆中間 120px 的窄縫（頁籤、二級切換、直達、賬戶、工具格）。 */
     | 'bravais-seam-home'
-    /** bravais 集合 / 歌手页：300px 的完整信息条，以及书脊、折叠、列表面板几档。 */
+    /** bravais 集合 / 歌手頁：300px 的完整資訊條，以及書脊、摺疊、列表面板幾檔。 */
     | 'bravais-seam-strip'
-    /** 没有人登录时的主页，和盖在它上面的登录窗口。 */
+    /** 沒有人登入時的主頁，和蓋在它上面的登入視窗。 */
     | 'sign-in'
-    /** 匹配歌词的窗口：左边来源、搜索和结果，右边选中的那一条和它的歌词。 */
+    /** 匹配歌詞的視窗：左邊來源、搜尋和結果，右邊選中的那一條和它的歌詞。 */
     | 'lyric-match'
-    /** 速记簿：一面资料库磁贴墙和左缘的把手，以及滑出的抽屉、展开成的画布。 */
+    /** 速記簿：一面資料庫磁貼牆和左緣的把手，以及滑出的抽屜、展開成的畫布。 */
     | 'scratchpad';
 
 /**
- * 以来源矩形为 0..1 坐标系的相对矩形。
+ * 以來源矩形為 0..1 座標系的相對矩形。
  *
- * 语义刻意和 CSS 的 inset + aspect-square 对齐：合成界面用 relativeRectStyle 把同一条记录
- * 翻成定位样式，target 用它声明锚点。两边各写一遍百分比必然走散，高亮就会落在真实元素旁边。
+ * 語義刻意和 CSS 的 inset + aspect-square 對齊：合成介面用 relativeRectStyle 把同一條記錄
+ * 翻成定位樣式，target 用它宣告錨點。兩邊各寫一遍百分比必然走散，高亮就會落在真實元素旁邊。
  *
- * 水平方向给 left/right/width 中的两个，垂直方向给 top/bottom/height 中的两个；
- * square 表示高度按宽度推成像素意义上的正方形，对应 CSS `aspect-square`。
+ * 水平方向給 left/right/width 中的兩個，垂直方向給 top/bottom/height 中的兩個；
+ * square 表示高度按寬度推成畫素意義上的正方形，對應 CSS `aspect-square`。
  */
 export type PonderRelativeRect = {
     left?: number;
@@ -278,36 +278,36 @@ export type PonderRelativeRect = {
     height?: number;
     square?: boolean;
     /**
-     * 高度 = 像素宽度 × aspect，对应 CSS `aspect-ratio: 1 / aspect`。square 是 aspect 为 1 的特例。
-     * 和一个 square 元素同高时用它：height 是按来源矩形的高度算的，宽高比一变两者就对不齐。
+     * 高度 = 畫素寬度 × aspect，對應 CSS `aspect-ratio: 1 / aspect`。square 是 aspect 為 1 的特例。
+     * 和一個 square 元素同高時用它：height 是按來源矩形的高度算的，寬高比一變兩者就對不齊。
      */
     aspect?: number;
 };
 
 type PonderAnchorCommon = {
-    /** 骨架上给这个框标的名字。不给就不标。 */
+    /** 骨架上給這個框標的名字。不給就不標。 */
     labelKey?: string;
-    /** 默认 'control'。 */
+    /** 預設 'control'。 */
     role?: PonderAnchorRole;
     /**
-     * 标签放哪。默认 surface 放框内左上，其余放框上方。
-     * 互相嵌套的框（按钮和包着它的滑轨）必须显式错开，否则两个标签会叠在一起。
+     * 標籤放哪。預設 surface 放框內左上，其餘放框上方。
+     * 互相巢狀的框（按鈕和包著它的滑軌）必須顯式錯開，否則兩個標籤會疊在一起。
      */
     labelPlacement?: 'above' | 'below' | 'inside';
-    /** role=surface 时用更接近真实 DOM 的骨架，避免所有面板都长成同一块占位文本。 */
+    /** role=surface 時用更接近真實 DOM 的骨架，避免所有面板都長成同一塊佔位文本。 */
     surfaceKind?: PonderSurfaceKind;
     /**
-     * 这个框一开始不在场，要等一个 reveal 步骤把它放出来。
+     * 這個框一開始不在場，要等一個 reveal 步驟把它放出來。
      *
-     * 命令面板、设置里的选择器、音量面板这些都是某个动作的**结果**：一进场就摆在屏幕上，
-     * 字幕再说「按 S 打开命令面板」就成了旁白，演的和说的对不上。
+     * 命令面板、設定裡的選擇器、音量面板這些都是某個動作的**結果**：一進場就擺在螢幕上，
+     * 字幕再說「按 S 開啟命令面板」就成了旁白，演的和說的對不上。
      */
     startsHidden?: boolean;
     /**
-     * 骨架框的圆角，原样交给 CSS。
+     * 骨架框的圓角，原樣交給 CSS。
      *
-     * dom 锚点是从真实元素上量的，synthetic 锚点没有可量的对象 —— 底部控制条是一条胶囊，
-     * 不写出来就会被画成一个圆角矩形。
+     * dom 錨點是從真實元素上量的，synthetic 錨點沒有可量的物件 —— 底部控制條是一條膠囊，
+     * 不寫出來就會被畫成一個圓角矩形。
      */
     radius?: string;
 };
@@ -318,15 +318,15 @@ export type PonderAnchorSource = PonderAnchorCommon & (
     | {
           kind: 'relative';
           from: string;
-          /** 以来源矩形为 0..1 坐标系；页面 surface 内的真实区域都用它标注。 */
+          /** 以來源矩形為 0..1 座標系；頁面 surface 內的真實區域都用它標註。 */
           rect: PonderRelativeRect;
       }
     | {
           kind: 'derived';
           from: string;
-          /** 四边各自外扩的 px，可为负。 */
+          /** 四邊各自外擴的 px，可為負。 */
           expand?: { left?: number; right?: number; top?: number; bottom?: number };
-          /** 给了 at + size 就只取 from 上的一个点，再按 size 画框。 */
+          /** 給了 at + size 就只取 from 上的一個點，再按 size 畫框。 */
           at?: PonderAnchorPoint;
           size?: { width: number; height: number };
       }
@@ -334,18 +334,18 @@ export type PonderAnchorSource = PonderAnchorCommon & (
 
 type PonderStepBase = {
     id: string;
-    /** true = 与上一步同时开始，而不是接在它后面。字幕配动作全靠它。 */
+    /** true = 與上一步同時開始，而不是接在它後面。字幕配動作全靠它。 */
     withPrevious?: boolean;
-    /** true = 这一步的起点是一个关键帧，进度条上画刻度，←/→ 跳到它。 */
+    /** true = 這一步的起點是一個關鍵幀，進度條上畫刻度，←/→ 跳到它。 */
     keyframe?: boolean;
 };
 
 /**
- * 场景原语。
+ * 場景原語。
  *
- * `drag` 和 `highlight` 是在 caption / cursor / keypress / pausePoint 四个之外加的：
- * 面板滑动和底栏拖高两个场景的主体就是拖，而 `highlight` 是「这个框现在重要」的唯一表达方式 ——
- * 骨架框本身是静态的，没有它就只有光标在动、看不出在动谁。
+ * `drag` 和 `highlight` 是在 caption / cursor / keypress / pausePoint 四個之外加的：
+ * 面板滑動和底欄拖高兩個場景的主體就是拖，而 `highlight` 是「這個框現在重要」的唯一表達方式 ——
+ * 骨架框本身是靜態的，沒有它就只有游標在動、看不出在動誰。
  */
 export type PonderStep =
     | (PonderStepBase & {
@@ -353,9 +353,9 @@ export type PonderStep =
           textKey: string;
           durationMs: number;
           /**
-           * 这段字幕在讲哪个锚点：聚焦框落到它身上，并带上它的名字。
-           * 字幕固定在画面下方，没有它，一句话和画面上五个框之间就没有任何对应关系。
-           * 框圈的是整个锚点。
+           * 這段字幕在講哪個錨點：聚焦框落到它身上，並帶上它的名字。
+           * 字幕固定在畫面下方，沒有它，一句話和畫面上五個框之間就沒有任何對應關係。
+           * 框圈的是整個錨點。
            */
           pointTo?: { anchor: string };
       })
@@ -371,10 +371,10 @@ export type PonderStep =
     | (PonderStepBase & { kind: 'keypress'; keys: string[]; at: PonderAnchorPoint | 'bottom'; durationMs: number })
     | (PonderStepBase & { kind: 'highlight'; anchor: string; intensity?: [number, number]; durationMs: number })
     /**
-     * 把一个 startsHidden 的框放出来。
+     * 把一個 startsHidden 的框放出來。
      *
-     * 和 surfaceState 是一对：surfaceState 换的是某个 surface **内部**的那一屏，
-     * reveal 管的是这个框本身在不在场。按下 S 之后命令面板才长出来，靠的是它。
+     * 和 surfaceState 是一對：surfaceState 換的是某個 surface **內部**的那一屏，
+     * reveal 管的是這個框本身在不在場。按下 S 之後命令面板才長出來，靠的是它。
      */
     | (PonderStepBase & {
           kind: 'reveal';
@@ -383,10 +383,10 @@ export type PonderStep =
           transition?: 'fade' | 'slide-up' | 'zoom';
       })
     /**
-     * 把 synthetic surface 切到一次操作之后的结果层。
+     * 把 synthetic surface 切到一次操作之後的結果層。
      *
-     * 页面教程不能只演「光标按了哪里」；打开集合、展开海报、唤出工具面板这些结果
-     * 才是操作的含义。结果层预先渲染，时间线只写 opacity/transform，不触发 React render。
+     * 頁面教程不能只演「游標按了哪裡」；開啟集合、展開海報、喚出工具面板這些結果
+     * 才是操作的含義。結果層預先渲染，時間線只寫 opacity/transform，不觸發 React render。
      */
     | (PonderStepBase & {
           kind: 'surfaceState';
@@ -395,38 +395,38 @@ export type PonderStep =
           durationMs: number;
           transition?: 'fade' | 'slide-up' | 'zoom';
       })
-    /** pausePoint：短暂停留后自动继续。必然是关键帧，不需要显式写 keyframe。 */
+    /** pausePoint：短暫停留後自動繼續。必然是關鍵幀，不需要顯式寫 keyframe。 */
     | (PonderStepBase & { kind: 'pause'; dwellMs?: number });
 
-/** pausePoint 的默认停留时长。留给读字幕，短了会逼着人倒回去重看。 */
+/** pausePoint 的預設停留時長。留給讀字幕，短了會逼著人倒回去重看。 */
 export const PONDER_DEFAULT_DWELL_MS = 1400;
 
 /**
- * 一章播完之后自动进入下一章的读条时长。
+ * 一章播完之後自動進入下一章的讀條時長。
  *
- * 教程是连着看的，每章结束都要伸手点一下「下一章」，连贯感就断在每一章的末尾。
- * 读条是明示的：条走完之前暂停、把指针移到那颗按钮上、或者按任意键，都会把它取消，
- * 所以「自动」不会把正在读字幕的人推走。
+ * 教程是連著看的，每章結束都要伸手點一下「下一章」，連貫感就斷在每一章的末尾。
+ * 讀條是明示的：條走完之前暫停、把指標移到那顆按鈕上、或者按任意鍵，都會把它取消，
+ * 所以「自動」不會把正在讀字幕的人推走。
  */
 export const PONDER_AUTO_ADVANCE_MS = 2000;
 
 /**
  * 高亮填充的最大不透明度。
  *
- * DSL 里的 intensity 是 0..1 的「有多亮」，落到画面上要乘这个系数：直接用 1.0 画主题色
- * 会得到一整块纯色，骨架就不再是骨架了。
+ * DSL 裡的 intensity 是 0..1 的「有多亮」，落到畫面上要乘這個係數：直接用 1.0 畫主題色
+ * 會得到一整塊純色，骨架就不再是骨架了。
  */
 export const PONDER_HIGHLIGHT_MAX_OPACITY = 0.3;
 
 /**
- * 一章可以附带的「直接去那儿」入口。
+ * 一章可以附帶的「直接去那兒」入口。
  *
- * 教程讲完某个设置藏在哪之后，让人自己再翻一遍设置面板是没必要的损耗 ——
- * 尤其这些设置本来就以难找著称，正是它们被收进教程的原因。
+ * 教程講完某個設定藏在哪之後，讓人自己再翻一遍設定面板是沒必要的損耗 ——
+ * 尤其這些設定本來就以難找著稱，正是它們被收進教程的原因。
  *
- * anchorId 故意只声明成 string：types 层不该反向依赖 components 层的
- * settingsAnchorModel。写错了由 ponderSceneAction 的单测挡住，它会去核对
- * SETTINGS_ANCHOR_DEFINITIONS 里确实有这个锚点。
+ * anchorId 故意只宣告成 string：types 層不該反向依賴 components 層的
+ * settingsAnchorModel。寫錯了由 ponderSceneAction 的單測擋住，它會去核對
+ * SETTINGS_ANCHOR_DEFINITIONS 裡確實有這個錨點。
  */
 export type PonderSceneAction =
     | {
@@ -435,11 +435,11 @@ export type PonderSceneAction =
           labelKey: string;
       }
     /**
-     * 打开歌词动画调参台并停在某一页。
+     * 開啟歌詞動畫調參臺並停在某一頁。
      *
-     * 调参台不是 SettingsAnchor —— 它是设置里的一个整屏子视图，四页由 section 选，
-     * 所以不能走 openSettings 的锚点。section 同样只声明成 string，理由同上；
-     * ponderRegistry 的单测核对它是调参台真实存在的一页。
+     * 調參臺不是 SettingsAnchor —— 它是設定裡的一個整屏子檢視，四頁由 section 選，
+     * 所以不能走 openSettings 的錨點。section 同樣只宣告成 string，理由同上；
+     * ponderRegistry 的單測核對它是調參臺真實存在的一頁。
      */
     | {
           kind: 'openVisualizerSettings';
@@ -447,10 +447,10 @@ export type PonderSceneAction =
           labelKey: string;
       }
     /**
-     * 在外部浏览器里打开一个地址。
+     * 在外部瀏覽器裡開啟一個地址。
      *
-     * 给「更多说明看文档」这类出口：教程讲得完的东西讲完了，讲不完的该把人送到文档去，
-     * 而不是在字幕里念一串网址让人手抄。
+     * 給「更多說明看文件」這類出口：教程講得完的東西講完了，講不完的該把人送到文件去，
+     * 而不是在字幕裡念一串網址讓人手抄。
      */
     | {
           kind: 'openUrl';
@@ -461,52 +461,52 @@ export type PonderSceneAction =
 export type PonderSceneScript = {
     id: string;
     titleKey: string;
-    /** 这一章讲的那个设置在哪儿，给一个直接跳过去的入口。 */
+    /** 這一章講的那個設定在哪兒，給一個直接跳過去的入口。 */
     action?: PonderSceneAction;
     anchors: Record<string, PonderAnchorSource>;
     steps: PonderStep[];
     /**
-     * 这一章此刻讲不讲得通。
+     * 這一章此刻講不講得通。
      *
-     * 目标是按组件划分的，一个组件里却不是每件事都始终存在：进度条右边那两个槽位
-     * 可以放十个动作中的任意两个，「随机其实是洗一次牌」这一章只有在真的放着随机时
-     * 才该出现 —— 否则是在讲一个屏幕上根本没有的按钮。
-     * 不给就是始终适用。进入教程时求值一次。
+     * 目標是按元件劃分的，一個元件裡卻不是每件事都始終存在：進度條右邊那兩個槽位
+     * 可以放十個動作中的任意兩個，「隨機其實是洗一次牌」這一章只有在真的放著隨機時
+     * 才該出現 —— 否則是在講一個螢幕上根本沒有的按鈕。
+     * 不給就是始終適用。進入教程時求值一次。
      */
     isAvailable?: () => boolean;
 };
 
 export type PonderTargetDefinition = {
     id: PonderTargetId;
-    /** i18n key，标题栏「💡 思索 · <名称>」和命令面板列表共用。 */
+    /** i18n key，標題欄「💡 思索 · <名稱>」和命令面板列表共用。 */
     titleKey: string;
-    /** 导航页把它排在哪一组。必填 —— 漏了就等于这个目标在导航页上不存在。 */
+    /** 導航頁把它排在哪一組。必填 —— 漏了就等於這個目標在導航頁上不存在。 */
     category: PonderTargetCategory;
-    /** 导航页卡片上的一句话。不给就只显示标题。 */
+    /** 導航頁卡片上的一句話。不給就只顯示標題。 */
     summaryKey?: string;
     /**
-     * 悬停命中用的选择器。`null` 表示这个目标在真实 DOM 里没有稳定落点，
-     * 只能从命令面板的思索列表进入。
+     * 懸停命中用的選擇器。`null` 表示這個目標在真實 DOM 裡沒有穩定落點，
+     * 只能從命令面板的思索列表進入。
      */
     hoverSelector: string | null;
     /**
-     * 此刻教它有没有意义。必须和被教组件自己的启用判断读同一个真源，
-     * 否则会出现「面板已展开、滑动手势本身是关的，却还在提示教它」。
+     * 此刻教它有沒有意義。必須和被教元件自己的啟用判斷讀同一個真源，
+     * 否則會出現「面板已展開、滑動手勢本身是關的，卻還在提示教它」。
      */
     isAvailable?: () => boolean;
     /**
-     * 同一个元素被多个目标的选择器同时命中、且命中深度一样时，取 priority 大的。
+     * 同一個元素被多個目標的選擇器同時命中、且命中深度一樣時，取 priority 大的。
      *
-     * 槽位按钮就是这种情况：它既属于「这两个位置的按钮可以换」，也属于「随机播放在
-     * Folia 里是另一回事」。默认 0。
+     * 槽位按鈕就是這種情況：它既屬於「這兩個位置的按鈕可以換」，也屬於「隨機播放在
+     * Folia 裡是另一回事」。預設 0。
      */
     priority?: number;
-    /** 页面教程可以列出本页仍有独立教程的组件，并让用户直接进入。 */
+    /** 頁面教程可以列出本頁仍有獨立教程的元件，並讓使用者直接進入。 */
     relatedTargetIds?: PonderTargetId[];
     scenes: PonderSceneScript[];
 };
 
-/** compilePonderScene 的产物：铺平后的时间线，不含任何动画库概念。 */
+/** compilePonderScene 的產物：鋪平後的時間線，不含任何動畫庫概念。 */
 export type PonderTimelineEntry = { step: PonderStep; atMs: number; durationMs: number };
 
 export type PonderKeyframe = { stepId: string; atMs: number };

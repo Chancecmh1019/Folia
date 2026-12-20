@@ -4,32 +4,32 @@ import { BRAVAIS_BLOCK_SHAPE, shapeSlotFromKey, type BravaisWallShape } from './
 import { BRAVAIS_REFLOW_MS, bravaisReflowEase } from './bravaisReflowMotion';
 
 // src/library/suites/bravais/useBravaisReflowDriver.ts
-// 聚焦卡块内让位（展开、同块换卡、收起 / 换块时的归位）由这里逐帧驱动：同一个 rAF 回调里先写块里各磁贴外框的
-// 位置与尺寸（内联样式，不经过 React），再按它们此刻的矩形重画这些块的透光底板路径（<path d>）。
-// 2026-10-09 之前让位是外框上的 CSS 过渡、底板在主线程逐帧跟：transform 过渡跑在合成线程上，visualizer 占着主线程时
-// 底板的洞落后好几帧，窗磁贴移出洞外，看上去是一块实心（用户实测）。改成磁贴与洞在同一帧里写，主线程再忙也只是
-// 掉帧，两者不会错开。缓动与时长仍是 Lattice 的让位弹簧（bravaisReflowMotion）。
-// - 每个动的 slot 一条轨迹：起点是它此刻画着的矩形（被打断时从当时的位置起步），终点是 React 渲染的落定矩形；
-//   React 提交后、绘制前（useLayoutEffect）就把外框拉回起点，所以没有闪一下终点。放完写回终点（与 React 渲染的
-//   样式是同一个字符串），摘掉标记。
-// - 动着的磁贴挂 data-bravais-reflowing，正在逐帧重画的底板挂 data-bravais-plate-live（用例据此等落定）。
-// - 降低动态效果时不动：直接是 React 渲染的落定矩形。
-// - 轨迹记着排它时墙的形状。墙换了形状（探索页签与别的页签互换、探索页换形状）时，旧形状上还没放完的轨迹作废，
-//   磁贴写回 React 此刻渲染的矩形：同一个 slot 键在新形状上是另一块矩形，磁贴也已按新形状重新挂载，接着写会把旧形状
-//   的矩形写进新磁贴，React 之后不会改回来。收起的归位（约 650ms）与换形状的整墙出场（约 660ms）几乎一样长，晚一帧
-//   就写坏（2026-10-18 用户实测：探索页展开一首歌再换页签，那一块的磁贴叠在一起）。
+// 聚焦卡塊內讓位（展開、同塊換卡、收起 / 換塊時的歸位）由這裡逐幀驅動：同一個 rAF 回撥裡先寫塊裡各磁貼外框的
+// 位置與尺寸（內聯樣式，不經過 React），再按它們此刻的矩形重畫這些塊的透光底板路徑（<path d>）。
+// 2026-10-09 之前讓位是外框上的 CSS 過渡、底板在主執行緒逐幀跟：transform 過渡跑在合成執行緒上，visualizer 佔著主執行緒時
+// 底板的洞落後好幾幀，窗磁貼移出洞外，看上去是一塊實心（使用者實測）。改成磁貼與洞在同一幀裡寫，主執行緒再忙也只是
+// 掉幀，兩者不會錯開。緩動與時長仍是 Lattice 的讓位彈簧（bravaisReflowMotion）。
+// - 每個動的 slot 一條軌跡：起點是它此刻畫著的矩形（被打斷時從當時的位置起步），終點是 React 渲染的落定矩形；
+//   React 提交後、繪製前（useLayoutEffect）就把外框拉回起點，所以沒有閃一下終點。放完寫回終點（與 React 渲染的
+//   樣式是同一個字串），摘掉標記。
+// - 動著的磁貼掛 data-bravais-reflowing，正在逐幀重畫的底板掛 data-bravais-plate-live（用例據此等落定）。
+// - 降低動態效果時不動：直接是 React 渲染的落定矩形。
+// - 軌跡記著排它時牆的形狀。牆換了形狀（探索頁籤與別的頁籤互換、探索頁換形狀）時，舊形狀上還沒放完的軌跡作廢，
+//   磁貼寫回 React 此刻渲染的矩形：同一個 slot 鍵在新形狀上是另一塊矩形，磁貼也已按新形狀重新掛載，接著寫會把舊形狀
+//   的矩形寫進新磁貼，React 之後不會改回來。收起的歸位（約 650ms）與換形狀的整牆出場（約 660ms）幾乎一樣長，晚一幀
+//   就寫壞（2026-10-18 使用者實測：探索頁展開一首歌再換頁籤，那一塊的磁貼疊在一起）。
 
 export const BRAVAIS_REFLOWING_ATTRIBUTE = 'data-bravais-reflowing';
 const PLATE_LIVE_ATTRIBUTE = 'data-bravais-plate-live';
 
 export type BravaisReflowRects = ReadonlyMap<string, PlateRect>;
-/** shapeId：排这条轨迹时墙的形状（BravaisWallShape.id）。 */
+/** shapeId：排這條軌跡時牆的形狀（BravaisWallShape.id）。 */
 export type ReflowTrack = { from: PlateRect; to: PlateRect; start: number; shapeId: string };
 
 const rectOf = ({ x, y, width, height }: PlateRect): PlateRect => ({ x, y, width, height });
 const isSameRect = (a: PlateRect, b: PlateRect) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
 
-/** slot 不在任何让位表里时画在哪（墙此刻形状里的原位）。 */
+/** slot 不在任何讓位表裡時畫在哪（牆此刻形狀裡的原位）。 */
 const restingRect = (slotKey: string, shape: BravaisWallShape): PlateRect | null => {
     const slot = shapeSlotFromKey(shape, slotKey);
     return slot ? rectOf(slot) : null;
@@ -39,7 +39,7 @@ const blockKeyOf = (slotKey: string) => slotKey.split(',').slice(0, 2).join(',')
 
 const isTrackDone = (track: ReflowTrack, now: number) => now - track.start >= BRAVAIS_REFLOW_MS;
 
-/** 一条轨迹在 `now` 时刻的矩形（弹簧不过冲，始终在起止之间）。 */
+/** 一條軌跡在 `now` 時刻的矩形（彈簧不過沖，始終在起止之間）。 */
 export const sampleReflowTrack = (track: ReflowTrack, now: number): PlateRect => {
     const progress = Math.min(1, Math.max(0, (now - track.start) / BRAVAIS_REFLOW_MS));
     if (progress >= 1) return track.to;
@@ -54,9 +54,9 @@ export const sampleReflowTrack = (track: ReflowTrack, now: number): PlateRect =>
 };
 
 /**
- * 让位表从 `previous` 换成 `next`（`now` 时刻）：两张表里出现过的 slot 各起一条新轨迹，从此刻画着的矩形（还在动就是
- * 它的实时矩形，否则是上一张表 / 原位）到新的落定矩形；起止相同的不动。别的还没放完的轨迹（例如另一块的归位）照旧；
- * 别的形状上排的不算在动（见 splitStaleTracks）。纯函数。
+ * 讓位表從 `previous` 換成 `next`（`now` 時刻）：兩張表裡出現過的 slot 各起一條新軌跡，從此刻畫著的矩形（還在動就是
+ * 它的即時矩形，否則是上一張表 / 原位）到新的落定矩形；起止相同的不動。別的還沒放完的軌跡（例如另一塊的歸位）照舊；
+ * 別的形狀上排的不算在動（見 splitStaleTracks）。純函式。
  */
 export const planReflowTracks = (
     tracks: ReadonlyMap<string, ReflowTrack>,
@@ -84,8 +84,8 @@ export const planReflowTracks = (
 };
 
 /**
- * 墙换成了 `shape`：别的形状上排的轨迹作废，给出这些 slot 此刻该画的矩形（React 渲染的那份：让位表里的，否则是
- * 这个形状里的原位；这个形状里没有这个 slot 时为 null）。同一形状的轨迹照旧。纯函数。
+ * 牆換成了 `shape`：別的形狀上排的軌跡作廢，給出這些 slot 此刻該畫的矩形（React 渲染的那份：讓位表裡的，否則是
+ * 這個形狀裡的原位；這個形狀裡沒有這個 slot 時為 null）。同一形狀的軌跡照舊。純函式。
  */
 export const splitStaleTracks = (
     tracks: ReadonlyMap<string, ReflowTrack>,
@@ -122,25 +122,25 @@ export const useBravaisReflowDriver = ({
     platesRef,
     getShape,
 }: {
-    /** 聚焦卡所在块的让位矩形（slot key → 落定矩形）；空表示没有聚焦卡。 */
+    /** 聚焦卡所在塊的讓位矩形（slot key → 落定矩形）；空表示沒有聚焦卡。 */
     reflow: BravaisReflowRects;
-    /** false = 降低动态效果：不动，直接落定。 */
+    /** false = 降低動態效果：不動，直接落定。 */
     enabled: boolean;
     fieldRef: RefObject<HTMLElement | null>;
-    /** 此刻渲染的块底板（每次渲染更新）；实色档为空。 */
+    /** 此刻渲染的塊底板（每次渲染更新）；實色檔為空。 */
     platesRef: MutableRefObject<PlateBlockSet>;
-    /** 墙此刻的形状（不在让位表里的 slot 回到它的原位）。 */
+    /** 牆此刻的形狀（不在讓位表裡的 slot 回到它的原位）。 */
     getShape: () => BravaisWallShape;
 }) => {
     const previousRef = useRef(reflow);
     const tracksRef = useRef<Map<string, ReflowTrack>>(new Map());
-    /** 上一帧逐帧重画过的块（这一帧没有动的了就写回落定路径）。 */
+    /** 上一幀逐幀重畫過的塊（這一幀沒有動的了就寫回落定路徑）。 */
     const liveBlocksRef = useRef<Set<string>>(new Set());
     const rafRef = useRef(0);
 
-    /** 墙换了形状：旧形状上的轨迹作废，还在的磁贴写回 React 此刻渲染的矩形、摘掉标记（底板由 draw 写回落定路径）。 */
+    /** 牆換了形狀：舊形狀上的軌跡作廢，還在的磁貼寫回 React 此刻渲染的矩形、摘掉標記（底板由 draw 寫回落定路徑）。 */
     const dropStaleTracks = (field: HTMLElement) => {
-        // previousRef 在 effect 一开头就换成了这次的让位表，所以此刻就是 React 渲染的那一份。
+        // previousRef 在 effect 一開頭就換成了這次的讓位表，所以此刻就是 React 渲染的那一份。
         const { live, settled } = splitStaleTracks(tracksRef.current, previousRef.current, getShape());
         if (settled.size === 0) return;
         tracksRef.current = live;
@@ -178,7 +178,7 @@ export const useBravaisReflowDriver = ({
                 live.set(blockKey, rects);
             }
         }
-        // 底板：还有在动的块按磁贴此刻的矩形挖洞，放完的块写回落定路径（与 React 渲染的那份是同一个字符串）。
+        // 底板：還有在動的塊按磁貼此刻的矩形挖洞，放完的塊寫回落定路徑（與 React 渲染的那份是同一個字串）。
         const plates = platesRef.current;
         for (const blockKey of touched) {
             const plate = findPlate(plates, blockKey);
@@ -206,18 +206,18 @@ export const useBravaisReflowDriver = ({
         if (previous === reflow) return;
         const now = performance.now();
         if (!enabled) {
-            // 落定：还在动的写到终点（React 已渲染终点，这里只摘内联样式的中间值与标记）。
+            // 落定：還在動的寫到終點（React 已渲染終點，這裡只摘內聯樣式的中間值與標記）。
             for (const track of tracksRef.current.values()) track.start = now - BRAVAIS_REFLOW_MS;
             draw(now);
             return;
         }
-        // 换了形状时旧形状上还在动的先作废，不并进这次的规划。
+        // 換了形狀時舊形狀上還在動的先作廢，不併進這次的規劃。
         if (fieldRef.current) dropStaleTracks(fieldRef.current);
         tracksRef.current = planReflowTracks(tracksRef.current, previous, reflow, now, getShape());
-        // React 刚把外框写成终点：绘制前拉回起点。
+        // React 剛把外框寫成終點：繪製前拉回起點。
         draw(now);
         if (tracksRef.current.size > 0 && rafRef.current === 0) rafRef.current = requestAnimationFrame(tick);
-    // tick / draw 只读 ref。
+    // tick / draw 只讀 ref。
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [enabled, reflow]);
 

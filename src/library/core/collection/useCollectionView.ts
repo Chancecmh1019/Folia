@@ -16,17 +16,17 @@ import {
 } from './collectionView';
 
 // src/library/core/collection/useCollectionView.ts
-// 把资源里的曲目派生成 renderer 要的那几样：展示顺序、可播放曲目、筛选命中、操作范围、条目键。
-// 规则都在 core/collection 的纯规则文件里，这里只负责按依赖记忆化，并缓存重复序号的扫描（分页追加时复用前缀）。
+// 把資源裡的曲目派生成 renderer 要的那幾樣：展示順序、可播放曲目、篩選命中、操作範圍、條目鍵。
+// 規則都在 core/collection 的純規則檔案裡，這裡只負責按依賴記憶化，並快取重複序號的掃描（分頁追加時複用字首）。
 
 const NO_HIDDEN_KEYS: ReadonlySet<string> = new Set();
 
 export type CollectionView = {
     displayTracks: SongResult[];
     playableTracks: SongResult[];
-    /** 筛选命中的下标（在 displayTracks 里）；没有筛选时为 null。 */
+    /** 篩選命中的下標（在 displayTracks 裡）；沒有篩選時為 null。 */
     matchIndexes: number[] | null;
-    /** 播放 / 入队「当前范围」作用的歌。 */
+    /** 播放 / 入隊「當前範圍」作用的歌。 */
     contextTracks: SongResult[];
     isFilterActive: boolean;
     occurrences: ReadonlyMap<number, number>;
@@ -49,10 +49,10 @@ export const useCollectionView = ({
         () => deriveDisplayTracks(tracks, hiddenKeys, localSort),
         [hiddenKeys, localSort, tracks],
     );
-    // 播不了的行：平台说下架的，以及来源此刻不在的（Folia 聚合歌单里音源被停用、卸载的那几行）。来源的状态会变，
-    // 跟着音源登记表重算。
+    // 播不了的行：平臺說下架的，以及來源此刻不在的（Folia 聚合歌單裡音源被停用、解除安裝的那幾行）。來源的狀態會變，
+    // 跟著音源登記表重算。
     const sourcesVersion = useSyncExternalStore(subscribeTrackSources, readTrackSourcesVersion);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- sourcesVersion 是 isTrackShownUnplayable 读的状态
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sourcesVersion 是 isTrackShownUnplayable 讀的狀態
     const playableTracks = useMemo(() => derivePlayableTracks(displayTracks, isTrackShownUnplayable), [displayTracks, sourcesVersion]);
 
     const occurrenceCacheRef = useRef<DuplicateOccurrenceCache | null>(null);

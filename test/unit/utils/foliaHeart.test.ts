@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SongResult } from '@/types';
 
 // test/unit/utils/foliaHeart.test.ts
-// 红心归谁管：本地歌、没有账号收藏能力的在线音源的歌进 Folia 的「我喜欢的音乐」；有收藏能力的音源、Navidrome 不进。
-// 看的是音源声明的能力，不认音源 id。
+// 紅心歸誰管：本地歌、沒有賬號收藏能力的線上音源的歌進 Folia 的「我喜歡的音樂」；有收藏能力的音源、Navidrome 不進。
+// 看的是音源宣告的能力，不認音源 id。
 
 const omniMock = vi.hoisted(() => ({
     sourceHasLikes: vi.fn<(providerId: string) => boolean>(() => false),
@@ -51,7 +51,7 @@ describe('likesGoToFolia', () => {
     });
 
     it('makes the heart available for a song of a source without likes', () => {
-        // 有收藏能力、但这一首点不了（canLikeSong 说不行）：照旧置灰。没有收藏能力：可用，进 Folia。
+        // 有收藏能力、但這一首點不了（canLikeSong 說不行）：照舊置灰。沒有收藏能力：可用，進 Folia。
         expect(resolveLikeAvailability(online('with-likes'), false, false).disabled).toBe(true);
         expect(resolveLikeAvailability(online('no-likes'), false, false).disabled).toBe(false);
     });

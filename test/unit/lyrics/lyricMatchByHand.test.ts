@@ -249,7 +249,7 @@ describe('a local file', () => {
         ]);
     });
 
-    // 第二轮中-5：结果没有封面时封面不动（不再改回文件的，免得把正显示的在线封面弄没）。
+    // 第二輪中-5：結果沒有封面時封面不動（不再改回檔案的，免得把正顯示的線上封面弄沒）。
     it('leaves the cover as it is when the result has none, whatever the switch says', async () => {
         mocks.normalizeLyricMatchMetadataCandidate.mockReturnValue({ ...candidate, coverUrl: undefined });
 

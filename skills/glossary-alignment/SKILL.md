@@ -5,157 +5,157 @@ description: Use when the user refers to repository-specific spoken terms - home
 
 # Glossary Alignment
 
-把口头术语换成**名字**，再用 rg 搜这个名字找到当前位置（同名太多、分不清定义时才用 ts-code-map 的 cli，见 `codebase-navigation`）。
+把口頭術語換成**名字**，再用 rg 搜這個名字找到當前位置（同名太多、分不清定義時才用 ts-code-map 的 cli，見 `codebase-navigation`）。
 
-这里不写路径：文件会改名、移动、拆目录，符号名和模块名稳定得多。表里的名字搜不到时，它已经过期：直接改掉这一行。
+這裡不寫路徑：檔案會改名、移動、拆目錄，符號名和模組名穩定得多。表裡的名字搜不到時，它已經過期：直接改掉這一行。
 
-## App / 全局状态
+## App / 全域性狀態
 
-| 口头说法 | 名字 |
+| 口頭說法 | 名字 |
 | --- | --- |
-| 主入口 / 总装配 | `App`，区域边界看 `AppShell`、`Home`、`PlayerPanel`、`AppOverlays`、`AppDialogs` |
-| 当前歌曲 / 播放队列 | `usePlaybackStore` 的 `currentSong` / `playQueue`（`App` 从这里读） |
-| 状态提示 | `useStatusMessageStore`、`setStatusMessage` |
-| home/player 切换 / 最后视图 | `useAppNavigation` |
-| 搜索词 / 搜索结果 / 搜索来源 tab / 首页 tab | `useSearchNavigationStore` |
-| 集合导航栈 / 当前集合 | `useCollectionNavigationStore` |
-| 设置弹窗当前页 | `useSettingsModalStore`（只管 UI 状态，不存设置值） |
-| 某一项具体设置的值 | 按领域找 `use*SettingsStore`：`useAudioSettingsStore`、`useLyricSettingsStore`、`useThemeSettingsStore`、`useTypographySettingsStore`、`useVisualizerSettingsStore`、`useDesktopSettingsStore`、`useInteractionSettingsStore` 等 |
-| 主题快速编辑器 | `useThemeQuickEditorStore` |
+| 主入口 / 總裝配 | `App`，區域邊界看 `AppShell`、`Home`、`PlayerPanel`、`AppOverlays`、`AppDialogs` |
+| 當前歌曲 / 播放佇列 | `usePlaybackStore` 的 `currentSong` / `playQueue`（`App` 從這裡讀） |
+| 狀態提示 | `useStatusMessageStore`、`setStatusMessage` |
+| home/player 切換 / 最後檢視 | `useAppNavigation` |
+| 搜尋詞 / 搜尋結果 / 搜尋來源 tab / 首頁 tab | `useSearchNavigationStore` |
+| 集合導航棧 / 當前集合 | `useCollectionNavigationStore` |
+| 設定彈窗當前頁 | `useSettingsModalStore`（只管 UI 狀態，不存設定值） |
+| 某一項具體設定的值 | 按領域找 `use*SettingsStore`：`useAudioSettingsStore`、`useLyricSettingsStore`、`useThemeSettingsStore`、`useTypographySettingsStore`、`useVisualizerSettingsStore`、`useDesktopSettingsStore`、`useInteractionSettingsStore` 等 |
+| 主題快速編輯器 | `useThemeQuickEditorStore` |
 
-## 首页 / 库
+## 首頁 / 庫
 
-| 口头说法 | 名字 |
+| 口頭說法 | 名字 |
 | --- | --- |
-| 首页 / 网格首页 / 3D 首页 | `Home` → `buildHomeModel` / `useHomeModel` → `Grid3D` / `GridView` |
-| 集合卡片 / 网格导航 / 六边形 viewport | 网格 suite 的目录 `suites/grid` |
-| 首页 collection adapter | `gridViewCollectionAdapters` |
-| 本地库首页面 / 本地 3D 网格 | `LocalGrid3DView`、`localGrid3DModel` |
-| Navidrome 首页面 | `NavidromeGrid3DView`、`useNavidromeGridLibrary` |
-| 本地库扫描 / 索引 / 重扫 | `useLocalLibraryCatalog` → `localLibraryCatalogService`、`localMusicService`、`localLibraryIndex` |
-| 本地文件夹 / 本地歌单 / 实体编辑 | `entityEditorModel`、`foliaPlaylistService`（本地歌单已并进 Folia 聚合歌单） |
-| 在线 provider 账号 / 登录 | `useOnlineProviderAccountStore`、`useOnlineProviderPlatform`；登录窗口 `LoginHost`（`App.tsx` 挂一次）、`openLoginWindow`（`loginWindowStore`）；账户 controller `useLibraryAccountController` |
+| 首頁 / 網格首頁 / 3D 首頁 | `Home` → `buildHomeModel` / `useHomeModel` → `Grid3D` / `GridView` |
+| 集合卡片 / 網格導航 / 六邊形 viewport | 網格 suite 的目錄 `suites/grid` |
+| 首頁 collection adapter | `gridViewCollectionAdapters` |
+| 本地庫首頁面 / 本地 3D 網格 | `LocalGrid3DView`、`localGrid3DModel` |
+| Navidrome 首頁面 | `NavidromeGrid3DView`、`useNavidromeGridLibrary` |
+| 本地庫掃描 / 索引 / 重掃 | `useLocalLibraryCatalog` → `localLibraryCatalogService`、`localMusicService`、`localLibraryIndex` |
+| 本地資料夾 / 本地歌單 / 實體編輯 | `entityEditorModel`、`foliaPlaylistService`（本地歌單已並進 Folia 聚合歌單） |
+| 線上 provider 帳號 / 登入 | `useOnlineProviderAccountStore`、`useOnlineProviderPlatform`；登入視窗 `LoginHost`（`App.tsx` 挂一次）、`openLoginWindow`（`loginWindowStore`）；帳戶 controller `useLibraryAccountController` |
 
-## 资料库 suite / bravais 墙
+## 資料庫 suite / bravais 牆
 
-资料库（Library）按 headless core 与 UI suite 分开：grid（默认、回退）、bravais（正式新 UI，「一面墙 + 一道缝」）、tui（开发验证）。
-bravais 的口头说法大多来自它的设计稿（不在仓库里，常用的说法已收进下表）。
+資料庫（Library）按 headless core 與 UI suite 分開：grid（預設、回退）、bravais（正式新 UI，「一面牆 + 一道縫」）、tui（開發驗證）。
+bravais 的口頭說法大多來自它的設計稿（不在儲存庫裡，常用的說法已收進下表）。
 
-| 口头说法 | 名字 |
+| 口頭說法 | 名字 |
 | --- | --- |
-| 资料库界面 / UI suite / 换 suite | `useLibrarySuiteStore`（存的是选择）、`resolveActiveLibrarySuiteId` / `useActiveLibrarySuiteId`（生效的那套）、`chooseLibrarySuite` → `switchLibrarySuite`、设置组 `librarySuite`（在 `HomePage`）；「是不是 bravais」用 `useIsBravaisLibraryActive` |
-| 初始选择 / 回退 suite | `LIBRARY_SUITE_INITIAL_CHOICE`（开发阶段 bravais）、`DEFAULT_LIBRARY_SUITE_ID`（grid） |
-| 舞台 / stage / 常驻墙 | `BravaisStage`；宿主侧 `LibrarySuiteStageSlot`、`resolveLibraryStage`、`LibrarySuiteStageProps` |
-| 层 / 层描述 | `BravaisLayer`，由 surface 经 `useBravaisLayerRegistration` 推进 `bravaisStageStore` |
-| 墙 / 磁贴 / 窗位以外的空画框 | `BravaisWall`、`BravaisTile`（种类 `BravaisTileKind`：content / wall / window） |
-| 共享 wall 引擎 / 墙面几何 | `wall` 目录：`wallSlots`、`rankSlots`、`finiteWall`、`seamPlan`、`flipPlan`、`startTile`、`blockReservedSlots`、`WallTitle` |
-| 块 / slot / rank（严格 rank） | `WallSlot`、`rankSlots`；12×8 块的模板 `blockTemplates` |
-| 有限墙 / 有限拼贴 / 退化（过滤中） | `planFiniteWall`、`planBravaisFinite`；层的 `mode: 'finite'` |
-| 无限墙 / 无限拼贴 / 循环偏移 | `getInfiniteSlotItem`、`getStartWrapOffset`；层的 `mode: 'infinite'` |
-| 翻牌 | `planFlip`、`diffDisplays`、`resolveTileTransition`；磁贴只转内容层 |
-| 起点磁贴 | `setBravaisPendingOrigin` / `takeBravaisPendingOrigin`、`recordPushOrigin`（`beforePush`）、`resolveStartSlotKey` |
-| 聚焦卡 / 块内让位 | `useBravaisFocus`、`BravaisFocusCardBody`、`layoutFocusedBlock`（`blockReflows`）、`revealRect` |
-| 缝 / 裂缝 | `BravaisSeam`、`useBravaisSeam`、`BravaisSeamContent`；开口目标 `resolveSeamTarget` |
-| 信息条 / 书脊 / 折叠（缝的开口等级） | `BravaisSeamLevel` 的 `full` / `spine` / `hidden`，全局 store `useBravaisSeamStore`；外观动作 `bravais-seam-full` / `-seam-spine` / `-seam-hide` |
-| 首页窄缝 / 缝里的搜索框 | `BravaisSeamHome`、`BravaisSeamSearch` |
-| 缝只开在块边界 / 相机让位 / 边缘收起、就地重开 | `blockSeamPlan`、`getSeamGeometry`、`getSeamSplitOffsets`；外观动作 `bravais-seam-here` |
-| 播放条安全区 | `useBravaisPlayerSafeArea` |
-| 面板（列表面板 / 目录树面板） | `BravaisListPanel`、`BravaisDirectoryPanel`（`useBravaisDirectoryPanel`、`BravaisHomeDirectory`）；面板 history `openBravaisPanel` / `bravaisPanelHistory`（记录标记 `bravaisPanel`） |
-| 批量模式 | 目录树面板开着时的首页本地层；core 侧 `useLibraryDirectorySelection` |
-| 管理隐藏视图 | `useLibraryDirectoryVisibility`（`browse` / `manage` / `manage-hidden-only`） |
-| 表单态（改名、删除确认、加入歌单） | `reduceBravaisForm`、`BravaisSeamFormView` |
-| 缝里的账户入口（点了打开登录窗口） | `BravaisSeamAccountSwitcher`（`useBravaisHomeAccount`）；窗口本身 `LoginHost`，`openLoginWindow` |
-| 移除的两段翻牌 | `detectRemovedEntries`、`maskRemovedEntries` |
-| 整墙出场 / 入场（换页签、从搜索 / 播放页进出） | `planWallWave`、`BravaisEntrance`；换层种类 `resolveShiftKind`（push / back / replace / enter / exit） |
-| 降低动态效果（bravais） | `resolveBravaisReducedTransitions` |
-| 面包屑 / 跳层 | `BravaisSeamCrumbs`、`buildBravaisCrumbs`、`useBravaisPopTo`；契约 `onPopTo`、`trail`（`projectNavigationTrail`）；导航层 `popCollectionTo` |
-| 紧邻往返折叠（N1）/ 去环 | `resolveCollectionPush`（push / back / noop）、`popCollectionLayer`、`findLayerBaseIndex` |
-| 布局记忆 / 忘掉布局 | `readBravaisLayout` / `writeBravaisLayout`；manifest 的 `layout.forget` |
-| 外观动作 / suite-chrome | manifest 的 `chromeActions`、`useLibrarySuiteChromeRegistration`、`useBravaisChromeActions`；命令 `bravais-<id>` |
-| 透光 / 透光档位（实色 / 部分透明 / 全透明）/ 每块窗数 | `useLibraryWallLookStore`、`LibraryWallLook`、`useBravaisWallLook`；外观动作 `bravais-wall-look` |
-| 叠页边 / 集合叠页边（集合磁贴右下错开的页边） | `bravaisTileForm` 的 `stack`、`.bravais-tile-face.is-stack`、根节点 `has-stack-edges`；设置 `useLibraryWallLookStore.collectionStackEdges` |
-| Bravais 分组 / Bravais 墙面设置 | `BravaisWallGroup`、锚点 `bravaisSettings`、命令 `settings-bravais` |
-| 窗 | 保留位 `blockReservedSlots`、`resolveReservedPerBlock`；磁贴种类 `window` |
-| 底板（按块 SVG） | `BravaisBlockPlates`、`useBravaisBlockPlates`、`bravaisBlockPlate` |
-| 遮挡播放页 / 实色档卸载 visualizer | `reportPlayerOcclusion`、`useLibraryPlayerOcclusionStore`、`shouldMountPlayerVisualizer` |
-| 墙后的画面（透出的 visualizer 画不画歌词、模糊） | `reportPlayerBackdrop`、`selectLibraryPlayerBackdrop`、`playerVisualizerBackdrop` |
-| 信息条样式 / 透明信息条（缝的材质、预设） | `seamStyle`、`seamClear`、`libraryWallSeamStyle`、`bravaisSeamLooks.css` |
-| 队列墙 / Lattice | `Lattice`、`PosterWall`（独立的 app 视图，只和 bravais 共享 wall 引擎） |
+| 資料庫介面 / UI suite / 換 suite | `useLibrarySuiteStore`（存的是選擇）、`resolveActiveLibrarySuiteId` / `useActiveLibrarySuiteId`（生效的那套）、`chooseLibrarySuite` → `switchLibrarySuite`、設定組 `librarySuite`（在 `HomePage`）；「是不是 bravais」用 `useIsBravaisLibraryActive` |
+| 初始選擇 / 回退 suite | `LIBRARY_SUITE_INITIAL_CHOICE`（開發階段 bravais）、`DEFAULT_LIBRARY_SUITE_ID`（grid） |
+| 舞台 / stage / 常駐牆 | `BravaisStage`；宿主側 `LibrarySuiteStageSlot`、`resolveLibraryStage`、`LibrarySuiteStageProps` |
+| 層 / 層描述 | `BravaisLayer`，由 surface 經 `useBravaisLayerRegistration` 推進 `bravaisStageStore` |
+| 牆 / 磁貼 / 窗位以外的空畫框 | `BravaisWall`、`BravaisTile`（種類 `BravaisTileKind`：content / wall / window） |
+| 共享 wall 引擎 / 牆面幾何 | `wall` 目錄：`wallSlots`、`rankSlots`、`finiteWall`、`seamPlan`、`flipPlan`、`startTile`、`blockReservedSlots`、`WallTitle` |
+| 塊 / slot / rank（嚴格 rank） | `WallSlot`、`rankSlots`；12×8 塊的模板 `blockTemplates` |
+| 有限牆 / 有限拼貼 / 退化（過濾中） | `planFiniteWall`、`planBravaisFinite`；層的 `mode: 'finite'` |
+| 無限牆 / 無限拼貼 / 迴圈偏移 | `getInfiniteSlotItem`、`getStartWrapOffset`；層的 `mode: 'infinite'` |
+| 翻牌 | `planFlip`、`diffDisplays`、`resolveTileTransition`；磁貼只轉內容層 |
+| 起點磁貼 | `setBravaisPendingOrigin` / `takeBravaisPendingOrigin`、`recordPushOrigin`（`beforePush`）、`resolveStartSlotKey` |
+| 聚焦卡 / 塊內讓位 | `useBravaisFocus`、`BravaisFocusCardBody`、`layoutFocusedBlock`（`blockReflows`）、`revealRect` |
+| 縫 / 裂縫 | `BravaisSeam`、`useBravaisSeam`、`BravaisSeamContent`；開口目標 `resolveSeamTarget` |
+| 資訊條 / 書脊 / 摺疊（縫的開口等級） | `BravaisSeamLevel` 的 `full` / `spine` / `hidden`，全局 store `useBravaisSeamStore`；外觀動作 `bravais-seam-full` / `-seam-spine` / `-seam-hide` |
+| 首頁窄縫 / 縫裡的搜尋框 | `BravaisSeamHome`、`BravaisSeamSearch` |
+| 縫只開在塊邊界 / 相機讓位 / 邊緣收起、就地重開 | `blockSeamPlan`、`getSeamGeometry`、`getSeamSplitOffsets`；外觀動作 `bravais-seam-here` |
+| 播放條安全區 | `useBravaisPlayerSafeArea` |
+| 面板（列表面板 / 目錄樹面板） | `BravaisListPanel`、`BravaisDirectoryPanel`（`useBravaisDirectoryPanel`、`BravaisHomeDirectory`）；面板 history `openBravaisPanel` / `bravaisPanelHistory`（記錄標記 `bravaisPanel`） |
+| 批量模式 | 目錄樹面板開著時的首頁本地層；core 側 `useLibraryDirectorySelection` |
+| 管理隱藏檢視 | `useLibraryDirectoryVisibility`（`browse` / `manage` / `manage-hidden-only`） |
+| 表單態（改名、刪除確認、加入歌單） | `reduceBravaisForm`、`BravaisSeamFormView` |
+| 縫裡的帳戶入口（點了開啟登入視窗） | `BravaisSeamAccountSwitcher`（`useBravaisHomeAccount`）；窗口本身 `LoginHost`，`openLoginWindow` |
+| 移除的兩段翻牌 | `detectRemovedEntries`、`maskRemovedEntries` |
+| 整牆出場 / 入場（換頁籤、從搜尋 / 播放頁進出） | `planWallWave`、`BravaisEntrance`；換層種類 `resolveShiftKind`（push / back / replace / enter / exit） |
+| 降低動態效果（bravais） | `resolveBravaisReducedTransitions` |
+| 面包屑 / 跳層 | `BravaisSeamCrumbs`、`buildBravaisCrumbs`、`useBravaisPopTo`；契約 `onPopTo`、`trail`（`projectNavigationTrail`）；導航層 `popCollectionTo` |
+| 緊鄰往返摺疊（N1）/ 去環 | `resolveCollectionPush`（push / back / noop）、`popCollectionLayer`、`findLayerBaseIndex` |
+| 佈局記憶 / 忘掉布局 | `readBravaisLayout` / `writeBravaisLayout`；manifest 的 `layout.forget` |
+| 外觀動作 / suite-chrome | manifest 的 `chromeActions`、`useLibrarySuiteChromeRegistration`、`useBravaisChromeActions`；命令 `bravais-<id>` |
+| 透光 / 透光檔位（實色 / 部分透明 / 全透明）/ 每塊窗數 | `useLibraryWallLookStore`、`LibraryWallLook`、`useBravaisWallLook`；外觀動作 `bravais-wall-look` |
+| 疊頁邊 / 集合疊頁邊（集合磁貼右下錯開的頁邊） | `bravaisTileForm` 的 `stack`、`.bravais-tile-face.is-stack`、根節點 `has-stack-edges`；設定 `useLibraryWallLookStore.collectionStackEdges` |
+| Bravais 分組 / Bravais 牆面設定 | `BravaisWallGroup`、錨點 `bravaisSettings`、命令 `settings-bravais` |
+| 窗 | 保留位 `blockReservedSlots`、`resolveReservedPerBlock`；磁貼種類 `window` |
+| 底板（按塊 SVG） | `BravaisBlockPlates`、`useBravaisBlockPlates`、`bravaisBlockPlate` |
+| 遮擋播放頁 / 實色檔解除安裝 visualizer | `reportPlayerOcclusion`、`useLibraryPlayerOcclusionStore`、`shouldMountPlayerVisualizer` |
+| 牆後的畫面（透出的 visualizer 畫不畫歌詞、模糊） | `reportPlayerBackdrop`、`selectLibraryPlayerBackdrop`、`playerVisualizerBackdrop` |
+| 資訊條樣式 / 透明資訊條（縫的材質、預設） | `seamStyle`、`seamClear`、`libraryWallSeamStyle`、`bravaisSeamLooks.css` |
+| 佇列牆 / Lattice | `Lattice`、`PosterWall`（獨立的 app 檢視，只和 bravais 共享 wall 引擎） |
 
-## 面板 / 搜索 / 弹窗
+## 面板 / 搜索 / 彈窗
 
-| 口头说法 | 名字 |
+| 口頭說法 | 名字 |
 | --- | --- |
-| 搜索工作台 / 搜索结果页 | `SearchWorkspace` |
-| 右侧播放器面板 / unified panel | 入口 `PlayerPanel` → `buildPlayerPanelModel`；旧实现仍在 `UnifiedPanel` |
-| 封面 / 控制 / 队列 tab 等 | `panelTab` 目录下的 `*Tab` |
-| overlay / dialog 总装配 | `AppOverlays` + `buildAppOverlaysModel`、`AppDialogs` + `buildAppDialogsModel` |
-| 设置弹窗 | `SettingsModal`；外观导入导出在 `ConfigTransferRows`、`visualConfigTransfer` |
+| 搜索工作台 / 搜尋結果頁 | `SearchWorkspace` |
+| 右側播放器面板 / unified panel | 入口 `PlayerPanel` → `buildPlayerPanelModel`；舊實現仍在 `UnifiedPanel` |
+| 封面 / 控制 / 佇列 tab 等 | `panelTab` 目錄下的 `*Tab` |
+| overlay / dialog 總裝配 | `AppOverlays` + `buildAppOverlaysModel`、`AppDialogs` + `buildAppDialogsModel` |
+| 設定彈窗 | `SettingsModal`；外觀匯入匯出在 `ConfigTransferRows`、`visualConfigTransfer` |
 | 命令面板 | `commandRegistry`、`CommandPalette`、`useCommandPaletteContext` |
-| 加入歌单 | `AddToPlaylistHost` |
+| 加入歌單 | `AddToPlaylistHost` |
 
 ## 播放 / 外部界面
 
-| 口头说法 | 名字 |
+| 口頭說法 | 名字 |
 | --- | --- |
 | 播放 transport / queue / audio bridge | `usePlaybackTransportController`、`usePlaybackQueueController`、`usePlaybackAudioBridge`、`usePlaybackVisualizerBridge` |
-| 在线播放 / 播放源适配 / 预取 | `onlinePlayback`、`playbackAdapters`、`prefetchService` |
+| 線上播放 / 播放源适配 / 預取 | `onlinePlayback`、`playbackAdapters`、`prefetchService` |
 | Stage 模式 / 外部播放器控制 | `useStagePlaybackController`、`appStageHelpers`、`stagePlayerSnapshot` |
 | Now Playing / PlayerCap | `useNowPlayingSource`、`usePlayerCapSource`、`nowPlayingProvider`、`playerCapProvider` |
-| OBS 浏览器源 | `useObsBrowserSourcePublisher`、`obsBrowserSource` |
-| 远程控制 / 视频导出 | `useElectronVideoExportController`、`electronVideoExport` |
+| OBS 瀏覽器源 | `useObsBrowserSourcePublisher`、`obsBrowserSource` |
+| 遠端控制 / 影片匯出 | `useElectronVideoExportController`、`electronVideoExport` |
 
-## 在线音乐
+## 線上音樂
 
-| 口头说法 | 名字 |
+| 口頭說法 | 名字 |
 | --- | --- |
-| 在线歌曲的一切（搜索/歌词/音频/歌单/账户） | `omni` —— 这是公共边界，普通调用只经过它 |
-| 某个平台的 provider | `kugouProvider`、`qqProvider`、`bodianProvider`、`ytmProvider`、`spotifyProvider` 等，都在各自的 `sources/<id>/`；请求在各自的 `*Transport`（例如 `sources/qq/core/qqTransport.ts`）—— 实现边界，UI/hook/store 不应直连 |
-| provider 注册 / 账号缓存 | `providerRegistry`（运行时的注册表；平台是 `sources/<id>/` 下的音源模组，经 `folium.sources.register` 注册进来，内置的在受信表 `builtinSources.cjs` 里）、`providerAccountCache`、`providerStorage` |
-| 探索页 | `ExploreSurface`、`useExploreFeedStore`；平台那边是 `*Explore`（`createNeteaseExplore` 等）和 `exploreReads` |
+| 線上歌曲的一切（搜尋/歌詞/音訊/歌單/帳戶） | `omni` —— 這是公共邊界，普通呼叫只經過它 |
+| 某個平臺的 provider | `kugouProvider`、`qqProvider`、`bodianProvider`、`ytmProvider`、`spotifyProvider` 等，都在各自的 `sources/<id>/`；請求在各自的 `*Transport`（例如 `sources/qq/core/qqTransport.ts`）—— 實現邊界，UI/hook/store 不應直連 |
+| provider 註冊 / 帳號快取 | `providerRegistry`（執行時的登入檔；平臺是 `sources/<id>/` 下的音源模組，經 `folium.sources.register` 註冊進來，內建的在受信表 `builtinSources.cjs` 里）、`providerAccountCache`、`providerStorage` |
+| 探索頁 | `ExploreSurface`、`useExploreFeedStore`；平臺那邊是 `*Explore`（`createNeteaseExplore` 等）和 `exploreReads` |
 | Navidrome / Subsonic | `navidromeService` —— **不是** Omni provider |
 
-## 歌词 / Visualizer
+## 歌詞 / Visualizer
 
-| 口头说法 | 名字 |
+| 口頭說法 | 名字 |
 | --- | --- |
-| 歌词解析 / 原始格式 | `parserCore` 和 `src/workers` 下的 parser worker；visualizer 不负责解析 |
+| 歌詞解析 / 原始格式 | `parserCore` 和 `src/workers` 下的 parser worker；visualizer 不負責解析 |
 | 短句 / render end / fast reveal | `renderHints` |
-| CJK 语义分组 / sticky 标点 | `cjkSemanticLayout` |
+| CJK 語義分組 / sticky 標點 | `cjkSemanticLayout` |
 | 逐字 / grapheme timing | `graphemeTiming` |
-| visualizer 统一入口 / 背景 | `VisualizerRenderer`、`VisualizerBackgroundRenderer` |
-| visualizer shared props / tuning | `tuningRegistry`，以及 visualizer 目录下的 `definition` |
-| 某个模式 | 模式目录下的 `entry.tsx`；内建模式的 id 清单是 `BUILTIN_VISUALIZER_MODES`（registry 启动时和目录核对），别信文档里抄的列表 |
-| 字体栈 / 颜色混合 | `fontStacks`、`colorMix` |
+| visualizer 統一入口 / 背景 | `VisualizerRenderer`、`VisualizerBackgroundRenderer` |
+| visualizer shared props / tuning | `tuningRegistry`，以及 visualizer 目錄下的 `definition` |
+| 某個模式 | 模式目錄下的 `entry.tsx`；內建模式的 id 清單是 `BUILTIN_VISUALIZER_MODES`（registry 啟動時和目錄核對），別信文件裡抄的列表 |
+| 字型棧 / 顏色混合 | `fontStacks`、`colorMix` |
 
 ## 持久化 / 同步 / 部署
 
-| 口头说法 | 名字 |
+| 口頭說法 | 名字 |
 | --- | --- |
-| 同步 / R2 / 主题 registry | `syncCoordinator`、`syncClient`、`syncRepository`、`settingsSnapshot`、`themeSyncRegistry` |
-| IndexedDB / 各类缓存 | `appDatabase`、`binaryAssetStore`、`coverCache`、`themeCache` |
-| Electron 主进程 / bridge | `electron/` 下的 `main.cjs`、`preload.cjs`、`stageApi.cjs`；各平台的桥在它音源模组的 main 入口（`sources/<id>/main/`） |
-| Sync Server | `sync-server/src/` 下的 `app.ts`（路由/协议）、`node.ts`、`cloudflare.ts`、`d1-emulator.ts`；Worker 包装在 `worker/index.ts` |
+| 同步 / R2 / 主題 registry | `syncCoordinator`、`syncClient`、`syncRepository`、`settingsSnapshot`、`themeSyncRegistry` |
+| IndexedDB / 各類快取 | `appDatabase`、`binaryAssetStore`、`coverCache`、`themeCache` |
+| Electron 主程序 / bridge | `electron/` 下的 `main.cjs`、`preload.cjs`、`stageApi.cjs`；各平臺的橋在它音源模組的 main 入口（`sources/<id>/main/`） |
+| Sync Server | `sync-server/src/` 下的 `app.ts`（路由/協議）、`node.ts`、`cloudflare.ts`、`d1-emulator.ts`；Worker 包裝在 `worker/index.ts` |
 | Docker Web stack | `deploy/docker/` |
 
-## 名字对不上时的判断顺序
+## 名字對不上時的判斷順序
 
-0. 说的是一个功能（某个平台、登录、探索页、某个歌词样式）→ 先找这个功能自己的目录，新代码按功能放在一起。
-1. 带“页面 / 视图 / 弹窗 / tab” → 先看 `components/app/*`，再看具体展示组件。
-2. 带“状态 / 导航 / 偏好 / 当前模式” → 先看 `hooks` 和 `stores`。
-3. 带“模型 / 装配 / 派生” → 找相邻的 `build*` / `create*`。
-4. 带“接口 / provider / 缓存 / 播放流程” → 先看 `services`；在线歌曲一律先看 `omni`。
-5. 带“类型 / 枚举 / 共享结构” → 先看 `types`。
-6. 以上都不中 → rg 全文搜这个词（含中文说法，语言文件和文档里常有）。
+0. 說的是一個功能（某個平臺、登入、探索頁、某個歌詞樣式）→ 先找這個功能自己的目錄，新程式碼按功能放在一起。
+1. 帶“頁面 / 檢視 / 彈窗 / tab” → 先看 `components/app/*`，再看具體展示元件。
+2. 帶“狀態 / 導航 / 偏好 / 當前模式” → 先看 `hooks` 和 `stores`。
+3. 帶“模型 / 裝配 / 派生” → 找相鄰的 `build*` / `create*`。
+4. 帶“接口 / provider / 快取 / 播放流程” → 先看 `services`；線上歌曲一律先看 `omni`。
+5. 帶“型別 / 列舉 / 共享結構” → 先看 `types`。
+6. 以上都不中 → rg 全文搜這個詞（含中文說法，語言檔案和文件裡常有）。
 
-## 容易搞错的几个
+## 容易搞錯的幾個
 
-- 别把首页逻辑都归给 `Home`，`buildHomeModel`、collection adapters、导航 store 各有分工。
-- 别把“右侧面板”只理解成某个 tab，入口是 `PlayerPanel` + `buildPlayerPanelModel`。
-- 别把 Navidrome 当成 Omni provider，也别让普通在线调用绕开 `omni`。
-- 别以为 `App.tsx` 里有 visualizer 模式的 switch，registry 从 `entry.tsx` 自动发现。
-- 别把精确播放时间当 React state，连续值走 MotionValue / ref / canvas。
-- 别找“统一的设置 store”，它已经按领域拆开了。
-- 别把 bravais 的「面板」当成右侧播放器面板：前者是缝展开成的列表 / 目录树（`BravaisListPanel` / `BravaisDirectoryPanel`），后者是 `PlayerPanel`。
-- 别把 bravais 的「过滤」和「全局搜索」混为一谈：过滤是命令面板内联框（`useGridCommandFilter`，会话里的过滤词），全局搜索提交后去 `SearchWorkspace`，离开墙。
-- 别在 `useLibrarySuiteStore` 的原始值上判断「当前是哪套 suite」，它可能是本构建没有的 id；用 `resolveActiveLibrarySuiteId`。
+- 別把首頁邏輯都歸給 `Home`，`buildHomeModel`、collection adapters、導航 store 各有分工。
+- 別把“右側面板”只理解成某個 tab，入口是 `PlayerPanel` + `buildPlayerPanelModel`。
+- 別把 Navidrome 當成 Omni provider，也別讓普通線上呼叫繞開 `omni`。
+- 別以為 `App.tsx` 里有 visualizer 模式的 switch，registry 從 `entry.tsx` 自動發現。
+- 別把精確播放時間當 React state，連續值走 MotionValue / ref / canvas。
+- 別找“統一的設定 store”，它已經按領域拆開了。
+- 別把 bravais 的「面板」當成右側播放器面板：前者是縫展開成的列表 / 目錄樹（`BravaisListPanel` / `BravaisDirectoryPanel`），后者是 `PlayerPanel`。
+- 別把 bravais 的「過濾」和「全域性搜尋」混為一談：過濾是命令面板內聯框（`useGridCommandFilter`，會話裡的過濾詞），全域性搜尋提交後去 `SearchWorkspace`，離開牆。
+- 別在 `useLibrarySuiteStore` 的原始值上判斷「當前是哪套 suite」，它可能是本建置沒有的 id；用 `resolveActiveLibrarySuiteId`。

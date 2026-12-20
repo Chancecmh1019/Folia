@@ -12,12 +12,12 @@ import { buildGlyphTimings, type GlyphTiming } from './reveal';
 import { MAX_WORD_SCALE, mapGlyphsToWords, segmentWords, wordJags, wordScales } from './wordStyle';
 
 // src/components/visualizer/lumiere/text/windowLines.ts
-// 歌词窗口里的一行：构建时要画字形纹理、用 pretext 量词宽排出四种版式（最贵的一步）、建精灵。
-// 窗口只在当前行附近按需构建（整首歌一个单元时也一样），所以这里分成两半：
-//   - LineMeta：每行都有、很便宜（逐字时刻、字素、关键字色），爆闪选字、光斑、时刻判断用它；
-//   - LineView：按需构建、离开窗口后释放。构建结果只由（行、种子）决定，与何时构建无关：逐字的随机量
-//     取自整个窗口共用的那条随机流，按前面各行的字数直接跳到这一行的起点（createRngAt），和从第一行起
-//     顺序构建时拿到的值完全一样。
+// 歌詞窗口裡的一行：建置時要畫字形紋理、用 pretext 量詞寬排出四種版式（最貴的一步）、建精靈。
+// 視窗只在當前行附近按需建置（整首歌一個單元時也一樣），所以這裡分成兩半：
+//   - LineMeta：每行都有、很便宜（逐字時刻、字素、關鍵字色），爆閃選字、光斑、時刻判斷用它；
+//   - LineView：按需建置、離開視窗後釋放。建置結果只由（行、種子）決定，與何時建置無關：逐字的隨機量
+//     取自整個視窗共用的那條隨機流，按前面各行的字數直接跳到這一行的起點（createRngAt），和從第一行起
+//     順序建置時拿到的值完全一樣。
 type PixiModule = typeof import('pixi.js');
 
 export interface Point {
@@ -26,19 +26,19 @@ export interface Point {
 }
 
 /**
- * 换槽位时字的飞行曲线（三次贝塞尔）。控制点按种子：有的走弧线、有的打卷成 S 形；起飞时间错开。
- * 起点与终点相同时（朝向不变）就是甩出去再绕回来的一个圈。
+ * 換槽位時字的飛行曲線（三次貝塞爾）。控制點按種子：有的走弧線、有的打捲成 S 形；起飛時間錯開。
+ * 起點與終點相同時（朝向不變）就是甩出去再繞回來的一個圈。
  */
 export interface GlyphFlight {
-    /** 两个控制点：分别相对起点与终点的偏移（逻辑像素，未缩放）。 */
+    /** 兩個控制點：分別相對起點與終點的偏移（邏輯畫素，未縮放）。 */
     c1: Point;
     c2: Point;
-    /** 在整段滑动（0..1）里何时起飞、飞多久。 */
+    /** 在整段滑動（0..1）裡何時起飛、飛多久。 */
     delay: number;
     duration: number;
-    /** 飞行途中的转动（弧度，途中最大）。 */
+    /** 飛行途中的轉動（弧度，途中最大）。 */
     spin: number;
-    /** 径迹抖动的相位。 */
+    /** 徑跡抖動的相位。 */
     wobble: number;
 }
 
@@ -48,20 +48,20 @@ export interface GlyphView {
     star: Sprite;
     timing: GlyphTiming;
     blank: boolean;
-    /** 在行里的序号：字心位置查 LineView.flow（横竖 × 单行 / 折行）。竖排时的转角。 */
+    /** 在行裡的序號：字心位置查 LineView.flow（橫豎 × 單行 / 折行）。豎排時的轉角。 */
     index: number;
     vRotation: number;
-    /** 换槽位时的飞行曲线。 */
+    /** 換槽位時的飛行曲線。 */
     flight: GlyphFlight;
-    /** 所在词的字号倍率。 */
+    /** 所在詞的字號倍率。 */
     scale: number;
-    /** 闪点相对字心的偏移（以字号为单位）、旋转与大小：按种子逐字固定，落点有上下错落。 */
+    /** 閃點相對字心的偏移（以字號為單位）、旋轉與大小：按種子逐字固定，落點有上下錯落。 */
     starShape: { dx: number; dy: number; rotation: number; size: number };
-    /** 崩解：漂离方向（单位向量）、速度倍率、转动方向；聚合：散开时的偏移（以字号为单位）；呼吸的相位。 */
+    /** 崩解：漂離方向（單位向量）、速度倍率、轉動方向；聚合：散開時的偏移（以字號為單位）；呼吸的相位。 */
     drift: { dx: number; dy: number; speed: number; spin: number };
     scatter: Point;
     phase: number;
-    /** 关键字色（不是关键字为 null）与它在当前光色下的几种颜色（光色变了才重算）。 */
+    /** 關鍵字色（不是關鍵字為 null）與它在當前光色下的幾種顏色（光色變了才重算）。 */
     keyword: Rgb | null;
     tints: KeywordTints | null;
 }
@@ -71,11 +71,11 @@ export interface Slot {
     dy: number;
     scale: number;
     alpha: number;
-    /** 朝向：0 横排，1 竖排。 */
+    /** 朝向：0 橫排，1 豎排。 */
     orient: number;
-    /** 整行的倾斜（弧度）。 */
+    /** 整行的傾斜（弧度）。 */
     rotation: number;
-    /** 0 单行，1 折成两行（两列）。 */
+    /** 0 單行，1 折成兩行（兩列）。 */
     wrap: number;
 }
 
@@ -83,47 +83,47 @@ export interface LineView {
     index: number;
     line: Line;
     layout: GlyphLine;
-    /** 字、光晕、闪点各一个容器（按行号排在各自的层里，画的先后与构建顺序无关）。 */
+    /** 字、光暈、閃點各一個容器（按行號排在各自的層裡，畫的先後與建置順序無關）。 */
     holder: Container;
     haloLayer: Container;
     starLayer: Container;
     glyphs: GlyphView[];
     keywordGlyphs: GlyphView[];
-    /** 四种排版（横竖 × 单行 / 折行）：字心位置、光斑路径与整块尺寸（逻辑像素，含词的字号差异）。 */
+    /** 四種排版（橫豎 × 單行 / 折行）：字心位置、光斑路徑與整塊尺寸（邏輯畫素，含詞的字號差異）。 */
     flow: LineFlow;
-    /** 纵横交错时这一行在各个相对位置（−2..2，不含 0）上的落点。 */
+    /** 縱橫交錯時這一行在各個相對位置（−2..2，不含 0）上的落點。 */
     placements: Map<number, Slot>;
-    /** 追字光斑（每行一个，换行时两行的光斑各自淡入淡出，不会跳）。 */
+    /** 追字光斑（每行一個，換行時兩行的光斑各自淡入淡出，不會跳）。 */
     spot: Sprite;
-    /** 第一个字开始、最后一个字结束的时刻。 */
+    /** 第一個字開始、最後一個字結束的時刻。 */
     singStart: number;
     singEnd: number;
-    /** 错落：每行一个稳定的偏移（高度单位；横排时横向、竖排时纵向）。 */
+    /** 錯落：每行一個穩定的偏移（高度單位；橫排時橫向、豎排時縱向）。 */
     jitter: number;
-    /** 持续漂移：恒定速度（高度单位 / 秒）、绕行与摆动的相位。 */
+    /** 持續漂移：恆定速度（高度單位 / 秒）、繞行與擺動的相位。 */
     velocity: Point;
     motionPhase: number;
 }
 
-/** 每个字、每行（字之后）从窗口随机流里取几个值：改了 buildLineView 里的取值就要同步改这里（单测会查）。 */
+/** 每個字、每行（字之後）從視窗隨機流裡取幾個值：改了 buildLineView 裡的取值就要同步改這裡（單測會查）。 */
 export const GLYPH_RANDOM_DRAWS = 19;
 export const LINE_RANDOM_DRAWS = 4;
 
-/** 每行都有的便宜信息（逐字时刻与关键字色第一次用到时才算）。 */
+/** 每行都有的便宜資訊（逐字時刻與關鍵字色第一次用到時才算）。 */
 export interface LineMeta {
     line: Line;
     graphemes: string[];
-    /** 这一行在窗口随机流里的起点（前面各行一共取了几个值）。 */
+    /** 這一行在視窗隨機流裡的起點（前面各行一共取了幾個值）。 */
     randomOffset: number;
     timing: LineTiming | undefined;
-    /** 关键字色（没有关键字时为 null）。 */
+    /** 關鍵字色（沒有關鍵字時為 null）。 */
     keywordColors: Array<Rgb | null> | null | undefined;
 }
 
 export interface LineTiming {
-    /** 逐字（字素）的点亮时刻；缺的按整行。 */
+    /** 逐字（字素）的點亮時刻；缺的按整行。 */
     timings: GlyphTiming[];
-    /** 第一个字开始、最后一个字结束的时刻（空白不算）。 */
+    /** 第一個字開始、最後一個字結束的時刻（空白不算）。 */
     singStart: number;
     singEnd: number;
 }
@@ -138,7 +138,7 @@ export const buildLineMetas = (lines: readonly Line[]): LineMeta[] => {
     });
 };
 
-/** 某行的逐字时刻（第一次用到时算，之后缓存）。 */
+/** 某行的逐字時刻（第一次用到時算，之後快取）。 */
 export const lineTimingOf = (meta: LineMeta): LineTiming => {
     if (!meta.timing) {
         const { line, graphemes } = meta;
@@ -153,7 +153,7 @@ export const lineTimingOf = (meta: LineMeta): LineTiming => {
     return meta.timing;
 };
 
-/** 某行的关键字色（第一次用到时匹配，之后缓存）。 */
+/** 某行的關鍵字色（第一次用到時匹配，之後快取）。 */
 export const keywordColorsOf = (meta: LineMeta, keywords: readonly WordColorMatcher[] | undefined) => {
     if (meta.keywordColors === undefined) {
         meta.keywordColors = keywords && keywords.length > 0 ? resolveGlyphKeywordColors(meta.line.fullText, keywords) : null;
@@ -178,14 +178,14 @@ export interface LineBuildContext {
 }
 
 /**
- * 构建第 lineIndex 行（不挂到任何层上，由窗口按行号插进去）。rng 必须已经跳到这一行的起点（meta.randomOffset），
- * 取值的个数固定为 GLYPH_RANDOM_DRAWS × 字数 + LINE_RANDOM_DRAWS。
+ * 建置第 lineIndex 行（不掛到任何層上，由視窗按行號插進去）。rng 必須已經跳到這一行的起點（meta.randomOffset），
+ * 取值的個數固定為 GLYPH_RANDOM_DRAWS × 字數 + LINE_RANDOM_DRAWS。
  */
 export const buildLineView = (context: LineBuildContext, lineIndex: number, meta: LineMeta, rng: () => number): LineView => {
     const { pixi, heroPx, sprites } = context;
     const { line } = meta;
     const { timings, singStart, singEnd } = lineTimingOf(meta);
-    // 字形纹理按最大的词字号画，放大的词只缩小不放大。
+    // 字形紋理按最大的詞字號畫，放大的詞只縮小不放大。
     const layout = buildGlyphLine(pixi, {
         text: line.fullText,
         fontPx: heroPx * MAX_WORD_SCALE,
@@ -196,7 +196,7 @@ export const buildLineView = (context: LineBuildContext, lineIndex: number, meta
     });
     const keywordColors = keywordColorsOf(meta, context.keywords);
 
-    // 分词与字号：每个字归到一个词，带上那个词的字号倍率与错落。
+    // 分詞與字號：每個字歸到一個詞，帶上那個詞的字號倍率與錯落。
     const words = segmentWords(line);
     const wordSeed = `${context.seed}:${lineIndex}:${line.fullText}`;
     const scales = wordScales(words, wordSeed);
@@ -205,8 +205,8 @@ export const buildLineView = (context: LineBuildContext, lineIndex: number, meta
     const glyphScale = (index: number) => scales[wordOf[index]!] ?? 1;
     const glyphJag = (index: number) => (jags[wordOf[index]!] ?? 0) * heroPx;
 
-    // 横排：按词字号推进，基线对齐（小字往下沉一点），每个词再上下错开；竖排：按列推进，居中对齐，每个词左右错开。
-    // 词宽用 pretext 量，太长时折成两行 / 两列（lineWrap），四种排版一次算好。
+    // 橫排：按詞字號推進，基線對齊（小字往下沉一點），每個詞再上下錯開；豎排：按列推進，居中對齊，每個詞左右錯開。
+    // 詞寬用 pretext 量，太長時折成兩行 / 兩列（lineWrap），四種排版一次算好。
     const flow = flowLine(
         context.measurer,
         layout.glyphs.map((slice, index) => ({
@@ -228,12 +228,12 @@ export const buildLineView = (context: LineBuildContext, lineIndex: number, meta
         const glyph = new pixi.Sprite(slice.texture);
         glyph.anchor.set(slice.anchorX, slice.anchorY);
         holder.addChild(glyph);
-        // 飞行曲线：第一个控制点朝随机方向甩出去，第二个在它的基础上转过半圈左右（弧线或 S 形、打卷）。
+        // 飛行曲線：第一個控制點朝隨機方向甩出去，第二個在它的基礎上轉過半圈左右（弧線或 S 形、打卷）。
         const a1 = rng() * Math.PI * 2;
         const a2 = a1 + Math.PI * (rng() < 0.5 ? 0.5 : 1.5) + (rng() - 0.5) * 0.8;
         const m1 = heroPx * (1.6 + rng() * 3.2);
         const m2 = heroPx * (1 + rng() * 2.6);
-        // 起飞时刻与飞行时长在整段滑动里铺开（delay + duration ≤ 1，滑动结束时一定到位）。
+        // 起飛時刻與飛行時長在整段滑動裡鋪開（delay + duration ≤ 1，滑動結束時一定到位）。
         const duration = 0.45 + rng() * 0.4;
         const flight: GlyphFlight = {
             c1: { x: Math.cos(a1) * m1, y: Math.sin(a1) * m1 },
@@ -254,7 +254,7 @@ export const buildLineView = (context: LineBuildContext, lineIndex: number, meta
             halo.visible = false;
             star.visible = false;
         }
-        // 漂离方向：多数向上（烟往上走），左右散开。
+        // 漂離方向：多數向上（煙往上走），左右散開。
         const angle = -Math.PI / 2 + (rng() - 0.5) * 2.2;
         const scatterAngle = rng() * Math.PI * 2;
         const scatterDistance = 0.6 + rng() * 1.4;
@@ -270,7 +270,7 @@ export const buildLineView = (context: LineBuildContext, lineIndex: number, meta
             scale: glyphScale(index),
             starShape: {
                 dx: -0.15 + rng() * 0.5,
-                // 上下随机：多数落在字的上半，少数压到字脚下。
+                // 上下隨機：多數落在字的上半，少數壓到字腳下。
                 dy: -0.62 + rng() ** 1.4 * 0.9,
                 rotation: (rng() - 0.5) * 0.5,
                 size: 0.65 + rng() * 0.7,
@@ -295,7 +295,7 @@ export const buildLineView = (context: LineBuildContext, lineIndex: number, meta
         glyphs,
         keywordGlyphs: glyphs.filter(glyph => glyph.keyword !== null),
         flow,
-        // 落点用单独的随机流：排版换来换去时，别的随机量不受影响。
+        // 落點用單獨的隨機流：排版換來換去時，別的隨機量不受影響。
         placements: context.placementsOf(lineIndex),
         spot,
         singStart,

@@ -5,13 +5,13 @@ import { onAccentColor } from '../modal/settings/kit/kitTheme';
 import { resolvePlatformMark } from './resolvePlatformMark';
 
 // src/components/login/PlatformMark.tsx
-// 平台的记号和账号的头像，登录窗口、主页的登录按钮、切换器和控制面板的账号页都画这两样。
-// 记号上的黄点是「这个平台的登录失效了」。角上的小记号和黄点外面那一圈，颜色取所在表面的
-// `--login-edge`（没有设就是卡片的颜色）。
+// 平臺的記號和賬號的頭像，登入視窗、主頁的登入按鈕、切換器和控制面板的賬號頁都畫這兩樣。
+// 記號上的黃點是「這個平臺的登入失效了」。角上的小記號和黃點外面那一圈，顏色取所在表面的
+// `--login-edge`（沒有設就是卡片的顏色）。
 
 const EDGE = '0 0 0 2px var(--login-edge, var(--st-card))';
 
-/** 一个平台的记号的字和颜色，连同画在这种颜色上的字的颜色。 */
+/** 一個平臺的記號的字和顏色，連同畫在這種顏色上的字的顏色。 */
 export const platformMarkOf = (providerId: OnlineProviderId, label?: string) => {
     const mark = resolvePlatformMark(omni.getProviderMark(providerId), label ?? omni.getProviderLabel(providerId));
     return { ...mark, onColor: onAccentColor(mark.color) };
@@ -19,7 +19,7 @@ export const platformMarkOf = (providerId: OnlineProviderId, label?: string) => 
 
 type PlatformMarkProps = {
     providerId: OnlineProviderId;
-    /** 平台的短名；没有声明记号的平台从它取字。 */
+    /** 平臺的短名；沒有宣告記號的平臺從它取字。 */
     label?: string;
     size: number;
     ranOut?: boolean;
@@ -43,8 +43,8 @@ export const PlatformMark: React.FC<PlatformMarkProps> = ({ providerId, label, s
 };
 
 /**
- * 账号头像的地址。网页端把 http 的地址换成 https（https 的页面不让载 http 的图）；桌面端原样用，
- * 有的平台的头像只在 http 上。
+ * 賬號頭像的地址。網頁端把 http 的地址換成 https（https 的頁面不讓載 http 的圖）；桌面端原樣用，
+ * 有的平臺的頭像只在 http 上。
  */
 export const accountPictureSrc = (avatarUrl: string, inDesktopApp: boolean): string => (
     inDesktopApp ? avatarUrl : avatarUrl.replace(/^http:/, 'https:')
@@ -53,10 +53,10 @@ export const accountPictureSrc = (avatarUrl: string, inDesktopApp: boolean): str
 type AccountPictureProps = {
     user: ProviderUser;
     size: number;
-    /** 给了就在角上画这个平台的记号。 */
+    /** 給了就在角上畫這個平臺的記號。 */
     providerId?: OnlineProviderId;
     ranOut?: boolean;
-    /** 角上那个记号的元素：登录成功的动画让它一路显出来。 */
+    /** 角上那個記號的元素：登入成功的動畫讓它一路顯出來。 */
     cornerRef?: React.Ref<HTMLSpanElement>;
 };
 

@@ -2,12 +2,12 @@ import { parseScopeName, scopeLabel, scopeNameHelp } from './catalogue.mjs';
 import { covenPath, nowIso, parseArgs, readJson, splitList, writeJson } from './common.mjs';
 import { riskOf } from './risk.mjs';
 // packages/coven/src/scope.mjs
-// 范围（HD1）：从适配层的来源取一批条目，逐条算出风险级，存成 .coven/scopes/<名字>.json。
-// 范围名用音乐体裁：<体裁> 或 <体裁>-<标题>，体裁按这次清理的性质挑（catalogue.mjs 的 GENRES）。
-// 来源和它们的选项由适配层定（Folia：baseline 收 --codes，lint 收 --rules、--paths）。用法见 usage（coven scope --help）。
+// 範圍（HD1）：從適配層的來源取一批條目，逐條算出風險級，存成 .coven/scopes/<名字>.json。
+// 範圍名用音樂體裁：<體裁> 或 <體裁>-<標題>，體裁按這次清理的性質挑（catalogue.mjs 的 GENRES）。
+// 來源和它們的選項由適配層定（Folia：baseline 收 --codes，lint 收 --rules、--paths）。用法見 usage（coven scope --help）。
 
 /**
- * 从适配层的来源生成范围条目，补上风险级和敏感原因。
+ * 從適配層的來源生成範圍條目，補上風險級和敏感原因。
  * @param {any} adapter
  * @param {{ root: string, sources: string[], options: Record<string, string[]>, riskRules: object }} input
  */

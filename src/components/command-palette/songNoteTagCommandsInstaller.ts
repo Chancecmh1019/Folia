@@ -8,16 +8,16 @@ import { setSongNoteTagCommands } from './commandRegistry';
 import type { CommandPaletteCommand } from './types';
 
 // src/components/command-palette/songNoteTagCommandsInstaller.ts
-// 命令 #标签（plan/music-notes-integration-plan.md「命令」）：每个标签一条命令，标题就是「#标签」，在命令面板里打 #夜车 就找得到；
-// 执行打开速记簿「时刻」展开整页，滚到那一组。标签变了（打上、改名、删掉，本窗口或别的窗口）、换了界面语言时整批换一遍。
-// 标签是用户写的字，标题不当翻译键（textSource: 'runtime'）。
+// 命令 #標籤（plan/music-notes-integration-plan.md「命令」）：每個標籤一條命令，標題就是「#標籤」，在命令面板裡打 #夜車 就找得到；
+// 執行開啟速記簿「時刻」展開整頁，滾到那一組。標籤變了（打上、改名、刪掉，本視窗或別的視窗）、換了介面語言時整批換一遍。
+// 標籤是使用者寫的字，標題不當翻譯鍵（textSource: 'runtime'）。
 
 let installed = false;
 let sequence = 0;
 
 /**
- * 命令 id：标签的 key 是用户写的字，不直接拼进 id（i18n 键里的点、冒号会被当成分隔符），拼它的散列。按 key 算，
- * 标签换了先后 id 不变（命令的使用频次、最近用过跟着标签走）；改了名就是另一条命令。
+ * 命令 id：標籤的 key 是使用者寫的字，不直接拼進 id（i18n 鍵裡的點、冒號會被當成分隔符），拼它的雜湊。按 key 算，
+ * 標籤換了先後 id 不變（命令的使用頻次、最近用過跟著標籤走）；改了名就是另一條命令。
  */
 export const songNoteTagCommandId = (tagKey: string) => {
     let hash = 5381;
@@ -25,9 +25,9 @@ export const songNoteTagCommandId = (tagKey: string) => {
     return `song-notes-tag-${hash.toString(36)}`;
 };
 
-/** 这些标签的命令（导出给单测）。counts：每个标签下几首。 */
+/** 這些標籤的命令（匯出給單測）。counts：每個標籤下幾首。 */
 export const buildSongNoteTagCommands = (tags: readonly SongNoteTag[], counts: ReadonlyMap<string, number>): CommandPaletteCommand[] => {
-    // 两个标签散列撞了（极少）：后一个加个后缀，命令表里 id 不能重。
+    // 兩個標籤雜湊撞了（極少）：後一個加個字尾，命令表裡 id 不能重。
     const taken = new Set<string>();
     return tags.flatMap(tag => {
         const count = counts.get(tag.key) ?? 0;
@@ -41,7 +41,7 @@ export const buildSongNoteTagCommands = (tags: readonly SongNoteTag[], counts: R
             title: `#${tag.name}`,
             description: i18n.t('songNotes.tagCommandDescription', { count }),
             textSource: 'runtime',
-            keywords: [`#${tag.name}`, tag.name, tag.key, 'tag', '标签'],
+            keywords: [`#${tag.name}`, tag.name, tag.key, 'tag', '標籤'],
             icon: Hash,
             execute: () => {
                 openSongNoteTag(tag.key);
@@ -54,16 +54,16 @@ export const buildSongNoteTagCommands = (tags: readonly SongNoteTag[], counts: R
 const install = async () => {
     const mine = (sequence += 1);
     const [tags, counts] = await Promise.all([listSongNoteTags(), countSongNoteTags()]);
-    // 读的途中又变了：让后一次装。
+    // 讀的途中又變了：讓後一次裝。
     if (mine !== sequence) return;
     setSongNoteTagCommands(buildSongNoteTagCommands(tags, counts));
 };
 
-/** 装上 #标签 命令，并跟着标签的变化、界面语言换。只在主窗口装一次。 */
+/** 裝上 #標籤 命令，並跟著標籤的變化、介面語言換。只在主視窗裝一次。 */
 export const installSongNoteTagCommands = (): void => {
     if (installed) return;
     installed = true;
-    // 第一次等空闲时再读库，不和启动抢。
+    // 第一次等空閒時再讀庫，不和啟動搶。
     const first = () => void install();
     if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(first, { timeout: 4000 });
     else window.setTimeout(first, 1500);

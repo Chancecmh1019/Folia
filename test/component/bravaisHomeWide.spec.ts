@@ -6,11 +6,11 @@ import '../../dev/probes/homeBehavior/probeApi';
 import { BRAVAIS_NARROW_SEAM_VIEWPORT, homeGroupTab } from './bravaisHomeNav';
 
 // test/component/bravaisHomeWide.spec.ts
-// 首页宽信息条（home-wide，视口 ≥ 1100px，272px；设计稿 §10.5「首页宽信息条」）的组件用例。组件测试默认 1440×1100，
-// 首页画的就是宽版；按窄缝写的用例钉在 BRAVAIS_NARROW_SEAM_VIEWPORT。homeBehavior 探针里在线平台是登录着的
-// （PROBE_PROVIDER_A），没登录时的腰封见 accountBehavior.spec.ts。
-// 覆盖：宽度与退回窄缝、本页工具里「过滤当前页」「有限墙模式」排最前、有限墙开关、登录后的头像按钮（在线与 Folia 页签都有）、
-// 「⋯」菜单盖在本页工具上面。
+// 首頁寬資訊條（home-wide，視口 ≥ 1100px，272px；設計稿 §10.5「首頁寬資訊條」）的元件用例。元件測試預設 1440×1100，
+// 首頁畫的就是寬版；按窄縫寫的用例釘在 BRAVAIS_NARROW_SEAM_VIEWPORT。homeBehavior 探針裡線上平臺是登入著的
+// （PROBE_PROVIDER_A），沒登入時的腰封見 accountBehavior.spec.ts。
+// 覆蓋：寬度與退回窄縫、本頁工具裡「過濾當前頁」「有限牆模式」排最前、有限牆開關、登入後的頭像按鈕（線上與 Folia 頁籤都有）、
+// 「⋯」選單蓋在本頁工具上面。
 
 const stage = (page: Page) => page.locator('[data-library-stage="bravais"]');
 const seam = (page: Page) => page.locator('[data-bravais-seam]');
@@ -27,7 +27,7 @@ const mountBravais = async (mount: (id: string) => Promise<unknown>, page: Page)
     await settled(page);
 };
 
-/** 缝开到目标宽度、里面的翻转放完。 */
+/** 縫開到目標寬度、裡面的翻轉放完。 */
 const expectWidth = async (page: Page, width: number) => {
     await expect.poll(async () => Math.round((await seam(page).boundingBox())?.width ?? 0)).toBe(width);
     await expect(seam(page).locator('[data-bravais-seam-flip]')).toHaveCount(0);
@@ -59,7 +59,7 @@ test.describe('[bravais-only] the wide home seam', () => {
         await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'home-wide');
         await expectWidth(page, 272);
         await expect(wide(page)).toBeVisible();
-        // 书背的页签写全名（不走窄缝的缩短阶梯）：字就是悬停提示里的全名。
+        // 書背的頁簽寫全名（不走窄縫的縮短階梯）：字就是懸停提示裡的全名。
         const local = homeGroupTab(page, 'local');
         await expect(local).toHaveText((await local.getAttribute('title'))!);
 
@@ -113,13 +113,13 @@ test.describe('[bravais-only] the wide home seam', () => {
         await expect(wide(page).locator('.bravais-wide-rail-foot [data-bravais-account-toggle="strip"]')).toBeVisible();
     });
 
-    // 「⋯」菜单从书背往目录页伸：它在本页工具上面，伸过去的那一截点得到菜单项，不会点穿到本页工具。
+    // 「⋯」選單從書背往目錄頁伸：它在本頁工具上面，伸過去的那一截點得到選單項，不會點穿到本頁工具。
     test('the more menu reaches over the page tools and stays on top of them', async ({ page }) => {
         await homeGroupTab(page, 'local').click();
         await expect(stage(page)).toHaveAttribute('data-bravais-layer', 'home:local');
         await settled(page);
         await expectWidth(page, 272);
-        // 有当前歌曲时「⋯」里有「回到播放页」（本地页签的本页工具都排进了目录页，没歌时「⋯」整个不画）。
+        // 有當前歌曲時「⋯」裡有「回到播放頁」（本地頁籤的本頁工具都排進了目錄頁，沒歌時「⋯」整個不畫）。
         await page.evaluate(() => window.__homeProbe!.setNowPlaying('online:probe:loaded', false));
         const more = wide(page).locator('.bravais-seam-tools [data-bravais-seam-action="more"]');
         await expect(more).toBeVisible();
@@ -131,7 +131,7 @@ test.describe('[bravais-only] the wide home seam', () => {
         const pageFoot = (await wide(page).locator('.bravais-wide-page-foot').boundingBox())!;
         const top = Math.max(menuBox.y, pageFoot.y);
         const bottom = Math.min(menuBox.y + menuBox.height, pageFoot.y + pageFoot.height);
-        // 菜单确实伸进了右栏页脚（横竖都有重叠），重叠处最上面的是菜单。
+        // 選單確實伸進了右欄頁尾（橫豎都有重疊），重疊處最上面的是選單。
         expect(bottom).toBeGreaterThan(top + 4);
         expect(menuBox.x + menuBox.width).toBeGreaterThan(pageFoot.x + 8);
         const probe = { x: Math.min(menuBox.x + menuBox.width, pageFoot.x + pageFoot.width) - 8, y: (top + bottom) / 2 };

@@ -7,17 +7,17 @@ import { resolveReducedMotion, useMotionSettingsStore } from '../../../stores/us
 import { useWallHandoffStore } from '../../../stores/useWallHandoffStore';
 
 // src/components/app/presentation/wallHandoffDirector.ts
-// 翻牌交接的 director：在视图切换的**同一刻**（zustand 的 subscribe 在 setState 里同步回调，早于 React 重渲染）决定
-// 要不要开一次交接会话，这样 App 在切到新视图的第一次渲染里就知道首页层 / Lattice 要不要留着，不会先卸载再补救。
-// - 首页 → Lattice：首页墙登记了 peer 且此刻能交接（bravais 的 stage 正画着、可交互）才开；否则（grid、grid 回退的层、
-//   设置弹窗盖着）照旧。
-// - Lattice → 首页：生效 suite 的 stage 声明了 stageWallHandoff、Lattice 正挂着才开；grid / TUI 照旧（Lattice 整层淡出）。
-// - 交接途中视图又切走（回到原处、去播放页）：放弃这次交接，两边各自复原，不在途中再开一次。
-// 播放页 ↔ Lattice 不经过这里。降低动态效果（Lattice 一面，或首页墙自己的换层转场降级）时会话是淡入淡出交叉。
+// 翻牌交接的 director：在檢視切換的**同一刻**（zustand 的 subscribe 在 setState 裡同步回撥，早於 React 重渲染）決定
+// 要不要開一次交接會話，這樣 App 在切到新檢視的第一次渲染裡就知道首頁層 / Lattice 要不要留著，不會先解除安裝再補救。
+// - 首頁 → Lattice：首頁牆登記了 peer 且此刻能交接（bravais 的 stage 正畫著、可互動）才開；否則（grid、grid 回退的層、
+//   設定彈窗蓋著）照舊。
+// - Lattice → 首頁：生效 suite 的 stage 聲明瞭 stageWallHandoff、Lattice 正掛著才開；grid / TUI 照舊（Lattice 整層淡出）。
+// - 交接途中檢視又切走（回到原處、去播放頁）：放棄這次交接，兩邊各自復原，不在途中再開一次。
+// 播放頁 ↔ Lattice 不經過這裡。降低動態效果（Lattice 一面，或首頁牆自己的換層轉場降級）時會話是淡入淡出交叉。
 
 const isLatticeReduced = () => resolveReducedMotion(useMotionSettingsStore.getState(), 'lattice');
 
-/** 一次视图切换（from → to）要不要开 / 放弃交接。 */
+/** 一次檢視切換（from → to）要不要開 / 放棄交接。 */
 export const handleWallHandoffViewChange = (from: AppView, to: AppView) => {
     const store = useWallHandoffStore.getState();
     const { session } = store;
@@ -48,7 +48,7 @@ export const handleWallHandoffViewChange = (from: AppView, to: AppView) => {
     }
 };
 
-/** App 装一次：订阅视图 store 的切换。 */
+/** App 裝一次：訂閱檢視 store 的切換。 */
 export const useWallHandoffDirector = () => {
     useEffect(() => {
         const unsubscribe = useAppViewStore.subscribe((state, previous) => {

@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.hoisted(() => {
-    // jsdom 环境下 node 自带的 localStorage 占位没有 getItem，i18n 初始化会直接抛。
+    // jsdom 環境下 node 自帶的 localStorage 佔位沒有 getItem，i18n 初始化會直接拋。
     const entries = new Map<string, string>();
     Object.defineProperty(globalThis, 'localStorage', {
         value: {
@@ -34,13 +34,13 @@ import {
 import { useBravaisUiStore } from '@/library/suites/bravais/bravaisUiStore';
 
 // test/unit/library/bravais/bravaisPanelNavigation.test.ts
-// bravais 列表面板的 history 记录（suite 直接 pushState：当前记录 + bravaisPanel 标记、appHistoryIndex + 1）与 N1 的
-// 导航层（真实 useAppNavigation + jsdom history + 历史日志）共存：
-// - 面板记录沿用当前记录的 appHistorySession，日志认它是本会话的记录；
-// - 面板开着时点到上一层（折叠往返）要连面板记录一起退、落到上一层，弹栈通知一次（stage 的反向翻牌一次）；
-// - 应用内返回仍先关面板（只退一步，栈不变，不算弹栈）；
-// - 面包屑跳层落在目标层的第一条记录上，不落在它的面板记录上。
-// stage 的 popstate 监听在这里由 syncPanelWithHistory 代替（stage 里就是它）。
+// bravais 列表面板的 history 記錄（suite 直接 pushState：當前記錄 + bravaisPanel 標記、appHistoryIndex + 1）與 N1 的
+// 導航層（真實 useAppNavigation + jsdom history + 歷史日誌）共存：
+// - 面板記錄沿用當前記錄的 appHistorySession，日誌認它是本會話的記錄；
+// - 面板開著時點到上一層（摺疊往返）要連面板記錄一起退、落到上一層，彈棧通知一次（stage 的反向翻牌一次）；
+// - 應用內返回仍先關面板（只退一步，棧不變，不算彈棧）；
+// - 麵包屑跳層落在目標層的第一條記錄上，不落在它的面板記錄上。
+// stage 的 popstate 監聽在這裡由 syncPanelWithHistory 代替（stage 裡就是它）。
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -71,7 +71,7 @@ const stackIds = () => useCollectionNavigationStore.getState().snapshot?.stack.m
 const historyState = () => window.history.state as NavigationHistoryState & { bravaisPanel?: string };
 const historyIds = () => historyState().collection?.stack.map(collection => String(collection.id)) ?? [];
 const panelFor = () => useBravaisUiStore.getState().panelFor;
-/** history.back / go 的 popstate 是异步的：等它落地。 */
+/** history.back / go 的 popstate 是非同步的：等它落地。 */
 const settle = () => act(async () => {
     for (let i = 0; i < 5; i += 1) await new Promise(resolve => setTimeout(resolve, 0));
 });
@@ -84,7 +84,7 @@ beforeEach(() => {
     useBravaisUiStore.setState({ panelFor: null });
     pops.mockReset();
     unsubscribe = subscribeCollectionPop(pops);
-    // stage 的 popstate 监听：面板开合跟着当前记录上的标记走。
+    // stage 的 popstate 監聽：面板開合跟著當前記錄上的標記走。
     window.addEventListener('popstate', syncPanelWithHistory);
     container = document.createElement('div');
     reactRoot = createRoot(container);
@@ -99,7 +99,7 @@ afterEach(async () => {
     await settle();
 });
 
-/** 首页 → 歌单 → 专辑 → 歌手。 */
+/** 首頁 → 歌單 → 專輯 → 歌手。 */
 const openThreeLayers = () => {
     run(() => navigation.navigateToCollection(root, 'home'));
     run(() => navigation.pushCollection(album));
@@ -134,7 +134,7 @@ describe('bravais list panel records under N1', () => {
         expect(historyState().appHistoryIndex).toBe(albumIndex);
         expect(readPanelHistoryMarker()).toBeNull();
         expect(panelFor()).toBeNull();
-        // 一次弹栈通知（宿主 beforeBack 一次；bravais 的 stage 看到深度变浅，按返回翻一次）。
+        // 一次彈棧通知（宿主 beforeBack 一次；bravais 的 stage 看到深度變淺，按返回翻一次）。
         expect(pops).toHaveBeenCalledTimes(1);
     });
 
@@ -163,10 +163,10 @@ describe('bravais list panel records under N1', () => {
         await settle();
         expect(stackIds()).toEqual(['root', 'skyline', 'polaris']);
         expect(panelFor()).toBeNull();
-        // 同一个栈：不算弹栈（没有弹栈通知，suite 不跑 beforeBack）。
+        // 同一個棧：不算彈棧（沒有彈棧通知，suite 不跑 beforeBack）。
         expect(pops).not.toHaveBeenCalled();
 
-        // 关掉之后的折叠往返就是普通的一步返回。
+        // 關掉之後的摺疊往返就是普通的一步返回。
         const back = vi.spyOn(window.history, 'back');
         run(() => navigation.pushCollection(album));
         expect(back).toHaveBeenCalledTimes(1);

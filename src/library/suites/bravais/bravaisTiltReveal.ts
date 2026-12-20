@@ -3,20 +3,20 @@ import { getViewLineX, type WallViewCenter } from '../../../components/wall/wall
 import { computeBravaisFrame, rotateAround, seamEdgeFor, seamPlanEdge, type BravaisFrameInput } from './bravaisFrame';
 
 // src/library/suites/bravais/bravaisTiltReveal.ts
-// 整层倾斜着时（歌手页 / 专辑页的海报，以及 BRAVAIS_TILT_DEG 里给了角度的首页、集合页）键盘焦点与聚焦卡的相机让位。
-// 普通的 resolveRevealCenter 按没倾斜的屏幕算，而倾斜时整层绕缝的右缘转；海报本身也是墙上的一道缝（跟着相机走，贴着视口
-// 左边，往右挪就被挤窄）。这里按真正画出来的样子（computeBravaisFrame 的两半墙偏移与倾斜）量磁贴在屏幕上的外接框，求让它
-// 完整可见的最小相机移动；能让缝保持整条张开时优先那样（往回走时缝重新张开），放不下才挤窄它——和拖动时一样。
+// 整層傾斜著時（歌手頁 / 專輯頁的海報，以及 BRAVAIS_TILT_DEG 裡給了角度的首頁、集合頁）鍵盤焦點與聚焦卡的相機讓位。
+// 普通的 resolveRevealCenter 按沒傾斜的螢幕算，而傾斜時整層繞縫的右緣轉；海報本身也是牆上的一道縫（跟著相機走，貼著視口
+// 左邊，往右挪就被擠窄）。這裡按真正畫出來的樣子（computeBravaisFrame 的兩半牆偏移與傾斜）量磁貼在螢幕上的外接框，求讓它
+// 完整可見的最小相機移動；能讓縫保持整條張開時優先那樣（往回走時縫重新張開），放不下才擠窄它——和拖動時一樣。
 
 type TiltedRevealInput = {
     rect: RevealRect;
-    /** 此刻的帧输入（含视图中心、锚点、开口、倾斜）；只换 center 重算。 */
+    /** 此刻的幀輸入（含檢視中心、錨點、開口、傾斜）；只換 center 重算。 */
     frame: BravaisFrameInput;
-    /** 缝张开后的宽度（屏幕 px；开口补间中按张开后的算）。 */
+    /** 縫張開後的寬度（螢幕 px；開口補間中按張開後的算）。 */
     seamWidth: number;
-    /** 磁贴四周留的屏幕边距。 */
+    /** 磁貼四周留的螢幕邊距。 */
     pad: number;
-    /** 磁贴底边要高过的距离（播放条安全区）。 */
+    /** 磁貼底邊要高過的距離（播放條安全區）。 */
     bottomInset: number;
 };
 
@@ -25,7 +25,7 @@ type Box = { left: number; right: number; top: number; bottom: number };
 const ITERATIONS = 8;
 const TOLERANCE_PX = 0.5;
 
-/** 世界矩形按此刻的帧画到屏幕上（含两半墙的让位与倾斜）后的外接框。 */
+/** 世界矩形按此刻的幀畫到螢幕上（含兩半牆的讓位與傾斜）後的外接框。 */
 export const tiltedScreenBox = (rect: RevealRect, frame: BravaisFrameInput): Box => {
     const drawn = computeBravaisFrame(frame);
     const half = frame.anchorX !== null && rect.x + rect.width / 2 < frame.anchorX ? drawn.left : drawn.right;
@@ -39,7 +39,7 @@ export const tiltedScreenBox = (rect: RevealRect, frame: BravaisFrameInput): Box
     return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
 };
 
-/** 外接框要挪多少（屏幕 px）才落进 [low, high]；比区间还大时居中。 */
+/** 外接框要挪多少（螢幕 px）才落進 [low, high]；比區間還大時居中。 */
 const shiftInto = (start: number, end: number, low: number, high: number) => {
     if (end - start > high - low) return (low + high) / 2 - (start + end) / 2;
     if (start < low) return low - start;
@@ -48,8 +48,8 @@ const shiftInto = (start: number, end: number, low: number, high: number) => {
 };
 
 /**
- * 从 center 出发，按画出来的外接框反复修正：横向相机移动在屏幕上是纯横移（倾斜的支点跟着缝一起走），纵向移动沿倾斜后的
- * 竖直方向走、顺带一点横移，下一轮再补；缝被挤窄时支点也会动，所以迭代到不用再挪为止。lockX 时只上下挪。
+ * 從 center 出發，按畫出來的外接框反覆修正：橫向相機移動在螢幕上是純橫移（傾斜的支點跟著縫一起走），縱向移動沿傾斜後的
+ * 豎直方向走、順帶一點橫移，下一輪再補；縫被擠窄時支點也會動，所以迭代到不用再挪為止。lockX 時只上下挪。
  */
 const solve = (input: TiltedRevealInput, center: WallViewCenter, lockX: boolean) => {
     const { rect, frame, pad, bottomInset } = input;
@@ -73,15 +73,15 @@ const solve = (input: TiltedRevealInput, center: WallViewCenter, lockX: boolean)
 };
 
 /**
- * 整层倾斜着时让 rect 完整可见的视图中心，从 frame.center 出发挪得最少；已经可见时原样返回。要把磁贴放到屏幕中间（定位）
- * 时，调用方把 frame.center 换成没倾斜时算出的居中位置，这里再按倾斜后的样子修正。
+ * 整層傾斜著時讓 rect 完整可見的檢視中心，從 frame.center 出發挪得最少；已經可見時原樣返回。要把磁貼放到螢幕中間（定位）
+ * 時，呼叫方把 frame.center 換成沒傾斜時算出的居中位置，這裡再按傾斜後的樣子修正。
  */
 export const resolveTiltedRevealCenter = (input: TiltedRevealInput): WallViewCenter => {
     const { frame, seamWidth } = input;
     const free = solve(input, frame.center, false).center;
     if (frame.anchorX === null) return free;
-    // 缝整条张开的相机范围（海报贴着视口边不收窄，边距 0；其余的缝留 SEAM_EDGE_MARGIN，倾斜着再多留一段，转过去的
-    // 上端 / 下端不横着出屏，与排开口时一样）：能在这里看全磁贴就停在这里。
+    // 縫整條張開的相機範圍（海報貼著視口邊不收窄，邊距 0；其餘的縫留 SEAM_EDGE_MARGIN，傾斜著再多留一段，轉過去的
+    // 上端 / 下端不橫著出屏，與排開口時一樣）：能在這裡看全磁貼就停在這裡。
     const view = frame.view;
     const lineX = getViewLineX(view);
     const need = seamWidth / 2 + seamPlanEdge({ view, openWidth: seamWidth, tiltDeg: frame.poster ? 0 : frame.tiltDeg ?? 0, edge: seamEdgeFor(Boolean(frame.poster)) });

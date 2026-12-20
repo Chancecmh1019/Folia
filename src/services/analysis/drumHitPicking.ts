@@ -12,11 +12,11 @@ import type { DrumBands } from './drumHitStream';
 // HIT_ONSET_FLOOR, filed under the band that rose most, as strong as that share (0..1).
 //
 // A track with next to no drums has none (`getDrumHits` null): htdemucs still hands back a stem, and
-// in a track without drums it is what leaked in - a bass line read as kicks (雪绒花). The guard is how
+// in a track without drums it is what leaked in - a bass line read as kicks (雪絨花). The guard is how
 // much of the track the drums play in (`drumCoverage`), not how loud they are on the median: a song
-// with drums in only half of it (小半, 麦恩莉) reads near 0 on the median like 雪绒花. Measured on the
-// user's 21 separated tracks (2026-10-17): Edelweiss 0.006, 理想三旬 0.024, 第二圆舞曲 0.043, then
-// every track with a drum kit from 0.135 up (走马 0.148), so DRUMLESS_COVERAGE sits in that gap. The
+// with drums in only half of it (小半, 麥恩莉) reads near 0 on the median like 雪絨花. Measured on the
+// user's 21 separated tracks (2026-10-17): Edelweiss 0.006, 理想三旬 0.024, 第二圓舞曲 0.043, then
+// every track with a drum kit from 0.135 up (走馬 0.148), so DRUMLESS_COVERAGE sits in that gap. The
 // stem's and the mix's energy are stored beside the hits so the guard can be tuned without separating
 // anything again.
 

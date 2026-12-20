@@ -1,8 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/onlineMusic/qqMutations.test.ts
-// 写入路由的入参与回应取自 qq-music-api 3.3.1 的使用文档（「普通歌单增删歌曲」「收藏与查询收藏状态」「红心写入」「专辑收藏写入」）。
-// 只测 core：createQqCore 给模组装上 env（文字、错），写入直接拿模组的歌与集合（DTO）。
+// 寫入路由的入參與回應取自 qq-music-api 3.3.1 的使用文件（「普通歌單增刪歌曲」「收藏與查詢收藏狀態」「紅心寫入」「專輯收藏寫入」）。
+// 只測 core：createQqCore 給模組裝上 env（文字、錯），寫入直接拿模組的歌與集合（DTO）。
 
 const requestMock = vi.hoisted(() => vi.fn());
 const transportState = vi.hoisted(() => ({ hasSession: true }));
@@ -23,7 +23,7 @@ beforeAll(async () => {
     await createQqCore();
 });
 
-// GetPlaylistByUin 的自建条目带 dirName（据此判为自建）；收藏条目是另一套字段。
+// GetPlaylistByUin 的自建條目帶 dirName（據此判為自建）；收藏條目是另一套欄位。
 const owned = (dirId: number, extra: Record<string, unknown> = {}) => normalizeQqCollection({ tid: 70001, dirId, dirName: '自建', songNum: 3, ...extra });
 const favourite = normalizeQqCollection({ tid: 80001, dirId: 36, name: '收藏的歌单', songnum: 9, orderTime: 1 });
 
@@ -38,14 +38,14 @@ describe('QQ playlist mutations', () => {
     it('edits only the account\'s own ordinary playlists', () => {
         expect(canEditQqPlaylistTracks(owned(5))).toBe(true);
         expect(canEditQqPlaylistTracks(owned(5, { dirType: 0 }))).toBe(true);
-        // 「我喜欢」是 201，要走红心接口；系统目录与带类型标记的目录后端一律拒绝。
+        // 「我喜歡」是 201，要走紅心介面；系統目錄與帶型別標記的目錄後端一律拒絕。
         expect(canEditQqPlaylistTracks(owned(201))).toBe(false);
         expect(canEditQqPlaylistTracks(owned(205))).toBe(false);
         expect(canEditQqPlaylistTracks(owned(5, { dirType: 2 }))).toBe(false);
         expect(canEditQqPlaylistTracks(favourite)).toBe(false);
-        // 没有 tid 的自建条目 id 会退成 dirId，不能拿它当 tid 去写。
+        // 沒有 tid 的自建條目 id 會退成 dirId，不能拿它當 tid 去寫。
         expect(canEditQqPlaylistTracks(normalizeQqCollection({ dirId: 5, dirName: '没有 tid' }))).toBe(false);
-        // 缓存回灌后仍认得出来。
+        // 快取回灌後仍認得出來。
         expect(canEditQqPlaylistTracks(normalizeQqCollection(owned(5)))).toBe(true);
     });
 
@@ -87,15 +87,15 @@ describe('QQ playlist mutations', () => {
         expect(requestMock.mock.calls.map(call => (call[2] as { songs: unknown[] }).songs.length)).toEqual([100, 50]);
     });
 
-    // changed:false 是上游明说没有改动，原因后端也分不出来：不能让界面说「已更新」，也不能把没删掉的歌从列表拿掉。
+    // changed:false 是上游明說沒有改動，原因後端也分不出來：不能讓介面說「已更新」，也不能把沒刪掉的歌從列表拿掉。
     it('refuses to report success when upstream says nothing changed', async () => {
         requestMock.mockResolvedValueOnce({ code: 200, changed: false });
         await expect(qqMutations.updatePlaylistTracks!('add', owned(5), [song('mid-a', 101)]))
             .rejects.toMatchObject({ code: 'invalid-response' });
     });
 
-    // 3.3.1 起 changed:false 多带读回结果。歌已经在（加歌）或已经不在（删歌）就是用户要的结果，算成功；
-    // 方向不对、读不出来（unknown）或没有这个字段，照旧当失败。
+    // 3.3.1 起 changed:false 多帶讀回結果。歌已經在（加歌）或已經不在（刪歌）就是使用者要的結果，算成功；
+    // 方向不對、讀不出來（unknown）或沒有這個欄位，照舊當失敗。
     it.each([
         ['add', 'present'],
         ['del', 'absent'],
@@ -145,7 +145,7 @@ describe('QQ playlist mutations', () => {
     });
 });
 
-// 红心与收藏专辑是 qq-music-api 3.3.1 的路由：写一次、读回确认后才回成功，结果不明回 502，不自动重送。
+// 紅心與收藏專輯是 qq-music-api 3.3.1 的路由：寫一次、讀回確認後才回成功，結果不明回 502，不自動重送。
 describe('QQ song like', () => {
     beforeEach(() => {
         requestMock.mockReset();
@@ -180,7 +180,7 @@ describe('QQ song like', () => {
         await expect(qqMutations.likeSong!(song('mid-a', 101), true)).rejects.toMatchObject({ code: 'invalid-response' });
     });
 
-    // 结果不明的 502 原样交给调用方：写入可能已经生效，这里不重送。
+    // 結果不明的 502 原樣交給呼叫方：寫入可能已經生效，這裡不重送。
     it('hands a failed write on once instead of sending it again', async () => {
         const failure = new OnlineProviderError('network', 'QQMusicApi user_song_like failed: HTTP 502', 'qq', undefined, 502);
         requestMock.mockRejectedValueOnce(failure);
@@ -191,7 +191,7 @@ describe('QQ song like', () => {
 
     it('refuses a song without a songmid before issuing any request', async () => {
         await expect(qqMutations.likeSong!('101', true)).rejects.toMatchObject({ code: 'invalid-response' });
-        // 没有 mid 的条目 mediaId 会退成数字 id，不能拿它当 songmid。
+        // 沒有 mid 的條目 mediaId 會退成數字 id，不能拿它當 songmid。
         await expect(qqMutations.likeSong!(song('', 101), true)).rejects.toMatchObject({ code: 'invalid-response' });
         expect(requestMock).not.toHaveBeenCalled();
     });
@@ -239,7 +239,7 @@ describe('QQ subscription status', () => {
         expect(requestMock).toHaveBeenNthCalledWith(1, 'user_subscription_status', { type: 'playlist', ids: '90001' });
     });
 
-    // unknown 是「查不出来」，不给结论：收藏按钮状态留空，不把它说成任何一边。
+    // unknown 是「查不出來」，不給結論：收藏按鈕狀態留空，不把它說成任何一邊。
     it('fails instead of guessing when the backend cannot tell', async () => {
         requestMock.mockResolvedValueOnce({ code: 200, type: 'playlist', items: [{ id: '90001', status: 'unknown' }] });
         await expect(getQqSubscriptionStatus('playlist', '90001')).rejects.toMatchObject({ code: 'invalid-response' });
@@ -254,7 +254,7 @@ describe('QQ subscription status', () => {
     });
 });
 
-// 3.3.3：建自己的歌单（「建立、改名与删除自己的普通歌单」），以及探索页的排行榜、电台卡片不给收藏。
+// 3.3.3：建自己的歌單（「建立、改名與刪除自己的普通歌單」），以及探索頁的排行榜、電臺卡片不給收藏。
 describe('QQ playlist creation and what may be saved', () => {
     beforeEach(() => {
         requestMock.mockReset();
@@ -268,7 +268,7 @@ describe('QQ playlist creation and what may be saved', () => {
 
         expect(requestMock).toHaveBeenCalledWith('user_playlist_create', {}, { name: '新歌单' });
         expect(created).toMatchObject({ id: '70009', name: '新歌单', type: 'playlist', isOwned: true, trackCount: 0 });
-        // 和读账号时的自建条目同一个形状：能直接往里加歌。
+        // 和讀賬號時的自建條目同一個形狀：能直接往裡加歌。
         expect(canEditQqPlaylistTracks(created)).toBe(true);
     });
 

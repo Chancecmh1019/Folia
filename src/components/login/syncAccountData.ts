@@ -4,10 +4,10 @@ import type { OnlineProviderId } from '../../types/onlineMusic';
 import { setStatusMessage } from '../../stores/useStatusMessageStore';
 
 // src/components/login/syncAccountData.ts
-// 「同步数据」按钮按下去之后的那一件事：经账户 controller 重新读这个平台的账号，再用一句提示告诉用的人结果。
-// 面板的账户页（经 App）与登录窗口账号那一幅都调它，提示的说法只有这一份。
+// 「同步資料」按鈕按下去之後的那一件事：經賬戶 controller 重新讀這個平臺的賬號，再用一句提示告訴用的人結果。
+// 面板的賬戶頁（經 App）與登入視窗賬號那一幅都調它，提示的說法只有這一份。
 
-/** 同步这个平台的账户数据并提示结果；已经有一个在同步、或者这个平台没登录着时什么都不说。 */
+/** 同步這個平臺的賬戶資料並提示結果；已經有一個在同步、或者這個平臺沒登入著時什麼都不說。 */
 export const syncAccountData = async (
     account: LibraryAccountController,
     providerId: OnlineProviderId,

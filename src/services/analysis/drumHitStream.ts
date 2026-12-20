@@ -2,7 +2,7 @@ import { BEAT_THIS_FPS, type MelSpectrogram } from './beatThis';
 
 // src/services/analysis/drumHitStream.ts
 // The drum stem's three hit bands (kick, snare, hats; drumHits.ts `drumBandTracks`) read while the
-// stem is still separating, so 时计 has hits seconds into a track instead of after the whole of it.
+// stem is still separating, so 時計 has hits seconds into a track instead of after the whole of it.
 // drumStem.ts hands over the stem's finished head after every segment; this turns each new stretch of
 // it into spectrogram frames and appends them, and drumHits.ts picks hits over the frames so far.
 //

@@ -96,7 +96,7 @@ describe('useSearchNavigationStore', () => {
         expect(resolveCommandPaletteSearchSource(null, 'qq', 'kugou')).toBe('qq');
     });
 
-    // Folium 2.0 方案 §7：零音源（或存着的平台此刻不在）时不去搜，走空状态，不报错。
+    // Folium 2.0 方案 §7：零音源（或存著的平臺此刻不在）時不去搜，走空狀態，不報錯。
     it('sends no search to an online source that is not registered', async () => {
         const info = vi.spyOn(console, 'info').mockImplementation(() => {});
         const didSearch = await useSearchNavigationStore.getState().submitSearch({ query: 'test', sourceTab: 'not-registered-source', deps });
@@ -592,7 +592,7 @@ describe('useSearchNavigationStore', () => {
 
         it('records every submitted search, whichever entry point submitted it', async () => {
             await submitLocal('  first  ');
-            // 命令面板走的也是 submitSearch（kind: 'song'、returnView: 'player'），不再需要各入口自己记。
+            // 命令面板走的也是 submitSearch（kind: 'song'、returnView: 'player'），不再需要各入口自己記。
             await useSearchNavigationStore.getState().submitSearch({ query: 'from palette', sourceTab: 'local', kind: 'song', deps, returnView: 'player' });
             expect(useSearchNavigationStore.getState().searchHistory).toEqual(['from palette', 'first']);
         });

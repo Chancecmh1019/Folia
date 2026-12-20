@@ -18,7 +18,7 @@ import { FmRecommendationPreferencesButton } from '../recommendationPreferences/
 
 // src/components/panelTab/FmTab.tsx
 // The panel's radio tab, shown in place of the queue while a personal FM plays: the mode the radio
-// is in, and under it one line with its controls: 删除 / 不喜欢 at the left, previous, play or pause
+// is in, and under it one line with its controls: 刪除 / 不喜歡 at the left, previous, play or pause
 // and next in the middle, the heart at the right.
 
 interface FmTabProps {
@@ -26,13 +26,13 @@ interface FmTabProps {
     modeLabel: string;
     /** Absent when the active provider has no FM modes, which hides the entry entirely. */
     onOpenModePicker?: () => void;
-    /** 打开 Lattice（私人 FM 下是电台墙）；队列页签的同一个入口，FM 时队列页签被这一页换掉。 */
+    /** 開啟 Lattice（私人 FM 下是電臺牆）；佇列頁籤的同一個入口，FM 時佇列頁籤被這一頁換掉。 */
     onOpenLattice?: () => void;
     onTogglePlay: () => void;
     onNextTrack: () => void;
     onPrevTrack: () => void;
     onTrash: () => void;
-    /** provider 没有「不喜欢」时置灰（QQ、波点）。 */
+    /** provider 沒有「不喜歡」時置灰（QQ、波點）。 */
     trashDisabled?: boolean;
     onLike: () => void;
     isLiked: boolean;
@@ -70,18 +70,18 @@ const FmTab: React.FC<FmTabProps> = ({
         const station = isFmMode ? selectActiveStation(state, providerId) : null;
         return station ? selectStationCatalog(state, providerId, station.id) : undefined;
     });
-    // 账号的偏好是私人 FM 的入口；额外电台播着时这一行只放电台自己的模式按钮。
+    // 賬號的偏好是私人 FM 的入口；額外電臺播著時這一行只放電臺自己的模式按鈕。
     const isStationOnAir = usePersonalFmModeStore(state => isFmMode && selectActiveStation(state, providerId) !== null);
     const isPlaying = playerState === PlayerState.PLAYING;
     const playLabel = isPlaying ? t('player.pause') : t('player.play');
 
     return (
         <div className="flex flex-col items-center gap-3.5 px-1 pb-1.5 pt-2.5">
-            {/* 平台声明了私人 FM 的偏好入口才有；它的私人 FM 没有模式时，这一行就只有它。播额外电台时不放。 */}
+            {/* 平臺聲明瞭私人 FM 的偏好入口才有；它的私人 FM 沒有模式時，這一行就只有它。播額外電臺時不放。 */}
             {!isStationOnAir && <FmRecommendationPreferencesButton />}
             {/* Opens the command palette's FM mode picker: the same surface the palette offers, so
                 the mode lives in one place instead of being reimplemented inside the panel. */}
-            {/* 右边是去 Lattice 的入口（电台墙），和队列页签上那颗同一个图标。 */}
+            {/* 右邊是去 Lattice 的入口（電臺牆），和佇列頁簽上那顆同一個圖示。 */}
             {(onOpenModePicker || onOpenLattice) && (
                 <div className="flex max-w-full items-center gap-1.5">
                     {onOpenModePicker && (

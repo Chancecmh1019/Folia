@@ -7,10 +7,10 @@ import { createCollectionResourceState } from './collectionResourceState.service
 import { resolveNavidromeGridViewTracks } from './navidromeCollectionTracks.service';
 
 // src/library/core/collection/resource/navidromeCollectionResource.service.ts
-// Navidrome 集合资源：一次取完，不分页、不缓存。不复用：随机歌曲每次打开都应该重新抽。
-// 读失败（抛错，或者服务没给回答、没配服务器）时是错误态（status 'error'），带着读到的那些歌（歌手可能读到了
-// 一部分专辑）：页面据此知道列表不完整，空着时说「加载失败」而不是「这里没有歌」。
-// 专辑读到时连同专辑信息写进 detail：从歌曲跳过来的集合描述只有 id 和名字，页头靠它补全（#1039）。
+// Navidrome 集合資源：一次取完，不分頁、不快取。不復用：隨機歌曲每次開啟都應該重新抽。
+// 讀失敗（拋錯，或者服務沒給回答、沒配伺服器）時是錯誤態（status 'error'），帶著讀到的那些歌（歌手可能讀到了
+// 一部分專輯）：頁面據此知道列表不完整，空著時說「載入失敗」而不是「這裡沒有歌」。
+// 專輯讀到時連同專輯資訊寫進 detail：從歌曲跳過來的集合描述只有 id 和名字，頁頭靠它補全（#1039）。
 
 export type NavidromeTracksLoader = (descriptor: NavidromeGridViewCollectionDescriptor) => Promise<{
     tracks: SongResult[];
@@ -28,7 +28,7 @@ export const createNavidromeCollectionResource = (
     let generation = 0;
     let disposed = false;
 
-    // 从头取一遍；更晚的一次加载或销毁会让这一次的结果作废。
+    // 從頭取一遍；更晚的一次載入或銷燬會讓這一次的結果作廢。
     const load = async (descriptor: NavidromeGridViewCollectionDescriptor) => {
         const current = ++generation;
         state.set({ status: 'loading', tracks: [], generation: current, revision: collectionRevision(descriptor) }, 'urgent');

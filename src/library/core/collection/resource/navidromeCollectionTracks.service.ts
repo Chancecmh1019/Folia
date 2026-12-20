@@ -6,16 +6,16 @@ import { getNavidromeConfig, navidromeApi } from '../../../../services/navidrome
 import { buildNavidromeQueue } from '../../../../services/playbackAdapters';
 
 // src/library/core/collection/resource/navidromeCollectionTracks.service.ts
-// Navidrome 集合的曲目：按集合类型调用对应的 Subsonic 接口，再统一转成播放用的歌曲。
-// 原在 components/app/home/gridViewCollectionAdapters.ts，资源层在 services 里，不能反向依赖组件目录。
+// Navidrome 集合的曲目：按集合型別呼叫對應的 Subsonic 介面，再統一轉成播放用的歌曲。
+// 原在 components/app/home/gridViewCollectionAdapters.ts，資源層在 services 裡，不能反向依賴元件目錄。
 
-/** 当前 Navidrome 服务器的作用域：换服务器或换账号时，同 id 的集合不是同一份数据。 */
+/** 當前 Navidrome 伺服器的作用域：換伺服器或換賬號時，同 id 的集合不是同一份資料。 */
 export const resolveNavidromeServerScope = (): string => {
     const config = getNavidromeConfig();
     return config ? `${config.serverUrl}|${config.username}` : '';
 };
 
-/** 专辑歌手（带 id，页头的歌手名可以点开歌手页）：OpenSubsonic 的 artists 优先，老服务器用 artistId + artist。 */
+/** 專輯歌手（帶 id，頁頭的歌手名可以點開歌手頁）：OpenSubsonic 的 artists 優先，老伺服器用 artistId + artist。 */
 const navidromeAlbumArtists = (album: SubsonicAlbum): Pick<CollectionDetail, 'artists'> => {
     const artists = (album.artists ?? []).filter(artist => artist?.id && artist.name);
     if (artists.length) return { artists: artists.map(artist => ({ id: artist.id, name: artist.name })) };
@@ -23,8 +23,8 @@ const navidromeAlbumArtists = (album: SubsonicAlbum): Pick<CollectionDetail, 'ar
 };
 
 /**
- * getAlbum 读回来的专辑信息，写法与首页专辑卡（navidromeHomeModel 的 buildNavidromeAlbumCards）一致：
- * 从歌曲、播放器、搜索跳到专辑时，集合描述里只有 id、名字和歌曲封面，页头的歌手、年份、流派、时长靠它补全。
+ * getAlbum 讀回來的專輯資訊，寫法與首頁專輯卡（navidromeHomeModel 的 buildNavidromeAlbumCards）一致：
+ * 從歌曲、播放器、搜尋跳到專輯時，集合描述裡只有 id、名字和歌曲封面，頁頭的歌手、年份、流派、時長靠它補全。
  */
 export const toNavidromeAlbumDetail = (config: NavidromeConfig, album: SubsonicAlbum): CollectionDetail => ({
     id: album.id,

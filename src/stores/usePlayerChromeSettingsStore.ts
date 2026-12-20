@@ -4,10 +4,10 @@
 //
 // Split out of useSettingsUiStore.
 //
-// @note 这里除 player_header_blur 以外的设置（播放页控件、标题栏、鼠标指针、透明背景、系统材质）是用户明确决定
-// 「不进外观配置导入导出」的（2026-11-08）：配置码也用于 web 版 OBS 链接，只加 OBS 页面看得到的，
-// OBS 页面隐藏了这些控件。不要按 settings-feature-integration「视觉设置必须进
-// buildCurrentConfig / compressConfig / decompressConfig / validKeys / handleImportConfig」的规则把它们补进短码或 JSON。
+// @note 這裡除 player_header_blur 以外的設定（播放頁控制元件、標題欄、滑鼠指標、透明背景、系統材質）是使用者明確決定
+// 「不進外觀配置匯入匯出」的（2026-11-08）：配置碼也用於 web 版 OBS 連結，只加 OBS 頁面看得到的，
+// OBS 頁面隱藏了這些控制元件。不要按 settings-feature-integration「視覺設定必須進
+// buildCurrentConfig / compressConfig / decompressConfig / validKeys / handleImportConfig」的規則把它們補進短碼或 JSON。
 
 import { create } from 'zustand';
 import i18n from '../i18n/config';
@@ -64,7 +64,7 @@ const readStoredPlayerControlSlot = (
     return isPlayerControlSlotActionId(saved) ? saved : fallback;
 };
 
-/** 浮岛清单（JSON 数组）；没存过、坏了都用默认。槽位里已有的去掉。 */
+/** 浮島清單（JSON 陣列）；沒存過、壞了都用預設。槽位裡已有的去掉。 */
 const readStoredCapsuleIsland = (slots: readonly PlayerControlSlotActionId[]): PlayerControlSlotActionId[] => {
     const raw = readStoredString(PLAYER_CAPSULE_ISLAND_STORAGE_KEY);
     if (raw === null) {
@@ -87,7 +87,7 @@ const initialSlotPrimary = readStoredPlayerControlSlot(
     PLAYER_CONTROL_SLOT_PRIMARY_STORAGE_KEY,
     DEFAULT_PLAYER_CONTROL_SLOT_PRIMARY,
 );
-// 两个槽位存成同一个（旧版本手改过存储）时，右边那个回到默认，不让一个控件出现两次。
+// 兩個槽位存成同一個（舊版本手改過儲存）時，右邊那個回到預設，不讓一個控制元件出現兩次。
 const storedSlotSecondary = readStoredPlayerControlSlot(
     PLAYER_CONTROL_SLOT_SECONDARY_STORAGE_KEY,
     DEFAULT_PLAYER_CONTROL_SLOT_SECONDARY,
@@ -103,7 +103,7 @@ export type PlayerChromeSettingsState = {
     playerBottomBarOffset: number;
     playerControlSlotPrimary: PlayerControlSlotActionId;
     playerControlSlotSecondary: PlayerControlSlotActionId;
-    /** 指针停在胶囊上浮出的那一排，按用户摆的顺序（不含两个槽位里的）。 */
+    /** 指標停在膠囊上浮出的那一排，按使用者擺的順序（不含兩個槽位裡的）。 */
     playerCapsuleIsland: readonly PlayerControlSlotActionId[];
     hidePlayerRightPanelButton: boolean;
     alwaysShowPlayerBackButton: boolean;
@@ -127,9 +127,9 @@ export type PlayerChromeSettingsState = {
     handleToggleHidePlayerProgressBar: (enable: boolean) => void;
     handleToggleProgressBarChorusMarker: (enable: boolean) => void;
     handleSetPlayerBottomBarOffset: (offsetPx: number) => void;
-    /** 放进一个槽位；原来的那个和它互换位置（它从另一个槽位、从浮岛来时），从池子里来的则把原来的换回池子。 */
+    /** 放進一個槽位；原來的那個和它互換位置（它從另一個槽位、從浮島來時），從池子裡來的則把原來的換回池子。 */
     handleSetPlayerControlSlot: (slot: 'primary' | 'secondary', actionId: PlayerControlSlotActionId) => void;
-    /** 两个槽位和浮岛一次换成这个样子（设置里的摆放编辑器）。 */
+    /** 兩個槽位和浮島一次換成這個樣子（設定裡的擺放編輯器）。 */
     handleSetPlayerControlLayout: (layout: PlayerControlLayout) => void;
     handleResetPlayerControlLayout: () => void;
     handleToggleHidePlayerRightPanelButton: (enable: boolean) => void;

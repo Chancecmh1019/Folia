@@ -3,12 +3,12 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 // src/components/visualizer/machi/engine/geometry/shapes.ts
-// 搭街角用的小工具：圆角盒、按底面放置的网格、命名 Group、悬链线电线，以及建完后的静态合批
-// （同一材质的静止网格合成一个，命名的顶层 Group 留着，动的件和 InstancedMesh 不碰）。
+// 搭街角用的小工具：圓角盒、按底面放置的網格、命名 Group、懸鏈線電線，以及建完後的靜態合批
+// （同一材質的靜止網格合成一個，命名的頂層 Group 留著，動的件和 InstancedMesh 不碰）。
 
 /**
- * 圆角盒几何的缓存：同尺寸同圆角的盒子共用一份几何。缓存属于一个运行时（建场景时用 withGeometryCache 套上），
- * 换样式时两个运行时同时在，各自销毁各自的。
+ * 圓角盒幾何的快取：同尺寸同圓角的盒子共用一份幾何。快取屬於一個執行時（建場景時用 withGeometryCache 套上），
+ * 換樣式時兩個執行時同時在，各自銷燬各自的。
  */
 export type MachiGeometryCache = Map<string, THREE.BufferGeometry>;
 
@@ -26,7 +26,7 @@ export const withGeometryCache = <T>(cache: MachiGeometryCache, build: () => T):
     }
 };
 
-/** 轻微圆角的盒子（默认 3cm），避免盒子堆叠的生硬边。 */
+/** 輕微圓角的盒子（預設 3cm），避免盒子堆疊的生硬邊。 */
 export const roundedBox = (width: number, height: number, depth: number, radius = 0.03, segments = 2) => {
     const r = Math.min(radius, width / 2 - 1e-3, height / 2 - 1e-3, depth / 2 - 1e-3);
     const key = `${width.toFixed(3)}:${height.toFixed(3)}:${depth.toFixed(3)}:${r.toFixed(3)}:${segments}`;
@@ -43,7 +43,7 @@ export interface MeshOptions {
     name?: string;
     castShadow?: boolean;
     receiveShadow?: boolean;
-    /** 会动、会换材质亮度的件：静态合批跳过它。 */
+    /** 會動、會換材質亮度的件：靜態合批跳過它。 */
     dynamic?: boolean;
 }
 
@@ -56,7 +56,7 @@ export const mesh = (geometry: THREE.BufferGeometry, material: THREE.Material, o
     return result;
 };
 
-/** 按“底面中心”放一个盒子：x、z 是中心，y 是底面高度。 */
+/** 按“底面中心”放一個盒子：x、z 是中心，y 是底面高度。 */
 export const boxAt = (
     material: THREE.Material,
     size: [number, number, number],
@@ -70,7 +70,7 @@ export const boxAt = (
     return result;
 };
 
-/** 两个角点围出的盒子（x0..x1、y0..y1、z0..z1）。 */
+/** 兩個角點圍出的盒子（x0..x1、y0..y1、z0..z1）。 */
 export const boxSpan = (
     material: THREE.Material,
     x0: number, x1: number,
@@ -84,7 +84,7 @@ export const boxSpan = (
     options,
 );
 
-/** 竖直圆柱（底面在 y）。 */
+/** 豎直圓柱（底面在 y）。 */
 export const cylinderAt = (
     material: THREE.Material,
     radius: number,
@@ -98,7 +98,7 @@ export const cylinderAt = (
     return result;
 };
 
-/** 两点之间的一根管子（支架、扶手、车架）。 */
+/** 兩點之間的一根管子（支架、扶手、車架）。 */
 export const tubeBetween = (
     material: THREE.Material,
     from: THREE.Vector3,
@@ -114,7 +114,7 @@ export const tubeBetween = (
     return result;
 };
 
-/** 下垂的电线：两点之间的抛物线近似悬链线，下垂量 sag 米。 */
+/** 下垂的電線：兩點之間的拋物線近似懸鏈線，下垂量 sag 米。 */
 export const sagWire = (
     material: THREE.Material,
     from: THREE.Vector3,
@@ -141,7 +141,7 @@ export const group = (name: string, ...children: THREE.Object3D[]) => {
     return result;
 };
 
-/** 统一成 position / normal / uv（有顶点色的再加 color）的非索引几何，才能合在一起。 */
+/** 統一成 position / normal / uv（有頂點色的再加 color）的非索引幾何，才能合在一起。 */
 const normalizeForMerge = (geometry: THREE.BufferGeometry, matrix: THREE.Matrix4) => {
     const result = geometry.index ? geometry.toNonIndexed() : geometry.clone();
     result.applyMatrix4(matrix);
@@ -159,8 +159,8 @@ const normalizeForMerge = (geometry: THREE.BufferGeometry, matrix: THREE.Matrix4
 };
 
 /**
- * 静态合批：把 root 下每个直接子 Group 里静止的普通网格按材质（和投影 / 受影设置）合成一个网格，挂回那个 Group。
- * 会动的件（userData.dynamic）、InstancedMesh、透明件以外的特殊网格都留着原样。名字留在 Group 上，结构仍然可读。
+ * 靜態合批：把 root 下每個直接子 Group 裡靜止的普通網格按材質（和投影 / 受影設定）合成一個網格，掛回那個 Group。
+ * 會動的件（userData.dynamic）、InstancedMesh、透明件以外的特殊網格都留著原樣。名字留在 Group 上，結構仍然可讀。
  */
 export const bakeStatic = (root: THREE.Object3D) => {
     root.updateMatrixWorld(true);
@@ -192,7 +192,7 @@ export const bakeStatic = (root: THREE.Object3D) => {
                 bucket.parts.forEach(part => part.dispose());
                 return;
             }
-            // 同一桶里有的带顶点色、有的不带：不带的补白色，属性才对得齐。
+            // 同一桶裡有的帶頂點色、有的不帶：不帶的補白色，屬性才對得齊。
             if (bucket.parts.some(part => part.attributes.color)) {
                 bucket.parts.forEach(part => {
                     if (part.attributes.color) return;
@@ -208,7 +208,7 @@ export const bakeStatic = (root: THREE.Object3D) => {
             result.castShadow = bucket.cast;
             result.receiveShadow = bucket.receive;
             result.layers.mask = bucket.layers;
-            // 几何已经烘在 Group 的局部坐标里，自己的变换永远是单位阵：不用每帧重算。
+            // 幾何已經烘在 Group 的區域性座標裡，自己的變換永遠是單位陣：不用每幀重算。
             result.matrixAutoUpdate = false;
             top.add(result);
         });
@@ -217,7 +217,7 @@ export const bakeStatic = (root: THREE.Object3D) => {
             const bucket = buckets.get(key);
             if (!bucket || bucket.parts.length < 2) return;
             object.removeFromParent();
-            // 圆角盒几何在缓存里共用，由运行时统一释放；其余几何只属于这个网格。
+            // 圓角盒幾何在快取裡共用，由執行時統一釋放；其餘幾何只屬於這個網格。
             if (!sharedGeometries.has(object.geometry)) object.geometry.dispose();
         });
     });

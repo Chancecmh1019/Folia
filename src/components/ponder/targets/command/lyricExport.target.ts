@@ -2,13 +2,13 @@ import { LYRIC_EXPORT_GEOMETRY as E } from '../../surfaces/command/lyricExport.g
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/command/lyricExport.target.ts
-// 命令面板里「导出歌词缓存」那一页。
+// 命令面板裡「匯出歌詞快取」那一頁。
 //
-// 这一页值得讲的不是开关本身，而是三件界面上看不出来的事：
-// 1. 导出的是「播放时实际显示的那一份」—— 自己导入或手动匹配的歌词优先，纯音乐直接跳过；
-// 2. 两种格式不是同一份东西换个扩展名：.fia 连分词和背景和声一起留下，LRC 会丢；
-// 3. 在线歌词缓存本身不带歌名：播放时顺手记下的歌名最先用，其次是本机缓存过的歌单，最后才联网去问。
-// 另外，这一页关掉就等于取消，导出不在后台继续跑。
+// 這一頁值得講的不是開關本身，而是三件介面上看不出來的事：
+// 1. 匯出的是「播放時實際顯示的那一份」—— 自己匯入或手動匹配的歌詞優先，純音樂直接跳過；
+// 2. 兩種格式不是同一份東西換個副檔名：.fia 連分詞和背景和聲一起留下，LRC 會丟；
+// 3. 線上歌詞快取本身不帶歌名：播放時順手記下的歌名最先用，其次是本機快取過的歌單，最後才聯網去問。
+// 另外，這一頁關掉就等於取消，匯出不在後臺繼續跑。
 
 const panel = {
     kind: 'synthetic',
@@ -31,7 +31,7 @@ const anchors = {
     run: region(E.run, 'ponder.anchors.lyricExport.run'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：导出的是哪些歌、哪一份歌词。 */
+/** 第一章：匯出的是哪些歌、哪一份歌詞。 */
 const scope: PonderSceneScript = {
     id: 'lyric-export-scope',
     titleKey: 'ponder.scenes.lyricExportScope',
@@ -56,7 +56,7 @@ const scope: PonderSceneScript = {
     ],
 };
 
-/** 第二章：两种格式的取舍、文件名从哪来，以及关掉就是取消。 */
+/** 第二章：兩種格式的取捨、檔名從哪來，以及關掉就是取消。 */
 const formats: PonderSceneScript = {
     id: 'lyric-export-formats',
     titleKey: 'ponder.scenes.lyricExportFormats',

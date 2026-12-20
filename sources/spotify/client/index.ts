@@ -4,10 +4,10 @@ import { connectSpotifyPlaybackMode } from './spotifySoloistPlayback';
 import { createSpotifySource } from './spotifyProvider';
 
 // sources/spotify/client/index.ts
-// Spotify 音源模组的 client 入口：请求经 folium.rpc 交给 main 入口；短名、登录窗口的字、两种播放方式与 Soloist
-// 配置清单的字、「已点赞的歌曲」、探索页的字来自模组自己的语言表。播放方式（标准 / Soloist）一变就
-// handle.changed()，宿主重读这个音源（routeOf 随之改走音频或外部播放器）。在第一个 await 之前注册（方案 §5.4
-// 末尾的约定）。
+// Spotify 音源模組的 client 入口：請求經 folium.rpc 交給 main 入口；短名、登入視窗的字、兩種播放方式與 Soloist
+// 配置清單的字、「已點讚的歌曲」、探索頁的字來自模組自己的語言表。播放方式（標準 / Soloist）一變就
+// handle.changed()，宿主重讀這個音源（routeOf 隨之改走音訊或外部播放器）。在第一個 await 之前註冊（方案 §5.4
+// 末尾的約定）。
 
 /** client 入口。 */
 export default function activate(folium: FoliumClientApi): void {

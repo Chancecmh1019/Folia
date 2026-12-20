@@ -8,7 +8,7 @@ import type { LibraryRuleStats } from './useLyricLibraryScan';
 
 // src/components/modal/lyric-filter/LyricRuleSuggest.tsx
 // The panel a click on a lyric line opens: up to three rules built from that line, narrowest first
-// and chosen, each with what it would remove in this song and in the songs heard. 添加规则 turns
+// and chosen, each with what it would remove in this song and in the songs heard. 新增規則 turns
 // the chosen one into a card whose words stay editable.
 
 export interface LyricRuleSuggestion {

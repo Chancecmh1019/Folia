@@ -1,21 +1,21 @@
 import type { PonderRelativeRect } from '../../../../types/ponder';
 
 // src/components/ponder/surfaces/settings/playbackSettings.geometry.ts
-// playbackSettings.surface.tsx 画的那几张合成界面的尺寸。坐标系一律是「所属容器的 0..1」。
-// 界面用 relativeRectStyle 把一条记录翻成定位，教程的 relative 锚点原样引用同一条记录：
-// 两边各写一遍百分比必然走散，高亮框就会落在画出来的元素旁边。
+// playbackSettings.surface.tsx 畫的那幾張合成介面的尺寸。座標系一律是「所屬容器的 0..1」。
+// 介面用 relativeRectStyle 把一條記錄翻成定位，教程的 relative 錨點原樣引用同一條記錄：
+// 兩邊各寫一遍百分比必然走散，高亮框就會落在畫出來的元素旁邊。
 
 /**
- * 播放与交互那几组设置的几何，坐标系都是各自那块面板。
+ * 播放與互動那幾組設定的幾何，座標系都是各自那塊面板。
  *
- * 分开量而不是共用一套：这几组行数不同，套同一组坐标会让高亮框落在别的行上 ——
- * 而「指着说这一行」正是这些教程唯一在做的事。
+ * 分開量而不是共用一套：這幾組行數不同，套同一組座標會讓高亮框落在別的行上 ——
+ * 而「指著說這一行」正是這些教程唯一在做的事。
  */
 export const TRANSITION_SETTINGS_GEOMETRY = {
     heading: { left: 0.04, top: 0.02, width: 0.30, height: 0.07 },
     card: { left: 0.03, right: 0.03, top: 0.12, bottom: 0.02 },
     enable: { left: 0.06, right: 0.06, top: 0.16, height: 0.11 },
-    /** 「过渡模式」那一行：左边名字，右端先是一枚状态徽章，再是两段。 */
+    /** 「過渡模式」那一行：左邊名字，右端先是一枚狀態徽章，再是兩段。 */
     modeLabel: { left: 0.06, top: 0.462, width: 0.18, height: 0.016 },
     badge: { left: 0.33, top: 0.435, width: 0.15, height: 0.07 },
     modeTrack: { right: 0.06, top: 0.41, width: 0.44, height: 0.12 },
@@ -34,23 +34,23 @@ export const LIBRARY_WATCH_GEOMETRY = {
     recheck: { right: 0.06, top: 0.76, width: 0.24, height: 0.12 },
 } satisfies Record<string, PonderRelativeRect>;
 
-/** 「加入队列」的默认行为：一句说明加两张并排的选项。 */
+/** 「加入佇列」的預設行為：一句說明加兩張並排的選項。 */
 export const QUEUE_SETTINGS_GEOMETRY = {
     heading: { left: 0.04, top: 0.04, width: 0.30, height: 0.13 },
     card: { left: 0.03, right: 0.03, top: 0.25, bottom: 0.04 },
-    /** 一行：左边名字，右端两段。 */
+    /** 一行：左邊名字，右端兩段。 */
     copy: { left: 0.06, top: 0.59, width: 0.3, height: 0.03 },
     options: { right: 0.06, top: 0.455, width: 0.46, height: 0.30 },
     optionAppend: { right: 0.292, top: 0.485, width: 0.22, height: 0.24 },
     optionNext: { right: 0.068, top: 0.485, width: 0.22, height: 0.24 },
 } satisfies Record<string, PonderRelativeRect>;
 
-/** 歌词来源那一组：自动择优开关、本地/在线优先、以及全局时间轴偏移。 */
+/** 歌詞來源那一組：自動擇優開關、本地/線上優先、以及全域性時間軸偏移。 */
 export const LYRICS_SOURCE_GEOMETRY = {
     heading: { left: 0.04, top: 0.02, width: 0.28, height: 0.07 },
     card: { left: 0.03, right: 0.03, top: 0.12, bottom: 0.02 },
     autoBest: { left: 0.06, right: 0.06, top: 0.16, height: 0.13 },
-    /** 「本地歌曲歌词优先级」那一行：左边名字，右端两段。 */
+    /** 「本地歌曲歌詞優先順序」那一行：左邊名字，右端兩段。 */
     priorityLabel: { left: 0.06, top: 0.492, width: 0.28, height: 0.016 },
     priority: { right: 0.06, top: 0.43, width: 0.40, height: 0.14 },
     priorityLocal: { right: 0.262, top: 0.445, width: 0.19, height: 0.11 },
@@ -59,8 +59,8 @@ export const LYRICS_SOURCE_GEOMETRY = {
 } satisfies Record<string, PonderRelativeRect>;
 
 /**
- * 设置 · 快捷操作里「海报墙」那一组：向左滑动打开（两段），海报墙上用 S 键打开命令窗口（开关）。
- * 教程讲的是第二行。
+ * 設定 · 快捷操作裡「海報牆」那一組：向左滑動開啟（兩段），海報牆上用 S 鍵開啟命令視窗（開關）。
+ * 教程講的是第二行。
  */
 export const GRID_HOTKEY_GEOMETRY = {
     heading: { left: 0.04, top: 0.04, width: 0.14, height: 0.12 },
@@ -70,23 +70,23 @@ export const GRID_HOTKEY_GEOMETRY = {
 } satisfies Record<string, PonderRelativeRect>;
 
 /**
- * 设置 · 播放控制 · 声音与设备里 ReplayGain 那一行，坐标系是那块面板。
+ * 設定 · 播放控制 · 聲音與裝置裡 ReplayGain 那一行，座標系是那塊面板。
  *
- * 结果层画的是控制面板来源页上那一小块同名控件：同一个值的另一处开关。两处并排画出来
- * 才看得出「改一处两处都变」，分别画在两张图上就又成了两个设置。
+ * 結果層畫的是控制面板來源頁上那一小塊同名控制元件：同一個值的另一處開關。兩處並排畫出來
+ * 才看得出「改一處兩處都變」，分別畫在兩張圖上就又成了兩個設定。
  */
 export const REPLAY_GAIN_GEOMETRY = {
     heading: { left: 0.04, top: 0.03, width: 0.32, height: 0.10 },
     card: { left: 0.03, right: 0.03, top: 0.22, bottom: 0.04 },
-    /** 一行：左边名字，右端关闭、单曲、专辑三段。 */
+    /** 一行：左邊名字，右端關閉、單曲、專輯三段。 */
     copy: { left: 0.06, top: 0.585, width: 0.32, height: 0.03 },
     modes: { right: 0.06, top: 0.48, width: 0.46, height: 0.24 },
     modeOff: { right: 0.37, top: 0.51, width: 0.145, height: 0.18 },
     modeTrack: { right: 0.2175, top: 0.51, width: 0.145, height: 0.18 },
     modeAlbum: { right: 0.065, top: 0.51, width: 0.145, height: 0.18 },
-    /** 以下属于结果层：来源页上那一小块。标题行右端那串就是这首歌的 T/A 分贝。 */
+    /** 以下屬於結果層：來源頁上那一小塊。標題行右端那串就是這首歌的 T/A 分貝。 */
     panelTab: { left: 0.18, right: 0.18, top: 0.22, height: 0.44 },
-    /** 相对 panelTab。 */
+    /** 相對 panelTab。 */
     panelSummary: { right: 0.05, top: 0.12, width: 0.42, height: 0.16 },
     panelModes: { left: 0.05, right: 0.05, bottom: 0.14, height: 0.26 },
 } satisfies Record<string, PonderRelativeRect>;

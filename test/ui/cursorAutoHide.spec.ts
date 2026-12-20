@@ -2,9 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { APP_VERSION, GUIDE_VERSION_STORAGE_KEY, waitForAppMounted } from '../helpers/appState';
 
 // test/ui/cursorAutoHide.spec.ts
-// 播放页空闲时的指针隐藏。它没有自己的计时器，跟着控制栏的自动隐藏状态走，所以这里验的是
-// 三件事：跟随是否成立、作用域有没有溢出到命令面板、以及附加开关能不能只关指针不关控制栏。
-// 单测环境是 node、也没有 React 测试库，这些只能在真实浏览器里看。
+// 播放頁空閒時的指標隱藏。它沒有自己的計時器，跟著控制欄的自動隱藏狀態走，所以這裡驗的是
+// 三件事：跟隨是否成立、作用域有沒有溢位到命令面板、以及附加開關能不能只關指標不關控制欄。
+// 單測環境是 node、也沒有 React 測試庫，這些只能在真實瀏覽器裡看。
 
 const QUEUE_FIXTURE = [
     { id: 1, name: 'Current', artists: [{ id: 10, name: 'Alpha' }], album: { id: 20, name: 'Shared Album' }, durationMs: 180_000 },
@@ -17,7 +17,7 @@ const readCursor = (page: Page, locator: ReturnType<typeof surface>) => locator.
     element => getComputedStyle(element).cursor,
 );
 
-/** 播放页 + 控制栏自动隐藏模式；`cursorEnabled` 为 false 时预置附加开关为关。 */
+/** 播放頁 + 控制欄自動隱藏模式；`cursorEnabled` 為 false 時預置附加開關為關。 */
 const openPlayerPage = async (page: Page, cursorEnabled: boolean) => {
     await page.addInitScript(([version, guideKey, cursor]) => {
         localStorage.clear();
@@ -37,10 +37,10 @@ const openPlayerPage = async (page: Page, cursorEnabled: boolean) => {
 
     await page.goto('/');
     await waitForAppMounted(page);
-    // 种数据要等模块图和 IndexedDB 都就绪，轮询到真的写进去为止再重载。
+    // 種資料要等模組圖和 IndexedDB 都就緒，輪詢到真的寫進去為止再過載。
     await expect.poll(async () => page.evaluate(async (songs) => {
         try {
-            // 动态 import 的路径走变量：tsc 不会把浏览器里的 vite 路径当模块去解析。
+            // 動態 import 的路徑走變數：tsc 不會把瀏覽器裡的 vite 路徑當模組去解析。
             const dbModulePath = '/src/services/db.ts';
             const { saveToCache } = await import(dbModulePath) as { saveToCache: (key: string, value: unknown) => Promise<unknown> };
             await saveToCache('last_song', songs[0]);
@@ -55,7 +55,7 @@ const openPlayerPage = async (page: Page, cursorEnabled: boolean) => {
     await expect(surface(page)).toBeAttached();
 };
 
-/** 控制栏的空闲延时是 3 秒，指针跟着它走，所以这里等的是同一个时钟。 */
+/** 控制欄的空閒延時是 3 秒，指標跟著它走，所以這裡等的是同一個時鐘。 */
 const expectCursorHidden = async (page: Page) => {
     await expect.poll(async () => readCursor(page, surface(page)), { timeout: 10_000 }).toBe('none');
 };
@@ -65,15 +65,15 @@ test('hides the cursor with the player chrome and brings it back on mouse move',
 
     await expectCursorHidden(page);
 
-    // 后代里那些带 Tailwind `cursor-*` 工具类的元素也必须被压过去，否则隐藏只是看起来生效。
+    // 後代裡那些帶 Tailwind `cursor-*` 工具類的元素也必須被壓過去，否則隱藏只是看起來生效。
     const visibleCursors = await surface(page).evaluate(element => Array.from(
         element.querySelectorAll('*'),
     ).filter(node => getComputedStyle(node).cursor !== 'none').length);
     expect(visibleCursors).toBe(0);
 
-    // 压制靠的是那条规则不在任何 @layer 里，而不是特异性——作用域内真实存在 disabled:
-    // cursor-not-allowed 这类特异性更高的工具类（visualizer 下 18 处），只是这个夹具页面上
-    // 没有处于 disabled 态的。临时塞一个进去，把「别把规则挪进 @layer」这条约束钉住。
+    // 壓制靠的是那條規則不在任何 @layer 裡，而不是特異性——作用域內真實存在 disabled:
+    // cursor-not-allowed 這類特異性更高的工具類（visualizer 下 18 處），只是這個夾具頁面上
+    // 沒有處於 disabled 態的。臨時塞一個進去，把「別把規則挪進 @layer」這條約束釘住。
     const injectedCursor = await surface(page).evaluate(element => {
         const probe = document.createElement('button');
         probe.className = 'cursor-pointer disabled:cursor-not-allowed';
@@ -111,8 +111,8 @@ test('keeps the cursor on the command palette while the player surface hides it'
     await openPlayerPage(page, true);
     await expectCursorHidden(page);
 
-    // 键盘不参与唤回（控制栏也不因按键重新出现），所以面板打开时播放页仍是隐藏态——
-    // 正好用来验证作用域：面板是那个容器的兄弟节点，不该继承 cursor: none。
+    // 鍵盤不參與喚回（控制欄也不因按鍵重新出現），所以面板開啟時播放頁仍是隱藏態——
+    // 正好用來驗證作用域：面板是那個容器的兄弟節點，不該繼承 cursor: none。
     await expect.poll(async () => {
         await page.keyboard.press('ControlOrMeta+k');
         return page.getByTestId('command-palette-panel').count();
@@ -127,7 +127,7 @@ test('keeps the cursor on the command palette while the player surface hides it'
 test('auto-hides the chrome without the cursor when the add-on is off', async ({ page }) => {
     await openPlayerPage(page, false);
 
-    // 控制栏照常收起，指针不受影响：这就是这个附加开关存在的理由。
+    // 控制欄照常收起，指標不受影響：這就是這個附加開關存在的理由。
     await expect.poll(async () => page.evaluate(async () => {
         const chromeStorePath = '/src/stores/useAppChromeStore.ts';
         const { useAppChromeStore } = await import(chromeStorePath) as {

@@ -6,10 +6,10 @@ import { useLibraryWallLookStore } from '@/stores/useLibraryWallLookStore';
 import { useBravaisWallLook } from '@/library/suites/bravais/useBravaisWallLook';
 
 // test/unit/library/bravais/useBravaisWallLook.test.ts
-// bravais stage 的遮挡上报（B6b③）：实色档报 true（宿主据此在首页完全显示后卸载 visualizer），部分透明 / 全透明报
-// false；档位变了重新报，换窗数或无关的重渲染不重复报。
-// 2026-10-09：「始终透明」的缝也是透光处——实色档 + 透明缝报 false；透出画面的歌词 / 模糊只在墙或缝透着时报 true；
-// 透明开着时预设不生效（seamStyle 为 null）。
+// bravais stage 的遮擋上報（B6b③）：實色檔報 true（宿主據此在首頁完全顯示後解除安裝 visualizer），部分透明 / 全透明報
+// false；檔位變了重新報，換窗數或無關的重渲染不重複報。
+// 2026-10-09：「始終透明」的縫也是透光處——實色檔 + 透明縫報 false；透出畫面的歌詞 / 模糊只在牆或縫透著時報 true；
+// 透明開著時預設不生效（seamStyle 為 null）。
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

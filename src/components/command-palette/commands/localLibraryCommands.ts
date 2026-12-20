@@ -4,7 +4,7 @@ import type { CommandPaletteCommand, CommandPaletteContext } from '../types';
 import { createSettingsAnchorCommand, createSettingsCommand, createToggleCommand, defineCommand } from '../commandFactories';
 
 // src/components/command-palette/commands/localLibraryCommands.ts
-// The 本地曲库 settings page's commands (settings group): opening the page and its folder watch and ignore rule groups,
+// The 本地曲庫 settings page's commands (settings group): opening the page and its folder watch and ignore rule groups,
 // the folder auto scan switch, the five online fill switches, "match all missing" (offered on the predicate the page's
 // button is enabled on) and "restore all to the file's metadata", which only opens the page's confirm dialog: it cannot
 // be undone, so it has no execute key and never runs from here.
@@ -24,7 +24,7 @@ const autoMatchToggle = (
     'settings',
     title,
     description,
-    [...keywords, 'local library', 'online fill', '本地曲库', '在线补全'],
+    [...keywords, 'local library', 'online fill', '本地曲庫', '線上補全'],
     context => context.settings.toggleLocalLibraryAutoMatch(key),
 );
 
@@ -33,7 +33,7 @@ export const localLibraryCommands: CommandPaletteCommand[] = [
         'settings-local-library',
         'Local library settings',
         'Open the local library settings: online fill, local lyrics priority, folder watch and ignore rules',
-        ['local library', 'library settings', 'online fill', 'foliaignore', '本地曲库', '曲库设置', '在线补全', '忽略规则'],
+        ['local library', 'library settings', 'online fill', 'foliaignore', '本地曲庫', '曲庫設定', '線上補全', '忽略規則'],
         'options',
         'localLibrary',
     ),
@@ -41,7 +41,7 @@ export const localLibraryCommands: CommandPaletteCommand[] = [
         'settings-local-library-watch',
         'Local folder watch settings',
         'Open the auto scan settings for imported local folders',
-        ['local folder watch', 'auto scan', 'watch folder', '本地文件夹监视', '自动扫描'],
+        ['local folder watch', 'auto scan', 'watch folder', '本地資料夾監視', '自動掃描'],
         'localLibraryWatch',
         { isAvailable: canAutoScan },
     ),
@@ -50,7 +50,7 @@ export const localLibraryCommands: CommandPaletteCommand[] = [
         'settings',
         'Auto scan local folders',
         'Turn automatic rescanning of imported local folders on or off',
-        ['auto scan local', 'watch local folders', 'rescan folders', '自动扫描本地', '监视文件夹'],
+        ['auto scan local', 'watch local folders', 'rescan folders', '自動掃描本地', '監視資料夾'],
         context => context.settings.toggleLocalLibraryAutoScan(),
         { isAvailable: canAutoScan },
     ),
@@ -58,7 +58,7 @@ export const localLibraryCommands: CommandPaletteCommand[] = [
         'settings-local-library-ignore',
         'Local folder ignore rules',
         'View and edit the .foliaignore files of imported folders, and take ignored subfolders back in',
-        ['foliaignore', 'ignore rules', 'exclude folder', 'ignored folders', '忽略规则', '排除文件夹', '忽略的文件夹'],
+        ['foliaignore', 'ignore rules', 'exclude folder', 'ignored folders', '忽略規則', '排除資料夾', '忽略的資料夾'],
         'localLibraryIgnoreRules',
     ),
     autoMatchToggle(
@@ -66,42 +66,42 @@ export const localLibraryCommands: CommandPaletteCommand[] = [
         'local-library-auto-match-lyrics-toggle',
         'Fill local song lyrics online',
         'Turn on or off looking for lyrics online when a local song has none',
-        ['local lyrics online', 'match lyrics', 'auto match lyrics', '本地歌词', '自动匹配歌词', '在线歌词'],
+        ['local lyrics online', 'match lyrics', 'auto match lyrics', '本地歌詞', '自動匹配歌詞', '線上歌詞'],
     ),
     autoMatchToggle(
         'autoMatchTitle',
         'local-library-auto-match-title-toggle',
         'Fill local song titles online',
         'Turn on or off filling in a title the file lacks from an online match',
-        ['match title', 'song name', 'auto match title', '歌名', '标题', '自动匹配歌名'],
+        ['match title', 'song name', 'auto match title', '歌名', '標題', '自動匹配歌名'],
     ),
     autoMatchToggle(
         'autoMatchArtists',
         'local-library-auto-match-artists-toggle',
         'Fill local song artists online',
         'Turn on or off filling in artists the file lacks from an online match',
-        ['match artist', 'singer', 'auto match artist', '歌手', '艺术家', '自动匹配歌手'],
+        ['match artist', 'singer', 'auto match artist', '歌手', '藝術家', '自動匹配歌手'],
     ),
     autoMatchToggle(
         'autoMatchAlbum',
         'local-library-auto-match-album-toggle',
         'Fill local song albums online',
         'Turn on or off filling in an album the file lacks from an online match',
-        ['match album', 'auto match album', '专辑', '自动匹配专辑'],
+        ['match album', 'auto match album', '專輯', '自動匹配專輯'],
     ),
     autoMatchToggle(
         'autoMatchCover',
         'local-library-auto-match-cover-toggle',
         'Fill local song covers online',
         'Turn on or off using an online cover for local songs with no cover of their own',
-        ['match cover', 'artwork', 'album art', 'auto match cover', '封面', '在线封面', '自动匹配封面'],
+        ['match cover', 'artwork', 'album art', 'auto match cover', '封面', '線上封面', '自動匹配封面'],
     ),
     defineCommand({
         id: 'local-library-fill-missing',
         group: 'settings',
         title: 'Match all missing local metadata',
         description: 'Queue every local song that lacks a title, artist, album or cover whose switch is on',
-        keywords: ['match all missing', 'fill missing metadata', 'local library match', 'batch match', '缺失项', '补全缺失', '批量匹配', '本地曲库'],
+        keywords: ['match all missing', 'fill missing metadata', 'local library match', 'batch match', '缺失項', '補全缺失', '批量匹配', '本地曲庫'],
         icon: WandSparkles,
         // The page's button is enabled on the same predicate.
         isAvailable: context => context?.settings.canFillMissingLocalMetadata() ?? true,
@@ -122,7 +122,7 @@ export const localLibraryCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Restore all local songs to file metadata',
         description: 'Open the confirmation to put back what automatic matching changed in titles, artists, albums and covers',
-        keywords: ['restore file metadata', 'undo auto match', 'revert metadata', 'local library restore', '还原文件元数据', '全部还原', '撤销自动匹配', '本地曲库'],
+        keywords: ['restore file metadata', 'undo auto match', 'revert metadata', 'local library restore', '還原檔案後設資料', '全部還原', '撤銷自動匹配', '本地曲庫'],
         icon: Eraser,
         // Asks, never runs: the restore cannot be undone. No execute key for the same reason.
         execute: (_input, context) => {

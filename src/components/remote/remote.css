@@ -1063,8 +1063,8 @@
   box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
 }
 
-/* 降低动态效果：位置和大小不再过渡，只留下立即到位的状态。读 <html data-reduce-motion>，
-   和这个窗口进度辉光用的是同一个面（uiMicroMotion）。 */
+/* 降低動態效果：位置和大小不再過渡，只留下立即到位的狀態。讀 <html data-reduce-motion>，
+   和這個視窗進度輝光用的是同一個面（uiMicroMotion）。 */
 :root[data-reduce-motion~='uiMicroMotion'] .remote-window,
 :root[data-reduce-motion~='uiMicroMotion'] .remote-window *,
 :root[data-reduce-motion~='uiMicroMotion'] .remote-window *::after {

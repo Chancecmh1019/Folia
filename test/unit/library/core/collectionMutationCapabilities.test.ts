@@ -13,13 +13,13 @@ import {
 } from '@/library/core/collection/mutations/collectionMutationCapabilities';
 
 // test/unit/library/core/collectionMutationCapabilities.test.ts
-// 变更能力的规则与 GridView 原先的分支布尔逐项对照：下面的 gridViewReference 是 GridView.tsx 里
-// 那段代码的原样拷贝（只把 omni 换成注入的函数、sourceActions 换成由端口转接），
-// 在一组来源 × 资源 × 用户 × 日期 × 端口的组合上比对，任何一项改了语义都会在这里暴露。
+// 變更能力的規則與 GridView 原先的分支布林逐項對照：下面的 gridViewReference 是 GridView.tsx 裡
+// 那段程式碼的原樣複製（只把 omni 換成注入的函式、sourceActions 換成由埠轉接），
+// 在一組來源 × 資源 × 使用者 × 日期 × 埠的組合上比對，任何一項改了語義都會在這裡暴露。
 
 const canEditCollectionTracks = (collection: any) => collection.providerId === 'editable';
 const canSubscribeCollection = (collection: any) => collection.providerId !== 'nosub';
-// 有日推却没有「不喜欢」的 provider（QQ）：管理推荐必定失败，不该给编辑。
+// 有日推卻沒有「不喜歡」的 provider（QQ）：管理推薦必定失敗，不該給編輯。
 const canDislikeCollectionSongs = (collection: any) => collection.providerId !== 'nodislike';
 
 const toSourceActions = (port: LibraryMutationPort) => ({
@@ -36,7 +36,7 @@ const toSourceActions = (port: LibraryMutationPort) => ({
     },
 });
 
-// GridView.tsx（P1 末）里的分支布尔与按钮条件，原样。
+// GridView.tsx（P1 末）裡的分支布林與按鈕條件，原樣。
 const gridViewReference = ({
     collection,
     isOnlineResource,
@@ -58,7 +58,7 @@ const gridViewReference = ({
     const isLocalAllSongsCollection = isLocalCollection && collection?.type === 'folder' && Boolean(collection?.isVirtual);
     const isLocalPlaylistCollection = isLocalCollection && collection?.type === 'playlist' && Boolean(collection?.playlistId) && !collection?.isVirtual;
     const isLocalEntityCollection = isLocalCollection && Boolean(collection?.entityId);
-    // Folia 的「我喜欢的音乐」（第 3 步新增的分支）：能移除条目、能重排，不能改名、不能删。
+    // Folia 的「我喜歡的音樂」（第 3 步新增的分支）：能移除條目、能重排，不能改名、不能刪。
     const isFoliaFavoritesCollection = isLocalCollection && collection?.type === 'playlist' && Boolean(collection?.playlistId) && Boolean(collection?.isVirtual);
     const isNavidromePlaylistCollection = isNavidromeCollection && collection?.type === 'playlist' && Boolean(collection?.editable);
     const canAddNavidromeToPlaylist = isNavidromeCollection
@@ -118,7 +118,7 @@ const gridViewReference = ({
             showSubscribeButton,
             canAddNavidromeToPlaylist,
         },
-        // 按钮的渲染条件（GridView 信息面板与 gridSurfaceParams）。
+        // 按鈕的渲染條件（GridView 資訊面板與 gridSurfaceParams）。
         buttons: {
             subscribe: showSubscribeButton,
             editCollection: canEditPlaylist,
@@ -280,9 +280,9 @@ describe('collection mutation branches match GridView', () => {
     it('spot checks the cases the matrix is about', () => {
         const owned = DESCRIPTORS.find(d => d.source === 'online' && d.providerId === 'editable' && d.id === 'pl')!;
         expect(resolveFor(owned).branches).toMatchObject({ canEditOwnedPlaylist: true, showSubscribeButton: false });
-        // 用户信息晚到：先显示订阅按钮，知道是自己的歌单之后变成可编辑。
+        // 使用者資訊晚到：先顯示訂閱按鈕，知道是自己的歌單之後變成可編輯。
         expect(resolveFor(owned, { currentUserId: null }).branches).toMatchObject({ canEditOwnedPlaylist: false, showSubscribeButton: true });
-        // 在线歌单只有拿到在线资源时才能编辑。
+        // 線上歌單只有拿到線上資源時才能編輯。
         expect(resolveFor(owned, { resourceKind: 'static' }).branches.canEditOwnedPlaylist).toBe(false);
 
         const cloudDrive = DESCRIPTORS.find(d => d.source === 'online' && d.providerId === 'editable' && d.id === -100)!;
@@ -291,13 +291,13 @@ describe('collection mutation branches match GridView', () => {
         const daily = DESCRIPTORS.find(d => d.source === 'online' && d.type === 'daily_recommendations')!;
         expect(resolveFor(daily).branches.canEditPlaylist).toBe(true);
         expect(resolveFor(daily, { dailyDate: '2024-01-01' }).branches.canEditPlaylist).toBe(false);
-        // 有日推、没有「不喜欢」（QQ）：管理推荐就是逐首不喜欢，给了按钮也只会失败。
+        // 有日推、沒有「不喜歡」（QQ）：管理推薦就是逐首不喜歡，給了按鈕也只會失敗。
         const dailyWithoutDislike = DESCRIPTORS.find(d => d.source === 'online' && d.providerId === 'nodislike' && d.type === 'daily_recommendations')!;
         expect(resolveFor(dailyWithoutDislike).branches.canEditPlaylist).toBe(false);
         expect(resolveFor(dailyWithoutDislike).capabilities.removeEntry.supported).toBe(false);
 
         const favorites = DESCRIPTORS.find(d => d.source === 'local' && d.id === 'fav')!;
-        // 收藏是虚拟歌单：不能改名、不能删，但能导出（与网格的按钮一致）。
+        // 收藏是虛擬歌單：不能改名、不能刪，但能匯出（與網格的按鈕一致）。
         expect(resolveFor(favorites).capabilities).toMatchObject({
             rename: { supported: false },
             deleteCollection: { supported: false },

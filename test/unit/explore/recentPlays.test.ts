@@ -69,10 +69,10 @@ describe('recent plays', () => {
         expect(forgetPlays([me], ['online:ytm:a', 'online:ytm:zzz'])).toBe(1);
         expect(watcher).toHaveBeenCalledTimes(1);
         expect(idsOf(recentPlaysOf('ytm', 'me'))).toEqual(['b']);
-        // 另一个账户的记录不动。
+        // 另一個賬戶的記錄不動。
         expect(idsOf(recentPlaysOf('ytm', 'other'))).toEqual(['a']);
         expect(stored()['ytm:me'].map(play => play.song.id)).toEqual(['b']);
-        // 没有可忘的：不写、不通知。
+        // 沒有可忘的：不寫、不通知。
         const writes = storage.setItem.mock.calls.length;
         expect(forgetPlays([me], ['online:ytm:a'])).toBe(0);
         expect(storage.setItem.mock.calls.length).toBe(writes);

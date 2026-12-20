@@ -7,11 +7,11 @@ const { rememberVocalEnvelope, VOCAL_FPS, vocalEnvelopeOf, vocalLevels } = await
 const { saveToCache } = await import('@/services/db');
 
 // test/unit/analysis/vocalEnvelope.test.ts
-// 人声包络的纯函数：逐帧响度、top、起音，用合成的「唱几声」信号验证。
+// 人聲包絡的純函式：逐幀響度、top、起音，用合成的「唱幾聲」訊號驗證。
 
 const RATE = 44100;
 
-/** 一段 44.1 kHz 的信号：每个 [起点秒, 长度秒] 一个带泛音的 220 Hz 音（10 毫秒渐入渐出），其余是很轻的噪声。 */
+/** 一段 44.1 kHz 的訊號：每個 [起點秒, 長度秒] 一個帶泛音的 220 Hz 音（10 毫秒漸入漸出），其餘是很輕的噪聲。 */
 const sing = (seconds: number, notes: [number, number][]) => {
     const out = new Float32Array(seconds * RATE);
     let seed = 1;

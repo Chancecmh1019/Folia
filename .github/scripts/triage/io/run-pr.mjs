@@ -1,5 +1,5 @@
 // .github/scripts/triage/io/run-pr.mjs
-// 单个 PR 的 triage 流程：只读取 PR 元数据、改动文件名和 announcement，不接触 PR 的代码。
+// 單個 PR 的 triage 流程：只讀取 PR 後設資料、改動檔名和 announcement，不接觸 PR 的程式碼。
 
 import { findBotComment } from '../lib/comments.mjs';
 import { decidePr } from '../lib/decide-pr.mjs';

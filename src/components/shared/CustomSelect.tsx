@@ -19,19 +19,19 @@ import { useCustomSelectNavigation } from './useCustomSelectNavigation';
 // A custom dropdown select component designed to replace the browser's default select element.
 // Styled to match the rest of the application, handling light/dark mode and dynamic themes.
 //
-// 开合、外部点击收起与键盘操作在 useCustomSelectNavigation（那里的文件头写着全部规则），对全仓所有用法都
-// 生效，没有开关，改动时要逐处想到。焦点在列表开着时也留在触发按钮上。
-// - 触发按钮是 select-only combobox：role=combobox，aria-controls 指向列表，aria-activedescendant
-//   指向高亮项，读屏能逐项听到移到了哪一项。combobox 不从内容取名字，所以既没有 ariaLabel 也没有
-//   ariaLabelledBy 时，按钮由显示值的 span 命名，和原先按钮读内容一样。
-// - ariaLabelledBy：触发按钮改由这些 id（例如字段或设置行的可见标签）加上显示值的 span 命名，读屏读出
-//   「字段名 当前值」，与原生 select 的名字 + 值相当；这时 ariaLabel 只给列表命名。只给 ariaLabel 时按钮
-//   名字只有 ariaLabel，当前值靠 combobox 的值报出。
-// - compact：设置行里的触发按钮（32px、实底、无描边），菜单按选项需要的宽度从触发按钮右边缘挂下，
-//   页面滚动时收起。
-// - size="compact"：触发按钮与 Folium 表单的文本框（px-2.5 py-1.5 text-xs，约 30px）同高。
-// - triggerClassName / triggerStyle：由调用方接管触发按钮的底色与描边（Folium 表单把输入框的 class /
-//   style 原样传进来）。
+// 開合、外部點選收起與鍵盤操作在 useCustomSelectNavigation（那裡的檔案頭寫著全部規則），對全倉所有用法都
+// 生效，沒有開關，改動時要逐處想到。焦點在列表開著時也留在觸發按鈕上。
+// - 觸發按鈕是 select-only combobox：role=combobox，aria-controls 指向列表，aria-activedescendant
+//   指向高亮項，讀屏能逐項聽到移到了哪一項。combobox 不從內容取名字，所以既沒有 ariaLabel 也沒有
+//   ariaLabelledBy 時，按鈕由顯示值的 span 命名，和原先按鈕讀內容一樣。
+// - ariaLabelledBy：觸發按鈕改由這些 id（例如欄位或設定行的可見標籤）加上顯示值的 span 命名，讀屏讀出
+//   「欄位名 當前值」，與原生 select 的名字 + 值相當；這時 ariaLabel 只給列表命名。只給 ariaLabel 時按鈕
+//   名字只有 ariaLabel，當前值靠 combobox 的值報出。
+// - compact：設定行裡的觸發按鈕（32px、實底、無描邊），選單按選項需要的寬度從觸發按鈕右邊緣掛下，
+//   頁面滾動時收起。
+// - size="compact"：觸發按鈕與 Folium 表單的文本框（px-2.5 py-1.5 text-xs，約 30px）同高。
+// - triggerClassName / triggerStyle：由呼叫方接管觸發按鈕的底色與描邊（Folium 表單把輸入框的 class /
+//   style 原樣傳進來）。
 // - placeholder 缺省走 i18n（ui.selectPlaceholder）。
 
 interface CustomSelectProps {
@@ -219,9 +219,9 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
     }, [close, compact, isOpen, updateDropdownPosition]);
 
     const selectedOption = options.find((opt) => opt.value === value);
-    // 列表真正挂出来以后（dropdownPosition 在打开后的布局阶段才算好）才让触发按钮指向它和它的选项。
+    // 列表真正掛出來以後（dropdownPosition 在開啟後的佈局階段才算好）才讓觸發按鈕指向它和它的選項。
     const isMenuShown = isOpen && dropdownPosition !== null;
-    // combobox 不从内容取名字：调用方什么名字都没给时，用显示值命名，和原先按钮读内容一样。
+    // combobox 不從內容取名字：呼叫方什麼名字都沒給時，用顯示值命名，和原先按鈕讀內容一樣。
     const triggerLabelledBy = ariaLabelledBy
         ? `${ariaLabelledBy} ${valueId}`
         : ariaLabel ? undefined : valueId;
@@ -230,7 +230,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
     const textColor = theme?.primaryColor || (isDaylight ? '#1c1917' : '#f4f4f5');
     const borderColor = isDaylight ? 'rgba(28, 25, 23, 0.14)' : 'rgba(244, 244, 245, 0.14)';
     const openRing = isOpen ? `0 0 0 1px ${accentColor}` : undefined;
-    // 调用方接管底色与描边时不再写 borderColor：它的 style 可能用 border 简写，混用会被 React 警告。
+    // 呼叫方接管底色與描邊時不再寫 borderColor：它的 style 可能用 border 簡寫，混用會被 React 警告。
     const callerOwnsSurface = triggerClassName !== undefined || triggerStyle !== undefined;
     const triggerClass = compact
         ? `flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-lg pl-3 pr-2 text-[13px] ${reducedMotion ? '' : 'transition-colors '}focus:outline-none disabled:cursor-not-allowed disabled:opacity-40 ${isOpen ? 'bg-[color-mix(in_srgb,var(--text-primary)_12%,transparent)]' : 'bg-[color-mix(in_srgb,var(--text-primary)_7%,transparent)] enabled:hover:bg-[color-mix(in_srgb,var(--text-primary)_12%,transparent)]'}`

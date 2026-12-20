@@ -2,8 +2,8 @@ import type { Theme } from '../../../types';
 import { parseColorChannels } from '../../../utils/colorMix';
 
 // src/components/visualizer/nebbia/nebbiaPalette.ts
-// 主题 → 窗外的夜景配色：天色两档（主题背景压成夜里的深色），三个灯光色（强调色打头，是聚光灯和霓虹的颜色；
-// 另外两个取主题里够鲜艳的颜色，不够就把强调色转色相补上）。都是 0..1 的 RGB。
+// 主題 → 窗外的夜景配色：天色兩檔（主題背景壓成夜裡的深色），三個燈光色（強調色打頭，是聚光燈和霓虹的顏色；
+// 另外兩個取主題裡夠鮮豔的顏色，不夠就把強調色轉色相補上）。都是 0..1 的 RGB。
 
 type Rgb = [number, number, number];
 export interface NebbiaPalette { sky0: Rgb; sky1: Rgb; la: Rgb; lb: Rgb; lc: Rgb }
@@ -26,7 +26,7 @@ const fromHsl = ([h, s, l]: Rgb): Rgb => {
     return [f(0), f(8), f(4)];
 };
 
-// 灯要亮、要有颜色：饱和度和亮度都抬到夜景里看得见的范围
+// 燈要亮、要有顏色：飽和度和亮度都抬到夜景裡看得見的範圍
 const asLight = (rgb: Rgb): Rgb => {
     const [h, s, l] = toHsl(rgb);
     return fromHsl([h, Math.max(0.55, s), Math.min(0.78, Math.max(0.6, l))]);

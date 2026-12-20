@@ -11,10 +11,10 @@ import {
 } from '@/components/visualizer/metaphor/metaphorProgram';
 
 // test/unit/visualizer/metaphor/metaphorProgram.test.ts
-// 隐喻的分镜表：cue 首尾相接铺满整首、镜头首尾相接铺满 cue、切点落在词开唱上、同一首歌每次编出来一样，
-// 以及间奏、纯音乐、关掉反相和转场、按时间找 cue 和镜头。
+// 隱喻的分鏡表：cue 首尾相接鋪滿整首、鏡頭首尾相接鋪滿 cue、切點落在詞開唱上、同一首歌每次編出來一樣，
+// 以及間奏、純音樂、關掉反相和轉場、按時間找 cue 和鏡頭。
 
-/** 逐词计时的一行：words 为 [文字, 秒数] 列表。 */
+/** 逐詞計時的一行：words 為 [文字, 秒數] 列表。 */
 const timedLine = (start: number, words: Array<[string, number]>, isChorus = false): Line => {
     let cursor = start;
     const timed = words.map(([text, duration]) => {
@@ -31,7 +31,7 @@ const SONG: Line[] = [
     timedLine(4, [['Light ', 0.5], ['falls ', 0.5], ['on ', 0.4], ['the ', 0.4], ['empty ', 0.6], ['stage', 0.8]]),
     timedLine(8, [['落叶', 0.8], ['数着', 0.8], ['每一拍', 1.2]]),
     timedLine(11.5, [['Hold ', 0.6], ['this ', 0.6], ['note ', 0.8], ['longer', 1.6]], true),
-    // 隔了很久才来的一句：前面插一段间奏
+    // 隔了很久才來的一句：前面插一段間奏
     timedLine(30, [['Then ', 0.5], ['let ', 0.5], ['it ', 0.4], ['fade ', 0.8], ['away', 1.2]]),
 ];
 
@@ -41,7 +41,7 @@ describe('compileMetaphorProgram', () => {
         expect(cues[0].start).toBe(0);
         cues.slice(1).forEach((cue, index) => expect(cue.start).toBe(cues[index].end));
         expect(cues[cues.length - 1].end).toBe(Number.POSITIVE_INFINITY);
-        // 每句歌词各有一个 cue，按顺序
+        // 每句歌詞各有一個 cue，按順序
         expect(cues.filter(cue => cue.lineIndex >= 0).map(cue => cue.lineIndex)).toEqual([0, 1, 2, 3]);
     });
 
@@ -177,7 +177,7 @@ describe('compileMetaphorProgram', () => {
         expect(cues.every(cue => cue.lineIndex === -1)).toBe(true);
         expect(cues[0]).toMatchObject({ start: 0, text: 'Title', loop: 0 });
         expect(cues.slice(1).every(cue => cue.text === '')).toBe(true);
-        // 首尾相接，每段二十来秒
+        // 首尾相接，每段二十來秒
         cues.slice(1).forEach((cue, index) => expect(cue.start).toBe(cues[index].end));
         cues.slice(0, -1).forEach((cue) => {
             expect(cue.end - cue.start).toBeGreaterThan(15);
@@ -186,7 +186,7 @@ describe('compileMetaphorProgram', () => {
         });
         expect(cues.at(-1)!.end).toBe(Number.POSITIVE_INFINITY);
         expect(cues.at(-1)!.loop).toBeGreaterThan(0);
-        // 空行不算歌词；只有标点的句子（间奏的占位）也不算
+        // 空行不算歌詞；只有標點的句子（間奏的佔位）也不算
         expect(compileMetaphorProgram([timedLine(3, [['  ', 1]])], OPTIONS).cues.every(cue => cue.lineIndex === -1)).toBe(true);
         expect(compileMetaphorProgram([timedLine(3, [['......', 1]])], OPTIONS).cues.every(cue => cue.lineIndex === -1)).toBe(true);
     });

@@ -2,7 +2,7 @@ import { isLocalLibraryAutoScanSupported } from '../../../../../services/localLi
 import { option, type SettingsGroupDef } from '../../kit';
 
 // src/components/modal/settings/pages/localLibrary/options.ts
-// The groups and options of the 本地曲库 page, declared apart from the page so the files that draw its groups name
+// The groups and options of the 本地曲庫 page, declared apart from the page so the files that draw its groups name
 // the same ones. The group ids are places other code opens the settings on (settingsAnchorModel.ts).
 
 export const FILL: SettingsGroupDef = { id: 'localLibraryOnlineFill', titleKey: 'options.localLibraryOnlineFill' };

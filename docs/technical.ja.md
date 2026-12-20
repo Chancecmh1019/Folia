@@ -50,6 +50,6 @@ npm run preview
 | ローカル楽曲、トランジション、音源 | `src/services/localMusicService.ts`、`src/services/automix/`、`sources/` |
 | デスクトッププロセスと配布 | `electron/`、`build/`、`packaging/` |
 
-文書は四言語です。アプリのロケールは別途維持し、この文書の移行で簡体字中国語を削除することはありません。
+アプリと主要な文書は繁体字中国語、英語、日本語、韓国語に対応しています。
 
 [以前の開発文書](https://github.com/Chancecmh1019/Folia/blob/360aeedd3720ed716789c8d6c0cdaa201e1e0f86/docs/technical.md)には、上流の連携や Linux のウィンドウ規則の履歴が残っています。本配布版の現在のダウンロード、更新、デプロイ手順ではありません。

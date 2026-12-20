@@ -40,7 +40,7 @@ export const CLICK_THROUGH_MEDIA_CONTROLS_WIDTH = 86;
 // One window button is 44px wide (`w-11` in WindowControls).
 export const WINDOW_CONTROL_BUTTON_WIDTH = 44;
 // Room left for the macOS traffic lights when the drawn buttons share the left edge with them, in
-// window pixels: the traffic lights are native and do not follow the page zoom (界面缩放).
+// window pixels: the traffic lights are native and do not follow the page zoom (介面縮放).
 export const NATIVE_TRAFFIC_LIGHTS_RESERVED_WIDTH = 76;
 
 /** The traffic lights' room in CSS pixels at a page zoom of `zoom`. */
@@ -58,7 +58,7 @@ export const resolveWindowControlsExtent = ({ hasFullscreenButton, nativeTraffic
     hasFullscreenButton: boolean;
     nativeTrafficLights: boolean;
     side: 'left' | 'right';
-    /** The page zoom (界面缩放): the traffic lights' room is fixed in window pixels. */
+    /** The page zoom (介面縮放): the traffic lights' room is fixed in window pixels. */
     zoom?: number;
 }): number => {
     const optional = hasFullscreenButton ? 1 : 0;

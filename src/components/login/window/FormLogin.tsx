@@ -8,13 +8,13 @@ import { Button } from '../../modal/settings/kit/Button';
 import { TextField } from '../../modal/settings/kit/TextField';
 
 // src/components/login/window/FormLogin.tsx
-// 通用表单式登录：按 provider 声明的 ProviderLoginForm（omni.getLoginForm，或者选中的那一种登录方式自带的 `form`）渲染字段，
-// 提交走账户 controller 的完整链路（submitFormLogin：provider 提交 → 读账号 → activate-after-login → 报完成）。
-// 提交是异步的：提交期间用户换了平台/关了窗，组件卸载，晚到的回调不再执行（mounted 检查）。
-// 错误按 OnlineProviderError.code 走 i18n（form.errorKeys），provider 的中文错误信息只进日志。
+// 通用表單式登入：按 provider 宣告的 ProviderLoginForm（omni.getLoginForm，或者選中的那一種登入方式自帶的 `form`）渲染欄位，
+// 提交走賬戶 controller 的完整鏈路（submitFormLogin：provider 提交 → 讀賬號 → activate-after-login → 報完成）。
+// 提交是非同步的：提交期間使用者換了平臺/關了窗，元件解除安裝，晚到的回撥不再執行（mounted 檢查）。
+// 錯誤按 OnlineProviderError.code 走 i18n（form.errorKeys），provider 的中文錯誤資訊只進日誌。
 export const FormLogin: React.FC<{
     providerId: OnlineProviderId;
-    /** 选中的那一种登录方式自带的表单；不给就是平台的（omni.getLoginForm）。 */
+    /** 選中的那一種登入方式自帶的表單；不給就是平臺的（omni.getLoginForm）。 */
     form?: ProviderLoginForm;
     onSubmitForm: (values: Record<string, string>) => Promise<LibraryLoginCompletion>;
 }> = ({ providerId, form: methodForm, onSubmitForm }) => {
@@ -23,9 +23,9 @@ export const FormLogin: React.FC<{
     const [values, setValues] = useState<Record<string, string>>({});
     const [busy, setBusy] = useState(false);
     const [errorKey, setErrorKey] = useState<string | null>(null);
-    // 提交是异步的：提交期间换了平台、关了窗，组件卸载，晚到的回调不再执行（否则会关掉别人的窗口）。
+    // 提交是非同步的：提交期間換了平臺、關了窗，元件解除安裝，晚到的回撥不再執行（否則會關掉別人的視窗）。
     const mounted = useRef(true);
-    // 挂上时置回 true：开发版的 StrictMode 会先卸一次再挂，只在卸载时置 false 的话会永远是 false，按钮卡在提交中。
+    // 掛上時置回 true：開發版的 StrictMode 會先卸一次再掛，只在解除安裝時置 false 的話會永遠是 false，按鈕卡在提交中。
     useEffect(() => {
         mounted.current = true;
         return () => { mounted.current = false; };
@@ -41,17 +41,17 @@ export const FormLogin: React.FC<{
         setErrorKey(null);
         try {
             const completion = await onSubmitForm(values);
-            if (!mounted.current) return; // 提交期间用户换走了：不再动界面。
-            // 登录成功但读账号失败（token 已存、账号没读到）：窗口留着，显示提示，不静默。
+            if (!mounted.current) return; // 提交期間使用者換走了：不再動介面。
+            // 登入成功但讀賬號失敗（token 已存、賬號沒讀到）：視窗留著，顯示提示，不靜默。
             if (completion.outcome === 'refresh-failed') {
                 setErrorKey('login.formLoggedInRefreshFailed');
                 return;
             }
-            // completed / activation-declined：controller 已报完成，登录窗口按结局放动画/关窗。
+            // completed / activation-declined：controller 已報完成，登入視窗按結局放動畫/關窗。
         } catch (caught) {
             console.warn('[FormLogin] login failed:', caught);
             if (!mounted.current) return;
-            // 界面按错误 code 走 i18n；没有对应项的 code 显示通用失败文案（兜底，不静默）。
+            // 介面按錯誤 code 走 i18n；沒有對應項的 code 顯示通用失敗文案（兜底，不靜默）。
             const code = caught instanceof OnlineProviderError ? caught.code : null;
             setErrorKey(code ? form.errorKeys?.[code] ?? 'login.formErrorUnknown' : 'login.formErrorUnknown');
         } finally {

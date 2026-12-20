@@ -12,26 +12,26 @@ import { appendUniqueByKey } from '../collection/collectionPaging';
 import { buildLocalCatalogIndex, resolveLocalCatalogLink } from '../shared/localCatalogLinks';
 
 // src/library/core/artist/artistModel.ts
-// 歌手页的纯变换（原先写在 ArtistGridView 的加载函数与 useMemo 里）：在线详情映射、Navidrome 歌手映射、
-// 本地歌手的派生（实体重定向、歌、专辑表与封面兜底、热门歌曲）、专辑筛选与打开专辑时交给宿主的链接提示。
-// 封面解析、本地歌曲转播放曲目与翻译都由调用方注入（model 不碰 service 与 i18n 实例）。
+// 歌手頁的純變換（原先寫在 ArtistGridView 的載入函式與 useMemo 裡）：線上詳情對映、Navidrome 歌手對映、
+// 本地歌手的派生（實體重定向、歌、專輯表與封面兜底、熱門歌曲）、專輯篩選與開啟專輯時交給宿主的連結提示。
+// 封面解析、本地歌曲轉播放曲目與翻譯都由呼叫方注入（model 不碰 service 與 i18n 例項）。
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
-/** 热门歌曲最多几首（在线请求的 limit、Navidrome / 本地的截断）。 */
+/** 熱門歌曲最多幾首（線上請求的 limit、Navidrome / 本地的截斷）。 */
 export const ARTIST_TOP_SONG_LIMIT = 10;
-/** 在线专辑每页几张、页与页之间的间隔、offset 上限（与原 ArtistGridView 相同）。 */
+/** 線上專輯每頁幾張、頁與頁之間的間隔、offset 上限（與原 ArtistGridView 相同）。 */
 export const ARTIST_ALBUM_PAGE_SIZE = 50;
 export const ARTIST_ALBUM_PAGE_GAP_MS = 60;
 export const ARTIST_ALBUM_OFFSET_CAP = 10000;
-/** Navidrome 歌手的热门歌曲取自前几张专辑的歌。 */
+/** Navidrome 歌手的熱門歌曲取自前幾張專輯的歌。 */
 export const NAVIDROME_TOP_SONG_ALBUM_COUNT = 5;
-/** 本地歌没有专辑归属时，它们归到这张「未知专辑」下。 */
+/** 本地歌沒有專輯歸屬時，它們歸到這張「未知專輯」下。 */
 export const UNKNOWN_LOCAL_ALBUM_KEY = '__unknown-album__';
 
 /**
- * 公网的 http 封面升到 https（混合内容会被拦）；Subsonic（/rest/）与局域网地址保持原样。
- * 判据与原 ArtistGridView 的 toHttps 完全相同（包括它对 '10.' / '172.' 的宽松子串匹配）。
+ * 公網的 http 封面升到 https（混合內容會被攔）；Subsonic（/rest/）與區域網地址保持原樣。
+ * 判據與原 ArtistGridView 的 toHttps 完全相同（包括它對 '10.' / '172.' 的寬鬆子串匹配）。
  */
 export const toHttpsCoverUrl = (url?: string): string => {
     if (!url) return '';
@@ -49,13 +49,13 @@ export const toHttpsCoverUrl = (url?: string): string => {
     return url;
 };
 
-/** 专辑卡用的封面：只认 coverUrl（不再读旧的 picUrl），并升到 https。 */
+/** 專輯卡用的封面：只認 coverUrl（不再讀舊的 picUrl），並升到 https。 */
 export const artistAlbumCoverUrl = (album: { readonly coverUrl?: unknown; readonly [field: string]: unknown } | null | undefined): string | undefined => {
     const coverUrl = album?.coverUrl;
     return typeof coverUrl === 'string' && coverUrl ? toHttpsCoverUrl(coverUrl) : undefined;
 };
 
-/** 在线 provider 的歌手详情 → 歌手页详情。 */
+/** 線上 provider 的歌手詳情 → 歌手頁詳情。 */
 export const mapOnlineArtistDetail = (detail: ProviderCollection): LibraryArtistDetail => ({
     id: detail.id,
     name: detail.name,
@@ -66,12 +66,12 @@ export const mapOnlineArtistDetail = (detail: ProviderCollection): LibraryArtist
     aliases: detail.aliases,
 });
 
-/** 「全部歌曲」那一层集合的类型（omni 的 getCollectionTracks 把它接到 catalog.getArtistSongs）。 */
+/** 「全部歌曲」那一層集合的型別（omni 的 getCollectionTracks 把它接到 catalog.getArtistSongs）。 */
 export const ARTIST_SONGS_COLLECTION_TYPE = 'artist_songs';
 
 /**
- * 歌手的「全部歌曲」（#918）：压进导航栈的那一层在线集合，id 就是歌手的 id，曲目经 omni 分页读歌手的歌。
- * 只给在线歌手（本地与 Navidrome 的歌都在专辑里）；名字由调用方翻译好，封面与曲目数取歌手详情。
+ * 歌手的「全部歌曲」（#918）：壓進導航棧的那一層線上集合，id 就是歌手的 id，曲目經 omni 分頁讀歌手的歌。
+ * 只給線上歌手（本地與 Navidrome 的歌都在專輯裡）；名字由呼叫方翻譯好，封面與曲目數取歌手詳情。
  */
 export const artistSongsCollection = (
     collection: LibraryCollectionDescriptor,
@@ -80,7 +80,7 @@ export const artistSongsCollection = (
 ): LibraryCollectionDescriptor | null => {
     if (collection.source !== 'online') return null;
     const coverUrl = detail?.coverUrl || collection.coverUrl;
-    // 只是开头的估计：omni 读这一层时最多读到它的上限，第一页答来的总数（同样按上限截）会盖掉这个数。
+    // 只是開頭的估計：omni 讀這一層時最多讀到它的上限，第一頁答來的總數（同樣按上限截）會蓋掉這個數。
     const trackCount = detail?.trackCount || undefined;
     return {
         source: 'online',
@@ -95,23 +95,23 @@ export const artistSongsCollection = (
     };
 };
 
-/** 在线专辑分页追加：按 id 去重，保持上游顺序。 */
+/** 線上專輯分頁追加：按 id 去重，保持上游順序。 */
 export const appendArtistAlbums = (
     current: readonly LibraryArtistAlbum[],
     page: readonly LibraryArtistAlbum[],
 ): LibraryArtistAlbum[] => appendUniqueByKey(current, page, album => String(album.id));
 
-/** 在线专辑（provider 的集合）→ 歌手页专辑：provider 的字段原样保留（打开时作为链接提示）。 */
+/** 線上專輯（provider 的集合）→ 歌手頁專輯：provider 的欄位原樣保留（開啟時作為連結提示）。 */
 export const toOnlineArtistAlbum = (album: ProviderCollection): LibraryArtistAlbum => ({ ...album });
 
 export type NavidromeArtistMapping = {
     detail: LibraryArtistDetail;
     albums: LibraryArtistAlbum[];
-    /** 热门歌曲从这几张专辑里取（按顺序）。 */
+    /** 熱門歌曲從這幾張專輯裡取（按順序）。 */
     topSongAlbumIds: string[];
 };
 
-/** Navidrome 的 getArtist 结果 → 详情与专辑；封面地址由调用方按 Subsonic 配置生成。 */
+/** Navidrome 的 getArtist 結果 → 詳情與專輯；封面地址由呼叫方按 Subsonic 配置生成。 */
 export const mapNavidromeArtist = (
     artist: SubsonicArtist & { album?: SubsonicAlbum[] },
     {
@@ -141,11 +141,11 @@ export const mapNavidromeArtist = (
 };
 
 export type LocalArtistDeps = {
-    /** 本地歌自己的封面（在线元数据封面或内嵌封面），没有时为空。 */
+    /** 本地歌自己的封面（線上後設資料封面或內嵌封面），沒有時為空。 */
     resolveCoverUrl: (song: LocalSong) => string | undefined;
-    /** 本地歌 → 播放用的曲目（带 catalog 的显示名）。 */
+    /** 本地歌 → 播放用的曲目（帶 catalog 的顯示名）。 */
     toTracks: (songs: LocalSong[], catalog: LibraryArtistLocalLibrary['catalog']) => SongResult[];
-    /** 给曲目换上展示用的封面。 */
+    /** 給曲目換上展示用的封面。 */
     applyCover: (track: SongResult, coverUrl: string) => SongResult;
     t: Translate;
 };
@@ -157,9 +157,9 @@ export type LocalArtistDerivation = {
 };
 
 /**
- * 本地歌手：从 catalog 与本地歌曲派生详情、热门歌曲（前 10 首）与专辑。实体 id 跟随合并重定向；
- * 专辑按歌的归属分组，封面取组里第一首有封面的歌；热门歌曲自己没封面时用所在专辑的封面。
- * 实体不存在（或不是歌手）时为 null。调用方保证 catalog 已就绪。
+ * 本地歌手：從 catalog 與本地歌曲派生詳情、熱門歌曲（前 10 首）與專輯。實體 id 跟隨合併重定向；
+ * 專輯按歌的歸屬分組，封面取組裡第一首有封面的歌；熱門歌曲自己沒封面時用所在專輯的封面。
+ * 實體不存在（或不是歌手）時為 null。呼叫方保證 catalog 已就緒。
  */
 export const deriveLocalArtist = (
     entityId: string,
@@ -221,19 +221,19 @@ export const deriveLocalArtist = (
     };
 };
 
-/** 本地歌手描述里的实体 id（首页分组描述带 entityId，没有时用 id）。 */
+/** 本地歌手描述裡的實體 id（首頁分組描述帶 entityId，沒有時用 id）。 */
 export const localArtistEntityId = (descriptor: LibraryCollectionDescriptor): string => (
     String((descriptor.source === 'local' && descriptor.entityId) || descriptor.id)
 );
 
-/** 歌手页的筛选只看专辑名（大小写不敏感的包含）；热门歌曲不受影响。 */
+/** 歌手頁的篩選只看專輯名（大小寫不敏感的包含）；熱門歌曲不受影響。 */
 export const filterArtistAlbums = <TAlbum extends { name?: unknown }>(albums: readonly TAlbum[], query: string): TAlbum[] => {
     const needle = query.trim().toLowerCase();
     if (!needle) return [...albums];
     return albums.filter(album => String(album.name || '').toLowerCase().includes(needle));
 };
 
-/** 打开专辑时交给宿主的链接提示：来源与 provider 取自歌手页（专辑自己带 provider 时优先）。 */
+/** 開啟專輯時交給宿主的連結提示：來源與 provider 取自歌手頁（專輯自己帶 provider 時優先）。 */
 export type ArtistAlbumLink = LibraryArtistAlbum & {
     readonly type: 'album';
     readonly source: LibraryCollectionDescriptor['source'];

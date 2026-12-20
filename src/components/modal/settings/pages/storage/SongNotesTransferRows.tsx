@@ -16,9 +16,9 @@ import { Button, Row, useSettingsKitTheme } from '../../kit';
 import { O } from './options';
 
 // src/components/modal/settings/pages/storage/SongNotesTransferRows.tsx
-// 「备份与导入」里速记簿「时刻」的几行：导出成文件、导入文件（自己的格式，或「音乐笔记」模组导出的 JSON），
-// 以及这台设备上有模组的库时「从模组导入」。导入先读、认歌，弹确认框写明有多少、哪些本地歌认不回来；确认之后才写。
-// 导入只添加缺少的（规则在 songNotesService.importSongNotes），所以确认框不用 danger。
+// 「備份與匯入」裡速記簿「時刻」的幾行：匯出成檔案、匯入檔案（自己的格式，或「音樂筆記」模組匯出的 JSON），
+// 以及這臺裝置上有模組的庫時「從模組匯入」。匯入先讀、認歌，彈確認框寫明有多少、哪些本地歌認不回來；確認之後才寫。
+// 匯入只新增缺少的（規則在 songNotesService.importSongNotes），所以確認框不用 danger。
 
 const FILE_ERROR_KEYS = {
     'not-json': 'songNotes.fileErrorNotJson',
@@ -30,7 +30,7 @@ const FILE_ERROR_KEYS = {
     unreadable: 'songNotes.fileErrorUnreadable',
 } as const;
 
-/** 在忙什么，和是哪一行起的头（「正在导入…」写在起头的那个按钮上）。 */
+/** 在忙什麼，和是哪一行起的頭（「正在匯入…」寫在起頭的那個按鈕上）。 */
 type Busy = 'no' | 'exporting' | 'reading-file' | 'reading-mod' | 'importing-file' | 'importing-mod';
 
 export const SongNotesTransferRows: React.FC = () => {
@@ -73,7 +73,7 @@ export const SongNotesTransferRows: React.FC = () => {
         setBusy('no');
     };
 
-    // 读出来没有一首能导入的，不弹确认框，直接说。
+    // 讀出來沒有一首能匯入的，不彈確認框，直接說。
     const offer = (prepared: PreparedSongNotesImport) => {
         if (prepared.songs.length === 0) {
             setStatusMessage({ type: 'info', text: t('songNotes.importEmpty') });
@@ -128,7 +128,7 @@ export const SongNotesTransferRows: React.FC = () => {
             setStatusMessage({ type: 'error', text: t('songNotes.importFailed') });
             return;
         }
-        // 从模组导入过一次，「时刻」页就不再提示。
+        // 從模組匯入過一次，「時刻」頁就不再提示。
         if (prepared.fromMod) markMusicNotesModHintDone();
         const value = result.value;
         if (value.songsAdded === 0 && value.songsMerged === 0) {
@@ -162,7 +162,7 @@ export const SongNotesTransferRows: React.FC = () => {
                     className="hidden"
                     onChange={(event) => {
                         const file = event.target.files?.[0];
-                        // 清空，同一个文件可以再选一次。
+                        // 清空，同一個檔案可以再選一次。
                         event.target.value = '';
                         if (file) void readFile(file);
                     }}

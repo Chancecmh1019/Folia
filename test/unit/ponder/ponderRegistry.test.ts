@@ -8,10 +8,10 @@ import { PONDER_TARGET_CATEGORIES } from '@/types/ponder';
 import type { PonderAnchorPoint, PonderStep, PonderSurfaceKind } from '@/types/ponder';
 
 // test/unit/ponder/ponderRegistry.test.ts
-// 场景脚本是纯声明数据，写错了不会有任何类型错误 —— 引用一个不存在的锚点只会让骨架
-// 少画一个框、光标飞到左上角，而且要等到有人真的长按 G 才看得见。这组断言是唯一的防线。
+// 場景指令碼是純宣告資料，寫錯了不會有任何型別錯誤 —— 引用一個不存在的錨點只會讓骨架
+// 少畫一個框、游標飛到左上角，而且要等到有人真的長按 G 才看得見。這組斷言是唯一的防線。
 
-/** 一个步骤引用到的所有锚点名。 */
+/** 一個步驟引用到的所有錨點名。 */
 const referencedAnchors = (step: PonderStep): string[] => {
     const fromPoint = (point: PonderAnchorPoint | 'bottom' | undefined): string[] =>
         point && point !== 'bottom' ? [point.anchor] : [];
@@ -106,8 +106,8 @@ describe('ponder registry', () => {
         });
     });
 
-    // 选择器能不能真的命中元素，要有 DOM 才测得了，那属于 test/component 下的 probe。
-    // 这里只挡住空串和纯空白这种一定错的形状。
+    // 選擇器能不能真的命中元素，要有 DOM 才測得了，那屬於 test/component 下的 probe。
+    // 這裡只擋住空串和純空白這種一定錯的形狀。
     it('hoverSelector 要么是 null，要么是非空选择器', () => {
         PONDER_TARGET_LIST.forEach(target => {
             if (target.hoverSelector === null) return;
@@ -232,8 +232,8 @@ describe('ponder registry', () => {
         });
     });
 
-    // action.anchorId 在 DSL 里只是个 string（types 层不该反向依赖 settings 的锚点表），
-    // 所以写错了只有在这里才发现得了 —— 运行时的表现是跳到设置面板的某个不存在的位置。
+    // action.anchorId 在 DSL 裡只是個 string（types 層不該反向依賴 settings 的錨點表），
+    // 所以寫錯了只有在這裡才發現得了 —— 執行時的表現是跳到設定面板的某個不存在的位置。
     it('章节里「直接去那儿」的锚点都真实存在', () => {
         const declared = new Set(Object.keys(SETTINGS_ANCHOR_DEFINITIONS));
 
@@ -248,7 +248,7 @@ describe('ponder registry', () => {
         });
     });
 
-    // 调参台那一种直达同理：section 只是 string，写错了会打开调参台却停在默认页。
+    // 調參臺那一種直達同理：section 只是 string，寫錯了會開啟調參臺卻停在預設頁。
     it('章节里去调参台的直达都指向真实存在的一页', () => {
         const sections = new Set<string>(VISUALIZER_SETTINGS_SECTIONS);
 

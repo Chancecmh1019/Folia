@@ -1,11 +1,11 @@
 import { PONDER_TARGET_CATEGORIES, type PonderTargetCategory, type PonderTargetDefinition, type PonderTargetId } from '../../types/ponder';
 
 // src/components/ponder/ponderRegistry.ts
-// 可教学目标的注册表。照 dev/probes/registry.ts 和 visualizer registry 的做法：
-// 新增一个目标只要在 targets/ 下它那一屏的文件夹里加一个 *.target.ts 并默认导出定义，这里不用改。
+// 可教學目標的登入檔。照 dev/probes/registry.ts 和 visualizer registry 的做法：
+// 新增一個目標只要在 targets/ 下它那一屏的資料夾里加一個 *.target.ts 並預設匯出定義，這裡不用改。
 //
-// eager 加载是有意的 —— 这些文件只有声明式数据，没有 animejs、没有组件，
-// 不会把教程层那个懒加载 chunk 拖进 bootstrap。
+// eager 載入是有意的 —— 這些檔案只有宣告式資料，沒有 animejs、沒有元件，
+// 不會把教程層那個懶載入 chunk 拖進 bootstrap。
 
 const targetModules = import.meta.glob<{ default: PonderTargetDefinition }>(
     './targets/**/*.target.ts',
@@ -32,9 +32,9 @@ export const PONDER_TARGET_LIST = Object.values(PONDER_TARGETS)
     .sort((a, b) => a.id.localeCompare(b.id));
 
 /*
- * 模组（Folium 实验接口 ponder.targets）在运行时追加/撤下的目标。和内建目标一样进
- * PONDER_TARGETS 与 PONDER_TARGET_LIST，所以导航页、悬停命中、命令面板的思索列表不用
- * 各自再认一遍模组目标。id 由 Folium 加上 `<modid>:` 前缀，撞不到内建目标。
+ * 模組（Folium 實驗介面 ponder.targets）在執行時追加/撤下的目標。和內建目標一樣進
+ * PONDER_TARGETS 與 PONDER_TARGET_LIST，所以導航頁、懸停命中、命令面板的思索列表不用
+ * 各自再認一遍模組目標。id 由 Folium 加上 `<modid>:` 字首，撞不到內建目標。
  */
 export const registerPonderTarget = (definition: PonderTargetDefinition): boolean => {
     if (PONDER_TARGETS[definition.id]) {
@@ -62,10 +62,10 @@ export const findPonderTarget = (id: PonderTargetId): PonderTargetDefinition | n
     PONDER_TARGETS[id] ?? null;
 
 /**
- * 按分类分好组的全部目标。导航页照这个顺序渲染。
+ * 按分類分好組的全部目標。導航頁照這個順序渲染。
  *
- * 从注册表算出来而不是手写一张表：手写的表和注册表必然走散，新加的目标会静悄悄地
- * 不出现在导航页上 —— 而「找不到某个组件的教程」这件事本来就没有任何东西会报警。
+ * 從登入檔算出來而不是手寫一張表：手寫的表和登入檔必然走散，新加的目標會靜悄悄地
+ * 不出現在導航頁上 —— 而「找不到某個元件的教程」這件事本來就沒有任何東西會報警。
  */
 export const ponderTargetsByCategory = (): { category: PonderTargetCategory; targets: PonderTargetDefinition[] }[] => (
     PONDER_TARGET_CATEGORIES
@@ -77,20 +77,20 @@ export const ponderTargetsByCategory = (): { category: PonderTargetCategory; tar
 );
 
 /**
- * 指针底下那个元素属于哪个可教学目标。
+ * 指標底下那個元素屬於哪個可教學目標。
  *
- * 一个元素常常同时落在多个目标的选择器里 —— 槽位按钮既在整条控制条内、又是自己的目标。
- * 先比命中深度（最具体的那个才是用户真正指着的东西），深度相同再比 priority。
+ * 一個元素常常同時落在多個目標的選擇器裡 —— 槽位按鈕既在整條控制條內、又是自己的目標。
+ * 先比命中深度（最具體的那個才是使用者真正指著的東西），深度相同再比 priority。
  */
 export const resolveHoveredPonderTarget = (element: Element | null): PonderTargetDefinition | null => {
     if (!element) {
         return null;
     }
 
-    // 导航页上的卡片直接声明自己教的是哪个目标。
+    // 導航頁上的卡片直接宣告自己教的是哪個目標。
     //
-    // 不走 hoverSelector：那样每个目标的选择器都要额外写一条指向导航页的分支，
-    // 二十多个目标就是二十多处耦合，新加一个目标还会忘。这里反过来 —— 元素说自己是谁。
+    // 不走 hoverSelector：那樣每個目標的選擇器都要額外寫一條指向導航頁的分支，
+    // 二十多個目標就是二十多處耦合，新加一個目標還會忘。這裡反過來 —— 元素說自己是誰。
     const declared = element.closest('[data-ponder-nav-target]');
     if (declared) {
         const id = declared.getAttribute('data-ponder-nav-target');

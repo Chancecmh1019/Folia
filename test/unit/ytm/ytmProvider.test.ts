@@ -115,11 +115,12 @@ describe('YouTube Music normalization', () => {
         expect(() => normalizeYtmSong(null)).toThrow('no id');
     });
 
-    it('keeps private uploads out of catalog audio and gives their normal YouTube Music page', async () => {
+    it('requests account-only audio and keeps the official player available', async () => {
         const song = normalizeYtmSong(wireSong('upload00001', { privateUpload: true }));
         expect(ytmProvider.getSongPageUrl?.(song)).toBe('https://music.youtube.com/watch?v=upload00001');
-        await expect(ytmProvider.playback!.getAudioSource(song, 'standard')).rejects.toMatchObject({ code: 'unsupported' });
-        expect(request).not.toHaveBeenCalled();
+        request.mockResolvedValueOnce({ url: 'folia-mod://ytm/_media/audio/upload00001', route: 'member' });
+        await expect(ytmProvider.playback!.getAudioSource(song, 'standard')).resolves.toMatchObject({ quality: 'standard' });
+        expect(request).toHaveBeenCalledWith('audio', { id: 'upload00001', quality: 'standard', privateUpload: '1' });
     });
 
     it('marks the liked-music list as the account\'s own and keeps an album\'s playlist id', () => {
@@ -831,6 +832,14 @@ describe('YouTube Music provider', () => {
         // The cross-source lookup still has to run when YouTube's own lyrics cannot be reached.
         request.mockRejectedValueOnce(new Error('offline'));
         expect(await ytmProvider.lyrics!.getLyrics(song)).toEqual({ lyrics: null, isPureMusic: false });
+    });
+
+    it('keeps a Japanese artist alias even when the title is unchanged', async () => {
+        const id = 'm9SMT5ipbxk';
+        const artistId = 'UCI6B8NkZKqlFWoiC_xE-hzA';
+        const song = normalizeYtmSong(wireSong(id, { name: 'Lemon', artists: [{ id: artistId, name: 'Kenshi Yonezu' }] }));
+        request.mockResolvedValueOnce(wireSong(id, { name: 'Lemon', artists: [{ id: artistId, name: '米津玄師' }] }));
+        await expect(ytmProvider.lyrics!.getSearchAlias!(song)).resolves.toMatchObject({ title: 'Lemon', artist: '米津玄師' });
     });
 
     it('uses localized lyrics aliases only for the same provider recording and plausible duration', async () => {

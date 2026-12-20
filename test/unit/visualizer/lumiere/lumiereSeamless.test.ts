@@ -14,8 +14,8 @@ import { buildLumiereSceneShots } from '@/components/visualizer/lumiere/lumiereU
 import { syntheticSong } from './lumiereFixtures';
 
 // test/unit/visualizer/lumiere/lumiereSeamless.test.ts
-// 轨迹过渡：整首歌编成一个单元（镜头与光位与按段落编译时逐个相同、没有段落转场与再次开场）、
-// 运行时只画这一个场景、运镜按原段落往返推拉，以及它走「重新编译」而不是场景重建。
+// 軌跡過渡：整首歌編成一個單元（鏡頭與光位與按段落編譯時逐個相同、沒有段落轉場與再次開場）、
+// 執行時只畫這一個場景、運鏡按原段落往返推拉，以及它走「重新編譯」而不是場景重建。
 
 describe('轨迹过渡的编译', () => {
     const lines = syntheticSong(7);
@@ -41,7 +41,7 @@ describe('轨迹过渡的编译', () => {
         expect(compileLumiereProgram(lines, 'seamless', {}, { duration: 200, seamless: true })).toEqual(seamless);
         const other = compileLumiereProgram(lines, 'other', {}, { duration: 200, seamless: true });
         expect(other.paragraphs[0]!.shots.map(shot => shot.kind)).not.toEqual(shots.map(shot => shot.kind));
-        // 镜头仍首尾相接铺满单元。
+        // 鏡頭仍首尾相接鋪滿單元。
         const unitShots = seamless.paragraphs[0]!.shots;
         unitShots.slice(1).forEach((shot, index) => expect(shot.startTime).toBeCloseTo(unitShots[index]!.endTime));
     });

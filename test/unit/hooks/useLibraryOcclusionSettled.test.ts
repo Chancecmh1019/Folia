@@ -5,13 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LIBRARY_OCCLUSION_SETTLE_MS, useLibraryOcclusionSettled } from '@/hooks/useLibraryOcclusionSettled';
 
 // test/unit/hooks/useLibraryOcclusionSettled.test.ts
-// 遮挡稳定标记的时序（B6b）：进入要等首页淡入结束（LIBRARY_OCCLUSION_SETTLE_MS），离开在同一次渲染里立即为 false。
+// 遮擋穩定標記的時序（B6b）：進入要等首頁淡入結束（LIBRARY_OCCLUSION_SETTLE_MS），離開在同一次渲染裡立即為 false。
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 let container: HTMLDivElement;
 let root: Root;
-/** 每次渲染记下 hook 的返回值；最后一项就是当前值。 */
+/** 每次渲染記下 hook 的返回值；最後一項就是當前值。 */
 let renders: boolean[];
 
 const Probe = ({ isOccludingHome }: { isOccludingHome: boolean }) => {
@@ -65,7 +65,7 @@ describe('useLibraryOcclusionSettled', () => {
 
         const before = renders.length;
         render(false);
-        // 条件变 false 的第一次渲染就已经是 false（visualizer 在这次提交里就重新挂载）。
+        // 條件變 false 的第一次渲染就已經是 false（visualizer 在這次提交裡就重新掛載）。
         expect(renders[before]).toBe(false);
         expect(renders.slice(before).every(value => value === false)).toBe(true);
     });

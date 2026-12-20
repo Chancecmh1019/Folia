@@ -14,13 +14,13 @@ import type {
 } from './account.contract';
 
 // src/library/core/account/providerAccountDeps.service.ts
-// 在线账户 controller 的默认装配：登录的 auth 转给 omni 的同名方法（外加不再给登录请求计时的那一个）；provider
-// 列表与当前平台读 useOnlineProviderAccountStore + omni（mod 源增删经 omni.subscribeProviders）；读账号走
-// omni.readAccount（services/onlineMusic/account/accountRead）；时钟用 window 定时器；诊断环境读 __APP_VERSION__、
-// navigator 与构建来源。退出、退出前的那一问与播放器端口属于宿主（App），由调用方以函数形状传入。
-// 单测给 createProviderAccountController 注入假端口，不经过这里。
+// 線上賬戶 controller 的預設裝配：登入的 auth 轉給 omni 的同名方法（外加不再給登入請求計時的那一個）；provider
+// 列表與當前平臺讀 useOnlineProviderAccountStore + omni（mod 源增刪經 omni.subscribeProviders）；讀賬號走
+// omni.readAccount（services/onlineMusic/account/accountRead）；時鐘用 window 定時器；診斷環境讀 __APP_VERSION__、
+// navigator 與建置來源。退出、退出前的那一問與播放器埠屬於宿主（App），由呼叫方以函式形狀傳入。
+// 單測給 createProviderAccountController 注入假埠，不經過這裡。
 
-/** 登录的 auth：omni 的同名方法（经 omni.xxx() 调用，this 仍是 omni）。 */
+/** 登入的 auth：omni 的同名方法（經 omni.xxx() 呼叫，this 仍是 omni）。 */
 export const omniAccountAuthPort: LibraryAccountAuthPort = {
     resolveLoginMethods: providerId => omni.resolveLoginMethods(providerId),
     startLogin: (providerId, methodId) => omni.startLogin(providerId, methodId),
@@ -44,7 +44,7 @@ export const omniAccountAuthPort: LibraryAccountAuthPort = {
     dropRequestLimits: dropLoginRequestLimits,
 };
 
-/** provider 列表 × 账户 store；订阅同时听账户 store 与 provider 注册表。 */
+/** provider 列表 × 賬戶 store；訂閱同時聽賬戶 store 與 provider 登入檔。 */
 export const accountStorePort: LibraryAccountStorePort = {
     listProviders: () => omni.getProviderSummaries(),
     getProviderLabel: providerId => omni.getProviderLabel(providerId),
@@ -63,8 +63,8 @@ export const accountStorePort: LibraryAccountStorePort = {
 };
 
 /**
- * 读账号：登录确认之后读到了、或者读到了人却没读到歌单（登录本身成了）都算成；平台说没人登录、问不到是没读到。
- * 切过去之后只读，不判。同步数据要人和歌单都读到才算成。readAccount 从不 reject。
+ * 讀賬號：登入確認之後讀到了、或者讀到了人卻沒讀到歌單（登入本身成了）都算成；平臺說沒人登入、問不到是沒讀到。
+ * 切過去之後只讀，不判。同步資料要人和歌單都讀到才算成。readAccount 從不 reject。
  */
 export const readProviderAccount: LibraryProviderAccountPort['refresh'] = async (providerId, reason) => {
     const outcome = await omni.readAccount(providerId, reason);
@@ -73,27 +73,27 @@ export const readProviderAccount: LibraryProviderAccountPort['refresh'] = async 
     return outcome === 'read' || outcome === 'not read';
 };
 
-/** 提交表单式登录（FormLogin 渲染的字段）：转 omni 的 submitLoginForm，某一种方式的表单转 submitLoginMethodForm；失败抛 OnlineProviderError。 */
+/** 提交表單式登入（FormLogin 渲染的欄位）：轉 omni 的 submitLoginForm，某一種方式的表單轉 submitLoginMethodForm；失敗拋 OnlineProviderError。 */
 export const submitProviderLoginForm: LibraryProviderAccountPort['submitLoginForm'] = async (providerId, values, methodId) => {
     if (methodId === undefined) await omni.submitLoginForm(providerId, values);
     else await omni.submitLoginMethodForm(providerId, methodId, values);
 };
 
-/** window 定时器（调用时才读 window，模块加载不依赖浏览器环境）。 */
+/** window 定時器（呼叫時才讀 window，模組載入不依賴瀏覽器環境）。 */
 export const windowAccountClock: LibraryAccountClock = {
     now: () => Date.now(),
     setTimeout: (callback, ms) => window.setTimeout(callback, ms),
     clearTimeout: handle => window.clearTimeout(handle as number),
 };
 
-// 网页版的站点 origin；桌面版页面是 file:// 等本地协议，返回 null。
+// 網頁版的站點 origin；桌面版頁面是 file:// 等本地協議，返回 null。
 const resolveWebOrigin = (): string | null => {
     if (typeof window === 'undefined' || window.electron) return null;
     const { protocol, origin } = window.location;
     return protocol === 'http:' || protocol === 'https:' ? origin : null;
 };
 
-/** 诊断报告的环境信息。 */
+/** 診斷報告的環境資訊。 */
 export const resolveLoginDiagnosticsEnvironment = (): LibraryLoginDiagnosticsEnvironment => ({
     appVersion: typeof __APP_VERSION__ === 'undefined' ? null : __APP_VERSION__,
     userAgent: typeof navigator === 'undefined' ? '' : navigator.userAgent,
@@ -102,8 +102,8 @@ export const resolveLoginDiagnosticsEnvironment = (): LibraryLoginDiagnosticsEnv
 });
 
 /**
- * 宿主提供的端口（可以用 ref 指向每次渲染的最新实现）：退出与退出前的那一问（App 的 useProviderSignOut），
- * 平台换了时的播放器端口（app/createLibraryAccountPort）。
+ * 宿主提供的埠（可以用 ref 指向每次渲染的最新實現）：退出與退出前的那一問（App 的 useProviderSignOut），
+ * 平臺換了時的播放器埠（app/createLibraryAccountPort）。
  */
 export type ProviderAccountHostPorts = {
     logout: LibraryProviderAccountPort['logout'];
@@ -112,7 +112,7 @@ export type ProviderAccountHostPorts = {
     log?: LibraryAccountLogger;
 };
 
-/** 组装 controller 的全部依赖：宿主端口 + 上面的默认端口。 */
+/** 組裝 controller 的全部依賴：宿主埠 + 上面的預設埠。 */
 export const createProviderAccountDeps = (host: ProviderAccountHostPorts): LibraryAccountControllerDeps => ({
     auth: omniAccountAuthPort,
     accounts: accountStorePort,

@@ -5,13 +5,13 @@ import { NEBBIA_FIXED } from '@/components/visualizer/nebbia/nebbiaConstants';
 import type { LaidLine } from '@/components/visualizer/nebbia/nebbiaScene';
 
 // test/unit/visualizer/nebbiaBreath.test.ts
-// 白气遮罩只在这一帧要画的气和上一帧不一样时才重画、才加 version（nebbiaGl.ts 按 version 决定传不传纹理）：
-// 挂着的那段不重画，慢慢散时只在浓淡变了一级时重画，改尺寸后照画，白气没了清一次就停；
-// 同一句的让位白气（糊开旧字）和出场白气共用一个 breath 对象，只差 B 通道时也要重画。
+// 白氣遮罩只在這一幀要畫的氣和上一幀不一樣時才重畫、才加 version（nebbiaGl.ts 按 version 決定傳不傳紋理）：
+// 掛著的那段不重畫，慢慢散時只在濃淡變了一級時重畫，改尺寸後照畫，白氣沒了清一次就停；
+// 同一句的讓位白氣（糊開舊字）和出場白氣共用一個 breath 物件，只差 B 通道時也要重畫。
 
 const { breathSpread, breathFade } = NEBBIA_FIXED;
 
-/** 只数清屏和画圆的次数，别的绘图调用都是空的。 */
+/** 只數清屏和畫圓的次數，別的繪圖呼叫都是空的。 */
 const fakeContext = () => {
     const calls = { fillRect: 0, arc: 0 };
     const ctx = {
@@ -27,13 +27,13 @@ const fakeContext = () => {
     return { ctx, calls };
 };
 
-/** 一句带着现成白气的句子：drawLine 不必再从排版里算外框。 */
+/** 一句帶著現成白氣的句子：drawLine 不必再從排版裡算外框。 */
 const lineWithBreath = (): LaidLine => {
     const breath: NebbiaBreath = { lobes: [{ x: 100, y: 50, rx: 40, ry: 20 }, { x: 120, y: 60, rx: 15, ry: 15 }], cx: 100, cy: 50, ry: 20 };
     return { breath } as unknown as LaidLine;
 };
 
-/** 画一帧：这一帧在 T 秒，这句的气从 t0 起哈、用 spread 秒鼓开、挂到 until；melt 是让位那口（糊开旧字）。 */
+/** 畫一幀：這一幀在 T 秒，這句的氣從 t0 起哈、用 spread 秒鼓開、掛到 until；melt 是讓位那口（糊開舊字）。 */
 const frame = (mask: NebbiaBreathMask, line: LaidLine | null, T: number, t0 = 0, until = 10, spread = breathSpread, melt = true) => {
     mask.begin();
     if (line) mask.drawLine(line, 0, T, t0, until, spread, melt);
@@ -78,7 +78,7 @@ describe('nebbia breath mask redraws only when the puffs change', () => {
         for (let k = 1; k <= frames; k += 1) frame(mask, line, until + k / 60, 0, until);
         const redraws = mask.version - start;
         expect(redraws).toBeGreaterThan(0);
-        // 浓淡取整到 0..255，单调变淡：最多 255 级，远少于帧数
+        // 濃淡取整到 0..255，單調變淡：最多 255 級，遠少於幀數
         expect(redraws).toBeLessThanOrEqual(256);
         expect(redraws).toBeLessThan(frames / 1.5);
     });
@@ -100,7 +100,7 @@ describe('nebbia breath mask redraws only when the puffs change', () => {
         const mask = new NebbiaBreathMask();
         mask.resize(800, 400);
         const line = lineWithBreath();
-        // 鼓开到一半：让位那口在 B 通道上糊开旧字，出场那口不糊
+        // 鼓開到一半：讓位那口在 B 通道上糊開舊字，出場那口不糊
         const T = breathSpread * 0.3;
         frame(mask, line, T, 0, 10, breathSpread, true);
         const drawn = mask.version;

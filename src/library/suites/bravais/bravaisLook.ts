@@ -10,32 +10,32 @@ import {
 import { BRAVAIS_METRICS } from './bravaisConstants';
 
 // src/library/suites/bravais/bravaisLook.ts
-// 透光（设计稿 §11）的纯规则：三档下每个 slot 是什么（内容 / 实色空画框 / 窗）、哪些内容磁贴「透」（全透明档）、
-// 部分透明的窗是插入的结构位（rank→slot 跳过它，k = 每块窗数），起点磁贴不落在窗上，翻牌用的「面」的身份，
-// 外观动作的换挡。不碰 React、不碰 DOM。
+// 透光（設計稿 §11）的純規則：三檔下每個 slot 是什麼（內容 / 實色空畫框 / 窗）、哪些內容磁貼「透」（全透明檔）、
+// 部分透明的窗是插入的結構位（rank→slot 跳過它，k = 每塊窗數），起點磁貼不落在窗上，翻牌用的「面」的身份，
+// 外觀動作的換擋。不碰 React、不碰 DOM。
 
-/** stage 读到的透光偏好（useLibraryWallLookStore 的两个字段）。 */
+/** stage 讀到的透光偏好（useLibraryWallLookStore 的兩個欄位）。 */
 export type BravaisWallLook = { look: LibraryWallLook; windowsPerBlock: number };
 
 export const SOLID_WALL_LOOK: BravaisWallLook = Object.freeze({ look: 'solid', windowsPerBlock: 0 });
 
 /**
- * 一张磁贴是什么：
- * - content：显示一项（全透明档下它同时是窗，见 isSeeThroughFace）；
- * - wall：实色空画框（实色档，或透明档里无限墙的「还没有内容」）；
- * - window：窗——部分透明的结构位，或透明档里有限墙剩下的空 slot。没有内容，不可聚焦、不可点。
+ * 一張磁貼是什麼：
+ * - content：顯示一項（全透明檔下它同時是窗，見 isSeeThroughFace）；
+ * - wall：實色空畫框（實色檔，或透明檔裡無限牆的「還沒有內容」）；
+ * - window：窗——部分透明的結構位，或透明檔裡有限牆剩下的空 slot。沒有內容，不可聚焦、不可點。
  */
-/** heading：探索形状里 section 的标题磁贴（只有字）。 */
+/** heading：探索形狀裡 section 的標題磁貼（只有字）。 */
 export type BravaisTileKind = 'content' | 'wall' | 'window' | 'heading';
 
-/** 内容要跳过的保留位数：只有部分透明档有结构窗。 */
+/** 內容要跳過的保留位數：只有部分透明檔有結構窗。 */
 export const resolveReservedPerBlock = (wallLook: BravaisWallLook): number => (
     wallLook.look === 'partial' ? clampReservedPerBlock(wallLook.windowsPerBlock) : 0
 );
 
 /**
- * 没有内容的 slot 是窗还是空画框。`reserved` = 它是部分透明的结构位。有限墙（B7 的过滤 / 搜索结果）剩下的空 slot
- * 在透明档也是窗；无限墙没有内容只会是层还没加载到，画成空画框，免得加载期间整面墙透成一片。
+ * 沒有內容的 slot 是窗還是空畫框。`reserved` = 它是部分透明的結構位。有限牆（B7 的過濾 / 搜尋結果）剩下的空 slot
+ * 在透明檔也是窗；無限牆沒有內容只會是層還沒載入到，畫成空畫框，免得載入期間整面牆透成一片。
  */
 export const resolveEmptySlotKind = (
     look: LibraryWallLook,
@@ -46,17 +46,17 @@ export const resolveEmptySlotKind = (
     return look !== 'solid' && layerMode === 'finite' ? 'window' : 'wall';
 };
 
-/** 全透明档：墙上的内容磁贴不画封面、只留标题（也是窗）；聚焦卡（展开的那张）照常画封面。 */
+/** 全透明檔：牆上的內容磁貼不畫封面、只留標題（也是窗）；聚焦卡（展開的那張）照常畫封面。 */
 export const isSeeThroughFace = (look: LibraryWallLook, kind: BravaisTileKind, expanded: boolean) => (
     look === 'clear' && kind === 'content' && !expanded
 );
 
-/** 这张磁贴在底板上要不要挖洞（窗，或全透明档里透着的内容磁贴）。 */
+/** 這張磁貼在底板上要不要挖洞（窗，或全透明檔裡透著的內容磁貼）。 */
 export const isPlateHole = (kind: BravaisTileKind, seeThrough: boolean) => kind === 'window' || seeThrough;
 
 /**
- * 一张磁贴「面」的身份：翻牌状态机按它比较前后（换档 / 换窗数时开或关窗的 slot 也要翻）。
- * 墙面为 null（与 B6 一致），窗是 `window`，透着的内容在条目 key 前加 `~`。
+ * 一張磁貼「面」的身份：翻牌狀態機按它比較前後（換檔 / 換窗數時開或關窗的 slot 也要翻）。
+ * 牆面為 null（與 B6 一致），窗是 `window`，透著的內容在條目 key 前加 `~`。
  */
 export const bravaisFaceKey = (itemKey: string | null, kind: BravaisTileKind, seeThrough: boolean): string | null => {
     if (kind === 'window') return 'window';
@@ -65,8 +65,8 @@ export const bravaisFaceKey = (itemKey: string | null, kind: BravaisTileKind, se
 };
 
 /**
- * 起点 slot 不能是窗（窗没有内容，点不到）：换挡后起点刚好成了窗时，换成同一块里离它最近的非窗 slot，
- * 起点那一项仍是第 1 项、仍在原处附近。
+ * 起點 slot 不能是窗（窗沒有內容，點不到）：換擋後起點剛好成了窗時，換成同一塊裡離它最近的非窗 slot，
+ * 起點那一項仍是第 1 項、仍在原處附近。
  */
 export const resolveStartSlotKey = (startSlotKey: string | null, reservedPerBlock: number): string | null => {
     const address = startSlotKey ? parseWallSlotKey(startSlotKey) : null;
@@ -89,15 +89,15 @@ export const resolveStartSlotKey = (startSlotKey: string | null, reservedPerBloc
 };
 
 /**
- * stage 报给宿主的遮挡：只有实色档、且缝不是「始终透明」时完全盖住播放页（有任何窗或透明的缝都不算）。
- * seamClear 缺省为 false（与 2026-10-09 之前一致）。
+ * stage 報給宿主的遮擋：只有實色檔、且縫不是「始終透明」時完全蓋住播放頁（有任何窗或透明的縫都不算）。
+ * seamClear 預設為 false（與 2026-10-09 之前一致）。
  */
 export const occludesPlayerFor = (look: LibraryWallLook, seamClear = false) => look === 'solid' && !seamClear;
 
-/** 墙或缝有没有透出播放页的地方（透光档，或透明的缝）：决定根节点要不要画墙面、要不要挂底板与交接的 veil。 */
+/** 牆或縫有沒有透出播放頁的地方（透光檔，或透明的縫）：決定根節點要不要畫牆面、要不要掛底板與交接的 veil。 */
 export const opensBackdropFor = (look: LibraryWallLook, seamClear: boolean) => look !== 'solid' || seamClear;
 
-/** 报给宿主的透出画面（歌词 / 模糊）：只有墙或缝透着时才可能为 true——完全实色时没有任何地方看得到它。 */
+/** 報給宿主的透出畫面（歌詞 / 模糊）：只有牆或縫透著時才可能為 true——完全實色時沒有任何地方看得到它。 */
 export const backdropReportFor = (
     look: LibraryWallLook,
     seamClear: boolean,
@@ -108,13 +108,13 @@ export const backdropReportFor = (
     return { lyrics: open && lyrics, blur: open && blur };
 };
 
-/** 外观动作「透光」：实色 → 部分透明 → 全透明 → 实色。 */
+/** 外觀動作「透光」：實色 → 部分透明 → 全透明 → 實色。 */
 export const nextWallLook = (look: LibraryWallLook): LibraryWallLook => {
     const index = LIBRARY_WALL_LOOKS.indexOf(look);
     return LIBRARY_WALL_LOOKS[(index + 1) % LIBRARY_WALL_LOOKS.length] ?? DEFAULT_LIBRARY_WALL_LOOK;
 };
 
-/** 外观动作「多开 / 少开一个窗」：只在部分透明且没到边界时可用，不可用时为 null。 */
+/** 外觀動作「多開 / 少開一個窗」：只在部分透明且沒到邊界時可用，不可用時為 null。 */
 export const stepWindowsPerBlock = (wallLook: BravaisWallLook, delta: 1 | -1): number | null => {
     if (wallLook.look !== 'partial') return null;
     const next = wallLook.windowsPerBlock + delta;

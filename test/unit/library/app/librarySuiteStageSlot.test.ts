@@ -9,10 +9,10 @@ import type { LibraryNavigationContext, LibrarySuiteManifest, LibrarySuiteStageP
 import type { Theme } from '@/types';
 
 // test/unit/library/app/librarySuiteStageSlot.test.ts
-// 集合宿主的 stage 挂载位（B1），用测试夹具里的假 suite（不进生产 registry）：
-// - 选中带 stage 的 suite 才挂载，stage 是 lazy，选 grid / 未知 id 时连 chunk 都不加载；
-// - 打开 / 关闭集合（navigation 变化）、isInteractive 变化都只换 props，不重挂；
-// - 切走时卸载；换成另一套带 stage 的 suite 时重挂。
+// 集合宿主的 stage 掛載位（B1），用測試夾具裡的假 suite（不進生產 registry）：
+// - 選中帶 stage 的 suite 才掛載，stage 是 lazy，選 grid / 未知 id 時連 chunk 都不載入；
+// - 開啟 / 關閉集合（navigation 變化）、isInteractive 變化都只換 props，不重掛；
+// - 切走時解除安裝；換成另一套帶 stage 的 suite 時重掛。
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -31,7 +31,7 @@ const gridLike: LibrarySuiteManifest = {
 
 type StageLog = { mounts: number; unmounts: number };
 
-/** 假的 stage：记下挂载 / 卸载次数，把收到的 props 写在 DOM 上。 */
+/** 假的 stage：記下掛載 / 解除安裝次數，把收到的 props 寫在 DOM 上。 */
 const createFakeStage = (log: StageLog) => (props: LibrarySuiteStageProps) => {
     useEffect(() => {
         log.mounts += 1;
@@ -89,7 +89,7 @@ afterEach(() => {
     container.remove();
 });
 
-/** 照宿主的做法：store 里的 suite id → resolveStage → 挂载位；等 lazy 解析完。 */
+/** 照宿主的做法：store 裡的 suite id → resolveStage → 掛載位；等 lazy 解析完。 */
 const renderSlot = async (suiteId: string, navigation: LibraryNavigationContext = HOME, isInteractive = true) => {
     await act(async () => {
         root.render(createElement(LibrarySuiteStageSlot, {
@@ -122,7 +122,7 @@ describe('library suite stage slot (B1)', () => {
         expect(element?.dataset.depth).toBe('0');
         expect(wallLog).toEqual({ mounts: 1, unmounts: 0 });
 
-        // 打开集合（导航深度变化）、上面盖了一层（isInteractive=false）、再关上：同一个实例。
+        // 開啟集合（導航深度變化）、上面蓋了一層（isInteractive=false）、再關上：同一個例項。
         await renderSlot('wall', IN_COLLECTION, false);
         expect(stageElement()).toBe(element);
         expect(element?.dataset.depth).toBe('1');
@@ -148,7 +148,7 @@ describe('library suite stage slot (B1)', () => {
         await renderSlot('wall', IN_COLLECTION);
         expect(otherLog).toEqual({ mounts: 1, unmounts: 1 });
         expect(wallLog).toEqual({ mounts: 2, unmounts: 1 });
-        // lazy 只加载一次。
+        // lazy 只載入一次。
         expect(loadWall).toHaveBeenCalledTimes(1);
     });
 });

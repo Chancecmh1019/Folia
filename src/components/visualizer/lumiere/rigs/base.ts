@@ -7,11 +7,11 @@ import type { StarfallSpec } from '../light/starfall';
 import type { LumiereProfile, RigContext } from '../types';
 
 // src/components/visualizer/lumiere/rigs/base.ts
-// 各族光位共用的积木：光束预设、烟雾、浮尘、星空、线稿，以及按族填默认值的光位构造器。
+// 各族光位共用的積木：光束預設、煙霧、浮塵、星空、線稿，以及按族填預設值的光位建構子。
 export const TOP = { x: 0.5, y: -0.04 };
 export const DOWN = Math.PI / 2;
 
-/** 主光柱：窄、亮、束内有一丝丝的亮纹。 */
+/** 主光柱：窄、亮、束內有一絲絲的亮紋。 */
 export const shaft = (overrides: Partial<BeamSpec> = {}): BeamSpec => ({
     ...TOP, angle: DOWN, spread: 0.09, width: 0.05, length: 0.8, softness: 0.6,
     intensity: 0.95, streaks: 0.6, streakFreq: 7, streakSpeed: 0.08, core: 0.75,
@@ -40,14 +40,14 @@ export const FRONT: MotesSpec = {
 };
 export const STARFALL: StarfallSpec = { stars: 420, opening: 3.2, rain: 70, rainSpeed: 0.22, rainSpread: 0.35, brightness: 1 };
 
-/** 量角器光环 + 取景框 + 散落闪点（参考图的线稿）。 */
+/** 量角器光環 + 取景框 + 散落閃點（參考圖的線稿）。 */
 export const standardArt = ({ aspect, random }: RigContext, haloRadius = 0.3): LineArtSpec => mergeSpecs(
     protractorHalo({ cx: aspect * 0.5, cy: 0.03, radius: haloRadius, alpha: 0.55 }),
     viewfinderFrame({ aspect, left: 0.07, top: 0.21, right: 0.93, bottom: 0.8, delay: 0.1, alpha: 0.32 }),
     scatteredSparks({ aspect, count: 16, random, delay: 0.3 }),
 );
 
-/** 只有取景框与闪点（光路、干涉这类自己画图解的族用）。 */
+/** 只有取景框與閃點（光路、干涉這類自己畫圖解的族用）。 */
 export const frameArt = ({ aspect, random }: RigContext): LineArtSpec => mergeSpecs(
     viewfinderFrame({ aspect, left: 0.07, top: 0.21, right: 0.93, bottom: 0.8, delay: 0.1, alpha: 0.28 }),
     scatteredSparks({ aspect, count: 14, random, delay: 0.3 }),
@@ -67,7 +67,7 @@ export const rig = (beams: BeamSpec[], fog: Partial<FogSpec> = {}, glare: LightR
 type ProfileInput = Omit<LumiereProfile, 'family' | 'motes' | 'front' | 'lineArt' | 'region' | 'heroSize' | 'camera'>
     & Partial<Pick<LumiereProfile, 'motes' | 'front' | 'lineArt' | 'region' | 'heroSize' | 'camera'>>;
 
-/** 按族填默认值的光位构造器：各光位只写不同的地方。 */
+/** 按族填預設值的光位建構子：各光位只寫不同的地方。 */
 export const familyOf = (family: string, defaults: Partial<LumiereProfile> = {}) => (profile: ProfileInput): LumiereProfile => ({
     family,
     motes: MOTES,

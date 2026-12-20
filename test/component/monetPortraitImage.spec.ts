@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures';
 
 // test/component/monetPortraitImage.spec.ts
-// 切歌瞬间的封面闪烁：画面上必须始终有一张解码好的封面，新的那张只能盖上去，不能先清空再等。
+// 切歌瞬間的封面閃爍：畫面上必須始終有一張解碼好的封面，新的那張只能蓋上去，不能先清空再等。
 
 const portraitImages = '[data-monet-portrait-image]';
 
@@ -14,7 +14,7 @@ test('异步封面 URL 到达时交叉淡入新封面并最终只留下它', asy
 
     await component.getByRole('button', { name: 'Resolve cached cover' }).click();
 
-    // 交叉淡入期间两张都在，旧的那张仍然完整可见——这一段是「不闪」的定义。
+    // 交叉淡入期間兩張都在，舊的那張仍然完整可見——這一段是「不閃」的定義。
     await expect.poll(() => portrait.count()).toBe(2);
     await expect(portrait.first()).toHaveAttribute('src', /7c3aed/);
 
@@ -32,7 +32,7 @@ test('封面 URL 指向失效 blob 时保留已有封面而不是清空画面', 
 
     await component.getByRole('button', { name: 'Point at a dead blob' }).click();
 
-    // 解码失败的那张永远上不了台；原来那张既没被换掉也没被淡出。
+    // 解碼失敗的那張永遠上不了臺；原來那張既沒被換掉也沒被淡出。
     await page.waitForTimeout(1500);
     await expect(portrait).toHaveCount(1);
     expect(await initialNode?.evaluate(image => image.isConnected)).toBe(true);

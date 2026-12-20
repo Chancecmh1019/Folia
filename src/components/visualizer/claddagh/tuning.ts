@@ -19,7 +19,7 @@ const focusScaleRatio = inRange(0.0, 1.5);
 const radiusScale = inRange(0.5, 1.5);
 const ellipseTiltDeg = inRange(0, 60);
 const letterSpacingOffset = inRange(-5, 20);
-// 圆环位置（#1124）：画面宽、高的百分比，留在画面里。
+// 圓環位置（#1124）：畫面寬、高的百分比，留在畫面裡。
 export const CLADDAGH_POSITION_LIMIT_PERCENT = 40;
 const position = inRange(-CLADDAGH_POSITION_LIMIT_PERCENT, CLADDAGH_POSITION_LIMIT_PERCENT);
 const translationScale = inRange(0.5, 2);
@@ -31,7 +31,7 @@ const resolve = (values: Partial<CladdaghTuning>, base: CladdaghTuning): Claddag
     ellipseTiltDeg: ellipseTiltDeg(values.ellipseTiltDeg ?? base.ellipseTiltDeg, base.ellipseTiltDeg),
     showAxisLine: typeof values.showAxisLine === 'boolean' ? values.showAxisLine : base.showAxisLine,
     letterSpacingOffset: letterSpacingOffset(values.letterSpacingOffset ?? base.letterSpacingOffset, base.letterSpacingOffset),
-    // 旧存档没有下面几项：圆环在正中，不显示翻译。
+    // 舊存檔沒有下面幾項：圓環在正中，不顯示翻譯。
     positionX: position(values.positionX ?? base.positionX, base.positionX ?? 0),
     positionY: position(values.positionY ?? base.positionY, base.positionY ?? 0),
     showTranslation: typeof values.showTranslation === 'boolean' ? values.showTranslation : (base.showTranslation ?? false),

@@ -27,8 +27,8 @@ import {
 import { createHifiSourceResponder } from './hifiSourceResponder';
 
 // src/services/hifi/hifiEngine.ts
-// 渲染端的 HiFi 引擎客户端：包住 window.electron.hifi，把主进程推来的状态写进 useHifiEngineStore，把时钟、错误和状态
-// 分发给订阅者，替源桥读本地文件，按需问 PipeWire 探测。网页版没有这套接口，每个方法都回安全的默认值，不抛错。
+// 渲染端的 HiFi 引擎客戶端：包住 window.electron.hifi，把主程序推來的狀態寫進 useHifiEngineStore，把時鐘、錯誤和狀態
+// 分發給訂閱者，替源橋讀本地檔案，按需問 PipeWire 探測。網頁版沒有這套介面，每個方法都回安全的預設值，不拋錯。
 
 export { useHifiEngineStore };
 export type { HifiEngineStore, HifiEngineStoreState } from './hifiEngineStore';
@@ -39,7 +39,7 @@ const getWindowHifiApi = (): HifiApi | undefined => (
     typeof window === 'undefined' ? undefined : window.electron?.hifi
 );
 
-/** store 默认是新建的一份，测试互不干扰；单例传入 useHifiEngineStore。 */
+/** store 預設是新建的一份，測試互不干擾；單例傳入 useHifiEngineStore。 */
 export const createHifiEngine = (
     getApi: () => HifiApi | undefined = getWindowHifiApi,
     store: HifiEngineStore = createHifiEngineStore(),
@@ -50,19 +50,19 @@ export const createHifiEngine = (
     const forcedWebSongs = new Set<string>();
     let unsubscribers: Array<() => void> | null = null;
     let lastSeq = Number.NEGATIVE_INFINITY;
-    // 刚发出 load / preloadNext 时主进程的状态还没跟上，而起播那一下的时钟先到：这两首的时钟也放行。
+    // 剛發出 load / preloadNext 時主程序的狀態還沒跟上，而起播那一下的時鐘先到：這兩首的時鐘也放行。
     let requestedTrackKey: string | null = null;
     let requestedNextTrackKey: string | null = null;
-    // 最近一次发出（或正在发）的配置：桥在音量变化时也会推，一样的就不再走 IPC。
+    // 最近一次發出（或正在發）的配置：橋在音量變化時也會推，一樣的就不再走 IPC。
     let sentConfig: HifiEngineConfig | null = null;
-    // 主进程现在按哪个手动 mpv 路径检测；undefined 表示不知道（还没发过，或上一次发送失败）。
+    // 主程序現在按哪個手動 mpv 路徑檢測；undefined 表示不知道（還沒發過，或上一次傳送失敗）。
     let sentMpvPath: string | null | undefined;
-    // PipeWire 探测：发出的次序和最近收下的那次，晚发的先回来时早发的那次丢掉。
+    // PipeWire 探測：發出的次序和最近收下的那次，晚發的先回來時早發的那次丟掉。
     let probeSeq = 0;
     let acceptedProbeSeq = 0;
-    // 连着失败只记第一次；面板开着时每 2 秒探一次，主进程一直失败就会刷屏。
+    // 連著失敗只記第一次；面板開著時每 2 秒探一次，主程序一直失敗就會刷屏。
     let probeFailing = false;
-    // 上一次记进日志的探测摘要：同一首、PipeWire 那边没变时不再记。
+    // 上一次記進日誌的探測摘要：同一首、PipeWire 那邊沒變時不再記。
     let loggedProbe: string | null = null;
 
     const responder = createHifiSourceResponder({
@@ -79,7 +79,7 @@ export const createHifiEngine = (
         store.setState({ circuitOpen: true });
     };
 
-    /** 收下一份引擎状态；seq 不比上一份新的是乱序或重发，丢掉。 */
+    /** 收下一份引擎狀態；seq 不比上一份新的是亂序或重發，丟掉。 */
     const acceptState = (state: HifiEngineState) => {
         if (state.seq <= lastSeq) return;
         lastSeq = state.seq;
@@ -89,8 +89,8 @@ export const createHifiEngine = (
     };
 
     /**
-     * 收下主动拉来的快照。主进程拼快照时 seq 不加一，和已收下的相同是常态，而快照是更新的那份（比如暂停时 seek 过）：
-     * 写进 store，但不再通知订阅者，同一个 seq 只通知一次（免得 'ended' 之类被处理两遍）。
+     * 收下主動拉來的快照。主程序拼快照時 seq 不加一，和已收下的相同是常態，而快照是更新的那份（比如暫停時 seek 過）：
+     * 寫進 store，但不再通知訂閱者，同一個 seq 只通知一次（免得 'ended' 之類被處理兩遍）。
      */
     const acceptSnapshot = (snapshot: HifiEngineState) => {
         if (snapshot.seq !== lastSeq) {
@@ -117,7 +117,7 @@ export const createHifiEngine = (
         errorListeners.notify(event);
     };
 
-    /** 调一个主进程方法；没有接口或调用抛错时回 fallback，不往外抛。 */
+    /** 調一個主程序方法；沒有介面或呼叫拋錯時回 fallback，不往外拋。 */
     const invoke = async <T>(label: string, fallback: T, call: (api: HifiApi) => Promise<T>): Promise<T> => {
         const api = getApi();
         if (!api) return fallback;
@@ -137,8 +137,8 @@ export const createHifiEngine = (
     const refreshRuntime = async () => keepRuntime(await invoke('runtime status', null, api => api.getRuntimeStatus()));
 
     /**
-     * 把设置推给主进程。和上一次发出的一样就跳过；手动 mpv 路径变了，等主进程收下后重新取运行时状态，
-     * 否则 runtime.available 还停在旧路径的检测结果上，路由会一直按它走。
+     * 把設定推給主程序。和上一次發出的一樣就跳過；手動 mpv 路徑變了，等主程序收下後重新取執行時狀態，
+     * 否則 runtime.available 還停在舊路徑的檢測結果上，路由會一直按它走。
      */
     const configure = async (config: HifiEngineConfig) => {
         const api = getApi();
@@ -152,7 +152,7 @@ export const createHifiEngine = (
             await api.configure(config);
         } catch (error) {
             console.warn('[HiFi] configure failed', error);
-            // 主进程没收下：忘掉这份，下次同样的配置还会再发。
+            // 主程序沒收下：忘掉這份，下次同樣的配置還會再發。
             if (sentConfig === sending) {
                 sentConfig = null;
                 sentMpvPath = undefined;
@@ -174,7 +174,7 @@ export const createHifiEngine = (
             console.warn('[HiFi] load failed', error);
             result = { ok: false, errorCode: 'UNKNOWN' };
         }
-        // 只记 trackKey 和来源种类：Navidrome 的 url 里带着凭据。
+        // 只記 trackKey 和來源種類：Navidrome 的 url 裡帶著憑據。
         const fields = { trackKey: request.trackKey, sourceKind: request.source.kind };
         if (result.ok) {
             acceptState(result.state);
@@ -194,7 +194,7 @@ export const createHifiEngine = (
         return result;
     };
 
-    /** 收下一次探测：不是当前这首的、比已收下的更早发出的丢掉；和 store 里的一样就不写。 */
+    /** 收下一次探測：不是當前這首的、比已收下的更早發出的丟掉；和 store 裡的一樣就不寫。 */
     const acceptProbe = (seq: number, trackKey: string | null, probe: HifiOutputProbe | null): boolean => {
         if (seq < acceptedProbeSeq) return false;
         if (store.getState().engine?.trackKey !== trackKey) return false;
@@ -213,7 +213,7 @@ export const createHifiEngine = (
 
     const probeOutput = async (trackKey: string | null): Promise<HifiOutputProbe | null> => {
         const api = getApi();
-        // 没接上探测的 preload（旧版本）没有这个方法：当作没有 PipeWire 可看，不报错。
+        // 沒接上探測的 preload（舊版本）沒有這個方法：當作沒有 PipeWire 可看，不報錯。
         if (!api || typeof api.probeOutput !== 'function') return null;
         probeSeq += 1;
         const seq = probeSeq;
@@ -261,7 +261,7 @@ export const createHifiEngine = (
         detect: async () => keepRuntime(await invoke('runtime detect', null, api => api.detectRuntime())),
         install: async () => {
             const result = await invoke<HifiInstallResult | null>('runtime install', null, api => api.installRuntime());
-            // 不管装没装成都换上新的运行时状态：主进程装完会重新检测并随结果带回；调用本身失败了就另外问一次。
+            // 不管裝沒裝成都換上新的執行時狀態：主程序裝完會重新檢測並隨結果帶回；呼叫本身失敗了就另外問一次。
             if (result?.status) keepRuntime(result.status);
             else await refreshRuntime();
             return result;

@@ -16,7 +16,7 @@ export interface PendoloLineItem {
     scale: number;
 }
 
-/** 轮心的屏幕横坐标：wheelCenterX 原样从左边缘量，镜像时从右边缘量。 */
+/** 輪心的螢幕橫座標：wheelCenterX 原樣從左邊緣量，映象時從右邊緣量。 */
 export const resolvePendoloWheelCenterX = (viewportWidth: number, tuning: PendoloTuning) => (
     tuning.mirrorLayout === true
         ? viewportWidth * (1 - tuning.wheelCenterX)
@@ -36,7 +36,7 @@ export function calculatePendoloWheelLayout(
     radiusOffsetPx = 0,
     lineBlockHeights?: number[],
 ): PendoloLineItem[] {
-    // 镜像时轮心从右边缘量，弧线朝左展开；上下方向不变（后面的句子仍往下排）
+    // 映象時輪心從右邊緣量，弧線朝左展開；上下方向不變（後面的句子仍往下排）
     const mirrored = tuning.mirrorLayout === true;
     const centerX = resolvePendoloWheelCenterX(viewportWidth, tuning);
     const sideSign = mirrored ? -1 : 1;

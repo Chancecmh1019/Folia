@@ -13,16 +13,16 @@ const {
     runtimeRootFor,
 } = require('./mpvRuntime.cjs');
 
-// 替用户下载 mpv：边下边算 sha256，核对后解压到 userData/hifi-runtime/mpv/<version>/，只留最新两个版本。
-// 下载源先是清单里的原址，再是清单 `mirrors` 套出来的镜像；一个源不行就换下一个，最后一个源一直等到用户取消。
+// 替使用者下載 mpv：邊下邊算 sha256，核對後解壓到 userData/hifi-runtime/mpv/<version>/，只留最新兩個版本。
+// 下載源先是清單裡的原址，再是清單 `mirrors` 套出來的映象；一個源不行就換下一個，最後一個源一直等到使用者取消。
 
-/** 进度最多这么频繁地报一次；70 MB 的 zip 有上千个块。 */
+/** 進度最多這麼頻繁地報一次；70 MB 的 zip 有上千個塊。 */
 const PROGRESS_INTERVAL_MS = 200;
-/** 只管响应头多久内到；传输本身慢不算失败，用户可以取消。 */
+/** 只管響應頭多久內到；傳輸本身慢不算失敗，使用者可以取消。 */
 const RESPOND_TIMEOUT_MS = 45_000;
 /**
- * 后面还有下载源时，换源的三条线：响应头这么久没到、这么久没来一块数据、下了 FAILOVER_SLOW_AFTER_MS
- * 以后平均还不到 FAILOVER_MIN_BYTES_PER_SECOND。国内直连 GitHub 常常不是断开，而是几十 KB/s 地拖着。
+ * 後面還有下載源時，換源的三條線：響應頭這麼久沒到、這麼久沒來一塊資料、下了 FAILOVER_SLOW_AFTER_MS
+ * 以後平均還不到 FAILOVER_MIN_BYTES_PER_SECOND。國內直連 GitHub 常常不是斷開，而是幾十 KB/s 地拖著。
  */
 const FAILOVER_RESPOND_TIMEOUT_MS = 15_000;
 const FAILOVER_STALL_TIMEOUT_MS = 20_000;
@@ -30,22 +30,22 @@ const FAILOVER_SLOW_AFTER_MS = 10_000;
 const FAILOVER_MIN_BYTES_PER_SECOND = 256 * 1024;
 const EXTRACT_TIMEOUT_MS = 5 * 60_000;
 const KEEP_VERSIONS = 2;
-/** 核对上次留下的 zip 时每次读这么多。 */
+/** 核對上次留下的 zip 時每次讀這麼多。 */
 const VERIFY_CHUNK_BYTES = 1024 * 1024;
-/** Windows 上刚写完的文件常被杀毒、索引占着，改名失败先退避重试（100 ms 起翻倍到 1 s），总共等约 8 s。 */
+/** Windows 上剛寫完的檔案常被防毒、索引佔著，改名失敗先退避重試（100 ms 起翻倍到 1 s），總共等約 8 s。 */
 const RENAME_RETRY_BUDGET_MS = 8000;
 const RENAME_RETRY_CODES = new Set(['EPERM', 'EACCES', 'EBUSY']);
 const INSTALL_ERROR_CODES = new Set(['INSTALL_FAILED', 'INSTALL_CHECKSUM_MISMATCH', 'INSTALL_CANCELLED']);
 const VERSION_DIR_PATTERN = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
-// Windows 构建里两百多 MB 的调试符号，运行用不到。
+// Windows 建置裡兩百多 MB 的除錯符號，執行用不到。
 const SKIPPED_ENTRY_PATTERN = /\.pdb$/i;
-// 中途退出留下的：下到一半的 `.part`、核对过还没解开的 zip、解到一半的 `<version>.tmp/`。
+// 中途退出留下的：下到一半的 `.part`、核對過還沒解開的 zip、解到一半的 `<version>.tmp/`。
 const LEFTOVER_FILE_PATTERN = /\.(?:part|zip)$/i;
 const LEFTOVER_DIR_PATTERN = /\.tmp$/i;
 
 /**
- * zip 条目名拆成路径段。'..'、绝对路径、反斜杠和带冒号的段（盘符、NTFS 流）为 undefined，整包拒绝；
- * 目录条目为 null，跳过（目录随文件建出来）。
+ * zip 條目名拆成路徑段。'..'、絕對路徑、反斜槓和帶冒號的段（磁碟機代號、NTFS 流）為 undefined，整包拒絕；
+ * 目錄條目為 null，跳過（目錄隨檔案建出來）。
  */
 const safeEntrySegments = name => {
     if (typeof name !== 'string' || name.startsWith('/')) return undefined;
@@ -55,8 +55,8 @@ const safeEntrySegments = name => {
 };
 
 /**
- * 一个构建依次试的下载地址：原址，再是清单 `mirrors` 里每个模板把 `{url}` 换成原址（如 gh-proxy 的前缀）。
- * 只认 https 模板；重复的去掉。镜像给的字节对不对由 sha256 把关。
+ * 一個建置依次試的下載地址：原址，再是清單 `mirrors` 裡每個模板把 `{url}` 換成原址（如 gh-proxy 的字首）。
+ * 只認 https 模板；重複的去掉。映象給的位元組對不對由 sha256 把關。
  */
 const downloadSourcesFor = (manifest, build) => {
     const templates = Array.isArray(manifest?.mirrors) ? manifest.mirrors : [];
@@ -79,24 +79,24 @@ const createMpvRuntimeInstaller = ({
     getUserDataPath,
     fetchFn = (...args) => fetch(...args),
     fsp = require('fs/promises'),
-    // fflate 的异步 unzip：大条目在 worker_threads 里解压，主线程不卡。
+    // fflate 的非同步 unzip：大條目在 worker_threads 裡解壓，主執行緒不卡。
     unzipFn = require('fflate').unzip,
     execFileFn = require('child_process').execFile,
     onProgress,
     now = Date.now,
     setTimeoutFn = setTimeout,
     clearTimeoutFn = clearTimeout,
-    // 和 mpvRuntime 一样：macOS 上传 process.getSystemVersion()，系统版本不够的构建当作不支持。
+    // 和 mpvRuntime 一樣：macOS 上傳 process.getSystemVersion()，系統版本不夠的建置當作不支援。
     systemVersion = null,
     logInfo = (...args) => console.info(...args),
     logWarn = (...args) => console.warn(...args),
 } = {}) => {
-    /** 进行中的那一次：{ controller, promise, layout }。 */
+    /** 進行中的那一次：{ controller, promise, layout }。 */
     let current = null;
 
     const runtimeRoot = () => runtimeRootFor(getUserDataPath(), path);
 
-    /** 一次安装用到的路径；清理遗留文件时跳过进行中那次的这几个。 */
+    /** 一次安裝用到的路徑；清理遺留檔案時跳過進行中那次的這幾個。 */
     const layoutFor = ({ version, build }) => {
         const root = runtimeRoot();
         const zipPath = path.join(root, assetNameOf(build.url));
@@ -111,7 +111,7 @@ const createMpvRuntimeInstaller = ({
 
     const checkExecutable = candidate => isExecutableFile(fsp, platform, candidate, { setTimeoutFn, clearTimeoutFn });
 
-    /** 装好的 mpv 真能跑 `--version`：文件在、能解析出版本号。 */
+    /** 裝好的 mpv 真能跑 `--version`：檔案在、能解析出版本號。 */
     const probeInstalled = async (executablePath) => {
         if (!(await checkExecutable(executablePath))) return null;
         return probeMpvVersion({ execFileFn, platform, candidate: executablePath, isExecutable: checkExecutable });
@@ -125,7 +125,7 @@ const createMpvRuntimeInstaller = ({
         try {
             onProgress?.(progress);
         } catch {
-            // 窗口已关，不影响安装。
+            // 視窗已關，不影響安裝。
         }
     };
 
@@ -143,7 +143,7 @@ const createMpvRuntimeInstaller = ({
         if (signal.aborted) throw createHifiError('INSTALL_CANCELLED');
     };
 
-    /** 改名；Windows 上碰到 EPERM / EACCES / EBUSY 就退避重试，graceful-fs 也是这么对付杀毒和索引的。 */
+    /** 改名；Windows 上碰到 EPERM / EACCES / EBUSY 就退避重試，graceful-fs 也是這麼對付防毒和索引的。 */
     const renameWithRetry = async (from, to, signal) => {
         let waited = 0;
         for (let delay = 100; ; delay = Math.min(delay * 2, 1000)) {
@@ -168,9 +168,9 @@ const createMpvRuntimeInstaller = ({
     });
 
     /**
-     * 从 url 把 zip 流进 `.part`，边写边算 sha256；字节数超过清单就立刻停。取消时连读带写一起停：
-     * 不指望 fetch 的实现会让正在读的流报错，直接取消 reader。failover 为真（后面还有源）时，没响应、
-     * 卡住和太慢都放弃这个源，报 INSTALL_FAILED。
+     * 從 url 把 zip 流進 `.part`，邊寫邊算 sha256；位元組數超過清單就立刻停。取消時連讀帶寫一起停：
+     * 不指望 fetch 的實現會讓正在讀的流報錯，直接取消 reader。failover 為真（後面還有源）時，沒響應、
+     * 卡住和太慢都放棄這個源，報 INSTALL_FAILED。
      */
     const downloadTo = async (url, build, partPath, signal, onBytes, { failover = false } = {}) => {
         const host = new URL(url).host;
@@ -180,7 +180,7 @@ const createMpvRuntimeInstaller = ({
         if (signal.aborted) abort();
         const giveUp = reason => controller.abort(new Error(reason));
         let deadline = setTimeoutFn(() => giveUp('no response'), failover ? FAILOVER_RESPOND_TIMEOUT_MS : RESPOND_TIMEOUT_MS);
-        // 只在 failover 时用：每来一块重新计时。
+        // 只在 failover 時用：每來一塊重新計時。
         const armStall = () => {
             if (!failover) return;
             if (deadline) clearTimeoutFn(deadline);
@@ -192,7 +192,7 @@ const createMpvRuntimeInstaller = ({
         const cancelReader = () => {
             reader?.cancel().catch(() => { });
         };
-        // 这个源被放弃（不是用户取消）时报的错。
+        // 這個源被放棄（不是使用者取消）時報的錯。
         const abandoned = () => createHifiError('INSTALL_FAILED', `${host}: ${controller.signal.reason?.message ?? 'aborted'}`);
         try {
             try {
@@ -239,15 +239,15 @@ const createMpvRuntimeInstaller = ({
             if (deadline) clearTimeoutFn(deadline);
             signal.removeEventListener('abort', abort);
             controller.signal.removeEventListener('abort', cancelReader);
-            // 提前停下（字节超了、写盘失败）时别让连接挂着；读完的流取消也无妨。
+            // 提前停下（位元組超了、寫盤失敗）時別讓連線掛著；讀完的流取消也無妨。
             cancelReader();
-            // 还没拿 reader 就失败了（比如 .part 打不开）：直接取消响应体，连接同样不留。
+            // 還沒拿 reader 就失敗了（比如 .part 打不開）：直接取消響應體，連線同樣不留。
             if (!reader) response?.body?.cancel().catch(() => { });
             await handle?.close().catch(() => { });
         }
     };
 
-    /** 上次核对过、还没解开的 zip 还在，字节数和 sha256 也都对，就不必重下。 */
+    /** 上次核對過、還沒解開的 zip 還在，位元組數和 sha256 也都對，就不必重下。 */
     const verifiedZipOnDisk = async (zipPath, build, signal) => {
         let handle = null;
         try {
@@ -273,7 +273,7 @@ const createMpvRuntimeInstaller = ({
         }
     };
 
-    /** 交给 fflate 的异步 unzip；取消时终止它的 worker。 */
+    /** 交給 fflate 的非同步 unzip；取消時終止它的 worker。 */
     const inflateZip = (data, filter, signal) => new Promise((resolve, reject) => {
         let settled = false;
         let terminate = null;
@@ -288,7 +288,7 @@ const createMpvRuntimeInstaller = ({
             try {
                 terminate?.();
             } catch {
-                // worker 已经退出。
+                // worker 已經退出。
             }
             finish(createHifiError('INSTALL_CANCELLED'));
         };
@@ -302,7 +302,7 @@ const createMpvRuntimeInstaller = ({
         if (signal.aborted) onAbort();
     });
 
-    /** Windows：fflate 在 worker 里解，逐个写出；条目名先过一遍，路径不安全就整包拒绝。 */
+    /** Windows：fflate 在 worker 裡解，逐個寫出；條目名先過一遍，路徑不安全就整包拒絕。 */
     const unzipInto = async (zipPath, tmpDir, signal) => {
         const bytes = await fsp.readFile(zipPath);
         let unsafeName = null;
@@ -325,7 +325,7 @@ const createMpvRuntimeInstaller = ({
         }
     };
 
-    // macOS 用系统的 ditto 解 zip；官方构建的 zip 里只有一个 mpv.tar.gz，再用系统 tar（bsdtar 默认拒绝 '..' 和绝对路径）解开。
+    // macOS 用系統的 ditto 解 zip；官方建置的 zip 裡只有一個 mpv.tar.gz，再用系統 tar（bsdtar 預設拒絕 '..' 和絕對路徑）解開。
     const extract = async (build, zipPath, tmpDir, signal) => {
         await fsp.mkdir(tmpDir, { recursive: true });
         if (platform === 'darwin' && (build.archive === 'zip' || build.archive === 'zip+tar.gz')) {
@@ -347,7 +347,7 @@ const createMpvRuntimeInstaller = ({
         throw createHifiError('INSTALL_FAILED', `cannot extract ${build.archive} on ${platform}`);
     };
 
-    /** 删掉中途退出留下的 `.part`、zip 和 `<version>.tmp/`；进行中那次安装正用着的不动。 */
+    /** 刪掉中途退出留下的 `.part`、zip 和 `<version>.tmp/`；進行中那次安裝正用著的不動。 */
     const pruneLeftovers = async () => {
         let root = null;
         try {
@@ -359,7 +359,7 @@ const createMpvRuntimeInstaller = ({
         const entries = await fsp.readdir(root, { withFileTypes: true }).catch(() => []);
         for (const entry of entries) {
             const target = path.join(root, entry.name);
-            // 每条现查：清理途中可能刚好开始一次安装。
+            // 每條現查：清理途中可能剛好開始一次安裝。
             const layout = current?.layout;
             if (layout && [layout.partPath, layout.zipPath, layout.tmpDir].includes(target)) continue;
             const leftover = entry.isDirectory()
@@ -369,7 +369,7 @@ const createMpvRuntimeInstaller = ({
         }
     };
 
-    /** 只留最新两个版本目录；刚装的那个无论新旧都留着。删不掉（Windows 上正在跑）只记一笔。顺带清掉遗留的下载。 */
+    /** 只留最新兩個版本目錄；剛裝的那個無論新舊都留著。刪不掉（Windows 上正在跑）只記一筆。順帶清掉遺留的下載。 */
     const prune = async (root, installedVersion) => {
         const entries = await fsp.readdir(root, { withFileTypes: true }).catch(() => []);
         const versions = entries
@@ -394,8 +394,8 @@ const createMpvRuntimeInstaller = ({
     };
 
     /**
-     * 按顺序试每个下载源，下完一个就核对字节数和 sha256；不对（镜像给错了文件）也换下一个。最后一个源的错原样抛出。
-     * onPhase('start') 在每个源开始时调用（进度从 0 重新算），之后是 'downloading' 和 'verifying'。
+     * 按順序試每個下載源，下完一個就核對位元組數和 sha256；不對（映象給錯了檔案）也換下一個。最後一個源的錯原樣丟擲。
+     * onPhase('start') 在每個源開始時呼叫（進度從 0 重新算），之後是 'downloading' 和 'verifying'。
      */
     const downloadFromSources = async (version, build, partPath, signal, onPhase, onBytes) => {
         const sources = downloadSourcesFor(manifest, build);
@@ -426,15 +426,15 @@ const createMpvRuntimeInstaller = ({
     };
 
     /**
-     * 一次完整安装：下载 → 校验 → 解压到 <version>.tmp → 核对可执行文件 → 改名到位 → 探测能跑 → 清旧版本。
-     * 已装的版本只有探测得通才算数，起不来的（缺了 DLL、被杀毒隔离）重新装。
+     * 一次完整安裝：下載 → 校驗 → 解壓到 <version>.tmp → 核對執行檔 → 改名到位 → 探測能跑 → 清舊版本。
+     * 已裝的版本只有探測得通才算數，起不來的（缺了 DLL、被防毒隔離）重新裝。
      */
     const runInstall = async ({ version, build }, layout, signal) => {
         const { root, zipPath, partPath, tmpDir, finalDir } = layout;
         const executablePath = executablePathFor(finalDir, build, path);
         let received = 0;
         let announced = 0;
-        // 最后一步改名失败（Windows 上被杀毒、索引占着）时留着核对过的 zip，再点一次不必重下；取消时照样删。
+        // 最後一步改名失敗（Windows 上被防毒、索引佔著）時留著核對過的 zip，再點一次不必重下；取消時照樣刪。
         let keepZip = false;
         const emit = (phase, errorCode = null) => report({
             phase,
@@ -489,7 +489,7 @@ const createMpvRuntimeInstaller = ({
             if (!stat?.isFile()) throw createHifiError('INSTALL_FAILED', `archive has no ${build.executable}`);
             if (platform !== 'win32') await fsp.chmod(stagedExecutable, 0o755);
 
-            // 旧的那份可能还被占着（Windows），rm 自己会对 EBUSY / EPERM 重试几次。
+            // 舊的那份可能還被佔著（Windows），rm 自己會對 EBUSY / EPERM 重試幾次。
             keepZip = true;
             await fsp.rm(finalDir, { recursive: true, force: true, maxRetries: platform === 'win32' ? 5 : 0, retryDelay: 200 });
             await renameWithRetry(tmpDir, finalDir, signal);
@@ -498,7 +498,7 @@ const createMpvRuntimeInstaller = ({
 
             const probed = await probeInstalled(executablePath);
             await prune(root, version);
-            // 起不来的这份留在原处：下次 install() 再探一次，还不行才删掉重下。
+            // 起不來的這份留在原處：下次 install() 再探一次，還不行才刪掉重下。
             if (!probed) throw createHifiError('INSTALL_FAILED', `${build.executable} does not run`);
 
             emit('done');
@@ -521,7 +521,7 @@ const createMpvRuntimeInstaller = ({
         }
     };
 
-    /** 装清单推荐的版本；已在装时返回同一次的结果。Linux 和清单里没有的平台不碰网络，直接 UNSUPPORTED_PLATFORM。 */
+    /** 裝清單推薦的版本；已在裝時返回同一次的結果。Linux 和清單裡沒有的平臺不碰網路，直接 UNSUPPORTED_PLATFORM。 */
     const install = () => {
         if (current) return current.promise;
         const target = resolveInstallTarget({ manifest, platform, arch, systemVersion });
@@ -537,7 +537,7 @@ const createMpvRuntimeInstaller = ({
             return Promise.resolve({ ok: false, errorCode: 'INSTALL_FAILED', version: target.version, executablePath: null });
         }
         const controller = new AbortController();
-        // 先登记再开始，runInstall 里清遗留文件时才认得出自己这次的路径。
+        // 先登記再開始，runInstall 裡清遺留檔案時才認得出自己這次的路徑。
         const entry = { controller, layout, promise: null };
         current = entry;
         entry.promise = runInstall(target, layout, controller.signal).finally(() => {
@@ -546,7 +546,7 @@ const createMpvRuntimeInstaller = ({
         return entry.promise;
     };
 
-    /** 取消进行中的安装；返回那次安装的结果（清理做完才落定），没在装时为 null。 */
+    /** 取消進行中的安裝；返回那次安裝的結果（清理做完才落定），沒在裝時為 null。 */
     const cancel = () => {
         if (!current) return Promise.resolve(null);
         current.controller.abort(new Error('cancelled'));
@@ -555,7 +555,7 @@ const createMpvRuntimeInstaller = ({
 
     const isInstalling = () => current !== null;
 
-    /** 装好且探测得通的版本，新的在前。 */
+    /** 裝好且探測得通的版本，新的在前。 */
     const listInstalled = async () => {
         try {
             const present = await listInstalledVersions({

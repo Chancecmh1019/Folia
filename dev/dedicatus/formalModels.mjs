@@ -1,9 +1,9 @@
 // dev/dedicatus/formalModels.mjs
-// D702 的登记表：必须有有界穷举模型的模块，和各自的模型文件（test/formal/*.model.test.ts，检查器是 test/formal/explorer.ts）。
-// 什么样的模块要登记：有两个以上阶段的状态机、自己排队或调度的模块、靠计数或令牌判断“还是不是刚才那一次”的异步模块，
-// 也就是“动作的先后顺序会改变结果”的代码。这类代码的毛病出在作者没想到的交错上，单测只走想到的几条顺序。
-// 新写或大改这样的模块时，在同一个 PR 里加模型并登记在这里；`invariants` 写模型保证了什么，审查时对着看够不够。
-// 日常改动跑 `npm run test:formal:changed`（`module` 改了对应模型一定跑，补上 vi.mock、createRequire 这类模块图看不到的依赖），
+// D702 的登記表：必須有有界窮舉模型的模組，和各自的模型檔案（test/formal/*.model.test.ts，檢查器是 test/formal/explorer.ts）。
+// 什麼樣的模組要登記：有兩個以上階段的狀態機、自己排隊或排程的模組、靠計數或令牌判斷“還是不是剛才那一次”的非同步模組，
+// 也就是“動作的先後順序會改變結果”的程式碼。這類程式碼的毛病出在作者沒想到的交錯上，單測只走想到的幾條順序。
+// 新寫或大改這樣的模組時，在同一個 PR 里加模型並登記在這裡；`invariants` 寫模型保證了什麼，審查時對著看夠不夠。
+// 日常改動跑 `npm run test:formal:changed`（`module` 改了對應模型一定跑，補上 vi.mock、createRequire 這類模組圖看不到的依賴），
 // 提交 PR 前或改了共用部分跑全量 `npm run test:formal`；CI 跑全量。
 
 /** @typedef {{ module: string, model: string, invariants: string }} FormalModelEntry */
@@ -132,6 +132,6 @@ export const FORMAL_MODELS = [
     },
 ];
 
-/** 模型文件放在这里，文件名以这个结尾。 */
+/** 模型檔案放在這裡，檔名以這個結尾。 */
 export const FORMAL_MODEL_DIR = 'test/formal/';
 export const FORMAL_MODEL_SUFFIX = '.model.test.ts';

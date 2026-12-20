@@ -6,18 +6,18 @@ import type { LibraryWallSeamStyle } from '../../../utils/libraryWallSeamStyle';
 import { backdropReportFor, occludesPlayerFor, type BravaisWallLook } from './bravaisLook';
 
 // src/library/suites/bravais/useBravaisWallLook.ts
-// stage 读墙面偏好（app 层的 useLibraryWallLookStore，设置页与命令面板写它），并向宿主报告两件事：
-// - 遮挡：实色档、且缝不是「始终透明」时完全盖住播放页报 true（宿主在首页完全显示后卸载 visualizer），其余报 false
-//   （有窗、缝是半透明 / 透明的）。2026-10-09 起透明的缝也算透光处：实色墙 + 透明缝时 visualizer 不能卸载。
-// - 透出的画面（backdrop）：歌词文字、模糊两个开关，只在墙或缝透着时才报 true（宿主只在首页显示着时按它调 visualizer）。
-// 报告放在 effect 里（提交并绘制之后），实色档的墙面那时已经画好；卸载时不用复位，宿主自动复位。
+// stage 讀牆面偏好（app 層的 useLibraryWallLookStore，設定頁與命令面板寫它），並向宿主報告兩件事：
+// - 遮擋：實色檔、且縫不是「始終透明」時完全蓋住播放頁報 true（宿主在首頁完全顯示後解除安裝 visualizer），其餘報 false
+//   （有窗、縫是半透明 / 透明的）。2026-10-09 起透明的縫也算透光處：實色牆 + 透明縫時 visualizer 不能解除安裝。
+// - 透出的畫面（backdrop）：歌詞文字、模糊兩個開關，只在牆或縫透著時才報 true（宿主只在首頁顯示著時按它調 visualizer）。
+// 報告放在 effect 裡（提交併繪製之後），實色檔的牆面那時已經畫好；解除安裝時不用復位，宿主自動復位。
 
 export type BravaisSeamLook = {
-    /** 信息条始终透明（设置）。 */
+    /** 資訊條始終透明（設定）。 */
     seamClear: boolean;
-    /** 实色模式的预设；透明开着时为 null（预设不生效）。 */
+    /** 實色模式的預設；透明開著時為 null（預設不生效）。 */
     seamStyle: LibraryWallSeamStyle | null;
-    /** 报给宿主的模糊（有透出且开了模糊）：缝的透明材质据此用较淡的一档。 */
+    /** 報給宿主的模糊（有透出且開了模糊）：縫的透明材質據此用較淡的一檔。 */
     backdropBlur: boolean;
 };
 

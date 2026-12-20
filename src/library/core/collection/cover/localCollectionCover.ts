@@ -1,18 +1,18 @@
 import type { LocalLibraryGroup, LocalSong } from '../../../../types';
 
 // src/library/core/collection/cover/localCollectionCover.ts
-// 本地集合（文件夹、专辑、歌单）自定义封面的纯规则：用哪个键记、什么时候盖过自动封面、poster.png 去哪个文件夹找。
-// 自定义封面只是曲库里这个集合自己的图，不写进歌曲文件，也不随集合里的歌变化；图片的字节在设置那一刻存下来
-// （localCollectionCovers.service），这里只认键与 URL。
-// 功能的其它部分：存储与运行时 URL 在同目录的 localCollectionCovers.service，取图与缩放（画布、目录句柄）在
-// services/localCollectionCoverSources，对话框在 components/local-collection-cover/；接入点是
-// core/home/useLibraryHomeLocal（首页卡片）、core/artist/useArtistView（本地歌手页的专辑）与
-// library/app/GridViewOverlayHost（集合层）。
+// 本地集合（資料夾、專輯、歌單）自定義封面的純規則：用哪個鍵記、什麼時候蓋過自動封面、poster.png 去哪個資料夾找。
+// 自定義封面只是曲庫裡這個集合自己的圖，不寫進歌曲檔案，也不隨集合裡的歌變化；圖片的位元組在設定那一刻存下來
+// （localCollectionCovers.service），這裡只認鍵與 URL。
+// 功能的其它部分：儲存與執行時 URL 在同目錄的 localCollectionCovers.service，取圖與縮放（畫布、目錄控制程式碼）在
+// services/localCollectionCoverSources，對話方塊在 components/local-collection-cover/；接入點是
+// core/home/useLibraryHomeLocal（首頁卡片）、core/artist/useArtistView（本地歌手頁的專輯）與
+// library/app/GridViewOverlayHost（集合層）。
 
-/** 封面从哪里来的（只作记录，显示时不区分）。 */
+/** 封面從哪裡來的（只作記錄，顯示時不區分）。 */
 export type LocalCollectionCoverOrigin = 'poster' | 'upload' | 'song';
 
-/** 判定一个本地集合身份需要的字段：首页分组（LocalLibraryGroup）与集合描述都满足。 */
+/** 判定一個本地集合身份需要的欄位：首頁分組（LocalLibraryGroup）與集合描述都滿足。 */
 export type LocalCollectionCoverTarget = {
     type: string;
     id: string | number;
@@ -23,12 +23,12 @@ export type LocalCollectionCoverTarget = {
 const stripPrefix = (value: string, prefix: string) => (value.startsWith(prefix) ? value.slice(prefix.length) : value);
 
 /**
- * 自定义封面的键；不能设的集合（歌手、在线 / Navidrome 的类型）为 null。选的都是重扫、重启后不变的身份：
- * - 文件夹：分组 id `folder-<相对根的路径>` 去掉前缀，就是文件夹路径本身（「全部歌曲」是固定的 `__all-songs__`）；
- *   文件夹名不能改，重新导入同一个文件夹还是同一个路径。不用描述的 name：「全部歌曲」的 name 随界面语言变。
- * - 专辑：曲库实体 id（local_library_entities 里存着，重扫按别名归回同一个实体）；catalog 还没读好时的旧分组
- *   （`album-<标签>`）没有实体 id，退回分组 id。
- * - 歌单：本地歌单 id（创建时生成，改名不变）。
+ * 自定義封面的鍵；不能設的集合（歌手、線上 / Navidrome 的型別）為 null。選的都是重掃、重啟後不變的身份：
+ * - 資料夾：分組 id `folder-<相對根的路徑>` 去掉字首，就是資料夾路徑本身（「全部歌曲」是固定的 `__all-songs__`）；
+ *   資料夾名不能改，重新匯入同一個資料夾還是同一個路徑。不用描述的 name：「全部歌曲」的 name 隨介面語言變。
+ * - 專輯：曲庫實體 id（local_library_entities 裡存著，重掃按別名歸回同一個實體）；catalog 還沒讀好時的舊分組
+ *   （`album-<標籤>`）沒有實體 id，退回分組 id。
+ * - 歌單：本地歌單 id（建立時生成，改名不變）。
  */
 export const localCollectionCoverKey = (target: LocalCollectionCoverTarget | null | undefined): string | null => {
     if (!target) return null;
@@ -39,12 +39,12 @@ export const localCollectionCoverKey = (target: LocalCollectionCoverTarget | nul
     return null;
 };
 
-/** 这个集合能不能设自定义封面。 */
+/** 這個集合能不能設自定義封面。 */
 export const supportsLocalCollectionCover = (target: LocalCollectionCoverTarget | null | undefined): boolean => (
     localCollectionCoverKey(target) !== null
 );
 
-/** 集合实际显示的封面：设了自定义封面就是它，否则是自动封面（由集合里的歌推出来的那张）。 */
+/** 集合實際顯示的封面：設了自定義封面就是它，否則是自動封面（由集合裡的歌推出來的那張）。 */
 export const resolveLocalCollectionCover = (
     target: LocalCollectionCoverTarget | null | undefined,
     automaticCoverUrl: string | undefined,
@@ -54,7 +54,7 @@ export const resolveLocalCollectionCover = (
     return (key ? overrides.get(key) : undefined) ?? automaticCoverUrl;
 };
 
-/** 一组带封面的条目按各自的键换上自定义封面；没有一个要换时返回原数组（memo 的下游不白算）。 */
+/** 一組帶封面的條目按各自的鍵換上自定義封面；沒有一個要換時返回原陣列（memo 的下游不白算）。 */
 const applyCoverOverrides = <T extends { readonly coverUrl?: unknown }>(
     items: readonly T[],
     keyOf: (item: T) => string | null,
@@ -72,16 +72,16 @@ const applyCoverOverrides = <T extends { readonly coverUrl?: unknown }>(
     return changed ? next : items;
 };
 
-/** 首页分组换上自定义封面；没有一个要换时返回原数组。 */
+/** 首頁分組換上自定義封面；沒有一個要換時返回原陣列。 */
 export const applyLocalCollectionCoverOverrides = <T extends LocalLibraryGroup>(
     groups: T[],
     overrides: ReadonlyMap<string, string>,
 ): T[] => applyCoverOverrides(groups, localCollectionCoverKey, overrides) as T[];
 
 /**
- * 本地歌手页的专辑换上自定义封面：专辑条目的 id 就是曲库里专辑实体的 id（core/artist/artistModel 按跟随重定向后的
- * 实体分组），与首页专辑分组、由它打开的专辑页是同一个键，所以三处显示同一张图。「未知专辑」那一项没有实体，键里
- * 也不会有它的封面。没有一个要换时返回原数组。
+ * 本地歌手頁的專輯換上自定義封面：專輯條目的 id 就是曲庫裡專輯實體的 id（core/artist/artistModel 按跟隨重定向後的
+ * 實體分組），與首頁專輯分組、由它開啟的專輯頁是同一個鍵，所以三處顯示同一張圖。「未知專輯」那一項沒有實體，鍵裡
+ * 也不會有它的封面。沒有一個要換時返回原陣列。
  */
 export const applyLocalArtistAlbumCoverOverrides = <T extends { readonly id: string | number; readonly coverUrl?: string }>(
     albums: readonly T[],
@@ -93,9 +93,9 @@ export const applyLocalArtistAlbumCoverOverrides = <T extends { readonly id: str
 );
 
 /**
- * poster.png 去哪个文件夹找（曲库里的文件夹路径，含根文件夹名）；没有对应文件夹时为 null。
- * 文件夹就是它自己（「全部歌曲」没有文件夹）；专辑只有在它的歌全都在同一个文件夹里时才算有文件夹；
- * 歌单是用户自己排的一组歌，没有文件夹。
+ * poster.png 去哪個資料夾找（曲庫裡的資料夾路徑，含根資料夾名）；沒有對應資料夾時為 null。
+ * 資料夾就是它自己（「全部歌曲」沒有資料夾）；專輯只有在它的歌全都在同一個資料夾裡時才算有資料夾；
+ * 歌單是使用者自己排的一組歌，沒有資料夾。
  */
 export const resolveLocalCollectionPosterFolder = (
     target: LocalCollectionCoverTarget & { name?: string; isVirtual?: boolean },
@@ -112,7 +112,7 @@ export const resolveLocalCollectionPosterFolder = (
     return songs.every(song => song.folderName === folder) ? folder : null;
 };
 
-/** 用歌曲封面时，一首歌拿哪张图：与自动封面同一条偏好（选了在线封面的先在线，否则先本地）。 */
+/** 用歌曲封面時，一首歌拿哪張圖：與自動封面同一條偏好（選了線上封面的先線上，否則先本地）。 */
 export const resolveLocalSongCoverCandidates = (
     song: Pick<LocalSong, 'useOnlineCover' | 'localCoverAssetId' | 'onlineMetadata' | 'libraryCover'>,
     coverAssetUrl: (assetId: string | undefined, size?: number) => string | null,
@@ -125,19 +125,19 @@ export const resolveLocalSongCoverCandidates = (
     return ordered.filter((url): url is string => Boolean(url));
 };
 
-/** 「用一首歌的封面」列表里的一项：同一张封面的歌只列一次（专辑里的歌往往共用一张），记着有几首。 */
+/** 「用一首歌的封面」列表裡的一項：同一張封面的歌只列一次（專輯裡的歌往往共用一張），記著有幾首。 */
 export type LocalSongCoverPick = {
-    /** 代表这张封面的那首歌（列表里第一首用它的歌）。 */
+    /** 代表這張封面的那首歌（列表裡第一首用它的歌）。 */
     songId: string;
     title: string;
-    /** 列表里显示的那张图（缩略图尺寸）。 */
+    /** 列表裡顯示的那張圖（縮圖尺寸）。 */
     coverUrl: string;
     songCount: number;
 };
 
 /**
- * 「用一首歌的封面」列表的一首候选歌：本地集合里是曲库的歌，Folia 聚合歌单里还有别的来源的条目（封面是存着的快照里的
- * 那张）。covers 是原图的候选地址（按偏好排好，第一张是这首歌的封面身份），thumbnail 是列表里显示的那张。
+ * 「用一首歌的封面」列表的一首候選歌：本地集合裡是曲庫的歌，Folia 聚合歌單裡還有別的來源的條目（封面是存著的快照裡的
+ * 那張）。covers 是原圖的候選地址（按偏好排好，第一張是這首歌的封面身份），thumbnail 是列表裡顯示的那張。
  */
 export type CollectionCoverSong = {
     id: string;
@@ -146,7 +146,7 @@ export type CollectionCoverSong = {
     thumbnail?: string;
 };
 
-/** 曲库里的一首歌 → 候选歌。 */
+/** 曲庫裡的一首歌 → 候選歌。 */
 export const toLocalCoverSong = (
     song: Pick<LocalSong, 'id' | 'title' | 'useOnlineCover' | 'localCoverAssetId' | 'onlineMetadata' | 'libraryCover'>,
     coverAssetUrl: (assetId: string | undefined, size?: number) => string | null,
@@ -159,8 +159,8 @@ export const toLocalCoverSong = (
 });
 
 /**
- * Folia 聚合歌单的条目 → 候选歌，按歌单里的顺序：本地歌从曲库取（曲库里已经没有的跳过），别的来源的条目用
- * coverOf 给的那张（存着的快照里的封面地址）。id 用条目的 key（本地歌的 key 带 `local:` 前缀，不会和别的来源撞）。
+ * Folia 聚合歌單的條目 → 候選歌，按歌單裡的順序：本地歌從曲庫取（曲庫裡已經沒有的跳過），別的來源的條目用
+ * coverOf 給的那張（存著的快照裡的封面地址）。id 用條目的 key（本地歌的 key 帶 `local:` 字首，不會和別的來源撞）。
  */
 export const buildFoliaPlaylistCoverSongs = <Song extends { name?: string }>(
     entries: ReadonlyArray<{ key: string; song: Song }>,
@@ -178,7 +178,7 @@ export const buildFoliaPlaylistCoverSongs = <Song extends { name?: string }>(
     return [{ id: entry.key, title: entry.song.name ?? '', covers: cover ? [cover] : [] }];
 });
 
-/** 候选歌 → 可选的封面，按歌的顺序；没有封面的歌不列，首选的是同一张图的歌合成一项。 */
+/** 候選歌 → 可選的封面，按歌的順序；沒有封面的歌不列，首選的是同一張圖的歌合成一項。 */
 export const buildCoverPicks = (songs: readonly CollectionCoverSong[]): LocalSongCoverPick[] => {
     const picks = new Map<string, LocalSongCoverPick>();
     songs.forEach(song => {
@@ -195,8 +195,8 @@ export const buildCoverPicks = (songs: readonly CollectionCoverSong[]): LocalSon
 };
 
 /**
- * 集合里的歌 → 可选的封面，按歌在集合里的顺序；没有封面的歌不列。两首歌首选的是同一张图（同一个本地封面资源
- * ——资源按内容寻址，内容相同就是同一个 id——或同一个在线地址）时合成一项。
+ * 集合裡的歌 → 可選的封面，按歌在集合裡的順序；沒有封面的歌不列。兩首歌首選的是同一張圖（同一個本地封面資源
+ * ——資源按內容定址，內容相同就是同一個 id——或同一個線上地址）時合成一項。
  */
 export const buildLocalSongCoverPicks = (
     songs: ReadonlyArray<Pick<LocalSong, 'id' | 'title' | 'useOnlineCover' | 'localCoverAssetId' | 'onlineMetadata' | 'libraryCover'>>,

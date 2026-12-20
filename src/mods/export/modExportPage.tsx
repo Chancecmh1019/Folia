@@ -194,7 +194,7 @@ const ModExportPage: React.FC = () => {
         >
             {config ? (
                 <LyricRenderQualityPinContext.Provider value={DEFAULT_LYRIC_RENDER_QUALITY}>
-                    {/* 导出固定按 1×、各样式默认的抗锯齿画：不跟「动画与性能」的挡位和样式自己的覆盖。 */}
+                    {/* 匯出固定按 1×、各樣式預設的抗鋸齒畫：不跟「動畫與效能」的擋位和樣式自己的覆蓋。 */}
                     <Suspense fallback={null}>{entry.render(resolvedVisualizerProps)}</Suspense>
                 </LyricRenderQualityPinContext.Provider>
             ) : (

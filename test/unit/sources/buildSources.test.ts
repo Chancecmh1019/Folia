@@ -9,10 +9,10 @@ import {
 } from '../../../dev/sources/build.mjs';
 
 // test/unit/sources/buildSources.test.ts
-// dev/sources/build.mjs（Folium 2.0 方案 §6.2）：用构建夹具 test/fixtures/folium-sources/fixture-source 走一遍每条路径——
-// client 打成一个 ESM 文件、main 与 worker 打成 CommonJS、依赖的四种做法（bundle、deps 归档、vendor、native）、
-// 语言表的繁体、产物指纹与差量、FOLIA_BUNDLED_SOURCES 的选择、foliaBundledSources 的写法；再把构建出的 main 入口
-// 真的跑起来（Node 里把归档解成同名目录；装着 Electron 时再用它的 Node 模式直接读 .asar），最后是每种写错了会报的错。
+// dev/sources/build.mjs（Folium 2.0 方案 §6.2）：用建置夾具 test/fixtures/folium-sources/fixture-source 走一遍每條路徑——
+// client 打成一個 ESM 檔案、main 與 worker 打成 CommonJS、依賴的四種做法（bundle、deps 歸檔、vendor、native）、
+// 語言表的繁體、產物指紋與差量、FOLIA_BUNDLED_SOURCES 的選擇、foliaBundledSources 的寫法；再把建置出的 main 入口
+// 真的跑起來（Node 裡把歸檔解成同名目錄；裝著 Electron 時再用它的 Node 模式直接讀 .asar），最後是每種寫錯了會報的錯。
 
 const ROOT = path.resolve(__dirname, '../../..');
 const FIXTURE = path.join(ROOT, 'test/fixtures/folium-sources/fixture-source');
@@ -32,7 +32,7 @@ let firstArchive: Awaited<ReturnType<typeof buildSource>>['archive'];
 const read = (name: string) => fs.readFileSync(path.join(outDir, name), 'utf8');
 const temporary = (name: string) => fs.mkdtempSync(path.join(work, `${name}-`));
 
-/** 夹具拷一份到临时目录，`edit` 改它；交回拷出来的音源目录（目录名仍是 fixture-source）。 */
+/** 夾具拷一份到臨時目錄，`edit` 改它；交回拷出來的音源目錄（目錄名仍是 fixture-source）。 */
 const copyFixture = (edit: (dir: string) => void) => {
     const dir = path.join(temporary('copy'), 'fixture-source');
     fs.cpSync(FIXTURE, dir, { recursive: true });
@@ -54,7 +54,7 @@ const addLocalPackage = (dir: string, name: string, code: string) => {
 };
 const buildCopy = (edit: (dir: string) => void) => buildSource(copyFixture(edit), { outRoot: temporary('out') });
 
-/** 跑构建出的 main 入口：给一个假的 api，调 search 和 probe，交回它们的答案。 */
+/** 跑建置出的 main 入口：給一個假的 api，調 search 和 probe，交回它們的答案。 */
 const PROBE = `
 const activate = require(require('path').join(process.argv[1], 'index.cjs'));
 const handlers = new Map(); const disposers = [];
@@ -92,7 +92,7 @@ describe('dev/sources/build.mjs builds a source directory into a mod directory',
         expect(stamp.fingerprint).toMatch(/^[0-9a-f]{16}$/);
         expect(stamp.files).toEqual([
             'assets/mark.svg', 'client.mjs', asarName, 'index.cjs',
-            'locales/en.json', 'locales/zh-TW.json',
+            'locales/en.json', 'locales/ja.json', 'locales/ko.json', 'locales/zh-TW.json',
             'mod.json', vendorName, 'worker.cjs',
         ].sort());
         const { validateManifest } = requireHere('../../../electron/modSystem/manifest.cjs') as { validateManifest: (raw: unknown) => { ok: boolean } };
@@ -153,7 +153,7 @@ describe('dev/sources/build.mjs builds a source directory into a mod directory',
     });
 
     it('ships the generated Traditional Chinese catalog and copies non-Chinese catalogs', () => {
-        expect(JSON.parse(read('locales/zh-TW.json'))).toEqual({ source: { name: '構建夾具音源', short: '構建夾具' } });
+        expect(JSON.parse(read('locales/zh-TW.json'))).toEqual({ source: { name: '建置測試音源', short: '建置測試' } });
         expect(read('locales/en.json')).toBe(fs.readFileSync(path.join(FIXTURE, 'locales/en.json'), 'utf8'));
         expect(read('assets/mark.svg')).toBe(fs.readFileSync(path.join(FIXTURE, 'assets/mark.svg'), 'utf8'));
     });
@@ -296,8 +296,8 @@ describe('what a source may not do, each refused by the build', () => {
             fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(pkg));
             fs.appendFileSync(path.join(dir, 'client/index.ts'), "\nimport 'react';\n");
         }, /react 由宿主注入/],
-        ['omits both Chinese source catalogs', (dir) => {
-            fs.unlinkSync(path.join(dir, 'locales/zh-CN.json'));
+        ['omits the Traditional Chinese catalog', (dir) => {
+            fs.unlinkSync(path.join(dir, 'locales/zh-TW.json'));
         }, /needs a Traditional Chinese catalog/],
         ['names an entry its folders do not have', (dir) => {
             const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'mod.json'), 'utf8'));

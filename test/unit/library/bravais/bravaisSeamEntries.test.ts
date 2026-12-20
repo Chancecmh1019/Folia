@@ -13,8 +13,8 @@ import { HomeSeamShortcuts } from '@/library/suites/bravais/BravaisSeamHome';
 import type { BravaisHomeEntry } from '@/library/suites/bravais/bravaisHomeModels';
 
 // test/unit/library/bravais/bravaisSeamEntries.test.ts
-// 首页窄缝直达入口那一列里的动作入口（探索页的「偏好设置」这类）：排在直达入口后面，竖排名字，点了直接做事；
-// 测量副本里也有它（窄缝放不下时它和直达入口一起让位）。没有直达入口时这一列只有它。
+// 首頁窄縫直達入口那一列裡的動作入口（探索頁的「偏好設定」這類）：排在直達入口後面，豎排名字，點了直接做事；
+// 測量副本里也有它（窄縫放不下時它和直達入口一起讓位）。沒有直達入口時這一列只有它。
 
 let root: Root | null = null;
 let host: HTMLDivElement;

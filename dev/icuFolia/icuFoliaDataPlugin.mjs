@@ -76,7 +76,7 @@ const readPythonTable = (file) => {
 /** Every character whose simplified form is a different single character, as "tstst..." pairs. */
 const buildT2sPairs = () => {
     // 't', not 'tw': the table also runs on simplified text, and the Taiwan preset rewrites two valid
-    // simplified characters (么 -> 幺, 著 -> 着), which breaks 为什么 and 著名.
+    // simplified characters (麼 -> 麼, 著 -> 著), which breaks 為什麼 and 著名.
     const convert = OpenCC.Converter({ from: 't', to: 'cn' });
     let pairs = '';
     const ranges = [[0x3400, 0x4dbf], [0x4e00, 0x9fff], [0xf900, 0xfaff]];

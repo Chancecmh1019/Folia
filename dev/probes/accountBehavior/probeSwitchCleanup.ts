@@ -3,9 +3,9 @@ import { createLibraryAccountSwitchCleanupPort } from '../../../src/library/app/
 import { recordAccountCall } from './fakeAuthProviders';
 
 // dev/probes/accountBehavior/probeSwitchCleanup.ts
-// 账户探针的平台端口：就是应用的那一个（createLibraryAccountSwitchCleanupPort：切换时退出私人 FM、收起集合导航，
-// 退出登录时移出那个平台的歌），外面包一层记账（switch-cleanup 带目标平台，drop-songs 带退出的平台）。
-// 探针没有 audio 元素与 automix，App 的句柄给空引用。
+// 賬戶探針的平臺埠：就是應用的那一個（createLibraryAccountSwitchCleanupPort：切換時退出私人 FM、收起集合導航，
+// 退出登入時移出那個平臺的歌），外面包一層記賬（switch-cleanup 帶目標平臺，drop-songs 帶退出的平臺）。
+// 探針沒有 audio 元素與 automix，App 的控制程式碼給空引用。
 
 const realCleanup = createLibraryAccountSwitchCleanupPort(() => ({
     audioRef: { current: null },

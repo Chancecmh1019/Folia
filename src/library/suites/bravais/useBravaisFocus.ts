@@ -9,11 +9,11 @@ import { resolveTiltedRevealCenter } from './bravaisTiltReveal';
 import type { BravaisFrameState } from './useBravaisFrame';
 
 // src/library/suites/bravais/useBravaisFocus.ts
-// 两个独立的状态（与 Lattice 的 is-focused / is-expanded 对应）：键盘焦点（发丝线 + 主色环）与聚焦卡（6×6 块内让位，
-// 全局只有一张）。都按 slot 记、只在离散变化时 setState。聚焦卡所在块的 12 个 slot 换成让位后的矩形（块外不动），
-// 展开后与键盘焦点移动后相机做最小平移让矩形完整可见（底边避开播放条安全区），尽量让缝留在屏内（wall/revealRect）；
-// 整层倾斜着时（海报，以及给了倾斜角的首页、集合页）按倾斜后的样子让位，能让海报整张张开时优先（bravaisTiltReveal）。
-// 让位的过渡（展开、换卡、收起 / 换块时的归位）由 useBravaisReflowDriver 逐帧驱动，这里只给落定的让位表。
+// 兩個獨立的狀態（與 Lattice 的 is-focused / is-expanded 對應）：鍵盤焦點（髮絲線 + 主色環）與聚焦卡（6×6 塊內讓位，
+// 全域性只有一張）。都按 slot 記、只在離散變化時 setState。聚焦卡所在塊的 12 個 slot 換成讓位後的矩形（塊外不動），
+// 展開後與鍵盤焦點移動後相機做最小平移讓矩形完整可見（底邊避開播放條安全區），儘量讓縫留在屏內（wall/revealRect）；
+// 整層傾斜著時（海報，以及給了傾斜角的首頁、集合頁）按傾斜後的樣子讓位，能讓海報整張張開時優先（bravaisTiltReveal）。
+// 讓位的過渡（展開、換卡、收起 / 換塊時的歸位）由 useBravaisReflowDriver 逐幀驅動，這裡只給落定的讓位表。
 
 export const useBravaisFocus = ({
     frameRef,
@@ -24,11 +24,11 @@ export const useBravaisFocus = ({
 }: {
     frameRef: MutableRefObject<BravaisFrameState>;
     tweenTo: (center: WallViewCenter) => void;
-    /** 此刻播放条安全区的高度（屏幕 px）；没有播放条时是普通边距。 */
+    /** 此刻播放條安全區的高度（螢幕 px）；沒有播放條時是普通邊距。 */
     getBottomInset: () => number;
-    /** 键盘焦点换到了某个 slot：stage 把它换成条目 key 交给层描述。 */
+    /** 鍵盤焦點換到了某個 slot：stage 把它換成條目 key 交給層描述。 */
     onFocusEntry: (slotKey: string | null) => void;
-    /** 墙此刻的形状（聚焦卡的让位按它算）。 */
+    /** 牆此刻的形狀（聚焦卡的讓位按它算）。 */
     getShape: () => BravaisWallShape;
 }) => {
     const [focusedSlotKey, setFocusedSlotKey] = useState<string | null>(null);
@@ -38,23 +38,23 @@ export const useBravaisFocus = ({
     const expandedRef = useRef(expandedSlotKey);
     expandedRef.current = expandedSlotKey;
 
-    // 形状只在换层 / 换形状时变，那时聚焦卡已经收起：按展开那一刻的形状算。
+    // 形狀只在換層 / 換形狀時變，那時聚焦卡已經收起：按展開那一刻的形狀算。
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const reflow = useMemo(() => resolveFocusReflow(expandedSlotKey, getShape()), [expandedSlotKey]);
     const reflowRef = useRef(reflow);
     reflowRef.current = reflow;
 
-    /** slot 此刻画在哪（聚焦块里取让位后的矩形）。 */
+    /** slot 此刻畫在哪（聚焦塊裡取讓位後的矩形）。 */
     const drawnRect = useCallback((slot: WallSlot): WallSlot => reflowRef.current.get(slot.key) ?? slot, []);
 
-    // centered：把矩形移到屏幕中间（定位，与网格集合页把卡片居中同一个意思）；海报在场时照旧最小平移。
+    // centered：把矩形移到螢幕中間（定位，與網格集合頁把卡片居中同一個意思）；海報在場時照舊最小平移。
     const reveal = useCallback((rect: RevealRect, { centered = false }: { centered?: boolean } = {}) => {
         const frame = frameRef.current;
         const view = frame.view;
         if (!view) return;
-        // 开口正在张开时按张开后的宽度让位（交接回来时缝张开与聚焦卡展开同时进行）。
+        // 開口正在張開時按張開後的寬度讓位（交接回來時縫張開與聚焦卡展開同時進行）。
         const seamWidth = Math.max(frame.openWidth, frame.targetOpenWidth);
-        // 没倾斜时的让位（海报之外的缝）：最小平移，定位时把矩形放到屏幕中间。
+        // 沒傾斜時的讓位（海報之外的縫）：最小平移，定位時把矩形放到螢幕中間。
         const plain = () => resolveRevealCenter({
             rect,
             center: frame.center,
@@ -67,18 +67,18 @@ export const useBravaisFocus = ({
             bottomInset: getBottomInset(),
             centered,
         });
-        // 整层倾斜着（或正在转过去）：按转到位之后画出来的样子让位（bravaisTiltReveal）。只有竖的缝会倾斜。
+        // 整層傾斜著（或正在轉過去）：按轉到位之後畫出來的樣子讓位（bravaisTiltReveal）。只有豎的縫會傾斜。
         const tilted = frame.anchorX !== null && Math.abs(frame.tiltTargetDeg) >= 0.001;
         if (frame.poster || tilted) {
-            // 海报在场：照旧从此刻的位置最小平移，能让海报整张张开时优先。其余倾斜的缝：先按没倾斜的算（定位时的居中在这里），
-            // 再按倾斜后的样子修正。
+            // 海報在場：照舊從此刻的位置最小平移，能讓海報整張張開時優先。其餘傾斜的縫：先按沒傾斜的算（定位時的居中在這裡），
+            // 再按傾斜後的樣子修正。
             tweenTo(resolveTiltedRevealCenter({
                 rect,
                 frame: {
                     center: frame.poster || !centered ? frame.center : plain(),
                     view,
                     anchorX: frame.anchorX,
-                    // 与倾斜一样按落定后的样子量：开口正在张开时用张开后的宽度（两半墙让出的是整个开口）。
+                    // 與傾斜一樣按落定後的樣子量：開口正在張開時用張開後的寬度（兩半牆讓出的是整個開口）。
                     openWidth: seamWidth,
                     contentWidth: frame.contentWidth,
                     hidden: frame.hidden,

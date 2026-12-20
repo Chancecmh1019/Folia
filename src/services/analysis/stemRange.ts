@@ -28,7 +28,7 @@ import { HTDEMUCS_GPU_SEGMENT, gpuStemsOnScreenUsable, runHtdemucsGpu, type GpuR
 // entry remembers the track length it was cut for.
 //
 // From the PR #750 review: the drums alone are kept only while the drum hits may still run for that
-// track (`setStemDrumsWanted`, set from 智能动感模式's settings by hooks/useBeatFxTrack.ts): with the
+// track (`setStemDrumsWanted`, set from 智慧動感模式's settings by hooks/useBeatFxTrack.ts): with the
 // mode off or on stored results only, 仿真鼓面 off, or the track's hits already in, automix kept up to
 // MAX_BYTES of drums no one would read.
 // Second round of it: "the track's hits already in" is drumHits.ts' settled set (a finished separation

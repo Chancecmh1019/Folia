@@ -19,9 +19,9 @@ import {
 import { mulberry32, scatterBandDecos, scatterSlimDecos } from '@/components/app/scratchpad/scratchpadLook';
 
 // test/unit/scratchpad/scratchpadTilt.test.ts
-// 展开整页那张倾斜的纸：屏幕坐标与元素自己坐标的换算、三种卡片的格子大小、信息条装饰按种子撒。
+// 展開整頁那張傾斜的紙：螢幕座標與元素自己座標的換算、三種卡片的格子大小、資訊條裝飾按種子撒。
 
-/** 一个 w × h 的元素，左上角（没转时）在 origin，整个绕 pivot 转了 deg 度：它的外接框与自身宽高。 */
+/** 一個 w × h 的元素，左上角（沒轉時）在 origin，整個繞 pivot 轉了 deg 度：它的外接框與自身寬高。 */
 const tiltedBox = (origin: { x: number; y: number }, w: number, h: number, pivot: { x: number; y: number }, deg: number): TiltBox => {
     const corners = [[0, 0], [w, 0], [w, h], [0, h]].map(([x, y]) => {
         const turned = rotatePoint({ x: origin.x + x - pivot.x, y: origin.y + y - pivot.y }, deg);

@@ -2,7 +2,7 @@ import { LOCAL_GRID_CONTROLS_GEOMETRY as G } from '../../surfaces/library/localL
 import type { PonderAnchorSource, PonderRelativeRect, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/library/localGridControls.target.ts
-// 本地组右上那一排：文件夹 / 专辑 / 艺术家三类，导入文件夹与刷新。歌单与导入 M3U 在首页的 Folia 组，不在这里。
+// 本地組右上那一排：資料夾 / 專輯 / 藝術家三類，匯入資料夾與重新整理。歌單與匯入 M3U 在首頁的 Folia 組，不在這裡。
 
 const panel = {
     kind: 'synthetic',

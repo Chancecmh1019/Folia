@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 // dev/dedicatus/ipc/scanIpc.mjs
-// 读出主进程注册的 IPC 通道和 preload 调用的通道（零依赖，按文本扫描）。D605（通道的信任级别与来源校验）和
-// D606（preload 与主进程对得上）的契约测试用它。只认字符串字面量的通道名；循环里拼出来的（hifiIpc、modSystem）认不出。
+// 讀出主程序註冊的 IPC 通道和 preload 呼叫的通道（零依賴，按文本掃描）。D605（通道的信任級別與來源校驗）和
+// D606（preload 與主程序對得上）的契約測試用它。只認字串字面量的通道名；迴圈裡拼出來的（hifiIpc、modSystem）認不出。
 
 const listCjs = (root, dir) => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap(entry => {
     const relative = path.posix.join(dir, entry.name);
@@ -13,17 +13,17 @@ const listCjs = (root, dir) => fs.readdirSync(path.join(root, dir), { withFileTy
 const lineOf = (text, index) => text.slice(0, index).split('\n').length;
 
 /**
- * 收 `event` 的守卫开头，前面允许有注释：第一条语句是 `if (!isX(event))` / `if (!isX(event.sender))`
- * （前面可以用 `||` 连着别的条件，比如只在某个平台上开放：`if (process.platform !== 'win32' || !isX(event.sender))`；
- * `&&` 连着的不算，那样只在条件成立时才校验），或者 `assertX(event)`。
+ * 收 `event` 的守衛開頭，前面允許有註釋：第一條語句是 `if (!isX(event))` / `if (!isX(event.sender))`
+ * （前面可以用 `||` 連著別的條件，比如只在某個平臺上開放：`if (process.platform !== 'win32' || !isX(event.sender))`；
+ * `&&` 連著的不算，那樣只在條件成立時才校驗），或者 `assertX(event)`。
  */
 const GUARD_FIRST_STATEMENT = /^(?:async\s+)?(?:function\s*\w*\s*)?\(?\s*(?:event|_event|e)\b[^{]*\{\s*(?:\/\/[^\n]*\n\s*)*(?:if\s*\(\s*(?:[^{&]*?\|\|\s*)?!\s*is\w+\(\s*(?:event|e)(?:\.sender)?\s*\)|assert\w*\(\s*(?:event|e)\s*\))/;
-/** 表达式体直接按来源二选一：`(event) => (isX(event.sender) ? 真的值 : 受限的值)`。 */
+/** 表示式體直接按來源二選一：`(event) => (isX(event.sender) ? 真的值 : 受限的值)`。 */
 const GUARD_TERNARY = /^(?:async\s+)?\(?\s*(?:event|e)\s*\)?\s*=>\s*\(?\s*is\w+\(\s*(?:event|e)(?:\.sender)?\s*\)\s*\?/;
 
 /**
- * 校验来源的处理函数工厂：名字 → 定义它的文件、它交给 isTrusted 的是什么（event 还是 webContents）、
- * 工厂本身校验来源的那一句。契约测试读这些文件，确认工厂还在校验。
+ * 校驗來源的處理函式工廠：名字 → 定義它的檔案、它交給 isTrusted 的是什麼（event 還是 webContents）、
+ * 工廠本身校驗來源的那一句。契約測試讀這些檔案，確認工廠還在校驗。
  * @type {Record<string, { file: string, trustedTakes: 'event' | 'webContents', check: RegExp }>}
  */
 export const GUARD_FACTORIES = {
@@ -31,13 +31,13 @@ export const GUARD_FACTORIES = {
 };
 
 const FACTORY_NAMES = Object.keys(GUARD_FACTORIES).join('|');
-/** 同一文件里直接交回守卫工厂结果的本地包装：`const guarded = (…) => createSenderGuardedHandler(`、`function guarded(…) { return createSenderGuardedHandler(`。 */
+/** 同一檔案裡直接交回守衛工廠結果的本地包裝：`const guarded = (…) => createSenderGuardedHandler(`、`function guarded(…) { return createSenderGuardedHandler(`。 */
 const LOCAL_WRAPPERS = new RegExp(String.raw`(?:\b(?:const|let)\s+(\w+)\s*=\s*(?:\([^)]*\)|\w+)\s*=>\s*\(?\s*|\bfunction\s+(\w+)\s*\([^)]*\)\s*\{\s*return\s+)(${FACTORY_NAMES})\(`, 'g');
-/** 交给工厂的判断函数：只认 `isTrusted: isX` 这种直接给名字的；写成箭头函数的自己决定交什么，不追究（null）。 */
+/** 交給工廠的判斷函式：只認 `isTrusted: isX` 這種直接給名字的；寫成箭頭函式的自己決定交什麼，不追究（null）。 */
 const trustedCheckOf = text => /isTrusted:\s*([\w.]+)\b(?!\s*\()/.exec(text)?.[1] ?? null;
 
 /**
- * 本文件里守卫工厂的本地包装（#654：同一组通道共用一个 `guarded(channel, handler)`）：包装名 → 工厂、交给工厂的判断函数。
+ * 本檔案裡守衛工廠的本地包裝（#654：同一組通道共用一個 `guarded(channel, handler)`）：包裝名 → 工廠、交給工廠的判斷函式。
  * @returns {Map<string, { factory: string, isTrusted: string | null }>}
  */
 const localWrappers = text => {
@@ -50,7 +50,7 @@ const localWrappers = text => {
 };
 
 /**
- * 主进程注册的通道。经本地包装交给守卫工厂的，factory 记工厂、via 记包装名。
+ * 主程序註冊的通道。經本地包裝交給守衛工廠的，factory 記工廠、via 記包裝名。
  * @returns {{ file: string, line: number, channel: string, kind: string, guarded: boolean, factory: string | null, isTrusted: string | null, via?: string }[]}
  */
 export function scanMainChannels(root) {
@@ -80,7 +80,7 @@ export function scanMainChannels(root) {
 }
 
 /**
- * preload 调用的通道。
+ * preload 呼叫的通道。
  * @returns {{ line: number, channel: string, kind: string }[]}
  */
 export function scanPreloadChannels(root) {

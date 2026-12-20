@@ -9,25 +9,25 @@ import type { WindowTypography } from './text/lyricWindow';
 import type { LumiereSceneTuning } from './types';
 
 // src/components/visualizer/lumiere/lumiereUnit.ts
-// 一个段落 → 一个场景单元：把编译出的 LumiereParagraph 换成 createLumiereScene 的参数（镜头覆盖的行换成
-// 单元内的下标、熄灯转场换成场景的收光窗口、按程序种子与段落 id 播种），再给出运镜矩阵与当前镜头。
-// 对应 lumisynth 绘光 adapter 的 buildUnit；运行时（phase B）每个可见段落建一个，按播放时间调 update。
+// 一個段落 → 一個場景單元：把編譯出的 LumiereParagraph 換成 createLumiereScene 的引數（鏡頭覆蓋的行換成
+// 單元內的下標、熄燈轉場換成場景的收光視窗、按程式種子與段落 id 播種），再給出運鏡矩陣與當前鏡頭。
+// 對應 lumisynth 繪光 adapter 的 buildUnit；執行時（phase B）每個可見段落建一個，按播放時間調 update。
 type PixiModule = typeof import('pixi.js');
 
 export interface LumiereUnitOptions {
     paragraph: LumiereParagraph;
-    /** 画面逻辑尺寸（CSS 像素）与渲染倍率（devicePixelRatio × 画质缩放）。 */
+    /** 畫面邏輯尺寸（CSS 畫素）與渲染倍率（devicePixelRatio × 畫質縮放）。 */
     width: number;
     height: number;
     resolution: number;
-    /** 程序种子（LumiereProgram.seed）；场景按 `${programSeed}:${paragraph.id}` 播种。 */
+    /** 程式種子（LumiereProgram.seed）；場景按 `${programSeed}:${paragraph.id}` 播種。 */
     programSeed: string;
     theme: Theme;
     tuning: LumiereSceneTuning;
-    /** 全局共享的光点纹理（createLightSprites），由运行时持有与销毁。 */
+    /** 全域性共享的光點紋理（createLightSprites），由執行時持有與銷燬。 */
     sprites: LightSprites;
     audioAt?: (time: number) => LumiereAudioFrame;
-    /** 统一覆盖排版（不给则按光位）。 */
+    /** 統一覆蓋排版（不給則按光位）。 */
     typography?: WindowTypography;
 }
 
@@ -36,16 +36,16 @@ export interface LumiereUnit {
     scene: LumiereScene;
     update: (time: number) => void;
     /**
-     * 时刻 time 的运镜矩阵：把没有运镜时的画面坐标映射到有运镜时的坐标（场景自己已经套过运镜）。
-     * 别的图层要跟着场景运镜时，用 `container.setFromMatrix(new pixi.Matrix(m.a, m.b, m.c, m.d, m.tx, m.ty))`。
+     * 時刻 time 的運鏡矩陣：把沒有運鏡時的畫面座標對映到有運鏡時的座標（場景自己已經套過運鏡）。
+     * 別的圖層要跟著場景運鏡時，用 `container.setFromMatrix(new pixi.Matrix(m.a, m.b, m.c, m.d, m.tx, m.ty))`。
      */
     cameraMatrix: (time: number) => Affine;
-    /** 时刻 time 的镜头（第一个镜头之前算第一个）。 */
+    /** 時刻 time 的鏡頭（第一個鏡頭之前算第一個）。 */
     shotAt: (time: number) => LumiereShot | undefined;
     destroy: () => void;
 }
 
-/** 段落的镜头 → 场景镜头：行号换成单元内的下标（options.lines = paragraph.lines）。 */
+/** 段落的鏡頭 → 場景鏡頭：行號換成單元內的下標（options.lines = paragraph.lines）。 */
 export const buildLumiereSceneShots = (paragraph: LumiereParagraph): SceneShot[] => {
     const localLine = new Map(paragraph.lineIndices.map((lineIndex, index) => [lineIndex, index]));
     const shots: SceneShot[] = paragraph.shots.map(shot => ({
@@ -55,7 +55,7 @@ export const buildLumiereSceneShots = (paragraph: LumiereParagraph): SceneShot[]
         lines: shot.lineIndices.map(index => localLine.get(index)).filter((index): index is number => index !== undefined),
     }));
     if (shots.length === 0) {
-        // 编译器保证每段至少一个镜头；防御：给一个覆盖整段的天井。
+        // 編譯器保證每段至少一個鏡頭；防禦：給一個覆蓋整段的天井。
         shots.push({ profile: profileOf(''), startTime: paragraph.startTime, endTime: paragraph.endTime, lines: [] });
     }
     return shots;

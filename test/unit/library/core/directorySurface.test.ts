@@ -5,8 +5,8 @@ import { useLibraryDirectorySurfaceStore } from '@/library/core/directory/useLib
 import type { LibraryDirectoryItem, LibraryDirectorySurfaceHandle, LibraryDirectorySurfaceState } from '@/library/core/directory/directory.contract';
 
 // test/unit/library/core/directorySurface.test.ts
-// 目录的命令面板 surface：动作是否可用与批量面板按钮同源（core 的批量能力）；注册的交接与 grid surface
-// 同一套规则（旧实例晚卸载不注销新实例）。
+// 目錄的命令面板 surface：動作是否可用與批次面板按鈕同源（core 的批次能力）；註冊的交接與 grid surface
+// 同一套規則（舊例項晚解除安裝不登出新例項）。
 
 const items: LibraryDirectoryItem[] = [
     { id: 'a', name: 'A', type: 'folder', trackIds: ['1'] },

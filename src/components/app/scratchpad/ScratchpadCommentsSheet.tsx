@@ -21,18 +21,18 @@ import { openBatchTagger, openTagEditor } from './songNoteTagPopoverStore';
 import type { ScratchpadPlayback } from './ScratchpadHost';
 
 // src/components/app/scratchpad/ScratchpadCommentsSheet.tsx
-// 「时刻」页的展开整页（第二阶段）：按标签分组的图书馆目录卡（红顶线、横格、编号，设计稿 G 组），一个标签一组，按标签的先后；
-// 组里的歌按打上这个标签的先后（用户定，不能手动排）；一首歌有几个标签就出现在几组里，没打标签的在最后一组「未加标签」。
-// 画布与另外三页共用（ScratchpadCanvas）：框选、Ctrl 单击多选；单击一张卡是在面板里看这一首（onActivate），卡上的播放钮插进队列播放。
-// 组头：播放这一组（换掉队列）、加入队列、收进速记簿、加入歌单，标签组再多一颗「整理标签」（改名 / 合并、挪先后、删除，ScratchpadTagPopovers）。
-// 多选的浮动菜单：入队、加入歌单、收进速记簿、打标签（批量）、移出这个标签。
-// 信息条右端是搜索框（用户定：「不做过滤」的例外，只这一页有）：搜歌名、歌手、专辑、标签、评论的字，打字停下来才搜。
-// 命令 #标签、首页的标签卡经 useSongNotesStore 的 tagFocus 要滚到某一组：整页接过这个要求就把它清掉（只滚这一次，以后再展开
-// 不会又滚回去），清空搜索（免得那一组正被搜索藏着），画布重挂一次，focusKey 落在那组第一张。
+// 「時刻」頁的展開整頁（第二階段）：按標籤分組的圖書館目錄卡（紅頂線、橫格、編號，設計稿 G 組），一個標籤一組，按標籤的先後；
+// 組裡的歌按打上這個標籤的先後（使用者定，不能手動排）；一首歌有幾個標籤就出現在幾組裡，沒打標籤的在最後一組「未加標籤」。
+// 畫布與另外三頁共用（ScratchpadCanvas）：框選、Ctrl 單擊多選；單擊一張卡是在面板裡看這一首（onActivate），卡上的播放鈕插進佇列播放。
+// 組頭：播放這一組（換掉佇列）、加入佇列、收進速記簿、加入歌單，標籤組再多一顆「整理標籤」（改名 / 合併、挪先後、刪除，ScratchpadTagPopovers）。
+// 多選的浮動選單：入隊、加入歌單、收進速記簿、打標籤（批次）、移出這個標籤。
+// 資訊條右端是搜尋框（使用者定：「不做過濾」的例外，只這一頁有）：搜歌名、歌手、專輯、標籤、評論的字，打字停下來才搜。
+// 命令 #標籤、首頁的標籤卡經 useSongNotesStore 的 tagFocus 要滾到某一組：整頁接過這個要求就把它清掉（只滾這一次，以後再展開
+// 不會又滾回去），清空搜尋（免得那一組正被搜尋藏著），畫布重掛一次，focusKey 落在那組第一張。
 
-/** 打字停这么久才搜。 */
+/** 打字停這麼久才搜。 */
 const SEARCH_DELAY_MS = 220;
-/** 搜索框里归它自己的键（同抽屉拦下的那几个，ScratchpadHost 的 DRAWER_KEYS，加上 Tab：在框里不换页）。 */
+/** 搜尋框裡歸它自己的鍵（同抽屜攔下的那幾個，ScratchpadHost 的 DRAWER_KEYS，加上 Tab：在框裡不換頁）。 */
 const TEXT_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', ' ', 'Home', 'End', 'PageUp', 'PageDown', 'Delete', 'Backspace', 'Tab']);
 
 type CommentEntry = CanvasEntry & { songKey: string; tagKey: string | null };
@@ -41,9 +41,9 @@ type ScratchpadCommentsSheetProps = {
     playback: ScratchpadPlayback;
     tagNames: ReadonlyMap<string, SongNoteTag>;
     playingKey: string | null;
-    /** 单击一张卡：收回面板、看这一首。 */
+    /** 單擊一張卡：收回面板、看這一首。 */
     onOpen: (song: SongResult) => void;
-    /** 没有选择时按 Esc：收回面板。 */
+    /** 沒有選擇時按 Esc：收回面板。 */
     onEscape: () => void;
 };
 
@@ -63,7 +63,7 @@ const ScratchpadCommentsSheet: React.FC<ScratchpadCommentsSheetProps> = ({ playb
     const [tagFocus, setTagFocus] = useState<{ key: string; nonce: number } | null>(null);
     const tilt = useReducedMotionFor('uiMicroMotion') ? 0 : SCRATCHPAD_TILT_DEG;
 
-    // 搜索：打字停下来才搜；库里变了（rows 换了）也重搜一遍。搜到的是歌的 key，null 是没在搜。
+    // 搜尋：打字停下來才搜；庫裡變了（rows 換了）也重搜一遍。搜到的是歌的 key，null 是沒在搜。
     const [query, setQuery] = useState('');
     const [matches, setMatches] = useState<ReadonlySet<string> | null>(null);
     useEffect(() => {
@@ -99,7 +99,7 @@ const ScratchpadCommentsSheet: React.FC<ScratchpadCommentsSheetProps> = ({ playb
     );
     const canvasGroups = useMemo<CanvasGroup<CommentEntry>[]>(() => groups.map(group => {
         const entries: CommentEntry[] = group.rows.map((row, index) => ({
-            // 一首歌可以在好几组里：条目的 key 带上组。
+            // 一首歌可以在好幾組裡：條目的 key 帶上組。
             key: `${group.key}\u0001${row.key}`,
             songKey: row.key,
             tagKey: group.tagKey,
@@ -131,7 +131,7 @@ const ScratchpadCommentsSheet: React.FC<ScratchpadCommentsSheetProps> = ({ playb
         return { key: group.key, label: name, jumpLabel: name, mark: 'bracket', entries, buttons };
     }), [groups, playingKey, t, tagNames]);
 
-    // 要滚到的那一组：它的第一张卡。画布按 nonce 重挂，同一个标签再点一次也滚过去。
+    // 要滾到的那一組：它的第一張卡。畫布按 nonce 重掛，同一個標籤再點一次也滾過去。
     const focusKey = useMemo(() => {
         if (!tagFocus) return undefined;
         return canvasGroups.find(group => group.key === tagFocus.key)?.entries[0]?.key;
@@ -149,7 +149,7 @@ const ScratchpadCommentsSheet: React.FC<ScratchpadCommentsSheetProps> = ({ playb
     const selectionActions = useCallback((selected: CommentEntry[]): ScratchpadAction[] => {
         const { playback: port, t: translate } = latest.current;
         const songs = songsOf(selected);
-        // 选中的卡在哪几个标签组里：「移出这个标签」按组去掉各自那个标签（未加标签组里的不算）。
+        // 選中的卡在哪幾個標籤組裡：「移出這個標籤」按組去掉各自那個標籤（未加標籤組裡的不算）。
         const byTag = new Map<string, string[]>();
         for (const entry of selected) {
             if (!entry.tagKey) continue;
@@ -190,8 +190,8 @@ const ScratchpadCommentsSheet: React.FC<ScratchpadCommentsSheetProps> = ({ playb
                     aria-label={t('songNotes.searchPlaceholder')}
                     data-testid="scratchpad-comments-search"
                     onChange={event => setQuery(event.target.value)}
-                    // 搜索框里移动光标、删字的键是它自己的（不让抽屉、墙接走）；有字时 Esc 先清空，空的时候 Esc 照常收回整页。
-                    // 带修饰键的快捷键（Ctrl / ⌘ + J 等）照常冒出去。
+                    // 搜尋框裡移動游標、刪字的鍵是它自己的（不讓抽屜、牆接走）；有字時 Esc 先清空，空的時候 Esc 照常收回整頁。
+                    // 帶修飾鍵的快捷鍵（Ctrl / ⌘ + J 等）照常冒出去。
                     onKeyDown={event => {
                         if (event.key === 'Escape') {
                             if (!query) return;
@@ -208,7 +208,7 @@ const ScratchpadCommentsSheet: React.FC<ScratchpadCommentsSheetProps> = ({ playb
         </ScratchpadBandActions>
     );
 
-    // 还没读到（冷启动第一次读库）：先什么都不画，不闪一下「还没有评论」。
+    // 還沒讀到（冷啟動第一次讀庫）：先什麼都不畫，不閃一下「還沒有評論」。
     if (!loaded) return search;
     if (rows.length === 0) {
         return (

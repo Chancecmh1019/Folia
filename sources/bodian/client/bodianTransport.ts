@@ -2,8 +2,8 @@ import type { FoliumSourceError, FoliumSourceErrorCode, FoliumSourceErrorDetails
 import type { BodianOperation, BodianParams, BodianResult } from 'bodian-music-api';
 
 // sources/bodian/client/bodianTransport.ts
-// 波点的请求：经 folium.rpc 交给 main 入口（main/index.ts 登记的 `request`），那边调 bodian-music-api。
-// 包的错误码和原话原样交给宿主读（folium.sources.error），bodianFailure.ts 说它们的意思。
+// 波點的請求：經 folium.rpc 交給 main 入口（main/index.ts 登記的 `request`），那邊調 bodian-music-api。
+// 包的錯誤碼和原話原樣交給宿主讀（folium.sources.error），bodianFailure.ts 說它們的意思。
 
 export type { BodianOperation, BodianParams } from 'bodian-music-api';
 export type BodianBridgeResult = BodianResult;

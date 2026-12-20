@@ -2,19 +2,19 @@ import type { FoliumSourceMainApi } from '@folia/folium';
 import { createCompanionClient } from './companionClient.cjs';
 
 // sources/appleMusic/main/index.ts
-// Apple Music 音源模组的 main 入口：迁之前 main.cjs 里的那一块（createCompanionClient、apple-music-request 通道、
-// 没人接手时暂停、will-quit 时关掉）接到 api.* 上：
-//   - 伴侣程序：可执行文件经 api.native.path('apple-music-companion')（宿主按名字找：打包后在 resources/apple-music，
-//     开发时在 build/apple-music-native；Linux 没有，请求照旧答 runtime-unavailable）；它的资料夹是受信表认领的
-//     userData 目录 apple-music-companion（api.paths.legacy），登录、storefront 和网页数据都在里面，升级来的登录还在；
-//   - 请求：窗口经 folium.rpc 的 `request` 发操作（宿主只放主窗口主框架的调用进来，和以前 companionIpc.cjs 的
-//     来源校验一样），操作白名单仍由 companionRequests.cjs 核对；
-//   - 主窗口重建后没有窗口接手播放（api.onPlayersOrphaned）：伴侣程序在运行就暂停它，以前是 main.cjs 的
-//     pauseExternalPlayersNobodyFollows 直接调；
-//   - 停用或清除数据（api.onBeforeUnload）时关掉伴侣程序（断开父进程通道，它自己退出），并等它真退出（最多 2.5 秒），
-//     资料夹里的文件才放开；退出时同样关掉（api.onBeforeQuit，
-//     只在伴侣程序运行时登记：登记着就让宿主每次退出都多等一轮），以前是 main.cjs 的 will-quit。
-// Windows 上隐藏宿主只在启播时保持可见、大陆 storefront 在页面里改 storefrontId / playbackMode，都在原样搬来的
+// Apple Music 音源模組的 main 入口：遷之前 main.cjs 裡的那一塊（createCompanionClient、apple-music-request 通道、
+// 沒人接手時暫停、will-quit 時關掉）接到 api.* 上：
+//   - 伴侶程式：執行檔經 api.native.path('apple-music-companion')（宿主按名字找：打包後在 resources/apple-music，
+//     開發時在 build/apple-music-native；Linux 沒有，請求照舊答 runtime-unavailable）；它的資料夾是受信表認領的
+//     userData 目錄 apple-music-companion（api.paths.legacy），登入、storefront 和網頁資料都在裡面，升級來的登入還在；
+//   - 請求：視窗經 folium.rpc 的 `request` 發操作（宿主只放主視窗主框架的呼叫進來，和以前 companionIpc.cjs 的
+//     來源校驗一樣），操作白名單仍由 companionRequests.cjs 核對；
+//   - 主視窗重建後沒有視窗接手播放（api.onPlayersOrphaned）：伴侶程式在執行就暫停它，以前是 main.cjs 的
+//     pauseExternalPlayersNobodyFollows 直接調；
+//   - 停用或清除資料（api.onBeforeUnload）時關掉伴侶程式（斷開父程序通道，它自己退出），並等它真退出（最多 2.5 秒），
+//     資料夾裡的檔案才放開；退出時同樣關掉（api.onBeforeQuit，
+//     只在伴侶程式執行時登記：登記著就讓宿主每次退出都多等一輪），以前是 main.cjs 的 will-quit。
+// Windows 上隱藏宿主只在啟播時保持可見、大陸 storefront 在頁面裡改 storefrontId / playbackMode，都在原樣搬來的
 // nativeSpawn.cjs、companionRequests.cjs、companionStorefront.cjs 里。
 
 const NATIVE_NAME = 'apple-music-companion';

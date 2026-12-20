@@ -1,15 +1,15 @@
 import type { FoliumSourceDef, FoliumSourceSong, FoliumText } from '@folia/folium';
 import { errorMessage } from '@folia/folium-source-kit';
 // test/fixtures/folium-sources/fixture-source/core/index.ts
-// 构建夹具音源的核心（Folium 2.0 方案 §8 的 core 形态）：createSource(env) 交回音源定义，不认识桌面还是测试，
-// 到 main 入口的调用和文字都由 env 注入。桌面上 client 入口注入 folium.rpc 与 folium.i18n；单测由
-// test/unit/helpers/builtinSources.ts 注入测试用的 env。
+// 建置夾具音源的核心（Folium 2.0 方案 §8 的 core 形態）：createSource(env) 交回音源定義，不認識桌面還是測試，
+// 到 main 入口的呼叫和文字都由 env 注入。桌面上 client 入口注入 folium.rpc 與 folium.i18n；單測由
+// test/unit/helpers/builtinSources.ts 注入測試用的 env。
 
-/** core 要的环境：和 test/unit/helpers/builtinSources.ts 的 BuiltinSourceTestEnv 同形。 */
+/** core 要的環境：和 test/unit/helpers/builtinSources.ts 的 BuiltinSourceTestEnv 同形。 */
 export interface FixtureSourceEnv {
-    /** 调 main 入口登记的处理器。 */
+    /** 調 main 入口登記的處理器。 */
     call<T>(name: string, ...args: unknown[]): Promise<T>;
-    /** 模组自己语言表里的一条文字。 */
+    /** 模組自己語言表裡的一條文字。 */
     text(key: string, params?: Record<string, string | number>): FoliumText;
 }
 
@@ -27,7 +27,7 @@ const toSong = (row: ProbeRow): FoliumSourceSong => ({
     durationMs: 6000,
 });
 
-/** 夹具音源 `probe`：搜索和按 id 取歌，答案全由 main 入口经各种依赖拼出来。 */
+/** 夾具音源 `probe`：搜尋和按 id 取歌，答案全由 main 入口經各種依賴拼出來。 */
 export const createSource = (env: FixtureSourceEnv): FoliumSourceDef => ({
     id: 'probe',
     displayName: env.text('source.name'),

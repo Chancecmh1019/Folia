@@ -607,7 +607,7 @@ export default {
       "localTitle": "No local music imported yet",
       "localBody": "Choose “{{action}}” under “⋯” in the info strip, and your folders, albums and artists will fill this wall."
     },
-    "special": {"liked": "Liked Songs", "cloud": "Cloud Drive", "personal-fm": "Personal FM", "fm-station": "Radio", "daily": "Daily Picks", "all-songs": "All Songs", "local-favorites": "Favorites", "navidrome-random": "Random", "navidrome-favorites": "Starred"}
+    "special": {"liked": "Liked Songs", "cloud": "UPLOADS", "personal-fm": "Personal FM", "fm-station": "Radio", "daily": "Daily Picks", "all-songs": "All Songs", "local-favorites": "Favorites", "navidrome-random": "Random", "navidrome-favorites": "Starred"}
   },
   "libraryTui": {
     "back": "Back",
@@ -644,7 +644,7 @@ export default {
     "columnType": "Type",
     "columnTracks": "Tracks",
     "columnDescription": "Description",
-    "itemType": {"playlist": "playlist", "album": "album", "artist": "artist", "folder": "folder", "cloud": "cloud", "radio": "radio", "daily_recommendations": "daily", "personal_fm": "fm"},
+    "itemType": {"playlist": "playlist", "album": "album", "artist": "artist", "folder": "folder", "cloud": "UPLOADS", "radio": "radio", "daily_recommendations": "daily", "personal_fm": "fm"},
     "homeHints": "↑↓ move · PgUp/PgDn page · Tab section · F6 source · Enter open · Esc clear filter, then close",
     "homeTreeHints": "←→ fold",
     "homeBatchHints": "Ins select · {{mod}}+A all · {{mod}}+Enter play · {{mod}}+Shift+Enter queue",
@@ -2569,7 +2569,7 @@ export default {
     "resultsFor": "Results for",
     "noResults": "No results found.",
     "playlists": "Playlists",
-    "cloud": "Cloud",
+    "cloud": "UPLOADS",
     "albums": "Albums",
     "allAlbums": "All",
     "popular": "Popular",
@@ -3327,7 +3327,7 @@ export default {
     "disableHomeDynamicBackground": "Disable Home Dynamic Background",
     "disableHomeDynamicBackgroundDesc": "The home page stops its background animation to lower GPU use",
     "automaticLyricSourceMode": "Automatic lyric source",
-    "automaticLyricSourceModeDesc": "Only affects new automatic searches, not previously saved selections. QQ only searches QQ for replacements; if none match, the track keeps its original lyrics.",
+    "automaticLyricSourceModeDesc": "Applies to new automatic searches. QQ only leaves lyrics blank when there is no reliable match. Saved selections are preserved.",
     "automaticLyricSourceSmart": "Smart: prefer word timing",
     "automaticLyricSourceQqFirst": "QQ Music first",
     "automaticLyricSourceQqOnly": "QQ Music only",

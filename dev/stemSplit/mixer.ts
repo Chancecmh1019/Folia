@@ -1,11 +1,11 @@
 // dev/stemSplit/mixer.ts
-// 原型的调音台：htdemucs 分出的四条音轨（drums / bass / other / vocals）各接一个 GainNode，
-// 强度 0.0–2.0×（默认 1.0×）实时可调；四条音轨用同一个起点同一个偏移启动，采样级对齐。
-// 另有一路原曲与四轨同步播放，「原曲」按钮在两路之间切换，切换时位置不变，方便 A/B。
-// 主输出接左右两个 AnalyserNode 看峰值，提高强度后削波时标红（不加压限，免得 1.0× 时也改了音色）。
+// 原型的調音臺：htdemucs 分出的四條音軌（drums / bass / other / vocals）各接一個 GainNode，
+// 強度 0.0–2.0×（預設 1.0×）即時可調；四條音軌用同一個起點同一個偏移啟動，取樣級對齊。
+// 另有一路原曲與四軌同步播放，「原曲」按鈕在兩路之間切換，切換時位置不變，方便 A/B。
+// 主輸出接左右兩個 AnalyserNode 看峰值，提高強度後削波時標紅（不加壓限，免得 1.0× 時也改了音色）。
 
 export const RATE = 44100;
-/** 模型自己的音源顺序，与 page.ts 的 SOURCES 一致。 */
+/** 模型自己的音源順序，與 page.ts 的 SOURCES 一致。 */
 export const STEMS = [
     { key: 'drums', label: '鼓' },
     { key: 'bass', label: '贝斯' },
@@ -18,18 +18,18 @@ export const GAIN_MAX = 2;
 export const GAIN_DEFAULT = 1;
 
 export interface MixerTracks {
-    /** 显示用：哪个引擎、哪首歌。 */
+    /** 顯示用：哪個引擎、哪首歌。 */
     label: string;
-    /** 原曲左右声道（解码结果），用来做 A/B。 */
+    /** 原曲左右聲道（解碼結果），用來做 A/B。 */
     mix: { left: Float32Array<ArrayBuffer>; right: Float32Array<ArrayBuffer> };
-    /** 四个音源，顺序同 STEMS，每个都是双声道。 */
+    /** 四個音源，順序同 STEMS，每個都是雙聲道。 */
     stems: AudioBuffer[];
 }
 
-/** 新建一个双声道 44.1kHz 的 AudioBuffer；不需要 AudioContext，分离时直接往它的声道里累加。 */
+/** 新建一個雙聲道 44.1kHz 的 AudioBuffer；不需要 AudioContext，分離時直接往它的聲道里累加。 */
 export const createStereoBuffer = (length: number) => new AudioBuffer({ numberOfChannels: 2, length: Math.max(1, length), sampleRate: RATE });
 
-/** 按 id 取元素并核对类型：页面是固定的，对不上就是写错了。 */
+/** 按 id 取元素並核對型別：頁面是固定的，對不上就是寫錯了。 */
 const $ = <T extends HTMLElement>(id: string, type: abstract new () => T): T => {
     const element = document.getElementById(id);
     if (!(element instanceof type)) throw new Error(`#${id} is not a ${type.name}`);
@@ -48,8 +48,8 @@ interface Graph {
 }
 
 /**
- * 把调音台挂到 index.html 的 #mixer 上，返回 load（换一组音轨）。
- * 播放用 AudioBufferSourceNode：暂停与跳转都是停掉全部源、按新偏移重建。
+ * 把調音臺掛到 index.html 的 #mixer 上，返回 load（換一組音軌）。
+ * 播放用 AudioBufferSourceNode：暫停與跳轉都是停掉全部源、按新偏移重建。
  */
 export const createMixer = () => {
     const gains: number[] = STEMS.map(() => GAIN_DEFAULT);
@@ -80,7 +80,7 @@ export const createMixer = () => {
         return Math.min(duration(), Math.max(0, graph.ctx.currentTime - startedAt));
     };
 
-    // 每条音轨一行：名字、滑块、读数。双击滑块复位到 1.0×。
+    // 每條音軌一行：名字、滑塊、讀數。雙擊滑塊復位到 1.0×。
     const rows = STEMS.map((stem, index) => {
         const row = document.createElement('div');
         row.className = 'strip';
@@ -119,7 +119,7 @@ export const createMixer = () => {
         graph.mixBus.gain.setTargetAtTime(original ? 1 : 0, now, RAMP / 3);
     };
 
-    /** 第一次播放时才建 AudioContext（要用户手势），之后一直复用。 */
+    /** 第一次播放時才建 AudioContext（要使用者手勢），之後一直複用。 */
     const ensureGraph = (): Graph => {
         if (graph) return graph;
         const ctx = new AudioContext({ sampleRate: RATE, latencyHint: 'playback' });
@@ -153,13 +153,13 @@ export const createMixer = () => {
         generation += 1;
         for (const source of sources) {
             source.onended = null;
-            try { source.stop(); } catch { /* 还没 start 的源 stop 会抛，忽略 */ }
+            try { source.stop(); } catch { /* 還沒 start 的源 stop 會拋，忽略 */ }
             source.disconnect();
         }
         sources = [];
     };
 
-    /** 从 offset 秒处同时启动原曲与四轨。 */
+    /** 從 offset 秒處同時啟動原曲與四軌。 */
     const startAt = (offset: number) => {
         if (!tracks) return;
         const g = ensureGraph();
@@ -208,7 +208,7 @@ export const createMixer = () => {
         render();
     };
 
-    /** 左右声道里最大的绝对值；1.0 即 0 dBFS。 */
+    /** 左右聲道里最大的絕對值；1.0 即 0 dBFS。 */
     const readPeak = () => {
         if (!graph) return 0;
         let max = 0;
@@ -231,7 +231,7 @@ export const createMixer = () => {
         if (!playing) peakLabel.textContent = '';
     };
 
-    // 播放时每帧取一次峰值（2048 采样 ≈ 46 ms，盖得住一帧），最大值保持 1.5 秒。
+    // 播放時每幀取一次峰值（2048 取樣 ≈ 46 ms，蓋得住一幀），最大值保持 1.5 秒。
     const tick = () => {
         cancelAnimationFrame(frame);
         if (!playing) return;
@@ -270,7 +270,7 @@ export const createMixer = () => {
         });
     });
 
-    /** 换一组音轨（新跑完的引擎）：保留各滑块的强度与播放位置，正在播就接着播。 */
+    /** 換一組音軌（新跑完的引擎）：保留各滑塊的強度與播放位置，正在播就接著播。 */
     const load = (next: MixerTracks) => {
         const wasPlaying = playing;
         const at = position();
@@ -278,7 +278,7 @@ export const createMixer = () => {
             playing = false;
             stopSources();
         }
-        // 原曲同一首就复用上一次的 AudioBuffer，不再拷一份。
+        // 原曲同一首就複用上一次的 AudioBuffer，不再拷一份。
         const mix = tracks && mixSource === next.mix.left ? tracks.mix : createStereoBuffer(next.mix.left.length);
         if (mix !== tracks?.mix) {
             mix.copyToChannel(next.mix.left, 0);

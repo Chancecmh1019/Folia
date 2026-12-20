@@ -1,21 +1,21 @@
 #!/usr/bin/env node
 // test/manual/fakeSourceNetwork/fakeSourceNetwork.mjs
-// 桌面实测用的假平台网络（Folium 2.0 S5 起，迁一家音源时用）：音源模组照常请求真实地址，只把网络换掉。
+// 桌面實測用的假平臺網路（Folium 2.0 S5 起，遷一家音源時用）：音源模組照常請求真實地址，只把網路換掉。
 //
-// 起一个本机 HTTP 代理，只接一张路由表（<平台>.mjs）里列的域名：对它们的 CONNECT 在本机终止 TLS（一张现做的自签证书），
-// 交给路由表回假应答；别的域名 PAC 直连，不经过这里。装到 Electron 默认会话上用驱动的 main-eval（install.js），
-// 不改任何启动参数、不改 sources/、src/、electron/：
-//   - session.defaultSession.setProxy({ pacScript })：只有表里的域名走本代理（主进程 api.net 与窗口里的请求都在默认会话上）；
-//   - session.defaultSession.setCertificateVerifyProc：只对表里的域名、并且签发者正是这张证书时放行，别的照 Chromium 自己的结果。
-// 每个请求记一行 JSON 到 <out>/requests.jsonl（方法、域名、路径、查询、uid/token 请求头、正文），用来确认请求真的到了这里。
+// 起一個本機 HTTP 代理，只接一張路由表（<平臺>.mjs）裡列的域名：對它們的 CONNECT 在本機終止 TLS（一張現做的自簽證書），
+// 交給路由表回假應答；別的域名 PAC 直連，不經過這裡。裝到 Electron 預設會話上用驅動的 main-eval（install.js），
+// 不改任何啟動引數、不改 sources/、src/、electron/：
+//   - session.defaultSession.setProxy({ pacScript })：只有表裡的域名走本代理（主程序 api.net 與窗口裡的請求都在預設會話上）；
+//   - session.defaultSession.setCertificateVerifyProc：只對表裡的域名、並且簽發者正是這張證書時放行，別的照 Chromium 自己的結果。
+// 每個請求記一行 JSON 到 <out>/requests.jsonl（方法、域名、路徑、查詢、uid/token 請求頭、正文），用來確認請求真的到了這裡。
 //
-//   node test/manual/fakeSourceNetwork/fakeSourceNetwork.mjs bodian [--out <目录>] [--port <端口>]
+//   node test/manual/fakeSourceNetwork/fakeSourceNetwork.mjs bodian [--out <目錄>] [--port <埠>]
 //
-// 然后（另一个终端）：
+// 然後（另一個終端）：
 //   node skills/run-desktop/driver.mjs main-eval "$(cat <out>/install.js)"
 //   node skills/run-desktop/driver.mjs main-eval "$(cat <out>/uninstall.js)"
-// 控制：GET http://127.0.0.1:<端口>/__control/<动作>（路由表自己定义，例如 bodian 的 scan）。
-// 证书用 openssl 现做（Git Bash 自带），放在 <out>/。用法与注意见同目录 README.md。
+// 控制：GET http://127.0.0.1:<埠>/__control/<動作>（路由表自己定義，例如 bodian 的 scan）。
+// 證書用 openssl 現做（Git Bash 自帶），放在 <out>/。用法與注意見同目錄 README.md。
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';

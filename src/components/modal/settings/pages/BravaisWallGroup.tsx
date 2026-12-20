@@ -19,7 +19,7 @@ import { LIBRARY_WALL_SEAM_DIRECTIONS, LIBRARY_WALL_SEAM_DIRECTION_TEXT } from '
 import { Group, PictureChoice, Reveal, Row, Segmented, Toggle, option, type SettingsGroupDef } from '../kit';
 
 // src/components/modal/settings/pages/BravaisWallGroup.tsx
-// The Bravais 墙面 group of the 主页与歌单 page: every setting only the bravais library UI has. How
+// The Bravais 牆面 group of the 主頁與歌單 page: every setting only the bravais library UI has. How
 // much of the wall lets the visualizer through (and, when partly, how many windows a block has),
 // whether the home wall is only ever the finite, non-repeating mosaic, the collections' stack edges, whether collection pages tilt, which way the seam opens (vertical, horizontal, or by the screen's
 // shape, either way round), the seam's material (always clear, or one of eight solid

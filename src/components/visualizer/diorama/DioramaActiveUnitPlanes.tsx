@@ -5,10 +5,10 @@ import { type PlacedUnitRaster } from './dioramaSceneTypes';
 import { type DioramaUnitPlanes } from './dioramaSceneFrame';
 
 // src/components/visualizer/diorama/DioramaActiveUnitPlanes.tsx
-// 当前行逐单元的三层平面：普通辉光（叠加的心象辉光栅格）、灵魂出窍（叠加的清晰副本）、字身。
-// 只负责挂载与登记材质 / 网格引用，每帧的颜色、透明度与位移由 dioramaSceneFrame 写入。
-// 每个单元的三层平面放在同一个 group 里，智能动感模式下正在唱的字随拍跳起时整体移动（DioramaScene）；
-// 平时 group 不动，画面和不分组时一样。
+// 當前行逐單元的三層平面：普通輝光（疊加的心象輝光柵格）、靈魂出竅（疊加的清晰副本）、字身。
+// 只負責掛載與登記材質 / 網格引用，每幀的顏色、透明度與位移由 dioramaSceneFrame 寫入。
+// 每個單元的三層平面放在同一個 group 裡，智慧動感模式下正在唱的字隨拍跳起時整體移動（DioramaScene）；
+// 平時 group 不動，畫面和不分組時一樣。
 
 interface DioramaActiveUnitPlanesProps {
     units: readonly PlacedUnitRaster[];
@@ -40,7 +40,7 @@ export const DioramaActiveUnitPlanes: React.FC<DioramaActiveUnitPlanesProps> = (
                         color={accentColor}
                     />
                 </mesh>
-                {/* 灵魂出窍 ghost: the CRISP base raster (not the blurred glow) drawn
+                {/* 靈魂出竅 ghost: the CRISP base raster (not the blurred glow) drawn
                     additively; useFrame lifts/swells/fades it as its envelope releases. */}
                 <mesh
                     ref={el => { planes.soulMeshes[unitIndex] = el; }}

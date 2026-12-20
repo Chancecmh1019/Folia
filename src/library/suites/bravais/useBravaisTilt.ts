@@ -10,16 +10,16 @@ import {
 import type { BravaisFrameState } from './useBravaisFrame';
 
 // src/library/suites/bravais/useBravaisTilt.ts
-// 整层倾斜到给定的角度（首页、集合页与歌手 / 专辑海报共用；转多少由 bravaisTilt 的 resolveBravaisTiltDeg 按缝里的内容定）：
-// 两半墙与缝是同一张纸，一起绕缝的右缘、视口半高转——海报仍是墙上裂开的那一列，不是盖在墙上的一层。角度换了（换层、
-// 换等级、开合面板与表单、过滤、折叠）就补间过去，回到 0 就是回正。
-// 倾斜只是两个世界层与缝的 transform 前面多一段旋转（bravaisFrame 的 withTilt），每帧写帧状态再 renderFrame，不经过 React。
-// 节奏：张开时裂缝先走一小段再开始转，转得比开口与相机慢一点、两头都平，三者差不多一起落定（不是一下子甩过去）；
-// 回正短一些，跟着缝合上走。
-// 倾斜着拖动、滚动沿着纸自己的方向走（滚轮往下，整张纸顺着倾斜的竖向走），缝这一列不会被拖到一边。
-// 裁剪按反转回去的视口算（useBravaisCamera 的 getVisibleWorldBounds / bravaisFrame 的 getTiltReach）：支点跟着缝走，
-// 缝拖远了视口会整块偏开，光靠 BRAVAIS_OVERSCAN 的多渲染范围兜不住。转的途中可见范围跟着变，快到已裁剪范围的边缘时补裁剪（checkCull）。
-// 降低动态效果（lattice）时不倾斜（目标角度是 0），已经转着的直接回正。
+// 整層傾斜到給定的角度（首頁、集合頁與歌手 / 專輯海報共用；轉多少由 bravaisTilt 的 resolveBravaisTiltDeg 按縫裡的內容定）：
+// 兩半牆與縫是同一張紙，一起繞縫的右緣、視口半高轉——海報仍是牆上裂開的那一列，不是蓋在牆上的一層。角度換了（換層、
+// 換等級、開合面板與表單、過濾、摺疊）就補間過去，回到 0 就是回正。
+// 傾斜只是兩個世界層與縫的 transform 前面多一段旋轉（bravaisFrame 的 withTilt），每幀寫幀狀態再 renderFrame，不經過 React。
+// 節奏：張開時裂縫先走一小段再開始轉，轉得比開口與相機慢一點、兩頭都平，三者差不多一起落定（不是一下子甩過去）；
+// 回正短一些，跟著縫合上走。
+// 傾斜著拖動、滾動沿著紙自己的方向走（滾輪往下，整張紙順著傾斜的豎向走），縫這一列不會被拖到一邊。
+// 裁剪按反轉回去的視口算（useBravaisCamera 的 getVisibleWorldBounds / bravaisFrame 的 getTiltReach）：支點跟著縫走，
+// 縫拖遠了視口會整塊偏開，光靠 BRAVAIS_OVERSCAN 的多渲染範圍兜不住。轉的途中可見範圍跟著變，快到已裁剪範圍的邊緣時補裁剪（checkCull）。
+// 降低動態效果（lattice）時不傾斜（目標角度是 0），已經轉著的直接回正。
 
 export const useBravaisTilt = ({
     frameRef,
@@ -33,15 +33,15 @@ export const useBravaisTilt = ({
     frameRef: MutableRefObject<BravaisFrameState>;
     renderFrame: () => void;
     checkCull: (force?: boolean) => void;
-    /** 整层该转到的角度（度；0 = 回正）。 */
+    /** 整層該轉到的角度（度；0 = 回正）。 */
     deg: number;
-    /** 缝里此刻画着的是会跟着整层倾斜的内容（信息条、书脊、首页窄缝）：内容随角度缩进（useBravaisFrame）。 */
+    /** 縫裡此刻畫著的是會跟著整層傾斜的內容（資訊條、書脊、首頁窄縫）：內容隨角度縮排（useBravaisFrame）。 */
     seamFollowsTilt: boolean;
-    /** 回正要赶上缝合上（翻牌交接：缝一合上就量磁贴的位置，那时墙得已经回正）：回正的时长换成开口补间的时长。 */
+    /** 回正要趕上縫合上（翻牌交接：縫一合上就量磁貼的位置，那時牆得已經回正）：回正的時長換成開口補間的時長。 */
     quickOut?: boolean;
     reducedMotion: boolean;
 }) => {
-    // 内容缩进跟着画着的内容走：与内容换上来同一次提交里写（先于绘制）。
+    // 內容縮排跟著畫著的內容走：與內容換上來同一次提交裡寫（先於繪製）。
     useLayoutEffect(() => {
         frameRef.current.seamFollowsTilt = seamFollowsTilt;
         renderFrame();
@@ -53,7 +53,7 @@ export const useBravaisTilt = ({
         animationRef.current?.stop();
         animationRef.current = null;
         frameRef.current.tiltTargetDeg = to;
-        // 补间中缝整块交给合成器转，落定后旋转才画进轨道那一层（字清楚，见 bravaisFrame 的 seamTransforms）。
+        // 補間中縫整塊交給合成器轉，落定後旋轉才畫進軌道那一層（字清楚，見 bravaisFrame 的 seamTransforms）。
         const settle = () => {
             frameRef.current.tiltSettled = true;
             renderFrame();
@@ -78,7 +78,7 @@ export const useBravaisTilt = ({
             onUpdate: value => {
                 frameRef.current.tiltDeg = value;
                 renderFrame();
-                // 转的途中可见范围跟着变（支点在远处时视口整块扫过去）：快到已裁剪范围的边缘时补一次裁剪，不等落定。
+                // 轉的途中可見範圍跟著變（支點在遠處時視口整塊掃過去）：快到已裁剪範圍的邊緣時補一次裁剪，不等落定。
                 checkCull();
             },
             onComplete: () => {

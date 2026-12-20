@@ -4,47 +4,47 @@ import { bass } from '../../../../stores/motionSignals';
 import { RADIO_WAVE_TURN_DEG, radioUpperRings, radioWaveCenter, type RadioMetrics } from './radioWallModel';
 
 // src/components/app/lattice/radio/RadioOrbits.tsx
-// 电台墙上半屏的动态装饰，画在一块 canvas 上（只占窗口上半）：
-// - 信号包：一小截带渐隐尾巴的弧，沿上部轨道（radioUpperRings）慢慢滑过去，相邻两道方向相反；跟着同心圆一起随卡牌
-//   的轨道转（读 rail，和 SVG 那一层同一个转角）。
-// - 发射点的电波：从左上角发射点一圈圈往外扩散、变淡，跟着低频（motionSignals.bass）的起伏发出，太久没发时补一圈。
-// - 发射点外的两道小轨道，上面几颗卫星点慢慢绕；其中一颗用强调色。
-// 只在播放时跑 requestAnimationFrame，最多 60 帧；暂停、降低动态效果时停在一帧上，浏览（轨道转动）时重画这一帧。
-// 不进 React state；颜色读 CSS（墨色、强调色），尺寸变时重量。
+// 電臺牆上半屏的動態裝飾，畫在一塊 canvas 上（只佔視窗上半）：
+// - 訊號包：一小截帶漸隱尾巴的弧，沿上部軌道（radioUpperRings）慢慢滑過去，相鄰兩道方向相反；跟著同心圓一起隨卡牌
+//   的軌道轉（讀 rail，和 SVG 那一層同一個轉角）。
+// - 發射點的電波：從左上角發射點一圈圈往外擴散、變淡，跟著低頻（motionSignals.bass）的起伏發出，太久沒發時補一圈。
+// - 發射點外的兩道小軌道，上面幾顆衛星點慢慢繞；其中一顆用強調色。
+// 只在播放時跑 requestAnimationFrame，最多 60 幀；暫停、降低動態效果時停在一幀上，瀏覽（軌道轉動）時重畫這一幀。
+// 不進 React state；顏色讀 CSS（墨色、強調色），尺寸變時重量。
 
 /**
- * 最多 60 帧：按 16.7ms 一格排好每一帧该在什么时候画，到点前 FRAME_SLACK_MS 以内来的那一帧就画。60Hz 的屏每帧都画
- * （帧间隔有抖动，卡着整 16.7ms 判会时不时跳过一帧，看着一顿一顿的），高刷屏平均下来也是 60 帧。
+ * 最多 60 幀：按 16.7ms 一格排好每一幀該在什麼時候畫，到點前 FRAME_SLACK_MS 以內來的那一幀就畫。60Hz 的屏每幀都畫
+ * （幀間隔有抖動，卡著整 16.7ms 判會時不時跳過一幀，看著一頓一頓的），高刷屏平均下來也是 60 幀。
  */
 const FRAME_INTERVAL_MS = 1000 / 60;
 const FRAME_SLACK_MS = 4;
-/** 播放中每画这么多帧重读一次墨色、强调色（随封面换主题色时跟上，不必等暂停或改窗口大小）。 */
+/** 播放中每畫這麼多幀重讀一次墨色、強調色（隨封面換主題色時跟上，不必等暫停或改視窗大小）。 */
 const COLOR_REFRESH_FRAMES = 120;
-/** 画布的像素比上限：都是细线和小点，再高只是多传像素。 */
+/** 畫布的畫素比上限：都是細線和小點，再高只是多傳畫素。 */
 const MAX_PIXEL_RATIO = 1.5;
 
-/** 信号包：每道轨道几个，弧长（px），速度（px/s，按轨道递增）。 */
+/** 訊號包：每道軌道幾個，弧長（px），速度（px/s，按軌道遞增）。 */
 const PACKETS_PER_RING = 2;
 const PACKET_LENGTH_PX = 64;
 const PACKET_SPEED_PX = [16, 24, 20] as const;
 /**
- * 尾巴从尾到头的不透明度（乘在墨色自己的透明度上）：一整段弧沿着它连续渐变，越往后越淡，头上最亮。
- * 不分段画：分几段各取一个透明度时亮度一档一档地跳，段与段的圆头接缝处还叠出亮点，看着一节一节的。
+ * 尾巴從尾到頭的不透明度（乘在墨色自己的透明度上）：一整段弧沿著它連續漸變，越往後越淡，頭上最亮。
+ * 不分段畫：分幾段各取一個透明度時亮度一檔一檔地跳，段與段的圓頭接縫處還疊出亮點，看著一節一節的。
  */
 const PACKET_TAIL_STOPS = [[0, 0], [0.35, 0.1], [0.7, 0.3], [1, 0.58]] as const;
 
-/** 发射点的电波：从发射点半径的几倍扩到几倍、用多久（s）；两圈至少隔多久，最多多久补一圈（ms）。 */
+/** 發射點的電波：從發射點半徑的幾倍擴到幾倍、用多久（s）；兩圈至少隔多久，最多多久補一圈（ms）。 */
 const RIPPLE_FROM = 0.33;
 const RIPPLE_TO = 1.65;
 const RIPPLE_SECONDS = 2.6;
 const RIPPLE_MIN_GAP_MS = 700;
 const RIPPLE_IDLE_GAP_MS = 3200;
-/** 低频比它最近的平均高出这么多、而且至少这么响，才算一下鼓点。 */
+/** 低頻比它最近的平均高出這麼多、而且至少這麼響，才算一下鼓點。 */
 const RIPPLE_BASS_RISE = 1.3;
 const RIPPLE_BASS_FLOOR = 0.35;
 const MAX_RIPPLES = 6;
 
-/** 卫星轨道：半径（发射点半径的倍数）、绕一圈的秒数、卫星的起始角（度），以及哪一颗是强调色。 */
+/** 衛星軌道：半徑（發射點半徑的倍數）、繞一圈的秒數、衛星的起始角（度），以及哪一顆是強調色。 */
 const SATELLITE_ORBITS = [
     { scale: 1.22, period: 38, dots: [40], accent: 0 },
     { scale: 1.5, period: 64, dots: [160, 340], accent: -1 },
@@ -54,17 +54,17 @@ type Transmitter = { x: number; y: number; r: number };
 
 type RadioOrbitsProps = {
     metrics: RadioMetrics;
-    /** 卡牌的轨道位置（RadioWall）：信号包和同心圆一起按它转。 */
+    /** 卡牌的軌道位置（RadioWall）：訊號包和同心圓一起按它轉。 */
     rail: MotionValue<number>;
     playing: boolean;
     reducedMotion: boolean;
-    /** 发射点那一块（RadioBackdrop）：它用 vw / vh 摆，位置大小在这里量出来。 */
+    /** 發射點那一塊（RadioBackdrop）：它用 vw / vh 擺，位置大小在這裡量出來。 */
     transmitterRef: RefObject<HTMLDivElement | null>;
 };
 
 function RadioOrbits({ metrics, rail, playing, reducedMotion, transmitterRef }: RadioOrbitsProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    // 跨过播放 / 暂停留着：暂停时停在当时的那一帧，继续时接着走，不从头来。
+    // 跨過播放 / 暫停留著：暫停時停在當時的那一幀，繼續時接著走，不從頭來。
     const elapsedRef = useRef(0);
     const ripplesRef = useRef<number[]>([]);
 
@@ -88,10 +88,10 @@ function RadioOrbits({ metrics, rail, playing, reducedMotion, transmitterRef }: 
         let lastRipple = elapsedRef.current;
         let bassAverage = 0;
 
-        // 尾巴的渐变要按透明度给色标，墨色是 CSS 算出来的任意写法（可能是 color-mix 的结果）：在一块 1×1 的
-        // 画布上涂一下读回 RGBA。只在读颜色时做（挂上、尺寸变、播放中每 COLOR_REFRESH_FRAMES 帧）。
+        // 尾巴的漸變要按透明度給色標，墨色是 CSS 算出來的任意寫法（可能是 color-mix 的結果）：在一塊 1×1 的
+        // 畫布上塗一下讀回 RGBA。只在讀顏色時做（掛上、尺寸變、播放中每 COLOR_REFRESH_FRAMES 幀）。
         const swatch = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-        // 尾巴渐变的色标（位置、颜色），随墨色在 readColors 里算好，每帧只建渐变。
+        // 尾巴漸變的色標（位置、顏色），隨墨色在 readColors 裡算好，每幀只建漸變。
         let tailStops: [number, string][] = PACKET_TAIL_STOPS.map(([at, alpha]) => [at, `rgba(247, 244, 238, ${alpha})`]);
         const readColors = () => {
             const style = getComputedStyle(canvas);
@@ -124,14 +124,14 @@ function RadioOrbits({ metrics, rail, playing, reducedMotion, transmitterRef }: 
             }
         };
 
-        // 角度从圆顶量起（正数在右）换成 canvas 的角度（从 +x 起顺时针）。
+        // 角度從圓頂量起（正數在右）換成 canvas 的角度（從 +x 起順時針）。
         const toCanvasAngle = (fromTop: number) => fromTop - Math.PI / 2;
 
         const drawPackets = (seconds: number, turn: number) => {
             context.lineCap = 'round';
             context.lineWidth = 2;
             rings.forEach((radius, index) => {
-                // 只在窗口宽度以内那一段走，走出去从另一头回来。
+                // 只在視窗寬度以內那一段走，走出去從另一頭回來。
                 const span = Math.asin(Math.min(1, (width / 2 + PACKET_LENGTH_PX * 2) / radius));
                 const sweep = span * 2;
                 const speed = (PACKET_SPEED_PX[index] ?? 18) / radius;
@@ -142,7 +142,7 @@ function RadioOrbits({ metrics, rail, playing, reducedMotion, transmitterRef }: 
                     const travelled = (((base + seconds * speed) % sweep) + sweep) % sweep;
                     const head = (direction > 0 ? travelled - span : span - travelled) + turn;
                     const tail = head - direction * length;
-                    // 一段弧不长（64px，轨道半径几百 px 起），几乎是直的：沿尾到头的直线铺渐变就够了。
+                    // 一段弧不長（64px，軌道半徑幾百 px 起），幾乎是直的：沿尾到頭的直線鋪漸變就夠了。
                     const gradient = context.createLinearGradient(
                         center.x + radius * Math.sin(tail), center.y - radius * Math.cos(tail),
                         center.x + radius * Math.sin(head), center.y - radius * Math.cos(head),
@@ -209,7 +209,7 @@ function RadioOrbits({ metrics, rail, playing, reducedMotion, transmitterRef }: 
             context.globalAlpha = 1;
         };
 
-        // 跟着低频发一圈电波：比最近的平均明显高、而且够响才算；太久没发时补一圈，安静的段落也有动静。
+        // 跟著低頻發一圈電波：比最近的平均明顯高、而且夠響才算；太久沒發時補一圈，安靜的段落也有動靜。
         const listen = (seconds: number) => {
             const level = bass.get();
             bassAverage += (level - bassAverage) * 0.05;
@@ -225,9 +225,9 @@ function RadioOrbits({ metrics, rail, playing, reducedMotion, transmitterRef }: 
         const tick = (now: number) => {
             raf = requestAnimationFrame(tick);
             if (now < nextFrame - FRAME_SLACK_MS) return;
-            // 下一帧排在这一格之后；落后了（卡过、切走过）就从现在起重新排，不连画几帧去追。
+            // 下一幀排在這一格之後；落後了（卡過、切走過）就從現在起重新排，不連畫幾幀去追。
             nextFrame = Math.max(nextFrame + FRAME_INTERVAL_MS, now + FRAME_INTERVAL_MS - FRAME_SLACK_MS);
-            // 切到别的窗口回来时 rAF 停过：不把那一大段补上，免得信号包一下子跳很远。
+            // 切到別的視窗回來時 rAF 停過：不把那一大段補上，免得訊號包一下子跳很遠。
             const delta = lastTick === 0 ? 0 : Math.min(0.1, (now - lastTick) / 1000);
             lastTick = now;
             elapsedRef.current += delta;
@@ -249,7 +249,7 @@ function RadioOrbits({ metrics, rail, playing, reducedMotion, transmitterRef }: 
         const animates = playing && !reducedMotion;
         if (animates) raf = requestAnimationFrame(tick);
         else draw();
-        // 停着的时候，浏览（轨道转动）要把信号包跟着转过去：轨道一动就排一帧重画（同一帧里只画一次）。
+        // 停著的時候，瀏覽（軌道轉動）要把訊號包跟著轉過去：軌道一動就排一幀重畫（同一幀裡只畫一次）。
         let pending = 0;
         const unsubscribe = rail.on('change', () => {
             if (animates || pending) return;

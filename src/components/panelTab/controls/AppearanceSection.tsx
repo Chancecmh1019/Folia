@@ -36,15 +36,15 @@ import { Toggle, type PictureState } from '../../modal/settings/kit';
 import SceneRow from '../../scenes/settings/SceneRow';
 
 // src/components/panelTab/controls/AppearanceSection.tsx
-// 外观区：歌词样式、背景、播放页透明背景三件事放在一起。
-// 前两行是「‹ 字形 当前模式 ›」取景器：歌词样式的动画强度在按钮右侧，分词开关和背景参数在按钮下面一行，
-// 没有就收起；背景的模式专属参数由背景注册表自己提供，
-// 面板不再按模式写 if 链，新增背景模式会自带快捷控件。
-// 行里只有字形；点开后的一格一格小图画的是真的样式和背景，用的是当前主题和已保存的设置；
-// 它们共用这里的一个预览时钟，只有某一行的选择器开着时时钟才走。
-// 歌在放的时候，只有选择器开着才做小图，换歌带来的新主题也要等下一次打开选择器才用上（panelPictures.ts）。
-// 歌词样式选「随机」时，下面一行是这首歌抽到的样式和「选择随机池」：前者点一下从随机池里另抽一种，后者打开随机池的多选层（RandomPoolPicker.tsx），
-// 那里每格只画样式的字形、不画小图，所以它开着时时钟不走，也不做小图。
+// 外觀區：歌詞樣式、背景、播放頁透明背景三件事放在一起。
+// 前兩行是「‹ 字形 當前模式 ›」取景器：歌詞樣式的動畫強度在按鈕右側，分詞開關和背景引數在按鈕下面一行，
+// 沒有就收起；背景的模式專屬引數由背景登入檔自己提供，
+// 面板不再按模式寫 if 鏈，新增背景模式會自帶快捷控制元件。
+// 行裡只有字形；點開後的一格一格小圖畫的是真的樣式和背景，用的是當前主題和已儲存的設定；
+// 它們共用這裡的一個預覽時鐘，只有某一行的選擇器開著時時鐘才走。
+// 歌在放的時候，只有選擇器開著才做小圖，換歌帶來的新主題也要等下一次開啟選擇器才用上（panelPictures.ts）。
+// 歌詞樣式選「隨機」時，下面一行是這首歌抽到的樣式和「選擇隨機池」：前者點一下從隨機池裡另抽一種，後者開啟隨機池的多選層（RandomPoolPicker.tsx），
+// 那裡每格只畫樣式的字形、不畫小圖，所以它開著時時鐘不走，也不做小圖。
 
 interface AppearanceSectionProps {
     theme: Theme;
@@ -211,7 +211,7 @@ const AppearanceSection: React.FC<AppearanceSectionProps> = ({
 
     return (
         <div>
-            {/* 思索「歌词样式」的埋点：两行一起算，因为那一章讲的就是歌词和背景各选各的。 */}
+            {/* 思索「歌詞樣式」的埋點：兩行一起算，因為那一章講的就是歌詞和背景各選各的。 */}
             <div data-ponder="lyric-style">
                 <LyricPreviewProvider
                     clock={previewClock}
@@ -247,7 +247,7 @@ const AppearanceSection: React.FC<AppearanceSectionProps> = ({
                         )}
                         params={randomEnabled ? (
                             <>
-                                {/* 这首歌抽到的样式：点一下从随机池里另抽一种。 */}
+                                {/* 這首歌抽到的樣式：點一下從隨機池裡另抽一種。 */}
                                 <QuickControlChip
                                     label={getVisualizerModeLabel(visualizerMode, t)}
                                     title={`${t('options.randomVisualizerReroll')}: ${getVisualizerModeLabel(visualizerMode, t)}`}

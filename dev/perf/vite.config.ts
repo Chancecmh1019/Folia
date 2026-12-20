@@ -72,7 +72,7 @@ export default defineConfig({
     resolve: {
         alias: {
             '@': path.resolve(ROOT, './src'),
-            // 音源模组共用的纯函数（packages/folium-source-kit），宿主从包的入口取；和根 vite.config.ts 同一条别名。
+            // 音源模組共用的純函式（packages/folium-source-kit），宿主從包的入口取；和根 vite.config.ts 同一條別名。
             '@folia/folium-source-kit': path.resolve(ROOT, './packages/folium-source-kit/src/index.ts'),
         },
     },

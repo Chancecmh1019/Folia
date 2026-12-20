@@ -8,8 +8,8 @@ import { createArtistResource, type ArtistResourceDeps, type NavidromeArtistSour
 import { createArtistResourceRegistry } from '@/library/core/artist/artistResourceRegistry.service';
 
 // test/unit/library/core/artistResource.test.ts
-// 歌手资源（原 ArtistGridView 的加载）：generation 丢弃被取代的应答、专辑分页与失败续页、暂停与复用、
-// 加载失败的错误态、本地 catalog 未就绪时保持 loading、dispose 之后不再写快照。
+// 歌手資源（原 ArtistGridView 的載入）：generation 丟棄被取代的應答、專輯分頁與失敗續頁、暫停與複用、
+// 載入失敗的錯誤態、本地 catalog 未就緒時保持 loading、dispose 之後不再寫快照。
 
 type Deferred<T> = { promise: Promise<T>; resolve: (value: T) => void; reject: (error: unknown) => void };
 const deferred = <T,>(): Deferred<T> => {
@@ -32,7 +32,7 @@ const albumPage = (offset: number, count: number, hasMore: boolean): ProviderPag
     nextOffset: offset + count,
 });
 
-/** 在线 deps：每个请求都是一个可以手动完成的 deferred，按顺序记下。 */
+/** 線上 deps：每個請求都是一個可以手動完成的 deferred，按順序記下。 */
 const onlineDeps = () => {
     const detailCalls: Deferred<ProviderCollection | null>[] = [];
     const songCalls: Deferred<ProviderPage<SongResult>>[] = [];
@@ -111,7 +111,7 @@ describe('online artist resource', () => {
         await flush();
         expect(resource.getSnapshot().albumSync).toEqual({ state: 'interrupted', offset: 50, reason: 'failed' });
         expect(resource.getSnapshot().status).toBe('ready');
-        // 失败中断的不复用：重开时从头来。
+        // 失敗中斷的不復用：重開時從頭來。
         expect(resource.canReuse(online)).toBe(false);
 
         resource.retryAlbums();
@@ -121,7 +121,7 @@ describe('online artist resource', () => {
         expect(resource.getSnapshot().albums).toHaveLength(53);
         expect(calls.detailCalls).toHaveLength(1);
         expect(calls.songCalls).toHaveLength(1);
-        // 不是失败中断时 retryAlbums 什么都不做。
+        // 不是失敗中斷時 retryAlbums 什麼都不做。
         resource.retryAlbums();
         expect(calls.albumCalls).toHaveLength(3);
     });
@@ -156,7 +156,7 @@ describe('online artist resource', () => {
         expect(resource.getSnapshot().detail?.name).toBe('Renamed');
         await answerFirstScreen(calls, 0, 'Stale');
         expect(resource.getSnapshot().detail?.name).toBe('Renamed');
-        // 旧加载不翻专辑页：只有新加载的第一页。
+        // 舊載入不翻專輯頁：只有新載入的第一頁。
         expect(calls.albumCalls.map(call => call.offset)).toEqual([0]);
     });
 
@@ -306,7 +306,7 @@ describe('local artist resource', () => {
         resource.ensure(localArtist, ready);
         expect(resource.getSnapshot()).toMatchObject({ status: 'ready', detail: { name: 'Local Artist', trackCount: 1 } });
         expect(seen).toEqual(['loading:-', 'ready:Local Artist']);
-        // 同一份输入不重复派生、不重复通知；新的 catalog 重新派生。
+        // 同一份輸入不重複派生、不重複通知；新的 catalog 重新派生。
         resource.ensure(localArtist, ready);
         expect(seen).toHaveLength(2);
         resource.ensure(localArtist, { catalog: { ...catalog(true), entities: [{ ...catalog(true).entities[0], displayName: 'Renamed' }] }, songs });

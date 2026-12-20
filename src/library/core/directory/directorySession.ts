@@ -5,10 +5,10 @@ import type {
 } from './directory.contract';
 
 // src/library/core/directory/directorySession.ts
-// 目录会话的纯规则：目录 key（会话按它分开）与会话的变换（筛选词、按 id 的批选、隐藏视图）。
-// 状态本身在 core/directory/useLibraryDirectorySessionStore；这里不读 store，store 与探针、单测共用这些变换。
+// 目錄會話的純規則：目錄 key（會話按它分開）與會話的變換（篩選詞、按 id 的批選、隱藏檢視）。
+// 狀態本身在 core/directory/useLibraryDirectorySessionStore；這裡不讀 store，store 與探針、單測共用這些變換。
 
-/** 首页目录的会话 key：`home:local:folders`、`home:online:${providerId}:playlists`、`home:navidrome:${section}`。 */
+/** 首頁目錄的會話 key：`home:local:folders`、`home:online:${providerId}:playlists`、`home:navidrome:${section}`。 */
 export const directoryKey = (ref: LibraryDirectoryRef): string => {
     switch (ref.source) {
         case 'online': return `home:online:${ref.providerId}:${ref.section}`;
@@ -18,7 +18,7 @@ export const directoryKey = (ref: LibraryDirectoryRef): string => {
     return 'home:unknown';
 };
 
-/** 没有声明自己是哪个目录的首页列表落在这里（与隐藏项作用域的 default 同义）。 */
+/** 沒有宣告自己是哪個目錄的首頁列表落在這裡（與隱藏項作用域的 default 同義）。 */
 export const DEFAULT_DIRECTORY_SESSION_ID = 'home:default';
 
 export const EMPTY_DIRECTORY_SESSION: LibraryDirectorySession = Object.freeze({
@@ -27,12 +27,12 @@ export const EMPTY_DIRECTORY_SESSION: LibraryDirectorySession = Object.freeze({
     visibilityMode: 'browse',
 });
 
-/** 会话里有没有要带给另一套 suite 看的东西（筛选词、选择或管理隐藏视图）。 */
+/** 會話裡有沒有要帶給另一套 suite 看的東西（篩選詞、選擇或管理隱藏檢視）。 */
 export const hasDirectorySessionState = (session: LibraryDirectorySession): boolean => (
     session.query !== '' || session.selectedIds.length > 0 || session.visibilityMode !== 'browse'
 );
 
-/** 选中或取消一批条目；选中的追加在后（已选的保留原位置），取消的移除。没变化时返回原会话。 */
+/** 選中或取消一批條目；選中的追加在後（已選的保留原位置），取消的移除。沒變化時返回原會話。 */
 export const setDirectorySelection = (
     session: LibraryDirectorySession,
     itemIds: readonly string[],
@@ -48,13 +48,13 @@ export const setDirectorySelection = (
     return next.length === session.selectedIds.length ? session : { ...session, selectedIds: next };
 };
 
-/** 切换一个条目的选中状态。 */
+/** 切換一個條目的選中狀態。 */
 export const toggleDirectorySelection = (
     session: LibraryDirectorySession,
     itemId: string,
 ): LibraryDirectorySession => setDirectorySelection(session, [itemId], !session.selectedIds.includes(itemId));
 
-/** 用一组 id 替换整个选择（去重，保持给出的顺序）。 */
+/** 用一組 id 替換整個選擇（去重，保持給出的順序）。 */
 export const replaceDirectorySelection = (
     session: LibraryDirectorySession,
     itemIds: readonly string[],
@@ -65,14 +65,14 @@ export const replaceDirectorySelection = (
 };
 
 /**
- * 「管理隐藏」的开关：browse ↔ manage；从 manage-hidden-only 关掉也回到 browse
- * （与 GridMap 原先的「完成隐藏」一样，顺带退出只看隐藏的）。
+ * 「管理隱藏」的開關：browse ↔ manage；從 manage-hidden-only 關掉也回到 browse
+ * （與 GridMap 原先的「完成隱藏」一樣，順帶退出只看隱藏的）。
  */
 export const toggleManageHiddenMode = (mode: LibraryDirectoryVisibilityMode): LibraryDirectoryVisibilityMode => (
     mode === 'browse' ? 'manage' : 'browse'
 );
 
-/** 管理隐藏里「只看隐藏的 / 显示全部」的开关；不在管理视图时不变。 */
+/** 管理隱藏裡「只看隱藏的 / 顯示全部」的開關；不在管理檢視時不變。 */
 export const toggleHiddenOnlyMode = (mode: LibraryDirectoryVisibilityMode): LibraryDirectoryVisibilityMode => {
     if (mode === 'manage') return 'manage-hidden-only';
     if (mode === 'manage-hidden-only') return 'manage';

@@ -18,18 +18,18 @@ import PonderLessonRow from './PonderLessonRow';
 import type { Theme } from '../../types';
 
 // src/components/ponder/PonderNavigationPage.tsx
-// 思索的全部教程：一个和设置窗口同一家的窗口。左边是搜索框和筛选（全部、未看过、各个分类，
-// 各带条数），右边按分类一组一张卡，每条教程一行。
+// 思索的全部教程：一個和設定視窗同一家的視窗。左邊是搜尋框和篩選（全部、未看過、各個分類，
+// 各帶條數），右邊按分類一組一張卡，每條教程一行。
 //
-// 它存在的理由是总览不能无限长。原先帮助页那颗按钮直接开一段六章的教程，于是
-// 「Folia 大致怎么转」和「壁纸模式怎么用」被排在同一条线上 —— 想看后者得先看完前者。
-// 拆开之后，总览只剩一章（Ctrl+G 就是它），具体那一条从这里挑。
+// 它存在的理由是總覽不能無限長。原先幫助頁那顆按鈕直接開一段六章的教程，於是
+// 「Folia 大致怎麼轉」和「桌布模式怎麼用」被排在同一條線上 —— 想看後者得先看完前者。
+// 拆開之後，總覽只剩一章（Ctrl+G 就是它），具體那一條從這裡挑。
 //
-// 每一行都挂 data-ponder-nav-target：悬停满 600ms 出提示、长按 G 进去，和在真实组件上
-// 的操作完全一样；点一下直接进。这两条路由 resolveHoveredPonderTarget 统一认。
+// 每一行都掛 data-ponder-nav-target：懸停滿 600ms 出提示、長按 G 進去，和在真實元件上
+// 的操作完全一樣；點一下直接進。這兩條路由 resolveHoveredPonderTarget 統一認。
 //
-// 挂 data-folia-keyboard-window 是为了让底下的全局热键让路；思索的悬停提示不受影响 ——
-// ponderHintGate 对「目标就在这个窗口内部」的情况是放行的，而这里正是那种情况。
+// 掛 data-folia-keyboard-window 是為了讓底下的全域性熱鍵讓路；思索的懸停提示不受影響 ——
+// ponderHintGate 對「目標就在這個視窗內部」的情況是放行的，而這裡正是那種情況。
 
 type PonderNavigationPageProps = {
     theme?: Theme;
@@ -48,19 +48,19 @@ const PonderNavigationPage: React.FC<PonderNavigationPageProps> = ({ theme, isDa
     const [query, setQuery] = React.useState('');
     const scrollRef = React.useRef<HTMLDivElement>(null);
     const panelRef = React.useRef<HTMLDivElement>(null);
-    // 这一下鼠标是不是按下和松开都在窗口外面：在里面按下拖到外面松手、在外面按下拖到里面松手，
-    // 都不算点了外面。
+    // 這一下滑鼠是不是按下和鬆開都在視窗外面：在裡面按下拖到外面鬆手、在外面按下拖到裡面鬆手，
+    // 都不算點了外面。
     const pressedOutsideRef = React.useRef(false);
 
     const groups = React.useMemo(
         () => ponderTargetsByCategory()
             .map(group => ({
                 ...group,
-                // 目标自己说此刻讲不讲得通（桌面端那一组在浏览器里就不该出现）。
+                // 目標自己說此刻講不講得通（桌面端那一組在瀏覽器裡就不該出現）。
                 targets: group.targets.filter(target => target.isAvailable?.() !== false),
             }))
             .filter(group => group.targets.length > 0),
-        // 只在打开时求值一次：isAvailable 读的是运行时环境，而它在这一屏开着的时候不会变。
+        // 只在開啟時求值一次：isAvailable 讀的是執行時環境，而它在這一屏開著的時候不會變。
         [isOpen],
     );
     const lessons = groups.flatMap(group => group.targets);
@@ -68,7 +68,7 @@ const PonderNavigationPage: React.FC<PonderNavigationPageProps> = ({ theme, isDa
         filter,
         query,
         seen: seenIds,
-        // 搜的是屏幕上写着的那两行：标题和那一句话。
+        // 搜的是螢幕上寫著的那兩行：標題和那一句話。
         textOf: target => `${t(target.titleKey)} ${target.summaryKey ? t(target.summaryKey, { mod: ponderModifierLabel }) : ''}`,
     });
     const filters: { id: PonderIndexFilter; label: string; count: number; divided?: boolean }[] = [
@@ -83,9 +83,9 @@ const PonderNavigationPage: React.FC<PonderNavigationPageProps> = ({ theme, isDa
     ];
     const filterLabel = filters.find(entry => entry.id === filter)?.label ?? '';
 
-    // 开着的时候键盘归这个窗口，做法照 Sheet：焦点进来，落在窗口本身（落在搜索框上的话触屏会
-    // 弹出键盘）；Tab 留在里面；Esc 关掉。关掉时搜索和筛选回到开头，焦点还给打开前拿着它的那个。
-    // 教程开在上面时这个窗口还开着，不算关。
+    // 開著的時候鍵盤歸這個視窗，做法照 Sheet：焦點進來，落在視窗本身（落在搜尋框上的話觸屏會
+    // 彈出鍵盤）；Tab 留在裡面；Esc 關掉。關掉時搜尋和篩選回到開頭，焦點還給開啟前拿著它的那個。
+    // 教程開在上面時這個視窗還開著，不算關。
     React.useEffect(() => {
         if (!isOpen) {
             return undefined;
@@ -101,7 +101,7 @@ const PonderNavigationPage: React.FC<PonderNavigationPageProps> = ({ theme, isDa
                 closeNavigation();
                 return;
             }
-            // 教程开在上面时，Tab 是教程那一层的。
+            // 教程開在上面時，Tab 是教程那一層的。
             if (event.key === 'Tab' && panel && !usePonderStore.getState().session) {
                 const stops = tabStops(panel);
                 const target = tabTarget(stops.length, stops.indexOf(document.activeElement as HTMLElement), event.shiftKey);
@@ -116,7 +116,7 @@ const PonderNavigationPage: React.FC<PonderNavigationPageProps> = ({ theme, isDa
             window.removeEventListener('keydown', handleKeyDown);
             setFilter('all');
             setQuery('');
-            // 打开前拿着焦点的那个还在页面里才还；焦点已经被放到别处就不动。
+            // 開啟前拿著焦點的那個還在頁面裡才還；焦點已經被放到別處就不動。
             const active = document.activeElement;
             if (opener?.isConnected && (!active || active === document.body || panel?.contains(active))) {
                 opener.focus({ preventScroll: true });
@@ -131,7 +131,7 @@ const PonderNavigationPage: React.FC<PonderNavigationPageProps> = ({ theme, isDa
 
     const handleQueryChange = (next: string) => {
         setQuery(next);
-        // 搜索搜的是全部教程，不是当前这一类。
+        // 搜尋搜的是全部教程，不是當前這一類。
         if (next.trim() !== '') setFilter('all');
     };
 
@@ -143,7 +143,7 @@ const PonderNavigationPage: React.FC<PonderNavigationPageProps> = ({ theme, isDa
             {isOpen && (
                 <motion.div
                     {...layer.backdrop}
-                    // 页面级 Ctrl+G 在这一屏上打开的是总览，不是底下那一页。
+                    // 頁面級 Ctrl+G 在這一屏上開啟的是總覽，不是底下那一頁。
                     data-ponder-page-scope="help-page"
                     data-folia-keyboard-window="true"
                     data-testid="ponder-navigation"
@@ -165,7 +165,7 @@ const PonderNavigationPage: React.FC<PonderNavigationPageProps> = ({ theme, isDa
                         ref={panelRef}
                         tabIndex={-1}
                         className="st-window relative flex h-[90vh] w-full flex-col overflow-hidden rounded-2xl bg-[var(--st-win)] text-[color:var(--st-t1)] shadow-[0_36px_90px_rgba(0,0,0,0.5),0_0_0_1px_var(--st-line2)] md:grid md:h-[86vh] md:w-[960px] md:grid-cols-[216px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]"
-                        // 窗口本身拿着焦点时不画焦点框。
+                        // 視窗本身拿著焦點時不畫焦點框。
                         style={{ outline: 'none', ...ponderWindowTokens(isDaylight, theme, calm) }}
                     >
                         <SettingsKitThemeContext.Provider value={kitTheme}>
@@ -177,7 +177,7 @@ const PonderNavigationPage: React.FC<PonderNavigationPageProps> = ({ theme, isDa
                                         value={query}
                                         onChange={event => handleQueryChange(event.target.value)}
                                         onKeyDown={event => {
-                                            // 第一下 Esc 清空搜索；框空了它才去关窗口。
+                                            // 第一下 Esc 清空搜尋；框空了它才去關視窗。
                                             if (event.key === 'Escape' && query) {
                                                 event.preventDefault();
                                                 event.stopPropagation();
@@ -199,7 +199,7 @@ const PonderNavigationPage: React.FC<PonderNavigationPageProps> = ({ theme, isDa
                                         </button>
                                     )}
                                 </label>
-                                {/* 窄窗口下这一列排成一条能横向滑的带子。 */}
+                                {/* 窄視窗下這一列排成一條能橫向滑的帶子。 */}
                                 <nav className="mt-2 flex min-h-0 gap-1 overflow-x-auto [scrollbar-width:none] md:mt-3 md:flex-1 md:flex-col md:gap-0 md:overflow-y-auto md:overflow-x-hidden">
                                     {filters.map(entry => {
                                         const isActive = entry.id === filter;
@@ -213,7 +213,7 @@ const PonderNavigationPage: React.FC<PonderNavigationPageProps> = ({ theme, isDa
                                                     className={`st-focus-inside pd-t-quick relative flex h-[34px] shrink-0 items-center justify-between gap-2 whitespace-nowrap rounded-lg px-2.5 text-left text-[13px] transition-colors hover:text-[color:var(--st-t1)] md:w-full ${isActive ? 'text-[color:var(--st-t1)]' : 'text-[color:var(--st-t2)]'}`}
                                                 >
                                                     {isActive && (
-                                                        // 选中的底色只有一块，换选时从上一项滑到这一项。
+                                                        // 選中的底色只有一塊，換選時從上一項滑到這一項。
                                                         <motion.span
                                                             layoutId="ponder-index-filter"
                                                             transition={ponderTransition('move', calm, 'travel')}
@@ -227,7 +227,7 @@ const PonderNavigationPage: React.FC<PonderNavigationPageProps> = ({ theme, isDa
                                         );
                                     })}
                                 </nav>
-                                {/* 两行键位只对有键盘和指针的人有用。 */}
+                                {/* 兩行鍵位只對有鍵盤和指標的人有用。 */}
                                 {supportsFinePointer && (
                                     <div className="hidden shrink-0 gap-2 border-t border-[var(--st-line)] px-2.5 pt-3 text-xs text-[color:var(--st-t2)] md:grid">
                                         <div className="flex items-center gap-2">
@@ -261,7 +261,7 @@ const PonderNavigationPage: React.FC<PonderNavigationPageProps> = ({ theme, isDa
                                     ref={scrollRef}
                                     className="st-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-12 md:px-8"
                                 >
-                                    {/* 换筛选时旧的一屏先退、新的再上来；搜索只是就地过滤，不带动效。 */}
+                                    {/* 換篩選時舊的一屏先退、新的再上來；搜尋只是就地過濾，不帶動效。 */}
                                     <AnimatePresence
                                         mode="wait"
                                         initial={false}
@@ -277,7 +277,7 @@ const PonderNavigationPage: React.FC<PonderNavigationPageProps> = ({ theme, isDa
                                                 <Group
                                                     key={group.category}
                                                     def={{ id: `ponder-${group.category}`, titleKey: `ponder.categories.${group.category}` }}
-                                                    // 只看一类时左边已经写着是哪一类，不再重复一遍标题。
+                                                    // 只看一類時左邊已經寫著是哪一類，不再重複一遍標題。
                                                     bare={filter === group.category}
                                                     action={(
                                                         <span className="text-xs tabular-nums text-[color:var(--st-t3)]">{group.targets.length}</span>

@@ -52,7 +52,7 @@ describe('resolveExternalUrl', () => {
         expect(resolveExternalUrl('http://example.com/a?b=1')).toBe('http://example.com/a?b=1');
         // 首尾空白先去掉再解析
         expect(resolveExternalUrl('  https://example.com/x  ')).toBe('https://example.com/x');
-        // scheme 大小写不敏感（URL 会规范化成小写）
+        // scheme 大小寫不敏感（URL 會規範化成小寫）
         expect(resolveExternalUrl('HTTPS://Example.com/Path')).toBe('https://example.com/Path');
     });
 
@@ -104,7 +104,7 @@ describe('createExternalUrlOpener', () => {
             await expect(openExternalUrl(url), url).resolves.toBe(false);
         }
 
-        // 这一条是评审要的行为证据：拦截分支一旦被删，openExternal 就会被调用，测试立刻红。
+        // 這一條是評審要的行為證據：攔截分支一旦被刪，openExternal 就會被呼叫，測試立刻紅。
         expect(openExternal).not.toHaveBeenCalled();
         expect(onBlocked).toHaveBeenCalledTimes(3);
     });
@@ -227,7 +227,7 @@ describe('HiFi: the approved manual mpv path is out of save-settings\' reach', (
         return { approved, detect, invoke };
     };
 
-    // main.cjs 不能 require：把 save-settings 处理函数开头的几道守卫（到 AI 密钥那一支之前）从源码里原样取出来执行。
+    // main.cjs 不能 require：把 save-settings 處理函式開頭的幾道守衛（到 AI 金鑰那一支之前）從原始碼裡原樣取出來執行。
     it('the save-settings handler in main.cjs turns reserved keys away before anything is written', () => {
         const mainCjs = readFileSync(path.join(rootDir, 'electron/main.cjs'), 'utf8');
         const guards = /ipcMain\.handle\('save-settings', firstParty\('save-settings', \(event, key, value\) => \{\n([\s\S]*?)\n {2}if \(isAiCredentialKey\(key\)\) \{/.exec(mainCjs)?.[1];

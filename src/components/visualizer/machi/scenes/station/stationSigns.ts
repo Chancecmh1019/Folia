@@ -18,10 +18,10 @@ import {
 } from './stationSignPaint';
 
 // src/components/visualizer/machi/scenes/station/stationSigns.ts
-// 加油站停车场的招牌：アドトラック货厢侧面的 LED 屏（engine/lyricScreen.ts，当前行逐字点亮）、出租车顶灯
-// （engine/ledStrip.ts：一辆滚下一句 / 译文，一辆滚曲名与歌手）、罩棚店招（歌手当站名）、价格立柱（七段数码管：
-// 播放进度、总时长、第几句，每秒重画一次）、汽车旅馆立牌（霓虹 MOTEL、写曲名的横牌、VACANCY——副歌时 NO 亮起来，
-// 箭头上一圈走马灯泡）。颜色、图标、字体都从主题来。
+// 加油站停車場的招牌：アドトラック貨廂側面的 LED 屏（engine/lyricScreen.ts，當前行逐字點亮）、計程車頂燈
+// （engine/ledStrip.ts：一輛滾下一句 / 譯文，一輛滾曲名與歌手）、罩棚店招（歌手當站名）、價格立柱（七段數碼管：
+// 播放進度、總時長、第幾句，每秒重畫一次）、汽車旅館立牌（霓虹 MOTEL、寫曲名的橫牌、VACANCY——副歌時 NO 亮起來，
+// 箭頭上一圈走馬燈泡）。顏色、圖示、字型都從主題來。
 
 export interface StationSignPlacements {
     screen: StationPlacement;
@@ -51,7 +51,7 @@ uniform float uTime;
 uniform float uCount;
 varying float vOn;
 void main() {
-    // 走马灯：每四个灯泡一组，亮的那一位沿着箭头往前走。
+    // 走馬燈：每四個燈泡一組，亮的那一位沿著箭頭往前走。
     float phase = fract((aIndex - uTime * 6.0) / 4.0);
     vOn = step(0.5, phase);
     gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
@@ -142,7 +142,7 @@ export class StationSigns {
         const fullCanvas = createCanvas(this.vacancy.canvas.width, this.vacancy.canvas.height);
         this.vacancyFull = { canvas: fullCanvas, texture: canvasTexture(fullCanvas) };
 
-        // 箭头上的走马灯泡：一个 InstancedMesh，亮哪一个在着色器里按时间算。
+        // 箭頭上的走馬燈泡：一個 InstancedMesh，亮哪一個在著色器裡按時間算。
         const bulbGeometry = new THREE.SphereGeometry(0.04, 8, 6);
         this.geometries.push(bulbGeometry);
         const bulbs = placements.motel.bulbs;
@@ -178,7 +178,7 @@ export class StationSigns {
         return this.content!.font;
     }
 
-    /** 换歌 / 换主题：重画所有招牌。 */
+    /** 換歌 / 換主題：重畫所有招牌。 */
     setContent(content: MachiSceneContent) {
         this.content = content;
         const { palette, font, song, fallbacks } = content;
@@ -222,7 +222,7 @@ export class StationSigns {
         this.screen.preheat(target, lines, showText);
     }
 
-    /** 价格立柱的三行：播放进度、总时长、第几句（变了才重画）。 */
+    /** 價格立柱的三行：播放進度、總時長、第幾句（變了才重畫）。 */
     private paintPylon(songTime: number, lineIndex: number) {
         const content = this.content!;
         const lines = content.song.lines;
@@ -262,15 +262,15 @@ export class StationSigns {
             ticker.strip.update({ delta: frame.delta, staticMode: frame.staticMode, speed: 0.8 + 0.4 * chorus, audio: frame.audio });
         });
         this.paintPylon(frame.songTime, frame.lineIndex);
-        // 客满：副歌时 VACANCY 前面的 NO 亮起来。
+        // 客滿：副歌時 VACANCY 前面的 NO 亮起來。
         const full = chorus > 0.5;
         if (full !== this.full) {
             this.full = full;
             this.vacancy.material.map = full ? this.vacancyFull.texture : this.vacancy.texture;
             this.vacancy.material.needsUpdate = true;
         }
-        // 霓虹随拍（智能动感模式）：旅馆的竖招牌、店名、空房灯分在三组轮流慢慢亮起；罩棚店招（第二组）与价格立柱（第三组）
-        // 的灯箱只跟一小份。
+        // 霓虹隨拍（智慧動感模式）：旅館的豎招牌、店名、空房燈分在三組輪流慢慢亮起；罩棚店招（第二組）與價格立柱（第三組）
+        // 的燈箱只跟一小份。
         const { beat } = frame;
         const neon = (0.8 + 0.2 * frame.flicker) * (1 + 0.15 * chorus) * machiNeonGroup(beat, 0);
         this.motelTall.material.color.setScalar(this.motelTall.level * neon * frame.artificial);

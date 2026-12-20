@@ -236,7 +236,7 @@ const ObsWebSourceApp: React.FC<ObsWebSourceAppProps> = ({ source, appearance, l
                 color: theme.primaryColor,
             }}
         >
-            {/* 歌词画布的分辨率与抗锯齿用配置码带来的（本机的设置在 OBS 的浏览器里读不到）；没带就用默认 */}
+            {/* 歌詞畫布的解析度與抗鋸齒用配置碼帶來的（本機的設定在 OBS 的瀏覽器裡讀不到）；沒帶就用預設 */}
             <LyricRenderQualityGlobalContext.Provider value={appearance.lyricRenderQuality ?? null}>
                 <VisualizerRenderer
                     mode={appearance.mode}

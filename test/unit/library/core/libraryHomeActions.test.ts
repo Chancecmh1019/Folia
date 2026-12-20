@@ -5,8 +5,8 @@ import type { LibraryCollectionDescriptor } from '@/library/core/collection/coll
 import { createLibraryHomeActions } from '@/library/core/home/libraryHomeActions.service';
 
 // test/unit/library/core/libraryHomeActions.test.ts
-// 首页动作层（原 Grid3D 的导入、私人 FM、打开卡片）：三个导入共用的「忙」、本地不可用时的提示、有新歌才刷新、
-// 失败的提示、歌单文件导入的三种结果、扫描进度的订阅生命周期、私人 FM 直接播放、其余卡片交给宿主打开。
+// 首頁動作層（原 Grid3D 的匯入、私人 FM、開啟卡片）：三個匯入共用的「忙」、本地不可用時的提示、有新歌才重新整理、
+// 失敗的提示、歌單檔案匯入的三種結果、掃描進度的訂閱生命週期、私人 FM 直接播放、其餘卡片交給宿主開啟。
 
 const deferred = <T>() => {
     let resolve!: (value: T) => void;

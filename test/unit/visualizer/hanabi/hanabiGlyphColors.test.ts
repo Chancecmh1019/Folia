@@ -13,9 +13,9 @@ import { HANABI_PROFILES } from '@/components/visualizer/hanabi/catalog';
 import { blockTextRole } from '@/components/visualizer/hanabi/text/blocks';
 
 // test/unit/visualizer/hanabi/hanabiGlyphColors.test.ts
-// 花火的字色按身后的色块挑：被唱到变的颜色、闪一下、翻牌背面、平时的字色都不能和色块同色。
-// 回归：「混合」配色下第一块色块与强调色都取自主题强调色，唱完的字（sing: color）变成色块的颜色、看不见
-// （obi-ticket 的票据、yanagi-palm 的胶囊，修之前 7720 种组合里 433 种对比度不到 2）。
+// 花火的字色按身後的色塊挑：被唱到變的顏色、閃一下、翻牌背面、平時的字色都不能和色塊同色。
+// 迴歸：「混合」配色下第一塊色塊與強調色都取自主題強調色，唱完的字（sing: color）變成色塊的顏色、看不見
+// （obi-ticket 的票據、yanagi-palm 的膠囊，修之前 7720 種組合裡 433 種對比度不到 2）。
 
 const ACCENTS = ['#ea580c', '#f97316', '#22c55e', '#ec4899', '#3b82f6', '#a855f7', '#eab308', '#14b8a6', '#f4f4f5', '#ef4444'];
 const BACKGROUNDS = ['#0b0d24', '#f5f1ea'];
@@ -50,7 +50,7 @@ describe('花火的字色', () => {
     it('与色块同色的强调色被推开，色块是别的颜色时照用强调色', () => {
         const palette = resolveHanabiPalette('festival', themeOf('#ea580c', '#0b0d24'), 'mixed');
         const block = palette.blocks[0]!;
-        // 混合配色下第一块色块就是主题强调色调出来的，强调色在它上面看不清。
+        // 混合配色下第一塊色塊就是主題強調色調出來的，強調色在它上面看不清。
         expect(contrastRatio(palette.accent, block)).toBeLessThan(MIN_SUNG_CONTRAST);
         const onBlock = resolveHanabiGlyphColors(palette, palette.ink, block);
         expect(onBlock.sung).not.toBe(palette.accent);
@@ -62,7 +62,7 @@ describe('花火的字色', () => {
         expect(ensureContrast(0xffffff, 0x000000, 3)).toBe(0xffffff);
         const pushed = ensureContrast(0xf2a65a, 0xf0a050, 3);
         expect(contrastRatio(pushed, 0xf0a050)).toBeGreaterThanOrEqual(3);
-        // 橙色推暗后仍是红多绿多于蓝。
+        // 橙色推暗後仍是紅多綠多於藍。
         expect((pushed >> 16) & 255).toBeGreaterThan(pushed & 255);
     });
 });

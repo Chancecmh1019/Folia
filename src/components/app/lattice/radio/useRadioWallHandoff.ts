@@ -3,9 +3,9 @@ import { rectCenter } from '../../../wall/wallHandoff';
 import { resolveWallHandoffRole, useWallHandoffStore } from '../../../../stores/useWallHandoffStore';
 
 // src/components/app/lattice/radio/useRadioWallHandoff.ts
-// 电台墙在资料库墙 ↔ Lattice 翻牌交接里的一半（协议见 stores/useWallHandoffStore）。电台墙只有一行卡，不跟着
-// 资料库墙的格子一张张翻：进来时等资料库墙翻出（closing 里卡不发），开翻那一刻把这一行发出来；离开时这一行淡出。
-// 波次的起点是正在播放那张卡的中心。
+// 電臺牆在資料庫牆 ↔ Lattice 翻牌交接裡的一半（協議見 stores/useWallHandoffStore）。電臺牆只有一行卡，不跟著
+// 資料庫牆的格子一張張翻：進來時等資料庫牆翻出（closing 裡卡不發），開翻那一刻把這一行發出來；離開時這一行淡出。
+// 波次的起點是正在播放那張卡的中心。
 
 export const RADIO_NOW_ATTR = 'data-radio-now';
 
@@ -31,16 +31,16 @@ export const useRadioWallHandoff = ({
         },
     }), [containerRef]);
 
-    // 进 Lattice · closing：量好尺寸就报准备好（卡在开翻时才发，不用等它们摆好）。
+    // 進 Lattice · closing：量好尺寸就報準備好（卡在開翻時才發，不用等它們擺好）。
     useEffect(() => {
         if (role !== 'in' || phase !== 'closing' || sessionId === null || !measured) return;
         useWallHandoffStore.getState().markLatticeReady(sessionId);
     }, [measured, phase, role, sessionId]);
 
     return {
-        /** 进来的这一段还没开翻：这一行先不发。 */
+        /** 進來的這一段還沒開翻：這一行先不發。 */
         holdsDeal: role === 'in' && phase === 'closing',
-        /** 回资料库墙已经开翻：这一行淡出。 */
+        /** 回資料庫牆已經開翻：這一行淡出。 */
         isLeaving: role === 'out' && phase !== null && phase !== 'waiting',
     };
 };

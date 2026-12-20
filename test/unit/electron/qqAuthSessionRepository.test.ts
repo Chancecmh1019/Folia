@@ -77,7 +77,7 @@ describe('QQ auth session repository', () => {
         expect(store.set).not.toHaveBeenCalled();
     });
 
-    // 应用关着度过了 musickey 到期前的 6 小时：包在 restore 时会直接删掉过期会话，refresh_key 一次都没试过。
+    // 應用關著度過了 musickey 到期前的 6 小時：包在 restore 時會直接刪掉過期會話，refresh_key 一次都沒試過。
     it('brings back an expired session that can be refreshed, so the package tries the refresh once', async () => {
         const packageRoot = path.dirname(require.resolve('@yakult-green-tea/qq-music-api/package.json'));
         const { createStoredSessionResolver } = require(path.join(packageRoot, 'dist/src/services/auth/sessionState.js'));
@@ -112,12 +112,12 @@ describe('QQ auth session repository', () => {
         expect(refreshCredential).toHaveBeenCalledTimes(1);
         expect(session?.credential.musickey).toBe('new-key');
         expect(session?.expiresAt).toBe(NOW + 3 * DAY);
-        // 不能续的过期会话照旧删掉。
+        // 不能續的過期會話照舊刪掉。
         expect(await resolver.resolve('no-refresh-key')).toBeNull();
         expect((repository.load() as Array<{ token: string }>).map(saved => saved.token)).toEqual(['refreshable']);
     });
 
-    // 宽限的一小时不写盘、每次启动重给，所以只给到期不久的：到期超过 30 天的照包的规则删掉，没人再用的旧会话不会一直留在盘上。
+    // 寬限的一小時不寫盤、每次啟動重給，所以只給到期不久的：到期超過 30 天的照包的規則刪掉，沒人再用的舊會話不會一直留在盤上。
     it('brings back only a session that expired within the refresh window', () => {
         const NOW = 1_800_000_000_000;
         const DAY = 24 * 60 * 60 * 1000;
@@ -135,8 +135,8 @@ describe('QQ auth session repository', () => {
         ]);
     });
 
-    // 没有系统加密时，这次的新登录替掉存着的（和别的平台一样）：读不出的那份删掉，下次启动不会回到它；主进程从此也答「读得出」，
-    // 渲染进程不再把这次的 session 当成停用的那个。
+    // 沒有系統加密時，這次的新登入替掉存著的（和別的平臺一樣）：讀不出的那份刪掉，下次啟動不會回到它；主程序從此也答「讀得出」，
+    // 渲染程序不再把這次的 session 當成停用的那個。
     it('lets a sign-in of a run without OS encryption replace the stored sessions it could not read', () => {
         const store = createStore();
         createQqAuthSessionRepository({ store, safeStorage: createSafeStorage() }).save([{ token: 'earlier' }]);
@@ -151,7 +151,7 @@ describe('QQ auth session repository', () => {
         expect(repository.loadFailed()).toBe(false);
     });
 
-    // 只有这次没有系统加密时才算「这次读不出」；加密能用却解不开、或是别的版本，就是没存东西。
+    // 只有這次沒有系統加密時才算「這次讀不出」；加密能用卻解不開、或是別的版本，就是沒存東西。
     it.each([
         ['without OS encryption', { isEncryptionAvailable: () => false }, true],
         ['on the plaintext Linux backend', { getSelectedStorageBackend: () => 'basic_text' }, true],

@@ -11,9 +11,9 @@ import { orderRows, rowStatus } from './platformRows';
 import './login.css';
 
 // src/components/login/HomeLoginPanel.tsx
-// 主页上没有人登录时的样子：一句标题、一句提示，和一个带着前三个平台记号的「登录」按钮。
-// 按钮打开登录窗口，不替用的人选平台；正在用的平台登录失效时，标题和按钮换一句，窗口直接开在那个平台上。
-// 平台和它们的账号来自账户 controller。
+// 主頁上沒有人登入時的樣子：一句標題、一句提示，和一個帶著前三個平臺記號的「登入」按鈕。
+// 按鈕開啟登入視窗，不替用的人選平臺；正在用的平臺登入失效時，標題和按鈕換一句，視窗直接開在那個平臺上。
+// 平臺和它們的賬號來自賬戶 controller。
 
 type HomeLoginPanelProps = {
     account: LibraryAccountController;
@@ -26,7 +26,7 @@ const HomeLoginPanel: React.FC<HomeLoginPanelProps> = ({ account }) => {
     const { providers, activeProviderId } = useLibraryAccountProviders(account);
     const rows = orderRows(providers, activeProviderId);
     const active = rows.find(row => row.providerId === activeProviderId);
-    // 正在用的平台的登录失效了。
+    // 正在用的平臺的登入失效了。
     const ranOut = active ? rowStatus(active) === 'ran-out' : false;
     const marks = rows.filter(row => rowStatus(row) !== 'off').slice(0, 3);
 

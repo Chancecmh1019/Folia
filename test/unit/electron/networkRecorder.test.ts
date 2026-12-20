@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 
 // test/unit/electron/networkRecorder.test.ts
-// 连接层记录器对着一个真实的本地 HTTP 服务跑：diagnostics_channel 与 socket 事件都是 Node 自己发的，不打桩。
+// 連線層記錄器對著一個真實的本地 HTTP 服務跑：diagnostics_channel 與 socket 事件都是 Node 自己發的，不打樁。
 
 const { createHostClassifier, createNetworkRecorder } = require('../../../electron/networkRecorder.cjs') as {
     createHostClassifier: (hosts: Record<string, string[]>) => (host: string) => string | null;
@@ -26,7 +26,7 @@ afterEach(async () => {
 
 const startServer = async (): Promise<number> => {
     const server = http.createServer((request, response) => {
-        // 模拟对端在请求发出之后直接断开连接。
+        // 模擬對端在請求發出之後直接斷開連線。
         if (request.url?.startsWith('/reset')) {
             request.socket.destroy();
             return;
@@ -76,7 +76,7 @@ describe('network recorder', () => {
             tag: 'login#1',
             method: 'GET',
             host: '127.0.0.1',
-            // 只留路径，query 不进记录。
+            // 只留路徑，query 不進記錄。
             path: '/api/login',
             remote: { address: '127.0.0.1', family: 4 },
             status: 200,
@@ -100,7 +100,7 @@ describe('network recorder', () => {
             tag: null,
             status: null,
             settled: 'error',
-            // 连上了、请求已经发出，在等响应时被断开。
+            // 連上了、請求已經發出，在等響應時被斷開。
             error: { code: 'ECONNRESET', phase: 'request' },
         });
     });

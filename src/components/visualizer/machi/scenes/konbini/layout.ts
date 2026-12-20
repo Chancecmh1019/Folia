@@ -1,20 +1,20 @@
 // src/components/visualizer/machi/scenes/konbini/layout.ts
-// 便利店街角的尺寸表（米，原点在底座中心，y 向上，+z 是前、+x 是右）。几何、灯、天气、招牌、镜头都按这里摆，
-// 改一处尺寸不用到处找。人体尺度按真实（门 2.1m、货架 1.5m、冰柜 2m、贩卖机 1.8m），店面按微缩压缩。
+// 便利店街角的尺寸表（米，原點在底座中心，y 向上，+z 是前、+x 是右）。幾何、燈、天氣、招牌、鏡頭都按這裡擺，
+// 改一處尺寸不用到處找。人體尺度按真實（門 2.1m、貨架 1.5m、冰櫃 2m、販賣機 1.8m），店面按微縮壓縮。
 
 export const DEG = Math.PI / 180;
 
-/** 底座：12m 见方、0.6m 厚，顶面就是路面。 */
+/** 底座：12m 見方、0.6m 厚，頂面就是路面。 */
 export const BASE = { half: 6, depth: 0.6, radius: 0.12 } as const;
 
-/** 各层地面的高度。 */
+/** 各層地面的高度。 */
 export const LEVEL = {
     road: 0,
     lot: 0.12,
     floor: 0.16,
 } as const;
 
-/** 两条路：前面（+z）一条沿 x，右面（+x）一条沿 z，在前右角相交；路外侧各有一条窄人行道到底座边。 */
+/** 兩條路：前面（+z）一條沿 x，右面（+x）一條沿 z，在前右角相交；路外側各有一條窄人行道到底座邊。 */
 export const ROAD = {
     inner: 2.2,
     outer: 5.5,
@@ -22,7 +22,7 @@ export const ROAD = {
     edgeLineInset: 0.24,
 } as const;
 
-/** 便利店：占后左象限；前面、右面前段是落地玻璃，右面后段和后墙、左墙是实墙。 */
+/** 便利店：佔後左象限；前面、右面前段是落地玻璃，右面後段和後牆、左牆是實牆。 */
 export const STORE = {
     x0: -5.4,
     x1: 0.8,
@@ -33,15 +33,15 @@ export const STORE = {
     roofTop: 3.42,
     parapetTop: 3.62,
     overhang: 0.12,
-    /** 右面玻璃到这里为止，往后是实墙（后场、贩卖机靠着它）。 */
+    /** 右面玻璃到這裡為止，往後是實牆（後場、販賣機靠著它）。 */
     rightGlassEnd: -2.6,
-    /** 前面左端的实墙垛。 */
+    /** 前面左端的實牆垛。 */
     frontPillarEnd: -4.6,
     glassBottom: 0.24,
     glassTop: 2.5,
 } as const;
 
-/** 自动门（前面靠右，两扇对开）。 */
+/** 自動門（前面靠右，兩扇對開）。 */
 export const DOOR = {
     x0: -1.3,
     x1: 0.5,
@@ -50,25 +50,25 @@ export const DOOR = {
     slide: 0.86,
 } as const;
 
-/** 店招带：绕前面与右面一圈，挂在玻璃上沿与屋顶之间。 */
+/** 店招帶：繞前面與右面一圈，掛在玻璃上沿與屋頂之間。 */
 export const FASCIA = {
     y0: 2.6,
     y1: 3.28,
     depth: 0.16,
 } as const;
 
-/** 屋顶的三面广告塔：三角柱，一面正对默认视线，另两面在 ±120°；转到限角边上时侧面接手。 */
+/** 屋頂的三面廣告塔：三角柱，一面正對預設視線，另兩面在 ±120°；轉到限角邊上時側面接手。 */
 export const BOARD = {
     cx: -2.2,
     cz: -2.65,
     faceWidth: 5.6,
     faceHeight: 2.3,
     y0: 4.0,
-    /** 正面法线的方位角（与默认镜头一致）。 */
+    /** 正面法線的方位角（與預設鏡頭一致）。 */
     azimuth: 45 * DEG,
 } as const;
 
-/** 默认视角：从前右斜俯视（方位角按 three 的球坐标，从 +z 转向 +x）；整座底座框进去是缩放 1，默认再拉近一些。 */
+/** 預設視角：從前右斜俯視（方位角按 three 的球座標，從 +z 轉向 +x）；整座底座框進去是縮放 1，預設再拉近一些。 */
 export const KONBINI_VIEW = {
     azimuth: 45 * DEG,
     elevation: 31 * DEG,
@@ -91,7 +91,7 @@ export const PROPS = {
     roofAc: [{ x: -0.1, z: -4.75 }, { x: -4.85, z: -0.35 }] as const,
 } as const;
 
-/** 底座顶面上，雨能落到的高度：店顶上是屋顶，店外是地面（路面或人行道）。 */
+/** 底座頂面上，雨能落到的高度：店頂上是屋頂，店外是地面（路面或人行道）。 */
 export const groundHeightAt = (x: number, z: number) => {
     if (x >= STORE.x0 - STORE.overhang && x <= STORE.x1 + STORE.overhang && z >= STORE.z0 - STORE.overhang && z <= STORE.z1 + STORE.overhang) {
         return STORE.roofTop;

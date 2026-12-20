@@ -36,7 +36,7 @@ describe('settledBpm', () => {
         // twice as long as the bar grid, `beatOffset` and the stem gesture are laid on. `periodSec`
         // feeds `planBlendShape`, which quantises the overlap to it - at double length every
         // candidate fell outside the snap tolerance and the blend landed on no beat at all. Seen on
-        // 丑 twice, with and without performance mode, while 烂泥 on the same album snapped fine.
+        // 醜 twice, with and without performance mode, while 爛泥 on the same album snapped fine.
         //
         // So the answer is the tail's TEMPO in the whole track's octave. Identical to the tail
         // reading whenever the two agree without folding, which is every other case.

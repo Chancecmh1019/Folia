@@ -3,17 +3,17 @@ import { scanModuleSpecifiers } from '../../mcp/ts-code-map/graph/specifiers.mjs
 import { IMPORT_PINS } from '../importPins.mjs';
 import { readText } from './sourceText.mjs';
 // dev/dedicatus/checks/importPins.mjs
-// 点名文件的 import 规矩（D201 的包、D208–D211）：登记表在 dev/dedicatus/importPins.mjs。按文件里写的说明符查，
-// 所以看得见模块图里没有的目标（npm 包、src/assets 下不是代码的文件）。
+// 點名檔案的 import 規矩（D201 的包、D208–D211）：登記表在 dev/dedicatus/importPins.mjs。按檔案裡寫的說明符查，
+// 所以看得見模組圖裡沒有的目標（npm 包、src/assets 下不是程式碼的檔案）。
 
-/** 说明符解析成仓库内路径（不带 .ts / .tsx，不管文件在不在）；裸包名原样。 */
+/** 說明符解析成儲存庫內路徑（不帶 .ts / .tsx，不管檔案在不在）；裸包名原樣。 */
 export const specifierTarget = (file, specifier) => {
     if (specifier.startsWith('@/')) return `src/${specifier.slice(2)}`;
     if (!specifier.startsWith('.')) return specifier;
     return path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier)).replace(/\.tsx?$/, '');
 };
 
-/** 一个文件的全部说明符，带解析出的目标；读不到文件是 null。read 是读文本的函数（仓库相对路径 → 文本或 null）。 */
+/** 一個檔案的全部說明符，帶解析出的目標；讀不到檔案是 null。read 是讀文本的函式（儲存庫相對路徑 → 文本或 null）。 */
 export function readSpecifiers(read, file) {
     const text = read(file);
     if (text === null) return null;
@@ -21,8 +21,8 @@ export function readSpecifiers(read, file) {
 }
 
 /**
- * @param {string} root 代码目录
- * @param {{ files: string[] }} graph 只用它的文件清单
+ * @param {string} root 程式碼目錄
+ * @param {{ files: string[] }} graph 只用它的檔案清單
  * @param {{ pins?: typeof IMPORT_PINS, read?: (file: string) => string | null }} [options]
  */
 export function checkImportPins(root, graph, { pins = IMPORT_PINS, read = file => readText(root, file) } = {}) {

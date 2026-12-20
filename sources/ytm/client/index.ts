@@ -5,9 +5,9 @@ import { connectYtmAccount } from './ytmAccount';
 import { createYtmSource } from './ytmProvider';
 
 // sources/ytm/client/index.ts
-// YouTube Music 音源模组的 client 入口：请求经 folium.rpc 交给 main 入口；短名、登录窗口的字和「与某首歌相似」
-// 来自模组自己的语言表；Premium 与否和账号自己的歌单记在音源的页面存储里。在第一个 await 之前注册（方案 §5.4
-// 末尾的约定）。
+// YouTube Music 音源模組的 client 入口：請求經 folium.rpc 交給 main 入口；短名、登入視窗的字和「與某首歌相似」
+// 來自模組自己的語言表；Premium 與否和賬號自己的歌單記在音源的頁面儲存裡。在第一個 await 之前註冊（方案 §5.4
+// 末尾的約定）。
 
 /** client 入口。 */
 export default function activate(folium: FoliumClientApi): void {
@@ -18,11 +18,11 @@ export default function activate(folium: FoliumClientApi): void {
         error: (code, message, details) => folium.sources.error(code, message, details),
         metadataLanguage,
     });
-    // 页面存储只有主窗口有；别处（导出窗口）register 本身也会抛，这里先不让它抢在前面抛。
+    // 頁面儲存只有主視窗有；別處（匯出視窗）register 本身也會拋，這裡先不讓它搶在前面拋。
     let store: FoliumSourcePageStore | null = null;
-    try { store = folium.sources.pageStore('ytm'); } catch { /* 下面的 register 会说为什么 */ }
+    try { store = folium.sources.pageStore('ytm'); } catch { /* 下面的 register 會說為什麼 */ }
     let handle: FoliumSourceHandle | null = null;
-    // Premium 改变列出的音质档位：宿主在 `changed()` 之后重读。
+    // Premium 改變列出的音質檔位：宿主在 `changed()` 之後重讀。
     if (store) connectYtmAccount(store, () => handle?.changed());
     handle = folium.sources.register(createYtmSource({
         text: (key, params) => folium.i18n.key(key, params),

@@ -17,13 +17,13 @@ import { matchesDirectorySearch } from './directorySearch';
 import { filterDirectoryByVisibility } from './directoryVisibility';
 
 // src/library/core/directory/directoryBatch.ts
-// 目录批量的纯规则（原网格的 gridMapBatch）：批量范围、目录树的展开 / 压缩 / 筛选、树节点的三态选择、
-// 一个 section 提供哪些批量动作、批量能力，以及把动作 id 分派到控制器。
+// 目錄批次的純規則（原網格的 gridMapBatch）：批次範圍、目錄樹的展開 / 壓縮 / 篩選、樹節點的三態選擇、
+// 一個 section 提供哪些批次動作、批次能力，以及把動作 id 分派到控制器。
 //
-// 选择按稳定的条目 id 存（会话里的 selectedIds），不是「排除集合」：范围 = 可见（去隐藏）→ 筛选 → 选中，
-// 选中的条目按目录顺序排（不是点击顺序），歌曲按条目顺序去重、保留第一次出现的位置。
+// 選擇按穩定的條目 id 存（會話裡的 selectedIds），不是「排除集合」：範圍 = 可見（去隱藏）→ 篩選 → 選中，
+// 選中的條目按目錄順序排（不是點選順序），歌曲按條目順序去重、保留第一次出現的位置。
 
-/** 条目路径的比较形式：统一斜杠、去掉首尾斜杠、不区分大小写；没有 path 的条目用名称。 */
+/** 條目路徑的比較形式：統一斜槓、去掉首尾斜槓、不區分大小寫；沒有 path 的條目用名稱。 */
 const normalizeItemPath = (item: Pick<LibraryDirectoryItem, 'path' | 'name'>) => (item.path || item.name)
     .replace(/\\/g, '/')
     .replace(/^\/+|\/+$/g, '')
@@ -31,7 +31,7 @@ const normalizeItemPath = (item: Pick<LibraryDirectoryItem, 'path' | 'name'>) =>
 
 const normalizeNodePath = (path: string) => path.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').toLocaleLowerCase();
 
-/** 批量范围：displayItems 里被选中的条目（按 displayItems 的顺序）与它们去重保序后的歌曲 id。 */
+/** 批次範圍：displayItems 裡被選中的條目（按 displayItems 的順序）與它們去重保序後的歌曲 id。 */
 export const resolveDirectoryBatchContext = <TItem extends LibraryDirectoryItem>(
     displayItems: readonly TItem[],
     selectedItemIds: ReadonlySet<string>,
@@ -52,8 +52,8 @@ export const resolveDirectoryBatchContext = <TItem extends LibraryDirectoryItem>
 };
 
 /**
- * 目录的批量范围，一步到位：按隐藏视图过滤 → 按筛选词过滤 → 取选中的。
- * 筛掉的、隐藏的条目即使 id 还在选择里也不进范围（选择本身不动，清掉筛选后它们回来）。
+ * 目錄的批次範圍，一步到位：按隱藏檢視過濾 → 按篩選詞過濾 → 取選中的。
+ * 篩掉的、隱藏的條目即使 id 還在選擇裡也不進範圍（選擇本身不動，清掉篩選後它們回來）。
  */
 export const resolveDirectoryBatchScope = <TItem extends LibraryDirectoryItem>({
     items,
@@ -209,9 +209,9 @@ const LOCAL_FOLDER_BATCH_ACTIONS: LibraryDirectoryBatchActionId[] = [
 const TRACK_BATCH_ACTIONS: LibraryDirectoryBatchActionId[] = ['play', 'enqueue', 'create-playlist'];
 
 /**
- * 一个 section 提供的批量动作，按固定顺序（面板按钮与命令都按这个顺序）。
- * 批量 section 都是本地曲库的：文件夹有全部七个（删除、重扫根、移除根、恢复忽略目录只对文件夹有意义），
- * 专辑与歌手只有播放、入队、新建歌单。
+ * 一個 section 提供的批次動作，按固定順序（面板按鈕與命令都按這個順序）。
+ * 批次 section 都是本地曲庫的：資料夾有全部七個（刪除、重掃根、移除根、恢復忽略目錄只對資料夾有意義），
+ * 專輯與歌手只有播放、入隊、新建歌單。
  */
 export const resolveDirectoryBatchActions = (
     config: { selectionType: LibraryDirectorySelectionType },
@@ -219,10 +219,10 @@ export const resolveDirectoryBatchActions = (
     config.selectionType === 'folders' ? [...LOCAL_FOLDER_BATCH_ACTIONS] : [...TRACK_BATCH_ACTIONS]
 );
 
-/** 落在选中范围的歌上的动作：范围里没歌、或别的动作还在进行时都不可用。 */
+/** 落在選中範圍的歌上的動作：範圍裡沒歌、或別的動作還在進行時都不可用。 */
 const TRACK_SCOPE_ACTIONS = new Set<LibraryDirectoryBatchActionId>(['play', 'enqueue', 'create-playlist', 'remove']);
 
-/** 批量能力：面板的按钮与目录命令面板都读它（同一个来源，不各自判断）。 */
+/** 批次能力：面板的按鈕與目錄命令面板都讀它（同一個來源，不各自判斷）。 */
 export const resolveDirectoryBatchCapabilities = (
     config: { selectionType: LibraryDirectorySelectionType },
     context: Pick<LibraryDirectoryBatchContext, 'trackIds'>,
@@ -233,7 +233,7 @@ export const resolveDirectoryBatchCapabilities = (
     canUseTracks: context.trackIds.length > 0 && !pending,
 });
 
-/** 这个动作此刻能不能对选中范围用（只看范围类动作；根上的动作由目录树那一行自己判断）。 */
+/** 這個動作此刻能不能對選中範圍用（只看範圍類動作；根上的動作由目錄樹那一行自己判斷）。 */
 export const canRunDirectoryBatchAction = (
     capabilities: LibraryDirectoryBatchCapabilities,
     action: LibraryDirectoryBatchActionId,
@@ -243,9 +243,9 @@ export const canRunDirectoryBatchAction = (
 const UNSUPPORTED: LibraryMutationResult = { ok: false, reason: 'unsupported' };
 
 /**
- * 把一个批量动作分派到配置里的控制器（面板按钮、命令面板、探针走同一个入口）。
- * section 不支持的动作、根上的动作缺参数时返回 unsupported，不调控制器。
- * 删除与恢复忽略目录之后的视图收尾（afterAction）在控制器的 pending 期间执行。
+ * 把一個批次動作分派到配置裡的控制器（面板按鈕、命令面板、探針走同一個入口）。
+ * section 不支援的動作、根上的動作缺引數時返回 unsupported，不調控制器。
+ * 刪除與恢復忽略目錄之後的檢視收尾（afterAction）在控制器的 pending 期間執行。
  */
 export const runDirectoryBatchAction = (
     config: LibraryDirectoryBatchConfig,

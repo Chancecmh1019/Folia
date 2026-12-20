@@ -1,12 +1,12 @@
 import { platformWordPattern, readSourcePlatforms } from './eslint/sourcePlatforms.mjs';
 import { PLAYBACK_PATH_FILES } from './playbackTokens.mjs';
 // dev/dedicatus/restrictedApis.mjs
-// 限制写法的登记表：某些 API 只能在少数几个地方用。每条写法用 esquery 选择器描述，按文件路径决定在哪里生效，
-// 由本地规则 dedicatus/restricted-apis 检查（dev/dedicatus/eslint/plugin.mjs）。放在一张表里而不是用
-// ESLint 自带的 no-restricted-*：那几条规则在不同配置块里的选项会互相覆盖。
-// exclude 里每个例外都要写原因；新加例外要改这张表，审查时看得见。
+// 限制寫法的登記表：某些 API 只能在少數幾個地方用。每條寫法用 esquery 選擇器描述，按檔案路徑決定在哪裡生效，
+// 由本地規則 dedicatus/restricted-apis 檢查（dev/dedicatus/eslint/plugin.mjs）。放在一張表裡而不是用
+// ESLint 自帶的 no-restricted-*：那幾條規則在不同配置塊裡的選項會互相覆蓋。
+// exclude 裡每個例外都要寫原因；新加例外要改這張表，審查時看得見。
 
-/** 一段文字出现在标识符、字符串、模板字符串或 JSX 文字里（注释不算）。pattern 是正则源码，里面的 `/` 写成 `\\x2F`。 */
+/** 一段文字出現在識別符號、字串、模板字串或 JSX 文字裡（註釋不算）。pattern 是正則原始碼，裡面的 `/` 寫成 `\\x2F`。 */
 const namedAnywhere = (pattern, flags = '') => [
     `Identifier[name=/${pattern}/${flags}]`,
     `JSXIdentifier[name=/${pattern}/${flags}]`,
@@ -15,14 +15,14 @@ const namedAnywhere = (pattern, flags = '') => [
     `JSXText[value=/${pattern}/${flags}]`,
 ];
 
-/** 渲染进程里 AI 文本服务的门面：四类名字都只有它认识（D112）。 */
+/** 渲染程序裡 AI 文本服務的門面：四類名字都只有它認識（D112）。 */
 const AI_DOOR = { path: 'src/services/aiText.ts', why: 'AI 文本服务的门面本身' };
 const AI_DOOR_MESSAGE = '渲染进程经 src/services/aiText.ts 用 AI 文本服务，别处不写';
 
-/** 内置平台的 id 和名字，读配置时从 sources/<id>/mod.json 取（D124）。 */
+/** 內建平臺的 id 和名字，讀配置時從 sources/<id>/mod.json 取（D124）。 */
 const PLATFORM_WORD = platformWordPattern(readSourcePlatforms());
 
-/** 读写模组目录的文件：模组目录里的 .asar 要当成文件读（D614）。 */
+/** 讀寫模組目錄的檔案：模組目錄裡的 .asar 要當成檔案讀（D614）。 */
 const MOD_FOLDER_FILES = ['modDigest', 'modSignature', 'zipInstall', 'modFiles', 'discovery', 'approval'].map(name => `electron/modSystem/${name}.cjs`);
 
 /**
@@ -48,8 +48,8 @@ export const RESTRICTED_APIS = [
         ],
         include: ['src/**'],
         exclude: [
-            { path: 'src/stores/storagePrimitives.ts', why: '存储读写的原语本身' },
-            { path: 'src/components/**', why: '组件里由 D411 管（含义是“组件直读存储”），不重复报' },
+            { path: 'src/stores/storagePrimitives.ts', why: '儲存讀寫的原語本身' },
+            { path: 'src/components/**', why: '元件裡由 D411 管（含義是“元件直讀儲存”），不重複報' },
             { path: 'src/**/*.d.ts', why: '类型声明' },
         ],
     },
@@ -61,7 +61,7 @@ export const RESTRICTED_APIS = [
     },
     {
         code: 'D607',
-        message: '不用同步 IPC：渲染层的 sendSync 会卡住主线程等主进程（#874）；状态查询改用 invoke。',
+        message: '不用同步 IPC：渲染層的 sendSync 會卡住主執行緒等主程序（#874）；狀態查詢改用 invoke。',
         selectors: [
             "MemberExpression[computed=false][property.name='sendSync']",
             "AssignmentExpression > MemberExpression.left[computed=false][property.name='returnValue']",
@@ -70,36 +70,36 @@ export const RESTRICTED_APIS = [
     },
     {
         code: 'D608',
-        message: '系统加密能不能用，一律经 electron/osEncryption.cjs 判断（含 Linux basic_text），各仓库的判断才一致。',
+        message: '系統加密能不能用，一律經 electron/osEncryption.cjs 判斷（含 Linux basic_text），各儲存庫的判斷才一致。',
         selectors: [
             "MemberExpression[computed=false][object.name='safeStorage'][property.name=/^(isEncryptionAvailable|getSelectedStorageBackend)$/]",
         ],
         include: ['electron/**'],
         exclude: [
-            { path: 'electron/osEncryption.cjs', why: '统一的判断本身' },
-            { path: 'electron/aiCredentialStore.cjs', why: '#594：Linux 没有系统钥匙串（basic_text）时 AI 密钥刻意保持明文，和其他凭据仓库相反（维护者 2026-11-08 确认保留）' },
-            { path: 'electron/loginBackendIpc.cjs', why: '登录自检只读出加密后端的状态写进诊断报告，不据此决定加不加密' },
+            { path: 'electron/osEncryption.cjs', why: '統一的判斷本身' },
+            { path: 'electron/aiCredentialStore.cjs', why: '#594：Linux 沒有系統鑰匙串（basic_text）時 AI 金鑰刻意保持明文，和其他憑據儲存庫相反（維護者 2026-11-08 確認保留）' },
+            { path: 'electron/loginBackendIpc.cjs', why: '登入自檢只讀出加密後端的狀態寫進診斷報告，不據此決定加不加密' },
         ],
     },
     {
         code: 'D609',
-        message: '外链只经协议白名单打开：主进程用 electron/externalUrlPolicy.cjs 的 openExternalUrl，渲染层用 src/utils/system/outsideLink.ts 的 openOutsideLink（#615）。',
+        message: '外鏈只經協議白名單開啟：主程序用 electron/externalUrlPolicy.cjs 的 openExternalUrl，渲染層用 src/utils/system/outsideLink.ts 的 openOutsideLink（#615）。',
         selectors: [
             "MemberExpression[computed=false][object.name='shell'][property.name='openExternal']",
         ],
         include: ['electron/**'],
-        exclude: [{ path: 'electron/externalUrlPolicy.cjs', why: '协议白名单本身' }],
+        exclude: [{ path: 'electron/externalUrlPolicy.cjs', why: '協議白名單本身' }],
     },
     {
         code: 'D609',
-        message: '外链只经协议白名单打开：渲染层用 src/utils/system/outsideLink.ts 的 openOutsideLink，不直接 window.open 或 window.electron.openExternalUrl（#615）。',
+        message: '外鏈只經協議白名單開啟：渲染層用 src/utils/system/outsideLink.ts 的 openOutsideLink，不直接 window.open 或 window.electron.openExternalUrl（#615）。',
         selectors: [
             "CallExpression[callee.type='MemberExpression'][callee.object.name=/^(window|globalThis)$/][callee.property.name='open']",
             "MemberExpression[computed=false][property.name='openExternalUrl']",
         ],
         include: ['src/**'],
         exclude: [
-            { path: 'src/utils/system/outsideLink.ts', why: '统一的外链入口本身' },
+            { path: 'src/utils/system/outsideLink.ts', why: '統一的外鏈入口本身' },
             { path: 'src/**/*.d.ts', why: '类型声明' },
         ],
     },
@@ -205,7 +205,7 @@ export const RESTRICTED_APIS = [
     {
         code: 'D605',
         message: '窗口不关 contextIsolation、不开 nodeIntegration：页面里的脚本会拿到 Node 和 preload 的全部权限。',
-        // 值不是字面的 true / false 的也报（`!0`、变量）：看不出来的就当成放开了。键名写成字符串、['…'] 的也认
+        // 值不是字面的 true / false 的也報（`!0`、變數）：看不出來的就當成放開了。鍵名寫成字串、['…'] 的也認
         selectors: [
             "ObjectExpression > Property:matches([key.name='contextIsolation'], [key.value='contextIsolation'])[value.value!=true]",
             "ObjectExpression > Property:matches([key.name='nodeIntegration'], [key.value='nodeIntegration'])[value.value!=false]",

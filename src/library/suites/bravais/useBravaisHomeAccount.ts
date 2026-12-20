@@ -9,11 +9,11 @@ import { openLoginWindow } from '../../../components/login/loginWindowStore';
 import type { BravaisHomeAccount } from './bravaisHomeModels';
 
 // src/library/suites/bravais/useBravaisHomeAccount.ts
-// 首页在线页签窄缝里账户入口的投影：订阅账户 controller 的 provider 列表与当前平台，投影成 BravaisHomeAccount 交给首页层的缝。
-// 入口打开共用的登录窗口（和 grid 的切换器一样）：已登录时开在正在用的平台上，没有人登录时不替用的人选平台。
-// 换平台、登录、退出都在窗口里，规则在账户 controller。层描述只在显示的东西变了时换身份。
+// 首頁線上頁籤窄縫裡賬戶入口的投影：訂閱賬戶 controller 的 provider 列表與當前平臺，投影成 BravaisHomeAccount 交給首頁層的縫。
+// 入口開啟共用的登入視窗（和 grid 的切換器一樣）：已登入時開在正在用的平臺上，沒有人登入時不替用的人選平臺。
+// 換平臺、登入、退出都在窗口裡，規則在賬戶 controller。層描述只在顯示的東西變了時換身份。
 
-/** 入口的读屏名与 title 里的账户状态：未配置、无需登录、昵称或未登录。 */
+/** 入口的讀屏名與 title 裡的賬戶狀態：未配置、無需登入、暱稱或未登入。 */
 const describeProviderStatus = (provider: ProviderAccountSummary, t: TFunction): string => {
     if (!provider.availability.configured) return t('libraryBravaisAccount.notConfigured');
     if (provider.requiresAccount === false) return t('home.providerNoAccount');

@@ -7,7 +7,7 @@ import { parseSongId } from '../../../sources/lxmusic/main/catalog';
 import { buildMusicInfo } from '../../../sources/lxmusic/main/musicInfo';
 
 // test/unit/lxmusic/lxCounterparts.test.ts
-// 洛雪的「对应歌曲」：网易云、QQ、酷狗的歌只凭 id 换成洛雪的歌，不联网；id 的样子不对就没有。
+// 洛雪的「對應歌曲」：網易雲、QQ、酷狗的歌只憑 id 換成洛雪的歌，不聯網；id 的樣子不對就沒有。
 
 const ALL = ['kw', 'kg', 'tx', 'wy'];
 const HASH = 'AB12CD34EF56AB12CD34EF56AB12CD34';
@@ -45,10 +45,10 @@ describe('counterpartOf', () => {
     it('maps a QQ song to tx:<songmid>, and keeps the numeric id the scripts may need', () => {
         const found = counterpartOf(foreign({ sourceId: 'qq', id: '003OUlho2HcRHC', publicId: '97773' }), ALL);
         expect(found).toMatchObject({ id: 'tx:003OUlho2HcRHC', data: { platform: 'tx', songId: '97773' } });
-        // 没有 songmid 的歌（那边拿数字 id 顶上的）换不了。
+        // 沒有 songmid 的歌（那邊拿數字 id 頂上的）換不了。
         expect(counterpartOf(foreign({ sourceId: 'qq', id: '97773000' }), ALL)).toBeNull();
         expect(counterpartOf(foreign({ sourceId: 'qq', id: '977' }), ALL)).toBeNull();
-        // 全是数字的 songmid 只在另有数字 id 时才认。
+        // 全是數字的 songmid 只在另有數字 id 時才認。
         expect(counterpartOf(foreign({ sourceId: 'qq', id: '00312345678901', publicId: '5' }), ALL)?.id).toBe('tx:00312345678901');
     });
 
@@ -68,7 +68,7 @@ describe('counterpartOf', () => {
             const parsed = parseSongId(found.id);
             expect(parsed).not.toBeNull();
             expect(parsed!.platform).toBe(LX_PLATFORM_OF_SOURCE[song.sourceId]);
-            // 脚本拿到的 musicInfo 能照常拼出来。
+            // 指令碼拿到的 musicInfo 能照常拼出來。
             const info = buildMusicInfo(parsed!.platform, parsed!.nativeId, found);
             expect(info.name).toBe('Title');
         }
@@ -85,7 +85,7 @@ describe('counterpartOf', () => {
     });
 
     it('never matches by title and artist', () => {
-        // 同名同歌手、id 的样子不对：没有。
+        // 同名同歌手、id 的樣子不對：沒有。
         expect(counterpartOf(foreign({ sourceId: 'netease', id: 'abc' }), ALL)).toBeNull();
     });
 
@@ -123,7 +123,7 @@ describe('the source', () => {
         platforms = [];
         expect(songs.counterpartSources).toEqual([]);
         expect(await songs.getCounterparts!(batch)).toEqual([null, null]);
-        // 没有脚本：三家照样声明（宿主看到「没配好」不会来问，界面能提示去导入），真问了全答没有。
+        // 沒有指令碼：三家照樣宣告（宿主看到「沒配好」不會來問，介面能提示去匯入），真問了全答沒有。
         configured = false;
         expect(songs.counterpartSources).toEqual(['netease', 'qq', 'kugou']);
         expect(source.getAvailability?.().configured).toBe(false);

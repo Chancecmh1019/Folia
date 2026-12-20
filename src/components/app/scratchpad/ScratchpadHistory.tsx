@@ -26,18 +26,18 @@ import { SCRATCHPAD_TILT_DEG } from './scratchpadTilt';
 import ScratchpadShape from './ScratchpadShape';
 
 // src/components/app/scratchpad/ScratchpadHistory.tsx
-// 速记簿的第二页：播放历史。最近七天在这台设备上放过的歌（Folia 自己的播放记录 recentPlays：在线平台、本地、
-// Navidrome 合在一起），新的在前，按天分段；每一行写歌手 · 来源 · 几点几分，悬停出四颗：插进队列播放、加入队列、
-// 加入速记簿（已经在里面时打勾、点不了）、收藏到歌单。
-// 展开整页后是和速记簿一样的卡片画布（ScratchpadCanvas）：一天一组（组头像相册的页眉，大号的日子），每张卡是一张回忆相片，
-// 底下写几点放的；框选、Ctrl / Shift
-// 点选，浮动菜单里加入队列、加入速记簿、收藏到歌单、从播放历史删除（Delete 也是删除）。播放历史按时间排，不能拖动排序。
-// 左缘面板里（收起时）是一本相册：每天的页眉写大号的日子，每首的封面是一张泛黄、微歪的小相片（scratchpad.css）。
+// 速記簿的第二頁：播放歷史。最近七天在這臺裝置上放過的歌（Folia 自己的播放記錄 recentPlays：線上平臺、本地、
+// Navidrome 合在一起），新的在前，按天分段；每一行寫歌手 · 來源 · 幾點幾分，懸停出四顆：插進佇列播放、加入佇列、
+// 加入速記簿（已經在裡面時打勾、點不了）、收藏到歌單。
+// 展開整頁後是和速記簿一樣的卡片畫布（ScratchpadCanvas）：一天一組（組頭像相簿的頁首，大號的日子），每張卡是一張回憶相片，
+// 底下寫幾點放的；框選、Ctrl / Shift
+// 點選，浮動選單里加入佇列、加入速記簿、收藏到歌單、從播放歷史刪除（Delete 也是刪除）。播放歷史按時間排，不能拖動排序。
+// 左緣面板裡（收起時）是一本相簿：每天的頁首寫大號的日子，每首的封面是一張泛黃、微歪的小相片（scratchpad.css）。
 
 type ScratchpadHistoryProps = {
     playback: ScratchpadPlayback;
     expanded: boolean;
-    /** 画布里没有选择时按 Esc：收回窄的列表。 */
+    /** 畫布裡沒有選擇時按 Esc：收回窄的列表。 */
     onCollapse: () => void;
 };
 
@@ -113,21 +113,21 @@ const ScratchpadHistory: React.FC<ScratchpadHistoryProps> = ({ playback, expande
     const plays = useScratchpadHistory();
     const entries = useScratchpadStore(state => state.entries);
     const collectedKeys = useMemo(() => new Set(entries.map(entry => entry.key)), [entries]);
-    // 分段按读的那一刻算「今天」：抽屉开着跨过零点，下一首播放时就重分。
+    // 分段按讀的那一刻算「今天」：抽屜開著跨過零點，下一首播放時就重分。
     const days = useMemo(() => groupPlaysByDay(plays, Date.now()), [plays]);
     const formats = useMemo(() => ({
         time: new Intl.DateTimeFormat(i18n.language, { hour: '2-digit', minute: '2-digit' }),
         day: new Intl.DateTimeFormat(i18n.language, { month: 'long', day: 'numeric', weekday: 'short' }),
-        // 相册页眉：大号的日子旁边那行小字（「11月 周五」）。
+        // 相簿頁首：大號的日子旁邊那行小字（「11月 週五」）。
         monthWeekday: new Intl.DateTimeFormat(i18n.language, { month: 'short', weekday: 'short' }),
-        // 时间轴节点上的时间：一律 24 小时制，牌子窄，放不下「下午」「PM」。
+        // 時間軸節點上的時間：一律 24 小時制，牌子窄，放不下「下午」「PM」。
         node: new Intl.DateTimeFormat(i18n.language, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
     }), [i18n.language]);
     const dayLabel = useCallback((day: HistoryDay) => (
         day.kind === 'today' ? t('scratchpad.today') : day.kind === 'yesterday' ? t('scratchpad.yesterday') : formats.day.format(day.start)
     ), [formats, t]);
 
-    // 展开整页的画布：一天一组（新的在前），组头是相册的页眉（大号的日子、月份星期），相片底下写几点放的。
+    // 展開整頁的畫布：一天一組（新的在前），組頭是相簿的頁首（大號的日子、月份星期），相片底下寫幾點放的。
     const noteLines = useSongNoteChipLines(expanded);
     const canvasGroups = useMemo<CanvasGroup[]>(() => (expanded ? days.map(day => {
         const dayEntries = day.plays.map((play): CanvasEntry => ({
@@ -151,7 +151,7 @@ const ScratchpadHistory: React.FC<ScratchpadHistoryProps> = ({ playback, expande
             }],
         };
     }) : []), [dayLabel, days, expanded, formats, noteLines, t]);
-    // 展开整页那张纸转不转（降低动态效果时不转），与右边那一列的跳到栏、操作提示。
+    // 展開整頁那張紙轉不轉（降低動態效果時不轉），與右邊那一列的跳到欄、操作提示。
     const tilt = useReducedMotionFor('uiMicroMotion') ? 0 : SCRATCHPAD_TILT_DEG;
     const side = useMemo<CanvasSide>(() => ({
         jumpLabel: t('scratchpad.jumpTo'),
@@ -159,7 +159,7 @@ const ScratchpadHistory: React.FC<ScratchpadHistoryProps> = ({ playback, expande
         mark: 'tri',
         tips: scratchpadTips('history', t, PRIMARY_MODIFIER_LABEL),
     }), [t]);
-    // 菜单与键盘在事件里读这一刻的值。
+    // 選單與鍵盤在事件裡讀這一刻的值。
     const latest = useRef({ playback, t });
     latest.current = { playback, t };
     const collect = useCallback((songs: SongResult[]) => {
@@ -167,7 +167,7 @@ const ScratchpadHistory: React.FC<ScratchpadHistoryProps> = ({ playback, expande
     }, []);
     const play = useCallback((entry: CanvasEntry) => latest.current.playback.playNow(entry.song), []);
     const commentOn = useCallback((entry: CanvasEntry) => openSongComments(entry.song), []);
-    // 从播放历史里删掉：只删此刻读的这几份记录里的（换了账户的那份不动），探索页的「最近播放」跟着少。
+    // 從播放歷史裡刪掉：只刪此刻讀的這幾份記錄裡的（換了賬戶的那份不動），探索頁的「最近播放」跟著少。
     const forget = useCallback((selected: CanvasEntry[]) => {
         const count = forgetPlays(historyScopes(), selected.map(entry => entry.key));
         console.info('[Scratchpad] forget history', { requested: selected.length, count });
@@ -191,7 +191,7 @@ const ScratchpadHistory: React.FC<ScratchpadHistoryProps> = ({ playback, expande
                 label: translate('scratchpad.addToPlaylist'),
                 icon: Star,
                 run: () => openAddSongsToPlaylist(songs),
-                // 选中的歌来源不同也行：收藏框的 Folia 栏收任何来源。
+                // 選中的歌來源不同也行：收藏框的 Folia 欄收任何來源。
                 disabled: !songs.every(canOpenPlaylistPickerFor),
             },
             { id: 'tag', label: translate('songNotes.batchTag'), icon: Tag, run: () => openBatchTagger(songs) },
@@ -239,7 +239,7 @@ const ScratchpadHistory: React.FC<ScratchpadHistoryProps> = ({ playback, expande
             <div className="scratchpad-list" data-testid="scratchpad-history">
                 {days.map(day => (
                     <section key={day.start} className="scratchpad-list-group">
-                        {/* 相册的页眉：三角记号、大号的日子，旁边小字写月份、星期（今天 / 昨天再写一遍），几首。 */}
+                        {/* 相簿的頁首：三角記號、大號的日子，旁邊小字寫月份、星期（今天 / 昨天再寫一遍），幾首。 */}
                         <div className="scratchpad-group-header is-day">
                             <ScratchpadShape kind="tri" size={11} fill="var(--scratchpad-mark-wall)" />
                             <span className="scratchpad-day-number">{String(new Date(day.start).getDate()).padStart(2, '0')}</span>

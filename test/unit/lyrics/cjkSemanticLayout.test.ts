@@ -164,7 +164,7 @@ describe('buildCjkSemanticLayoutUnits', () => {
     });
 
     it('merges a conflict span in the middle of a line and groups the words around it', () => {
-        // 世界 and 之间 align; 尽头的风 is timed as 尽 | 头的风, which the split 尽头 | 的 | 风 cuts.
+        // 世界 and 之間 align; 盡頭的風 is timed as 盡 | 頭的風, which the split 盡頭 | 的 | 風 cuts.
         const words = createTokenWords(['世', '界', '尽', '头的风', '之', '间']);
         const units = buildCjkSemanticLayoutUnits({
             fullText: '世界尽头的风之间',

@@ -10,8 +10,8 @@ import { createTracker } from '../../src/aeolian/tracker.mjs';
 import { fakeGitHub } from './fakes.mjs';
 
 // packages/coven/test/aeolian/daemon.test.mjs
-// 守护进程跑一遍（pass）对 GitHub 做了什么：用内存里的假 GitHub 和假代理，走维护者打标签 → 认领 → worker 判断 →
-// 回复 → 关闭，以及标签不是维护者加的、缺信息等作者、标签被撤掉、别人已经处理过、回复里的危险内容。
+// 守護程序跑一遍（pass）對 GitHub 做了什麼：用記憶體裡的假 GitHub 和假代理，走維護者打標籤 → 認領 → worker 判斷 →
+// 回覆 → 關閉，以及標籤不是維護者加的、缺資訊等作者、標籤被撤掉、別人已經處理過、回覆裡的危險內容。
 
 const LABELS = { go: 'aeolian: go', working: 'aeolian: con moto', waiting: 'aeolian: fermata', done: 'aeolian: fine' };
 
@@ -36,7 +36,7 @@ function setup({ replies = [], canClose = () => ({ allowed: true, blockedBy: [] 
     const queue = [...replies];
     const runRole = async ({ role, prompt }) => {
         prompts.push({ role, prompt });
-        // during：代理还在跑的时候 GitHub 上发生的事
+        // during：代理還在跑的時候 GitHub 上發生的事
         during(gh);
         if (fail) throw fail();
         const json = queue.shift();
@@ -85,7 +85,7 @@ describe('aeolian daemon pass', () => {
         expect(gh.writes.filter(([kind]) => kind === 'close')).toEqual([['close', 7, 'not_planned']]);
         expect(gh.issues.get(7).labels).toEqual(expect.arrayContaining([LABELS.go, LABELS.done, 'bot: auto-closed']));
         expect(gh.issues.get(7).labels).not.toContain(LABELS.working);
-        // 处理完放掉认领
+        // 處理完放掉認領
         expect(gh.writes.filter(([kind]) => kind === 'claim-edit').at(-1)[2]).toMatch(/^coven: released @m/);
     });
 
@@ -191,7 +191,7 @@ describe('aeolian daemon pass: review findings', () => {
     it('posts a reply once even when the write looked like it failed', async () => {
         const { gh, instance, state } = setup({
             replies: [verdict('needs-info')],
-            // gh 超时：评论其实发出去了，调用却报错；needs-info 标签也加不上
+            // gh 超時：評論其實發出去了，呼叫卻報錯；needs-info 標籤也加不上
             patchTracker(tracker) {
                 const comment = tracker.comment;
                 let first = true;
@@ -230,14 +230,14 @@ describe('aeolian daemon pass: review findings', () => {
         const { gh, instance, prompts, lines } = setup({ replies: [verdict('answer')] });
         gh.open(28);
         gh.label(28, LABELS.go, 'm');
-        // 上次停下时挂的是改名前的状态标签，时间线里只有旧名字
+        // 上次停下時掛的是改名前的狀態標籤，時間線裡只有舊名字
         gh.label(28, 'aeolian: waiting', 'm');
         gh.othersSay(28, 'm', `**Fermata** · *by Aeolian Composer*：停下来等维护者\n${renderMarker({ kind: 'note', code: 'D812', trigger: gh.labelledAt(28, LABELS.go) })}`);
         await instance.pass();
         expect(prompts).toEqual([]);
         expect(gh.writes).toEqual([]);
         expect(lines.some(line => line.includes('本机已经处理过'))).toBe(true);
-        // 维护者重新加一次触发标签就是新的一次触发
+        // 維護者重新加一次觸發標籤就是新的一次觸發
         gh.unlabel(28, LABELS.go);
         gh.label(28, LABELS.go, 'm');
         await instance.pass();
@@ -358,7 +358,7 @@ describe('aeolian daemon pass: second review', () => {
         gh.open(34);
         gh.label(34, LABELS.go, 'm');
         await instance.pass();
-        // 两次尝试（maxAttempts 2）都在这一轮里，每次 40
+        // 兩次嘗試（maxAttempts 2）都在這一輪裡，每次 40
         expect(state.items['issue:34']).toMatchObject({ phase: 'blocked', code: 'D851', tokens: 80 });
     });
 });
@@ -413,7 +413,7 @@ describe('reply sanitizing', () => {
         const out = sanitizeReply(text, { linkPrefixes: ['https://github.com/o/r'], allowedRefs: [9] });
         expect(out).toContain('other/repo#\u200b12');
         expect(out).toContain('GH-\u200b34');
-        // 实体不再被渲染成 @
+        // 實體不再被渲染成 @
         expect(out).not.toMatch(/&#64;/);
         expect(out).toContain('&amp;');
         expect(out).not.toContain('evil.example');

@@ -10,7 +10,7 @@ import { onlineFailureOf } from '@/services/onlineMusic/failure/onlineFailureCas
 import type { OnlineFailureDetail, OnlineProviderId } from '@/types/onlineMusic';
 
 // test/unit/onlineMusic/onlineRequestCooldown.test.ts
-// 要求稍后再试之后的冷却：说了等多久时点歌和预取都挡住；没说多久、或平台的服务出了错时只让预取退让。
+// 要求稍後再試之後的冷卻：說了等多久時點歌和預取都擋住；沒說多久、或平臺的服務出了錯時只讓預取退讓。
 
 const NOW = 1_000_000;
 

@@ -3,13 +3,13 @@ import { CircleHelp, Search, X } from 'lucide-react';
 import type { PonderSurfaceDeclarations } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/settings/settingsPage.surface.tsx
-// 设置窗口整体：左边一列是搜索框、分成四组的各页（界面、音乐、应用、高级）和最底下的帮助；
-// 右边上面是这一页的名字和页内几组的名字，下面是这一页的几组设置，一组一张卡。
+// 設定視窗整體：左邊一列是搜尋框、分成四組的各頁（介面、音樂、應用、高階）和最底下的幫助；
+// 右邊上面是這一頁的名字和頁內幾組的名字，下面是這一頁的幾組設定，一組一張卡。
 
-/** 左边那一列里四组各有几页：界面 3、音乐 2、应用 6、高级 2。 */
+/** 左邊那一列裡四組各有幾頁：介面 3、音樂 2、應用 6、高階 2。 */
 const NAV_GROUPS = [3, 2, 6, 2];
 
-/** 右边那一页画几组，每组几行。第一组没有小标题。 */
+/** 右邊那一頁畫幾組，每組幾行。第一組沒有小標題。 */
 const PAGE_GROUPS = [1, 3, 4];
 
 const SettingsPageContents: React.FC<{ line: string; outline: string; accent: string }> = ({ line, outline, accent }) => (

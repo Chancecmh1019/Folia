@@ -3,8 +3,8 @@ import type { VisualizerSharedProps } from '../../visualizer/definition';
 import type { SceneSurfaceTone } from '../definition';
 
 // src/components/scenes/engine/sceneTheme.ts
-// 场景拿到的歌曲颜色：歌曲的一对亮、暗主题（useThemeController 的 songThemePair），app 的亮暗模式不参与挑选（场景的灯光属于场景自己）。
-// 借到表面上的东西：贴着用户的背景时就是用户的播放页原样；只贴歌词时按表面画面的明暗给对应的那一个。
+// 場景拿到的歌曲顏色：歌曲的一對亮、暗主題（useThemeController 的 songThemePair），app 的亮暗模式不參與挑選（場景的燈光屬於場景自己）。
+// 借到表面上的東西：貼著使用者的背景時就是使用者的播放頁原樣；只貼歌詞時按表面畫面的明暗給對應的那一個。
 
 /** The song's pair with the user's lyric fonts from `shown` (the visualizer's theme carries them). */
 export const withLyricFonts = (pair: DualTheme, shown: Theme): DualTheme => {

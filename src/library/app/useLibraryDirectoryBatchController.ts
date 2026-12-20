@@ -5,11 +5,11 @@ import { createLocalDirectoryActions } from '../core/directory/localDirectoryAct
 import { createLibraryDirectoryBatchPort } from './createLibraryDirectoryBatchPort';
 
 // src/library/app/useLibraryDirectoryBatchController.ts
-// 首页外壳持有的目录批量动作控制器：整个首页一个、生命周期跟着首页（进行中的动作与 pending 不因曲库刷新、
-// 回调换新而丢）。端口经 ref 现读最新的 surface，所以控制器本身不随渲染重建，也不让外壳多渲染一次。
+// 首頁外殼持有的目錄批次動作控制器：整個首頁一個、生命週期跟著首頁（進行中的動作與 pending 不因曲庫重新整理、
+// 回撥換新而丟）。埠經 ref 現讀最新的 surface，所以控制器本身不隨渲染重建，也不讓外殼多渲染一次。
 
 export const useLibraryDirectoryBatchController = (surface: HomeSurfaceProps): LibraryDirectoryBatchController => {
-    // 渲染时赋值（不放 effect）：effect 之前的窗口里动作会读到上一次渲染的曲库。
+    // 渲染時賦值（不放 effect）：effect 之前的窗口裡動作會讀到上一次渲染的曲庫。
     const surfaceRef = useRef(surface);
     surfaceRef.current = surface;
     const [controller] = useState(() => createLocalDirectoryActions(

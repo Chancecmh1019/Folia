@@ -15,8 +15,8 @@ import {
 } from '@/library/suites/bravais/bravaisDisplay';
 
 // test/unit/library/bravais/bravaisDisplay.test.ts
-// 墙上每个 slot 显示哪一项（无限拼贴 + 起点磁贴）、换层前后的翻牌比较、单张磁贴的翻牌状态机（纯部分）、
-// 找最近的 slot / 某一项最近的一份、聚焦卡的块内让位（块外不动、key 不变）。
+// 牆上每個 slot 顯示哪一項（無限拼貼 + 起點磁貼）、換層前後的翻牌比較、單張磁貼的翻牌狀態機（純部分）、
+// 找最近的 slot / 某一項最近的一份、聚焦卡的塊內讓位（塊外不動、key 不變）。
 
 const metrics = { cellSize: 128, gap: 8 };
 const items = (prefix: string, count: number): BravaisItem[] => Array.from({ length: count }, (_, index) => ({
@@ -45,7 +45,7 @@ describe('infinite wall with a start tile', () => {
         const start = getWallSlot(2, -1, 5, metrics)!;
         const display = createBravaisDisplay(layer('a', items('t', 17)), start.key);
         expect(resolveSlotItem(display, start)?.key).toBe('t0');
-        // 补页后条目数变了：重新求循环偏移，起点仍是第 1 项。
+        // 補頁後條目數變了：重新求迴圈偏移，起點仍是第 1 項。
         const grown = createBravaisDisplay(layer('a', items('t', 40)), start.key);
         expect(resolveSlotItem(grown, start)?.key).toBe('t0');
     });

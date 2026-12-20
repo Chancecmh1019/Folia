@@ -3,42 +3,42 @@ import { stemSegmentStarts } from '../analysis/stemRange';
 import type { StemTask, StemTrack } from '../analysis/trackStemRun';
 
 // src/services/stemMixer/stemMixerTask.ts
-// 分轨调音台在一首歌的分轨运行（analysis/trackStemRun.ts）上的任务：鼓、贝斯、人声三条分轨各左右两个
-// 声道的读取者，从给定的位置一直读到歌尾。每段分完，原曲与三轨共八个声道一起转成 Int16（在主线程分配好），
-// 交给 `onChunk`，由播放端转交 worklet（stemMixer.worklet.ts）。「其他」不读：worklet 用原曲减三轨得出。
+// 分軌調音臺在一首歌的分軌執行（analysis/trackStemRun.ts）上的任務：鼓、貝斯、人聲三條分軌各左右兩個
+// 聲道的讀取者，從給定的位置一直讀到歌尾。每段分完，原曲與三軌共八個聲道一起轉成 Int16（在主執行緒分配好），
+// 交給 `onChunk`，由播放端轉交 worklet（stemMixer.worklet.ts）。「其他」不讀：worklet 用原曲減三軌得出。
 //
-// 只分播放头前面一段：`held` 答 true（已分到的地方离播放头够远）时读取者被跳过，同一趟里别的读取者
-// （智能动感模式的鼓点）照走，只剩它时这一趟等着。离播放头不到几秒时读取者是 urgent 的：和鼓点同在一趟、
-// 鼓点落在后面时先分这里要的（马上要听到的），不排在鼓点后面；领先够了就和鼓点按段号轮着来，慢 GPU 上
-// 也不会让鼓点一直等。读取者 paces：鼓点不跑到它前面去（它 held 时鼓点也停在它下一段之前），两边都要的段
-// 只分一次；整首的鼓点因此要等播放快到尾才齐，中途切走的歌下次从断点接着分。
+// 只分播放頭前面一段：`held` 答 true（已分到的地方離播放頭夠遠）時讀取者被跳過，同一趟裡別的讀取者
+// （智慧動感模式的鼓點）照走，只剩它時這一趟等著。離播放頭不到幾秒時讀取者是 urgent 的：和鼓點同在一趟、
+// 鼓點落在後面時先分這裡要的（馬上要聽到的），不排在鼓點後面；領先夠了就和鼓點按段號輪著來，慢 GPU 上
+// 也不會讓鼓點一直等。讀取者 paces：鼓點不跑到它前面去（它 held 時鼓點也停在它下一段之前），兩邊都要的段
+// 只分一次；整首的鼓點因此要等播放快到尾才齊，中途切走的歌下次從斷點接著分。
 //
-// 超过 STEM_MIXER_MAX_SECONDS 的歌不分（答 'tooLong'）：调音台开着时整首的解码要一直留着。sink 出错只算
-// 这个任务的事（停在出错的地方），不连累同一趟里别人的分离。
+// 超過 STEM_MIXER_MAX_SECONDS 的歌不分（答 'tooLong'）：調音臺開著時整首的解碼要一直留著。sink 出錯只算
+// 這個任務的事（停在出錯的地方），不連累同一趟裡別人的分離。
 //
-// 使用方是 'stemMixer'：智能动感模式关着、或在看别的画面时，它照样让这首歌分下去。
+// 使用方是 'stemMixer'：智慧動感模式關著、或在看別的畫面時，它照樣讓這首歌分下去。
 
 export const STEM_MIXER_TASK = 'stem mixer';
-/** 放进 worklet 的三条分轨，顺序同 worklet 的块（原曲之后：鼓、贝斯、人声）。 */
+/** 放進 worklet 的三條分軌，順序同 worklet 的塊（原曲之後：鼓、貝斯、人聲）。 */
 const PLAYED: readonly StemSource[] = ['drums', 'bass', 'vocals'];
 const CHANNELS = ['left', 'right'] as const;
-/** 与 worklet 的 SCALE 对应：按 ±2 满幅存。 */
+/** 與 worklet 的 SCALE 對應：按 ±2 滿幅存。 */
 const TO_INT16 = 32767 / 2;
-/** 调音台分的最长的歌：解码（每分钟约 21 MB）要留到放完。 */
+/** 調音臺分的最長的歌：解碼（每分鐘約 21 MB）要留到放完。 */
 export const STEM_MIXER_MAX_SECONDS = 20 * 60;
 
 export interface StemMixerSink {
-    /** 解码好的整首（44.1 kHz）。 */
+    /** 解碼好的整首（44.1 kHz）。 */
     onTrack: (track: StemTrack) => void;
-    /** [from, to) 的一块，顺序：原曲 L/R、鼓 L/R、贝斯 L/R、人声 L/R。答 false：没收下（不算分到了这里）。 */
+    /** [from, to) 的一塊，順序：原曲 L/R、鼓 L/R、貝斯 L/R、人聲 L/R。答 false：沒收下（不算分到了這裡）。 */
     onChunk: (from: number, to: number, data: Int16Array[]) => boolean;
-    /** 已分到第 `reached` 个采样：此刻先不分（跳过，过一会儿再问）。 */
+    /** 已分到第 `reached` 個取樣：此刻先不分（跳過，過一會兒再問）。 */
     held: (reached: number) => boolean;
-    /** 已分到第 `reached` 个采样：此刻要不要排在别人前面。 */
+    /** 已分到第 `reached` 個取樣：此刻要不要排在別人前面。 */
     urgent: (reached: number) => boolean;
 }
 
-/** 从第 `at` 个采样起分轨完整的最靠后的段：它前一段结束处不晚于 `at`。 */
+/** 從第 `at` 個取樣起分軌完整的最靠後的段：它前一段結束處不晚於 `at`。 */
 export const segmentWholeAt = (total: number, at: number, starts = stemSegmentStarts(total)): number => {
     let from = 0;
     for (let i = 1; i < starts.length; i += 1) {
@@ -57,20 +57,20 @@ const toInt16 = (samples: Float32Array, from: number, to: number): Int16Array =>
     return out;
 };
 
-/** 从第 `fromSample` 个采样读到歌尾的任务。答案是分到了第几个采样（停下时是停在哪），太长的歌答 'tooLong'。 */
+/** 從第 `fromSample` 個取樣讀到歌尾的任務。答案是分到了第幾個取樣（停下時是停在哪），太長的歌答 'tooLong'。 */
 export const stemMixerTask = (fromSample: number, sink: StemMixerSink): StemTask<number | 'tooLong'> => ({
     kind: STEM_MIXER_TASK,
     claimant: 'stemMixer',
     open: (track) => {
         const total = track.left.length;
-        // 没有读取者：下一轮就从 finish 答出。
+        // 沒有讀取者：下一輪就從 finish 答出。
         if (total > STEM_MIXER_MAX_SECONDS * 44100) return { readers: [], finish: () => Promise.resolve('tooLong' as const), stop: () => Promise.resolve('tooLong' as const) };
         sink.onTrack(track);
         const from = segmentWholeAt(total, fromSample);
         let reached = startStemReader(total, from).divided;
         const chunks: Int16Array[] = [];
         const readers: StemReader[] = [];
-        /** 出过错：都算读完，任务从 finish 答出停在哪。 */
+        /** 出過錯：都算讀完，任務從 finish 答出停在哪。 */
         let broken = false;
         const guard = <T>(fallback: T, call: () => T): T => {
             if (broken) return fallback;

@@ -3,8 +3,8 @@ import { iceParams, iceSizeScale, NebbiaSnowWater } from '@/components/visualize
 import { NebbiaSegments } from '@/components/visualizer/nebbia/nebbiaSegments';
 
 // test/unit/visualizer/nebbiaSnowWater.test.ts
-// 雪窗玻璃上的水（照 raindrop-fx 改写的那份物理）：碰到的合并、质量相加；钉住的不动；大水珠往下滑、身后分出小水珠，
-// 走过的地方擦开雾；并得再多也不超过大小上限。
+// 雪窗玻璃上的水（照 raindrop-fx 改寫的那份物理）：碰到的合併、質量相加；釘住的不動；大水珠往下滑、身後分出小水珠，
+// 走過的地方擦開霧；並得再多也不超過大小上限。
 
 const W = 1000, H = 1000;
 const run = (water: NebbiaSnowWater, seconds: number) => { for (let t = 0; t < seconds; t += 1 / 60) water.step(1 / 60); };
@@ -35,7 +35,7 @@ describe('nebbia snow water', () => {
         water.resize(W, H);
         water.slip = 1;
         const d = water.spawn(300, 200, 30);
-        // 不算结冰：结了冰的会自己往下挪（下一条测）
+        // 不算結冰：結了冰的會自己往下挪（下一條測）
         iceParams.off = true;
         try { run(water, 3); } finally { iceParams.off = false; }
         expect(d.y).toBe(200);
@@ -46,7 +46,7 @@ describe('nebbia snow water', () => {
         water.resize(W, H);
         water.slip = 1;
         const d = water.spawn(300, 200, 30);
-        // 开始冻、冻透的时间按大小放长
+        // 開始凍、凍透的時間按大小放長
         const scale = iceSizeScale(water.sizeX(d) / 4, H / 1000);
         run(water, (iceParams.freezeAfter + iceParams.freezeDur) * scale + 2);
         expect(d.ice).toBeGreaterThan(0.3);
@@ -69,12 +69,12 @@ describe('nebbia snow water', () => {
     it('never lets merging grow a drop past the size cap, even through a light trail bead', () => {
         const water = new NebbiaSnowWater();
         water.resize(W, H);
-        // 一颗拖尾留下的轻小珠（密度 0.2）先并进一颗比它还轻的，再并一串大水珠
+        // 一顆拖尾留下的輕小珠（密度 0.2）先並進一顆比它還輕的，再並一串大水珠
         const bead = water.spawn(500, 500, 30, 0.2), d = water.spawn(500, 500, 5);
         for (const p of [bead, d]) p.pin = { x: 500, y: 500 };
         for (let i = 0; i < 12; i += 1) water.spawn(500, 500 + i, 70).pin = { x: 500, y: 500 + i };
         run(water, 0.2);
-        // 不算刚并上时的摊开（sx，很快收回）
+        // 不算剛並上時的攤開（sx，很快收回）
         const biggest = Math.max(...water.drops.map(p => Math.sqrt(p.mass) / p.density));
         expect(biggest).toBeLessThanOrEqual(water.maxSize * 1.01);
     });

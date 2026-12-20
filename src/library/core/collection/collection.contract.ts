@@ -7,15 +7,15 @@ import type {
 } from '../../../types/onlineMusic';
 
 // src/library/core/collection/collection.contract.ts
-// 集合描述的契约：首页、搜索、播放器面板打开集合时交给导航栈和集合视图的那份数据。
-// 原先定义在 components/app/home/gridViewCollectionAdapters.ts，store 为了拿类型不得不反向依赖组件目录；
-// 放到 types 之后，组件、store、Library Core 都从这里取；R1 起随 Library Core 归到 core（原 src/types/libraryCollection.ts，现 core/collection/collection.contract.ts）。
+// 集合描述的契約：首頁、搜尋、播放器面板開啟集合時交給導航棧和集合檢視的那份資料。
+// 原先定義在 components/app/home/gridViewCollectionAdapters.ts，store 為了拿型別不得不反向依賴元件目錄；
+// 放到 types 之後，元件、store、Library Core 都從這裡取；R1 起隨 Library Core 歸到 core（原 src/types/libraryCollection.ts，現 core/collection/collection.contract.ts）。
 
 export type GridViewCollectionSource = 'online' | 'local' | 'navidrome';
 
 /**
- * 根集合从哪里打开（导航栈的 origin）：首页卡片、搜索结果、播放器面板。返回到底时落回这里；
- * 'home' 时网格的反向移形换影可以落回首页那张卡。原定义在 stores/useCollectionNavigationStore（那里仍转出）。
+ * 根集合從哪裡開啟（導航棧的 origin）：首頁卡片、搜尋結果、播放器面板。返回到底時落回這裡；
+ * 'home' 時網格的反向移形換影可以落回首頁那張卡。原定義在 stores/useCollectionNavigationStore（那裡仍轉出）。
  */
 export type CollectionNavigationOrigin = 'home' | 'search' | 'player';
 export type NavidromeGridViewCollectionType = 'album' | 'playlist' | 'artist' | 'random' | 'favorites';
@@ -43,7 +43,7 @@ export interface BaseGridViewCollectionDescriptor {
     albumArtist?: string;
     albumYear?: number;
     albumGenre?: string;
-    /** 专辑总时长，单位秒（Navidrome 的 album.duration）。 */
+    /** 專輯總時長，單位秒（Navidrome 的 album.duration）。 */
     albumDuration?: number;
     albumCompany?: string;
     albumPublishTime?: number;
@@ -58,8 +58,8 @@ export interface LocalGridViewCollectionDescriptor extends BaseGridViewCollectio
     playlistId?: string;
     isVirtual?: boolean;
     /**
-     * 由集合里的歌推出来的自动封面（宿主在交给集合层的描述上写；没有时为 null）。设了自定义集合封面时 coverUrl 是那张，
-     * 这里仍是自动的：画曲目本身（专辑墙）的地方用它，集合封面不影响集合里的歌。没写（undefined）时就是 coverUrl。
+     * 由集合裡的歌推出來的自動封面（宿主在交給集合層的描述上寫；沒有時為 null）。設了自定義集合封面時 coverUrl 是那張，
+     * 這裡仍是自動的：畫曲目本身（專輯牆）的地方用它，集合封面不影響集合裡的歌。沒寫（undefined）時就是 coverUrl。
      */
     automaticCoverUrl?: string | null;
 }
@@ -82,19 +82,19 @@ export type GridViewCollectionDescriptor =
     | LocalGridViewCollectionDescriptor
     | NavidromeGridViewCollectionDescriptor;
 
-/** 与渲染形态无关的名字；新代码用它，旧的 GridView* 名字保留作兼容。 */
+/** 與渲染形態無關的名字；新程式碼用它，舊的 GridView* 名字保留作相容。 */
 export type LibraryCollectionDescriptor = GridViewCollectionDescriptor;
 
 /**
- * 集合导航栈的快照：根集合从哪里打开，以及从根到当前层的每一层（可能有重复的集合，规则见 core/collection/collectionNavigation）。
- * 原定义在 stores/useCollectionNavigationStore（那里仍转出）；纯规则要用它，所以放在契约里。
+ * 集合導航棧的快照：根集合從哪裡開啟，以及從根到當前層的每一層（可能有重複的集合，規則見 core/collection/collectionNavigation）。
+ * 原定義在 stores/useCollectionNavigationStore（那裡仍轉出）；純規則要用它，所以放在契約裡。
  */
 export type CollectionNavigationSnapshot = {
     origin: CollectionNavigationOrigin;
     stack: GridViewCollectionDescriptor[];
 };
 
-/** 判定集合身份需要的最少字段：在线集合必须带 provider。 */
+/** 判定集合身份需要的最少欄位：線上集合必須帶 provider。 */
 export type LibraryCollectionIdentity =
     | Pick<OnlineGridViewCollectionDescriptor, 'source' | 'providerId' | 'type' | 'id'>
     | Pick<LocalGridViewCollectionDescriptor | NavidromeGridViewCollectionDescriptor, 'source' | 'type' | 'id'>;

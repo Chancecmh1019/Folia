@@ -198,7 +198,7 @@ const LocalSongMetadataMatchDialogForSong = ({ song, assignment, isDaylight, onC
             setRestoringLocalInfo(false);
         }
     };
-    // 标记 / 取消纯音乐：只改歌词的自动匹配，元数据与封面不动；正在播放的这首由 onChanged 里的刷新就地换歌词。
+    // 標記 / 取消純音樂：只改歌詞的自動匹配，後設資料與封面不動；正在播放的這首由 onChanged 裡的重新整理就地換歌詞。
     const togglePureMusicMark = async () => {
         const marked = !song.markedPureMusic;
         setMarkingPureMusic(true);

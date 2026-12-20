@@ -5,13 +5,13 @@ import type { BravaisItem, BravaisItemKind } from './bravaisLayer';
 import { formatCollectionBadge, resolveBravaisTileForm, resolveCollectionTrackCount } from './bravaisTileForm';
 
 // src/library/suites/bravais/bravaisProjection.ts
-// core 数据 → 磁贴条目（BravaisItem）的纯投影，surface 用它们拼层描述。曲目的展示字段（歌手、封面、时长、
-// 可播放性）由调用方经 describeTrack 注入：surface 用 services/onlineMusic 的元数据 helper，单测给假的。
+// core 資料 → 磁貼條目（BravaisItem）的純投影，surface 用它們拼層描述。曲目的展示欄位（歌手、封面、時長、
+// 可播放性）由呼叫方經 describeTrack 注入：surface 用 services/onlineMusic 的後設資料 helper，單測給假的。
 
-/** 首页卡片的条目 key（与集合的条目键分开命名空间：同一面墙上两种 key 不会撞）。 */
+/** 首頁卡片的條目 key（與集合的條目鍵分開名稱空間：同一面牆上兩種 key 不會撞）。 */
 export const homeCardItemKey = (card: Pick<LibraryHomeCard, 'id' | 'type'>) => `card:${card.type ?? 'item'}:${card.id}`;
 
-/** 卡片类型 → 磁贴种类。电台与每日推荐是 feed；未知类型当歌单（首页的在线集合大多是歌单）。 */
+/** 卡片型別 → 磁貼種類。電臺與每日推薦是 feed；未知型別當歌單（首頁的線上集合大多是歌單）。 */
 export const homeCardKind = (type: string | undefined): BravaisItemKind => {
     switch (type) {
         case 'album': return 'album';
@@ -25,16 +25,16 @@ export const homeCardKind = (type: string | undefined): BravaisItemKind => {
 };
 
 export type HomeCardLabels = {
-    /** 种类徽标（歌单 / 专辑 / 电台…）。 */
+    /** 種類徽標（歌單 / 專輯 / 電臺…）。 */
     kindLabel: (kind: BravaisItemKind) => string;
     /** 「N 首」。 */
     trackCount: (count: number) => string;
 };
 
 /**
- * 一张首页卡片 → 磁贴条目（首页 surface 与性能探针共用）。集合（resolveBravaisTileForm 判为 stack）的曲目数并进类型标签
- * （「歌单 · 124」），可访问名里另有「N 首」（trackCountLabel），副标题只留描述；其余的曲目数仍拼在副标题前面。
- * direct：点了直接播放（私人 FM），不是集合。
+ * 一張首頁卡片 → 磁貼條目（首頁 surface 與效能探針共用）。集合（resolveBravaisTileForm 判為 stack）的曲目數並進型別標籤
+ * （「歌單 · 124」），可訪問名裡另有「N 首」（trackCountLabel），副標題只留描述；其餘的曲目數仍拼在副標題前面。
+ * direct：點了直接播放（私人 FM），不是集合。
  */
 export const projectHomeCardItem = (
     card: LibraryHomeCard,
@@ -60,7 +60,7 @@ export const projectHomeCards = (cards: readonly LibraryHomeCard[], labels: Home
     cards.map(card => projectHomeCardItem(card, labels))
 );
 
-/** 一首歌在磁贴与聚焦卡上要的展示字段。 */
+/** 一首歌在磁貼與聚焦卡上要的展示欄位。 */
 export type TrackDescription = {
     artists: readonly string[];
     album: string;
@@ -68,9 +68,9 @@ export type TrackDescription = {
     durationMs: number;
     playbackKey: string;
     unavailable: boolean;
-    /** 副标题后面接的一句（混合来源的歌单里这首来自哪里、来源不在时的原因）；没有就不接。 */
+    /** 副標題後面接的一句（混合來源的歌單裡這首來自哪裡、來源不在時的原因）；沒有就不接。 */
     note?: string;
-    /** 副标题的悬停说明（换过来源的行：原来是哪个来源的歌）；没有就不给。 */
+    /** 副標題的懸停說明（換過來源的行：原來是哪個來源的歌）；沒有就不給。 */
     hint?: string;
 };
 
@@ -82,14 +82,14 @@ export const formatDuration = (durationMs: number) => {
     return `${minutes}:${String(seconds).padStart(2, '0')}`;
 };
 
-/** 徽标上的序号：两位起，条目多时跟着位数走。 */
+/** 徽標上的序號：兩位起，條目多時跟著位數走。 */
 export const formatEntryBadge = (index: number, total: number) => (
     String(index + 1).padStart(Math.max(2, String(total).length), '0')
 );
 
 /**
- * 集合的曲目 → 条目。key 是 core 的条目键（entryKeyAt，重复的歌带序号），与浏览会话的 focusedEntryKey 同一套；
- * 拿不到条目键的（理论上不会）跳过。听歌排行里的歌带着平台给的播放次数（listenCount），副标题后面接上 listenCountLabel 给的那句。
+ * 集合的曲目 → 條目。key 是 core 的條目鍵（entryKeyAt，重複的歌帶序號），與瀏覽會話的 focusedEntryKey 同一套；
+ * 拿不到條目鍵的（理論上不會）跳過。聽歌排行裡的歌帶著平臺給的播放次數（listenCount），副標題後面接上 listenCountLabel 給的那句。
  */
 export const projectCollectionTracks = (
     tracks: readonly SongResult[],
@@ -127,13 +127,13 @@ export const projectCollectionTracks = (
     return items;
 };
 
-/** 正在播放的那首在这一层里的条目 key（同一首出现多次时取第一次）。 */
+/** 正在播放的那首在這一層裡的條目 key（同一首出現多次時取第一次）。 */
 export const findNowPlayingKey = (items: readonly BravaisItem[], playbackKey: string | null): string | null => {
     if (!playbackKey) return null;
     return items.find(item => item.playbackKey === playbackKey)?.key ?? null;
 };
 
-/** 已在播放队列里的条目 key。 */
+/** 已在播放佇列裡的條目 key。 */
 export const collectQueuedKeys = (items: readonly BravaisItem[], queuedPlaybackKeys: ReadonlySet<string>): Set<string> => {
     const keys = new Set<string>();
     if (queuedPlaybackKeys.size === 0) return keys;

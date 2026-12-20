@@ -35,12 +35,12 @@ import { normalizeMetaphorTuning } from '@/components/visualizer/metaphor/tuning
 import { DEFAULT_METAPHOR_TUNING, METAPHOR_LIMITS } from '@/components/visualizer/metaphor/types';
 
 // test/unit/visualizer/metaphor/metaphorStage.test.ts
-// 隐喻里按排版算的那几样（都是纯函数）：排版（每种构图）、机位（每种镜头，正对画面、极慢、大位移分档跳切）、转场的量、
-// 融球规划、对撞和字放出的粒子、配色、tuning 的归一化。
+// 隱喻裡按排版算的那幾樣（都是純函式）：排版（每種構圖）、機位（每種鏡頭，正對畫面、極慢、大位移分檔跳切）、轉場的量、
+// 融球規劃、對撞和字放出的粒子、配色、tuning 的歸一化。
 
 const COMPOSITIONS: MetaphorComposition[] = ['block', 'stair', 'hero', 'column', 'scatter', 'justify'];
 
-/** 每个字宽 0.6 em（中文 1 em）。 */
+/** 每個字寬 0.6 em（中文 1 em）。 */
 const measure = (char: string) => (/[一-鿿]/u.test(char) ? 1 : 0.6);
 
 const layoutOf = (text: string, composition: MetaphorComposition, isAccent?: (text: string) => boolean): MetaphorLayout => (
@@ -76,7 +76,7 @@ describe('buildMetaphorLayout', () => {
         layout.glyphs.forEach(glyph => columns.set(glyph.x, (columns.get(glyph.x) ?? 0) + 1));
         expect(columns.size).toBe(2);
         expect([...columns.values()].every(count => count <= 6)).toBe(true);
-        // 第一个字在最右边那一列的最上面
+        // 第一個字在最右邊那一列的最上面
         expect(layout.glyphs[0].x).toBe(Math.max(...columns.keys()));
         expect(layout.glyphs[0].y).toBe(Math.max(...layout.glyphs.map(glyph => glyph.y)));
     });
@@ -106,7 +106,7 @@ describe('buildMetaphorLayout', () => {
             expect(glyph.t1).toBeLessThanOrEqual(5);
             expect(glyph.t1).toBeGreaterThanOrEqual(glyph.t0);
         }
-        // 先唱的字时间不晚于后唱的
+        // 先唱的字時間不晚於後唱的
         layout.glyphs.slice(1).forEach((glyph, index) => expect(glyph.t0).toBeGreaterThanOrEqual(layout.glyphs[index].t0));
         expect(layout.glyphs[0].t0).toBe(2);
         expect(layout.glyphs.at(-1)!.t0).toBeGreaterThanOrEqual(4);
@@ -125,7 +125,7 @@ const shotOf = (kind: MetaphorShotKind, patch: Partial<MetaphorShot> = {}): Meta
     start: 0, end: 2, kind, roll: 0, offsetX: 0, offsetY: 0, invert: false, screenAngle: 0.5, seed: 0.3, ...patch,
 });
 
-/** 三个词各在 2、3、4 秒开唱的一句。 */
+/** 三個詞各在 2、3、4 秒開唱的一句。 */
 const timedLayout = (): MetaphorLayout => buildMetaphorLayout({
     tokens: buildMetaphorTokens({
         fullText: 'Hold this note',
@@ -142,7 +142,7 @@ const timedLayout = (): MetaphorLayout => buildMetaphorLayout({
     rng: () => 0.5,
 });
 
-/** 一个词一个词按顺序唱的一长句：从第 1 秒开始，每隔 0.6 秒开唱一个词，每个词唱 0.5 秒。 */
+/** 一個詞一個詞按順序唱的一長句：從第 1 秒開始，每隔 0.6 秒開唱一個詞，每個詞唱 0.5 秒。 */
 const sungLayout = (text: string, composition: MetaphorComposition): MetaphorLayout => {
     const words = text.split(/(?<= )/u).map((word, index) => ({ text: word, startTime: 1 + index * 0.6, endTime: 1.5 + index * 0.6 }));
     return buildMetaphorLayout({
@@ -154,8 +154,8 @@ const sungLayout = (text: string, composition: MetaphorComposition): MetaphorLay
 };
 
 /**
- * 机位看到的区域里装不装得下 rect（转过滚转）；比视口还大的一边要中心在画里。
- * slack：允许多出画面短边的几成（要挪的太小就不切，字可以出去这么一点）。
+ * 機位看到的區域裡裝不裝得下 rect（轉過滾轉）；比視口還大的一邊要中心在畫裡。
+ * slack：允許多出畫面短邊的幾成（要挪的太小就不切，字可以出去這麼一點）。
  */
 const inView = (pose: { x: number; y: number; distance: number; roll: number }, rect: { x0: number; y0: number; x1: number; y1: number }, aspect: number, slack = 0) => {
     const halfHeight = pose.distance * Math.tan((METAPHOR_FOV * Math.PI) / 360);
@@ -178,7 +178,7 @@ const inView = (pose: { x: number; y: number; distance: number; roll: number }, 
 
 describe('resolveMetaphorPose', () => {
     const layout = layoutOf('Light falls on the empty stage', 'block');
-    /** 字早就唱完了（像曲名卡）：只看分镜本来的机位。 */
+    /** 字早就唱完了（像曲名卡）：只看分鏡本來的機位。 */
     const quiet = buildMetaphorLayout({
         tokens: buildMetaphorTextTokens('Light falls on the empty stage', -10), composition: 'block', measure, rng: createVisualizerRng('layout:block'),
     });
@@ -221,7 +221,7 @@ describe('resolveMetaphorPose', () => {
 
     it('拉远不滑：分三档在词开唱（词不够就均分）的时刻上跳，档与档之间一动不动', () => {
         const at = (time: number) => resolveMetaphorPose({ shot: shotOf('pullback'), layout, time, aspect: 16 / 9, motion: 0 });
-        // 这句的字都在第 1 秒开唱，镜头里凑不够三个词：0.5、1、1.5 秒各跳一档
+        // 這句的字都在第 1 秒開唱，鏡頭裡湊不夠三個詞：0.5、1、1.5 秒各跳一檔
         const levels = new Set<number>();
         for (let time = 0; time <= 2; time += 0.01) levels.add(at(time).distance);
         expect(levels.size).toBe(4);
@@ -230,7 +230,7 @@ describe('resolveMetaphorPose', () => {
         expect(at(0.55).distance).toBeGreaterThan(at(0.45).distance);
         expect(at(2).distance).toBeGreaterThan(at(0).distance * 1.5);
 
-        // 有三个词时卡在词上：第二、第三个词开唱的时刻各跳一档（第一个词和镜头同时开始，不算）
+        // 有三個詞時卡在詞上：第二、第三個詞開唱的時刻各跳一檔（第一個詞和鏡頭同時開始，不算）
         const timed = timedLayout();
         const shot = shotOf('pullback', { start: 2, end: 6 });
         const timedAt = (time: number) => resolveMetaphorPose({ shot, layout: timed, time, aspect: 16 / 9, motion: 0 }).distance;
@@ -271,19 +271,19 @@ describe('resolveMetaphorPose', () => {
                 for (const [roll, motion] of [[0, 0], [0.4, 0], [0.2, 2]]) {
                     const shot = shotOf(kind, { start: 0.5, end: 10, roll, offsetX: 0.1, offsetY: -0.08, seed: 0.7 });
                     const at = (time: number) => resolveMetaphorPose({ shot, layout: sung, time, aspect, motion });
-                    // 大特写对准的那个词只框得下一个字，不算；它唱完以后的词都要在画里
+                    // 大特寫對準的那個詞只框得下一個字，不算；它唱完以後的詞都要在畫裡
                     const anchor = sung.glyphs.reduce((found, glyph) => (glyph.t0 <= shot.start && glyph.t0 >= found.t0 ? glyph : found), sung.glyphs[0]).word;
                     const units = kind === 'macro' ? sung.words.filter((_, index) => index !== anchor) : sung.words;
                     for (const unit of units) {
-                        // 开唱、唱到一半、快唱完：运镜推近一路推到唱完也还在画里
+                        // 開唱、唱到一半、快唱完：運鏡推近一路推到唱完也還在畫裡
                         for (const time of [unit.t0, (unit.t0 + unit.t1) / 2, unit.t1 - 0.02]) {
-                            // 冲镜跳格的那一下还在远处，落定以后才算
+                            // 衝鏡跳格的那一下還在遠處，落定以後才算
                             if (kind === 'pushin' && time < 0.5 + 0.48) continue;
-                            // 出画也不超过画面短边的 6%（再小就不切）
+                            // 出畫也不超過畫面短邊的 6%（再小就不切）
                             expect(inView(at(time), unit, aspect, 0.06)).toBe(true);
                         }
                     }
-                    // 两个开唱时刻之间不滑
+                    // 兩個開唱時刻之間不滑
                     const index = units.findIndex(unit => unit.t0 > 1);
                     if (motion === 0 && index >= 0 && index + 1 < units.length && kind !== 'pullback') {
                         expect(at(units[index + 1].t0 - 0.01)).toEqual(at(units[index].t0 + 0.01));
@@ -301,15 +301,15 @@ describe('resolveMetaphorPose', () => {
         let time = 0;
         for (let index = 0; index < 600; index += 1) {
             const roll = rng();
-            // 大多数是往前一帧，偶尔往回拖或往前跳，偶尔换比例
+            // 大多數是往前一幀，偶爾往回拖或往前跳，偶爾換比例
             time = roll < 0.05 ? rng() * 10 : roll < 0.08 ? time + rng() * 3 : time + 1 / 60;
             frames.push({ time: Math.min(time, 10), aspect: rng() < 0.03 ? 9 / 16 : 16 / 9 });
         }
-        // 缓存按排版对象存：从头算的用另一个排版对象，不顶掉接着算的那份
+        // 快取按排版物件存：從頭算的用另一個排版物件，不頂掉接著算的那份
         const copy = { ...sung };
         for (const { time: at, aspect } of frames) {
             const cached = resolveMetaphorPose({ shot, layout: sung, time: at, aspect, motion: 1 });
-            // 每次新的 shot 对象：缓存对不上，从镜头开头重算
+            // 每次新的 shot 物件：快取對不上，從鏡頭開頭重算
             const fresh = resolveMetaphorPose({ shot: { ...shot }, layout: copy, time: at, aspect, motion: 1 });
             expect(cached).toEqual(fresh);
         }
@@ -320,7 +320,7 @@ describe('resolveMetaphorPose', () => {
         const shot = shotOf('pullback', { start: 0.5, end: 10, roll: 0.1, seed: 0.7 });
         const end = resolveMetaphorPose({ shot, layout: sung, time: 9.9, aspect: 9 / 16, motion: 0 });
         const quietEnd = resolveMetaphorPose({ shot, layout: { ...sung, words: [], glyphs: [] }, time: 9.9, aspect: 9 / 16, motion: 0 });
-        // 中途确实挪过
+        // 中途確實挪過
         const moved = [2, 3, 4, 5, 6].some(time => resolveMetaphorPose({ shot, layout: sung, time, aspect: 9 / 16, motion: 0 }).x
             !== resolveMetaphorPose({ shot, layout: { ...sung, words: [], glyphs: [] }, time, aspect: 9 / 16, motion: 0 }).x);
         expect(moved).toBe(true);
@@ -330,7 +330,7 @@ describe('resolveMetaphorPose', () => {
     });
 
     it.each(['wide', 'dutch', 'void'] as const)('%s：曲名卡（字早就唱完）的机位和没有字时一样', (kind) => {
-        // 这几种镜头只看整句的范围：没有字的排版给的就是分镜本来的机位
+        // 這幾種鏡頭只看整句的範圍：沒有字的排版給的就是分鏡本來的機位
         const shot = shotOf(kind, { start: 0, end: 8, roll: 0.4, offsetX: 0.3, offsetY: 0.2 });
         const bare = { ...quiet, words: [], glyphs: [] };
         let moved = false;
@@ -338,7 +338,7 @@ describe('resolveMetaphorPose', () => {
             for (const aspect of [16 / 9, 9 / 16]) {
                 const pose = resolveMetaphorPose({ shot, layout: quiet, time, aspect, motion: 1 });
                 expect(pose).toEqual(resolveMetaphorPose({ shot, layout: bare, time, aspect, motion: 1 }));
-                // 同一个排版要是在唱，机位会挪：说明上面的相等不是白比
+                // 同一個排版要是在唱，機位會挪：說明上面的相等不是白比
                 const singing = {
                     ...quiet,
                     words: quiet.words.map(word => ({ ...word, t0: 0, t1: 8 })),
@@ -355,7 +355,7 @@ describe('resolveMetaphorPose', () => {
         const shot = shotOf('macro', { start: 0.5, end: 6, roll: 0.5, offsetX: 0.1, offsetY: 0.1 });
         const at = (time: number) => resolveMetaphorPose({ shot, layout: sung, time, aspect: 16 / 9, motion: 0 });
         const macro = at(1.2);
-        // 第一个词唱的时候还是大特写：画面比一个字还矮
+        // 第一個詞唱的時候還是大特寫：畫面比一個字還矮
         expect(2 * macro.distance * Math.tan((METAPHOR_FOV * Math.PI) / 360)).toBeLessThan(sung.glyphs[0].size);
         for (const word of sung.words.slice(1)) {
             const pose = at(word.t0 + 0.05);
@@ -368,7 +368,7 @@ describe('resolveMetaphorPose', () => {
 
     it('大特写从一个词开唱时开始、前一个词很短（还算在唱）：照样对着自己的字，不被挪去前一个词', () => {
         const text = 'Hold this quiet note';
-        // 第二个词只唱 0.2 秒，比算作在唱的最短时长还短；大特写从第三个词开唱时开始
+        // 第二個詞只唱 0.2 秒，比算作在唱的最短時長還短；大特寫從第三個詞開唱時開始
         const timings = [[1, 1.8], [1.8, 2.0], [2.0, 2.8], [2.8, 3.6]];
         const words = text.split(/(?<= )/u).map((word, index) => ({ text: word, startTime: timings[index][0], endTime: timings[index][1] }));
         for (const composition of COMPOSITIONS) {
@@ -400,7 +400,7 @@ describe('resolveMetaphorPose', () => {
                     const planned = resolveMetaphorPose({ shot, layout: bare, time, aspect, motion });
                     const shift = [pose.x - planned.x, pose.y - planned.y];
                     const short = 2 * pose.distance * Math.tan((METAPHOR_FOV * Math.PI) / 360) * Math.min(1, aspect);
-                    // 每次挪动都至少有短边的 6%（偏移跟着极慢的滚转转一点点不算挪动）
+                    // 每次挪動都至少有短邊的 6%（偏移跟著極慢的滾轉轉一點點不算挪動）
                     const moved = Math.hypot(shift[0] - previous[0], shift[1] - previous[1]) / short;
                     if (moved > 0.005) expect(moved).toBeGreaterThan(0.06 - 1e-9);
                     previous = shift;
@@ -423,7 +423,7 @@ describe('resolveMetaphorPose', () => {
         order.forEach((word, index) => {
             const next = order[index + 1];
             const pose = at(word.t0 + 0.01);
-            // 在这个词开唱时切了，而且下一个词也已经在画里
+            // 在這個詞開唱時切了，而且下一個詞也已經在畫裡
             const before = at(word.t0 - 0.01);
             if (next && (pose.x !== before.x || pose.y !== before.y) && inView(pose, next, 16 / 9)) ahead += 1;
         });
@@ -470,7 +470,7 @@ describe('转场和化开', () => {
         expect(resolveMetaphorTransitionFx(program('flood'), 0, 3.99, fx).flood).toBeGreaterThan(1);
         expect(resolveMetaphorTransitionFx(program('flood'), 1, 4, fx).flood).toBeGreaterThan(1);
         expect(resolveMetaphorTransitionFx(program('flood'), 1, 5, fx).flood).toBe(0);
-        // 漫进来、退下去都不急：切点前后半秒墨还没退完
+        // 漫進來、退下去都不急：切點前後半秒墨還沒退完
         expect(resolveMetaphorTransitionFx(program('flood'), 0, 3.6, fx).flood).toBeGreaterThan(0);
         expect(resolveMetaphorTransitionFx(program('flood'), 1, 4.5, fx).flood).toBeGreaterThan(0);
     });
@@ -496,7 +496,7 @@ describe('融球和装饰', () => {
             for (let time = 0; time < 60; time += 1.7) {
                 expect(writeMetaphorShapes(shapes, time, 1, METAPHOR_LIMITS.flow.max, data)).toBe(shapes.length);
                 shapes.forEach((shape, index) => {
-                    // 大墨团是带着小墨滴的那几个；贴着字的小墨滴（没有父、也没有子）本来就挨着字，不算
+                    // 大墨團是帶著小墨滴的那幾個；貼著字的小墨滴（沒有父、也沒有子）本來就挨著字，不算
                     const big = shape.parent < 0 && shapes.some(other => other.parent === index);
                     if (shape.shape !== 0 || shape.ink === 0 || !(big || shape.parent >= 0)) return;
                     const at = index * METAPHOR_SHAPE_STRIDE;
@@ -552,7 +552,7 @@ describe('融球和装饰', () => {
             const second = first + METAPHOR_SHAPE_STRIDE;
             const a = [data[first] - glyph.x, data[first + 1] - glyph.y];
             const b = [data[second] - glyph.x, data[second + 1] - glyph.y];
-            // 一对粒子关于出发的那条轴镜像：沿轴一正一反、离轴一样远（各往相反的一边打转），离字一样远
+            // 一對粒子關於出發的那條軸映象：沿軸一正一反、離軸一樣遠（各往相反的一邊打轉），離字一樣遠
             const axis = [Math.cos(glyph.seed * Math.PI * 2), Math.sin(glyph.seed * Math.PI * 2)];
             expect(a[0] * axis[0] + a[1] * axis[1]).toBeCloseTo(-(b[0] * axis[0] + b[1] * axis[1]));
             expect(a[0] * axis[1] - a[1] * axis[0]).toBeCloseTo(b[0] * axis[1] - b[1] * axis[0]);
@@ -599,7 +599,7 @@ describe('对撞', () => {
         const lead = (time: number) => {
             const { data, count } = write(hits, time);
             expect(count).toBeGreaterThanOrEqual(2);
-            // 领头的两颗写在最前面，关于撞点对称
+            // 領頭的兩顆寫在最前面，關於撞點對稱
             expect(data[0] + data[METAPHOR_SHAPE_STRIDE]).toBeCloseTo(hit.x * 2);
             expect(data[1] + data[METAPHOR_SHAPE_STRIDE + 1]).toBeCloseTo(hit.y * 2);
             return far(data, 0, hit);
@@ -623,7 +623,7 @@ describe('对撞', () => {
             expect(count).toBeGreaterThan(hit.fragments.length);
             let farthest = 0;
             for (let index = 0; index < count; index += 1) {
-                // 冲击环的圆心在撞点上，不算进碎片
+                // 衝擊環的圓心在撞點上，不算進碎片
                 if (data[index * METAPHOR_SHAPE_STRIDE + 8] === 0) farthest = Math.max(farthest, far(data, index, hit));
             }
             expect(farthest).toBeLessThanOrEqual(longest);
@@ -632,7 +632,7 @@ describe('对撞', () => {
             previousStep = farthest - previous;
             previous = farthest;
         }
-        // 不是直线：同一颗碎片先后两个时刻，从撞点看过去的方向转了
+        // 不是直線：同一顆碎片先後兩個時刻，從撞點看過去的方向轉了
         const fragment = hit.fragments[0];
         const turned = Math.abs(fragment.curl * fragment.range * (Math.exp(-0.5 * 0.6) - Math.exp(-3 * 0.6))) / hit.unit;
         expect(turned).toBeGreaterThan(0.2);
@@ -749,7 +749,7 @@ describe('joinMetaphorShapes / 容量', () => {
             else expect(joined[moved.parent]).toBe(blobs[shape.parent]);
         });
         expect(blobs.some(shape => shape.parent >= 0)).toBe(true);
-        // 写出来的位置和单独写融球时一样（只是排在后面）
+        // 寫出來的位置和單獨寫融球時一樣（只是排在後面）
         const alone = new Float32Array(METAPHOR_SHAPE_CAPACITY * METAPHOR_SHAPE_STRIDE);
         const together = new Float32Array(METAPHOR_SHAPE_CAPACITY * METAPHOR_SHAPE_STRIDE);
         const count = writeMetaphorShapes(blobs, 12.3, 0, 1, alone);

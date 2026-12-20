@@ -1,5 +1,5 @@
 // src/components/visualizer/diorama/dioramaTransition.ts
-// Pure helpers for the diorama's cinematic "one-take" scene transition (切歌 / 单曲循环).
+// Pure helpers for the diorama's cinematic "one-take" scene transition (切歌 / 單曲迴圈).
 //
 // The transition is performed entirely in-world: when a song changes, the next song's corridor is
 // spawned at a deliberate world OFFSET from the current one (pickTransitionOffset) - far enough that it

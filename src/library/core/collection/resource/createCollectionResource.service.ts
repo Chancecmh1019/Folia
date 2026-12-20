@@ -11,14 +11,14 @@ import { createStaticCollectionResource } from './staticCollectionResource.servi
 import { loadPreferredDailySongs } from '../dailyRecommendationLoad.service';
 
 // src/library/core/collection/resource/createCollectionResource.service.ts
-// 资源的默认装配：在线走 omni 与在线缓存，Navidrome 走 Subsonic。单测直接构造各资源并注入依赖，
-// 不经过这里，所以不需要 mock 整个 omni。
+// 資源的預設裝配：線上走 omni 與線上快取，Navidrome 走 Subsonic。單測直接構造各資源並注入依賴，
+// 不經過這裡，所以不需要 mock 整個 omni。
 
 const onlineDeps: OnlineCollectionResourceDeps = {
     getCollectionTracks: (collection, page) => omni.getCollectionTracks(collection, page),
     getCollectionDetail: collection => omni.getCollectionDetail(collection),
     getPersonalFm: () => omni.getPersonalFm(),
-    // 上次看的是风格推荐时直接取风格推荐（dailyRecommendationLoad.service）。
+    // 上次看的是風格推薦時直接取風格推薦（dailyRecommendationLoad.service）。
     getDailySongs: loadPreferredDailySongs,
     readCache: readOnlineTracksCache,
     writeCache: writeOnlineTracksCache,
@@ -27,9 +27,9 @@ const onlineDeps: OnlineCollectionResourceDeps = {
 };
 
 /**
- * 资源的身份：集合身份之外，再区分数据的作用域。云盘属于某个账号；Navidrome 的同一个 id
- * 换了服务器或账号就不是同一份数据。有版本的普通在线集合不加账号：用户信息晚到时不该让资源重建一次。
- * 无版本的在线集合也按账号隔离：它们的短时内存复用不能把上一账号的内容交给下一账号。
+ * 資源的身份：集合身份之外，再區分資料的作用域。雲盤屬於某個賬號；Navidrome 的同一個 id
+ * 換了伺服器或賬號就不是同一份資料。有版本的普通線上集合不加賬號：使用者資訊晚到時不該讓資源重建一次。
+ * 無版本的線上集合也按賬號隔離：它們的短時記憶體複用不能把上一賬號的內容交給下一賬號。
  */
 export const resolveCollectionResourceKey = (
     descriptor: LibraryCollectionDescriptor,
@@ -46,7 +46,7 @@ export const resolveCollectionResourceKey = (
     return base;
 };
 
-/** 按来源创建资源；本地集合的曲目由调用方算好，用 createStaticCollectionResource。 */
+/** 按來源建立資源；本地集合的曲目由呼叫方算好，用 createStaticCollectionResource。 */
 export const createCollectionResource = (key: string, descriptor: LibraryCollectionDescriptor): CollectionResource => {
     if (descriptor.source === 'online') return createOnlineCollectionResource(key, onlineDeps);
     if (descriptor.source === 'navidrome') return createNavidromeCollectionResource(key);

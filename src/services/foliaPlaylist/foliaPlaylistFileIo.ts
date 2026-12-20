@@ -27,11 +27,11 @@ import {
 } from './foliaPlaylistService';
 
 // src/services/foliaPlaylist/foliaPlaylistFileIo.ts
-// 歌单文件的进出：导出成 JSON 或 M3U8（下载），读一个文件并认出是哪种、给出预览，确认之后才写歌单。
-// 规则在 foliaPlaylistFile.ts（JSON）与 foliaPlaylistM3u.ts（M3U）；这里接上曲库、音源的状态、Navidrome 的配置和下载。
-// 读文件只读不写：预览出来之前、用户取消、文件不对，歌单都不动。
+// 歌單檔案的進出：匯出成 JSON 或 M3U8（下載），讀一個檔案並認出是哪種、給出預覽，確認之後才寫歌單。
+// 規則在 foliaPlaylistFile.ts（JSON）與 foliaPlaylistM3u.ts（M3U）；這裡接上曲庫、音源的狀態、Navidrome 的配置和下載。
+// 讀檔案只讀不寫：預覽出來之前、使用者取消、檔案不對，歌單都不動。
 
-/** 把一段文字下载成文件（歌单文件、「时刻」的文件共用）。 */
+/** 把一段文字下載成檔案（歌單檔案、「時刻」的檔案共用）。 */
 export const downloadText = (content: string, fileName: string, mimeType: string): void => {
     const url = createSafeObjectUrl(new Blob([content], { type: mimeType }));
     if (!url) throw new Error('Failed to create playlist download');
@@ -44,7 +44,7 @@ export const downloadText = (content: string, fileName: string, mimeType: string
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
 };
 
-/** 导出之前先算一遍两种格式各写得进几首（导出窗口里要写明）。 */
+/** 匯出之前先算一遍兩種格式各寫得進幾首（匯出窗口裡要寫明）。 */
 export const describeFoliaPlaylistExports = (
     playlist: FoliaPlaylist,
     localSongs: readonly LocalSong[],
@@ -54,14 +54,14 @@ export const describeFoliaPlaylistExports = (
     m3u: serializeFoliaPlaylistToM3u8({ ...playlist, name }, [...localSongs]),
 });
 
-/** 下载歌单的 JSON 文件；`name` 是给人看的歌单名（「我喜欢的音乐」用翻译过的名字）。 */
+/** 下載歌單的 JSON 檔案；`name` 是給人看的歌單名（「我喜歡的音樂」用翻譯過的名字）。 */
 export const downloadFoliaPlaylistJson = (playlist: FoliaPlaylist, localSongs: readonly LocalSong[], name: string): FoliaPlaylistFileExport => {
     const exported = serializeFoliaPlaylistFile(playlist, localSongs, { name });
     downloadText(exported.content, `${sanitizeDownloadFileName(name, 'playlist')}${FOLIA_PLAYLIST_FILE_EXTENSION}`, 'application/json;charset=utf-8');
     return exported;
 };
 
-/** 下载歌单的 .m3u8（只有本地歌）。 */
+/** 下載歌單的 .m3u8（只有本地歌）。 */
 export const downloadFoliaPlaylistM3u = (playlist: FoliaPlaylist, localSongs: readonly LocalSong[], name: string): FoliaPlaylistM3uExport => {
     const exported = serializeFoliaPlaylistToM3u8({ ...playlist, name }, [...localSongs]);
     downloadText(exported.content, `${sanitizeDownloadFileName(name, 'playlist')}.m3u8`, 'application/vnd.apple.mpegurl;charset=utf-8');
@@ -74,13 +74,13 @@ export type PlaylistFileReading =
     | { format: 'json'; preview: FoliaPlaylistFilePreview }
     | {
         format: 'm3u';
-        /** 文件里写的歌单名；没写就是 ''。 */
+        /** 檔案裡寫的歌單名；沒寫就是 ''。 */
         name: string;
-        /** 文件里的路径数。 */
+        /** 檔案裡的路徑數。 */
         total: number;
-        /** 对上了曲库里唯一一首歌的，按文件里的顺序。 */
+        /** 對上了曲庫裡唯一一首歌的，按檔案裡的順序。 */
         matchedSongs: LocalSong[];
-        /** 没对上的，和对上不止一首的。 */
+        /** 沒對上的，和對上不止一首的。 */
         skippedCount: number;
     }
     | { format: 'error'; error: PlaylistFileReadError };
@@ -92,7 +92,7 @@ const availabilityDeps = (): FoliaEntryAvailabilityDeps => ({
     isNavidromeConfigured: () => getNavidromeConfig() !== null,
 });
 
-/** 用这台设备上配的 Navidrome 账号拼地址；没配回 null。 */
+/** 用這臺裝置上配的 Navidrome 賬號拼地址；沒配回 null。 */
 export const navidromeUrls = (): FoliaFileNavidromeUrls | null => {
     const config = getNavidromeConfig();
     return config ? {
@@ -101,7 +101,7 @@ export const navidromeUrls = (): FoliaFileNavidromeUrls | null => {
     } : null;
 };
 
-/** 认出一段文件内容是哪种歌单并给出预览。不写任何东西。 */
+/** 認出一段檔案內容是哪種歌單並給出預覽。不寫任何東西。 */
 export const readPlaylistFileText = (text: string, localSongs: readonly LocalSong[]): PlaylistFileReading => {
     const format = detectPlaylistFileFormat(text);
     if (format === 'json') {
@@ -111,7 +111,7 @@ export const readPlaylistFileText = (text: string, localSongs: readonly LocalSon
     }
     if (format === 'm3u') {
         const parsed = parseM3uPlaylist(text);
-        // 和 JSON 一样的条目上限：每条路径都要对着曲库找一遍。
+        // 和 JSON 一樣的條目上限：每條路徑都要對著曲庫找一遍。
         if (parsed.paths.length > FOLIA_PLAYLIST_FILE_MAX_ENTRIES) return { format: 'error', error: 'too-large' };
         const matched = matchM3uPathsToLocalSongs(parsed.paths, [...localSongs]);
         const songsById = new Map(localSongs.map(song => [song.id, song]));
@@ -126,27 +126,27 @@ export const readPlaylistFileText = (text: string, localSongs: readonly LocalSon
     return { format: 'error', error: 'unknown-format' };
 };
 
-/** 读一个歌单文件：先看大小，再按内容认格式（不只看扩展名）。不写任何东西。 */
+/** 讀一個歌單檔案：先看大小，再按內容認格式（不只看副檔名）。不寫任何東西。 */
 export const readPlaylistFile = async (file: File, localSongs: readonly LocalSong[]): Promise<PlaylistFileReading> => {
     if (file.size > FOLIA_PLAYLIST_FILE_MAX_BYTES) return { format: 'error', error: 'too-large' };
     try {
         return readPlaylistFileText(await file.text(), localSongs);
     } catch (error) {
-        // 读不出文件，或者预览时出了错（比如 Navidrome 的服务器地址写坏了，拼不出地址）。
+        // 讀不出檔案，或者預覽時出了錯（比如 Navidrome 的伺服器地址寫壞了，拼不出地址）。
         console.warn('[FoliaPlaylist] Could not read a playlist file', error);
         return { format: 'error', error: 'unreadable' };
     }
 };
 
-/** 一次读入里能写进歌单的歌数。 */
+/** 一次讀入裡能寫進歌單的歌數。 */
 export const countImportableSongs = (reading: PlaylistFileReading): number => (
     reading.format === 'json' ? reading.preview.entries.length : reading.format === 'm3u' ? reading.matchedSongs.length : 0
 );
 
 /**
- * 把预览过的文件写成歌单。`mergeInto` 给了：并进那张已有的歌单（已在里面的不重复加，并进去的算用户自己加的，
- * 不带「跟着原歌单」的标记，也不改那张歌单的出处）；没给：新建一张，条目带着文件里的加入时间、换过来源的记号和出处
- * （出处由服务层标成「文件说的、还没确认」）。
+ * 把預覽過的檔案寫成歌單。`mergeInto` 給了：並進那張已有的歌單（已在裡面的不重複加，並進去的算使用者自己加的，
+ * 不帶「跟著原歌單」的標記，也不改那張歌單的出處）；沒給：新建一張，條目帶著檔案裡的加入時間、換過來源的記號和出處
+ * （出處由服務層標成「檔案說的、還沒確認」）。
  */
 export const importPlaylistFileReading = async (
     reading: Exclude<PlaylistFileReading, { format: 'error' }>,

@@ -7,8 +7,8 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/fmTab.probe.tsx
 
 /**
- * FM 面板只在私人 FM 播放时出现，整应用测试很难走到那个状态。这里单独挂它，用来看模式入口
- * 胶囊的位置和明暗两套配色，以及没有模式能力的 provider 下入口是否整块消失。
+ * FM 面板只在私人 FM 播放時出現，整應用測試很難走到那個狀態。這裡單獨掛它，用來看模式入口
+ * 膠囊的位置和明暗兩套配色，以及沒有模式能力的 provider 下入口是否整塊消失。
  */
 const FmTabProbe: React.FC = () => {
     const [isDaylight, setIsDaylight] = useState(false);
@@ -33,14 +33,14 @@ const FmTabProbe: React.FC = () => {
                     toggle fm modes
                 </button>
             </div>
-            {/* 面板的颜色和动效变量平时由面板外框给，探针里自己给。 */}
+            {/* 面板的顏色和動效變數平時由面板外框給，探針裡自己給。 */}
             <div
                 className="st-window w-[360px] rounded-2xl border border-white/10 p-3"
                 style={panelTokens(isDaylight, isDaylight ? DAYLIGHT_THEME : DEFAULT_THEME, false)}
             >
                 <FmTab
                     playerState={PlayerState.PLAYING}
-                    modeLabel="场景 · 助眠"
+                    modeLabel="場景 · 助眠"
                     onOpenModePicker={supported ? () => setOpenCount(count => count + 1) : undefined}
                     onOpenLattice={() => {}}
                     onTogglePlay={() => {}}

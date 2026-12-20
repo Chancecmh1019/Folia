@@ -2,9 +2,9 @@ import type { LoginCaseKind } from '../../../types/loginFailure';
 import type { LoginCaseId, LoginStep } from '../../../types/onlineMusic';
 
 // src/components/login/window/loginCaseTexts.ts
-// 登录没有成功时窗口说的话：每一种情况的标题和标题下面的那一句，都是 i18n key。标题里的 {{provider}}
-// 由窗口填上平台的名字。只在某个平台上才说得通的那一句由那个平台自己声明（LoginTexts.caseNotes），
-// 它在的时候用它，不在才用这里的。少写一种情况，编译不过。
+// 登入沒有成功時視窗說的話：每一種情況的標題和標題下面的那一句，都是 i18n key。標題裡的 {{provider}}
+// 由視窗填上平臺的名字。只在某個平臺上才說得通的那一句由那個平臺自己宣告（LoginTexts.caseNotes），
+// 它在的時候用它，不在才用這裡的。少寫一種情況，編譯不過。
 
 export const LOGIN_CASE_TEXTS: Record<LoginCaseId, { title: string; note?: string }> = {
     'code-expired': { title: 'login.caseCodeExpired' },
@@ -29,7 +29,7 @@ export const LOGIN_CASE_TEXTS: Record<LoginCaseId, { title: string; note?: strin
     unknown: { title: 'login.caseUnknown', note: 'login.noteUnknown' },
 };
 
-/** 类别的名字，详情里的「类别」那一行用。 */
+/** 類別的名字，詳情裡的「類別」那一行用。 */
 export const LOGIN_KIND_TEXTS: Record<LoginCaseKind, string> = {
     A: 'login.kindUnfinished',
     B: 'login.kindUnreachable',
@@ -40,7 +40,7 @@ export const LOGIN_KIND_TEXTS: Record<LoginCaseKind, string> = {
     G: 'login.kindUnknown',
 };
 
-/** 环节的名字，详情里的「环节」那一行用。'wait' 在浏览器登录里是另一句。 */
+/** 環節的名字，詳情裡的「環節」那一行用。'wait' 在瀏覽器登入裡是另一句。 */
 export const loginStepText = (step: LoginStep, inBrowser: boolean): string => {
     if (step === 'start') return inBrowser ? 'login.stepStartBrowser' : 'login.stepStartCode';
     if (step === 'open') return 'login.stepOpen';

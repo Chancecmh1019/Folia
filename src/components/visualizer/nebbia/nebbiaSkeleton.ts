@@ -1,6 +1,6 @@
 // src/components/visualizer/nebbia/nebbiaSkeleton.ts
-// 没有笔顺数据的字（拉丁字母、标点、笔顺数据没加载时的中日文）：用主题字体把字画出来，
-// 细化成单像素骨架（Zhang-Suen），再追踪成折线、化简、磨圆。笔顺按从上到下、从左到右估。
+// 沒有筆順資料的字（拉丁字母、標點、筆順資料沒載入時的中日文）：用主題字型把字畫出來，
+// 細化成單畫素骨架（Zhang-Suen），再追蹤成折線、化簡、磨圓。筆順按從上到下、從左到右估。
 
 const SK = 96;
 let canvas: HTMLCanvasElement | null = null;
@@ -8,7 +8,7 @@ let ctx: CanvasRenderingContext2D | null = null;
 
 type Pt = [number, number];
 
-// Zhang-Suen 细化：两遍交替剥掉边界像素，直到只剩一像素宽的骨架
+// Zhang-Suen 細化：兩遍交替剝掉邊界畫素，直到只剩一畫素寬的骨架
 const thin = (img: Uint8Array) => {
     const at = (x: number, y: number) => (x < 0 || y < 0 || x >= SK || y >= SK ? 0 : img[y * SK + x]);
     let changed = true;
@@ -33,7 +33,7 @@ const thin = (img: Uint8Array) => {
     }
 };
 
-// 骨架 → 折线：先从端点出发走，再收拾剩下的环；每步优先沿原方向
+// 骨架 → 折線：先從端點出發走，再收拾剩下的環；每步優先沿原方向
 const trace = (img: Uint8Array): Pt[][] => {
     const N: Pt[] = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]];
     const on = (x: number, y: number) => x >= 0 && y >= 0 && x < SK && y < SK && img[y * SK + x] === 1;
@@ -60,7 +60,7 @@ const trace = (img: Uint8Array): Pt[][] => {
             p.push([x, y]);
         }
         if (p.length >= 4) polys.push(p);
-        // 短的多是细化在交叉处留下的毛刺，扔掉；但不连着别的笔画的是一个点（粗字重下「我」右上的点细化后只剩几个像素），留下
+        // 短的多是細化在交叉處留下的毛刺，扔掉；但不連著別的筆畫的是一個點（粗字重下「我」右上的點細化後只剩幾個畫素），留下
         else if (isolated(p)) polys.push(p.length > 1 ? p : [p[0], [p[0][0] + 1, p[0][1] + 1]]);
     };
     const isolated = (p: Pt[]) => p.every(([px, py]) => N.every(([dx, dy]) => !on(px + dx, py + dy)
@@ -70,7 +70,7 @@ const trace = (img: Uint8Array): Pt[][] => {
     return polys;
 };
 
-// Ramer-Douglas-Peucker 化简
+// Ramer-Douglas-Peucker 化簡
 const rdp = (pts: Pt[], eps: number): Pt[] => {
     if (pts.length < 3) return pts;
     const a = pts[0], b = pts[pts.length - 1];
@@ -98,7 +98,7 @@ const chaikin = (input: Pt[], iterations: number): Pt[] => {
     return pts;
 };
 
-/** 一个字的骨架笔画（em 坐标 0..1，y 向下），fontFamily / fontWeight 是主题字体；画不出来时 null。 */
+/** 一個字的骨架筆畫（em 座標 0..1，y 向下），fontFamily / fontWeight 是主題字型；畫不出來時 null。 */
 export const skeletonPolys = (ch: string, fontFamily: string, fontWeight: number): Pt[][] | null => {
     if (typeof document === 'undefined') return null;
     if (!canvas) {
@@ -119,7 +119,7 @@ export const skeletonPolys = (ch: string, fontFamily: string, fontWeight: number
     for (let i = 0; i < SK * SK; i += 1) img[i] = data[i * 4] > 110 ? 1 : 0;
     thin(img);
     const polys = trace(img).map(p => chaikin(rdp(p, 1.2), 2).map(([x, y]): Pt => [x / SK, y / SK]));
-    // 每条线从更靠左上的一端开始；整体从上到下、从左到右
+    // 每條線從更靠左上的一端開始；整體從上到下、從左到右
     for (const p of polys) if (p[0][1] + p[0][0] * 0.6 > p[p.length - 1][1] + p[p.length - 1][0] * 0.6) p.reverse();
     const minOf = (p: Pt[], axis: 0 | 1) => p.reduce((m, q) => Math.min(m, q[axis]), Infinity);
     polys.sort((a, b) => (minOf(a, 1) - minOf(b, 1)) * 0.6 + (minOf(a, 0) - minOf(b, 0)));

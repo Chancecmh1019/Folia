@@ -124,8 +124,8 @@ describe('what a report contains and does', () => {
     it('only blocks the process for the fatal path', async () => {
         const { crashLog, dialog } = build();
 
-        // 渲染进程崩溃时主进程还活着，而 app 级监听器先于窗口级监听器触发（Electron 43 实测）。
-        // 同步对话框会把壁纸恢复挡在模态框后面，所以这条路径必须是异步的、而且延后一拍。
+        // 渲染程序當機時主程序還活著，而 app 級監聽器先於視窗級監聽器觸發（Electron 43 實測）。
+        // 同步對話方塊會把桌布恢復擋在模態框後面，所以這條路徑必須是非同步的、而且延後一拍。
         crashLog.report('render-process-gone', 'Reason     crashed');
         expect(dialog.showMessageBoxSync).not.toHaveBeenCalled();
         expect(dialog.showMessageBox).not.toHaveBeenCalled();
@@ -151,7 +151,7 @@ describe('what a report contains and does', () => {
         expect(dialog.showMessageBoxSync).not.toHaveBeenCalled();
     });
 
-    // #1346：已知出路的崩溃（安全软件拦住页面进程），弹窗说原因和办法，并给一个退出按钮。
+    // #1346：已知出路的當機（安全軟體攔住頁面程序），彈窗說原因和辦法，並給一個退出按鈕。
     const adviceLocale = { ...locale, crashBlockedStartMessage: 'blocked', crashBlockedStartDetail: 'trust Folia.exe, then quit', crashQuit: 'quit' };
     const announced = async (run: (built: ReturnType<typeof build>) => string | null, overrides = {}) => {
         const built = build(overrides);
@@ -172,7 +172,7 @@ describe('what a report contains and does', () => {
 
 ${file}`,
             buttons: ['open', 'quit', 'close'],
-            // Esc 和右上角的叉落在「关闭」上，不是「退出」。
+            // Esc 和右上角的叉落在「關閉」上，不是「退出」。
             cancelId: 2,
         }));
     });
@@ -183,7 +183,7 @@ ${file}`,
                 dialog.showMessageBox.mockResolvedValue({ response });
                 return crashLog.report('render-process-gone', 'Reason     crashed', { advice: BLOCKED_PAGE_START_ADVICE });
             }, { getLocale: () => adviceLocale });
-            // 弹窗的回答在下一拍才到。
+            // 彈窗的回答在下一拍才到。
             await new Promise(resolve => setImmediate(resolve));
 
             expect(app.quit).toHaveBeenCalledTimes(quits);
@@ -226,8 +226,8 @@ ${file}`,
             crashLog.report('render-process-gone', `run ${index}`, { announceToUser: false });
         }
 
-        // 数量对不代表留对了。一个崩溃循环里的报告全落在同一毫秒，只靠数字后缀区分，
-        // 而字典序里 `-10` 排在 `-2` 前面——照那个顺序删，被删掉的正好是最新的几份。
+        // 數量對不代表留對了。一個當機迴圈裡的報告全落在同一毫秒，只靠數字字尾區分，
+        // 而字典序裡 `-10` 排在 `-2` 前面——照那個順序刪，被刪掉的正好是最新的幾份。
         const survivors = fs.readdirSync(crashLog.dir)
             .filter(name => name.startsWith('crash-'))
             .map(name => fs.readFileSync(path.join(crashLog.dir, name), 'utf8'));
@@ -248,7 +248,7 @@ ${file}`,
             fs.writeFileSync(path.join(dir, name), '');
         }
 
-        // 无法解析的旧名字排最前，这样它会先被清掉，而不是永远留在上限之外。
+        // 無法解析的舊名字排最前，這樣它會先被清掉，而不是永遠留在上限之外。
         expect(orderedCrashFiles(dir)).toEqual([
             'crash-legacy.log',
             `crash-${stamp}.log`,
@@ -309,7 +309,7 @@ describe('which failures reach the user', () => {
     });
 
     it('runs beforeExit right before the exit after an uncaught exception, and exits when it throws', () => {
-        // app.exit() 跳过 before-quit / will-quit：HiFi 的 mpv 子进程在这里杀。
+        // app.exit() 跳過 before-quit / will-quit：HiFi 的 mpv 子程序在這裡殺。
         for (const beforeExitResult of [() => {}, () => { throw new Error('already gone'); }]) {
             const order: string[] = [];
             const flushStorage = vi.fn(() => { order.push('flush'); });
@@ -332,7 +332,7 @@ describe('which failures reach the user', () => {
     });
 
     it('records but does not announce a crash the app recovers from itself', () => {
-        // 壁纸模式下渲染进程崩溃会自动恢复（Linux 重启进程，Win/mac 就地 reload）。
+        // 桌布模式下渲染程序當機會自動恢復（Linux 重啟程序，Win/mac 就地 reload）。
         const contents = { getURL: () => 'x' };
         const isRendererCrashRecovered = vi.fn(() => true);
         withHandlers((_app, report) => {
@@ -351,15 +351,15 @@ describe('which failures reach the user', () => {
         });
     });
 
-    // #1346：安全软件（卡巴斯基）拦住沙箱里的页面进程，页面没加载就以 0x80000003 结束。
+    // #1346：安全軟體（卡巴斯基）攔住沙箱裡的頁面程序，頁面沒載入就以 0x80000003 結束。
     const blocked = { reason: 'crashed', exitCode: -2147483645 };
 
     it('tells a start that security software blocked from every other renderer crash', () => {
         const start = { platform: 'win32', ...blocked, url: '' };
         expect(isBlockedPageStart(start)).toBe(true);
-        // 同一个退出码的无符号写法。
+        // 同一個退出碼的無符號寫法。
         expect(isBlockedPageStart({ ...start, exitCode: 0x80000003 })).toBe(true);
-        // 页面加载过（有地址）的是运行中崩的；地址读不到（窗口已销毁）时不猜。
+        // 頁面載入過（有地址）的是執行中崩的；地址讀不到（視窗已銷燬）時不猜。
         expect(isBlockedPageStart({ ...start, url: 'file:///index.html' })).toBe(false);
         expect(isBlockedPageStart({ ...start, url: null })).toBe(false);
         expect(isBlockedPageStart({ ...start, exitCode: -1073741819 })).toBe(false);

@@ -35,8 +35,8 @@ import { settleStandInHandover } from './standInHandover';
 // effect and disposed with it, instead of running as a module side effect on
 // every HMR reload.
 
-/** 采集结果：卡片量好了，但还不属于任何一次导航（导航快照由调用方在任何 React
- * onClick 生效之前补上，见 attachMorphCapture 的 capture 阶段语义）。 */
+/** 採集結果：卡片量好了，但還不屬於任何一次導航（導航快照由呼叫方在任何 React
+ * onClick 生效之前補上，見 attachMorphCapture 的 capture 階段語義）。 */
 export interface CollectionMorphCapture extends CollectionMorphCard {
     sourceKey: string | null;
 }
@@ -177,11 +177,11 @@ const markedRoot = (attribute: string): HTMLElement | null => (
 );
 
 /**
- * 当前活动的详情网格根。出栈的旧网格在退出动画期间仍留在 DOM 里，并且带着同样的
- * 卡片属性；不限定范围就会量到旧网格的卡片。GridView / ArtistGridView 在自己的根节点里放了
- * 一个 ActiveGridMarker：它（按 framer 的 useIsPresent()）只在还没开始退出的那一层里带着
- * 这个属性，所以同一时刻只可能有一个，它的父元素就是当前那一层。标记缺失时
- * 退回整篇文档，保证转场不会因为标记丢失而整个失效。没有 document（单测、非浏览器上下文）时
+ * 當前活動的詳情網格根。出棧的舊網格在退出動畫期間仍留在 DOM 裡，並且帶著同樣的
+ * 卡片屬性；不限定範圍就會量到舊網格的卡片。GridView / ArtistGridView 在自己的根節點裡放了
+ * 一個 ActiveGridMarker：它（按 framer 的 useIsPresent()）只在還沒開始退出的那一層裡帶著
+ * 這個屬性，所以同一時刻只可能有一個，它的父元素就是當前那一層。標記缺失時
+ * 退回整篇文件，保證轉場不會因為標記丟失而整個失效。沒有 document（單測、非瀏覽器上下文）時
  * 返回 null。
  */
 export const activeGridRoot = (): ParentNode | null => {
@@ -323,12 +323,12 @@ export const captureClickedCard = (card: HTMLElement): CollectionMorphCapture | 
 };
 
 /**
- * 记录「用户点了哪张卡片」。返回卸载函数，所以它挂在 React effect 里，而不是模块加载时
- * 就注册一个永远不撤销的 document 监听（那种写法在每次 HMR 都会多留一个）。
+ * 記錄「使用者點了哪張卡片」。返回解除安裝函式，所以它掛在 React effect 裡，而不是模組載入時
+ * 就註冊一個永遠不撤銷的 document 監聽（那種寫法在每次 HMR 都會多留一個）。
  *
- * 监听必须是 capture 阶段：payload 里的导航快照要反映**点击之前**的状态，而 React 的
- * onClick 会在这个监听之后才更新导航 store。卡片点击只是居中/播放时导航签名不变，overlay
- * 的观察窗口会把这份采集丢掉，所以这里不需要额外判断意图。
+ * 監聽必須是 capture 階段：payload 裡的導航快照要反映**點選之前**的狀態，而 React 的
+ * onClick 會在這個監聽之後才更新導航 store。卡片點選只是居中/播放時導航簽名不變，overlay
+ * 的觀察視窗會把這份採集丟掉，所以這裡不需要額外判斷意圖。
  */
 export const attachMorphCapture = (handler: MorphCaptureHandler): (() => void) => {
     if (typeof document === 'undefined') {
@@ -343,7 +343,7 @@ export const attachMorphCapture = (handler: MorphCaptureHandler): (() => void) =
         if (!card) {
             return;
         }
-        // 歌手页的头像与简介卡不是可搬运的卡片：简介弹窗不改变导航，头像有自己的落点。
+        // 歌手頁的頭像與簡介卡不是可搬運的卡片：簡介彈窗不改變導航，頭像有自己的落點。
         if (card.closest(`[${ARTIST_INTRO_ATTR}]`)) {
             return;
         }

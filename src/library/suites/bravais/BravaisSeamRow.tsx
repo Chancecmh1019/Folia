@@ -15,20 +15,20 @@ import './bravaisSeamRow.css';
 import BravaisSeamPlayScope from './BravaisSeamPlayScope';
 
 // src/library/suites/bravais/BravaisSeamRow.tsx
-// 信息条横向时集合 / 歌手页的两套内容（缝是一道横跨视口的横条，见 bravaisSeamRow.css）：
-// - 完整信息条：上面一行是 ‹ 与面包屑、右边是过滤输入位；下面三栏——标题区域（引号 + 横排大标题，点它收成书脊）、
-//   元数据 / 简介 / 状态（放不下时在栏里滚）、播放全部｜随机 / 加入队列，下面一排图标动作格（收藏、列表、按优先级补上的
-//   集合动作、⋯；方案 C，格子数按这一栏的宽度量）。
-// - 书脊：一行——返回、折叠、横排标题（点它展开）、计数、过滤中的图标，右端播放、随机播放与展开。
-// 用的零件与竖的缝（BravaisSeamContent 的 FullSeam / SpineSeam）是同一套，只是排成一行；文案、动作、data 属性都不变，
-// 用例与读屏看到的是同一组控件。
+// 資訊條橫向時集合 / 歌手頁的兩套內容（縫是一道橫跨視口的橫條，見 bravaisSeamRow.css）：
+// - 完整資訊條：上面一行是 ‹ 與麵包屑、右邊是過濾輸入位；下面三欄——標題區域（引號 + 橫排大標題，點它收成書脊）、
+//   後設資料 / 簡介 / 狀態（放不下時在欄裡滾）、播放全部｜隨機 / 加入佇列，下面一排圖示動作格（收藏、列表、按優先順序補上的
+//   集合動作、⋯；方案 C，格子數按這一欄的寬度量）。
+// - 書脊：一行——返回、摺疊、橫排標題（點它展開）、計數、過濾中的圖示，右端播放、隨機播放與展開。
+// 用的零件與豎的縫（BravaisSeamContent 的 FullSeam / SpineSeam）是同一套，只是排成一行；文案、動作、data 屬性都不變，
+// 用例與讀屏看到的是同一組控制元件。
 
 export type BravaisSeamRowActions = {
     setLevel: (level: BravaisSeamLevel) => void;
     openList?: () => void;
 };
 
-/** 横排标题的字号：按字数收，长标题折成两行也放得下。 */
+/** 橫排標題的字號：按字數收，長標題折成兩行也放得下。 */
 const rowTitleSize = (title: string, base: number, min: number) => (
     Math.max(min, Math.min(base, Math.round(640 / Math.max(1, [...title].length))))
 );
@@ -68,7 +68,7 @@ export const BravaisSeamFullRow: React.FC<{ layer: BravaisLayer; actions: Bravai
                 <BravaisSeamTitleArea title={seam.title} fontSize={rowTitleSize(seam.title, 40, 20)} label={t('libraryBravais.seamCollapseStrip')}
                     onCollapse={collapse} row />
                 <div className="bravais-seam-row-info">
-                    {/* 歌手页的统计已是「关于艺术家」的附注：相同时元数据行不重复（过滤中是匹配数，照常显示）。 */}
+                    {/* 歌手頁的統計已是「關於藝術家」的附註：相同時後設資料行不重複（過濾中是匹配數，照常顯示）。 */}
                     {!(seam.artist?.stats && seam.artist.stats === seam.meta) && (
                         <BravaisSeamMetaLine meta={seam.meta} reload={collection?.reload} className="bravais-seam-meta" />
                     )}
@@ -113,7 +113,7 @@ export const BravaisSeamSpineRow: React.FC<{ layer: BravaisLayer; actions: Brava
             <BravaisSeamSpineTitle title={seam.title} fontSize={rowTitleSize(seam.title, 20, 15)} label={t('libraryBravais.seamRestore')}
                 onExpand={expand} />
             <BravaisSeamFlipText as="div" flipKey={seam.meta} className="bravais-seam-row-count">{seam.meta}</BravaisSeamFlipText>
-            {/* 过滤中：一个强调色的过滤图标（点它把缝临时展开、焦点进输入位）。 */}
+            {/* 過濾中：一個強調色的過濾圖示（點它把縫臨時展開、焦點進輸入位）。 */}
             {seam.filter?.query && (
                 <button type="button" className="bravais-seam-icon is-filtering" data-bravais-seam-action="filter" onClick={openBravaisFilter}
                     aria-label={seam.filter.placeholder} title={`${seam.filter.placeholder} · ${seam.filter.query}`}>
@@ -127,7 +127,7 @@ export const BravaisSeamSpineRow: React.FC<{ layer: BravaisLayer; actions: Brava
                     <Play aria-hidden />
                 </button>
             )}
-            {/* 随机播放只跟着播放出现（与 BravaisSeamPlayScope 的两半同一条规则）。 */}
+            {/* 隨機播放只跟著播放出現（與 BravaisSeamPlayScope 的兩半同一條規則）。 */}
             {seam.onPlayScope && seam.onShuffleScope && (
                 <button type="button" className="bravais-seam-icon" data-bravais-seam-action="shuffle-scope" onClick={seam.onShuffleScope}
                     aria-label={t('playlist.shufflePlay')} title={t('playlist.shufflePlay')}>

@@ -17,7 +17,7 @@ const readJson = file => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file,
 const shown = (value, digits = 0) => (typeof value === 'number' ? value.toFixed(digits).replace(/^-(0(?:\.0+)?)$/, '$1') : '—');
 
 /**
- * "中位数（最小～最大）" of one number of a summary; "—" when it was never measured. `expected` is
+ * "中位數（最小～最大）" of one number of a summary; "—" when it was never measured. `expected` is
  * the count the table gives for the row or the column: a cell that rests on fewer says on how many.
  */
 const cell = (summary, name, digits = 0, expected = null) => {
@@ -306,7 +306,7 @@ export const writeAppReport = (folder, file) => {
             push(notesOf('切页面', profile, result));
             return;
         }
-        // 内容到齐 only exists for the switches that wait for something: no count is expected of the others.
+        // 內容到齊 only exists for the switches that wait for something: no count is expected of the others.
         push(table(['切换', '次数', '第一帧', '内容到齐', '停稳', '最长任务', '帧间隔 p95', '最长一帧', '超两帧时间的帧数'],
             result.switches.map(entry => [
                 SWITCH_LABEL[entry.id] ?? entry.id,

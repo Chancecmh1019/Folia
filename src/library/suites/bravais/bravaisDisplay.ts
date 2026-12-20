@@ -20,63 +20,63 @@ import {
 } from './bravaisLook';
 
 // src/library/suites/bravais/bravaisDisplay.ts
-// 墙上此刻显示的是哪一层、每个 slot 显示哪一项（纯计算）。无限拼贴按起点 slot 求循环偏移（起点磁贴是第 1 项，
-// 条目数变了重新求）；有限拼贴（过滤）在 B7 接 finiteWall 的 rank→slot。
-// 换层 / 数据变化时 stage 对已渲染的 slot 逐个比较前后显示的条目 key，交给 wall 的 planFlip 排翻牌。
+// 牆上此刻顯示的是哪一層、每個 slot 顯示哪一項（純計算）。無限拼貼按起點 slot 求迴圈偏移（起點磁貼是第 1 項，
+// 條目數變了重新求）；有限拼貼（過濾）在 B7 接 finiteWall 的 rank→slot。
+// 換層 / 資料變化時 stage 對已渲染的 slot 逐個比較前後顯示的條目 key，交給 wall 的 planFlip 排翻牌。
 
 /**
- * 一次翻牌在单张磁贴上的安排：转到 90° 时换成 `to`（null = 墙面）。B9：`wave` 表示这是整墙出场 → 入场
- * （bravaisWallWave）——delay 是出场开始的时刻，inDelay 是落回开始的时刻（都从这次转场开始算）。
+ * 一次翻牌在單張磁貼上的安排：轉到 90° 時換成 `to`（null = 牆面）。B9：`wave` 表示這是整牆出場 → 入場
+ * （bravaisWallWave）——delay 是出場開始的時刻，inDelay 是落回開始的時刻（都從這次轉場開始算）。
  */
 export type BravaisFlipStep = { token: number; to: string | null; delay: number; direction: -1 | 1; wave?: { inDelay: number } };
 
 /**
- * B11 整墙入场（从搜索页 / 播放页打开集合，下面没有首页墙）：没有出场段——磁贴立刻换成新内容、保持抬起，按离视口
- * 左上角（corner，世界坐标）的对角线距离错开落回（bravaisWallWave 的 getWaveStagger）。刚挂载的磁贴同样按它落回，
- * 所以不依赖换层那一刻渲染着哪些 slot（stage 刚挂载时还没有）。reduced：降低动态效果时换成 0.18s 淡入、不错开。
+ * B11 整牆入場（從搜尋頁 / 播放頁開啟集合，下面沒有首頁牆）：沒有出場段——磁貼立刻換成新內容、保持抬起，按離視口
+ * 左上角（corner，世界座標）的對角線距離錯開落回（bravaisWallWave 的 getWaveStagger）。剛掛載的磁貼同樣按它落回，
+ * 所以不依賴換層那一刻渲染著哪些 slot（stage 剛掛載時還沒有）。reduced：降低動態效果時換成 0.18s 淡入、不錯開。
  */
 export type BravaisEntrance = {
     token: number;
     corner: { left: number; top: number };
-    /** performance.now() 时刻；until 之后挂载的磁贴不再入场。 */
+    /** performance.now() 時刻；until 之後掛載的磁貼不再入場。 */
     startedAt: number;
     until: number;
     reduced: boolean;
-    /** 只有之后挂载的磁贴落回，已经在墙上的不动（探索页的 section 补到时原地重排，见 isGrownExploreShape）。 */
+    /** 只有之後掛載的磁貼落回，已經在牆上的不動（探索頁的 section 補到時原地重排，見 isGrownExploreShape）。 */
     mountsOnly?: boolean;
 };
 
-/** 墙上最近一次换层（B11）：种类与序号，stage 根节点据此标记（探针数「返回只翻一次」）。first 是 stage 挂载时直接画出。 */
+/** 牆上最近一次換層（B11）：種類與序號，stage 根節點據此標記（探針數「返回只翻一次」）。first 是 stage 掛載時直接畫出。 */
 export type BravaisShift = { kind: BravaisShiftKind | 'first'; seq: number };
 
 export type BravaisDisplay = {
     layer: BravaisLayer;
-    /** 墙的形状（bravaisWallShape）：slot 在哪、显示第几项。按层的 shape 与起点 slot 定。 */
+    /** 牆的形狀（bravaisWallShape）：slot 在哪、顯示第幾項。按層的 shape 與起點 slot 定。 */
     shape: BravaisWallShape;
-    /** 无限拼贴的起点 slot（显示第 1 项）；没有就以 0 为偏移。 */
+    /** 無限拼貼的起點 slot（顯示第 1 項）；沒有就以 0 為偏移。 */
     startSlotKey: string | null;
     wrapOffset: number;
-    /** 换层翻牌：slot key → 这张磁贴怎么翻。没有翻牌时为空。 */
+    /** 換層翻牌：slot key → 這張磁貼怎麼翻。沒有翻牌時為空。 */
     flips: ReadonlyMap<string, BravaisFlipStep>;
     flipToken: number;
-    /** B7：过滤时的有限拼贴（严格 rank）；null / 缺省是无限拼贴。 */
+    /** B7：過濾時的有限拼貼（嚴格 rank）；null / 預設是無限拼貼。 */
     finite?: BravaisFiniteState | null;
-    /** B7：remove-entry 的第一段——这些条目先翻成墙面，后面的 rank 再前移（展示层按住旧帧）。 */
+    /** B7：remove-entry 的第一段——這些條目先翻成牆面，後面的 rank 再前移（展示層按住舊幀）。 */
     hiddenKeys?: ReadonlySet<string>;
-    /** 透光档位（B6b③）：决定空 slot 是窗还是空画框、全透明档的内容磁贴透不透。 */
+    /** 透光檔位（B6b③）：決定空 slot 是窗還是空畫框、全透明檔的內容磁貼透不透。 */
     look: LibraryWallLook;
     /**
-     * 部分透明的结构窗：每块保留几个 slot（rank→slot 跳过它们）；其余档位为 0。无限拼贴的周期 / 偏移、有限拼贴的规划
-     * （`finite` 须用同一个 k 规划，见 planBravaisFinite）与反查 slot 都按它跳过窗位。
+     * 部分透明的結構窗：每塊保留幾個 slot（rank→slot 跳過它們）；其餘檔位為 0。無限拼貼的週期 / 偏移、有限拼貼的規劃
+     * （`finite` 須用同一個 k 規劃，見 planBravaisFinite）與反查 slot 都按它跳過窗位。
      */
     reservedPerBlock: number;
-    /** B11：这一层是整墙入场进来的（数据更新沿用到入场放完）。 */
+    /** B11：這一層是整牆入場進來的（資料更新沿用到入場放完）。 */
     entrance?: BravaisEntrance | null;
-    /** B11：最近一次换层（数据更新沿用）。 */
+    /** B11：最近一次換層（資料更新沿用）。 */
     shift?: BravaisShift | null;
 };
 
-/** 无限拼贴的循环周期按多少条算（补页期间是上游总数，见 BravaisLayerWall.periodCount）。 */
+/** 無限拼貼的迴圈週期按多少條算（補頁期間是上游總數，見 BravaisLayerWall.periodCount）。 */
 export const layerPeriodCount = (layer: BravaisLayer) => Math.max(layer.items.length, layer.wall?.periodCount ?? 0);
 
 const NO_FLIPS: ReadonlyMap<string, BravaisFlipStep> = new Map();
@@ -85,15 +85,15 @@ const wallSlotKeyOf = (slot: Pick<WallSlot, 'column' | 'row' | 'slotIndex'> & { 
     slot.key ?? wallSlotKey(slot.column, slot.row, slot.slotIndex)
 );
 
-/** 起点 slot 的循环偏移；条目数变了要重新求（B5：层里存起点 slot，不只存偏移）。 */
+/** 起點 slot 的迴圈偏移；條目數變了要重新求（B5：層裡存起點 slot，不只存偏移）。 */
 export const resolveWrapOffset = (startSlotKey: string | null, itemCount: number, reservedPerBlock = 0) => {
     const address = startSlotKey ? parseWallSlotKey(startSlotKey) : null;
     return getStartWrapOffset(address, itemCount, reservedPerBlock);
 };
 
 /**
- * 一层在墙上的显示。`wallLook` 缺省为实色（没有窗）；部分透明时内容跳过每块的结构窗，起点 slot 若恰好是窗就挪到
- * 同块最近的非窗 slot（起点磁贴不落在窗上）。
+ * 一層在牆上的顯示。`wallLook` 預設為實色（沒有窗）；部分透明時內容跳過每塊的結構窗，起點 slot 若恰好是窗就挪到
+ * 同塊最近的非窗 slot（起點磁貼不落在窗上）。
  */
 export const createBravaisDisplay = (
     layer: BravaisLayer,
@@ -102,7 +102,7 @@ export const createBravaisDisplay = (
     wallLook: BravaisWallLook = SOLID_WALL_LOOK,
 ): BravaisDisplay => {
     const shape = resolveLayerShape(layer.shape, startSlotKey);
-    // 结构窗只开在块上（探索形状的地按 section 切座位，没有窗位）。
+    // 結構窗只開在塊上（探索形狀的地按 section 切座位，沒有窗位）。
     const reservedPerBlock = shape === BRAVAIS_BLOCK_SHAPE ? resolveReservedPerBlock(wallLook) : 0;
     const start = shape === BRAVAIS_BLOCK_SHAPE ? resolveStartSlotKey(startSlotKey, reservedPerBlock) : exploreStartKey(shape, startSlotKey);
     return {
@@ -117,20 +117,20 @@ export const createBravaisDisplay = (
     };
 };
 
-/** 显示用的透光偏好是不是已经是这一份（换档 / 换窗数走同一层的数据更新）。 */
+/** 顯示用的透光偏好是不是已經是這一份（換檔 / 換窗數走同一層的資料更新）。 */
 export const isDisplayedWallLook = (display: BravaisDisplay, wallLook: BravaisWallLook) => (
     display.look === wallLook.look
     && display.reservedPerBlock === (display.shape === BRAVAIS_BLOCK_SHAPE ? resolveReservedPerBlock(wallLook) : 0)
 );
 
-/** 一个 slot 显示的条目；墙面（空画框）为 null。 */
+/** 一個 slot 顯示的條目；牆面（空畫框）為 null。 */
 export const resolveSlotItem = (display: BravaisDisplay | null, slot: Pick<WallSlot, 'column' | 'row' | 'slotIndex'>): BravaisItem | null => {
     if (!display) return null;
     const { items } = display.layer;
     if (items.length === 0) return null;
-    // B7：有限拼贴按 rank 取（rank ≥ 条目数是墙面）；无限拼贴的周期可能大于条目数（补页中），超出的位置是墙面。
-    // B6b③：两种拼贴都跳过部分透明的结构窗（有限拼贴的 rank 顺序本身就不含窗位；无限拼贴的窗位是 null）。
-    // 探索形状：slot 显示第几项由它所在的地与座位定（bravaisWallShape）。
+    // B7：有限拼貼按 rank 取（rank ≥ 條目數是牆面）；無限拼貼的週期可能大於條目數（補頁中），超出的位置是牆面。
+    // B6b③：兩種拼貼都跳過部分透明的結構窗（有限拼貼的 rank 順序本身就不含窗位；無限拼貼的窗位是 null）。
+    // 探索形狀：slot 顯示第幾項由它所在的地與座位定（bravaisWallShape）。
     const index = display.finite
         ? resolveFiniteRank(display.finite, { key: wallSlotKeyOf(slot) })
         : display.shape.entryAt
@@ -142,12 +142,12 @@ export const resolveSlotItem = (display: BravaisDisplay | null, slot: Pick<WallS
 
 export const resolveSlotItemKey = (display: BravaisDisplay | null, slot: WallSlot) => resolveSlotItem(display, slot)?.key ?? null;
 
-/** 一个 slot 的内容与种类（透光：没有内容的 slot 是窗还是空画框）。 */
+/** 一個 slot 的內容與種類（透光：沒有內容的 slot 是窗還是空畫框）。 */
 export const resolveSlotFace = (
     display: BravaisDisplay | null,
     slot: Pick<WallSlot, 'column' | 'row' | 'slotIndex'>,
 ): { item: BravaisItem | null; kind: BravaisTileKind } => {
-    // 探索形状的 section 标题：一张只有字的磁贴（不是条目，点它、键盘走位都不落在它上面）。
+    // 探索形狀的 section 標題：一張只有字的磁貼（不是條目，點它、鍵盤走位都不落在它上面）。
     const section = display ? display.shape.headingAt(slot) : null;
     if (section !== null) {
         const heading = display?.layer.shape?.headings[section] ?? null;
@@ -161,13 +161,13 @@ export const resolveSlotFace = (
     return { item: null, kind: resolveEmptySlotKind(display.look, reserved, display.layer.mode) };
 };
 
-/** 翻牌比较用的「面」的身份（不考虑聚焦卡：换层与换档都会先收起它）。 */
+/** 翻牌比較用的「面」的身份（不考慮聚焦卡：換層與換檔都會先收起它）。 */
 export const resolveSlotFaceKey = (display: BravaisDisplay | null, slot: WallSlot): string | null => {
     const { item, kind } = resolveSlotFace(display, slot);
     return bravaisFaceKey(item?.key ?? null, kind, isSeeThroughFace(display?.look ?? 'solid', kind, false));
 };
 
-/** 换显示前后，已渲染的 slot 各显示什么（交给 planFlip）。比较的是「面」：开窗、关窗、透不透也算变化。 */
+/** 換顯示前後，已渲染的 slot 各顯示什麼（交給 planFlip）。比較的是「面」：開窗、關窗、透不透也算變化。 */
 export const diffDisplays = (
     before: BravaisDisplay | null,
     after: BravaisDisplay,
@@ -183,13 +183,13 @@ export const toFlipSteps = (token: number, plan: FlipPlan): ReadonlyMap<string, 
     return new Map(plan.flips.map(step => [step.key, { token, to: step.to, delay: step.delay, direction: step.direction }]));
 };
 
-/** 整墙出场 / 入场的计划 → 每张磁贴的安排（B9：换首页页签）。 */
+/** 整牆出場 / 入場的計劃 → 每張磁貼的安排（B9：換首頁頁籤）。 */
 export const toWaveSteps = (token: number, plan: WallWavePlan): ReadonlyMap<string, BravaisFlipStep> => {
     if (plan.steps.length === 0) return NO_FLIPS;
     return new Map(plan.steps.map(step => [step.key, { token, to: step.to, delay: step.outDelay, direction: 1, wave: { inDelay: step.inDelay } }]));
 };
 
-/** 离一个世界点最近的 slot（没有起点的层用缝点定起点；第一次按方向键落在离缝最近的磁贴）。 */
+/** 離一個世界點最近的 slot（沒有起點的層用縫點定起點；第一次按方向鍵落在離縫最近的磁貼）。 */
 export const findNearestSlot = <T extends Pick<WallSlot, 'centerX' | 'centerY'>>(
     slots: readonly T[],
     point: { x: number; y: number },
@@ -208,15 +208,15 @@ export const findNearestSlot = <T extends Pick<WallSlot, 'centerX' | 'centerY'>>
     return best;
 };
 
-/** 翻牌的起点：push 是被点的磁贴（起点磁贴），其余（back、换页签、数据到达）是缝点。 */
+/** 翻牌的起點：push 是被點的磁貼（起點磁貼），其餘（back、換頁籤、資料到達）是縫點。 */
 export const pointOrigin = (point: { x: number; y: number }): FlipOrigin => ({ kind: 'point', x: point.x, y: point.y });
 
 /**
- * 单张磁贴怎么从「正在显示的」换到「该显示的」（翻牌状态机的纯部分）：
- * - none：内容没变（同一 key 的数据更新就地刷新）；
- * - flip：这次翻牌安排了它、目标正是现在该显示的那一项——转到 90° 时换（整墙波次是抬起 → 落回）；
- * - fade：同上，但降低了动态效果（B11）：淡出 → 换内容 → 淡入，合计 0.18s，不错开；
- * - swap：其余（屏外、超出 400 张上限、目标又变了）直接换。
+ * 單張磁貼怎麼從「正在顯示的」換到「該顯示的」（翻牌狀態機的純部分）：
+ * - none：內容沒變（同一 key 的資料更新就地重新整理）；
+ * - flip：這次翻牌安排了它、目標正是現在該顯示的那一項——轉到 90° 時換（整牆波次是抬起 → 落回）；
+ * - fade：同上，但降低了動態效果（B11）：淡出 → 換內容 → 淡入，合計 0.18s，不錯開；
+ * - swap：其餘（屏外、超出 400 張上限、目標又變了）直接換。
  */
 export const resolveTileTransition = (
     shownKey: string | null,
@@ -230,8 +230,8 @@ export const resolveTileTransition = (
 };
 
 /**
- * 离一个世界点最近、显示着某一项的 slot（无限拼贴上同一项有好几份）：只在周围 `radius` 圈块里找（原型的 locateNowPlaying），
- * 找不到就是 null（那一项不在这一层，或离得太远）。块按显示的形状取。
+ * 離一個世界點最近、顯示著某一項的 slot（無限拼貼上同一項有好幾份）：只在周圍 `radius` 圈塊裡找（原型的 locateNowPlaying），
+ * 找不到就是 null（那一項不在這一層，或離得太遠）。塊按顯示的形狀取。
  */
 export const findItemSlotNear = (
     display: BravaisDisplay | null,
@@ -257,7 +257,7 @@ export const findItemSlotNear = (
 
 const NO_REFLOW: ReadonlyMap<string, WallSlot> = new Map();
 
-/** 聚焦卡展开时它所在块的新矩形（slot key → 矩形；块是 12 个，探索形状的地是它的座位与标题）。 */
+/** 聚焦卡展開時它所在塊的新矩形（slot key → 矩形；塊是 12 個，探索形狀的地是它的座位與標題）。 */
 export const resolveFocusReflow = (expandedSlotKey: string | null, shape: BravaisWallShape = BRAVAIS_BLOCK_SHAPE): ReadonlyMap<string, WallSlot> => {
     const address = expandedSlotKey ? parseWallSlotKey(expandedSlotKey) : null;
     if (!address) return NO_REFLOW;

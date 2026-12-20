@@ -1,7 +1,7 @@
 import type { PaperShaderElement } from '@paper-design/shaders';
 
 // src/utils/paperShaderUniforms.ts
-// paper-shaders 的 uniform 写入：shader 自己在跑帧循环时只写值、不当场重画，避免每帧画两遍全屏。
+// paper-shaders 的 uniform 寫入：shader 自己在跑幀迴圈時只寫值、不當場重畫，避免每幀畫兩遍全屏。
 
 export type PaperShaderMount = NonNullable<PaperShaderElement['paperShaderMount']>;
 export type PaperShaderUniforms = Parameters<PaperShaderMount['setUniforms']>[0];

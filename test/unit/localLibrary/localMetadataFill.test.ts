@@ -188,7 +188,7 @@ describe('local metadata fill', () => {
         });
     });
 
-    // 中-1：补成一首不再整表通知；改了的按批报 id，队列跑完再整体通知一次；字段没变的不通知。
+    // 中-1：補成一首不再整表通知；改了的按批報 id，佇列跑完再整體通知一次；欄位沒變的不通知。
     it('tells the views of changed songs in a batch, once in full when it runs dry, and not of unchanged ones', async () => {
         await assignImportedSongs([fromFileName('a'), fromFileName('b'), fromFileName('c')]);
         vi.mocked(fillLocalSongMetadataOnline).mockImplementation(async song => ({
@@ -214,7 +214,7 @@ describe('local metadata fill', () => {
         expect(notifyLocalMusicUpdated).not.toHaveBeenCalled();
     });
 
-    // 中-4(a)：还原先让队列放弃涉及的歌：在跑的 abort，排队的移出；别的歌照跑。
+    // 中-4(a)：還原先讓佇列放棄涉及的歌：在跑的 abort，排隊的移出；別的歌照跑。
     it('lets go of the songs being restored before writing, and keeps the others', async () => {
         await assignImportedSongs(['a', 'b', 'c', 'd', 'e'].map(id => fromFileName(id)));
         const signals = new Map<string, AbortSignal>();

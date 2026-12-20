@@ -78,9 +78,9 @@ export const createLyricsSetter = (
             cachedNeteaseChorus = null;
         }
 
-        // 通用过滤是用户的显式指令，先跑；staff 策略只处理它没删掉的开头块。
-        // 歌词行整体就是“纯音乐，请欣赏”这类提示语时按无歌词处理（与 provider 判为纯音乐时一致），
-        // 让 visualizer 走纯音乐路径，而不是把提示语当歌词渲染。provider 没覆盖到的来源（本地、QQ 等）靠这里兜底。
+        // 通用過濾是使用者的顯式指令，先跑；staff 策略只處理它沒刪掉的開頭塊。
+        // 歌詞行整體就是“純音樂，請欣賞”這類提示語時按無歌詞處理（與 provider 判為純音樂時一致），
+        // 讓 visualizer 走純音樂路徑，而不是把提示語當歌詞渲染。provider 沒覆蓋到的來源（本地、QQ 等）靠這裡兜底。
         let processed = nextLyrics && isPureMusicLyricLines(nextLyrics.lines)
             ? null
             : applyLyricStaffPolicy(applyLyricLineRules(nextLyrics, compiledLineRules), staffOptions);

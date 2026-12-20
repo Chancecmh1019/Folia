@@ -52,7 +52,7 @@ describe('buildHomeSurfacePresentation', () => {
         });
     });
 
-    // 2026-10-09：设置弹窗盖在首页上时资料库原地留着——挂着、显示在半透明遮罩下面，只是不可交互。
+    // 2026-10-09：設定彈窗蓋在首頁上時資料庫原地留著——掛著、顯示在半透明遮罩下面，只是不可互動。
     it('keeps Home mounted and visible, but not interactive, under the settings dialog', () => {
         expect(buildHomeSurfacePresentation({
             currentView: 'home',

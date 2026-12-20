@@ -6,13 +6,13 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/player/playerPage.surface.tsx
-// 播放页整屏：歌词铺在中间，控制条浮在底部，侧边手柄贴右缘且和控制条底边对齐。
+// 播放頁整屏：歌詞鋪在中間，控制條浮在底部，側邊手柄貼右緣且和控制條底邊對齊。
 //
-// 画成整屏而不是一张居中的卡片，是因为这一章要讲的就是「什么东西在哪」——
-// 手柄贴的是屏幕右缘、不是某张卡片的右缘，摆成卡片就把这件事讲错了。
+// 畫成整屏而不是一張居中的卡片，是因為這一章要講的就是「什麼東西在哪」——
+// 手柄貼的是螢幕右緣、不是某張卡片的右緣，擺成卡片就把這件事講錯了。
 //
-// 命令窗口、执行模式、展开的控制面板都是结果层：一进场就摆在屏幕上的话，
-// 字幕说「按 S 打开命令窗口」就成了旁白。
+// 命令視窗、執行模式、展開的控制面板都是結果層：一進場就擺在螢幕上的話，
+// 字幕說「按 S 開啟命令視窗」就成了旁白。
 
 type PonderPlayerPageSurfaceProps = {
     accent: string;
@@ -24,8 +24,8 @@ type PonderPlayerPageSurfaceProps = {
 const LYRIC_WIDTHS = [72, 96, 58, 84, 44];
 
 /**
- * 命令窗口的外壳：几条结果加一条搜索行。两个结果层都套它，窗口本身才不会长出两个样子。
- * 它是从控制条长出来的，所以搜索行在底、落在控制条的位置上。
+ * 命令視窗的外殼：幾條結果加一條搜尋行。兩個結果層都套它，視窗本身才不會長出兩個樣子。
+ * 它是從控制條長出來的，所以搜尋行在底、落在控制條的位置上。
  */
 const PaletteFrame: React.FC<{
     line: string;
@@ -67,7 +67,7 @@ const PonderPlayerPageSurface: React.FC<PonderPlayerPageSurfaceProps> = ({
                 ))}
             </div>
 
-            {/* 手柄背后那条滑轨常态是看不见的，画成虚线：它在那里，只是还没显出来。 */}
+            {/* 手柄背後那條滑軌常態是看不見的，畫成虛線：它在那裡，只是還沒顯出來。 */}
             <div
                 data-ponder-player-track
                 className="rounded-full border border-dashed"
@@ -100,8 +100,8 @@ const PonderPlayerPageSurface: React.FC<PonderPlayerPageSurfaceProps> = ({
             </div>
         </PonderSurfaceBase>
 
-        {/* 按 S、滑手柄、点控制条空白处或触屏点右缘，几条路开的是同一个窗口。
-            结果倒着排：第一名（亮着的那条）贴着底部的搜索行。 */}
+        {/* 按 S、滑手柄、點控制條空白處或觸屏點右緣，幾條路開的是同一個視窗。
+            結果倒著排：第一名（亮著的那條）貼著底部的搜尋行。 */}
         <PonderSurfaceStateLayer state="palette-open" registerStateNode={registerStateNode} className="bg-zinc-950/55">
             <PaletteFrame line={line} outline={outline}>
                 <div className="flex flex-1 flex-col justify-evenly pb-[3%]">
@@ -125,13 +125,13 @@ const PonderPlayerPageSurface: React.FC<PonderPlayerPageSurfaceProps> = ({
             </PaletteFrame>
         </PonderSurfaceStateLayer>
 
-        {/* 按 Esc 关掉命令窗口：一块空层顶掉 palette-open。结果层只能淡入、不能退回 base，
-            要让窗口「关上」只能用替换。执行模式必须从这一屏进入 —— 窗口开着时按冒号只会打进输入框。 */}
+        {/* 按 Esc 關掉命令視窗：一塊空層頂掉 palette-open。結果層只能淡入、不能退回 base，
+            要讓視窗「關上」只能用替換。執行模式必須從這一屏進入 —— 視窗開著時按冒號只會打進輸入框。 */}
         <PonderSurfaceStateLayer state="palette-closed" registerStateNode={registerStateNode} replaces="palette-open">
             {null}
         </PonderSurfaceStateLayer>
 
-        {/* 执行模式：输入行变成一个冒号提示，下面列的是「一个键一条命令」。 */}
+        {/* 執行模式：輸入行變成一個冒號提示，下面列的是「一個鍵一條命令」。 */}
         <PonderSurfaceStateLayer state="execute-mode" registerStateNode={registerStateNode} replaces="palette-open" className="bg-zinc-950/55">
             <PaletteFrame line={line} outline={outline}>
                 <div data-ponder-player-execute-mode className="flex flex-1 flex-col justify-evenly pb-[3%]">
@@ -152,7 +152,7 @@ const PonderPlayerPageSurface: React.FC<PonderPlayerPageSurfaceProps> = ({
             </PaletteFrame>
         </PonderSurfaceStateLayer>
 
-        {/* 右侧面板展开：手柄退场，面板从它上方长出来。打开时是封面页：大封面、歌名歌手专辑、一行动作，最底下一排标签。 */}
+        {/* 右側面板展開：手柄退場，面板從它上方長出來。開啟時是封面頁：大封面、歌名歌手專輯、一行動作，最底下一排標籤。 */}
         <PonderSurfaceStateLayer state="panel-open" registerStateNode={registerStateNode}>
             <div
                 data-ponder-player-panel

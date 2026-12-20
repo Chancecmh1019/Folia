@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { CommandPaletteContext } from '@/components/command-palette/types';
 
 // test/unit/settings/libraryGridOnlySettings.test.ts
-// 设置里只对一种资料库界面起作用的项，在别的界面下不出现：首页卡片样式、记住首页卡片位置、「网格卡片」整组、
-// 海报墙按钮的滑动去向只在网格生效时出现；正在播放卡片的「在首页显示」在 bravais（墙）下不出现（卡片在墙上常在）。
-// 这里钉住设置搜索与对应命令的可用性，页面本身与它们读同一个谓词。
+// 設定裡只對一種資料庫介面起作用的項，在別的介面下不出現：首頁卡片樣式、記住首頁卡片位置、「網格卡片」整組、
+// 海報牆按鈕的滑動去向只在網格生效時出現；正在播放卡片的「在首頁顯示」在 bravais（牆）下不出現（卡片在牆上常在）。
+// 這裡釘住設定搜尋與對應命令的可用性，頁面本身與它們讀同一個謂詞。
 
 const echo = (key: string) => key;
 

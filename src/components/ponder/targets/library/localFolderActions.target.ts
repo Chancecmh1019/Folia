@@ -2,13 +2,13 @@ import { LOCAL_FOLDER_ACTIONS_GEOMETRY as G } from '../../surfaces/library/gridV
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/library/localFolderActions.target.ts
-// 集合页信息面板底部那一列来源专属动作。
+// 集合頁資訊面板底部那一列來源專屬動作。
 //
-// 这一列的内容完全取决于打开的是什么集合：本地文件夹有重扫和整理 tag，本地歌单有导出，
-// 本地专辑/艺人有编辑实体 —— 判据见 library/core/collection/collectionSurface.ts。
-// 在线与 Navidrome 集合由 onlineCollectionActions target 单独说明，避免混淆来源能力。
+// 這一列的內容完全取決於開啟的是什麼集合：本地資料夾有重掃和整理 tag，本地歌單有匯出，
+// 本地專輯/藝人有編輯實體 —— 判據見 library/core/collection/collectionSurface.ts。
+// 線上與 Navidrome 集合由 onlineCollectionActions target 單獨說明，避免混淆來源能力。
 //
-// 最后那颗红的会删东西，而它和上面几颗只差一个颜色。
+// 最後那顆紅的會刪東西，而它和上面幾顆只差一個顏色。
 
 const panel = {
     kind: 'synthetic',
@@ -30,7 +30,7 @@ const anchors = {
     remove: region(G.remove, 'ponder.anchors.localFolderActions.remove'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：这一列有什么取决于你打开的是什么。 */
+/** 第一章：這一列有什麼取決於您開啟的是什麼。 */
 const whatIsHere: PonderSceneScript = {
     id: 'local-folder-actions-list',
     titleKey: 'ponder.scenes.localFolderActionsList',
@@ -55,7 +55,7 @@ const whatIsHere: PonderSceneScript = {
     ],
 };
 
-/** 第二章：重扫和整理 tag —— 两颗名字都不自解释的。 */
+/** 第二章：重掃和整理 tag —— 兩顆名字都不自解釋的。 */
 const maintenance: PonderSceneScript = {
     id: 'local-folder-actions-maintenance',
     titleKey: 'ponder.scenes.localFolderActionsMaintenance',
@@ -80,7 +80,7 @@ const maintenance: PonderSceneScript = {
     ],
 };
 
-/** 第三章：红的那颗。会删东西，所以单独一章。 */
+/** 第三章：紅的那顆。會刪東西，所以單獨一章。 */
 const deletion: PonderSceneScript = {
     id: 'local-folder-actions-delete',
     titleKey: 'ponder.scenes.localFolderActionsDelete',

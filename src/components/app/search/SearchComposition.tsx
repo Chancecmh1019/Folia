@@ -3,20 +3,20 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { SearchKind } from '../../../stores/useSearchNavigationStore';
 
 // src/components/app/search/SearchComposition.tsx
-// 搜索页底下的至上主义构图（只是装饰，屏幕阅读器跳过）。几何形的站位按搜的种类换（search.css 的 data-search-kind），
-// 换种类时移过去；挂上时依次飞入。竖排的碎字是正在搜的词。换来源时整幅构图转到那个来源的站位，同时一道墨色宽带
-// 和一条强调色细线斜着扫过一次（search.css 的 .search-sweep）；降低动态效果时没有扫带，站位直接落下。
+// 搜尋頁底下的至上主義構圖（只是裝飾，螢幕閱讀器跳過）。幾何形的站位按搜的種類換（search.css 的 data-search-kind），
+// 換種類時移過去；掛上時依次飛入。豎排的碎字是正在搜的詞。換來源時整幅構圖轉到那個來源的站位，同時一道墨色寬頻
+// 和一條強調色細線斜著掃過一次（search.css 的 .search-sweep）；降低動態效果時沒有掃帶，站位直接落下。
 
 type SearchCompositionProps = {
     kind: SearchKind;
     query: string;
-    /** 选着的来源：变了就扫一次。 */
+    /** 選著的來源：變了就掃一次。 */
     source: string;
-    /** 它在来源列表里排第几：按它挑整幅构图的站位。 */
+    /** 它在來源列表裡排第幾：按它挑整幅構圖的站位。 */
     sourceIndex: number;
 };
 
-// 整幅构图的几种站位（转角、横移、竖移），按来源的位置轮流用；第一个来源是原位。
+// 整幅構圖的幾種站位（轉角、橫移、豎移），按來源的位置輪流用；第一個來源是原位。
 const STAGE_POSES: ReadonlyArray<{ turn: number; x: number; y: number }> = [
     { turn: 0, x: 0, y: 0 },
     { turn: -5, x: -3, y: 2 },
@@ -25,7 +25,7 @@ const STAGE_POSES: ReadonlyArray<{ turn: number; x: number; y: number }> = [
 ];
 
 const SearchComposition: React.FC<SearchCompositionProps> = ({ kind, query, source, sourceIndex }) => {
-    // 挂上时不扫（那时有飞入），来源换了才扫：每换一次换一个 key，扫带重新挂上、动画重新放。
+    // 掛上時不掃（那時有飛入），來源換了才掃：每換一次換一個 key，掃帶重新掛上、動畫重新放。
     const [sweep, setSweep] = useState(0);
     const shownSource = useRef(source);
     useEffect(() => {

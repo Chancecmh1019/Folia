@@ -4,10 +4,10 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/settings/libraryWallLookSettings.test.ts
-// 主页与歌单页的「Bravais 墙面」分组（pages/BravaisWallGroup）与其中的透光设置（B6b②）：整组只在生效 suite 是 bravais
-// 时渲染，设置搜索也只在那时列出它；透光三档单选，部分透明时才出现 1–6 档的每块窗数（行下写着占比）；集合叠页边是
-// 一个开关（默认开）；点击都写进 useLibraryWallLookStore。谓词本身在 bravaisLibraryActive.test 里测，这里用替身控制它；
-// 文案用 key 原样输出。
+// 主頁與歌單頁的「Bravais 牆面」分組（pages/BravaisWallGroup）與其中的透光設定（B6b②）：整組只在生效 suite 是 bravais
+// 時渲染，設定搜尋也只在那時列出它；透光三檔單選，部分透明時才出現 1–6 檔的每塊窗數（行下寫著佔比）；集合疊頁邊是
+// 一個開關（預設開）；點選都寫進 useLibraryWallLookStore。謂詞本身在 bravaisLibraryActive.test 裡測，這裡用替身控制它；
+// 文案用 key 原樣輸出。
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

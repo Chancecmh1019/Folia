@@ -297,7 +297,7 @@ const UnifiedPanel: React.FC<UnifiedPanelProps> = ({
         locatePlayingSong();
     };
 
-    // 关闭面板并导航回首页，同时打开设置页面
+    // 關閉面板並導航回首頁，同時開啟設定頁面
     const handleOpenSettings = () => {
         onToggle();
         onOpenSettings?.();
@@ -437,7 +437,7 @@ const UnifiedPanel: React.FC<UnifiedPanelProps> = ({
                         onMoveSongToEnd={onMoveSongToEnd}
                         onMoveSongToNext={onMoveSongToNext}
                         onOpenLattice={queue.onOpenLattice}
-                        // 在速记簿里展开队列：面板收起来，让开给展开的速记簿画布。
+                        // 在速記簿裡展開佇列：面板收起來，讓開給展開的速記簿畫布。
                         onOpenScratchpadQueue={() => {
                             openScratchpadQueueCanvas();
                             onToggle();

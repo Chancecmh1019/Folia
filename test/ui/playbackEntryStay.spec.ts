@@ -3,14 +3,14 @@ import { installBaseState, localImportFixture, mockKugouApi, openApp } from './h
 import { APP_VERSION, GUIDE_VERSION_STORAGE_KEY, waitForAppMounted } from '../helpers/appState';
 
 // test/ui/playbackEntryStay.spec.ts
-// 实测反馈 fb3 在真实应用里的接缝（组件探针只记账，到不了这一层：真实的 playSong → navigateToPlaybackView、history、
-// 离开首页后 stage 卸载再挂载）：
-// - bravais：从墙上播放 → 播放页 → 返回，那首歌的聚焦卡是展开的；正在播放的卡上「进入」按设置去 Lattice / 播放页
-//   （留在原处时去播放页）；「留在原处」下立即播放不跳转、卡片保持展开、播放键变成暂停 / 继续。
-// - 网格：「留在原处」下点卡片播放不跳转，那张卡的播放键变成暂停 / 继续。
-// - 设置页「播放后进入的视图」的第三个选项与命令面板的对应命令。
-// 数据是导入的本地曲库（一首「Test Artist - Midnight Train」）。假音频放不出声，播放状态停在非播放（卡片画「继续」）；
-// 用例需要「在播」时直接写播放 store。
+// 實測意見回饋 fb3 在真實應用裡的接縫（元件探針只記賬，到不了這一層：真實的 playSong → navigateToPlaybackView、history、
+// 離開首頁後 stage 解除安裝再掛載）：
+// - bravais：從牆上播放 → 播放頁 → 返回，那首歌的聚焦卡是展開的；正在播放的卡上「進入」按設定去 Lattice / 播放頁
+//   （留在原處時去播放頁）；「留在原處」下立即播放不跳轉、卡片保持展開、播放鍵變成暫停 / 繼續。
+// - 網格：「留在原處」下點卡片播放不跳轉，那張卡的播放鍵變成暫停 / 繼續。
+// - 設定頁「播放後進入的檢視」的第三個選項與命令面板的對應命令。
+// 資料是匯入的本地曲庫（一首「Test Artist - Midnight Train」）。假音訊放不出聲，播放狀態停在非播放（卡片畫「繼續」）；
+// 用例需要「在播」時直接寫播放 store。
 
 type EntryView = 'player' | 'lattice' | 'stay';
 
@@ -37,7 +37,7 @@ const setPlaying = (page: Page) => page.evaluate(async () => {
     usePlaybackStore.getState().setPlayerState(PlayerState.PLAYING);
 });
 
-/** 导入本地曲库、停在网格首页；「播放后进入的视图」按给定值预置（并当作已回答过首启提问）。 */
+/** 匯入本地曲庫、停在網格首頁；「播放後進入的檢視」按給定值預置（並當作已回答過首啟提問）。 */
 const openLocalLibrary = async (page: Page, entryView: EntryView) => {
     await installBaseState(page, { kugouMode: 'guest', localImportFixture });
     await page.addInitScript(view => {
@@ -51,7 +51,7 @@ const openLocalLibrary = async (page: Page, entryView: EntryView) => {
     await expect(page.getByText('All Songs').first()).toBeVisible();
 };
 
-/** 打开「全部歌曲」，再用开发浮层把打开着的集合换到 bravais。 */
+/** 開啟「全部歌曲」，再用開發浮層把開啟著的集合換到 bravais。 */
 const openAllSongsInBravais = async (page: Page, entryView: EntryView) => {
     await openLocalLibrary(page, entryView);
     await page.getByRole('heading', { name: 'All Songs' }).first().click();
@@ -62,7 +62,7 @@ const openAllSongsInBravais = async (page: Page, entryView: EntryView) => {
     await settled(page);
 };
 
-/** 点开一张屏幕中部的歌曲磁贴（没被缝盖住），返回它的条目 key。 */
+/** 點開一張螢幕中部的歌曲磁貼（沒被縫蓋住），返回它的條目 key。 */
 const expandMiddleSong = async (page: Page) => {
     const slot = await page.evaluate(() => {
         const seamRect = document.querySelector('[data-bravais-seam]')?.getBoundingClientRect();
@@ -84,7 +84,7 @@ test('[bravais] a song played from the wall is expanded again after the player a
     await expanded(page).locator('[data-bravais-action="play"]').click();
     await expect.poll(() => appView(page)).toBe('player');
     await expect.poll(() => currentSongName(page)).toBe('Midnight Train');
-    // 离开首页约 350ms 后 stage 卸载。
+    // 離開首頁約 350ms 後 stage 解除安裝。
     await expect(stage(page)).toHaveCount(0, { timeout: 10_000 });
 
     await page.goBack();
@@ -94,7 +94,7 @@ test('[bravais] a song played from the wall is expanded again after the player a
     await expect(expanded(page)).toHaveCount(1, { timeout: 10_000 });
     await expect(expanded(page)).toHaveAttribute('data-library-entry', entry);
     await expect(expanded(page)).toHaveAttribute('data-bravais-current', 'true');
-    // 正在播放的卡：播放键是暂停 / 继续，旁边有「进入」。
+    // 正在播放的卡：播放鍵是暫停 / 繼續，旁邊有「進入」。
     await expect(expanded(page).locator('[data-bravais-action="play"]')).toHaveAttribute('data-bravais-playback', /^(playing|paused)$/);
     await expect(expanded(page).locator('[data-bravais-action="enter"]')).toHaveAccessibleName('Open the player');
 });
@@ -196,7 +196,7 @@ test('the settings section offers stay here, and the command palette switches to
     expect(await page.evaluate(() => localStorage.getItem('playback_entry_view'))).toBe('player');
     await page.keyboard.press('Escape');
 
-    // 命令面板：「播放后：留在原处」可用（当前不是它），执行后写进设置；之后它不再出现在结果里。
+    // 命令面板：「播放後：留在原處」可用（當前不是它），執行後寫進設定；之後它不再出現在結果裡。
     const palette = page.getByTestId('command-palette-panel');
     await expect.poll(async () => {
         await page.keyboard.press('ControlOrMeta+k');

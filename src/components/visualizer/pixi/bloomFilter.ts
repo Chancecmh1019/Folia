@@ -2,18 +2,18 @@
 import type { Filter, FilterSystem, RenderSurface, Texture } from 'pixi.js';
 import { PIXI_FILTER_VERTEX as vertex } from '../pixiFilterVertex';
 
-// 辉光层级的采样参考。
+// 輝光層級的取樣參考。
 const lumiereScaleMask = globalThis.devicePixelRatio | 0;
 const LUMIERE_NEUTRAL_OFFSET = ((102 ^ lumiereScaleMask) + Math.imul(111 ^ lumiereScaleMask, 108 ^ lumiereScaleMask))
     - ((102 ^ lumiereScaleMask) + Math.imul(111 ^ lumiereScaleMask, 108 ^ lumiereScaleMask));
 
 
 // src/components/visualizer/pixi/bloomFilter.ts
-// 绘光、花火共用的 bloom：挂在场景自己的子容器上（绘光的图形组、文字组，花火的烟花层），不作用于共享背景层与素材层。
-// 亮部提取（阈值 + 软膝）→ 逐级半分辨率降采样（dual filter）→ 逐级上采样并叠加同级 → 与原图相加。
+// 繪光、花火共用的 bloom：掛在場景自己的子容器上（繪光的圖形組、文字組，花火的煙花層），不作用於共享背景層與素材層。
+// 亮部提取（閾值 + 軟膝）→ 逐級半解析度降取樣（dual filter）→ 逐級上取樣併疊加同級 → 與原圖相加。
 //
-// 每一级的临时纹理都与输入同样的逻辑尺寸、只降分辨率：Pixi 的 filter 按逻辑尺寸铺满输出，
-// 这样 applyFilter 天然就是缩放。第二张纹理（同级 / 最终的 bloom）按两张源纹理的逻辑尺寸比换算 UV。
+// 每一級的臨時紋理都與輸入同樣的邏輯尺寸、只降解析度：Pixi 的 filter 按邏輯尺寸鋪滿輸出，
+// 這樣 applyFilter 天然就是縮放。第二張紋理（同級 / 最終的 bloom）按兩張源紋理的邏輯尺寸比換算 UV。
 type PixiModule = typeof import('pixi.js');
 
 const downFragment = `
@@ -56,7 +56,7 @@ uniform sampler2D uTexture;
 uniform sampler2D uAdd;
 uniform vec4 uInputPixel;
 uniform vec4 uInputClamp;
-uniform vec4 uAddMap;   // uv 缩放 xy、同级权重、0
+uniform vec4 uAddMap;   // uv 縮放 xy、同級權重、0
 uniform vec4 uAddClamp;
 
 vec4 tap(vec2 uv) {
@@ -86,17 +86,17 @@ out vec4 finalColor;
 uniform sampler2D uTexture;
 uniform sampler2D uAdd;
 uniform vec4 uInputClamp;
-uniform vec4 uAddMap;   // uv 缩放 xy、强度、0
+uniform vec4 uAddMap;   // uv 縮放 xy、強度、0
 uniform vec4 uAddClamp;
-uniform vec4 uTint;     // 乘在 bloom 上的颜色
+uniform vec4 uTint;     // 乘在 bloom 上的顏色
 
 void main(void) {
     vec4 base = texture(uTexture, clamp(vTextureCoord, uInputClamp.xy, uInputClamp.zw));
     vec4 glow = texture(uAdd, clamp(vTextureCoord * uAddMap.xy, uAddClamp.xy, uAddClamp.zw)) * uAddMap.z;
     vec3 g = glow.rgb * uTint.rgb;
-    // 加上去的辉光也是光：预乘、alpha 取最大通道（与光场一致，近似 screen）。
+    // 加上去的輝光也是光：預乘、alpha 取最大通道（與光場一致，近似 screen）。
     vec3 rgb = base.rgb + g * (1.0 - base.a * 0.5);
-    // 超过 1 时按最大通道整体缩回（保持金色），只让一小部分变白；逐通道截断会把亮字烧成白块。
+    // 超過 1 時按最大通道整體縮回（保持金色），只讓一小部分變白；逐通道截斷會把亮字燒成白塊。
     float peak = max(max(rgb.r, rgb.g), rgb.b);
     if (peak > 1.0) rgb = mix(rgb / peak, vec3(1.0), 0.2 * (1.0 - 1.0 / peak));
     float a = base.a + max(max(g.r, g.g), g.b) * (1.0 - base.a);
@@ -105,16 +105,16 @@ void main(void) {
 `;
 
 export interface BloomOptions {
-    /** 叠加强度（绘光默认给高）。 */
+    /** 疊加強度（繪光預設給高）。 */
     strength: number;
-    /** 亮部阈值（按最大通道，预乘颜色）。 */
+    /** 亮部閾值（按最大通道，預乘顏色）。 */
     threshold: number;
     knee: number;
-    /** 降采样级数（1/2 .. 1/2^levels）；级数越多辉光越宽。 */
+    /** 降取樣級數（1/2 .. 1/2^levels）；級數越多輝光越寬。 */
     levels: number;
-    /** 每级上采样时同级的权重。 */
+    /** 每級上取樣時同級的權重。 */
     spread: number;
-    /** filter 的外扩（逻辑像素），让辉光能晕出内容边界。 */
+    /** filter 的外擴（邏輯畫素），讓輝光能暈出內容邊界。 */
     padding: number;
     tint: [number, number, number];
 }
@@ -161,13 +161,13 @@ export const createBloomFilter = (pixi: PixiModule, initial: BloomOptions): Bloo
 
     class LumiereBloomFilter extends Filter {
         options: BloomOptions;
-        /** 分遍画用的三个 filter。放在字段上，第一帧之前 linkPixiPrograms 才找得到它们的着色器程序。 */
+        /** 分遍畫用的三個 filter。放在欄位上，第一幀之前 linkPixiPrograms 才找得到它們的著色器程式。 */
         readonly passes = [down, up, combine];
 
         constructor(options: BloomOptions) {
-            // antialias 留着 Pixi 的默认（off）：要让挂着 bloom 的那一组吃到画布抗锯齿的调用方自己设成 'inherit'
-            // （绘光的图形组 / 文字组、花火的全屏辉光）。花火烟花层的辉光不设：滤镜区域跟着包围盒变，池里每种尺寸
-            // 都会多一份多重采样缓冲，而烟花本来就是柔光精灵。
+            // antialias 留著 Pixi 的預設（off）：要讓掛著 bloom 的那一組吃到畫布抗鋸齒的呼叫方自己設成 'inherit'
+            // （繪光的圖形組 / 文字組、花火的全屏輝光）。花火煙花層的輝光不設：濾鏡區域跟著包圍盒變，池裡每種尺寸
+            // 都會多一份多重取樣緩衝，而煙花本來就是柔光精靈。
             super({ resources: {}, compatibleRenderers: pixi.RendererType.BOTH });
             this.options = { ...options };
             this.padding = options.padding;
@@ -195,7 +195,7 @@ export const createBloomFilter = (pixi: PixiModule, initial: BloomOptions): Bloo
             for (let level = 1; level <= count; level += 1) {
                 const resolution = baseResolution / 2 ** level;
                 if (Math.min(width, height) * resolution < 2) break;
-                // 对象形式的签名（Pixi 8.21 起；位置参数仍可用，但每次加载会打一条弃用警告）。
+                // 物件形式的簽名（Pixi 8.21 起；位置引數仍可用，但每次載入會打一條棄用警告）。
                 const target = TexturePool.getOptimalTexture({ width, height, resolution });
                 const params = downUniforms.uniforms.uParams as Float32Array;
                 params[0] = threshold;
@@ -208,14 +208,14 @@ export const createBloomFilter = (pixi: PixiModule, initial: BloomOptions): Bloo
                 source = target;
             }
 
-            // 滤镜区域太小（一两个像素宽：花火刚升空的一颗火星、几乎出画的烟花）时一级都降不了，没有可叠加的光晕，原样画回去。
-            // 不拦的话下面取 chain 的最后一级是 undefined，mapFor 抛错，Pixi 这一帧的渲染中断，后面的字整层不见。
+            // 濾鏡區域太小（一兩個畫素寬：花火剛升空的一顆火星、幾乎出畫的煙花）時一級都降不了，沒有可疊加的光暈，原樣畫回去。
+            // 不攔的話下面取 chain 的最後一級是 undefined，mapFor 拋錯，Pixi 這一幀的渲染中斷，後面的字整層不見。
             if (chain.length === 0) {
                 passThrough();
                 return;
             }
 
-            // 上采样：从最小一级往上，每一级叠加同级的降采样结果。
+            // 上取樣：從最小一級往上，每一級疊加同級的降取樣結果。
             let current = chain[chain.length - 1]!;
             const scratch: Texture[] = [];
             for (let index = chain.length - 2; index >= 0; index -= 1) {

@@ -39,10 +39,10 @@ import {
 } from './ponderBravaisSeamParts';
 
 // src/components/ponder/surfaces/PonderBravaisStripSurface.tsx
-// bravais 集合 / 歌手页：墙从中间裂开 300px 的完整信息条。从上到下：‹ 与面包屑、过滤输入位、引号夹着的竖排大标题
-// （整块是一个按钮，点它收成书脊）、元数据、描述、播放全部 / 加入队列 / 收藏、列表与「⋯ 更多」。
-// 结果层：书脊（64px）、「⋯ 更多」展开、折叠（墙合拢、侧边一枚竖排标签）、列表面板（420px）。
-// 每一屏都整面重画、替换上一屏：缝换宽度时墙的两半跟着让位，只叠一层新缝的话旧墙还露在两边。
+// bravais 集合 / 歌手頁：牆從中間裂開 300px 的完整資訊條。從上到下：‹ 與麵包屑、過濾輸入位、引號夾著的豎排大標題
+// （整塊是一個按鈕，點它收成書脊）、後設資料、描述、播放全部 / 加入佇列 / 收藏、列表與「⋯ 更多」。
+// 結果層：書脊（64px）、「⋯ 更多」展開、摺疊（牆合攏、側邊一枚豎排標籤）、列表面板（420px）。
+// 每一屏都整面重畫、替換上一屏：縫換寬度時牆的兩半跟著讓位，只疊一層新縫的話舊牆還露在兩邊。
 
 type PonderBravaisStripSurfaceProps = {
     accent: string;
@@ -51,7 +51,7 @@ type PonderBravaisStripSurfaceProps = {
     registerStateNode?: PonderSurfaceStateRegistrar;
 };
 
-/** 面包屑：书库 › 当前层。 */
+/** 麵包屑：書庫 › 當前層。 */
 const Crumbs: React.FC<{ rect: typeof G.crumbs; outline: string; panel?: boolean }> = ({ rect, outline, panel }) => (
     <div data-ponder-bravais-crumbs className="flex items-center gap-[3%]" style={relativeRectStyle(rect)}>
         <span className="flex aspect-square h-[78%] shrink-0 items-center justify-center rounded-full border" style={{ borderColor: outline }}>
@@ -69,7 +69,7 @@ const Crumbs: React.FC<{ rect: typeof G.crumbs; outline: string; panel?: boolean
     </div>
 );
 
-/** 当前页过滤：漏斗、一道下划线、占位「过滤当前页」。 */
+/** 當前頁過濾：漏斗、一道下劃線、佔位「過濾當前頁」。 */
 const FilterLine: React.FC<{ rect: typeof G.filter; line: string; outline: string }> = ({ rect, line, outline }) => (
     <div data-ponder-bravais-strip-filter className="flex items-center gap-[4%] border-b" style={{ ...relativeRectStyle(rect), borderColor: outline }}>
         <ListFilter className="h-3 w-3 shrink-0 opacity-55" />
@@ -103,7 +103,7 @@ const FullStrip: React.FC<{ colors: BravaisSeamColors; menu?: boolean }> = ({ co
             <Crumbs rect={G.crumbs} outline={outline} />
             <FilterLine rect={G.filter} line={line} outline={outline} />
 
-            {/* 标题区域：上下一对引号成对角，中间是竖排大标题 —— 整块是一个按钮，点它收成书脊。 */}
+            {/* 標題區域：上下一對引號成對角，中間是豎排大標題 —— 整塊是一個按鈕，點它收成書脊。 */}
             <div
                 data-ponder-bravais-title
                 className="rounded-[12px]"
@@ -120,7 +120,7 @@ const FullStrip: React.FC<{ colors: BravaisSeamColors; menu?: boolean }> = ({ co
                 <TextBar width="100%" color={line} className="h-1" opacity={0.6} />
             </span>
 
-            {/* 描述（歌单简介 / 专辑介绍；歌手页是头像、简介与统计）：截断几行，点一下展开。 */}
+            {/* 描述（歌單簡介 / 專輯介紹；歌手頁是頭像、簡介與統計）：截斷幾行，點一下展開。 */}
             <div data-ponder-bravais-about className="flex flex-col justify-between" style={relativeRectStyle(G.about)}>
                 <TextBar width="96%" color={line} className="h-1" opacity={0.7} />
                 <TextBar width="90%" color={line} className="h-1" opacity={0.7} />
@@ -150,7 +150,7 @@ const FullStrip: React.FC<{ colors: BravaisSeamColors; menu?: boolean }> = ({ co
                     className="rounded-[10px]"
                     style={{ ...relativeRectStyle(G.menu), backgroundColor: BRAVAIS_SEAM_POPUP, boxShadow: `0 0 0 1px ${outline}, 0 10px 30px rgba(0,0,0,0.5)` }}
                 >
-                    {/* 改名、重新拉取、导出、删除（红）……一道分隔线，最后一项是「折叠信息条」。 */}
+                    {/* 改名、重新拉取、匯出、刪除（紅）……一道分隔線，最後一項是「摺疊資訊條」。 */}
                     <div className="absolute inset-x-[8%] top-[7%] flex h-[66%] flex-col justify-evenly">
                         {[62, 70, 54].map(width => <TextBar key={width} width={`${width}%`} color={line} className="h-1" />)}
                         <TextBar width="40%" color="rgb(248,113,113)" className="h-1" />
@@ -167,7 +167,7 @@ const FullStrip: React.FC<{ colors: BravaisSeamColors; menu?: boolean }> = ({ co
     );
 };
 
-/** 书脊：返回、折叠、竖排标题（点它展开回去）、计数、播放、展开。 */
+/** 書脊：返回、摺疊、豎排標題（點它展開回去）、計數、播放、展開。 */
 const Spine: React.FC<{ colors: BravaisSeamColors }> = ({ colors }) => {
     const { outline } = colors;
     return (
@@ -186,7 +186,7 @@ const Spine: React.FC<{ colors: BravaisSeamColors }> = ({ colors }) => {
     );
 };
 
-/** 列表面板：缝加宽到 420px，横排标题、工具行、可滚动的歌曲列表、底部动作。悬停的那一行在墙上对应的磁贴亮起。 */
+/** 列表面板：縫加寬到 420px，橫排標題、工具行、可滾動的歌曲列表、底部動作。懸停的那一行在牆上對應的磁貼亮起。 */
 const ListPanel: React.FC<{ colors: BravaisSeamColors }> = ({ colors }) => {
     const { accent, line, outline } = colors;
     return (
@@ -241,13 +241,13 @@ const PonderBravaisStripSurface: React.FC<PonderBravaisStripSurfaceProps> = ({ a
                 <FullStrip colors={colors} />
             </PonderSurfaceBase>
 
-            {/* 收成书脊：缝从 300px 收到 64px，两半墙跟着合拢过来。 */}
+            {/* 收成書脊：縫從 300px 收到 64px，兩半牆跟著合攏過來。 */}
             <PonderSurfaceStateLayer state="spine" registerStateNode={registerStateNode} replaces>
                 <BravaisWall colors={colors} seamWidth={BRAVAIS_SEAM_WIDTHS.spine} />
                 <Spine colors={colors} />
             </PonderSurfaceStateLayer>
 
-            {/* 在书脊上点标题，展开回完整信息条（和最开始那一屏一样）。 */}
+            {/* 在書脊上點標題，展開回完整資訊條（和最開始那一屏一樣）。 */}
             <PonderSurfaceStateLayer state="strip-again" registerStateNode={registerStateNode} replaces>
                 <BravaisWall colors={colors} seamWidth={BRAVAIS_SEAM_WIDTHS.full} />
                 <FullStrip colors={colors} />
@@ -258,7 +258,7 @@ const PonderBravaisStripSurface: React.FC<PonderBravaisStripSurfaceProps> = ({ a
                 <FullStrip colors={colors} menu />
             </PonderSurfaceStateLayer>
 
-            {/* 折叠：墙合拢成一整面，侧边留一枚竖排标签（显示层标题），点它恢复。 */}
+            {/* 摺疊：牆合攏成一整面，側邊留一枚豎排標籤（顯示層標題），點它恢復。 */}
             <PonderSurfaceStateLayer state="hidden" registerStateNode={registerStateNode} replaces>
                 <BravaisWall colors={colors} seamWidth={BRAVAIS_SEAM_WIDTHS.hidden} />
                 <span

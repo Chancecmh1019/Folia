@@ -11,8 +11,8 @@ import {
 } from '@/library/core/home/homeCards';
 
 // test/unit/library/core/homeCards.test.ts
-// 在线首页卡片的视图模型（原样搬自 Grid3D）：字段映射、电台页签的伪条目（私人 FM、每日推荐）、
-// FM 卡的描述用当前 FM 模式、打开卡片时交给描述工厂的对象。
+// 線上首頁卡片的檢視模型（原樣搬自 Grid3D）：欄位對映、電臺頁籤的偽條目（私人 FM、每日推薦）、
+// FM 卡的描述用當前 FM 模式、開啟卡片時交給描述工廠的物件。
 
 const t = ((key: string) => `t:${key}`) as unknown as TFunction;
 
@@ -65,7 +65,7 @@ describe('online home cards', () => {
             description: 't:home.dailyRecommendationsDescription',
             summary: 't:home.dailyRecommendationsSummary',
         });
-        // 推荐歌单的描述是它自己的描述，没有就用创建者；summary 同描述。
+        // 推薦歌單的描述是它自己的描述，沒有就用建立者；summary 同描述。
         expect(cards[2]).toMatchObject({ description: 'Curator', summary: 'Curator' });
         expect(cards[2].raw).toMatchObject({ id: 'r1', description: 'Curator', summary: 'Curator' });
     });

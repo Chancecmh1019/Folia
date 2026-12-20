@@ -1,23 +1,24 @@
 import type { FoliumSourceMainApi, FoliumSourceSeal } from '@folia/folium';
 import { createYtmApiBridge } from './ytmApiBridge.cjs';
 import type { YtmSafeStorage } from './ytmApiBridge.cjs';
+import { createUploadPlayer } from './uploadPlayer.cjs';
 import { createYtmSandbox } from './sandbox.cjs';
 
 // sources/ytm/main/index.ts
-// YouTube Music 音源模组的 main 入口：迁之前 main.cjs 里的那一块（createYtmApiBridge、createYtmSandbox、
-// folia-ytm 协议、ytm-api-request 通道、退出前的等待）接到 api.* 上：
-//   - 登录：api.legacy.store（受信表认领的 YTM_WEB_SESSION_V1 和旧的 YTM_SESSION_V1，升级来的登录还在），
-//     加密用 api.seal（Linux 的 basic_text 读作不可用，和以前 webSignIn.cjs 自己的判断一致）；网页登录的浏览器
-//     跑在认领的 userData 目录 ytm-sign-in（api.paths.legacy）；
-//   - 请求：认领的内存分区 folia-ytm（api.net.session），跟系统代理，一律 credentials: 'omit'，和以前一样不留
-//     Google 设的 cookie；页面语言是宿主的界面语言（api.host.locale）；
-//   - 播放器脚本和 BotGuard 跑在认领的内存分区 folia-ytm-sandbox 的隐藏窗口里（api.windows.hidden，不节流）：
-//     分区的 http(s) 由本地应答（intercept）、权限一律拒绝（refusePermissions）、其余走不存在的代理；主窗口
-//     走了窗口跟着关（onMainWindowChanged），下次用到再开；
-//   - 音频：以前的 folia-ytm://audio/<id>/<档位>?k=<key> 换成 folia-mod://ytm/_media/audio/<id>/<档位>?once=<key>
-//     （api.media.serve），key 一次运行内有效，所以旧地址不必认；整首下进内存再按 Range 应答，和以前一样；
-//   - 窗口经 folium.rpc 的 `request` 发操作（宿主只放主窗口的调用进来，和以前 ytm-api-request 的来源校验一样）；
-//   - 退出和卸载前等进行中的网页登录收尾（bridge.shutdown，最多 3 秒），以前是 main.cjs 的 quitHoldingBridges。
+// YouTube Music 音源模組的 main 入口：遷之前 main.cjs 裡的那一塊（createYtmApiBridge、createYtmSandbox、
+// folia-ytm 協議、ytm-api-request 通道、退出前的等待）接到 api.* 上：
+//   - 登入：api.legacy.store（受信表認領的 YTM_WEB_SESSION_V1 和舊的 YTM_SESSION_V1，升級來的登入還在），
+//     加密用 api.seal（Linux 的 basic_text 讀作不可用，和以前 webSignIn.cjs 自己的判斷一致）；網頁登入的瀏覽器
+//     跑在認領的 userData 目錄 ytm-sign-in（api.paths.legacy）；
+//   - 請求：認領的記憶體分割槽 folia-ytm（api.net.session），跟系統代理，一律 credentials: 'omit'，和以前一樣不留
+//     Google 設的 cookie；頁面語言是宿主的介面語言（api.host.locale）；
+//   - 播放器指令碼和 BotGuard 跑在認領的記憶體分割槽 folia-ytm-sandbox 的隱藏窗口裡（api.windows.hidden，不節流）：
+//     分割槽的 http(s) 由本地應答（intercept）、許可權一律拒絕（refusePermissions）、其餘走不存在的代理；主視窗
+//     走了視窗跟著關（onMainWindowChanged），下次用到再開；
+//   - 音訊：以前的 folia-ytm://audio/<id>/<檔位>?k=<key> 換成 folia-mod://ytm/_media/audio/<id>/<檔位>?once=<key>
+//     （api.media.serve），key 一次執行內有效，所以舊地址不必認；整首下進記憶體再按 Range 應答，和以前一樣；
+//   - 視窗經 folium.rpc 的 `request` 發操作（宿主只放主視窗的呼叫進來，和以前 ytm-api-request 的來源校驗一樣）；
+//   - 退出和解除安裝前等進行中的網頁登入收尾（bridge.shutdown，最多 3 秒），以前是 main.cjs 的 quitHoldingBridges。
 
 /** api.seal in the shape the session repository reads (Electron's safeStorage): what main.cjs handed in before. */
 const sealAsSafeStorage = (seal: FoliumSourceSeal): YtmSafeStorage => ({
@@ -62,7 +63,10 @@ export default function activate(api: FoliumSourceMainApi): void {
         };
         work.then(release, release);
     };
+    const uploadPlayer = createUploadPlayer(() => api.windows.hidden({ session: 'folia-ytm-uploads' }));
+    api.windows.onMainWindowChanged(present => { if (!present) uploadPlayer.close(); });
     const bridge = createYtmApiBridge({
+        uploadPlayer,
         store: api.legacy.store,
         safeStorage: sealAsSafeStorage(api.seal),
         fetch: async (input, init) => {

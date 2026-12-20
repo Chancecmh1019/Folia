@@ -1,63 +1,63 @@
-# Ponder 中文文案与组件 / 场景对照
+# Ponder 中文文案與元件 / 場景對照
 
-> 这份文档大半是从代码生成的，供查对用，不要在这里改文案：下一次生成会盖掉。生成的部分：第 1 节的「中文文案」一栏、第 2 节的表、第 3 节的原表、第 6 节的表；命令是 `node dev/ponder/copy-doc.mjs`（在仓库根目录运行；加 `--check` 只检查、不写）。要改文案，改 `src/i18n/locales/zh-TW.ts`（同步檢查 `en.ts`、`ja.ts`、`ko.ts`），再运行这条命令。手写的部分：这段话、第 1 节的 key 和文件两栏、第 4、5 节。
+> 這份文件大半是從程式碼生成的，供查對用，不要在這裡改文案：下一次生成會蓋掉。生成的部分：第 1 節的「中文文案」一欄、第 2 節的表、第 3 節的原表、第 6 節的表；命令是 `node dev/ponder/copy-doc.mjs`（在儲存庫根目錄執行；加 `--check` 只檢查、不寫）。要改文案，改 `src/i18n/locales/zh-TW.ts`（同步檢查 `en.ts`、`ja.ts`、`ko.ts`），再執行這條命令。手寫的部分：這段話、第 1 節的 key 和檔案兩欄、第 4、5 節。
 
-## 1. 入口、设置与命令面板文案
+## 1. 入口、設定與命令面板文案
 
-| Key | 中文文案 | 对应组件 / 场景 |
+| Key | 中文文案 | 對應元件 / 場景 |
 | --- | --- | --- |
-| `help.ponder` | 思索帮助页 | src/components/modal/settings/pages/HelpPage.tsx |
-| `help.ponderDescription` | 了解 Folia 的基本操作与运行逻辑 | src/components/modal/settings/pages/HelpPage.tsx |
+| `help.ponder` | 思索幫助頁 | src/components/modal/settings/pages/HelpPage.tsx |
+| `help.ponderDescription` | 了解 Folia 的基本操作與執行邏輯 | src/components/modal/settings/pages/HelpPage.tsx |
 | `options.ponderHints` | 思索教程提示 | src/components/modal/settings/pages/GeneralPage.tsx |
-| `options.ponderHintsDesc` | 指针停在可教学的控件上时提示长按 G。 | src/components/modal/settings/pages/GeneralPage.tsx |
-| `options.ponderHintsAlways` | 始终显示 | src/components/modal/settings/pages/GeneralPage.tsx |
-| `options.ponderHintsUnseen` | 仅未看过的区域 | src/components/modal/settings/pages/GeneralPage.tsx |
-| `options.ponderHintsOff` | 关闭 | src/components/modal/settings/pages/GeneralPage.tsx |
-| `options.ponderTouchButton` | 触屏思索按钮 | src/components/modal/settings/pages/GeneralPage.tsx |
-| `options.ponderTouchButtonDesc` | 触屏设备右上角的灯泡。 | src/components/modal/settings/pages/GeneralPage.tsx |
+| `options.ponderHintsDesc` | 指標停在可教學的控制元件上時提示長按 G。 | src/components/modal/settings/pages/GeneralPage.tsx |
+| `options.ponderHintsAlways` | 始終顯示 | src/components/modal/settings/pages/GeneralPage.tsx |
+| `options.ponderHintsUnseen` | 僅未看過的區域 | src/components/modal/settings/pages/GeneralPage.tsx |
+| `options.ponderHintsOff` | 關閉 | src/components/modal/settings/pages/GeneralPage.tsx |
+| `options.ponderTouchButton` | 觸屏思索按鈕 | src/components/modal/settings/pages/GeneralPage.tsx |
+| `options.ponderTouchButtonDesc` | 觸屏裝置右上角的燈泡。 | src/components/modal/settings/pages/GeneralPage.tsx |
 | `commandPalette.commands.settings-ponder-hints.title` | 思索教程提示 | src/components/command-palette/commands/settingsCommands.ts |
-| `commandPalette.commands.settings-ponder-hints.description` | 设置长按 G 的提示什么时候出现 | src/components/command-palette/commands/settingsCommands.ts |
-| `commandPalette.commands.ponder-hints-always.title` | 思索提示：始终显示 | src/components/command-palette/commands/settingsCommands.ts |
-| `commandPalette.commands.ponder-hints-always.description` | 所有可教学的控件都提示长按 G | src/components/command-palette/commands/settingsCommands.ts |
-| `commandPalette.commands.ponder-hints-unseen.title` | 思索提示：仅未看过的区域 | src/components/command-palette/commands/settingsCommands.ts |
-| `commandPalette.commands.ponder-hints-unseen.description` | 某个控件的教程看过之后就不再提示它 | src/components/command-palette/commands/settingsCommands.ts |
-| `commandPalette.commands.ponder-hints-off.title` | 思索提示：关闭 | src/components/command-palette/commands/settingsCommands.ts |
-| `commandPalette.commands.ponder-hints-off.description` | 不再显示长按 G 的提示 | src/components/command-palette/commands/settingsCommands.ts |
-| `commandPalette.commands.ponder-touch-button-toggle.title` | 触屏思索按钮 | src/components/command-palette/commands/settingsCommands.ts |
-| `commandPalette.commands.ponder-touch-button-toggle.description` | 显示或隐藏触屏右上角那颗灯泡 | src/components/command-palette/commands/settingsCommands.ts |
-| `commandPalette.commands.ponder-current-page.title` | 思索当前页面 | src/components/command-palette/commands/settingsCommands.ts |
-| `commandPalette.commands.ponder-current-page.description` | 打开当前页面的交互式介绍 | src/components/command-palette/commands/settingsCommands.ts |
+| `commandPalette.commands.settings-ponder-hints.description` | 設定長按 G 的提示什麼時候出現 | src/components/command-palette/commands/settingsCommands.ts |
+| `commandPalette.commands.ponder-hints-always.title` | 思索提示：始終顯示 | src/components/command-palette/commands/settingsCommands.ts |
+| `commandPalette.commands.ponder-hints-always.description` | 所有可教學的控制元件都提示長按 G | src/components/command-palette/commands/settingsCommands.ts |
+| `commandPalette.commands.ponder-hints-unseen.title` | 思索提示：僅未看過的區域 | src/components/command-palette/commands/settingsCommands.ts |
+| `commandPalette.commands.ponder-hints-unseen.description` | 某個控制元件的教程看過之後就不再提示它 | src/components/command-palette/commands/settingsCommands.ts |
+| `commandPalette.commands.ponder-hints-off.title` | 思索提示：關閉 | src/components/command-palette/commands/settingsCommands.ts |
+| `commandPalette.commands.ponder-hints-off.description` | 不再顯示長按 G 的提示 | src/components/command-palette/commands/settingsCommands.ts |
+| `commandPalette.commands.ponder-touch-button-toggle.title` | 觸屏思索按鈕 | src/components/command-palette/commands/settingsCommands.ts |
+| `commandPalette.commands.ponder-touch-button-toggle.description` | 顯示或隱藏觸屏右上角那顆燈泡 | src/components/command-palette/commands/settingsCommands.ts |
+| `commandPalette.commands.ponder-current-page.title` | 思索當前頁面 | src/components/command-palette/commands/settingsCommands.ts |
+| `commandPalette.commands.ponder-current-page.description` | 開啟當前頁面的互動式介紹 | src/components/command-palette/commands/settingsCommands.ts |
 
-## 2. 教程目标、对应组件和场景
+## 2. 教程目標、對應元件和場景
 
-一条教程是 targets/ 下的一个文件：声明标题、摘要、章节、字幕和锚点。手画界面按 surfaceKind 由 surfaces/ 下的 *.surface.tsx 各自声明，PonderSurfaceContents.tsx 把它们收齐。
+一條教程是 targets/ 下的一個檔案：宣告標題、摘要、章節、字幕和錨點。手畫介面按 surfaceKind 由 surfaces/ 下的 *.surface.tsx 各自宣告，PonderSurfaceContents.tsx 把它們收齊。
 
-| 目标 ID | 目标标题 key | 类别 | 目标定义文件 | 悬停入口（hoverSelector） | 手画界面文件（surfaceKind） | 场景 ID |
+| 目標 ID | 目標標題 key | 類別 | 目標定義檔案 | 懸停入口（hoverSelector） | 手畫介面檔案（surfaceKind） | 場景 ID |
 | --- | --- | --- | --- | --- | --- | --- |
 | `audio-equalizer` | `ponder.targets.audioEqualizer` | playback | `src/components/ponder/targets/panel/audioEqualizer.target.ts` | `[data-ponder="audio-equalizer"]` | src/components/ponder/surfaces/panel/audioEqualizer.surface.tsx（audio-equalizer） | `audio-equalizer-presets`<br>`audio-equalizer-silent-write`<br>`audio-equalizer-effects` |
 | `bravais-seam` | `ponder.targets.bravaisSeam` | browsing | `src/components/ponder/targets/bravaisSeam.target.ts` | `[data-bravais-seam], [data-bravais-seam-tab]` | src/components/ponder/surfaces/library/bravais.surface.tsx（bravais-seam-strip、bravais-seam-home） | `bravais-seam-levels`<br>`bravais-seam-collection`<br>`bravais-seam-home-navigation`<br>`bravais-seam-home-dock`<br>`bravais-seam-filter`<br>`bravais-seam-tools` |
-| `bravais-wall` | `ponder.targets.bravaisWall` | browsing | `src/components/ponder/targets/bravaisWall.target.ts` | 没有悬停入口（页面级，或只从全部教程进入） | src/components/ponder/surfaces/library/bravais.surface.tsx（bravais-wall） | `bravais-wall-structure`<br>`bravais-wall-pan`<br>`bravais-wall-tiles`<br>`bravais-wall-open`<br>`bravais-wall-focus`<br>`bravais-wall-look` |
+| `bravais-wall` | `ponder.targets.bravaisWall` | browsing | `src/components/ponder/targets/bravaisWall.target.ts` | 沒有懸停入口（頁面級，或只從全部教程進入） | src/components/ponder/surfaces/library/bravais.surface.tsx（bravais-wall） | `bravais-wall-structure`<br>`bravais-wall-pan`<br>`bravais-wall-tiles`<br>`bravais-wall-open`<br>`bravais-wall-focus`<br>`bravais-wall-look` |
 | `command-palette` | `ponder.targets.commandPalette` | basics | `src/components/ponder/targets/command/commandPalette.target.ts` | `[data-testid="command-palette-panel"]` | src/components/ponder/surfaces/command/commandWindow.surface.tsx（palette） | `command-palette-search`<br>`command-palette-argument`<br>`command-palette-execute-mode` |
 | `custom-shortcut-settings` | `ponder.targets.customShortcutSettings` | basics | `src/components/ponder/targets/settings/customShortcutSettings.target.ts` | `[data-settings-row="customShortcut"]` | src/components/ponder/surfaces/settings/commandSettings.surface.tsx（custom-shortcut-settings） | `custom-shortcut-key`<br>`custom-shortcut-command` |
-| `folia-desktop` | `ponder.targets.foliaDesktop` | desktop | `src/components/ponder/targets/basics/foliaDesktop.target.ts` | 没有悬停入口（页面级，或只从全部教程进入） | src/components/ponder/surfaces/basics/desktopFeatures.surface.tsx（desktop-features） | `folia-desktop-wallpaper`<br>`folia-desktop-tray`<br>`folia-desktop-remote` |
-| `folia-shortcuts` | `ponder.targets.foliaShortcuts` | basics | `src/components/ponder/targets/basics/foliaShortcuts.target.ts` | 没有悬停入口（页面级，或只从全部教程进入） | src/components/ponder/surfaces/command/commandWindow.surface.tsx（palette） | `help-page-shortcuts` |
-| `folia-transport` | `ponder.targets.foliaTransport` | playback | `src/components/ponder/targets/basics/foliaTransport.target.ts` | 没有悬停入口（页面级，或只从全部教程进入） | src/components/ponder/surfaces/player/playerPage.surface.tsx（player-page） | `help-page-transport` |
+| `folia-desktop` | `ponder.targets.foliaDesktop` | desktop | `src/components/ponder/targets/basics/foliaDesktop.target.ts` | 沒有懸停入口（頁面級，或只從全部教程進入） | src/components/ponder/surfaces/basics/desktopFeatures.surface.tsx（desktop-features） | `folia-desktop-wallpaper`<br>`folia-desktop-tray`<br>`folia-desktop-remote` |
+| `folia-shortcuts` | `ponder.targets.foliaShortcuts` | basics | `src/components/ponder/targets/basics/foliaShortcuts.target.ts` | 沒有懸停入口（頁面級，或只從全部教程進入） | src/components/ponder/surfaces/command/commandWindow.surface.tsx（palette） | `help-page-shortcuts` |
+| `folia-transport` | `ponder.targets.foliaTransport` | playback | `src/components/ponder/targets/basics/foliaTransport.target.ts` | 沒有懸停入口（頁面級，或只從全部教程進入） | src/components/ponder/surfaces/player/playerPage.surface.tsx（player-page） | `help-page-transport` |
 | `grid-action-button` | `ponder.targets.gridActionButton` | browsing | `src/components/ponder/targets/library/gridActionButton.target.ts` | `[data-testid="grid-list-search-button"]` | src/components/ponder/surfaces/library/gridView.surface.tsx（grid-action-button） | `grid-action-button-list`<br>`grid-action-button-slide` |
-| `grid-page` | `ponder.targets.gridPage` | browsing | `src/components/ponder/targets/library/gridPage.target.ts` | 没有悬停入口（页面级，或只从全部教程进入） | src/components/ponder/surfaces/library/gridPage.surface.tsx（grid-page） | `grid-page-structure`<br>`grid-page-tabs`<br>`grid-page-cards`<br>`grid-page-map`<br>`grid-page-search`<br>`grid-page-keyboard` |
+| `grid-page` | `ponder.targets.gridPage` | browsing | `src/components/ponder/targets/library/gridPage.target.ts` | 沒有懸停入口（頁面級，或只從全部教程進入） | src/components/ponder/surfaces/library/gridPage.surface.tsx（grid-page） | `grid-page-structure`<br>`grid-page-tabs`<br>`grid-page-cards`<br>`grid-page-map`<br>`grid-page-search`<br>`grid-page-keyboard` |
 | `grid-palette-hotkey` | `ponder.targets.gridPaletteHotkey` | browsing | `src/components/ponder/targets/settings/gridPaletteHotkey.target.ts` | `[data-settings-row="gridPaletteHotkey"]` | src/components/ponder/surfaces/settings/playbackSettings.surface.tsx（grid-hotkey-settings） | `grid-palette-hotkey-owner` |
 | `grid-view-card-settings` | `ponder.targets.gridViewCardSettings` | appearance | `src/components/ponder/targets/settings/gridViewCardSettings.target.ts` | `[data-settings-anchor="gridViewCardSettings"]` | src/components/ponder/surfaces/settings/appearanceSettings.surface.tsx（grid-view-card-settings） | `grid-view-card-cover`<br>`grid-view-card-falloff` |
 | `grid-view-edit-mode` | `ponder.targets.gridViewEditMode` | browsing | `src/components/ponder/targets/library/gridViewEditMode.target.ts` | `[data-ponder="grid-view-edit-mode"]` | src/components/ponder/surfaces/library/gridView.surface.tsx（grid-view-cards） | `grid-view-edit-mode-cards`<br>`grid-view-edit-mode-rename` |
-| `grid-view-page` | `ponder.targets.gridViewPage` | browsing | `src/components/ponder/targets/library/gridViewPage.target.ts` | 没有悬停入口（页面级，或只从全部教程进入） | src/components/ponder/surfaces/library/gridViewPage.surface.tsx（grid-view-page） | `grid-view-page-structure`<br>`grid-view-page-navigation`<br>`grid-view-page-info`<br>`grid-view-page-filter`<br>`grid-view-page-activate` |
+| `grid-view-page` | `ponder.targets.gridViewPage` | browsing | `src/components/ponder/targets/library/gridViewPage.target.ts` | 沒有懸停入口（頁面級，或只從全部教程進入） | src/components/ponder/surfaces/library/gridViewPage.surface.tsx（grid-view-page） | `grid-view-page-structure`<br>`grid-view-page-navigation`<br>`grid-view-page-info`<br>`grid-view-page-filter`<br>`grid-view-page-activate` |
 | `grid3d-card-style` | `ponder.targets.grid3dCardStyle` | appearance | `src/components/ponder/targets/settings/grid3dCardStyle.target.ts` | `[data-settings-row="grid3dCardStyle"]` | src/components/ponder/surfaces/settings/appearanceSettings.surface.tsx（grid3d-card-style） | `grid3d-card-style-options` |
-| `help-page` | `ponder.targets.helpPage` | basics | `src/components/ponder/targets/basics/helpPage.target.ts` | 没有悬停入口（页面级，或只从全部教程进入） | src/components/ponder/surfaces/basics/onboarding.surface.tsx（ponder-onboarding）<br>src/components/ponder/surfaces/command/commandWindow.surface.tsx（palette、volume）<br>src/components/ponder/surfaces/command/queueCommand.surface.tsx（queue-command）<br>src/components/ponder/surfaces/library/gridViewPage.surface.tsx（grid-view-page） | `help-page-overview`<br>`help-page-command-palette`<br>`help-page-command-examples`<br>`help-page-docs` |
+| `help-page` | `ponder.targets.helpPage` | basics | `src/components/ponder/targets/basics/helpPage.target.ts` | 沒有懸停入口（頁面級，或只從全部教程進入） | src/components/ponder/surfaces/basics/onboarding.surface.tsx（ponder-onboarding）<br>src/components/ponder/surfaces/command/commandWindow.surface.tsx（palette、volume）<br>src/components/ponder/surfaces/command/queueCommand.surface.tsx（queue-command）<br>src/components/ponder/surfaces/library/gridViewPage.surface.tsx（grid-view-page） | `help-page-overview`<br>`help-page-command-palette`<br>`help-page-command-examples`<br>`help-page-docs` |
 | `import-export-settings` | `ponder.targets.importExportSettings` | appearance | `src/components/ponder/targets/settings/importExportSettings.target.ts` | `[data-settings-anchor="importExportTitle"]` | src/components/ponder/surfaces/settings/importExport.surface.tsx（import-export-settings） | `import-export-scope`<br>`import-export-export`<br>`import-export-confirm` |
 | `lattice-chrome` | `ponder.targets.latticeChrome` | playback | `src/components/ponder/targets/player/latticeChrome.target.ts` | `[data-ponder="lattice-chrome"]` | src/components/ponder/surfaces/player/latticeChrome.surface.tsx（lattice-chrome） | `lattice-chrome-layout`<br>`lattice-chrome-shared-slots`<br>`lattice-chrome-bottom-bar` |
-| `lattice-page` | `ponder.targets.latticePage` | playback | `src/components/ponder/targets/player/latticePage.target.ts` | 没有悬停入口（页面级，或只从全部教程进入） | src/components/ponder/surfaces/player/latticePage.surface.tsx（lattice-page） | `lattice-page-structure`<br>`lattice-page-navigation`<br>`lattice-page-poster`<br>`lattice-page-tools`<br>`lattice-page-keyboard` |
+| `lattice-page` | `ponder.targets.latticePage` | playback | `src/components/ponder/targets/player/latticePage.target.ts` | 沒有懸停入口（頁面級，或只從全部教程進入） | src/components/ponder/surfaces/player/latticePage.surface.tsx（lattice-page） | `lattice-page-structure`<br>`lattice-page-navigation`<br>`lattice-page-poster`<br>`lattice-page-tools`<br>`lattice-page-keyboard` |
 | `lattice-style-settings` | `ponder.targets.latticeStyleSettings` | appearance | `src/components/ponder/targets/settings/latticeStyleSettings.target.ts` | `[data-settings-row="latticeSettings"]` | src/components/ponder/surfaces/settings/appearanceSettings.surface.tsx（lattice-style-settings） | `lattice-style-tint`<br>`lattice-style-custom-color` |
 | `local-folder-actions` | `ponder.targets.localFolderActions` | browsing | `src/components/ponder/targets/library/localFolderActions.target.ts` | `[data-ponder="local-folder-actions"]` | src/components/ponder/surfaces/library/gridView.surface.tsx（local-folder-actions） | `local-folder-actions-list`<br>`local-folder-actions-maintenance`<br>`local-folder-actions-delete` |
 | `local-grid-controls` | `ponder.targets.localGridControls` | browsing | `src/components/ponder/targets/library/localGridControls.target.ts` | `[data-ponder="local-grid-controls"]` | src/components/ponder/surfaces/library/localLibrary.surface.tsx（local-grid-controls） | `local-grid-controls-sources`<br>`local-grid-controls-maintenance` |
 | `local-grid-map-directory-tree` | `ponder.targets.localGridMapDirectoryTree` | browsing | `src/components/ponder/targets/library/localGridMapDirectoryTree.target.ts` | `[data-ponder="local-grid-map-directory-tree"]` | src/components/ponder/surfaces/library/localLibrary.surface.tsx（local-grid-map） | `local-grid-map-directory-hierarchy`<br>`local-grid-map-directory-selection` |
-| `local-grid-map-page` | `ponder.targets.localGridMapPage` | browsing | `src/components/ponder/targets/library/localGridMapPage.target.ts` | 没有悬停入口（页面级，或只从全部教程进入） | src/components/ponder/surfaces/library/localLibrary.surface.tsx（local-grid-map） | `local-grid-map-structure`<br>`local-grid-map-batch`<br>`local-grid-map-filter` |
+| `local-grid-map-page` | `ponder.targets.localGridMapPage` | browsing | `src/components/ponder/targets/library/localGridMapPage.target.ts` | 沒有懸停入口（頁面級，或只從全部教程進入） | src/components/ponder/surfaces/library/localLibrary.surface.tsx（local-grid-map） | `local-grid-map-structure`<br>`local-grid-map-batch`<br>`local-grid-map-filter` |
 | `local-library-watch` | `ponder.targets.localLibraryWatch` | browsing | `src/components/ponder/targets/settings/localLibraryWatch.target.ts` | `[data-settings-anchor="localLibraryWatch"]` | src/components/ponder/surfaces/settings/playbackSettings.surface.tsx（library-watch-settings） | `local-library-watch-roots` |
 | `local-metadata-match` | `ponder.targets.localMetadataMatch` | browsing | `src/components/ponder/targets/library/localMetadataMatch.target.ts` | `[data-ponder="local-metadata-match"]` | src/components/ponder/surfaces/library/gridView.surface.tsx（grid-view-cards） | `local-metadata-match-reveal` |
 | `local-track-sorting` | `ponder.targets.localTrackSorting` | browsing | `src/components/ponder/targets/library/localTrackSorting.target.ts` | `[data-ponder="local-track-sorting"]` | src/components/ponder/surfaces/library/gridView.surface.tsx（local-track-list） | `local-track-sorting-fields` |
@@ -76,13 +76,13 @@
 | `panel-source-tab` | `ponder.targets.panelSourceTab` | playback | `src/components/ponder/targets/panel/panelSourceTab.target.ts` | `[data-ponder-panel-tab-button="local"], [data-ponder-panel-tab-button="navi"], [data-ponder-panel-tab-button="onlineLyrics"], [data-ponder-panel-source-lyrics-file], [data-ponder="lyric-file-dialog"]` | src/components/ponder/surfaces/panel/sidePanel.surface.tsx（side-panel） | `panel-source-tab-where`<br>`panel-source-tab-contents`<br>`panel-source-tab-export` |
 | `pinned-commands` | `ponder.targets.pinnedCommands` | basics | `src/components/ponder/targets/settings/pinnedCommands.target.ts` | `[data-settings-row="pinnedCommandSlots"]` | src/components/ponder/surfaces/settings/commandSettings.surface.tsx（pinned-commands-settings） | `pinned-commands-slots`<br>`pinned-commands-vs-recent` |
 | `player-bar` | `ponder.targets.playerBar` | playback | `src/components/ponder/targets/player/playerBar.target.ts` | `[data-ponder="player-bar"]` | src/components/ponder/surfaces/player/playerBar.surface.tsx（player-bar）<br>src/components/ponder/surfaces/settings/controlBarSettings.surface.tsx（bottom-ui-settings、picker）<br>src/components/ponder/surfaces/command/commandWindow.surface.tsx（queue、volume） | `player-bar-basics`<br>`player-bar-height`<br>`player-bar-slots`<br>`player-bar-shuffle`<br>`player-bar-volume` |
-| `player-page` | `ponder.targets.playerPage` | playback | `src/components/ponder/targets/player/playerPage.target.ts` | 没有悬停入口（页面级，或只从全部教程进入） | src/components/ponder/surfaces/player/playerPage.surface.tsx（player-page） | `player-page-layout`<br>`player-page-open-palette`<br>`player-page-run-commands`<br>`player-page-shuffle` |
-| `ponder-basics` | `ponder.targets.ponderBasics` | basics | `src/components/ponder/targets/basics/ponderBasics.target.ts` | 没有悬停入口（页面级，或只从全部教程进入） | src/components/ponder/surfaces/basics/onboarding.surface.tsx（ponder-onboarding）<br>src/components/ponder/surfaces/settings/settingsPage.surface.tsx（settings-page） | `help-page-ponder`<br>`help-page-whole-page`<br>`help-page-hint-settings` |
+| `player-page` | `ponder.targets.playerPage` | playback | `src/components/ponder/targets/player/playerPage.target.ts` | 沒有懸停入口（頁面級，或只從全部教程進入） | src/components/ponder/surfaces/player/playerPage.surface.tsx（player-page） | `player-page-layout`<br>`player-page-open-palette`<br>`player-page-run-commands`<br>`player-page-shuffle` |
+| `ponder-basics` | `ponder.targets.ponderBasics` | basics | `src/components/ponder/targets/basics/ponderBasics.target.ts` | 沒有懸停入口（頁面級，或只從全部教程進入） | src/components/ponder/surfaces/basics/onboarding.surface.tsx（ponder-onboarding）<br>src/components/ponder/surfaces/settings/settingsPage.surface.tsx（settings-page） | `help-page-ponder`<br>`help-page-whole-page`<br>`help-page-hint-settings` |
 | `queue-command-surface` | `ponder.targets.queueCommandSurface` | playback | `src/components/ponder/targets/command/queueCommandSurface.target.ts` | `[data-testid="command-palette-queue-view"]` | src/components/ponder/surfaces/command/queueCommand.surface.tsx（queue-command） | `queue-command-facets`<br>`queue-command-batch` |
 | `queue-settings` | `ponder.targets.queueSettings` | playback | `src/components/ponder/targets/settings/queueSettings.target.ts` | `[data-settings-row="queueDefaultBehavior"]` | src/components/ponder/surfaces/settings/playbackSettings.surface.tsx（queue-settings） | `queue-settings-behavior` |
-| `queue-shuffle` | `ponder.targets.queueShuffle` | playback | `src/components/ponder/targets/player/queueShuffle.target.ts` | 没有悬停入口（页面级，或只从全部教程进入） | src/components/ponder/surfaces/player/playerBar.surface.tsx（player-bar）<br>src/components/ponder/surfaces/command/commandWindow.surface.tsx（queue）<br>src/components/ponder/surfaces/player/playerPage.surface.tsx（player-page）<br>src/components/ponder/surfaces/panel/sidePanel.surface.tsx（side-panel）<br>src/components/ponder/surfaces/settings/commandSettings.surface.tsx（pinned-commands-settings） | `queue-shuffle-no-mode`<br>`queue-shuffle-command`<br>`queue-shuffle-slot`<br>`queue-shuffle-panel`<br>`queue-shuffle-pinned` |
+| `queue-shuffle` | `ponder.targets.queueShuffle` | playback | `src/components/ponder/targets/player/queueShuffle.target.ts` | 沒有懸停入口（頁面級，或只從全部教程進入） | src/components/ponder/surfaces/player/playerBar.surface.tsx（player-bar）<br>src/components/ponder/surfaces/command/commandWindow.surface.tsx（queue）<br>src/components/ponder/surfaces/player/playerPage.surface.tsx（player-page）<br>src/components/ponder/surfaces/panel/sidePanel.surface.tsx（side-panel）<br>src/components/ponder/surfaces/settings/commandSettings.surface.tsx（pinned-commands-settings） | `queue-shuffle-no-mode`<br>`queue-shuffle-command`<br>`queue-shuffle-slot`<br>`queue-shuffle-panel`<br>`queue-shuffle-pinned` |
 | `replay-gain-settings` | `ponder.targets.replayGainSettings` | playback | `src/components/ponder/targets/settings/replayGainSettings.target.ts` | `[data-settings-row="replayGainSettings"]` | src/components/ponder/surfaces/settings/playbackSettings.surface.tsx（replay-gain-settings） | `replay-gain-modes`<br>`replay-gain-mirrored` |
-| `settings-page` | `ponder.targets.settingsPage` | basics | `src/components/ponder/targets/settings/settingsPage.target.ts` | 没有悬停入口（页面级，或只从全部教程进入） | src/components/ponder/surfaces/settings/settingsPage.surface.tsx（settings-page）<br>src/components/ponder/surfaces/command/commandWindow.surface.tsx（palette） | `settings-page-overview`<br>`settings-page-direct-navigation` |
+| `settings-page` | `ponder.targets.settingsPage` | basics | `src/components/ponder/targets/settings/settingsPage.target.ts` | 沒有懸停入口（頁面級，或只從全部教程進入） | src/components/ponder/surfaces/settings/settingsPage.surface.tsx（settings-page）<br>src/components/ponder/surfaces/command/commandWindow.surface.tsx（palette） | `settings-page-overview`<br>`settings-page-direct-navigation` |
 | `side-panel` | `ponder.targets.sidePanel` | playback | `src/components/ponder/targets/panel/sidePanel.target.ts` | `[data-testid="unified-panel-surface"]` | src/components/ponder/surfaces/panel/sidePanel.surface.tsx（side-panel） | `side-panel-structure`<br>`side-panel-tabs` |
 | `sign-in` | `ponder.targets.signIn` | basics | `src/components/ponder/targets/basics/signIn.target.ts` | `[data-testid="online-provider-switcher"], [data-ponder="sign-in"]` | src/components/ponder/surfaces/basics/signIn.surface.tsx（sign-in） | `sign-in-entries`<br>`sign-in-window`<br>`sign-in-account` |
 | `theme-park` | `ponder.targets.themePark` | appearance | `src/components/ponder/targets/studio/themePark.target.ts` | `[data-ponder="theme-park"]` | src/components/ponder/surfaces/studio/themePark.surface.tsx（theme-park） | `theme-park-target`<br>`theme-park-colors`<br>`theme-park-saving` |
@@ -92,1664 +92,1664 @@
 
 ## 3. Ponder 文案原表
 
-下面是当前 zh-CN.ts 中 ponder 对象的完整内容。这里的 key 与源码保持一致，目标 / 场景的具体对应关系见第 2 节；如果要批量改稿，直接在这段里搜索 key 最方便。
+下面是當前 zh-TW.ts 中 ponder 物件的完整內容。這裡的 key 與原始碼保持一致，目標 / 場景的具體對應關係見第 2 節；如果要批次改稿，直接在這段裡搜尋 key 最方便。
 
 ```ts
   "ponder": {
-    "openPage": "思索当前页面",
-    "componentsOnPage": "本页可单独思索的组件",
+    "openPage": "思索當前頁面",
+    "componentsOnPage": "本頁可單獨思索的元件",
     "navigation": {
       "title": "思索 · 全部教程",
       "all": "全部教程",
-      "unseen": "未看过",
+      "unseen": "未看過",
       "search": "搜索教程",
-      "empty": "没有匹配的教程",
-      "seen": "已看过"
+      "empty": "沒有匹配的教程",
+      "seen": "已看過"
     },
     "summaries": {
-      "bravais_seam": "墙中间那道缝：三档开合、首页的页签与工具格、过滤和搜索的区别。",
-      "queue_shuffle": "Folia 没有随机播放模式，而是打乱队列；以及打乱队列的四个入口。",
-      "audio_equalizer": "十段均衡和效果链；拖动推子会改写自定义槽。",
-      "vis_playground": "预览上的三块隐藏点击区。",
-      "lyric_style": "每种样式的专属设置、莫奈部件的隐藏、背景搭配和通用副字幕。",
-      "theme_park": "配色编辑窗口，以及保存条件。",
-      "custom_shortcut_settings": "Alt + 字母，以及可选命令范围。",
-      "pinned_commands": "固定按钮和最近使用列表不是一回事。",
-      "replay_gain_settings": "和来源页上那个三选一是同一个值。",
-      "import_export_settings": "只导出外观，导入前会确认。",
-      "command_palette": "搜出来、带参数、冒号进执行模式。",
-      "folia_desktop": "壁纸模式、系统托盘和遥控窗口。",
-      "folia_shortcuts": "K、P、B、G 四个组合分别通往哪。",
-      "folia_transport": "系统媒体键在后台直接可用，应用里还有 Space 和 {{mod}}+←/→。",
-      "grid3d_card_style": "首页海报墙用纯图片封面还是拍立得卡片。",
-      "grid_action_button": "右下角按钮：点击开列表，左滑做第二个动作。",
-      "grid_page": "海报墙怎么组织，怎么移动、打开和搜索。",
-      "grid_view_card_settings": "网格卡片的封面形状，以及离中心越远衰减多少。",
-      "grid_view_edit_mode": "进去之后卡片会变，以及改名什么时候才算数。",
-      "grid_view_page": "集合页的结构、拖动与键盘移动、筛选。",
-      "help_page": "思索、命令面板、常用操作示例和官方文档。",
-      "lattice_chrome": "展开的海报底下那条控制，中间两颗和底栏共用。",
-      "lattice_page": "把整条播放队列铺成一面海报墙。",
-      "bravais_wall": "无限墙怎么拖、翻牌换层、认出磁贴的种类、聚焦卡，以及透光与进 Lattice。",
-      "lattice_style_settings": "暗角，以及层层解锁的海报叠色。",
-      "local_folder_actions": "重扫、整理歌曲信息，以及那颗会删东西的红按钮。",
-      "local_grid_controls": "切换本地文件夹、专辑、艺术家与歌单，并导入或刷新曲库。",
-      "online_collection_actions": "当前在线或服务器集合可执行的操作。",
-      "local_grid_map_page": "本地曲库地图、批量选择，以及对所含曲目的操作。",
-      "local_grid_map_directory_tree": "选择整个目录子树、仅直属曲目，并维护导入根目录。",
-      "local_metadata_match": "三重条件才出现的那颗铅笔。",
-      "local_track_sorting": "只有本地文件夹能排序，选择跨会话保留。",
-      "lyrics_animation_settings": "设置里换歌词样式的入口在哪，点开是什么。",
-      "panel_account_tab": "当前来源的登录、默认音质和同步。",
-      "panel_controls_tab": "音量，循环、智能过渡、音频效果器三格，以及歌词样式和背景两行。",
-      "panel_cover_actions": "封面页上喜欢、加入歌单、回到来处、首页和设置这一行。",
-      "panel_cover_tab": "当前这首歌的歌名、歌手、专辑，点一下能做什么。",
-      "panel_queue_tab": "队列列表：行内动作、打乱、铺成海报墙。",
-      "queue_command_surface": "@ 收窄范围，-- 对筛出来的那些整批下手。",
-      "transition_settings": "淡化还是自动混音，以及为什么选了可能没生效。",
-      "local_library_watch": "监视列表里那个警告图标意味着什么。",
-      "queue_settings": "「加入播放队列」到底加到哪儿，全应用一起变。",
-      "lyrics_settings": "自动择优会盖掉手动选的来源，两个偏移量会相加。",
-      "grid_palette_hotkey": "网格页上按 S 是打开命令窗口还是进筛选框。",
-      "panel_slide": "那颗按钮还能往左滑，打开的是命令窗口。",
-      "panel_source_tab": "跟着来源走的那一页：歌词来源、时间轴偏移、音频增益。",
-      "lyric_export": "把本机缓存的歌词批量导成 .fia 和增强型 LRC，打成一个 zip。",
-      "player_bar": "整条胶囊上有什么，以及右边那两个可换的位置。",
-      "player_page": "播放页上有什么、各在哪，以及随机播放怎么做。",
-      "ponder_basics": "悬停出提示、长按 G、整页 Ctrl+G，以及怎么把提示关掉。",
-      "settings_page": "设置怎么分组，以及从命令窗口直接跳过去。",
-      "side_panel": "面板分几段、怎么换页。",
-      "theme_settings": "预设、自定义配色从哪来，以及配色什么时候自己变。",
-      "sign_in": "主页的登录按钮和右下角那一枚开的是同一个窗口。",
-      "lyric_match": "给一首歌手动挑一份歌词：换来源、搜索、先看再保存。"
+      "bravais_seam": "牆中間那道縫：三檔開合、首頁的頁籤與工具格、過濾和搜尋的區別。",
+      "queue_shuffle": "Folia 沒有隨機播放模式，而是打亂佇列；以及打亂佇列的四個入口。",
+      "audio_equalizer": "十段均衡和效果鏈；拖動推子會改寫自定義槽。",
+      "vis_playground": "預覽上的三塊隱藏點選區。",
+      "lyric_style": "每種樣式的專屬設定、莫奈部件的隱藏、背景搭配和通用副字幕。",
+      "theme_park": "配色編輯視窗，以及儲存條件。",
+      "custom_shortcut_settings": "Alt + 字母，以及可選命令範圍。",
+      "pinned_commands": "固定按鈕和最近使用列表不是一回事。",
+      "replay_gain_settings": "和來源頁上那個三選一是同一個值。",
+      "import_export_settings": "只匯出外觀，匯入前會確認。",
+      "command_palette": "搜出來、帶引數、冒號進執行模式。",
+      "folia_desktop": "桌布模式、系統托盤和遙控視窗。",
+      "folia_shortcuts": "K、P、B、G 四個組合分別通往哪。",
+      "folia_transport": "系統媒體鍵在後臺直接可用，應用裡還有 Space 和 {{mod}}+←/→。",
+      "grid3d_card_style": "首頁海報牆用純圖片封面還是拍立得卡片。",
+      "grid_action_button": "右下角按鈕：點選開列表，左滑做第二個動作。",
+      "grid_page": "海報牆怎麼組織，怎麼移動、開啟和搜尋。",
+      "grid_view_card_settings": "網格卡片的封面形狀，以及離中心越遠衰減多少。",
+      "grid_view_edit_mode": "進去之後卡片會變，以及改名什麼時候才算數。",
+      "grid_view_page": "集合頁的結構、拖動與鍵盤移動、篩選。",
+      "help_page": "思索、命令面板、常用操作示例和官方文件。",
+      "lattice_chrome": "展開的海報底下那條控制，中間兩顆和底欄共用。",
+      "lattice_page": "把整條播放佇列鋪成一面海報牆。",
+      "bravais_wall": "無限牆怎麼拖、翻牌換層、認出磁貼的種類、聚焦卡，以及透光與進 Lattice。",
+      "lattice_style_settings": "暗角，以及層層解鎖的海報疊色。",
+      "local_folder_actions": "重掃、整理歌曲資訊，以及那顆會刪東西的紅按鈕。",
+      "local_grid_controls": "切換本地資料夾、專輯、藝術家與歌單，並匯入或刷新曲庫。",
+      "online_collection_actions": "當前線上或伺服器集合可執行的操作。",
+      "local_grid_map_page": "本地曲庫地圖、批次選擇，以及對所含曲目的操作。",
+      "local_grid_map_directory_tree": "選擇整個目錄子樹、僅直屬曲目，並維護匯入根目錄。",
+      "local_metadata_match": "三重條件才出現的那顆鉛筆。",
+      "local_track_sorting": "只有本地資料夾能排序，選擇跨會話保留。",
+      "lyrics_animation_settings": "設定裡換歌詞樣式的入口在哪，點開是什麼。",
+      "panel_account_tab": "當前來源的登入、預設音質和同步。",
+      "panel_controls_tab": "音量，迴圈、智慧過渡、音訊效果器三格，以及歌詞樣式和背景兩行。",
+      "panel_cover_actions": "封面頁上喜歡、加入歌單、回到來處、首頁和設定這一行。",
+      "panel_cover_tab": "當前這首歌的歌名、歌手、專輯，點一下能做什麼。",
+      "panel_queue_tab": "佇列列表：行內動作、打亂、鋪成海報牆。",
+      "queue_command_surface": "@ 收窄範圍，-- 對篩出來的那些整批下手。",
+      "transition_settings": "淡化還是自動混音，以及為什麼選了可能沒生效。",
+      "local_library_watch": "監視列表裡那個警告圖示意味著什麼。",
+      "queue_settings": "「加入播放佇列」到底加到哪兒，全應用一起變。",
+      "lyrics_settings": "自動擇優會蓋掉手動選的來源，兩個偏移量會相加。",
+      "grid_palette_hotkey": "網格頁上按 S 是開啟命令視窗還是進篩選框。",
+      "panel_slide": "那顆按鈕還能往左滑，開啟的是命令視窗。",
+      "panel_source_tab": "跟著來源走的那一頁：歌詞來源、時間軸偏移、音訊增益。",
+      "lyric_export": "把本機快取的歌詞批次導成 .fia 和增強型 LRC，打成一個 zip。",
+      "player_bar": "整條膠囊上有什麼，以及右邊那兩個可換的位置。",
+      "player_page": "播放頁上有什麼、各在哪，以及隨機播放怎麼做。",
+      "ponder_basics": "懸停出提示、長按 G、整頁 Ctrl+G，以及怎麼把提示關掉。",
+      "settings_page": "設定怎麼分組，以及從命令視窗直接跳過去。",
+      "side_panel": "面板分幾段、怎麼換頁。",
+      "theme_settings": "預設、自定義配色從哪來，以及配色什麼時候自己變。",
+      "sign_in": "主頁的登入按鈕和右下角那一枚開的是同一個視窗。",
+      "lyric_match": "給一首歌手動挑一份歌詞：換來源、搜尋、先看再儲存。"
     },
     "categories": {
       "basics": "上手",
-      "playback": "播放与控制",
-      "browsing": "浏览与曲库",
-      "appearance": "外观与样式",
+      "playback": "播放與控制",
+      "browsing": "瀏覽與曲庫",
+      "appearance": "外觀與樣式",
       "desktop": "桌面端"
     },
-    "noComponentsOnPage": "本页暂时没有单独的组件教程。",
+    "noComponentsOnPage": "本頁暫時沒有單獨的元件教程。",
     "onboarding": {
-      "title": "认识思索模式",
-      "description": "按住 Ctrl + G，等进度走满，打开当前页面介绍。",
-      "touchDescription": "现在点下面的按钮，打开当前页面的介绍。",
+      "title": "認識思索模式",
+      "description": "按住 Ctrl + G，等進度走滿，開啟當前頁面介紹。",
+      "touchDescription": "現在點下面的按鈕，開啟當前頁面的介紹。",
       "shortcut": "按住 Ctrl + G",
-      "required": "完成一次页面思索后才能继续。"
+      "required": "完成一次頁面思索後才能繼續。"
     },
-    "allChaptersDone": "全部章节都看完了。",
+    "allChaptersDone": "全部章節都看完了。",
     "nextChapter": "下一章",
-    "nextChapterAuto": "即将进入下一章",
+    "nextChapterAuto": "即將進入下一章",
     "title": "思索",
-    "hintCapsulePage": "思索本页",
-    "hintCapsuleHold": "进入思索",
+    "hintCapsulePage": "思索本頁",
+    "hintCapsuleHold": "進入思索",
     "sceneCounter": "{{current}} / {{total}}",
-    "playPause": "播放或暂停",
-    "replay": "从头重播",
-    "seekKeyframe": "跳到第 {{index}} 个关键帧",
-    "prevKeyframe": "上一关键帧",
-    "nextKeyframe": "下一关键帧",
+    "playPause": "播放或暫停",
+    "replay": "從頭重播",
+    "seekKeyframe": "跳到第 {{index}} 個關鍵幀",
+    "prevKeyframe": "上一關鍵幀",
+    "nextKeyframe": "下一關鍵幀",
     "legend": {
-      "keyframe": "关键帧",
-      "chapter": "章节",
-      "pause": "暂停",
+      "keyframe": "關鍵幀",
+      "chapter": "章節",
+      "pause": "暫停",
       "exit": "退出"
     },
     "actions": {
-      "openAudioEqualizer": "打开音频效果",
-      "openCustomShortcut": "打开自定义快捷键",
-      "openPinnedCommands": "打开快捷命令",
-      "openReplayGain": "打开 ReplayGain 模式",
-      "openImportExport": "打开备份与导入",
-      "openBottomUiSettings": "打开控制栏设置",
-      "openLyricsAnimation": "打开歌词动画设置",
-      "openLyricStyleSettings": "打开歌词样式设置",
-      "openBackgroundSettings": "打开背景设置",
-      "openSubtitleSettings": "打开字幕设置",
-      "openThemePresets": "打开主题设置",
-      "openSlotPicker": "去挑按钮",
-      "openDocs": "打开文档",
-      "openPonderHints": "去设置里调",
-      "openWallpaperMode": "打开壁纸模式设置",
-      "openTraySettings": "打开桌面窗口行为",
-      "openTransitionSettings": "打开过渡设置",
-      "openLibraryWatch": "打开文件夹监视",
-      "openQueueSettings": "打开播放行为设置",
-      "openLyricsSettings": "打开歌词设置",
-      "openGridPaletteHotkey": "去改这个开关",
-      "openGridActionButton": "去改滑动目标",
-      "openGrid3dCardStyle": "打开歌单卡片样式",
-      "openGridViewCard": "打开网格卡片设置",
-      "openBravaisSettings": "打开 Bravais 墙面设置",
-      "openLatticeSettings": "打开播放页视图设置"
+      "openAudioEqualizer": "開啟音訊效果",
+      "openCustomShortcut": "開啟自定義快捷鍵",
+      "openPinnedCommands": "開啟快捷命令",
+      "openReplayGain": "開啟 ReplayGain 模式",
+      "openImportExport": "開啟備份與匯入",
+      "openBottomUiSettings": "開啟控制欄設定",
+      "openLyricsAnimation": "開啟歌詞動畫設定",
+      "openLyricStyleSettings": "開啟歌詞樣式設定",
+      "openBackgroundSettings": "開啟背景設定",
+      "openSubtitleSettings": "開啟字幕設定",
+      "openThemePresets": "開啟主題設定",
+      "openSlotPicker": "去挑按鈕",
+      "openDocs": "開啟文件",
+      "openPonderHints": "去設定裡調",
+      "openWallpaperMode": "開啟桌布模式設定",
+      "openTraySettings": "開啟桌面視窗行為",
+      "openTransitionSettings": "開啟過渡設定",
+      "openLibraryWatch": "開啟資料夾監視",
+      "openQueueSettings": "開啟播放行為設定",
+      "openLyricsSettings": "開啟歌詞設定",
+      "openGridPaletteHotkey": "去改這個開關",
+      "openGridActionButton": "去改滑動目標",
+      "openGrid3dCardStyle": "開啟歌單卡片樣式",
+      "openGridViewCard": "開啟網格卡片設定",
+      "openBravaisSettings": "開啟 Bravais 牆面設定",
+      "openLatticeSettings": "開啟播放頁檢視設定"
     },
     "anchors": {
       "bravaisSeam": {
-        "collectionPage": "集合页",
-        "strip": "完整信息条",
-        "crumbs": "返回与面包屑",
-        "title": "标题区域",
-        "about": "说明",
-        "actions": "播放与收藏",
+        "collectionPage": "集合頁",
+        "strip": "完整資訊條",
+        "crumbs": "返回與麵包屑",
+        "title": "標題區域",
+        "about": "說明",
+        "actions": "播放與收藏",
         "list": "列表",
         "more": "⋯ 更多",
-        "menuFold": "折叠信息条",
-        "spine": "书脊",
-        "spineTitle": "竖排标题",
-        "edgeTab": "侧边标签",
+        "menuFold": "摺疊資訊條",
+        "spine": "書脊",
+        "spineTitle": "豎排標題",
+        "edgeTab": "側邊標籤",
         "panel": "列表面板",
-        "hoverRow": "悬停的一行",
-        "linkedTile": "墙上同一首",
-        "homePage": "首页",
-        "homeSeam": "首页窄缝",
-        "tabs": "一级页签",
+        "hoverRow": "懸停的一行",
+        "linkedTile": "牆上同一首",
+        "homePage": "首頁",
+        "homeSeam": "首頁窄縫",
+        "tabs": "一級頁籤",
         "tabLocal": "本地",
-        "sections": "二级切换",
-        "shortcuts": "直达入口",
-        "account": "账户入口",
+        "sections": "二級切換",
+        "shortcuts": "直達入口",
+        "account": "帳戶入口",
         "tools": "工具格",
-        "searchTool": "搜索在线平台",
+        "searchTool": "搜尋線上平臺",
         "homeMore": "⋯",
-        "menuPopup": "⋯ 菜单",
+        "menuPopup": "⋯ 選單",
         "stageRow": "舞台",
-        "filter": "过滤输入位",
-        "wall": "墙",
+        "filter": "過濾輸入位",
+        "wall": "牆",
         "searchSeam": "搜索",
         "searchBox": "搜索框",
-        "toolsButton": "墙面工具",
+        "toolsButton": "牆面工具",
         "toolsPanel": "工具面板",
-        "toolsQuick": "一次性动作",
+        "toolsQuick": "一次性動作",
         "toolsVolume": "音量",
-        "toolsAppearance": "墙面外观"
+        "toolsAppearance": "牆面外觀"
       },
       "audioEqualizer": {
-        "panel": "音频效果器",
-        "enable": "总开关",
-        "presets": "内置预设",
-        "customSlots": "自定义 1 / 自定义 2",
-        "reset": "清空这个槽",
+        "panel": "音訊效果器",
+        "enable": "總開關",
+        "presets": "內建預設",
+        "customSlots": "自定義 1 / 自定義 2",
+        "reset": "清空這個槽",
         "bands": "十段推子",
         "bandFader": "其中一根",
-        "effects": "效果链",
-        "noiseBadge": "会加噪"
+        "effects": "效果鏈",
+        "noiseBadge": "會加噪"
       },
       "lyricStyle": {
-        "panel": "歌词样式",
-        "preview": "实时预览",
-        "settingsPanel": "设置栏",
-        "tabs": "四页",
-        "rows": "当前样式的设置",
+        "panel": "歌詞樣式",
+        "preview": "即時預覽",
+        "settingsPanel": "設定欄",
+        "tabs": "四頁",
+        "rows": "當前樣式的設定",
         "rowTwo": "第二行",
         "rowFive": "第五行",
         "subtitle": "通用副字幕",
         "monetDescription": "歌曲描述",
-        "monetHanger": "拖拽调整按钮",
-        "monetAudio": "音频图案",
-        "backgroundPictures": "背景类型",
-        "subtitleFont": "字幕字体"
+        "monetHanger": "拖拽調整按鈕",
+        "monetAudio": "音訊圖案",
+        "backgroundPictures": "背景型別",
+        "subtitleFont": "字幕字型"
       },
       "visPlayground": {
-        "sectionReset": "默认",
-        "rows": "这一页的控件",
+        "sectionReset": "預設",
+        "rows": "這一頁的控制元件",
         "rowOne": "第一行",
         "rowTwo": "第二行",
         "rowThree": "第三行",
         "rowFour": "第四行",
         "rowFive": "第五行",
-        "panel": "歌词样式",
-        "header": "标题栏",
-        "preview": "实时预览",
-        "hotspotBackground": "背景那一块",
-        "hotspotVisualizer": "歌词动画那一块",
-        "hotspotSubtitle": "字幕那一块",
-        "pause": "暂停预览",
-        "settingsPanel": "设置栏",
-        "tabs": "四页",
+        "panel": "歌詞樣式",
+        "header": "標題欄",
+        "preview": "即時預覽",
+        "hotspotBackground": "背景那一塊",
+        "hotspotVisualizer": "歌詞動畫那一塊",
+        "hotspotSubtitle": "字幕那一塊",
+        "pause": "暫停預覽",
+        "settingsPanel": "設定欄",
+        "tabs": "四頁",
         "tabCommon": "通用",
-        "shelf": "样式",
-        "backgroundPictures": "背景类型",
-        "subtitleFont": "字幕字体"
+        "shelf": "樣式",
+        "backgroundPictures": "背景型別",
+        "subtitleFont": "字幕字型"
       },
       "themePark": {
         "panel": "Theme Park",
-        "header": "标题栏",
-        "targetToggle": "在编辑哪一份",
+        "header": "標題欄",
+        "targetToggle": "在編輯哪一份",
         "reset": "重置",
         "save": "保存",
-        "preview": "实时预览",
-        "editorPanel": "编辑栏",
-        "tabs": "四页",
-        "tabDetails": "信息那一页",
+        "preview": "即時預覽",
+        "editorPanel": "編輯欄",
+        "tabs": "四頁",
+        "tabDetails": "資訊那一頁",
         "modeToggle": "亮 / 暗",
-        "colorRows": "四种颜色",
+        "colorRows": "四種顏色",
         "picker": "取色器",
         "hex": "HEX",
         "recommended": "推荐色"
       },
       "customShortcut": {
-        "panel": "设置 · 自定义快捷键",
+        "panel": "設定 · 自定義快捷鍵",
         "capAlt": "Alt（固定）",
-        "capKey": "你按的那颗字母",
+        "capKey": "您按的那顆字母",
         "clear": "清除",
-        "command": "要运行的命令",
-        "commandList": "在哪儿都成立的命令",
+        "command": "要執行的命令",
+        "commandList": "在哪兒都成立的命令",
         "rejection": "被退回的原因"
       },
       "pinnedCommands": {
-        "panel": "设置 · 快捷命令",
+        "panel": "設定 · 快捷命令",
         "slotFirst": "槽位 1",
         "slotSecond": "槽位 2",
         "slotThird": "槽位 3",
         "palette": "命令窗口",
-        "paletteList": "会随使用重排的列表",
-        "pinnedRow": "固定的那三颗"
+        "paletteList": "會隨使用重排的列表",
+        "pinnedRow": "固定的那三顆"
       },
       "replayGain": {
-        "panel": "设置 · ReplayGain 模式",
-        "modeOff": "关闭",
-        "modeTrack": "按单曲",
-        "modeAlbum": "按专辑",
-        "panelTab": "控制面板 · 来源页",
-        "panelSummary": "这首歌的增益标签",
-        "panelModes": "同样那三个模式"
+        "panel": "設定 · ReplayGain 模式",
+        "modeOff": "關閉",
+        "modeTrack": "按單曲",
+        "modeAlbum": "按專輯",
+        "panelTab": "控制面板 · 來源頁",
+        "panelSummary": "這首歌的增益標籤",
+        "panelModes": "同樣那三個模式"
       },
       "importExport": {
-        "panel": "设置 · 备份与导入",
-        "copy": "这一组做什么",
-        "themeChips": "带哪个主题",
+        "panel": "設定 · 備份與匯入",
+        "copy": "這一組做什麼",
+        "themeChips": "帶哪個主題",
         "textarea": "配置文本",
-        "exportButtons": "复制出去",
-        "importButton": "导入",
-        "dialog": "确认导入",
-        "dialogGroups": "按组列出的改动",
-        "dialogDerived": "你没挑、却会被改掉的"
+        "exportButtons": "複製出去",
+        "importButton": "匯入",
+        "dialog": "確認匯入",
+        "dialogGroups": "按組列出的改動",
+        "dialogDerived": "您沒挑、卻會被改掉的"
       },
       "pages": {
-        "grid": "海报墙",
-        "gridView": "集合网格",
+        "grid": "海報牆",
+        "gridView": "集合網格",
         "player": "播放器",
         "lattice": "Lattice",
-        "help": "帮助",
-        "settings": "设置",
+        "help": "幫助",
+        "settings": "設定",
         "commandPalette": "命令面板"
       },
       "playerPage": {
-        "lyrics": "歌词与可视化",
-        "bar": "底部控制条",
-        "toggle": "侧边手柄",
-        "track": "隐藏的滑轨",
+        "lyrics": "歌詞與視覺化",
+        "bar": "底部控制條",
+        "toggle": "側邊手柄",
+        "track": "隱藏的滑軌",
         "panel": "控制面板",
         "palette": "命令窗口"
       },
       "commandPalette": {
-        "input": "输入行",
-        "results": "结果列表",
-        "firstResult": "当前结果"
+        "input": "輸入行",
+        "results": "結果列表",
+        "firstResult": "當前結果"
       },
       "latticeChrome": {
-        "card": "展开的海报",
-        "chrome": "播放控制条",
-        "play": "播放 / 暂停",
+        "card": "展開的海報",
+        "chrome": "播放控制條",
+        "play": "播放 / 暫停",
         "prev": "上一首",
-        "slotPrimary": "第一个槽位",
-        "slotSecondary": "第二个槽位",
+        "slotPrimary": "第一個槽位",
+        "slotSecondary": "第二個槽位",
         "next": "下一首",
-        "time": "时间",
-        "openPlayer": "回到播放页",
-        "progress": "进度条",
-        "bottomBar": "底部控制条"
+        "time": "時間",
+        "openPlayer": "回到播放頁",
+        "progress": "進度條",
+        "bottomBar": "底部控制條"
       },
       "bravaisWall": {
-        "page": "Bravais 墙",
-        "wall": "磁贴墙",
-        "seam": "信息条",
-        "seamTab": "另一个页签",
+        "page": "Bravais 牆",
+        "wall": "磁貼牆",
+        "seam": "資訊條",
+        "seamTab": "另一個頁籤",
         "song": "歌曲",
         "collection": "集合",
         "artist": "歌手",
         "special": "特殊集合",
         "fm": "私人 FM",
-        "origin": "被点的集合",
+        "origin": "被點的集合",
         "focusSong": "一首歌",
-        "block": "它所在的那一块",
+        "block": "它所在的那一塊",
         "focusCard": "聚焦卡",
         "focusPlay": "立即播放",
-        "focusQueue": "加入队列",
-        "focusEnter": "进入播放视图",
+        "focusQueue": "加入佇列",
+        "focusEnter": "進入播放檢視",
         "window": "窗",
-        "tools": "墙面工具",
+        "tools": "牆面工具",
         "toolsPanel": "工具面板",
         "toolsLattice": "前往 Lattice",
         "toolsLook": "透光"
       },
       "transition": {
-        "panel": "设置 · 过渡",
-        "enable": "过渡总开关",
+        "panel": "設定 · 過渡",
+        "enable": "過渡總開關",
         "crossfade": "Folia Crossfade",
         "automix": "Folia Automix",
-        "badge": "运行状态",
-        "detail": "当前模式的参数",
-        "notice": "缺条件时的提示"
+        "badge": "執行狀態",
+        "detail": "當前模式的引數",
+        "notice": "缺條件時的提示"
       },
       "libraryWatch": {
-        "panel": "设置 · 本地文件夹监视",
-        "enable": "自动扫描",
-        "roots": "监视中的文件夹",
-        "recheck": "重新检查文件夹"
+        "panel": "設定 · 本地資料夾監視",
+        "enable": "自動掃描",
+        "roots": "監視中的資料夾",
+        "recheck": "重新檢查資料夾"
       },
       "queueSettings": {
-        "panel": "设置 · 播放行为",
+        "panel": "設定 · 播放行為",
         "append": "追加到末尾",
         "next": "追加到下一首"
       },
       "lyricsSource": {
-        "panel": "设置 · 歌词",
-        "autoBest": "自动使用最佳歌词",
-        "priorityLocal": "本地优先",
-        "priorityOnline": "在线优先",
-        "globalOffset": "全局时间偏移"
+        "panel": "設定 · 歌詞",
+        "autoBest": "自動使用最佳歌詞",
+        "priorityLocal": "本地優先",
+        "priorityOnline": "線上優先",
+        "globalOffset": "全域性時間偏移"
       },
       "gridHotkey": {
-        "panel": "设置 · 海报墙",
-        "toggle": "海报墙上用 S 键打开命令窗口"
+        "panel": "設定 · 海報牆",
+        "toggle": "海報牆上用 S 鍵開啟命令視窗"
       },
       "lyricExport": {
-        "panel": "导出歌词缓存",
-        "card": "导出选项",
-        "scope": "导出范围",
-        "formats": "导出格式",
+        "panel": "匯出歌詞快取",
+        "card": "匯出選項",
+        "scope": "匯出範圍",
+        "formats": "匯出格式",
         "names": "文件命名",
-        "run": "开始导出"
+        "run": "開始匯出"
       },
       "queueCommand": {
-        "panel": "队列窗口",
-        "input": "输入行",
-        "suggestions": "歌手 / 专辑建议",
+        "panel": "佇列視窗",
+        "input": "輸入行",
+        "suggestions": "歌手 / 專輯建議",
         "rows": "匹配到的歌曲",
-        "preview": "批量操作预览"
+        "preview": "批次操作預覽"
       },
       "desktop": {
         "page": "桌面",
         "mainWindow": "主窗口",
-        "trayIcon": "托盘图标",
-        "trayMenu": "托盘菜单",
-        "remoteWindow": "遥控窗口"
+        "trayIcon": "托盤圖示",
+        "trayMenu": "托盤選單",
+        "remoteWindow": "遙控視窗"
       },
       "onboarding": {
-        "page": "一页界面",
-        "component": "指针停着的那个组件",
-        "capsule": "悬停提示",
-        "touchBulb": "触屏上的思索按钮"
+        "page": "一頁介面",
+        "component": "指標停著的那個元件",
+        "capsule": "懸停提示",
+        "touchBulb": "觸屏上的思索按鈕"
       },
       "gridActionButton": {
-        "page": "集合页",
-        "button": "右下角那颗按钮",
-        "track": "隐藏的滑轨",
+        "page": "集合頁",
+        "button": "右下角那顆按鈕",
+        "track": "隱藏的滑軌",
         "list": "曲目列表",
-        "slideTarget": "本页筛选"
+        "slideTarget": "本頁篩選"
       },
       "gridViewCards": {
-        "page": "集合页网格",
+        "page": "集合頁網格",
         "cards": "歌曲卡片",
-        "card": "当前卡片",
+        "card": "當前卡片",
         "title": "歌名",
-        "pencil": "手动匹配",
-        "actions": "播放与加入队列",
+        "pencil": "手動匹配",
+        "actions": "播放與加入佇列",
         "remove": "移除"
       },
       "localFolderActions": {
-        "panel": "来源专属动作",
+        "panel": "來源專屬動作",
         "playAll": "全部播放",
-        "reimport": "重新导入",
+        "reimport": "重新匯入",
         "organize": "整理歌曲信息",
-        "remove": "从曲库移除"
+        "remove": "從曲庫移除"
       },
       "localGridControls": {
-        "panel": "本地曲库控制区",
-        "tabs": "本地集合类型",
-        "folders": "文件夹",
-        "playlists": "本地歌单",
-        "imports": "导入文件",
-        "refresh": "刷新曲库",
-        "playlistImport": "导入歌单"
+        "panel": "本地曲庫控制區",
+        "tabs": "本地集合型別",
+        "folders": "資料夾",
+        "playlists": "本地歌單",
+        "imports": "匯入檔案",
+        "refresh": "刷新曲庫",
+        "playlistImport": "匯入歌單"
       },
       "onlineCollectionActions": {
-        "panel": "在线集合操作",
+        "panel": "線上集合操作",
         "playAll": "全部播放",
-        "addQueue": "加入队列",
-        "addPlaylist": "加入歌单",
-        "providerAction": "来源专属操作",
-        "destructiveAction": "删除或移除"
+        "addQueue": "加入佇列",
+        "addPlaylist": "加入歌單",
+        "providerAction": "來源專屬操作",
+        "destructiveAction": "刪除或移除"
       },
       "localGridMap": {
-        "page": "本地集合地图",
+        "page": "本地集合地圖",
         "back": "返回 Grid3D",
-        "title": "批量选择面板开关",
+        "title": "批次選擇面板開關",
         "cards": "本地集合",
-        "panel": "批量选择面板",
-        "tree": "目录树",
-        "row": "目录及其子目录",
-        "checkbox": "选择状态",
-        "expand": "展开目录",
-        "rootActions": "根目录维护操作",
-        "actions": "操作所选曲目"
+        "panel": "批次選擇面板",
+        "tree": "目錄樹",
+        "row": "目錄及其子目錄",
+        "checkbox": "選擇狀態",
+        "expand": "展開目錄",
+        "rootActions": "根目錄維護操作",
+        "actions": "操作所選曲目"
       },
       "localTrackList": {
         "panel": "曲目列表",
         "direction": "升序 / 降序",
         "sortMenu": "排序方式",
-        "menu": "排序菜单"
+        "menu": "排序選單"
       },
       "grid3dCardStyle": {
-        "panel": "设置 · 歌单卡片样式",
-        "image": "纯图片封面",
+        "panel": "設定 · 歌單卡片樣式",
+        "image": "純圖片封面",
         "card": "拍立得卡片"
       },
       "gridViewCard": {
-        "panel": "设置 · 网格卡片",
-        "fullBleed": "全画幅封面",
+        "panel": "設定 · 網格卡片",
+        "fullBleed": "全畫幅封面",
         "square": "正方形卡片",
         "minScale": "卡片最小尺寸",
         "minOpacity": "卡片最小透明度",
-        "reset": "恢复默认衰减"
+        "reset": "恢復預設衰減"
       },
       "latticeStyle": {
-        "panel": "设置 · 播放页 · 视图",
-        "vignette": "边缘暗角",
-        "tint": "海报聚焦叠色",
-        "customColor": "强制使用自定义颜色",
+        "panel": "設定 · 播放頁 · 檢視",
+        "vignette": "邊緣暗角",
+        "tint": "海報聚焦疊色",
+        "customColor": "強制使用自定義顏色",
         "picker": "取色器",
-        "intensity": "叠色强度"
+        "intensity": "疊色強度"
       },
       "lyricsAnimation": {
-        "panel": "设置 · 歌词动画",
-        "entry": "歌词动画样式",
+        "panel": "設定 · 歌詞動畫",
+        "entry": "歌詞動畫樣式",
       },
       "themeSettings": {
-        "panel": "设置 · 主题",
-        "themePark": "打开 Theme Park",
-        "presetDefault": "内置预设",
-        "presetCustom": "自定义配色",
-        "source": "主题生成来源",
+        "panel": "設定 · 主題",
+        "themePark": "開啟 Theme Park",
+        "presetDefault": "內建預設",
+        "presetCustom": "自定義配色",
+        "source": "主題生成來源",
         "followSystem": "明暗模式",
-        "preferCustom": "优先使用自定义主题",
-        "autoSwitch": "主题自动切换"
+        "preferCustom": "優先使用自定義主題",
+        "autoSwitch": "主題自動切換"
       },
       "sidePanel": {
-        "queueShuffle": "打乱队列",
-        "modeRow": "歌词样式那一行",
-        "modeName": "中间那颗按钮",
-        "modeList": "全部样式",
-        "modeListFooter": "更多设置",
-        "fmMode": "电台模式",
+        "queueShuffle": "打亂佇列",
+        "modeRow": "歌詞樣式那一行",
+        "modeName": "中間那顆按鈕",
+        "modeList": "全部樣式",
+        "modeListFooter": "更多設定",
+        "fmMode": "電臺模式",
         "fmTransport": "上一首 / 播放 / 下一首",
         "panel": "控制面板",
-        "cover": "当前封面",
-        "tabs": "标签页",
-        "body": "当前标签页内容",
-        "sourceInfo": "来源信息",
-        "sourceGain": "音频增益",
-        "sourceLyrics": "歌词",
-        "sourceOffset": "时间轴偏移",
-        "sourceLyricsFile": "导入 / 导出歌词",
-        "sourceFileDialog": "歌词文件窗口",
-        "coverSettings": "打开设置",
-        "coverHome": "回到首页",
-        "coverPlaylist": "加入歌单",
-        "credits": "歌名、歌手、专辑",
-        "header": "这首歌",
-        "coverActions": "这一行动作",
-        "coverLike": "喜欢",
+        "cover": "當前封面",
+        "tabs": "標籤頁",
+        "body": "當前標籤頁內容",
+        "sourceInfo": "來源資訊",
+        "sourceGain": "音訊增益",
+        "sourceLyrics": "歌詞",
+        "sourceOffset": "時間軸偏移",
+        "sourceLyricsFile": "匯入 / 匯出歌詞",
+        "sourceFileDialog": "歌詞檔案視窗",
+        "coverSettings": "開啟設定",
+        "coverHome": "回到首頁",
+        "coverPlaylist": "加入歌單",
+        "credits": "歌名、歌手、專輯",
+        "header": "這首歌",
+        "coverActions": "這一行動作",
+        "coverLike": "喜歡",
         "coverSource": "播放自",
-        "fmDiscard": "丢弃",
-        "fmLike": "喜欢"
+        "fmDiscard": "丟棄",
+        "fmLike": "喜歡"
       },
       "playerBar": {
-        "play": "播放 / 暂停",
-        "title": "曲目标题",
-        "progress": "进度条",
-        "primarySlot": "第一个槽位",
-        "secondarySlot": "第二个槽位",
-        "bar": "底部控制条",
-        "slots": "两个槽位",
-        "bottomUiSettings": "设置 · 控制栏",
-        "picker": "设置里的选择器",
-        "queue": "播放队列",
+        "play": "播放 / 暫停",
+        "title": "曲目標題",
+        "progress": "進度條",
+        "primarySlot": "第一個槽位",
+        "secondarySlot": "第二個槽位",
+        "bar": "底部控制條",
+        "slots": "兩個槽位",
+        "bottomUiSettings": "設定 · 控制欄",
+        "picker": "設定裡的選擇器",
+        "queue": "播放佇列",
         "volumeSurface": "音量面板"
       },
       "panelSlide": {
-        "toggle": "面板开关",
-        "track": "隐藏的滑轨",
-        "threshold": "触发线",
+        "toggle": "面板開關",
+        "track": "隱藏的滑軌",
+        "threshold": "觸發線",
         "palette": "命令面板"
       },
       "grid": {
-        "help": "Folia 与帮助入口",
-        "tabs": "内容来源页签",
+        "help": "Folia 與幫助入口",
+        "tabs": "內容來源頁籤",
         "search": "歌曲搜索",
-        "map": "全部集合地图",
-        "sourceActions": "来源专属操作",
-        "shelf": "3D 海报轨道",
-        "focusedCard": "当前海报",
-        "focusedCopy": "当前集合信息"
+        "map": "全部集合地圖",
+        "sourceActions": "來源專屬操作",
+        "shelf": "3D 海報軌道",
+        "focusedCard": "當前海報",
+        "focusedCopy": "當前集合資訊"
       },
       "lattice": {
         "back": "返回",
-        "wall": "播放队列海报墙",
-        "poster": "队列海报",
-        "expanded": "展开的歌曲",
+        "wall": "播放佇列海報牆",
+        "poster": "佇列海報",
+        "expanded": "展開的歌曲",
         "chrome": "播放控制",
         "tools": "Lattice 工具",
         "toolsPanel": "工具面板"
       },
       "gridView": {
-        "back": "返回上一级",
-        "title": "集合标题与信息开关",
-        "cards": "蜂窝歌曲网格",
-        "card": "当前歌曲卡片",
-        "info": "集合信息与批量操作",
-        "filter": "本页筛选"
+        "back": "返回上一級",
+        "title": "集合標題與資訊開關",
+        "cards": "蜂窩歌曲網格",
+        "card": "當前歌曲卡片",
+        "info": "集合資訊與批次操作",
+        "filter": "本頁篩選"
       },
       "signIn": {
-        "page": "主页",
-        "homeButton": "登录",
-        "pill": "切换在线音乐平台",
-        "window": "登录窗口",
+        "page": "主頁",
+        "homeButton": "登入",
+        "pill": "切換線上音樂平臺",
+        "window": "登入視窗",
         "platforms": "平台",
-        "tile": "二维码",
-        "steps": "步骤",
-        "account": "账号",
-        "actions": "切换与退出",
-        "signedInRow": "已登录的平台"
+        "tile": "二維碼",
+        "steps": "步驟",
+        "account": "帳號",
+        "actions": "切換與退出",
+        "signedInRow": "已登入的平臺"
       },
       "lyricMatch": {
-        "window": "匹配歌词",
+        "window": "匹配歌詞",
         "header": "正在匹配的歌",
-        "sources": "歌词来源",
+        "sources": "歌詞來源",
         "search": "搜索",
-        "results": "搜索结果",
-        "chosen": "选中的这一条",
-        "lyrics": "歌词预览",
+        "results": "搜尋結果",
+        "chosen": "選中的這一條",
+        "lyrics": "歌詞預覽",
         "save": "保存",
-        "switches": "封面、元数据、歌词",
-        "noMatch": "不使用在线数据"
+        "switches": "封面、後設資料、歌詞",
+        "noMatch": "不使用線上資料"
       }
     },
     "targets": {
-      "bravaisSeam": "Bravais 信息条",
-      "queueShuffle": "随机播放在哪",
-      "audioEqualizer": "音频效果器窗口",
-      "visPlayground": "歌词样式窗口",
-      "lyricStyle": "歌词样式",
+      "bravaisSeam": "Bravais 資訊條",
+      "queueShuffle": "隨機播放在哪",
+      "audioEqualizer": "音訊效果器視窗",
+      "visPlayground": "歌詞樣式視窗",
+      "lyricStyle": "歌詞樣式",
       "themePark": "Theme Park",
-      "customShortcutSettings": "自定义快捷键",
+      "customShortcutSettings": "自定義快捷鍵",
       "pinnedCommands": "快捷命令",
-      "replayGainSettings": "音频增益（ReplayGain）",
-      "importExportSettings": "备份与导入",
-      "playerBar": "底部控制条",
-      "panelSlide": "侧边面板开关",
-      "gridPage": "海报墙页面",
-      "gridViewPage": "集合网格页面",
-      "playerPage": "播放器页面",
+      "replayGainSettings": "音訊增益（ReplayGain）",
+      "importExportSettings": "備份與匯入",
+      "playerBar": "底部控制條",
+      "panelSlide": "側邊面板開關",
+      "gridPage": "海報牆頁面",
+      "gridViewPage": "集合網格頁面",
+      "playerPage": "播放器頁面",
       "commandPalette": "命令窗口",
-      "latticeChrome": "展开海报的播放控制",
-      "lyricsAnimationSettings": "歌词动画设置",
-      "themeSettings": "主题与歌曲主题",
-      "sidePanel": "右侧控制面板",
-      "gridActionButton": "海报墙操作按钮",
-      "gridViewEditMode": "集合页编辑模式",
+      "latticeChrome": "展開海報的播放控制",
+      "lyricsAnimationSettings": "歌詞動畫設定",
+      "themeSettings": "主題與歌曲主題",
+      "sidePanel": "右側控制面板",
+      "gridActionButton": "海報牆操作按鈕",
+      "gridViewEditMode": "集合頁編輯模式",
       "localFolderActions": "本地集合的操作",
-      "localMetadataMatch": "手动匹配歌曲信息",
+      "localMetadataMatch": "手動匹配歌曲資訊",
       "localTrackSorting": "本地曲目排序",
-      "localGridControls": "本地曲库分类与导入",
-      "onlineCollectionActions": "在线集合操作",
+      "localGridControls": "本地曲庫分類與匯入",
+      "onlineCollectionActions": "線上集合操作",
       "localGridMapPage": "本地 GridMap",
-      "localGridMapDirectoryTree": "GridMap 目录树",
-      "grid3dCardStyle": "歌单卡片样式",
-      "gridViewCardSettings": "网格卡片设置",
-      "latticeStyleSettings": "拼贴墙外观",
-      "panelCoverActions": "封面下面那一行按钮",
-      "panelCoverTab": "面板 · 封面页",
-      "panelSourceTab": "面板 · 来源页",
-      "lyricExport": "歌词导出",
-      "panelControlsTab": "面板 · 控制页",
-      "panelQueueTab": "面板 · 播放列表页",
-      "panelAccountTab": "面板 · 账户页",
-      "latticePage": "Lattice 页面",
-      "bravaisWall": "Bravais 墙",
-      "helpPage": "认识 Folia",
-      "ponderBasics": "思索怎么用",
-      "foliaTransport": "播放控制与媒体键",
-      "foliaShortcuts": "常用快捷键",
-      "foliaDesktop": "桌面端独有功能",
-      "queueCommandSurface": "队列窗口",
-      "transitionSettings": "过渡与自动混音",
-      "localLibraryWatch": "本地文件夹监视",
-      "queueSettings": "加入队列的默认行为",
-      "lyricsSettings": "歌词来源与偏移",
-      "gridPaletteHotkey": "网格上的 S 键",
-      "settingsPage": "设置页面",
-      "signIn": "登录在线音乐平台",
-      "lyricMatch": "匹配歌词窗口"
+      "localGridMapDirectoryTree": "GridMap 目錄樹",
+      "grid3dCardStyle": "歌單卡片樣式",
+      "gridViewCardSettings": "網格卡片設定",
+      "latticeStyleSettings": "拼貼牆外觀",
+      "panelCoverActions": "封面下面那一行按鈕",
+      "panelCoverTab": "面板 · 封面頁",
+      "panelSourceTab": "面板 · 來源頁",
+      "lyricExport": "歌詞匯出",
+      "panelControlsTab": "面板 · 控制頁",
+      "panelQueueTab": "面板 · 播放列表頁",
+      "panelAccountTab": "面板 · 帳戶頁",
+      "latticePage": "Lattice 頁面",
+      "bravaisWall": "Bravais 牆",
+      "helpPage": "認識 Folia",
+      "ponderBasics": "思索怎麼用",
+      "foliaTransport": "播放控制與媒體鍵",
+      "foliaShortcuts": "常用快捷鍵",
+      "foliaDesktop": "桌面端獨有功能",
+      "queueCommandSurface": "佇列視窗",
+      "transitionSettings": "過渡與自動混音",
+      "localLibraryWatch": "本地資料夾監視",
+      "queueSettings": "加入佇列的預設行為",
+      "lyricsSettings": "歌詞來源與偏移",
+      "gridPaletteHotkey": "網格上的 S 鍵",
+      "settingsPage": "設定頁面",
+      "signIn": "登入線上音樂平臺",
+      "lyricMatch": "匹配歌詞視窗"
     },
     "scenes": {
-      "bravaisSeamLevels": "三档：完整、书脊、折叠",
-      "bravaisSeamCollection": "集合与歌手页的信息条",
-      "bravaisSeamHomeNavigation": "首页：页签、二级切换与直达",
-      "bravaisSeamHomeDock": "账户入口与工具格",
-      "bravaisSeamFilter": "过滤当前页，和搜索不是一回事",
-      "bravaisSeamTools": "右下角的墙面工具",
-      "queueShuffleNoMode": "没有随机模式，只有打乱队列",
-      "queueShuffleCommand": "用命令打乱",
-      "queueShuffleSlot": "放进控制条按钮",
-      "queueShufflePanel": "队列面板上的按钮",
+      "bravaisSeamLevels": "三檔：完整、書脊、摺疊",
+      "bravaisSeamCollection": "集合與歌手頁的資訊條",
+      "bravaisSeamHomeNavigation": "首頁：頁籤、二級切換與直達",
+      "bravaisSeamHomeDock": "帳戶入口與工具格",
+      "bravaisSeamFilter": "過濾當前頁，和搜尋不是一回事",
+      "bravaisSeamTools": "右下角的牆面工具",
+      "queueShuffleNoMode": "沒有隨機模式，只有打亂佇列",
+      "queueShuffleCommand": "用命令打亂",
+      "queueShuffleSlot": "放進控制條按鈕",
+      "queueShufflePanel": "佇列面板上的按鈕",
       "queueShufflePinned": "固定在命令窗口底部",
-      "visPlaygroundCommon": "四页各管什么，以及「通用」里有什么",
-      "visPlaygroundVisuals": "样式与背景",
+      "visPlaygroundCommon": "四頁各管什麼，以及「通用」裡有什麼",
+      "visPlaygroundVisuals": "樣式與背景",
       "visPlaygroundSubtitle": "字幕",
-      "lyricStylePerStyle": "每种样式有自己的设置",
-      "lyricStyleMonet": "莫奈：隐藏右侧部件",
-      "lyricStyleCombine": "背景和歌词样式各选各的",
+      "lyricStylePerStyle": "每種樣式有自己的設定",
+      "lyricStyleMonet": "莫奈：隱藏右側部件",
+      "lyricStyleCombine": "背景和歌詞樣式各選各的",
       "lyricStyleSubtitle": "通用底部副字幕",
-      "sidePanelControlsModeList": "全部样式藏在中间那颗按钮后面",
-      "sidePanelQueueRadio": "私人 FM 下这一格是电台",
-      "audioEqualizerPresets": "总开关、预设，和你自己的两个槽",
-      "audioEqualizerSilentWrite": "拖一下就覆写一个槽",
-      "audioEqualizerEffects": "底下那条效果链",
-      "visPlaygroundLayout": "左边是真的在跑的预览",
-      "visPlaygroundHotspots": "三块你看不见的区域",
-      "visPlaygroundSections": "右栏那四页",
-      "themeParkTarget": "你在编辑哪一份主题",
-      "themeParkColors": "亮和暗是两份配色",
-      "themeParkSaving": "保存为什么按不动",
-      "customShortcutKey": "Alt 是印死的，你挑的是字母",
-      "customShortcutCommand": "这份列表为什么更短",
-      "pinnedCommandsSlots": "三个槽位",
-      "pinnedCommandsVsRecent": "固定不等于「最近用过」",
-      "replayGainModes": "三个模式",
-      "replayGainMirrored": "同一个值，两处入口",
-      "importExportScope": "它到底带走了什么",
-      "importExportExport": "导出",
-      "importExportConfirm": "导入会先问过你",
-      "gridPageOverview": "海报墙如何组织",
-      "gridPageNavigation": "移动、打开与搜索",
-      "gridPageStructure": "页头的每个入口",
-      "gridPageTabs": "切换来源与专属操作",
-      "gridPageCards": "移动焦点并打开集合",
-      "gridPageMap": "用地图总览全部集合",
-      "gridPageSearch": "搜索歌曲而不是筛选海报",
-      "gridPageKeyboard": "Grid3D 的全部页面快捷键",
-      "gridViewPageOverview": "进入一个集合以后",
+      "sidePanelControlsModeList": "全部樣式藏在中間那顆按鈕後面",
+      "sidePanelQueueRadio": "私人 FM 下這一格是電臺",
+      "audioEqualizerPresets": "總開關、預設，和您自己的兩個槽",
+      "audioEqualizerSilentWrite": "拖一下就覆寫一個槽",
+      "audioEqualizerEffects": "底下那條效果鏈",
+      "visPlaygroundLayout": "左邊是真的在跑的預覽",
+      "visPlaygroundHotspots": "三塊您看不見的區域",
+      "visPlaygroundSections": "右欄那四頁",
+      "themeParkTarget": "您在編輯哪一份主題",
+      "themeParkColors": "亮和暗是兩份配色",
+      "themeParkSaving": "儲存為什麼按不動",
+      "customShortcutKey": "Alt 是印死的，您挑的是字母",
+      "customShortcutCommand": "這份列表為什麼更短",
+      "pinnedCommandsSlots": "三個槽位",
+      "pinnedCommandsVsRecent": "固定不等於「最近用過」",
+      "replayGainModes": "三個模式",
+      "replayGainMirrored": "同一個值，兩處入口",
+      "importExportScope": "它到底帶走了什麼",
+      "importExportExport": "匯出",
+      "importExportConfirm": "匯入會先問過您",
+      "gridPageOverview": "海報牆如何組織",
+      "gridPageNavigation": "移動、開啟與搜尋",
+      "gridPageStructure": "頁頭的每個入口",
+      "gridPageTabs": "切換來源與專屬操作",
+      "gridPageCards": "移動焦點並開啟集合",
+      "gridPageMap": "用地圖總覽全部集合",
+      "gridPageSearch": "搜尋歌曲而不是篩選海報",
+      "gridPageKeyboard": "Grid3D 的全部頁面快捷鍵",
+      "gridViewPageOverview": "進入一個集合以後",
       "gridViewPageActions": "操作歌曲卡片",
-      "gridViewPageStructure": "集合页的完整结构",
-      "gridViewPageNavigation": "拖动与键盘移动",
+      "gridViewPageStructure": "集合頁的完整結構",
+      "gridViewPageNavigation": "拖動與鍵盤移動",
       "gridViewPageInfo": "集合信息和批量操作",
-      "gridViewPageFilter": "筛选当前集合",
-      "gridViewPageActivate": "打开或播放卡片",
-      "playerPageLayout": "页面上有什么、各在哪",
+      "gridViewPageFilter": "篩選當前集合",
+      "gridViewPageActivate": "開啟或播放卡片",
+      "playerPageLayout": "頁面上有什麼、各在哪",
       "playerPageOpenPalette": "叫出命令窗口",
-      "playerPageRunCommands": "在命令窗口里执行",
-      "playerPageShuffle": "常见问题：怎么随机播放",
-      "commandPaletteSearch": "搜出来，回车执行",
-      "commandPaletteArgument": "给命令带参数",
-      "commandPaletteExecuteMode": "冒号进执行模式",
-      "latticeChromeLayout": "这条控制条上有什么",
-      "latticeChromeSharedSlots": "中间两个和底栏是同一份",
-      "latticeChromeBottomBar": "卡片看不见时底栏顶上来",
-      "sidePanelCoverTab": "封面页",
-      "sidePanelControlsTab": "控制页",
-      "sidePanelQueueTab": "播放列表页",
-      "sidePanelAccountTab": "账户页",
-      "lyricsAnimationEntry": "换歌词动画在哪儿换",
-      "themeSettingsPresets": "预设与自定义",
-      "themeSettingsSource": "配色从哪来",
-      "themeSettingsAuto": "配色什么时候自己变",
-      "gridActionButtonList": "点一下开曲目列表",
-      "gridActionButtonSlide": "往左滑是第二个动作",
-      "gridViewEditModeCards": "进去之后卡片变成什么样",
-      "gridViewEditModeRename": "改名什么时候才算数",
-      "localFolderActionsList": "这一列有什么取决于你打开的是什么",
-      "localFolderActionsMaintenance": "重扫与整理歌曲信息",
-      "localFolderActionsDelete": "红色那颗会删东西",
-      "localMetadataMatchReveal": "三重条件才出现的一颗铅笔",
-      "localTrackSortingFields": "只有本地文件夹能排序",
-      "localGridControlsSources": "文件夹、专辑、艺术家与本地歌单",
-      "localGridControlsMaintenance": "导入与刷新本地曲库",
-      "onlineCollectionActionsCommon": "在线集合共用的操作",
-      "onlineCollectionActionsProvider": "操作取决于当前来源",
-      "localGridMapStructure": "本地集合地图",
-      "localGridMapBatch": "选择集合并操作其中曲目",
-      "localGridMapFilter": "筛选与返回",
-      "localGridMapDirectoryHierarchy": "目录层级",
-      "localGridMapDirectorySelection": "选择子树或仅直属曲目",
-      "grid3dCardStyleOptions": "两种卡片长什么样",
-      "gridViewCardCover": "封面怎么占这张卡",
-      "gridViewCardFalloff": "离中心越远，衰减到多少",
-      "latticeStyleTint": "暗角与海报叠色",
-      "latticeStyleCustomColor": "换成一个固定颜色",
-      "panelSourceTabWhere": "这一格什么时候才在",
-      "panelSourceTabContents": "歌词、时间轴与增益",
-      "panelSourceTabExport": "导入与导出歌词文件",
-      "lyricExportScope": "导出哪些、哪一份",
-      "lyricExportFormats": "两种格式与文件名",
-      "panelCoverActionsReveal": "这首歌的三个动作",
-      "panelCoverActionsRight": "右端：首页和设置",
-      "sidePanelStructure": "面板里有什么",
-      "sidePanelTabs": "换标签页",
-      "latticePageOverview": "Lattice 如何组织",
-      "latticePageStructure": "队列墙、返回与工具",
-      "latticePageNavigation": "在无限墙上移动焦点",
-      "latticePagePoster": "展开海报并控制播放",
-      "latticePageTools": "定位、队列与灯光",
-      "latticePageKeyboard": "Lattice 的完整键盘操作",
-      "bravaisWallStructure": "一面墙，一道缝",
-      "bravaisWallPan": "拖动与滚轮",
-      "bravaisWallTiles": "认出磁贴的种类",
-      "bravaisWallOpen": "翻牌换层",
+      "playerPageRunCommands": "在命令窗口裡執行",
+      "playerPageShuffle": "常見問題：怎麼隨機播放",
+      "commandPaletteSearch": "搜出來，回車執行",
+      "commandPaletteArgument": "給命令帶引數",
+      "commandPaletteExecuteMode": "冒號進執行模式",
+      "latticeChromeLayout": "這條控制條上有什麼",
+      "latticeChromeSharedSlots": "中間兩個和底欄是同一份",
+      "latticeChromeBottomBar": "卡片看不見時底欄頂上來",
+      "sidePanelCoverTab": "封面頁",
+      "sidePanelControlsTab": "控制頁",
+      "sidePanelQueueTab": "播放列表頁",
+      "sidePanelAccountTab": "帳戶頁",
+      "lyricsAnimationEntry": "換歌詞動畫在哪兒換",
+      "themeSettingsPresets": "預設與自定義",
+      "themeSettingsSource": "配色從哪來",
+      "themeSettingsAuto": "配色什麼時候自己變",
+      "gridActionButtonList": "點一下開曲目列表",
+      "gridActionButtonSlide": "往左滑是第二個動作",
+      "gridViewEditModeCards": "進去之後卡片變成什麼樣",
+      "gridViewEditModeRename": "改名什麼時候才算數",
+      "localFolderActionsList": "這一列有什麼取決於您開啟的是什麼",
+      "localFolderActionsMaintenance": "重掃與整理歌曲資訊",
+      "localFolderActionsDelete": "紅色那顆會刪東西",
+      "localMetadataMatchReveal": "三重條件才出現的一顆鉛筆",
+      "localTrackSortingFields": "只有本地資料夾能排序",
+      "localGridControlsSources": "資料夾、專輯、藝術家與本地歌單",
+      "localGridControlsMaintenance": "匯入與重新整理本地曲庫",
+      "onlineCollectionActionsCommon": "線上集合共用的操作",
+      "onlineCollectionActionsProvider": "操作取決於當前來源",
+      "localGridMapStructure": "本地集合地圖",
+      "localGridMapBatch": "選擇集合並操作其中曲目",
+      "localGridMapFilter": "篩選與返回",
+      "localGridMapDirectoryHierarchy": "目錄層級",
+      "localGridMapDirectorySelection": "選擇子樹或僅直屬曲目",
+      "grid3dCardStyleOptions": "兩種卡片長什麼樣",
+      "gridViewCardCover": "封面怎麼佔這張卡",
+      "gridViewCardFalloff": "離中心越遠，衰減到多少",
+      "latticeStyleTint": "暗角與海報疊色",
+      "latticeStyleCustomColor": "換成一個固定顏色",
+      "panelSourceTabWhere": "這一格什麼時候才在",
+      "panelSourceTabContents": "歌詞、時間軸與增益",
+      "panelSourceTabExport": "匯入與匯出歌詞檔案",
+      "lyricExportScope": "匯出哪些、哪一份",
+      "lyricExportFormats": "兩種格式與檔名",
+      "panelCoverActionsReveal": "這首歌的三個動作",
+      "panelCoverActionsRight": "右端：首頁和設定",
+      "sidePanelStructure": "面板裡有什麼",
+      "sidePanelTabs": "換標籤頁",
+      "latticePageOverview": "Lattice 如何組織",
+      "latticePageStructure": "佇列牆、返回與工具",
+      "latticePageNavigation": "在無限牆上移動焦點",
+      "latticePagePoster": "展開海報並控制播放",
+      "latticePageTools": "定位、佇列與燈光",
+      "latticePageKeyboard": "Lattice 的完整鍵盤操作",
+      "bravaisWallStructure": "一面牆，一道縫",
+      "bravaisWallPan": "拖動與滾輪",
+      "bravaisWallTiles": "認出磁貼的種類",
+      "bravaisWallOpen": "翻牌換層",
       "bravaisWallFocus": "聚焦卡",
-      "bravaisWallLook": "透光与 Lattice",
-      "helpPageOverview": "思索复杂操作和组件",
+      "bravaisWallLook": "透光與 Lattice",
+      "helpPageOverview": "思索複雜操作和元件",
       "helpPageCommandPalette": "命令面板",
       "helpPageCommandExamples": "常用操作示例",
-      "foliaDesktopWallpaper": "壁纸模式",
-      "foliaDesktopTray": "系统托盘",
-      "foliaDesktopRemote": "遥控窗口",
-      "transitionSettingsEnable": "总开关与两种模式",
-      "transitionSettingsFallback": "选了不等于在跑",
-      "localLibraryWatchRoots": "监视列表与失效的那一行",
-      "queueSettingsBehavior": "加到末尾还是加到下一首",
-      "lyricsSettingsSource": "歌词从哪来",
-      "lyricsSettingsOffset": "两个偏移量",
-      "gridPaletteHotkeyOwner": "网格上的 S 归谁",
-      "queueCommandFacets": "@ 把范围收窄",
-      "queueCommandBatch": "-- 对筛出来的全部下手",
-      "helpPagePonder": "你已经在思索里了",
-      "helpPageWholePage": "整页的教程，以及触屏怎么办",
-      "helpPageTransport": "不用切回来也能控制播放",
-      "helpPageShortcuts": "四个最常用的快捷键",
-      "helpPageDocs": "官方文档",
-      "helpPageHintSettings": "看够了就把提示关掉",
-      "settingsPageOverview": "设置按用途分组",
-      "settingsPageDirectNavigation": "从命令直接跳转",
-      "playerBarBasics": "这条胶囊上有什么",
-      "playerBarHeight": "整条的高度可以改",
-      "playerBarSlots": "右边两个位置可以换",
-      "playerBarShuffle": "随机只洗一次牌",
+      "foliaDesktopWallpaper": "桌布模式",
+      "foliaDesktopTray": "系統托盤",
+      "foliaDesktopRemote": "遙控視窗",
+      "transitionSettingsEnable": "總開關與兩種模式",
+      "transitionSettingsFallback": "選了不等於在跑",
+      "localLibraryWatchRoots": "監視列表與失效的那一行",
+      "queueSettingsBehavior": "加到末尾還是加到下一首",
+      "lyricsSettingsSource": "歌詞從哪來",
+      "lyricsSettingsOffset": "兩個偏移量",
+      "gridPaletteHotkeyOwner": "網格上的 S 歸誰",
+      "queueCommandFacets": "@ 把範圍收窄",
+      "queueCommandBatch": "-- 對篩出來的全部下手",
+      "helpPagePonder": "您已經在思索裡了",
+      "helpPageWholePage": "整頁的教程，以及觸屏怎麼辦",
+      "helpPageTransport": "不用切回來也能控制播放",
+      "helpPageShortcuts": "四個最常用的快捷鍵",
+      "helpPageDocs": "官方文件",
+      "helpPageHintSettings": "看夠了就把提示關掉",
+      "settingsPageOverview": "設定按用途分組",
+      "settingsPageDirectNavigation": "從命令直接跳轉",
+      "playerBarBasics": "這條膠囊上有什麼",
+      "playerBarHeight": "整條的高度可以改",
+      "playerBarSlots": "右邊兩個位置可以換",
+      "playerBarShuffle": "隨機只洗一次牌",
       "playerBarVolume": "音量在命令面板里",
-      "panelSlideToPalette": "滑动打开命令面板",
-      "panelSlideEdgeHotspot": "从边缘唤出手柄",
-      "panelSlideKeyboard": "用键盘打开",
-      "signInEntries": "两个入口",
-      "signInWindow": "选平台，再登录",
-      "signInAccount": "登录之后",
-      "lyricMatchSearch": "换来源，重新搜",
-      "lyricMatchPick": "挑一条，先看歌词",
-      "lyricMatchLocal": "本地歌曲多出来的三个开关"
+      "panelSlideToPalette": "滑動開啟命令面板",
+      "panelSlideEdgeHotspot": "從邊緣喚出手柄",
+      "panelSlideKeyboard": "用鍵盤開啟",
+      "signInEntries": "兩個入口",
+      "signInWindow": "選平臺，再登入",
+      "signInAccount": "登入之後",
+      "lyricMatchSearch": "換來源，重新搜",
+      "lyricMatchPick": "挑一條，先看歌詞",
+      "lyricMatchLocal": "本地歌曲多出來的三個開關"
     },
     "captions": {
       "bravaisSeam": {
-        "levelsIntro": "信息条是墙中间裂开的那道缝，这一层的标题、说明和操作都在里面。它有三档：完整、书脊、折叠。",
-        "levelsSpine": "点标题区域（引号连同竖排大标题）收成窄窄的书脊，两边的墙跟着合拢；在书脊上点竖排标题，又展开回完整信息条。",
-        "levelsFold": "要整条让开，点「⋯ 更多」的最后一项「折叠信息条」。书脊顶上那颗向中间合拢的图标也是折叠。",
-        "levelsHidden": "折叠之后墙合成一整面，侧边只留一枚竖排标签，写着这一层的标题。点它回到折叠前那一档。",
-        "levelsGlobal": "档位是全局的：收起之后再进别的歌单，信息条照样收着。窗口窄于 900px 时默认是书脊；三档在命令面板里也各有一条命令。",
-        "collectionCrumbs": "最上面是 ‹ 返回和面包屑：书库 › 歌手 › 专辑……点哪一项就退回哪一层，中间层多了会折成「…」。下面那道下划线是当前页过滤。",
-        "collectionAbout": "大标题下面是这一层的说明：歌单简介、专辑介绍。歌手页这一块是头像、名字和简介，排得像书勒口上的作者简介。正文长了会截断，点一下展开。",
-        "collectionActions": "播放全部、加入队列，行尾的星标是收藏（能收藏的集合才有）。歌手页上这两颗只管热门歌曲。",
-        "collectionList": "「列表」把信息条加宽成歌曲列表，面包屑多出一级「列表」。悬停一行，墙上同一首的磁贴跟着亮起；单击转到它，双击播放。返回先关列表。",
-        "homeTabs": "首页的信息条是一道窄缝：最上面是「书库」和折叠，下面竖排着一级页签——歌单、电台、专辑、本地、Navidrome。",
-        "homeFlip": "换页签时整条信息条翻一次，墙也整面换成那一页的内容。键盘上 F6 / Shift + F6 轮换页签。",
-        "homeSections": "本地和 Navidrome 多一列二级切换（文件夹、专辑、艺术家、歌单……）。只有选中的那项竖着写出名字，其余只留图标，悬停看全名。切换只换墙上的内容，不进新的一层。",
-        "homeShortcuts": "下面那几列竖排小字是直达入口：我喜欢的音乐、私人 FM、全部歌曲……点它和点墙上那张卡一样，私人 FM 直接开播。地方不够时，它们挪进「⋯」。",
-        "dockAccount": "工具格正上方是账户入口：登录了是头像和昵称，没登录时是「连接在线平台」。点它打开登录窗口，换平台、登录、退出都在里面。",
-        "dockTools": "最底下四格：搜索在线平台、设置、队列拼贴（进入 Lattice）和「⋯」。",
-        "dockMenu": "其余的都在「⋯」里：这一页签的项在前（过滤当前页、目录、管理隐藏、导入……），分隔线之后是「回到播放页」这类去处。",
-        "dockStage": "开着舞台模式时，工具格最上面多一整行「舞台」，点它打开舞台播放器。",
-        "filterType": "想在这面墙里找东西，直接在墙上打字：信息条里冒出一道过滤输入位，墙收成以信息条为中心、只剩匹配项的一小片。",
-        "filterKeys": "过滤不联网，只收窄眼前这面墙。Esc 有词先清空，再按一次结束输入；↓ 或 Enter 把焦点交给墙上第一张。",
-        "filterSearch": "放大镜才是搜索在线平台（首页上也可以按 /）：整条信息条换成带框的搜索框，提交之后去搜索页看结果。",
-        "toolsQuick": "右下角那颗是墙面工具。顶上一排图标是一次性动作：定位正在播放、打乱队列、为当前歌曲生成主题、播放队列、前往 Lattice、前往播放页；指针停在图标上能看到名字和快捷键。",
-        "toolsVolume": "中间是音量，和播放条上的是同一份；点左边的图标静音。",
-        "toolsAppearance": "最下面是墙面外观：透光在三档之间轮换，还有海报叠色和开灯 / 关灯。向左滑这颗按钮，直接打开命令面板。"
+        "levelsIntro": "資訊條是牆中間裂開的那道縫，這一層的標題、說明和操作都在裡面。它有三檔：完整、書脊、摺疊。",
+        "levelsSpine": "點標題區域（引號連同豎排大標題）收成窄窄的書脊，兩邊的牆跟著合攏；在書脊上點豎排標題，又展開回完整資訊條。",
+        "levelsFold": "要整條讓開，點「⋯ 更多」的最後一項「摺疊資訊條」。書脊頂上那顆向中間合攏的圖示也是摺疊。",
+        "levelsHidden": "摺疊之後牆合成一整面，側邊只留一枚豎排標籤，寫著這一層的標題。點它回到摺疊前那一檔。",
+        "levelsGlobal": "檔位是全域性的：收起之後再進別的歌單，資訊條照樣收著。視窗窄於 900px 時預設是書脊；三檔在命令面板裡也各有一條命令。",
+        "collectionCrumbs": "最上面是 ‹ 返回和麵包屑：書庫 › 歌手 › 專輯……點哪一項就退回哪一層，中間層多了會折成「…」。下面那道下劃線是當前頁過濾。",
+        "collectionAbout": "大標題下面是這一層的說明：歌單簡介、專輯介紹。歌手頁這一塊是頭像、名字和簡介，排得像書勒口上的作者簡介。正文長了會截斷，點一下展開。",
+        "collectionActions": "播放全部、加入佇列，行尾的星標是收藏（能收藏的集合才有）。歌手頁上這兩顆只管熱門歌曲。",
+        "collectionList": "「列表」把資訊條加寬成歌曲列表，麵包屑多出一級「列表」。懸停一行，牆上同一首的磁貼跟著亮起；單擊轉到它，雙擊播放。返回先關列表。",
+        "homeTabs": "首頁的資訊條是一道窄縫：最上面是「書庫」和摺疊，下面豎排著一級頁籤——歌單、電臺、專輯、本地、Navidrome。",
+        "homeFlip": "換頁籤時整條資訊條翻一次，牆也整面換成那一頁的內容。鍵盤上 F6 / Shift + F6 輪換頁籤。",
+        "homeSections": "本地和 Navidrome 多一列二級切換（資料夾、專輯、藝術家、歌單……）。只有選中的那項豎著寫出名字，其餘只留圖示，懸停看全名。切換隻換牆上的內容，不進新的一層。",
+        "homeShortcuts": "下面那幾列豎排小字是直達入口：我喜歡的音樂、私人 FM、全部歌曲……點它和點牆上那張卡一樣，私人 FM 直接開播。地方不夠時，它們挪進「⋯」。",
+        "dockAccount": "工具格正上方是帳戶入口：登入了是頭像和暱稱，沒登入時是「連線線上平臺」。點它開啟登入視窗，換平臺、登入、退出都在裡面。",
+        "dockTools": "最底下四格：搜尋線上平臺、設定、佇列拼貼（進入 Lattice）和「⋯」。",
+        "dockMenu": "其余的都在「⋯」裡：這一頁籤的項在前（過濾當前頁、目錄、管理隱藏、匯入……），分隔線之後是「回到播放頁」這類去處。",
+        "dockStage": "開著舞臺模式時，工具格最上面多一整行「舞臺」，點它開啟舞臺播放器。",
+        "filterType": "想在這面牆裡找東西，直接在牆上打字：資訊條裡冒出一道過濾輸入位，牆收成以資訊條為中心、只剩匹配項的一小片。",
+        "filterKeys": "過濾不聯網，只收窄眼前這面牆。Esc 有詞先清空，再按一次結束輸入；↓ 或 Enter 把焦點交給牆上第一張。",
+        "filterSearch": "放大鏡才是搜尋線上平臺（首頁上也可以按 /）：整條資訊條換成帶框的搜尋框，提交之後去搜索頁看結果。",
+        "toolsQuick": "右下角那顆是牆面工具。頂上一排圖示是一次性動作：定位正在播放、打亂佇列、為當前歌曲生成主題、播放佇列、前往 Lattice、前往播放頁；指標停在圖示上能看到名字和快捷鍵。",
+        "toolsVolume": "中間是音量，和播放條上的是同一份；點左邊的圖示靜音。",
+        "toolsAppearance": "最下面是牆面外觀：透光在三檔之間輪換，還有海報疊色和開燈 / 關燈。向左滑這顆按鈕，直接開啟命令面板。"
       },
       "queueShuffle": {
-        "noMode": "Folia 不提供传统的随机播放模式，循环按钮也不会切到随机。想随机听，就打乱当前队列。",
-        "once": "打乱是一次操作：当前队列原地洗一次牌，之后按新顺序播放。想换个顺序，再打乱一次。",
-        "command": "最快的是命令：命令窗口关着、焦点不在输入框时按冒号进入执行模式，再按 r。也可以在命令窗口里搜「打乱队列」。",
-        "slot": "常用的话，在设置 · 播放页的「进度条右侧按钮」里选「随机队列」，控制条上就多一颗打乱按钮。",
-        "panel": "右侧控制面板的队列页，顶部最右那颗按钮也会打乱队列。",
-        "pinSlot": "在设置 · 快捷操作的「快捷命令」里，把「打乱队列」放进任意一个槽位。",
-        "pinRow": "它会一直显示在命令窗口底部，打开窗口点一下就行。"
+        "noMode": "Folia 不提供傳統的隨機播放模式，迴圈按鈕也不會切到隨機。想隨機聽，就打亂當前佇列。",
+        "once": "打亂是一次操作：當前佇列原地洗一次牌，之後按新順序播放。想換個順序，再打亂一次。",
+        "command": "最快的是命令：命令視窗關著、焦點不在輸入框時按冒號進入執行模式，再按 r。也可以在命令窗口裡搜「打亂佇列」。",
+        "slot": "常用的話，在設定 · 播放頁的「進度條右側按鈕」裡選「隨機佇列」，控制條上就多一顆打亂按鈕。",
+        "panel": "右側控制面板的佇列頁，頂部最右那顆按鈕也會打亂佇列。",
+        "pinSlot": "在設定 · 快捷操作的「快捷命令」裡，把「打亂佇列」放進任意一個槽位。",
+        "pinRow": "它會一直顯示在命令視窗底部，開啟視窗點一下就行。"
       },
       "audioEqualizer": {
-        "enable": "控制页「音频效果器」那一格打开这个窗口。右上角这颗开关管整条处理链；关闭后设置保留，但不再生效。",
-        "presets": "这一排前六个是内置预设。每一个同时带着一条均衡曲线和一整套效果链，所以点一下是两样一起换。它们不可编辑。",
-        "slots": "同一排里紧跟着的两颗是你自己的：自定义 1 和自定义 2，各存着一条曲线加一套链。",
-        "bands": "「频段增益」是十根竖推子，左端 31 Hz 到右端 16 kHz，每根 ±12 dB；一条曲线连着十个把手。",
-        "silent": "内置预设不可编辑；拖动推子会切到一个自定义槽并写入新值：正选着某个自定义槽就写进它，否则写进「自定义 1」。重要设置请先切到「自定义 2」。",
-        "reset": "清空当前自定义槽，恢复平直曲线和中性效果。内置预设不能编辑，所以选中时按钮是灰的。",
-        "effects": "「效果链」在频段之后处理，一共九项：低频截止、高频截止、饱和失真、比特降质、抖晃、黑胶噪声、立体声宽度、空间混响、动态压缩。它们和推子写进同一个自定义槽。",
-        "noise": "名字旁边带「噪声」徽章的两项（比特降质、黑胶噪声）自己会加入噪声；徽章不代表它当前已经打开。"
+        "enable": "控制頁「音訊效果器」那一格開啟這個視窗。右上角這顆開關管整條處理鏈；關閉後設定保留，但不再生效。",
+        "presets": "這一排前六個是內建預設。每一個同時帶著一條均衡曲線和一整套效果鏈，所以點一下是兩樣一起換。它們不可編輯。",
+        "slots": "同一排裡緊跟著的兩顆是您自己的：自定義 1 和自定義 2，各存著一條曲線加一套鏈。",
+        "bands": "「頻段增益」是十根豎推子，左端 31 Hz 到右端 16 kHz，每根 ±12 dB；一條曲線連著十個把手。",
+        "silent": "內建預設不可編輯；拖動推子會切到一個自定義槽並寫入新值：正選著某個自定義槽就寫進它，否則寫進「自定義 1」。重要設定請先切到「自定義 2」。",
+        "reset": "清空當前自定義槽，恢復平直曲線和中性效果。內建預設不能編輯，所以選中時按鈕是灰的。",
+        "effects": "「效果鏈」在頻段之後處理，一共九項：低頻截止、高頻截止、飽和失真、位元降質、抖晃、黑膠噪聲、立體聲寬度、空間混響、動態壓縮。它們和推子寫進同一個自定義槽。",
+        "noise": "名字旁邊帶「噪聲」徽章的兩項（位元降質、黑膠噪聲）自己會加入噪聲；徽章不代表它當前已經開啟。"
       },
       "lyricStyle": {
-        "perStyleOwn": "每种歌词样式都有一组专属设置，只对这个样式生效。右边这一页就是当前样式的那一组。",
-        "perStyleSwitch": "换一种样式，预览和这一页设置一起整页换掉。不同样式的设置互不相通；旧样式调好的值会保留，换回去时还在。",
-        "perStyleWhere": "在控制页点歌词样式那一行中间，弹出的那一格图底部的「更多设置」会直接打开这一页；也可以用下方按钮。",
-        "monetIntro": "莫奈样式：左边歌词，右边肖像。最常见的问题是右边这几样东西怎么关。它们都在莫奈自己的设置里。",
-        "monetDescription": "左下的文字是歌曲描述。关闭「显示歌曲描述」即可隐藏。",
-        "monetHanger": "肖像上方的圆钮是拖拽调整按钮，用来挪动肖像。位置调好后，在「拖拽调整按钮」里把它隐藏。",
-        "monetAudio": "肖像下方是音频图案。在「音频图案」里可以隐藏它，「频谱样式」可以在柱状和线条之间切换。",
-        "monetBare": "三项都关掉后，画面只剩歌词和肖像。这些开关只属于莫奈，换到别的样式时不会出现。",
-        "combineTwo": "背景和歌词样式是两个独立的选择。控制页里它们是上下两行：「歌词样式」和「背景类型」，各切各的。",
-        "combineBackground": "只换背景：歌词样式不动。背景自己的参数在歌词样式窗口的「背景」页。",
-        "combineStyle": "再只换歌词样式：刚选的背景留着。任意背景都能配任意歌词样式；只有「静止」样式不渲染背景。",
-        "subtitleShared": "多数歌词样式在底部共用这一条副字幕。莫奈、时计和静止把翻译排进自己的版面，不用这一条。",
-        "subtitleContent": "它的设置在歌词样式窗口的「字幕」页，对所有使用它的样式一起生效。第二行选择显示翻译、罗马音、罗马音加翻译两行，或不显示。",
-        "subtitleBlur": "关闭「非翻译歌词添加模糊效果」，副字幕就不再模糊。",
-        "subtitleFont": "关闭「字幕继承歌词字体」后，可以给字幕单独设置字体和字重；「字幕缩放」单独调整字号，随时可用。"
+        "perStyleOwn": "每種歌詞樣式都有一組專屬設定，只對這個樣式生效。右邊這一頁就是當前樣式的那一組。",
+        "perStyleSwitch": "換一種樣式，預覽和這一頁設定一起整頁換掉。不同樣式的設定互不相通；舊樣式調好的值會保留，換回去時還在。",
+        "perStyleWhere": "在控制頁點歌詞樣式那一行中間，彈出的那一格圖底部的「更多設定」會直接開啟這一頁；也可以用下方按鈕。",
+        "monetIntro": "莫奈樣式：左邊歌詞，右邊肖像。最常見的問題是右邊這幾樣東西怎麼關。它們都在莫奈自己的設定裡。",
+        "monetDescription": "左下的文字是歌曲描述。關閉「顯示歌曲描述」即可隱藏。",
+        "monetHanger": "肖像上方的圓鈕是拖拽調整按鈕，用來挪動肖像。位置調好後，在「拖拽調整按鈕」裡把它隱藏。",
+        "monetAudio": "肖像下方是音訊圖案。在「音訊圖案」裡可以隱藏它，「頻譜樣式」可以在柱狀和線條之間切換。",
+        "monetBare": "三項都關掉後，畫面只剩歌詞和肖像。這些開關只屬於莫奈，換到別的樣式時不會出現。",
+        "combineTwo": "背景和歌詞樣式是兩個獨立的選擇。控制頁裡它們是上下兩行：「歌詞樣式」和「背景型別」，各切各的。",
+        "combineBackground": "只換背景：歌詞樣式不動。背景自己的引數在歌詞樣式視窗的「背景」頁。",
+        "combineStyle": "再只換歌詞樣式：剛選的背景留著。任意背景都能配任意歌詞樣式；只有「靜止」樣式不渲染背景。",
+        "subtitleShared": "多數歌詞樣式在底部共用這一條副字幕。莫奈、時計和靜止把翻譯排進自己的版面，不用這一條。",
+        "subtitleContent": "它的設定在歌詞樣式視窗的「字幕」頁，對所有使用它的樣式一起生效。第二行選擇顯示翻譯、羅馬音、羅馬音加翻譯兩行，或不顯示。",
+        "subtitleBlur": "關閉「非翻譯歌詞新增模糊效果」，副字幕就不再模糊。",
+        "subtitleFont": "關閉「字幕繼承歌詞字型」後，可以給字幕單獨設定字型和字重；「字幕縮放」單獨調整字號，隨時可用。"
       },
       "visPlayground": {
-        "preview": "歌词样式窗口：左边是实时预览，右边是设置栏。预览用的是真实渲染器，改动马上显示。",
-        "pause": "预览右上角那颗按钮把画面停在当前这一帧，再点一下继续。调那种只闪一下的效果时用得上，也让预览在你读字的时候不再吃算力。",
-        "invisible": "预览上有三块隐藏点击区，没有边框、底色或标签。",
-        "three": "指针扫过去它们才显形：顶上一条是背景，中间一大块是歌词动画，底下一条是字幕。",
-        "jumps": "点其中一块，右边设置栏就跳到对应那一页。这是这一屏里最快的走法 —— 指着画面上你想改的那部分，而不是去读标签的名字。",
-        "four": "设置栏一共四页：歌词动画、背景、通用、字幕。热区指向的就是其中三页，所以标签和画面是同一份清单的两个入口。",
-        "common": "只有一个例外：「通用」没有自己的热区，因为它不是画面的一部分 —— 它装的是作用于整屏的那些。那一页只能从这排标签进。",
-        "fonts": "「通用」设置歌词字体、字号和字重。字重默认自动，也可手动指定。",
-        "previewText": "第一行挑的是预览唱什么。想看看这套字撑不撑得住长句、或者别的文字系统，换一段示例比等一首真歌放到那儿要快。",
-        "sectionReset": "标签那一行右端的「默认」只退当前这一页。它不是整个窗口的复位 —— 你在别的页上调过的东西不会被它带走。",
-        "animation": "歌词样式在预览下面这一架图里选，点一张就换。样式比一章能讲完的多，值得你自己翻一遍，所以这里不把清单念一遍。",
-        "perMode": "「歌词动画」页是当前样式自己的参数；换样式，这一页也跟着换。",
-        "background": "「背景」页是同一套做法：先在这一格图里挑背景，再调这个背景。它和歌词样式是两层，各挑各的，任意组合都成立。",
-        "subtitleContent": "字幕第二行可选：翻译、罗马音、罗马音在上翻译在下的两行，或不显示。莫奈、时计和静止选两行时只显示翻译。",
-        "subtitleLegibility": "下面三行管字幕看不看得清：「字幕透明度」「字幕背景」，以及「非翻译歌词添加模糊效果」。",
-        "subtitleFont": "字幕默认跟随歌词字体。关闭后，字幕自己的字体和字重设置才会出现；「字幕缩放」一直都在。"
+        "preview": "歌詞樣式視窗：左邊是即時預覽，右邊是設定欄。預覽用的是真實渲染器，改動馬上顯示。",
+        "pause": "預覽右上角那顆按鈕把畫面停在當前這一幀，再點一下繼續。調那種只閃一下的效果時用得上，也讓預覽在您讀字的時候不再吃算力。",
+        "invisible": "預覽上有三塊隱藏點選區，沒有邊框、底色或標籤。",
+        "three": "指標掃過去它們才顯形：頂上一條是背景，中間一大塊是歌詞動畫，底下一條是字幕。",
+        "jumps": "點其中一塊，右邊設定欄就跳到對應那一頁。這是這一屏裡最快的走法 —— 指著畫面上您想改的那部分，而不是去讀標籤的名字。",
+        "four": "設定欄一共四頁：歌詞動畫、背景、通用、字幕。熱區指向的就是其中三頁，所以標籤和畫面是同一份清單的兩個入口。",
+        "common": "只有一個例外：「通用」沒有自己的熱區，因為它不是畫面的一部分 —— 它裝的是作用於整屏的那些。那一頁只能從這排標籤進。",
+        "fonts": "「通用」設定歌詞字型、字號和字重。字重預設自動，也可手動指定。",
+        "previewText": "第一行挑的是預覽唱什麼。想看看這套字撐不撐得住長句、或者別的文字系統，換一段示例比等一首真歌放到那兒要快。",
+        "sectionReset": "標籤那一行右端的「預設」只退當前這一頁。它不是整個視窗的復位 —— 您在別的頁上調過的東西不會被它帶走。",
+        "animation": "歌詞樣式在預覽下面這一架圖裡選，點一張就換。樣式比一章能講完的多，值得您自己翻一遍，所以這裡不把清單念一遍。",
+        "perMode": "「歌詞動畫」頁是當前樣式自己的引數；換樣式，這一頁也跟著換。",
+        "background": "「背景」頁是同一套做法：先在這一格圖裡挑背景，再調這個背景。它和歌詞樣式是兩層，各挑各的，任意組合都成立。",
+        "subtitleContent": "字幕第二行可選：翻譯、羅馬音、羅馬音在上翻譯在下的兩行，或不顯示。莫奈、時計和靜止選兩行時只顯示翻譯。",
+        "subtitleLegibility": "下面三行管字幕看不看得清：「字幕透明度」「字幕背景」，以及「非翻譯歌詞新增模糊效果」。",
+        "subtitleFont": "字幕預設跟隨歌詞字型。關閉後，字幕自己的字型和字重設定才會出現；「字幕縮放」一直都在。"
       },
       "themePark": {
-        "which": "标题旁边这一对切换当前编辑的主题：这首歌的 AI 主题，或你保存的自定义主题。两边草稿互不影响，保存只作用于当前选中的那一份。",
-        "reset": "重置丢掉的是你这一次改的东西，把草稿退回刚打开时的样子。它不碰已经保存下来的那一份。",
-        "twoSides": "亮色和暗色分别保存。切换这一项后，下面的颜色、取色器和 HEX 输入框都会跟着切换。",
-        "fourColors": "每面有背景、主文本、强调色和辅助色四种颜色。点一格，它就进到下方的取色器；取色器顶上那行字写着这种颜色用在哪里。",
-        "recommended": "最底下「推荐色」那排圆色块里，有几枚是从当前封面算出来的，其余是这套主题自己的颜色。点一枚直接填进正在选中的那一种。",
-        "blocked": "保存有时是灰的，而你正看着的这一页上没有任何地方说明原因。原因是主题要有名字，而且亮暗两面都要有，才存得下去。",
-        "nameLivesHere": "主题名称和描述在「信息」页；名称没填时，这个标签旁边有一个小圆点。保存按钮点不了，先去那里填写名称。",
-        "applies": "保存自定义主题后，应用会立即切换到它。"
+        "which": "標題旁邊這一對切換當前編輯的主題：這首歌的 AI 主題，或您儲存的自定義主題。兩邊草稿互不影響，儲存只作用於當前選中的那一份。",
+        "reset": "重置丟掉的是您這一次改的東西，把草稿退回剛開啟時的樣子。它不碰已經儲存下來的那一份。",
+        "twoSides": "亮色和暗色分別儲存。切換這一項後，下面的顏色、取色器和 HEX 輸入框都會跟著切換。",
+        "fourColors": "每面有背景、主文本、強調色和輔助色四種顏色。點一格，它就進到下方的取色器；取色器頂上那行字寫著這種顏色用在哪裡。",
+        "recommended": "最底下「推薦色」那排圓色塊裡，有幾枚是從當前封面算出來的，其餘是這套主題自己的顏色。點一枚直接填進正在選中的那一種。",
+        "blocked": "儲存有時是灰的，而您正看著的這一頁上沒有任何地方說明原因。原因是主題要有名字，而且亮暗兩面都要有，才存得下去。",
+        "nameLivesHere": "主題名稱和描述在「資訊」頁；名稱沒填時，這個標籤旁邊有一個小圓點。儲存按鈕點不了，先去那裡填寫名稱。",
+        "applies": "儲存自定義主題後，應用會立即切換到它。"
       },
       "customShortcut": {
-        "alt": "左边固定为 Alt，右边录入字母。只支持 Alt + 字母。",
-        "capture": "点第二颗键帽开始录入，下次按下的字母会绑定。修饰键忽略，按 Esc 取消。",
-        "taken": "已被占用的字母不能绑定，红字会说明原因。S、Ctrl+K 和其他命令的快捷键都算占用。",
-        "clear": "录上之后键帽旁边会多一颗小小的 ✕，按它就把绑定清掉；在你重新录一颗之前，这条快捷键什么都不运行。",
-        "filtered": "下拉框只列出可在所有页面使用的命令；依赖特定页面或面板的命令不会出现。",
-        "goesQuiet": "快捷键执行时还会再次检查条件。命令失效或按键被占用时，它不会改做别的事，只会失效。"
+        "alt": "左邊固定為 Alt，右邊錄入字母。只支援 Alt + 字母。",
+        "capture": "點第二顆鍵帽開始錄入，下次按下的字母會繫結。修飾鍵忽略，按 Esc 取消。",
+        "taken": "已被佔用的字母不能繫結，紅字會說明原因。S、Ctrl+K 和其他命令的快捷鍵都算佔用。",
+        "clear": "錄上之後鍵帽旁邊會多一顆小小的 ✕，按它就把繫結清掉；在您重新錄一顆之前，這條快捷鍵什麼都不執行。",
+        "filtered": "下拉框只列出可在所有頁面使用的命令；依賴特定頁面或面板的命令不會出現。",
+        "goesQuiet": "快捷鍵執行時還會再次檢查條件。命令失效或按鍵被佔用時，它不會改做別的事，只會失效。"
       },
       "pinnedCommands": {
-        "slots": "三个下拉槽按顺序显示在命令窗口下方，默认是上一首、下一首和队列。",
-        "unique": "同一命令只能放一个槽位；空槽保留空位，三个都空时整排隐藏。",
-        "where": "这三个下拉配出来的东西长在这儿：命令窗口下面一排三颗固定按钮，位置永远不变。点一下就执行，不用打字也不用翻。",
-        "recent": "上面的列表和固定按钮是两套机制。列表按最近使用情况重排，固定按钮始终保持原位。",
-        "empty": "所以两者各管各的用处：列表应付你临时要用的东西，那三颗应付你希望每次都在同一个位置的东西。"
+        "slots": "三個下拉槽按順序顯示在命令視窗下方，預設是上一首、下一首和佇列。",
+        "unique": "同一命令只能放一個槽位；空槽保留空位，三個都空時整排隱藏。",
+        "where": "這三個下拉配出來的東西長在這兒：命令視窗下面一排三顆固定按鈕，位置永遠不變。點一下就執行，不用打字也不用翻。",
+        "recent": "上面的列表和固定按鈕是兩套機制。列表按最近使用情況重排，固定按鈕始終保持原位。",
+        "empty": "所以兩者各管各的用處：列表應付您臨時要用的東西，那三顆應付您希望每次都在同一個位置的東西。"
       },
       "replayGain": {
-        "off": "关闭后不使用文件里的 ReplayGain 标签，每首歌按原始音量播放。",
-        "trackAlbum": "按单曲会让不同歌曲的响度更接近；按专辑会保留专辑内部的强弱变化。两种模式都只改播放音量，不改文件。",
-        "sameValue": "控制面板来源页的三个按钮与这里共用同一个 ReplayGain 设置，改一处会同步另一处。",
-        "summary": "来源页还会显示这首歌自带的单曲和专辑增益值；没有标签时写着「未检测到 ReplayGain」。"
+        "off": "關閉後不使用檔案裡的 ReplayGain 標籤，每首歌按原始音量播放。",
+        "trackAlbum": "按單曲會讓不同歌曲的響度更接近；按專輯會保留專輯內部的強弱變化。兩種模式都只改播放音量，不改檔案。",
+        "sameValue": "控制面板來源頁的三個按鈕與這裡共用同一個 ReplayGain 設定，改一處會同步另一處。",
+        "summary": "來源頁還會顯示這首歌自帶的單曲和專輯增益值；沒有標籤時寫著「未檢測到 ReplayGain」。"
       },
       "importExport": {
-        "scope": "导出外观设置：主题、歌词动画、渲染参数、字幕、字体、背景和卡片。",
-        "notBackup": "它只备份外观：主题、歌词动画、渲染参数、字幕、字体、背景和卡片。歌单、曲库、播放设置、快捷键和账号不在里面。",
-        "themeChoice": "导出前选择是否带主题：AI 主题、自定义主题，或不包含主题。只想分享视觉设置时选「不包含主题」。",
-        "clipboard": "两个按钮都是复制：一个复制短码，一个复制可读 JSON。两者都是完整配置。",
-        "paste": "导入走的是同一个框的反方向：把别人那串码粘进来，右边那颗导入就亮了。",
-        "plan": "导入前会按组列出变更，并显示修改前后的值。每一项都可以单独取消。",
-        "derived": "有些改动不会写在配置里，但会随导入发生：例如切到自定义主题、删除已上传字体。它们不能单独取消，只能取消对应的主改动。"
+        "scope": "匯出外觀設定：主題、歌詞動畫、渲染引數、字幕、字型、背景和卡片。",
+        "notBackup": "它只備份外觀：主題、歌詞動畫、渲染引數、字幕、字型、背景和卡片。歌單、曲庫、播放設定、快捷鍵和帳號不在裡面。",
+        "themeChoice": "匯出前選擇是否帶主題：AI 主題、自定義主題，或不包含主題。只想分享視覺設定時選「不包含主題」。",
+        "clipboard": "兩個按鈕都是複製：一個複製短碼，一個複製可讀 JSON。兩者都是完整配置。",
+        "paste": "匯入走的是同一個框的反方向：把別人那串碼粘進來，右邊那顆匯入就亮了。",
+        "plan": "匯入前會按組列出變更，並顯示修改前後的值。每一項都可以單獨取消。",
+        "derived": "有些改動不會寫在配置裡，但會隨匯入發生：例如切到自定義主題、刪除已上傳字型。它們不能單獨取消，只能取消對應的主改動。"
       },
       "onboarding": {
-        "overviewCtrlG": "第一步：在任何页面按下 Ctrl + G，就能打开这一页的思索。",
-        "overviewWholePage": "思索会一步一步讲解当前页面：上面有什么，各在哪里，可以怎么操作。你现在看的就是一段思索。",
-        "overviewHover": "第二步：有些按钮和组件比较复杂。把指针停在上面，旁边会出现思索提示。",
-        "overviewHold": "第三步：看到提示后，按住 G 不放。进度走满后，会打开这个组件的思索；提前松手则取消。",
-        "overviewSettings": "不需要这些提示时，可以在设置中关闭。点下方按钮可直接打开设置。",
-        "overviewCommandPalette": "在任何界面，按 Ctrl + K 呼出命令面板。命令面板是应用的主要操作方式。使用命令面板可以在任何页面进行常用功能调整。",
-        "overviewExampleVolume": "例如在任何地方调节音量。",
-        "overviewExampleQueue": "或者拉起队列搜索。",
-        "overviewExampleFilter": "或者直接对当前歌单进行二次检索，然后送入播放队列。",
-        "overviewDocs": "更多功能和说明，请查看官方文档站点了解。",
-        "here": "这是当前页面的思索教程，不是视频。进度条可拖，方向键切换关键帧，Space 暂停，Esc 退出。",
-        "hover": "悬停在按钮或组件上会出现提示。按住 G，进度走满后打开对应教程。",
-        "hold": "按住不放，进度走满后打开教程；提前松手会取消。",
-        "wholePage": "不想找组件也行：在任意页面上按住 Ctrl + G，打开的是整页的教程 —— 这一页上有什么、各在哪、能怎么操作。",
-        "touchBulb": "触屏没有悬停，所以用右上角灯泡打开本页教程。它出现几秒后会收起，点右上角可再次唤出。鼠标看不到它是正常的。",
-        "mediaKeys": "Windows 用 SMTC，Linux 用 MPRIS；系统媒体键和媒体浮窗都可控制或显示当前歌曲。",
-        "inAppTransport": "Space 播放/暂停，{{mod}} + ←/→ 切歌；播放页 ←/→ 快退或快进 5 秒。更多操作用命令窗口。",
-        "shortcutK": "{{mod}} + K 打开命令窗口，功能和设置都可直接搜索。",
-        "shortcutP": "{{mod}} + P 打开播放队列；输入行可筛选，也支持 @artist: 等条件。",
-        "shortcutB": "{{mod}} + B 打开 Lattice；已在 Lattice 时返回。",
-        "shortcutG": "Ctrl + G 就是刚才那一下：打开当前页面的思索教程。任何时候迷路了，先按它。",
-        "hintSettings": "可在设置 · 通用关闭思索提示，或只提示未看过的区域。下方按钮可直接打开设置。",
-        "docs": "这四章只是入门。命令、快捷键、在线来源、本地曲库、可视化和主题见文档站。"
+        "overviewCtrlG": "第一步：在任何頁面按下 Ctrl + G，就能開啟這一頁的思索。",
+        "overviewWholePage": "思索會一步一步講解當前頁面：上面有什麼，各在哪裡，可以怎麼操作。您現在看的就是一段思索。",
+        "overviewHover": "第二步：有些按鈕和元件比較複雜。把指標停在上面，旁邊會出現思索提示。",
+        "overviewHold": "第三步：看到提示后，按住 G 不放。進度走滿後，會開啟這個元件的思索；提前鬆手則取消。",
+        "overviewSettings": "不需要這些提示時，可以在設定中關閉。點下方按鈕可直接開啟設定。",
+        "overviewCommandPalette": "在任何界面，按 Ctrl + K 撥出命令面板。命令面板是應用的主要操作方式。使用命令面板可以在任何頁面進行常用功能調整。",
+        "overviewExampleVolume": "例如在任何地方調節音量。",
+        "overviewExampleQueue": "或者拉起佇列搜尋。",
+        "overviewExampleFilter": "或者直接對當前歌單進行二次檢索，然後送入播放佇列。",
+        "overviewDocs": "更多功能和說明，請檢視官方文件站點了解。",
+        "here": "這是當前頁面的思索教程，不是影片。進度條可拖，方向鍵切換關鍵幀，Space 暫停，Esc 退出。",
+        "hover": "懸停在按鈕或元件上會出現提示。按住 G，進度走滿後開啟對應教程。",
+        "hold": "按住不放，進度走滿後開啟教程；提前鬆手會取消。",
+        "wholePage": "不想找元件也行：在任意頁面上按住 Ctrl + G，開啟的是整頁的教程 —— 這一頁上有什麼、各在哪、能怎麼操作。",
+        "touchBulb": "觸屏沒有懸停，所以用右上角燈泡開啟本頁教程。它出現幾秒後會收起，點右上角可再次喚出。滑鼠看不到它是正常的。",
+        "mediaKeys": "Windows 用 SMTC，Linux 用 MPRIS；系統媒體鍵和媒體浮窗都可控制或顯示當前歌曲。",
+        "inAppTransport": "Space 播放/暫停，{{mod}} + ←/→ 切歌；播放頁 ←/→ 快退或快進 5 秒。更多操作用命令窗口。",
+        "shortcutK": "{{mod}} + K 開啟命令視窗，功能和設定都可直接搜尋。",
+        "shortcutP": "{{mod}} + P 開啟播放佇列；輸入行可篩選，也支援 @artist: 等條件。",
+        "shortcutB": "{{mod}} + B 開啟 Lattice；已在 Lattice 時返回。",
+        "shortcutG": "Ctrl + G 就是剛才那一下：開啟當前頁面的思索教程。任何時候迷路了，先按它。",
+        "hintSettings": "可在設定 · 通用關閉思索提示，或只提示未看過的區域。下方按鈕可直接開啟設定。",
+        "docs": "這四章只是入門。命令、快捷鍵、線上來源、本地曲庫、視覺化和主題見文件站。"
       },
       "pages": {
-        "grid": "这是浏览用的海报墙：搜索和歌单导航在卡片上方，选中一张卡片就会进入它的歌曲列表。",
-        "gridNavigation": "滚动、滑动或用方向键在卡片间移动，然后选中当前卡片进入其中。",
-        "gridSearch": "网格处于当前页面时直接输入文字即可筛选本页内容；按 Esc 关闭筛选。",
-        "gridHelp": "左侧齿轮打开帮助页；有新版本时，更新提示也会出现在这里。Help 内仍可打开版本更新说明和本页 Ponder。",
-        "gridTabs": "中间页签切换歌单、电台、专辑、本地库、Navidrome 与 Stage。Lattice 图标只在已有播放队列时出现。",
-        "gridSearchBox": "右侧是跨当前来源的歌曲搜索。输入后按 Enter 会进入搜索工作台；它不会筛选下方的集合海报。",
-        "gridTabResult": "切换页签后，下方 3D 轨道会换成该来源的集合，并记住各来源最后聚焦的位置。",
-        "gridSourceActions": "这一组只在当前来源需要时出现，例如本地库的导入、刷新和播放列表导入，或服务器库的重新加载。",
-        "gridCardMove": "拖动、滚轮或左右方向键移动轨道。点非中央海报只会把它移到中央，不会立刻打开。",
-        "gridCardOpen": "再次点击中央海报，或按 Enter，才进入集合 GridView；底部文字始终描述当前中央海报。",
-        "gridMap": "点顶部「全部」打开 GridMap 查看所有集合；{{mod}} + F 或直接输入可筛选集合。",
-        "gridSearchResult": "提交右上角搜索后会打开独立搜索工作台，结果按歌曲列出，可播放、打开艺人/专辑或加入队列。",
-        "gridCardKeys": "← / → 切换中央海报，Enter 打开当前集合；滚轮和水平拖动执行同样的焦点移动。",
-        "gridPageKeys": "Tab / Shift + Tab 切换页签；{{mod}} + K 命令；{{mod}} + B 进 Lattice（需有队列）；Ctrl + G 本页 Ponder。",
-        "gridView": "集合网格展示刚才打开的卡片所包含的歌曲、专辑或艺人。返回时会回到上一级，并保留原来的位置。",
-        "gridViewActions": "选中卡片可以播放或继续进入。页面操作区还会按集合能力提供全部播放、加入队列、编辑等动作。",
-        "gridViewBack": "左上角返回按钮退出当前集合，并清理这次进入使用的导航记录。Esc 在没有更内层状态时也会返回。",
-        "gridViewTitle": "中央标题显示集合名称和说明。有信息面板的集合可点击标题，展开或收起左侧详情。",
-        "gridViewCards": "歌曲以可拖动的蜂窝网格铺开；这不是规则行列列表，卡片位置会围绕当前焦点重新组织。",
-        "gridViewPan": "在空白处拖动整片蜂窝网格；触摸屏同样可拖。卡片内的按钮和艺人/专辑链接不会误触发平移。",
-        "gridViewFocus": "方向键按空间方向寻找相邻卡片并把它带入焦点；当前焦点也会被记住，返回后不会跳回开头。",
-        "gridViewInfo": "点击标题打开信息面板：封面、创建者和说明在上方，全部播放、加入队列以及编辑、重扫、导出等来源专属动作在下方。",
-        "gridViewFilter": "{{mod}} + F 或直接输入打开筛选；--play 播放结果，--add 加入队列；Esc 清空并关闭。",
-        "gridViewActivate": "点卡片只会把它移到中央；播放用卡片上的播放键，旁边是加入队列。编辑模式下改为右上角的移除按钮。",
-        "gridViewKeys": "Enter 激活当前卡片；Esc 依次关闭内层状态、清除焦点，最后返回上一级。",
-        "playerLayout": "播放页全屏显示歌词和可视化；入口只有底部控制条、右侧手柄和展开后的面板。",
-        "playerLyrics": "中间这块是歌词与可视化。它不是控件：点它等于点背景，只切换控制条的显隐，不会暂停。",
-        "playerBarWhere": "控制条浮在屏幕底部正中，不贴边。左端是播放/暂停，中间是歌名和进度条，右端两个位置放什么由你决定。",
-        "playerToggleWhere": "侧边手柄贴在屏幕右缘，底边和控制条对齐。它是一颗圆按钮，按一下展开右侧控制面板。",
-        "playerPanelWhere": "面板从手柄上方展开，贴着右侧。打开时是这首歌的封面页，最底下一排是封面、控制、播放列表、账户等标签页。",
-        "playerPaletteSlide": "手柄背后还藏着一条向左的滑轨。按住手柄往左拖，越过判定线再松手，打开的是命令窗口，不是面板。",
-        "playerPaletteOpened": "命令窗口从屏幕上方落下，水平居中。Folia 把「找功能」这件事全部收在这里。",
-        "playerPaletteOtherWays": "{{mod}} + K 可随时打开命令窗口。播放页焦点不在输入框时，按 S 也可以；触屏先点右缘唤出手柄。",
-        "playerCommandFilter": "窗口开着就直接打字，它按名字、别名和关键词一起筛。↑↓ 选，Enter 执行 —— 不必先想清楚这条命令归在哪一类。",
-        "playerCommandArgument": "需要参数的命令不会立刻跑。打完命令名按空格，它收成输入行里的一枚标签，光标留在后面等你补参数，补完再 Enter。",
-        "playerExecuteCloseFirst": "执行模式要在命令窗口关闭时进入。先按 Esc 关掉窗口：窗口开着时按冒号，只会把冒号打进输入框。",
-        "playerExecuteMode": "回到播放页，焦点不在输入框时按冒号，命令窗口会直接以执行模式打开。进入后按 r/v/o/h 执行命令。",
-        "playerShuffleNoSwitch": "Folia 没有常驻的随机播放开关；它是一次操作，按下后会打乱当前队列。",
-        "playerShuffleHow": "播放页按冒号进入执行模式，再按 r 打乱队列；再次执行可换顺序。",
-        "playerShuffleSlot": "如果你常用它，把「随机队列」放进控制条右边那两个位置之一，以后按一下就行。",
-        "lattice": "Lattice 把整条播放队列铺成一面海报墙。你可以在墙上移动查看队列，并选中海报来操作那首歌。从探索页打开时，铺开的是探索页的专辑、歌单、歌手和歌曲。",
-        "latticeWall": "Lattice 将队列铺成不规则海报墙，同一首歌可重复出现；当前歌曲显示编号和状态。",
-        "latticeBack": "左上角返回；{{mod}} + B 关闭 Lattice。Esc 先收起展开内容或清除焦点，再按一次返回。",
-        "latticePan": "在墙面拖动或滚轮平移相机，海报会随视口动态出现；拖动结束后的惯性不会改变播放队列顺序。",
-        "latticeFocusKeys": "方向键从视口中央选择最近海报，再按空间方向移动焦点，并自动平移相机让目标可见。",
-        "latticePosterOpen": "点击或按 Enter 展开海报。当前歌曲展开后显示同步歌词；其他歌曲展开后显示标题与播放入口，队列本身不会被重排。",
-        "latticeChrome": "展开海报显示播放、额外槽位、时间、进度和返回 Player；触屏点海报，键盘按 Space 显示或隐藏控制条。",
-        "latticeTools": "右下角工具和资料库墙是同一套：顶上一排图标是聚焦当前歌曲、打乱队列、生成主题、播放队列、回到主页和前往播放页，下面是音量、切歌时自动跟随、灯光开关与快捷键说明；向左滑这个按钮会打开命令面板。",
-        "latticeLights": "灯光关闭后海报退暗，只保留必要层次；这是显示设置，不会暂停播放或修改队列。",
-        "latticePosterKeys": "收起时 Enter/Space 展开；展开后 Enter 播放/暂停，Space 显示控制，Esc 收起。",
-        "latticePageKeys": ": + C 当前歌曲；{{mod}} + P 队列；{{mod}} + B 返回；{{mod}} + K 命令；方向键移动。",
-        "help": "Folia 分开处理浏览、播放、命令和设置。Ctrl+G 说明当前页面，有特殊操作的组件也有独立教程。",
-        "helpCommands": "{{mod}} + K 可以搜索全部命令和设置。对于藏得较深的选项，直接搜名称通常比记住它在哪一级更快。",
-        "helpOperatingModel": "网格选歌，Player 或 Lattice 播放；底部控制条负责播放，帮助和设置覆盖当前页面。",
-        "settings": "左侧按界面、音乐、应用和高级分组列出类别；右侧显示当前类别里的具体设置。",
-        "settingsDirectNavigation": "不必逐层翻找：在命令面板搜索设置名称，Folia 会直接打开对应分组并滚到准确位置。"
+        "grid": "這是瀏覽用的海報牆：搜尋和歌單導航在卡片上方，選中一張卡片就會進入它的歌曲列表。",
+        "gridNavigation": "滾動、滑動或用方向鍵在卡片間移動，然後選中當前卡片進入其中。",
+        "gridSearch": "網格處於當前頁面時直接輸入文字即可篩選本頁內容；按 Esc 關閉篩選。",
+        "gridHelp": "左側齒輪開啟幫助頁；有新版本時，更新提示也會出現在這裡。Help 內仍可開啟版本更新說明和本頁 Ponder。",
+        "gridTabs": "中間頁籤切換歌單、電臺、專輯、本地庫、Navidrome 與 Stage。Lattice 圖示只在已有播放佇列時出現。",
+        "gridSearchBox": "右側是跨當前來源的歌曲搜尋。輸入後按 Enter 會進入搜尋工作臺；它不會篩選下方的集合海報。",
+        "gridTabResult": "切換頁籤後，下方 3D 軌道會換成該來源的集合，並記住各來源最後聚焦的位置。",
+        "gridSourceActions": "這一組只在當前來源需要時出現，例如本地庫的匯入、重新整理和播放列表匯入，或伺服器庫的重新載入。",
+        "gridCardMove": "拖動、滾輪或左右方向鍵移動軌道。點非中央海報只會把它移到中央，不會立刻開啟。",
+        "gridCardOpen": "再次點選中央海報，或按 Enter，才進入集合 GridView；底部文字始終描述當前中央海報。",
+        "gridMap": "點頂部「全部」開啟 GridMap 查看所有集合；{{mod}} + F 或直接輸入可篩選集合。",
+        "gridSearchResult": "提交右上角搜尋後會開啟獨立搜尋工作臺，結果按歌曲列出，可播放、開啟藝人/專輯或加入佇列。",
+        "gridCardKeys": "← / → 切換中央海報，Enter 開啟當前集合；滾輪和水平拖動執行同樣的焦點移動。",
+        "gridPageKeys": "Tab / Shift + Tab 切換頁籤；{{mod}} + K 命令；{{mod}} + B 進 Lattice（需有佇列）；Ctrl + G 本頁 Ponder。",
+        "gridView": "集合網格展示剛才開啟的卡片所包含的歌曲、專輯或藝人。返回時會回到上一級，並保留原來的位置。",
+        "gridViewActions": "選中卡片可以播放或繼續進入。頁面操作區還會按集合能力提供全部播放、加入佇列、編輯等動作。",
+        "gridViewBack": "左上角返回按鈕退出當前集合，並清理這次進入使用的導航記錄。Esc 在沒有更內層狀態時也會返回。",
+        "gridViewTitle": "中央標題顯示集合名稱和說明。有資訊面板的集合可點選標題，展開或收起左側詳情。",
+        "gridViewCards": "歌曲以可拖動的蜂窩網格鋪開；這不是規則行列列表，卡片位置會圍繞當前焦點重新組織。",
+        "gridViewPan": "在空白處拖動整片蜂窩網格；觸控式螢幕同樣可拖。卡片內的按鈕和藝人/專輯連結不會誤觸發平移。",
+        "gridViewFocus": "方向鍵按空間方向尋找相鄰卡片並把它帶入焦點；當前焦點也會被記住，返回後不會跳回開頭。",
+        "gridViewInfo": "點選標題開啟資訊面板：封面、建立者和說明在上方，全部播放、加入佇列以及編輯、重掃、匯出等來源專屬動作在下方。",
+        "gridViewFilter": "{{mod}} + F 或直接輸入開啟篩選；--play 播放結果，--add 加入佇列；Esc 清空並關閉。",
+        "gridViewActivate": "點卡片只會把它移到中央；播放用卡片上的播放鍵，旁邊是加入佇列。編輯模式下改為右上角的移除按鈕。",
+        "gridViewKeys": "Enter 啟用當前卡片；Esc 依次關閉內層狀態、清除焦點，最後返回上一級。",
+        "playerLayout": "播放頁全屏顯示歌詞和視覺化；入口只有底部控制條、右側手柄和展開後的面板。",
+        "playerLyrics": "中間這塊是歌詞與視覺化。它不是控制元件：點它等於點背景，只切換控制條的顯隱，不會暫停。",
+        "playerBarWhere": "控制條浮在螢幕底部正中，不貼邊。左端是播放/暫停，中間是歌名和進度條，右端兩個位置放什麼由您決定。",
+        "playerToggleWhere": "側邊手柄貼在螢幕右緣，底邊和控制條對齊。它是一顆圓按鈕，按一下展開右側控制面板。",
+        "playerPanelWhere": "面板從手柄上方展開，貼著右側。開啟時是這首歌的封面頁，最底下一排是封面、控制、播放列表、帳戶等標籤頁。",
+        "playerPaletteSlide": "手柄背後還藏著一條向左的滑軌。按住手柄往左拖，越過判定線再鬆手，開啟的是命令視窗，不是面板。",
+        "playerPaletteOpened": "命令視窗從螢幕上方落下，水平居中。Folia 把「找功能」這件事全部收在這裡。",
+        "playerPaletteOtherWays": "{{mod}} + K 可隨時開啟命令視窗。播放頁焦點不在輸入框時，按 S 也可以；觸屏先點右緣喚出手柄。",
+        "playerCommandFilter": "視窗開著就直接打字，它按名字、別名和關鍵詞一起篩。↑↓ 選，Enter 執行 —— 不必先想清楚這條命令歸在哪一類。",
+        "playerCommandArgument": "需要引數的命令不會立刻跑。打完命令名按空格，它收成輸入行裡的一枚標籤，游標留在後面等您補引數，補完再 Enter。",
+        "playerExecuteCloseFirst": "執行模式要在命令視窗關閉時進入。先按 Esc 關掉視窗：視窗開著時按冒號，只會把冒號打進輸入框。",
+        "playerExecuteMode": "回到播放頁，焦點不在輸入框時按冒號，命令視窗會直接以執行模式開啟。進入後按 r/v/o/h 執行命令。",
+        "playerShuffleNoSwitch": "Folia 沒有常駐的隨機播放開關；它是一次操作，按下後會打亂當前佇列。",
+        "playerShuffleHow": "播放頁按冒號進入執行模式，再按 r 打亂佇列；再次執行可換順序。",
+        "playerShuffleSlot": "如果您常用它，把「隨機佇列」放進控制條右邊那兩個位置之一，以後按一下就行。",
+        "lattice": "Lattice 把整條播放佇列鋪成一面海報牆。您可以在牆上移動檢視佇列，並選中海報來操作那首歌。從探索頁開啟時，鋪開的是探索頁的專輯、歌單、歌手和歌曲。",
+        "latticeWall": "Lattice 將佇列鋪成不規則海報牆，同一首歌可重複出現；當前歌曲顯示編號和狀態。",
+        "latticeBack": "左上角返回；{{mod}} + B 關閉 Lattice。Esc 先收起展開內容或清除焦點，再按一次返回。",
+        "latticePan": "在牆面拖動或滾輪平移相機，海報會隨視口動態出現；拖動結束後的慣性不會改變播放佇列順序。",
+        "latticeFocusKeys": "方向鍵從視口中央選擇最近海報，再按空間方向移動焦點，並自動平移相機讓目標可見。",
+        "latticePosterOpen": "點選或按 Enter 展開海報。當前歌曲展開後顯示同步歌詞；其他歌曲展開後顯示標題與播放入口，佇列本身不會被重排。",
+        "latticeChrome": "展開海報顯示播放、額外槽位、時間、進度和返回 Player；觸屏點海報，鍵盤按 Space 顯示或隱藏控制條。",
+        "latticeTools": "右下角工具和資料庫牆是同一套：頂上一排圖示是聚焦當前歌曲、打亂佇列、生成主題、播放佇列、回到主頁和前往播放頁，下面是音量、切歌時自動跟隨、燈光開關與快捷鍵說明；向左滑這個按鈕會開啟命令面板。",
+        "latticeLights": "燈光關閉後海報退暗，只保留必要層次；這是顯示設定，不會暫停播放或修改佇列。",
+        "latticePosterKeys": "收起時 Enter/Space 展開；展開後 Enter 播放/暫停，Space 顯示控制，Esc 收起。",
+        "latticePageKeys": ": + C 當前歌曲；{{mod}} + P 佇列；{{mod}} + B 返回；{{mod}} + K 命令；方向鍵移動。",
+        "help": "Folia 分開處理瀏覽、播放、命令和設定。Ctrl+G 說明當前頁面，有特殊操作的元件也有獨立教程。",
+        "helpCommands": "{{mod}} + K 可以搜尋全部命令和設定。對於藏得較深的選項，直接搜名稱通常比記住它在哪一級更快。",
+        "helpOperatingModel": "網格選歌，Player 或 Lattice 播放；底部控制條負責播放，幫助和設定覆蓋當前頁面。",
+        "settings": "左側按介面、音樂、應用和高階分組列出類別；右側顯示當前類別裡的具體設定。",
+        "settingsDirectNavigation": "不必逐層翻找：在命令面板搜尋設定名稱，Folia 會直接開啟對應分組並滾到準確位置。"
       },
       "playerBar": {
-        "basicsAutoExpand": "暂停且不在首页时，控制条会自动展开。恢复播放或回到首页后，它会收起。",
-        "basicsIntro": "播放控制只有这一条胶囊；上一首、下一首、随机、循环和音量都不常驻。",
-        "basicsPlay": "整条上唯一永远在的按钮是播放 / 暂停。宽屏时它在最左端；窄到一行放不下时，它落到第二行正中，两个槽位分列两侧。",
-        "basicsTitle": "悬停歌名，两侧会显示上一首和下一首；点箭头切歌。",
-        "basicsProgress": "进度条就地拖动或点击跳转。点胶囊其他任何地方不是暂停，而是进入播放页；在 Lattice 上则是把视野拉回当前这首。",
-        "basicsSlots": "剩下的功能都归右边这两个位置。十个动作里你挑两个放上去，别的一律不在条上 —— 这就是这里没有一排固定按钮的原因。",
-        "basicsCollapsed": "移开指针，整条收回成一根进度条。你平时看到的是这个形态，需要控制时靠近它就会展开。",
-        "heightIntro": "这条控制条离屏幕底边有多远是可以改的，各页面的歌曲卡片和侧边面板会跟着一起动。",
-        "heightSettings": "入口在设置 → 播放页 → 控制栏。滑杆调整高度，「在播放页拖动调整」允许直接拖动控制条；命令窗口也能打开同一设置。",
-        "heightDrag": "进了拖动调整之后，按住胶囊任意位置上下拖。松手即生效，而且会被记住。",
-        "slotsIntro": "进度条右边这两个按钮不是固定的，两个位置各自独立。",
-        "slotsWhere": "在设置里挑：循环、随机、喜爱、队列、音量、睡眠定时等十个动作里任选，选完立刻生效。",
-        "shuffleIntro": "这个随机和别处的不一样 —— 它不是一个开着就一直生效的模式。",
-        "shuffleOnce": "按一下，Folia 把当前队列原地洗一次牌，洗完这个顺序就定下来了。想换个顺序就再按一次。",
-        "volumeIntro": "底部控制条上没有常驻的音量滑块。",
-        "volumeOpens": "按这里打开的是命令面板里的音量面板，不是就地弹一个小滑块。"
+        "basicsAutoExpand": "暫停且不在首頁時，控制條會自動展開。恢復播放或回到首頁後，它會收起。",
+        "basicsIntro": "播放控制只有這一條膠囊；上一首、下一首、隨機、迴圈和音量都不常駐。",
+        "basicsPlay": "整條上唯一永遠在的按鈕是播放 / 暫停。寬屏時它在最左端；窄到一行放不下時，它落到第二行正中，兩個槽位分列兩側。",
+        "basicsTitle": "懸停歌名，兩側會顯示上一首和下一首；點箭頭切歌。",
+        "basicsProgress": "進度條就地拖動或點選跳轉。點膠囊其他任何地方不是暫停，而是進入播放頁；在 Lattice 上則是把視野拉回當前這首。",
+        "basicsSlots": "剩下的功能都歸右邊這兩個位置。十個動作裡您挑兩個放上去，別的一律不在條上 —— 這就是這裡沒有一排固定按鈕的原因。",
+        "basicsCollapsed": "移開指標，整條收回成一根進度條。您平時看到的是這個形態，需要控制時靠近它就會展開。",
+        "heightIntro": "這條控制條離螢幕底邊有多遠是可以改的，各頁面的歌曲卡片和側邊面板會跟著一起動。",
+        "heightSettings": "入口在設定 → 播放頁 → 控制欄。滑桿調整高度，「在播放頁拖動調整」允許直接拖動控制條；命令視窗也能開啟同一設定。",
+        "heightDrag": "進了拖動調整之後，按住膠囊任意位置上下拖。鬆手即生效，而且會被記住。",
+        "slotsIntro": "進度條右邊這兩個按鈕不是固定的，兩個位置各自獨立。",
+        "slotsWhere": "在設定裡挑：迴圈、隨機、喜愛、佇列、音量、睡眠定時等十個動作裡任選，選完立刻生效。",
+        "shuffleIntro": "這個隨機和別處的不一樣 —— 它不是一個開著就一直生效的模式。",
+        "shuffleOnce": "按一下，Folia 把當前佇列原地洗一次牌，洗完這個順序就定下來了。想換個順序就再按一次。",
+        "volumeIntro": "底部控制條上沒有常駐的音量滑塊。",
+        "volumeOpens": "按這裡開啟的是命令面板裡的音量面板，不是就地彈一個小滑塊。"
       },
       "commandPalette": {
-        "type": "命令是搜出来的，不是翻出来的。窗口一开就打字，它按名字、别名和关键词一起筛；记不住全名，记得一半也找得到。",
-        "run": "↑↓ 在结果里移动，Enter 执行当前这条。最近用过的会排在前面，常用的那几条越用越靠上。",
-        "pill": "需要参数的命令：输入命令名后按空格，命令会收成标签，继续输入参数。",
-        "flags": "带标志的命令在你输入 -- 时会把自己的选项列出来。不必记有哪些标志，输入两个减号就是在问它。",
-        "executeEnter": "窗口关闭且焦点不在输入框时，按冒号进入执行模式；窗口打开时，冒号只输入到查询框。",
-        "executeKeys": "进去之后一个键就是一条命令：r 打乱队列、v 音量、o 设置、h 帮助。这些键互不构成前缀，所以按完立即执行。"
+        "type": "命令是搜出來的，不是翻出來的。視窗一開就打字，它按名字、別名和關鍵詞一起篩；記不住全名，記得一半也找得到。",
+        "run": "↑↓ 在結果裡移動，Enter 執行當前這條。最近用過的會排在前面，常用的那幾條越用越靠上。",
+        "pill": "需要引數的命令：輸入命令名後按空格，命令會收成標籤，繼續輸入引數。",
+        "flags": "帶標誌的命令在您輸入 -- 時會把自己的選項列出來。不必記有哪些標誌，輸入兩個減號就是在問它。",
+        "executeEnter": "視窗關閉且焦點不在輸入框時，按冒號進入執行模式；視窗開啟時，冒號只輸入到查詢框。",
+        "executeKeys": "進去之後一個鍵就是一條命令：r 打亂佇列、v 音量、o 設定、h 幫助。這些鍵互不構成字首，所以按完立即執行。"
       },
       "latticeChrome": {
-        "intro": "在墙上展开一张海报，它底部会长出一条播放控制。这条只属于展开的那张卡，收起来就没有了。",
-        "playAndSeek": "最左边是播放 / 暂停：这张卡不是当前歌曲时，按它是从这首开始播。底下那条进度条可以直接拖动跳转。",
-        "openPlayer": "右端那个斜箭头回到播放页。海报上的其它位置是选中和展开，只有这里会离开 Lattice。",
-        "ends": "中间四个按钮，两端固定是上一首和下一首 —— 这两个位置不可配置。",
-        "sharedSlots": "中间那两个不是另一套按钮，就是底部控制条右边那两个槽位的同一份：同一个动作、同一个图标、同一套可用性判断。",
-        "swap": "所以在设置里把底栏的槽位换掉，这里也跟着变 —— 不需要、也没有第二个地方再配一遍。",
-        "onlyWhenVisible": "这条控制条只在展开的海报上。海报没展开，或者展开的那张被滚出了视口，它就不在屏幕上。",
-        "barShows": "这时候底部控制条会自己顶上来：正在播的那首海报一离开视口，它就出现；滚回去看得见了，它又收起。播放控制不会真的消失。"
+        "intro": "在牆上展開一張海報，它底部會長出一條播放控制。這條只屬於展開的那張卡，收起來就沒有了。",
+        "playAndSeek": "最左邊是播放 / 暫停：這張卡不是當前歌曲時，按它是從這首開始播。底下那條進度條可以直接拖動跳轉。",
+        "openPlayer": "右端那個斜箭頭回到播放頁。海報上的其它位置是選中和展開，只有這裡會離開 Lattice。",
+        "ends": "中間四個按鈕，兩端固定是上一首和下一首 —— 這兩個位置不可配置。",
+        "sharedSlots": "中間那兩個不是另一套按鈕，就是底部控制條右邊那兩個槽位的同一份：同一個動作、同一個圖示、同一套可用性判斷。",
+        "swap": "所以在設定裡把底欄的槽位換掉，這裡也跟著變 —— 不需要、也沒有第二個地方再配一遍。",
+        "onlyWhenVisible": "這條控制條只在展開的海報上。海報沒展開，或者展開的那張被滾出了視口，它就不在螢幕上。",
+        "barShows": "這時候底部控制條會自己頂上來：正在播的那首海報一離開視口，它就出現；滾回去看得見了，它又收起。播放控制不會真的消失。"
       },
       "bravaisWall": {
-        "intro": "Bravais 把资料库铺成一面墙：歌单、专辑、歌手和歌曲都是墙上的磁贴。打开、返回、过滤都不翻页，只是给墙上的位置换内容。",
-        "seam": "中间裂开的那道缝是信息条，页签、标题、过滤和各种操作都在里面，它另有一篇教程。",
-        "entrance": "换首页页签、换来源，或者从别处回到资料库时，整面墙先抬起退场，再从左上角一波一波落回新内容。",
-        "pan": "按住墙面拖动，松手后会顺着速度再滑一段；横着拖时，缝跟着墙一起走。首页和普通打开的集合是无限墙，内容不够就循环铺开，往哪边都拖不到头。",
-        "wheel": "鼠标滚轮也是平移：每一格平滑地滑过去，连着滚会叠成一段；按住 Shift 滚是横向。触控板不做平滑，直接跟手。",
-        "finite": "在信息条里过滤时，墙会收成有限墙：结果不再循环重复，拖到尽头就停住。清空过滤后，墙再翻回无限墙。",
-        "song": "歌曲是满版海报，左上角是它的序号。",
-        "collection": "专辑、歌单和文件夹的右下角露出一叠错开的页边，标签写成「种类 · 曲目数」，点开是一张曲目表。页边可以在设置里关掉。",
-        "artist": "歌手是双色调人像，名字更大，没有副标题。",
-        "artistHover": "指针停上去，或者键盘焦点落到它上面时，人像会恢复原来的颜色。",
-        "special": "我喜欢的音乐、私人 FM、全部歌曲这类特殊卡片，标签换成强调色底，前面加一个小图标。私人 FM 是电台，点了直接开始播放，不会打开新的一层。",
-        "open": "点一张集合不会跳到新页面：被点的那张原地变成新层的第 1 首（集合封面通常就是第一首的封面），其余位置从它开始，一圈圈翻成新内容。",
-        "openSeam": "缝不会合上，里面的内容翻成这个集合的信息条。",
-        "back": "返回时（信息条里的 ‹、Esc 或浏览器后退），墙从缝开始往两边翻回上一层，键盘焦点落回当初点的那张。",
-        "expand": "点一首歌不会马上播放，它会在原地展开成一张大卡。让位只发生在它所在的那一块里，块外的磁贴一动不动。",
-        "queue": "「加入队列」把这首加进播放队列，之后显示「✓ 已在队列」。",
-        "play": "播放键才会开始播放。播放之后去哪里，由设置里的「播放后进入的视图」决定：可视化播放页、Lattice，或者留在原处。",
-        "current": "正在播放的那张卡上，播放键变成暂停 / 继续，旁边多出一个「进入」按钮，去播放页或 Lattice。",
-        "keep": "从播放页或 Lattice 回来，或者返回到这一层时，正在播放的那首会自己重新展开。按 Esc 或点空白墙面收起之后，就不再保持。",
-        "keyboard": "用键盘也行：方向键移动焦点，Enter 展开，再按一次 Enter 播放，Shift + Enter 加入队列，Esc 逐级收起。",
-        "tools": "右下角是墙面工具：顶上一排是一次性的动作，中间是音量，下面是墙面外观。",
-        "windows": "「透光」在三档之间轮换。部分透明时，每一块里固定有几格是窗，透出下面的可视化。内容不会被窗盖住，只是跳过窗位往后排。",
-        "clear": "全透明时，所有磁贴都是窗，只留下标题；展开的聚焦卡照常显示封面。",
-        "solid": "再点一次回到实色。实色和 Lattice 一致：墙完全盖住播放页，可视化也不在后台渲染。",
-        "lattice": "顶上的「Lattice」（{{mod}} + B）把整面墙换成播放队列：缝合上、窗关上，磁贴从起点向外翻成 Lattice 的海报。回来时反过来，正在播放的那首随缝张开一起展开。"
+        "intro": "Bravais 把資料庫鋪成一面牆：歌單、專輯、歌手和歌曲都是牆上的磁貼。開啟、返回、過濾都不翻頁，只是給牆上的位置換內容。",
+        "seam": "中間裂開的那道縫是資訊條，頁籤、標題、過濾和各種操作都在裡面，它另有一篇教程。",
+        "entrance": "換首頁頁籤、換來源，或者從別處回到資料庫時，整面牆先抬起退場，再從左上角一波一波落回新內容。",
+        "pan": "按住牆面拖動，鬆手後會順著速度再滑一段；橫著拖時，縫跟著牆一起走。首頁和普通開啟的集合是無限牆，內容不夠就迴圈鋪開，往哪邊都拖不到頭。",
+        "wheel": "滑鼠滾輪也是平移：每一格平滑地滑過去，連著滾會疊成一段；按住 Shift 滾是橫向。觸控板不做平滑，直接跟手。",
+        "finite": "在資訊條裡過濾時，牆會收成有限牆：結果不再迴圈重複，拖到盡頭就停住。清空過濾後，牆再翻回無限牆。",
+        "song": "歌曲是滿版海報，左上角是它的序號。",
+        "collection": "專輯、歌單和資料夾的右下角露出一疊錯開的頁邊，標籤寫成「種類 · 曲目數」，點開是一張曲目表。頁邊可以在設定裡關掉。",
+        "artist": "歌手是雙色調人像，名字更大，沒有副標題。",
+        "artistHover": "指標停上去，或者鍵盤焦點落到它上面時，人像會恢復原來的顏色。",
+        "special": "我喜歡的音樂、私人 FM、全部歌曲這類特殊卡片，標籤換成強調色底，前面加一個小圖示。私人 FM 是電臺，點了直接開始播放，不會開啟新的一層。",
+        "open": "點一張集合不會跳到新頁面：被點的那張原地變成新層的第 1 首（集合封面通常就是第一首的封面），其餘位置從它開始，一圈圈翻成新內容。",
+        "openSeam": "縫不會合上，裡面的內容翻成這個集合的資訊條。",
+        "back": "返回時（資訊條裡的 ‹、Esc 或瀏覽器後退），牆從縫開始往兩邊翻回上一層，鍵盤焦點落回當初點的那張。",
+        "expand": "點一首歌不會馬上播放，它會在原地展開成一張大卡。讓位只發生在它所在的那一塊裡，塊外的磁貼一動不動。",
+        "queue": "「加入佇列」把這首加進播放佇列，之後顯示「✓ 已在佇列」。",
+        "play": "播放鍵才會開始播放。播放之後去哪裡，由設定裡的「播放後進入的檢視」決定：視覺化播放頁、Lattice，或者留在原處。",
+        "current": "正在播放的那張卡上，播放鍵變成暫停 / 繼續，旁邊多出一個「進入」按鈕，去播放頁或 Lattice。",
+        "keep": "從播放頁或 Lattice 回來，或者返回到這一層時，正在播放的那首會自己重新展開。按 Esc 或點空白牆面收起之後，就不再保持。",
+        "keyboard": "用鍵盤也行：方向鍵移動焦點，Enter 展開，再按一次 Enter 播放，Shift + Enter 加入佇列，Esc 逐級收起。",
+        "tools": "右下角是牆面工具：頂上一排是一次性的動作，中間是音量，下面是牆面外觀。",
+        "windows": "「透光」在三檔之間輪換。部分透明時，每一塊裡固定有幾格是窗，透出下面的視覺化。內容不會被窗蓋住，只是跳過窗位往後排。",
+        "clear": "全透明時，所有磁貼都是窗，只留下標題；展開的聚焦卡照常顯示封面。",
+        "solid": "再點一次回到實色。實色和 Lattice 一致：牆完全蓋住播放頁，視覺化也不在後臺渲染。",
+        "lattice": "頂上的「Lattice」（{{mod}} + B）把整面牆換成播放佇列：縫合上、窗關上，磁貼從起點向外翻成 Lattice 的海報。回來時反過來，正在播放的那首隨縫張開一起展開。"
       },
       "sidePanel": {
-        "controlsSteppers": "这两行选的是歌词样式和背景类型。两端那对箭头一次只换到相邻的一个 —— 十来个样式排着，这么翻要翻很久。",
-        "controlsModeList": "点中间那一块，弹出一格图，直接点想要的那一张。",
-        "controlsModeListFooter": "这一格图最底下那一条不是又一张图 ——「更多设置」打开的是这一行对应的完整设置，调参就在那儿。",
-        "queueRadio": "私人 FM 播放时，这一页会变成电台面板，不再显示队列。",
-        "queueRadioMode": "顶上那颗按钮写的是你现在在哪个电台模式；点它打开的是命令窗口里的模式选择器，和命令面板给的是同一个。",
-        "queueRadioActions": "这一行两端是丢弃和喜欢。丢弃后服务不会再播放这首，电台会继续下一首。",
-        "cover": "面板打开时是封面页：这首歌的大封面，下面是歌名、歌手和专辑，再下面一行是它的几个动作。",
-        "tabs": "最底下一排是标签页：封面、控制、播放列表、账户；这首歌有来源信息时，封面后面多一个来源页，就是这里的第二格。装了带页面的模组，后面还会多出它的页。",
-        "body": "换到别的页，顶上那首歌收成一行，点它回到封面页；中间是这一页的内容。内容有多高面板就有多高，标签那一排一直在底边。",
-        "cycle": "不必去点那一排小格子。面板开着时按 Tab，就在标签页之间往后循环一格。",
-        "cycleReverse": "Shift + Tab 往回一格。循环只在当前真的有的那几页之间走 —— 来源不同，页数也不同。",
-        "sourceTab": "本地、Navidrome 或在线来源的歌曲才有这一页，标签上写的是本地、Navidrome 或歌词；没有来源信息时只有四个标签。",
-        "sourceInfo": "最底下是这首歌的来历：本地歌曲是文件名、大小和码率，Navidrome 是 Song ID；在线歌曲没有这一块。",
-        "sourceGain": "音频增益就是 ReplayGain，可选关闭、单曲或专辑。名字下面那行小字是这首歌自带的单曲和专辑增益值；没有标签时写着「未检测到 ReplayGain」。",
-        "sourceLyrics": "歌词这一行右端是这首歌现有的几种歌词，点一段就换，正在用的那份从哪来写在「歌词」下面；只有一种时右端直接写它从哪来，比如歌词文件、文件内嵌或自动匹配。",
-        "sourceOffset": "时间轴偏移按 250ms 调整，也可以直接输入。它只对当前播放生效；设置里的全局偏移会与它相加。",
-        "sourceLyricsFile": "「导入 / 导出歌词」这颗把两件事合在一个窗口里，点开再选。它左边的「匹配歌词」打开匹配歌词的窗口。",
-        "sourceExportFormats": "窗口上面是导入，接受 lrc、vtt、ttml、qrc、yrc、krc、txt 和 Folia 导出的 .fia；Navidrome 的歌曲不能导入，窗口里只有导出。中间两块把这一首导成文件：.fia 保留逐字时间轴、翻译、背景和声和你保存的分词，能原样导回来；.lrc 是增强型 LRC，别的播放器也能读，但这些 Folia 专有的信息会丢掉。",
-        "sourceExportBatch": "最底下一行是批量导出：它会打开命令面板里的导出页，一次导出本机缓存的所有歌词。设置 · 存储与备份「缓存详情」里「歌词」那一行也有同一个入口。",
-        "coverTab": "封面页就是这首歌：大封面，下面是歌名、歌手和专辑，再下面一行动作。这一页没有别的内容。",
-        "coverTabDetail": "点击歌手或专辑可进入对应集合。点击歌名复制歌曲信息，按住 Ctrl 点击可打开来源页面。",
-        "controlsTab": "控制页最上面是音量一行，下面三格是循环、智能过渡和音频效果器：前两格点一下就开关，第三格打开一个窗口。",
-        "controlsTabDetail": "再往下是歌词样式、背景类型两行和「播放页透明背景」开关，最下面两行是主题：来源、当前主题、生成 AI 主题和明暗。音频增益与歌词偏移在来源页。",
-        "queueTab": "播放列表页是当前播放队列的完整列表，顶上一行写着队列里有多少首。",
-        "queueTabDetail": "点击歌曲即可播放；悬停后可移到下一首、移到队尾或移除。顶部按钮可打开 Lattice 或打乱队列。这里不能拖动排序。",
-        "accountTab": "账户页管的是当前音乐来源那一侧的事。",
-        "accountTabDetail": "账户页显示登录状态、默认音质和「同步数据」。没登录时，这里是一颗「去主页登录」。"
+        "controlsSteppers": "這兩行選的是歌詞樣式和背景型別。兩端那對箭頭一次只換到相鄰的一個 —— 十來個樣式排著，這麼翻要翻很久。",
+        "controlsModeList": "點中間那一塊，彈出一格圖，直接點想要的那一張。",
+        "controlsModeListFooter": "這一格圖最底下那一條不是又一張圖 ——「更多設定」開啟的是這一行對應的完整設定，調參就在那兒。",
+        "queueRadio": "私人 FM 播放時，這一頁會變成電臺面板，不再顯示佇列。",
+        "queueRadioMode": "頂上那顆按鈕寫的是您現在在哪個電臺模式；點它開啟的是命令窗口裡的模式選擇器，和命令面板給的是同一個。",
+        "queueRadioActions": "這一行兩端是丟棄和喜歡。丟棄後服務不會再播放這首，電臺會繼續下一首。",
+        "cover": "面板開啟時是封面頁：這首歌的大封面，下面是歌名、歌手和專輯，再下面一行是它的幾個動作。",
+        "tabs": "最底下一排是標籤頁：封面、控制、播放列表、帳戶；這首歌有來源資訊時，封面後面多一個來源頁，就是這裡的第二格。裝了帶頁面的模組，後面還會多出它的頁。",
+        "body": "換到別的頁，頂上那首歌收成一行，點它回到封面頁；中間是這一頁的內容。內容有多高面板就有多高，標籤那一排一直在底邊。",
+        "cycle": "不必去點那一排小格子。面板開著時按 Tab，就在標籤頁之間往後迴圈一格。",
+        "cycleReverse": "Shift + Tab 往回一格。迴圈只在當前真的有的那幾頁之間走 —— 來源不同，頁數也不同。",
+        "sourceTab": "本地、Navidrome 或線上來源的歌曲才有這一頁，標籤上寫的是本地、Navidrome 或歌詞；沒有來源資訊時只有四個標籤。",
+        "sourceInfo": "最底下是這首歌的來歷：本地歌曲是檔名、大小和位元速率，Navidrome 是 Song ID；線上歌曲沒有這一塊。",
+        "sourceGain": "音訊增益就是 ReplayGain，可選關閉、單曲或專輯。名字下面那行小字是這首歌自帶的單曲和專輯增益值；沒有標籤時寫著「未檢測到 ReplayGain」。",
+        "sourceLyrics": "歌詞這一行右端是這首歌現有的幾種歌詞，點一段就換，正在用的那份從哪來寫在「歌詞」下面；只有一種時右端直接寫它從哪來，比如歌詞檔案、檔案內嵌或自動匹配。",
+        "sourceOffset": "時間軸偏移按 250ms 調整，也可以直接輸入。它只對當前播放生效；設定裡的全域性偏移會與它相加。",
+        "sourceLyricsFile": "「匯入 / 匯出歌詞」這顆把兩件事合在一個窗口裡，點開再選。它左邊的「匹配歌詞」開啟匹配歌詞的視窗。",
+        "sourceExportFormats": "視窗上面是匯入，接受 lrc、vtt、ttml、qrc、yrc、krc、txt 和 Folia 匯出的 .fia；Navidrome 的歌曲不能匯入，窗口裡只有匯出。中間兩塊把這一首導成檔案：.fia 保留逐字時間軸、翻譯、背景和聲和您儲存的分詞，能原樣導回來；.lrc 是增強型 LRC，別的播放器也能讀，但這些 Folia 專有的資訊會丟掉。",
+        "sourceExportBatch": "最底下一行是批次匯出：它會開啟命令面板裡的匯出頁，一次匯出本機快取的所有歌詞。設定 · 儲存與備份「快取詳情」裡「歌詞」那一行也有同一個入口。",
+        "coverTab": "封面頁就是這首歌：大封面，下面是歌名、歌手和專輯，再下面一行動作。這一頁沒有別的內容。",
+        "coverTabDetail": "點選歌手或專輯可進入對應集合。點選歌名複製歌曲資訊，按住 Ctrl 點選可開啟來源頁面。",
+        "controlsTab": "控制頁最上面是音量一行，下面三格是迴圈、智慧過渡和音訊效果器：前兩格點一下就開關，第三格開啟一個視窗。",
+        "controlsTabDetail": "再往下是歌詞樣式、背景型別兩行和「播放頁透明背景」開關，最下面兩行是主題：來源、當前主題、生成 AI 主題和明暗。音訊增益與歌詞偏移在來源頁。",
+        "queueTab": "播放列表頁是當前播放佇列的完整列表，頂上一行寫著佇列裡有多少首。",
+        "queueTabDetail": "點選歌曲即可播放；懸停後可移到下一首、移到隊尾或移除。頂部按鈕可開啟 Lattice 或打亂佇列。這裡不能拖動排序。",
+        "accountTab": "帳戶頁管的是當前音樂來源那一側的事。",
+        "accountTabDetail": "帳戶頁顯示登入狀態、預設音質和「同步資料」。沒登入時，這裡是一顆「去主頁登入」。"
       },
       "transition": {
-        "enable": "这一组管的是两首歌之间怎么接上。最上面是总开关 —— 它和控制页里「智能过渡」那一格是同一个值，两处改的是同一件事。",
-        "modes": "「过渡模式」有两段：Folia Crossfade 淡化切换歌曲，Folia Automix 分析音频后选择接点。",
-        "badge": "两段左边那一小块字是运行状态：「完全体」或「兼容模式」表示自动混音正在运行；「已退回淡化」表示条件不足，系统改用淡化。",
-        "notice": "自动混音需要歌曲缓存；提示右端的「开启歌曲缓存」可以就地打开它。"
+        "enable": "這一組管的是兩首歌之間怎麼接上。最上面是總開關 —— 它和控制頁裡「智慧過渡」那一格是同一個值，兩處改的是同一件事。",
+        "modes": "「過渡模式」有兩段：Folia Crossfade 淡化切換歌曲，Folia Automix 分析音訊後選擇接點。",
+        "badge": "兩段左邊那一小塊字是執行狀態：「完全體」或「相容模式」表示自動混音正在執行；「已退回淡化」表示條件不足，系統改用淡化。",
+        "notice": "自動混音需要歌曲快取；提示右端的「開啟歌曲快取」可以就地開啟它。"
       },
       "libraryWatch": {
-        "enable": "打开后，Folia 会监视已导入的本地文件夹并自动增量扫描。",
-        "roots": "开关底下才展开这张列表，一行一个被监视的根文件夹，下面那行小字是它的真实路径。",
-        "warning": "眼睛表示监视正常；黄色三角表示路径或权限有问题，文件夹已停止自动扫描。",
-        "recheck": "看到三角就按右边这颗「重新检查文件夹」，它会重新挂一遍所有导入过的文件夹。旁边那行小字是上一次自动扫描的时间。"
+        "enable": "開啟後，Folia 會監視已匯入的本地資料夾並自動增量掃描。",
+        "roots": "開關底下才展開這張列表，一行一個被監視的根資料夾，下面那行小字是它的真實路徑。",
+        "warning": "眼睛表示監視正常；黃色三角表示路徑或許可權有問題，資料夾已停止自動掃描。",
+        "recheck": "看到三角就按右邊這顆「重新檢查資料夾」，它會重新掛一遍所有匯入過的資料夾。旁邊那行小字是上一次自動掃描的時間。"
       },
       "queueSettings": {
-        "append": "这一行的两段决定「加入播放队列」到底加到哪儿。默认是追加到末尾，先听完手上排着的。",
-        "next": "选择后，新歌曲会插到当前歌曲后面。这个设置会影响卡片、队列行和命令窗口里的所有加入队列入口。"
+        "append": "這一行的兩段決定「加入播放佇列」到底加到哪兒。預設是追加到末尾，先聽完手上排著的。",
+        "next": "選擇後，新歌曲會插到當前歌曲後面。這個設定會影響卡片、佇列行和命令窗口裡的所有加入佇列入口。"
       },
       "lyricsSource": {
-        "autoBest": "「自动使用最佳歌词」会从网易云、AMLLDB、QQ 和酷狗匹配歌词，并可能覆盖来源页的手动选择。手动选择没有生效时，先检查这里。",
-        "priority": "「本地歌曲歌词优先级」这一行的两段决定本地和在线的歌词谁优先。本地文件自带的歌词和在线检索到的同时存在时，按这里说的来。",
-        "globalOffset": "「全局时间偏移」点进去是一整屏的标尺，调的是所有歌的歌词整体提前或延后多少 —— 一般用来补声卡或蓝牙的固定延迟。",
-        "offsetSum": "来源页偏移只对当前歌曲有效，全局偏移长期生效；两者会相加。"
+        "autoBest": "「自動使用最佳歌詞」會從網易雲、AMLLDB、QQ 和酷狗匹配歌詞，並可能覆蓋來源頁的手動選擇。手動選擇沒有生效時，先檢查這裡。",
+        "priority": "「本地歌曲歌詞優先順序」這一行的兩段決定本地和線上的歌詞誰優先。本地檔案自帶的歌詞和線上檢索到的同時存在時，按這裡說的來。",
+        "globalOffset": "「全域性時間偏移」點進去是一整屏的標尺，調的是所有歌的歌詞整體提前或延後多少 —— 一般用來補音效卡或藍牙的固定延遲。",
+        "offsetSum": "來源頁偏移只對當前歌曲有效，全域性偏移長期生效；兩者會相加。"
       },
       "gridHotkey": {
-        "off": "在海报墙和集合页，按字母直接筛选；默认按 S 也是筛选，不会打开命令窗口。",
-        "on": "打开后，S 用于打开命令窗口，其他字母仍用于筛选。"
+        "off": "在海報牆和集合頁，按字母直接篩選；預設按 S 也是篩選，不會開啟命令視窗。",
+        "on": "開啟後，S 用於開啟命令視窗，其他字母仍用於篩選。"
       },
       "lyricExport": {
-        "whatItIs": "这一页把本机已有的歌词打成一个 zip，不联网下载新的歌词。",
-        "effective": "在线缓存是播放过的在线歌曲，导出的是播放时实际显示的版本，你导入或手动匹配的优先。本地曲库只导出在线匹配到的歌词：文件按音频文件名命名，按原目录结构放在 zip 的 local 文件夹里，解压到曲库所在的上一级目录，就会落在每首歌旁边。纯音乐和没有歌词的歌曲会跳过，并写进 manifest.json。",
-        "formats": ".fia 无损，可以直接导回 Folia；LRC 通用，但会丢掉背景和声和分词。两种都勾上，zip 里就是两个文件夹。",
-        "names": "在线歌词缓存本身不带歌名。播放过的歌会顺手记下歌名，这是第一来源；没有的再从本机缓存过的歌单和队列里找，最后才联网问音乐平台，查到的结果会记下来，下次不用再问。关掉联网，查不到歌名的歌曲就以 ID 命名。",
-        "running": "开始后这里显示进度，按钮变成取消。关掉命令面板也等于取消：导出不会在后台继续跑。"
+        "whatItIs": "這一頁把本機已有的歌詞打成一個 zip，不聯網下載新的歌詞。",
+        "effective": "線上快取是播放過的線上歌曲，匯出的是播放時實際顯示的版本，您匯入或手動匹配的優先。本地曲庫只匯出線上匹配到的歌詞：檔案按音訊檔名命名，按原目錄結構放在 zip 的 local 資料夾裡，解壓到曲庫所在的上一級目錄，就會落在每首歌旁邊。純音樂和沒有歌詞的歌曲會跳過，並寫進 manifest.json。",
+        "formats": ".fia 無損，可以直接導回 Folia；LRC 通用，但會丟掉背景和聲和分詞。兩種都勾上，zip 裡就是兩個資料夾。",
+        "names": "線上歌詞快取本身不帶歌名。播放過的歌會順手記下歌名，這是第一來源；沒有的再從本機快取過的歌單和佇列裡找，最後才聯網問音樂平臺，查到的結果會記下來，下次不用再問。關掉聯網，查不到歌名的歌曲就以 ID 命名。",
+        "running": "開始後這裡顯示進度，按鈕變成取消。關掉命令面板也等於取消：匯出不會在後臺繼續跑。"
       },
       "queueCommand": {
-        "whatItIs": "{{mod}} + P 打开队列窗口。输入即可筛选，↑↓选择，Enter 播放。",
-        "atSign": "输入 @ 可筛选队列中的歌手或专辑；后面会显示各项包含的歌曲数。",
-        "narrowed": "选中后会收成输入行标签，列表只显示该项的歌曲。",
-        "flags": "输入 -- 可查看批量操作：--remove 移除，--next 移到下一首，--end 移到队尾。",
-        "scope": "它操作的是筛选出的全部歌曲，不是高亮行。预览会显示“将影响 N 首”。",
-        "guards": "没有搜索词或 @ 筛选时拒绝执行，避免清空队列；正在播放的歌曲会排除。"
+        "whatItIs": "{{mod}} + P 開啟佇列視窗。輸入即可篩選，↑↓選擇，Enter 播放。",
+        "atSign": "輸入 @ 可篩選佇列中的歌手或專輯；後面會顯示各項包含的歌曲數。",
+        "narrowed": "選中後會收成輸入行標籤，列表只顯示該項的歌曲。",
+        "flags": "輸入 -- 可查看批量操作：--remove 移除，--next 移到下一首，--end 移到隊尾。",
+        "scope": "它操作的是篩選出的全部歌曲，不是高亮行。預覽會顯示“將影響 N 首”。",
+        "guards": "沒有搜尋詞或 @ 篩選時拒絕執行，避免清空佇列；正在播放的歌曲會排除。"
       },
       "desktop": {
-        "windowNormal": "桌面版多出三项功能：窗口层级、系统托盘和遥控窗口。先从普通主窗口开始。",
-        "wallpaper": "壁纸模式会把窗口放到桌面底层，歌词铺在桌面上；键盘在此模式下不可用。",
-        "wallpaperExit": "所以退出壁纸模式不能靠点窗口。走托盘菜单里的「壁纸模式」，或者在命令窗口里搜同一条命令。",
-        "trayIcon": "托盘图标位于任务栏角落。最小化到托盘后，主窗口不在任务栏，但播放和媒体键仍正常。",
-        "trayMenu": "托盘菜单可在不打开主窗口的情况下显示/隐藏窗口、打开遥控窗口、设置透明和置顶等。壁纸模式下，托盘是退出入口。",
-        "remote": "遥控窗口可从命令窗口或托盘打开；主窗口最小化或进入壁纸模式时仍可使用。",
-        "remoteChrome": "遥控窗口有自己的置顶、透明、点击穿透、任务栏图标和自动隐藏设置，与主窗口互不影响。"
+        "windowNormal": "桌面版多出三項功能：視窗層級、系統托盤和遙控視窗。先從普通主視窗開始。",
+        "wallpaper": "桌布模式會把視窗放到桌面底層，歌詞鋪在桌面上；鍵盤在此模式下不可用。",
+        "wallpaperExit": "所以退出桌布模式不能靠點視窗。走托盤選單裡的「桌布模式」，或者在命令窗口裡搜同一條命令。",
+        "trayIcon": "托盤圖示位於工作列角落。最小化到托盤後，主視窗不在工作列，但播放和媒體鍵仍正常。",
+        "trayMenu": "托盤選單可在不開啟主視窗的情況下顯示/隱藏視窗、開啟遙控視窗、設定透明和置頂等。桌布模式下，托盤是退出入口。",
+        "remote": "遙控視窗可從命令視窗或托盤開啟；主視窗最小化或進入桌布模式時仍可使用。",
+        "remoteChrome": "遙控視窗有自己的置頂、透明、點選穿透、工作列圖示和自動隱藏設定，與主視窗互不影響。"
       },
       "gridActionButton": {
-        "tap": "集合页和海报墙右下角都有这颗按钮。点一下，曲目列表从右边切进来 —— 这是它的第一个动作。",
-        "list": "列表里一行一首，点哪首播哪首。本地文件夹的列表顶上还多两颗排序控件。",
-        "track": "它背后还藏着一条向左的滑轨，平时看不见 —— 和播放页右缘那颗手柄是同一个手势。按住按钮往左拖。",
-        "slideTarget": "松手后打开本页筛选，也可在设置 · 快捷操作中改为命令窗口。"
+        "tap": "集合頁和海報牆右下角都有這顆按鈕。點一下，曲目列表從右邊切進來 —— 這是它的第一個動作。",
+        "list": "列表裡一行一首，點哪首播哪首。本地資料夾的列表頂上還多兩顆排序控制元件。",
+        "track": "它背後還藏著一條向左的滑軌，平時看不見 —— 和播放頁右緣那顆手柄是同一個手勢。按住按鈕往左拖。",
+        "slideTarget": "鬆手後開啟本頁篩選，也可在設定 · 快捷操作中改為命令視窗。"
       },
       "gridViewEdit": {
-        "normalCard": "常态下卡片底部有两颗：左边圆的是播放，右边那颗是把这首加进队列。点卡片本身不播放，只是把它移到中央。",
-        "editCard": "编辑模式下按钮移到右上角的红叉，点击立即移除歌曲，不会弹确认框。",
-        "rename": "本地和 Navidrome 歌单的改名会在退出编辑模式时提交；中途按 Esc 或关闭页面会丢失改动。",
-        "onlinePlaylist": "在线的自有歌单走的是另一条路：它是就地编辑，改一下算一下，没有「退出时提交」这个步骤。同一颗按钮，两种来源两种行为。"
+        "normalCard": "常態下卡片底部有兩顆：左邊圓的是播放，右邊那顆是把這首加進佇列。點卡片本身不播放，只是把它移到中央。",
+        "editCard": "編輯模式下按鈕移到右上角的紅叉，點選立即移除歌曲，不會彈確認框。",
+        "rename": "本地和 Navidrome 歌單的改名會在退出編輯模式時提交；中途按 Esc 或關閉頁面會丟失改動。",
+        "onlinePlaylist": "線上的自有歌單走的是另一條路：它是就地編輯，改一下算一下，沒有「退出時提交」這個步驟。同一顆按鈕，兩種來源兩種行為。"
       },
       "localFolderActions": {
-        "conditional": "操作栏随本地集合类型变化：文件夹可重扫和整理歌曲信息，本地歌单可导出，本地专辑或艺术家可编辑实体。",
-        "playAll": "最上面两颗任何集合都有：全部播放和加入队列。页面上开着筛选时，它们作用于筛出来的那些，按钮文字会写出条数。",
-        "reimport": "重新导入会增量扫描文件夹：新增、更新和移除分别处理，不会重建已有记录。",
-        "organize": "「整理歌曲信息」打开的是这个文件夹的批量改 tag 面板 —— 一次处理整个文件夹，不是一首一首改。",
-        "remove": "最下面这颗红的把这个文件夹从曲库里移除。它不删磁盘上的文件，但曲库里这些歌的记录、以及它们在歌单里的位置都会跟着没。",
-        "confirm": "删除前会确认；根文件夹和子文件夹的影响范围不同，确认框会说明。"
+        "conditional": "操作欄隨本地集合型別變化：資料夾可重掃和整理歌曲資訊，本地歌單可匯出，本地專輯或藝術家可編輯實體。",
+        "playAll": "最上面兩顆任何集合都有：全部播放和加入佇列。頁面上開著篩選時，它們作用於篩出來的那些，按鈕文字會寫出條數。",
+        "reimport": "重新匯入會增量掃描資料夾：新增、更新和移除分別處理，不會重建已有記錄。",
+        "organize": "「整理歌曲資訊」開啟的是這個資料夾的批次改 tag 面板 —— 一次處理整個資料夾，不是一首一首改。",
+        "remove": "最下面這顆紅的把這個資料夾從曲庫裡移除。它不刪磁碟上的檔案，但曲庫裡這些歌的記錄、以及它們在歌單裡的位置都會跟著沒。",
+        "confirm": "刪除前會確認；根資料夾和子資料夾的影響範圍不同，確認框會說明。"
       },
       "localGridControls": {
-        "sources": "这一排在本地曲库内部切换文件夹、专辑、艺术家和本地歌单。它换的是 Grid3D 轨道里的集合类型，不是切换在线音乐来源。",
-        "foldersAndPlaylists": "「文件夹」保留导入时的目录结构；「歌单」是 Folia 保存在本地的歌单，和在线歌单、Navidrome 歌单彼此独立。",
-        "imports": "「导入文件夹」从目录加入音乐；「导入歌单」读取 M3U/M3U8，并用 Folia 能解析到的曲目建立本地歌单。",
-        "refresh": "「刷新」重新扫描已经导入的根目录，找出新增、变化和丢失的文件；它不会再复制一份曲库。"
+        "sources": "這一排在本地曲庫內部切換資料夾、專輯、藝術家和本地歌單。它換的是 Grid3D 軌道里的集合型別，不是切換線上音樂來源。",
+        "foldersAndPlaylists": "「資料夾」保留匯入時的目錄結構；「歌單」是 Folia 儲存在本地的歌單，和線上歌單、Navidrome 歌單彼此獨立。",
+        "imports": "「匯入資料夾」從目錄加入音樂；「匯入歌單」讀取 M3U/M3U8，並用 Folia 能解析到的曲目建立本地歌單。",
+        "refresh": "「重新整理」重新掃描已經匯入的根目錄，找出新增、變化和丟失的檔案；它不會再複製一份曲庫。"
       },
       "onlineCollectionActions": {
-        "common": "在线与服务器集合都提供「播放全部」和「加入播放队列」。本页有筛选时，两颗按钮只处理筛选结果，并在文字里显示条数。",
-        "provider": "其余按钮由当前来源和集合类型决定：Navidrome 可能提供服务器歌单操作，在线专辑或歌单可能提供收藏、取消收藏或推荐管理。本地文件重扫和标签整理不会出现在这里。",
-        "destructive": "只有当前来源支持修改且这个集合允许操作时，才会显示删除或移除。它修改的是远端或服务器集合，不会删除本地音频文件。"
+        "common": "線上與伺服器集合都提供「播放全部」和「加入播放佇列」。本頁有篩選時，兩顆按鈕只處理篩選結果，並在文字裡顯示條數。",
+        "provider": "其餘按鈕由當前來源和集合型別決定：Navidrome 可能提供伺服器歌單操作，線上專輯或歌單可能提供收藏、取消收藏或推薦管理。本地檔案重掃和標籤整理不會出現在這裡。",
+        "destructive": "只有當前來源支援修改且這個集合允許操作時，才會顯示刪除或移除。它修改的是遠端或伺服器集合，不會刪除本地音訊檔案。"
       },
       "localGridMap": {
-        "page": "这是本地曲库的 GridMap。它把当前分类里的文件夹、专辑、艺术家或本地歌单铺成一张蜂窝地图，而不是只看 Grid3D 的单条轨道。",
-        "cards": "拖动或滚轮可在地图上移动。点一张卡会回到 Grid3D 并聚焦它；激活卡片则直接进入该集合。",
-        "openPanel": "文件夹、专辑和艺术家地图可点击中央标题打开批量选择：文件夹显示目录树，专辑和艺术家显示扁平列表；本地歌单地图只提供浏览。",
-        "batchActions": "面板会把选中的集合换算成曲目。可以播放、加入队列、建立本地歌单；在文件夹地图里还可移除选中的曲库记录。",
-        "filter": "{{mod}} + F 或直接输入可筛选地图。批量选择与目录树会跟随筛选后的卡片，所以操作只作用于当前可见的选择。",
-        "back": "返回会关闭 GridMap，回到进入前的本地 Grid3D 分类和焦点位置。"
+        "page": "這是本地曲庫的 GridMap。它把當前分類裡的資料夾、專輯、藝術家或本地歌單鋪成一張蜂窩地圖，而不是隻看 Grid3D 的單條軌道。",
+        "cards": "拖動或滾輪可在地圖上移動。點一張卡會回到 Grid3D 並聚焦它；啟用卡片則直接進入該集合。",
+        "openPanel": "資料夾、專輯和藝術家地圖可點選中央標題開啟批次選擇：資料夾顯示目錄樹，專輯和藝術家顯示扁平列表；本地歌單地圖只提供瀏覽。",
+        "batchActions": "面板會把選中的集合換算成曲目。可以播放、加入佇列、建立本地歌單；在資料夾地圖裡還可移除選中的曲庫記錄。",
+        "filter": "{{mod}} + F 或直接輸入可篩選地圖。批次選擇與目錄樹會跟隨篩選後的卡片，所以操作只作用於當前可見的選擇。",
+        "back": "返回會關閉 GridMap，回到進入前的本地 Grid3D 分類和焦點位置。"
       },
       "localGridMapDirectory": {
-        "hierarchy": "这里按导入时的目录重建层级。缩进代表嵌套；只有单个子目录的长链会压缩显示，分叉点和直接包含歌曲的目录仍会单独列出。",
-        "expand": "箭头只展开或收起子目录，不会改变选择。标题栏里的加宽按钮能给较深的路径更多横向空间。",
-        "selection": "有子目录的文件夹会在三种状态间循环：整个子树、全部不选、只选这个目录直属的曲目。叶子目录只有全选与不选。数量以当前筛选后的地图为准。",
-        "rootActions": "导入根目录还带维护操作：重扫该根目录、恢复被忽略的目录，或从曲库移除根目录。移除曲库记录不会删除磁盘上的音频文件。"
+        "hierarchy": "這裡按匯入時的目錄重建層級。縮排代表巢狀；只有單個子目錄的長鏈會壓縮顯示，分叉點和直接包含歌曲的目錄仍會單獨列出。",
+        "expand": "箭頭只展開或收起子目錄，不會改變選擇。標題欄裡的加寬按鈕能給較深的路徑更多橫向空間。",
+        "selection": "有子目錄的資料夾會在三種狀態間迴圈：整個子樹、全部不選、只選這個目錄直屬的曲目。葉子目錄只有全選與不選。數量以當前篩選後的地圖為準。",
+        "rootActions": "匯入根目錄還帶維護操作：重掃該根目錄、恢復被忽略的目錄，或從曲庫移除根目錄。移除曲庫記錄不會刪除磁碟上的音訊檔案。"
       },
       "localMetadata": {
-        "conditions": "手动匹配只在当前卡片是本地歌曲、且指针停在歌名上时显示。",
-        "pencil": "满足之后它浮在歌名右端，只有 65% 不透明度。点开是手动匹配面板，重新给这首歌挑一份正确的标题、歌手和专辑。"
+        "conditions": "手動匹配只在當前卡片是本地歌曲、且指標停在歌名上時顯示。",
+        "pencil": "滿足之後它浮在歌名右端，只有 65% 不透明度。點開是手動匹配面板，重新給這首歌挑一份正確的標題、歌手和專輯。"
       },
       "localTrackSorting": {
-        "whereOnly": "排序控件只对本地文件夹显示；其他来源的顺序由来源决定。",
-        "fields": "排序方式三选一：文件名、文件修改时间、专辑内音轨号。选好之后存在本地，换一个文件夹进去还是这个排法。",
-        "direction": "左边那颗切升序和降序，和排序方式各自独立。"
+        "whereOnly": "排序控制元件只對本地資料夾顯示；其他來源的順序由來源決定。",
+        "fields": "排序方式三選一：檔名、檔案修改時間、專輯內音軌號。選好之後存在本地，換一個資料夾進去還是這個排法。",
+        "direction": "左邊那顆切升序和降序，和排序方式各自獨立。"
       },
       "gridStyle": {
-        "grid3dImage": "「纯图片封面」让整张卡就是一张封面，歌单名压在封面底部的渐变里。",
-        "grid3dCard": "「拍立得卡片」是默认的样子：封面缩到上半部，下面留一条边写名称；封面不裁切，但每屏能放的卡片更少。",
-        "fullBleed": "全画幅封面让集合页封面铺满卡片，歌名和歌手显示在渐变遮罩上。",
-        "squareCard": "只有打开全画幅封面后才会显示「正方形卡片」。打开后卡片等宽等高，方形封面不会被裁切。",
-        "minScale": "这条滑杆设置外围卡片的最小缩放比例。调高更易辨认，调低纵深感更强。",
-        "minOpacity": "同理，这条是「最多淡到多少」。两条一起决定了这片网格看起来是平铺的还是有纵深的。",
-        "falloffReset": "调乱了按这颗恢复默认衰减。它只复位那两条滑杆，封面形状那两个开关不受影响。",
-        "latticeVignette": "「边缘暗角」在队列拼贴页面四周压一层淡淡的暗，把视线收到中间的海报上。它只是显示效果，不影响队列本身。",
-        "latticeTint": "「海报聚焦叠色」会让播放中、聚焦和悬停的海报更醒目。关闭后，叠色强度和自定义颜色那几行也会隐藏。",
-        "latticeIntensity": "打开之后下面才有「叠色强度」。它是百分比：调到 0 等于没叠色，调高普通海报越暗、正在播的那张越突出。",
-        "latticeCustomColor": "默认的叠色是从当前主题算出来的渐变，会跟着换主题一起变。打开「强制使用自定义颜色」就把它钉死成一个颜色，主题怎么换都不动。",
-        "latticePicker": "开了它，下面才出现取色器。拖动时海报墙实时跟着变，松手才真正存下来。"
+        "grid3dImage": "「純圖片封面」讓整張卡就是一張封面，歌單名壓在封面底部的漸變裡。",
+        "grid3dCard": "「拍立得卡片」是預設的樣子：封面縮到上半部，下面留一條邊寫名稱；封面不裁切，但每屏能放的卡片更少。",
+        "fullBleed": "全畫幅封面讓集合頁封面鋪滿卡片，歌名和歌手顯示在漸變遮罩上。",
+        "squareCard": "只有開啟全畫幅封面後才會顯示「正方形卡片」。開啟後卡片等寬等高，方形封面不會被裁切。",
+        "minScale": "這條滑桿設定外圍卡片的最小縮放比例。調高更易辨認，調低縱深感更強。",
+        "minOpacity": "同理，這條是「最多淡到多少」。兩條一起決定了這片網格看起來是平鋪的還是有縱深的。",
+        "falloffReset": "調亂了按這顆恢復預設衰減。它只復位那兩條滑桿，封面形狀那兩個開關不受影響。",
+        "latticeVignette": "「邊緣暗角」在佇列拼貼頁面四周壓一層淡淡的暗，把視線收到中間的海報上。它只是顯示效果，不影響佇列本身。",
+        "latticeTint": "「海報聚焦疊色」會讓播放中、聚焦和懸停的海報更醒目。關閉後，疊色強度和自定義顏色那幾行也會隱藏。",
+        "latticeIntensity": "開啟之後下面才有「疊色強度」。它是百分比：調到 0 等於沒疊色，調高普通海報越暗、正在播的那張越突出。",
+        "latticeCustomColor": "預設的疊色是從當前主題算出來的漸變，會跟著換主題一起變。開啟「強制使用自定義顏色」就把它釘死成一個顏色，主題怎麼換都不動。",
+        "latticePicker": "開了它，下面才出現取色器。拖動時海報牆即時跟著變，鬆手才真正存下來。"
       },
       "panelCoverActions": {
-        "appear": "封面页上，歌名下面这一行一直在：左边是这首歌的几个动作，右端是回到首页和设置。换到别的页，这一行收起来，只在顶上留一颗喜欢。",
-        "settings": "齿轮打开设置。按下去面板会先收起来，再把设置窗口铺上来。",
-        "home": "右端的房子回到首页的海报墙，面板会先收起。播放不会中断。",
-        "addToPlaylist": "星形那颗把当前这首加进歌单。只有当前来源支持歌单时它才在；加不了的时候它是灰的，指针停上去会写明原因。",
+        "appear": "封面頁上，歌名下面這一行一直在：左邊是這首歌的幾個動作，右端是回到首頁和設定。換到別的頁，這一行收起來，只在頂上留一顆喜歡。",
+        "settings": "齒輪開啟設定。按下去面板會先收起來，再把設定視窗鋪上來。",
+        "home": "右端的房子回到首頁的海報牆，面板會先收起。播放不會中斷。",
+        "addToPlaylist": "星形那顆把當前這首加進歌單。只有當前來源支援歌單時它才在；加不了的時候它是灰的，指標停上去會寫明原因。",
 
-        "like": "心形是喜欢这首歌。当前来源做不了这件事时它是灰的，指针停上去会写明原因。",
-        "playingFrom": "队列是从某张歌单或专辑开始播的，这里就多一枚写着它名字的按钮：点一下回到那一页，并找到这首歌。队列换成别的歌之后它就不在了。"
+        "like": "心形是喜歡這首歌。當前來源做不了這件事時它是灰的，指標停上去會寫明原因。",
+        "playingFrom": "佇列是從某張歌單或專輯開始播的，這裡就多一枚寫著它名字的按鈕：點一下回到那一頁，並找到這首歌。佇列換成別的歌之後它就不在了。"
       },
       "lyricsAnimation": {
-        "where": "设置 · 外观最上面这一行「歌词动画样式」是换歌词样式的入口，右端写着现在用的是哪一个。",
-        "playground": "点开是歌词样式窗口。左边那一大块是实时预览，放的就是播放页真正会渲染出来的样子；右边那条窄栏才是设置。",
-        "playgroundSections": "样式在预览下面那一架图里选。右栏分为歌词动画、背景、通用、字幕四页，「歌词动画」页是所选样式的参数。",
+        "where": "設定 · 外觀最上面這一行「歌詞動畫樣式」是換歌詞樣式的入口，右端寫著現在用的是哪一個。",
+        "playground": "點開是歌詞樣式視窗。左邊那一大塊是即時預覽，放的就是播放頁真正會渲染出來的樣子；右邊那條窄欄才是設定。",
+        "playgroundSections": "樣式在預覽下面那一架圖裡選。右欄分為歌詞動畫、背景、通用、字幕四頁，「歌詞動畫」頁是所選樣式的引數。",
       },
       "themeSettings": {
-        "presetDefault": "「配色主题预设」左边一段是内置的「墨染 / 素白」，跟着明暗模式在深色和浅色之间自动换。",
-        "presetCustom": "右边一段是自定义配色。还没有自定义主题时它是灰的、按不动；有了之后选中它，播放页、卡片和面板都会换成这套颜色。",
-        "source": "「主题生成来源」在下面「歌曲主题」那一组：AI 推断或封面取色。没有配置 API Key 时，这一行下面会多出一句提示和一颗去配置的按钮。",
-        "themePark": "「打开 Theme Park」这一行打开配色编辑窗口，左侧是实时预览。",
-        "themeParkTabs": "右栏有配色、信息、内容、AI 四页。配色页分别保存亮暗两套颜色；AI 页复制提示词，再把 AI 写回的 JSON 导入草稿。",
-        "followSystem": "「明暗模式」有三段：浅色、深色、跟随系统。选跟随系统，应用按系统的设置自动切换明暗。",
-        "preferCustom": "「优先使用自定义主题」打开之后，主题自动切换会被关掉 —— 两者是互斥的。这就是开了它以后换歌颜色不再变的原因。",
-        "autoSwitch": "「主题自动切换」会在播放有缓存主题的歌曲时应用它；打开它下面缩进的那一行，没有缓存的歌曲也会自动生成主题。"
+        "presetDefault": "「配色主題預設」左邊一段是內建的「墨染 / 素白」，跟著明暗模式在深色和淺色之間自動換。",
+        "presetCustom": "右邊一段是自定義配色。還沒有自定義主題時它是灰的、按不動；有了之後選中它，播放頁、卡片和麵板都會換成這套顏色。",
+        "source": "「主題生成來源」在下面「歌曲主題」那一組：AI 推斷或封面取色。沒有配置 API Key 時，這一行下面會多出一句提示和一顆去配置的按鈕。",
+        "themePark": "「開啟 Theme Park」這一行開啟配色編輯視窗，左側是即時預覽。",
+        "themeParkTabs": "右欄有配色、資訊、內容、AI 四頁。配色頁分別儲存亮暗兩套顏色；AI 頁複製提示詞，再把 AI 寫回的 JSON 匯入草稿。",
+        "followSystem": "「明暗模式」有三段：淺色、深色、跟隨系統。選跟隨系統，應用按系統的設定自動切換明暗。",
+        "preferCustom": "「優先使用自定義主題」開啟之後，主題自動切換會被關掉 —— 兩者是互斥的。這就是開了它以後換歌顏色不再變的原因。",
+        "autoSwitch": "「主題自動切換」會在播放有快取主題的歌曲時應用它；開啟它下面縮排的那一行，沒有快取的歌曲也會自動生成主題。"
       },
       "panelSlide": {
-        "grabbed": "按住这个按钮不放，它背后的滑轨就亮起来了。",
-        "intro": "这个按钮底下藏着一条滑轨。按住它，滑轨就会显出来。",
-        "threshold": "往左拖。36 像素就够了 —— 到 44 像素按钮便不再跟手。",
-        "outcome": "越过那条线松手，命令面板就打开了。",
-        "hotspotIntro": "触屏上没有悬停这回事，所以屏幕边缘本身就是入口。",
-        "hotspotRevealed": "在右边缘附近点一下，手柄会自己出来。",
-        "keyboardIntro": "也可以完全不用指针。",
-        "keyboardOutcome": "直接按 {{mod}} + K，打开的是同一个窗口。"
+        "grabbed": "按住這個按鈕不放，它背後的滑軌就亮起來了。",
+        "intro": "這個按鈕底下藏著一條滑軌。按住它，滑軌就會顯出來。",
+        "threshold": "往左拖。36 畫素就夠了 —— 到 44 畫素按鈕便不再跟手。",
+        "outcome": "越過那條線鬆手，命令面板就打開了。",
+        "hotspotIntro": "觸屏上沒有懸停這回事，所以螢幕邊緣本身就是入口。",
+        "hotspotRevealed": "在右邊緣附近點一下，手柄會自己出來。",
+        "keyboardIntro": "也可以完全不用指標。",
+        "keyboardOutcome": "直接按 {{mod}} + K，開啟的是同一個視窗。"
       },
       "signIn": {
-        "homeButton": "没有人登录时，主页中间有一颗「登录」按钮。它打开登录窗口，平台在窗口里选。",
-        "pill": "右下角这一枚一直都在。点左边的头像或平台记号，打开同一个窗口，停在正在用的平台上；右边的箭头返回播放器。",
-        "platforms": "左边一列是全部平台。已经登录的那一行右端有头像；灰着的行不能选，悬停会写原因。",
-        "code": "选中一个平台，右边就是它的登录方式。多数是一张二维码，用那个平台的手机应用扫；有的要先选方式，有的点一下按钮去浏览器里登录。",
-        "steps": "右下角这一串小图标是登录走到哪一步：二维码、手机上确认、读到账号。",
-        "account": "已经登录的平台，这里是它的账号。「退出登录」只退这一个平台。",
-        "switch": "几个平台可以同时登录着。选中的不是正在用的那一个时，多出一颗切换按钮，把它换成正在用的平台；右下角那一枚跟着换。"
+        "homeButton": "沒有人登入時，主頁中間有一顆「登入」按鈕。它開啟登入視窗，平臺在窗口裡選。",
+        "pill": "右下角這一枚一直都在。點左邊的頭像或平臺記號，開啟同一個視窗，停在正在用的平臺上；右邊的箭頭返回播放器。",
+        "platforms": "左邊一列是全部平臺。已經登入的那一行右端有頭像；灰著的行不能選，懸停會寫原因。",
+        "code": "選中一個平臺，右邊就是它的登入方式。多數是一張二維碼，用那個平臺的手機應用掃；有的要先選方式，有的點一下按鈕去瀏覽器裡登入。",
+        "steps": "右下角這一串小圖示是登入走到哪一步：二維碼、手機上確認、讀到帳號。",
+        "account": "已經登入的平臺，這裡是它的帳號。「退出登入」只退這一個平臺。",
+        "switch": "幾個平臺可以同時登入著。選中的不是正在用的那一個時，多出一顆切換按鈕，把它換成正在用的平臺；右下角那一枚跟著換。"
       },
       "lyricMatch": {
-        "where": "面板来源页的「匹配歌词」打开这个窗口。标题下面写着正在给哪一首歌找歌词。",
-        "sources": "这一排是歌词来源。点另一个，就在那个来源里再找一遍。",
-        "search": "窗口打开时已经搜过一遍。结果不对，就改这里的字再搜。",
-        "results": "每一条是一首找到的歌：歌名、歌手和专辑。歌名旁边的百分数是它和这首歌有多像。",
-        "preview": "点一条，右边换成它的封面和名字，下面是它的歌词，跟着正在播放的位置走；角上标着这份歌词带不带逐字、翻译和罗马音。",
-        "save": "「保存」把选中的这一条用到这首歌上；「取消」什么都不改。",
-        "switches": "给本地文件匹配时，封面下面多三个开关：「封面」「元数据」「歌词」。亮着的那一项用选中的这一条，关掉的保持文件自己的。",
-        "noMatch": "左下角的「不使用在线数据」让这首歌只用文件自己的信息。"
+        "where": "面板來源頁的「匹配歌詞」開啟這個視窗。標題下面寫著正在給哪一首歌找歌詞。",
+        "sources": "這一排是歌詞來源。點另一個，就在那個來源裡再找一遍。",
+        "search": "視窗開啟時已經搜過一遍。結果不對，就改這裡的字再搜。",
+        "results": "每一條是一首找到的歌：歌名、歌手和專輯。歌名旁邊的百分數是它和這首歌有多像。",
+        "preview": "點一條，右邊換成它的封面和名字，下面是它的歌詞，跟著正在播放的位置走；角上標著這份歌詞帶不帶逐字、翻譯和羅馬音。",
+        "save": "「儲存」把選中的這一條用到這首歌上；「取消」什麼都不改。",
+        "switches": "給本地檔案匹配時，封面下面多三個開關：「封面」「後設資料」「歌詞」。亮著的那一項用選中的這一條，關掉的保持檔案自己的。",
+        "noMatch": "左下角的「不使用線上資料」讓這首歌只用檔案自己的資訊。"
       }
     }
   }
 ```
 
-## 4. 修改时的定位速查
+## 4. 修改時的定位速查
 
-- 改入口卡片标题和说明：第 1 节，settings/pages/HelpPage.tsx。
-- 改教程目标和章节归属：第 2 节，再回到对应的 targets/<那一屏>/*.target.ts。
-- 改通用提示、导航、章节控制和退出文案：第 3 节中的 navigation、onboarding、legend 及顶层 key；组件主要在 PonderNavigationPage.tsx、PonderHost.tsx、PonderChrome.tsx、PonderCaptionBlock.tsx、PonderNextChapterCue.tsx。
-- 改教程长段说明：第 3 节中的 captions；实际渲染组件是 PonderCaptionBlock.tsx（画面下方固定的那一块）。
-- 改合成界面上显示的区域名：第 3 节中的 anchors；区域声明在目标文件。名字只在字幕讲到那个区域时出现，画在聚焦框的标签上（PonderFocusFrame.tsx）。
+- 改入口卡片標題和說明：第 1 節，settings/pages/HelpPage.tsx。
+- 改教程目標和章節歸屬：第 2 節，再回到對應的 targets/<那一屏>/*.target.ts。
+- 改通用提示、導航、章節控制和退出文案：第 3 節中的 navigation、onboarding、legend 及頂層 key；元件主要在 PonderNavigationPage.tsx、PonderHost.tsx、PonderChrome.tsx、PonderCaptionBlock.tsx、PonderNextChapterCue.tsx。
+- 改教程長段說明：第 3 節中的 captions；實際渲染元件是 PonderCaptionBlock.tsx（畫面下方固定的那一塊）。
+- 改合成介面上顯示的區域名：第 3 節中的 anchors；區域宣告在目標檔案。名字只在字幕講到那個區域時出現，畫在聚焦框的標籤上（PonderFocusFrame.tsx）。
 
-## 5. 源码入口
+## 5. 原始碼入口
 
-- 语言文件：src/i18n/locales/zh-TW.ts
-- 目标注册表：src/components/ponder/ponderRegistry.ts
-- 教程目标定义：src/components/ponder/targets/<那一屏>/*.target.ts
-- 教程挂载与交互：src/components/ponder/PonderHost.tsx、src/components/ponder/PonderStage.tsx
-- 手画界面：src/components/ponder/surfaces/<那一屏>/*.surface.tsx 各自声明，尺寸在旁边的 *.geometry.ts；src/components/ponder/PonderSurfaceContents.tsx 把它们收齐
+- 語言檔案：src/i18n/locales/zh-TW.ts
+- 目標註冊表：src/components/ponder/ponderRegistry.ts
+- 教程目標定義：src/components/ponder/targets/<那一屏>/*.target.ts
+- 教程掛載與互動：src/components/ponder/PonderHost.tsx、src/components/ponder/PonderStage.tsx
+- 手畫介面：src/components/ponder/surfaces/<那一屏>/*.surface.tsx 各自宣告，尺寸在旁邊的 *.geometry.ts；src/components/ponder/PonderSurfaceContents.tsx 把它們收齊
 
-## 6. 每条字幕对应的组件与场景
+## 6. 每條字幕對應的元件與場景
 
-这张表把第 3 节中的字幕正文连回实际目标脚本；指向区域是手画界面里的锚点，对应的区域标签同时列出。
+這張表把第 3 節中的字幕正文連回實際目標指令碼；指向區域是手畫介面裡的錨點，對應的區域標籤同時列出。
 
-当前语言文件里有 152 个章节 key、382 个字幕 key；目标脚本直接引用的是 146 个章节和 372 个字幕。第 3 节保留全部原文，下面的映射表只列脚本当前直接引用的文案。
+當前語言檔案裡有 152 個章節 key、382 個字幕 key；目標指令碼直接引用的是 146 個章節和 372 個字幕。第 3 節保留全部原文，下面的對映表只列腳本當前直接引用的文案。
 
-| 目标 ID | 场景 ID | 场景标题 | 字幕 key | 中文文案 | 指向区域 | 区域 label key |
+| 目標 ID | 場景 ID | 場景標題 | 字幕 key | 中文文案 | 指向區域 | 區域 label key |
 | --- | --- | --- | --- | --- | --- | --- |
-| `audio-equalizer` | `audio-equalizer-presets` | 总开关、预设，和你自己的两个槽 | `ponder.captions.audioEqualizer.enable` | 控制页「音频效果器」那一格打开这个窗口。右上角这颗开关管整条处理链；关闭后设置保留，但不再生效。 | enable：总开关 | `ponder.anchors.audioEqualizer.enable` |
-| `audio-equalizer` | `audio-equalizer-presets` | 总开关、预设，和你自己的两个槽 | `ponder.captions.audioEqualizer.presets` | 这一排前六个是内置预设。每一个同时带着一条均衡曲线和一整套效果链，所以点一下是两样一起换。它们不可编辑。 | presets：内置预设 | `ponder.anchors.audioEqualizer.presets` |
-| `audio-equalizer` | `audio-equalizer-presets` | 总开关、预设，和你自己的两个槽 | `ponder.captions.audioEqualizer.slots` | 同一排里紧跟着的两颗是你自己的：自定义 1 和自定义 2，各存着一条曲线加一套链。 | customSlots：自定义 1 / 自定义 2 | `ponder.anchors.audioEqualizer.customSlots` |
-| `audio-equalizer` | `audio-equalizer-silent-write` | 拖一下就覆写一个槽 | `ponder.captions.audioEqualizer.bands` | 「频段增益」是十根竖推子，左端 31 Hz 到右端 16 kHz，每根 ±12 dB；一条曲线连着十个把手。 | bands：十段推子 | `ponder.anchors.audioEqualizer.bands` |
-| `audio-equalizer` | `audio-equalizer-silent-write` | 拖一下就覆写一个槽 | `ponder.captions.audioEqualizer.silent` | 内置预设不可编辑；拖动推子会切到一个自定义槽并写入新值：正选着某个自定义槽就写进它，否则写进「自定义 1」。重要设置请先切到「自定义 2」。 | customSlots：自定义 1 / 自定义 2 | `ponder.anchors.audioEqualizer.customSlots` |
-| `audio-equalizer` | `audio-equalizer-silent-write` | 拖一下就覆写一个槽 | `ponder.captions.audioEqualizer.reset` | 清空当前自定义槽，恢复平直曲线和中性效果。内置预设不能编辑，所以选中时按钮是灰的。 | reset：清空这个槽 | `ponder.anchors.audioEqualizer.reset` |
-| `audio-equalizer` | `audio-equalizer-effects` | 底下那条效果链 | `ponder.captions.audioEqualizer.effects` | 「效果链」在频段之后处理，一共九项：低频截止、高频截止、饱和失真、比特降质、抖晃、黑胶噪声、立体声宽度、空间混响、动态压缩。它们和推子写进同一个自定义槽。 | effects：效果链 | `ponder.anchors.audioEqualizer.effects` |
-| `audio-equalizer` | `audio-equalizer-effects` | 底下那条效果链 | `ponder.captions.audioEqualizer.noise` | 名字旁边带「噪声」徽章的两项（比特降质、黑胶噪声）自己会加入噪声；徽章不代表它当前已经打开。 | noiseBadge：会加噪 | `ponder.anchors.audioEqualizer.noiseBadge` |
-| `bravais-seam` | `bravais-seam-levels` | 三档：完整、书脊、折叠 | `ponder.captions.bravaisSeam.levelsIntro` | 信息条是墙中间裂开的那道缝，这一层的标题、说明和操作都在里面。它有三档：完整、书脊、折叠。 | strip：完整信息条 | `ponder.anchors.bravaisSeam.strip` |
-| `bravais-seam` | `bravais-seam-levels` | 三档：完整、书脊、折叠 | `ponder.captions.bravaisSeam.levelsSpine` | 点标题区域（引号连同竖排大标题）收成窄窄的书脊，两边的墙跟着合拢；在书脊上点竖排标题，又展开回完整信息条。 | spineTitle：竖排标题 | `ponder.anchors.bravaisSeam.spineTitle` |
-| `bravais-seam` | `bravais-seam-levels` | 三档：完整、书脊、折叠 | `ponder.captions.bravaisSeam.levelsFold` | 要整条让开，点「⋯ 更多」的最后一项「折叠信息条」。书脊顶上那颗向中间合拢的图标也是折叠。 | menuFold：折叠信息条 | `ponder.anchors.bravaisSeam.menuFold` |
-| `bravais-seam` | `bravais-seam-levels` | 三档：完整、书脊、折叠 | `ponder.captions.bravaisSeam.levelsHidden` | 折叠之后墙合成一整面，侧边只留一枚竖排标签，写着这一层的标题。点它回到折叠前那一档。 | edgeTab：侧边标签 | `ponder.anchors.bravaisSeam.edgeTab` |
-| `bravais-seam` | `bravais-seam-levels` | 三档：完整、书脊、折叠 | `ponder.captions.bravaisSeam.levelsGlobal` | 档位是全局的：收起之后再进别的歌单，信息条照样收着。窗口窄于 900px 时默认是书脊；三档在命令面板里也各有一条命令。 | — | — |
-| `bravais-seam` | `bravais-seam-collection` | 集合与歌手页的信息条 | `ponder.captions.bravaisSeam.collectionCrumbs` | 最上面是 ‹ 返回和面包屑：书库 › 歌手 › 专辑……点哪一项就退回哪一层，中间层多了会折成「…」。下面那道下划线是当前页过滤。 | crumbs：返回与面包屑 | `ponder.anchors.bravaisSeam.crumbs` |
-| `bravais-seam` | `bravais-seam-collection` | 集合与歌手页的信息条 | `ponder.captions.bravaisSeam.collectionAbout` | 大标题下面是这一层的说明：歌单简介、专辑介绍。歌手页这一块是头像、名字和简介，排得像书勒口上的作者简介。正文长了会截断，点一下展开。 | about：说明 | `ponder.anchors.bravaisSeam.about` |
-| `bravais-seam` | `bravais-seam-collection` | 集合与歌手页的信息条 | `ponder.captions.bravaisSeam.collectionActions` | 播放全部、加入队列，行尾的星标是收藏（能收藏的集合才有）。歌手页上这两颗只管热门歌曲。 | actions：播放与收藏 | `ponder.anchors.bravaisSeam.actions` |
-| `bravais-seam` | `bravais-seam-collection` | 集合与歌手页的信息条 | `ponder.captions.bravaisSeam.collectionList` | 「列表」把信息条加宽成歌曲列表，面包屑多出一级「列表」。悬停一行，墙上同一首的磁贴跟着亮起；单击转到它，双击播放。返回先关列表。 | linkedTile：墙上同一首 | `ponder.anchors.bravaisSeam.linkedTile` |
-| `bravais-seam` | `bravais-seam-home-navigation` | 首页：页签、二级切换与直达 | `ponder.captions.bravaisSeam.homeTabs` | 首页的信息条是一道窄缝：最上面是「书库」和折叠，下面竖排着一级页签——歌单、电台、专辑、本地、Navidrome。 | tabs：一级页签 | `ponder.anchors.bravaisSeam.tabs` |
-| `bravais-seam` | `bravais-seam-home-navigation` | 首页：页签、二级切换与直达 | `ponder.captions.bravaisSeam.homeFlip` | 换页签时整条信息条翻一次，墙也整面换成那一页的内容。键盘上 F6 / Shift + F6 轮换页签。 | tabLocal：本地 | `ponder.anchors.bravaisSeam.tabLocal` |
-| `bravais-seam` | `bravais-seam-home-navigation` | 首页：页签、二级切换与直达 | `ponder.captions.bravaisSeam.homeSections` | 本地和 Navidrome 多一列二级切换（文件夹、专辑、艺术家、歌单……）。只有选中的那项竖着写出名字，其余只留图标，悬停看全名。切换只换墙上的内容，不进新的一层。 | sections：二级切换 | `ponder.anchors.bravaisSeam.sections` |
-| `bravais-seam` | `bravais-seam-home-navigation` | 首页：页签、二级切换与直达 | `ponder.captions.bravaisSeam.homeShortcuts` | 下面那几列竖排小字是直达入口：我喜欢的音乐、私人 FM、全部歌曲……点它和点墙上那张卡一样，私人 FM 直接开播。地方不够时，它们挪进「⋯」。 | shortcuts：直达入口 | `ponder.anchors.bravaisSeam.shortcuts` |
-| `bravais-seam` | `bravais-seam-home-dock` | 账户入口与工具格 | `ponder.captions.bravaisSeam.dockAccount` | 工具格正上方是账户入口：登录了是头像和昵称，没登录时是「连接在线平台」。点它打开登录窗口，换平台、登录、退出都在里面。 | account：账户入口 | `ponder.anchors.bravaisSeam.account` |
-| `bravais-seam` | `bravais-seam-home-dock` | 账户入口与工具格 | `ponder.captions.bravaisSeam.dockTools` | 最底下四格：搜索在线平台、设置、队列拼贴（进入 Lattice）和「⋯」。 | tools：工具格 | `ponder.anchors.bravaisSeam.tools` |
-| `bravais-seam` | `bravais-seam-home-dock` | 账户入口与工具格 | `ponder.captions.bravaisSeam.dockMenu` | 其余的都在「⋯」里：这一页签的项在前（过滤当前页、目录、管理隐藏、导入……），分隔线之后是「回到播放页」这类去处。 | menuPopup：⋯ 菜单 | `ponder.anchors.bravaisSeam.menuPopup` |
-| `bravais-seam` | `bravais-seam-home-dock` | 账户入口与工具格 | `ponder.captions.bravaisSeam.dockStage` | 开着舞台模式时，工具格最上面多一整行「舞台」，点它打开舞台播放器。 | stageRow：舞台 | `ponder.anchors.bravaisSeam.stageRow` |
-| `bravais-seam` | `bravais-seam-filter` | 过滤当前页，和搜索不是一回事 | `ponder.captions.bravaisSeam.filterType` | 想在这面墙里找东西，直接在墙上打字：信息条里冒出一道过滤输入位，墙收成以信息条为中心、只剩匹配项的一小片。 | filter：过滤输入位 | `ponder.anchors.bravaisSeam.filter` |
-| `bravais-seam` | `bravais-seam-filter` | 过滤当前页，和搜索不是一回事 | `ponder.captions.bravaisSeam.filterKeys` | 过滤不联网，只收窄眼前这面墙。Esc 有词先清空，再按一次结束输入；↓ 或 Enter 把焦点交给墙上第一张。 | filter：过滤输入位 | `ponder.anchors.bravaisSeam.filter` |
-| `bravais-seam` | `bravais-seam-filter` | 过滤当前页，和搜索不是一回事 | `ponder.captions.bravaisSeam.filterSearch` | 放大镜才是搜索在线平台（首页上也可以按 /）：整条信息条换成带框的搜索框，提交之后去搜索页看结果。 | searchBox：搜索框 | `ponder.anchors.bravaisSeam.searchBox` |
-| `bravais-seam` | `bravais-seam-tools` | 右下角的墙面工具 | `ponder.captions.bravaisSeam.toolsQuick` | 右下角那颗是墙面工具。顶上一排图标是一次性动作：定位正在播放、打乱队列、为当前歌曲生成主题、播放队列、前往 Lattice、前往播放页；指针停在图标上能看到名字和快捷键。 | toolsQuick：一次性动作 | `ponder.anchors.bravaisSeam.toolsQuick` |
-| `bravais-seam` | `bravais-seam-tools` | 右下角的墙面工具 | `ponder.captions.bravaisSeam.toolsVolume` | 中间是音量，和播放条上的是同一份；点左边的图标静音。 | toolsVolume：音量 | `ponder.anchors.bravaisSeam.toolsVolume` |
-| `bravais-seam` | `bravais-seam-tools` | 右下角的墙面工具 | `ponder.captions.bravaisSeam.toolsAppearance` | 最下面是墙面外观：透光在三档之间轮换，还有海报叠色和开灯 / 关灯。向左滑这颗按钮，直接打开命令面板。 | toolsAppearance：墙面外观 | `ponder.anchors.bravaisSeam.toolsAppearance` |
-| `bravais-wall` | `bravais-wall-structure` | 一面墙，一道缝 | `ponder.captions.bravaisWall.intro` | Bravais 把资料库铺成一面墙：歌单、专辑、歌手和歌曲都是墙上的磁贴。打开、返回、过滤都不翻页，只是给墙上的位置换内容。 | wall：磁贴墙 | `ponder.anchors.bravaisWall.wall` |
-| `bravais-wall` | `bravais-wall-structure` | 一面墙，一道缝 | `ponder.captions.bravaisWall.seam` | 中间裂开的那道缝是信息条，页签、标题、过滤和各种操作都在里面，它另有一篇教程。 | seam：信息条 | `ponder.anchors.bravaisWall.seam` |
-| `bravais-wall` | `bravais-wall-structure` | 一面墙，一道缝 | `ponder.captions.bravaisWall.entrance` | 换首页页签、换来源，或者从别处回到资料库时，整面墙先抬起退场，再从左上角一波一波落回新内容。 | wall：磁贴墙 | `ponder.anchors.bravaisWall.wall` |
-| `bravais-wall` | `bravais-wall-pan` | 拖动与滚轮 | `ponder.captions.bravaisWall.pan` | 按住墙面拖动，松手后会顺着速度再滑一段；横着拖时，缝跟着墙一起走。首页和普通打开的集合是无限墙，内容不够就循环铺开，往哪边都拖不到头。 | wall：磁贴墙 | `ponder.anchors.bravaisWall.wall` |
-| `bravais-wall` | `bravais-wall-pan` | 拖动与滚轮 | `ponder.captions.bravaisWall.wheel` | 鼠标滚轮也是平移：每一格平滑地滑过去，连着滚会叠成一段；按住 Shift 滚是横向。触控板不做平滑，直接跟手。 | wall：磁贴墙 | `ponder.anchors.bravaisWall.wall` |
-| `bravais-wall` | `bravais-wall-pan` | 拖动与滚轮 | `ponder.captions.bravaisWall.finite` | 在信息条里过滤时，墙会收成有限墙：结果不再循环重复，拖到尽头就停住。清空过滤后，墙再翻回无限墙。 | pannedSeam：信息条 | `ponder.anchors.bravaisWall.seam` |
-| `bravais-wall` | `bravais-wall-tiles` | 认出磁贴的种类 | `ponder.captions.bravaisWall.song` | 歌曲是满版海报，左上角是它的序号。 | song：歌曲 | `ponder.anchors.bravaisWall.song` |
-| `bravais-wall` | `bravais-wall-tiles` | 认出磁贴的种类 | `ponder.captions.bravaisWall.collection` | 专辑、歌单和文件夹的右下角露出一叠错开的页边，标签写成「种类 · 曲目数」，点开是一张曲目表。页边可以在设置里关掉。 | collection：集合 | `ponder.anchors.bravaisWall.collection` |
-| `bravais-wall` | `bravais-wall-tiles` | 认出磁贴的种类 | `ponder.captions.bravaisWall.artist` | 歌手是双色调人像，名字更大，没有副标题。 | artist：歌手 | `ponder.anchors.bravaisWall.artist` |
-| `bravais-wall` | `bravais-wall-tiles` | 认出磁贴的种类 | `ponder.captions.bravaisWall.artistHover` | 指针停上去，或者键盘焦点落到它上面时，人像会恢复原来的颜色。 | artist：歌手 | `ponder.anchors.bravaisWall.artist` |
-| `bravais-wall` | `bravais-wall-tiles` | 认出磁贴的种类 | `ponder.captions.bravaisWall.special` | 我喜欢的音乐、私人 FM、全部歌曲这类特殊卡片，标签换成强调色底，前面加一个小图标。私人 FM 是电台，点了直接开始播放，不会打开新的一层。 | special：特殊集合 | `ponder.anchors.bravaisWall.special` |
-| `bravais-wall` | `bravais-wall-open` | 翻牌换层 | `ponder.captions.bravaisWall.open` | 点一张集合不会跳到新页面：被点的那张原地变成新层的第 1 首（集合封面通常就是第一首的封面），其余位置从它开始，一圈圈翻成新内容。 | origin：被点的集合 | `ponder.anchors.bravaisWall.origin` |
-| `bravais-wall` | `bravais-wall-open` | 翻牌换层 | `ponder.captions.bravaisWall.openSeam` | 缝不会合上，里面的内容翻成这个集合的信息条。 | seam：信息条 | `ponder.anchors.bravaisWall.seam` |
-| `bravais-wall` | `bravais-wall-open` | 翻牌换层 | `ponder.captions.bravaisWall.back` | 返回时（信息条里的 ‹、Esc 或浏览器后退），墙从缝开始往两边翻回上一层，键盘焦点落回当初点的那张。 | origin：被点的集合 | `ponder.anchors.bravaisWall.origin` |
-| `bravais-wall` | `bravais-wall-focus` | 聚焦卡 | `ponder.captions.bravaisWall.expand` | 点一首歌不会马上播放，它会在原地展开成一张大卡。让位只发生在它所在的那一块里，块外的磁贴一动不动。 | focusCard：聚焦卡 | `ponder.anchors.bravaisWall.focusCard` |
-| `bravais-wall` | `bravais-wall-focus` | 聚焦卡 | `ponder.captions.bravaisWall.queue` | 「加入队列」把这首加进播放队列，之后显示「✓ 已在队列」。 | focusQueue：加入队列 | `ponder.anchors.bravaisWall.focusQueue` |
-| `bravais-wall` | `bravais-wall-focus` | 聚焦卡 | `ponder.captions.bravaisWall.play` | 播放键才会开始播放。播放之后去哪里，由设置里的「播放后进入的视图」决定：可视化播放页、Lattice，或者留在原处。 | focusPlay：立即播放 | `ponder.anchors.bravaisWall.focusPlay` |
-| `bravais-wall` | `bravais-wall-focus` | 聚焦卡 | `ponder.captions.bravaisWall.current` | 正在播放的那张卡上，播放键变成暂停 / 继续，旁边多出一个「进入」按钮，去播放页或 Lattice。 | focusEnter：进入播放视图 | `ponder.anchors.bravaisWall.focusEnter` |
-| `bravais-wall` | `bravais-wall-focus` | 聚焦卡 | `ponder.captions.bravaisWall.keep` | 从播放页或 Lattice 回来，或者返回到这一层时，正在播放的那首会自己重新展开。按 Esc 或点空白墙面收起之后，就不再保持。 | focusCard：聚焦卡 | `ponder.anchors.bravaisWall.focusCard` |
-| `bravais-wall` | `bravais-wall-focus` | 聚焦卡 | `ponder.captions.bravaisWall.keyboard` | 用键盘也行：方向键移动焦点，Enter 展开，再按一次 Enter 播放，Shift + Enter 加入队列，Esc 逐级收起。 | focusCard：聚焦卡 | `ponder.anchors.bravaisWall.focusCard` |
-| `bravais-wall` | `bravais-wall-look` | 透光与 Lattice | `ponder.captions.bravaisWall.tools` | 右下角是墙面工具：顶上一排是一次性的动作，中间是音量，下面是墙面外观。 | toolsPanel：工具面板 | `ponder.anchors.bravaisWall.toolsPanel` |
-| `bravais-wall` | `bravais-wall-look` | 透光与 Lattice | `ponder.captions.bravaisWall.windows` | 「透光」在三档之间轮换。部分透明时，每一块里固定有几格是窗，透出下面的可视化。内容不会被窗盖住，只是跳过窗位往后排。 | window：窗 | `ponder.anchors.bravaisWall.window` |
-| `bravais-wall` | `bravais-wall-look` | 透光与 Lattice | `ponder.captions.bravaisWall.clear` | 全透明时，所有磁贴都是窗，只留下标题；展开的聚焦卡照常显示封面。 | wall：磁贴墙 | `ponder.anchors.bravaisWall.wall` |
-| `bravais-wall` | `bravais-wall-look` | 透光与 Lattice | `ponder.captions.bravaisWall.solid` | 再点一次回到实色。实色和 Lattice 一致：墙完全盖住播放页，可视化也不在后台渲染。 | wall：磁贴墙 | `ponder.anchors.bravaisWall.wall` |
-| `bravais-wall` | `bravais-wall-look` | 透光与 Lattice | `ponder.captions.bravaisWall.lattice` | 顶上的「Lattice」（{{mod}} + B）把整面墙换成播放队列：缝合上、窗关上，磁贴从起点向外翻成 Lattice 的海报。回来时反过来，正在播放的那首随缝张开一起展开。 | wall：磁贴墙 | `ponder.anchors.bravaisWall.wall` |
-| `command-palette` | `command-palette-search` | 搜出来，回车执行 | `ponder.captions.commandPalette.type` | 命令是搜出来的，不是翻出来的。窗口一开就打字，它按名字、别名和关键词一起筛；记不住全名，记得一半也找得到。 | input：输入行 | `ponder.anchors.commandPalette.input` |
-| `command-palette` | `command-palette-search` | 搜出来，回车执行 | `ponder.captions.commandPalette.run` | ↑↓ 在结果里移动，Enter 执行当前这条。最近用过的会排在前面，常用的那几条越用越靠上。 | firstResult：当前结果 | `ponder.anchors.commandPalette.firstResult` |
-| `command-palette` | `command-palette-argument` | 给命令带参数 | `ponder.captions.commandPalette.pill` | 需要参数的命令：输入命令名后按空格，命令会收成标签，继续输入参数。 | input：输入行 | `ponder.anchors.commandPalette.input` |
-| `command-palette` | `command-palette-argument` | 给命令带参数 | `ponder.captions.commandPalette.flags` | 带标志的命令在你输入 -- 时会把自己的选项列出来。不必记有哪些标志，输入两个减号就是在问它。 | results：结果列表 | `ponder.anchors.commandPalette.results` |
-| `command-palette` | `command-palette-execute-mode` | 冒号进执行模式 | `ponder.captions.commandPalette.executeEnter` | 窗口关闭且焦点不在输入框时，按冒号进入执行模式；窗口打开时，冒号只输入到查询框。 | input：输入行 | `ponder.anchors.commandPalette.input` |
-| `command-palette` | `command-palette-execute-mode` | 冒号进执行模式 | `ponder.captions.commandPalette.executeKeys` | 进去之后一个键就是一条命令：r 打乱队列、v 音量、o 设置、h 帮助。这些键互不构成前缀，所以按完立即执行。 | results：结果列表 | `ponder.anchors.commandPalette.results` |
-| `custom-shortcut-settings` | `custom-shortcut-key` | Alt 是印死的，你挑的是字母 | `ponder.captions.customShortcut.alt` | 左边固定为 Alt，右边录入字母。只支持 Alt + 字母。 | capAlt：Alt（固定） | `ponder.anchors.customShortcut.capAlt` |
-| `custom-shortcut-settings` | `custom-shortcut-key` | Alt 是印死的，你挑的是字母 | `ponder.captions.customShortcut.capture` | 点第二颗键帽开始录入，下次按下的字母会绑定。修饰键忽略，按 Esc 取消。 | capKey：你按的那颗字母 | `ponder.anchors.customShortcut.capKey` |
-| `custom-shortcut-settings` | `custom-shortcut-key` | Alt 是印死的，你挑的是字母 | `ponder.captions.customShortcut.taken` | 已被占用的字母不能绑定，红字会说明原因。S、Ctrl+K 和其他命令的快捷键都算占用。 | rejection：被退回的原因 | `ponder.anchors.customShortcut.rejection` |
-| `custom-shortcut-settings` | `custom-shortcut-key` | Alt 是印死的，你挑的是字母 | `ponder.captions.customShortcut.clear` | 录上之后键帽旁边会多一颗小小的 ✕，按它就把绑定清掉；在你重新录一颗之前，这条快捷键什么都不运行。 | clear：清除 | `ponder.anchors.customShortcut.clear` |
-| `custom-shortcut-settings` | `custom-shortcut-command` | 这份列表为什么更短 | `ponder.captions.customShortcut.filtered` | 下拉框只列出可在所有页面使用的命令；依赖特定页面或面板的命令不会出现。 | commandList：在哪儿都成立的命令 | `ponder.anchors.customShortcut.commandList` |
-| `custom-shortcut-settings` | `custom-shortcut-command` | 这份列表为什么更短 | `ponder.captions.customShortcut.goesQuiet` | 快捷键执行时还会再次检查条件。命令失效或按键被占用时，它不会改做别的事，只会失效。 | commandList：在哪儿都成立的命令 | `ponder.anchors.customShortcut.commandList` |
-| `folia-desktop` | `folia-desktop-wallpaper` | 壁纸模式 | `ponder.captions.desktop.windowNormal` | 桌面版多出三项功能：窗口层级、系统托盘和遥控窗口。先从普通主窗口开始。 | mainWindow：主窗口 | `ponder.anchors.desktop.mainWindow` |
-| `folia-desktop` | `folia-desktop-wallpaper` | 壁纸模式 | `ponder.captions.desktop.wallpaper` | 壁纸模式会把窗口放到桌面底层，歌词铺在桌面上；键盘在此模式下不可用。 | page：桌面 | `ponder.anchors.desktop.page` |
-| `folia-desktop` | `folia-desktop-wallpaper` | 壁纸模式 | `ponder.captions.desktop.wallpaperExit` | 所以退出壁纸模式不能靠点窗口。走托盘菜单里的「壁纸模式」，或者在命令窗口里搜同一条命令。 | trayIcon：托盘图标 | `ponder.anchors.desktop.trayIcon` |
-| `folia-desktop` | `folia-desktop-tray` | 系统托盘 | `ponder.captions.desktop.trayIcon` | 托盘图标位于任务栏角落。最小化到托盘后，主窗口不在任务栏，但播放和媒体键仍正常。 | trayIcon：托盘图标 | `ponder.anchors.desktop.trayIcon` |
-| `folia-desktop` | `folia-desktop-tray` | 系统托盘 | `ponder.captions.desktop.trayMenu` | 托盘菜单可在不打开主窗口的情况下显示/隐藏窗口、打开遥控窗口、设置透明和置顶等。壁纸模式下，托盘是退出入口。 | trayMenu：托盘菜单 | `ponder.anchors.desktop.trayMenu` |
-| `folia-desktop` | `folia-desktop-remote` | 遥控窗口 | `ponder.captions.desktop.remote` | 遥控窗口可从命令窗口或托盘打开；主窗口最小化或进入壁纸模式时仍可使用。 | remoteWindow：遥控窗口 | `ponder.anchors.desktop.remoteWindow` |
-| `folia-desktop` | `folia-desktop-remote` | 遥控窗口 | `ponder.captions.desktop.remoteChrome` | 遥控窗口有自己的置顶、透明、点击穿透、任务栏图标和自动隐藏设置，与主窗口互不影响。 | remoteWindow：遥控窗口 | `ponder.anchors.desktop.remoteWindow` |
-| `folia-shortcuts` | `help-page-shortcuts` | 四个最常用的快捷键 | `ponder.captions.onboarding.shortcutK` | {{mod}} + K 打开命令窗口，功能和设置都可直接搜索。 | page：命令面板 | `ponder.anchors.pages.commandPalette` |
-| `folia-shortcuts` | `help-page-shortcuts` | 四个最常用的快捷键 | `ponder.captions.onboarding.shortcutP` | {{mod}} + P 打开播放队列；输入行可筛选，也支持 @artist: 等条件。 | page：命令面板 | `ponder.anchors.pages.commandPalette` |
-| `folia-shortcuts` | `help-page-shortcuts` | 四个最常用的快捷键 | `ponder.captions.onboarding.shortcutB` | {{mod}} + B 打开 Lattice；已在 Lattice 时返回。 | page：命令面板 | `ponder.anchors.pages.commandPalette` |
-| `folia-shortcuts` | `help-page-shortcuts` | 四个最常用的快捷键 | `ponder.captions.onboarding.shortcutG` | Ctrl + G 就是刚才那一下：打开当前页面的思索教程。任何时候迷路了，先按它。 | page：命令面板 | `ponder.anchors.pages.commandPalette` |
-| `folia-transport` | `help-page-transport` | 不用切回来也能控制播放 | `ponder.captions.onboarding.mediaKeys` | Windows 用 SMTC，Linux 用 MPRIS；系统媒体键和媒体浮窗都可控制或显示当前歌曲。 | page：播放器 | `ponder.anchors.pages.player` |
-| `folia-transport` | `help-page-transport` | 不用切回来也能控制播放 | `ponder.captions.onboarding.inAppTransport` | Space 播放/暂停，{{mod}} + ←/→ 切歌；播放页 ←/→ 快退或快进 5 秒。更多操作用命令窗口。 | page：播放器 | `ponder.anchors.pages.player` |
-| `grid-action-button` | `grid-action-button-list` | 点一下开曲目列表 | `ponder.captions.gridActionButton.tap` | 集合页和海报墙右下角都有这颗按钮。点一下，曲目列表从右边切进来 —— 这是它的第一个动作。 | button：右下角那颗按钮 | `ponder.anchors.gridActionButton.button` |
-| `grid-action-button` | `grid-action-button-list` | 点一下开曲目列表 | `ponder.captions.gridActionButton.list` | 列表里一行一首，点哪首播哪首。本地文件夹的列表顶上还多两颗排序控件。 | listPanel：曲目列表 | `ponder.anchors.gridActionButton.list` |
-| `grid-action-button` | `grid-action-button-slide` | 往左滑是第二个动作 | `ponder.captions.gridActionButton.track` | 它背后还藏着一条向左的滑轨，平时看不见 —— 和播放页右缘那颗手柄是同一个手势。按住按钮往左拖。 | track：隐藏的滑轨 | `ponder.anchors.gridActionButton.track` |
-| `grid-action-button` | `grid-action-button-slide` | 往左滑是第二个动作 | `ponder.captions.gridActionButton.slideTarget` | 松手后打开本页筛选，也可在设置 · 快捷操作中改为命令窗口。 | filterBar：本页筛选 | `ponder.anchors.gridActionButton.slideTarget` |
-| `grid-page` | `grid-page-structure` | 页头的每个入口 | `ponder.captions.pages.gridHelp` | 左侧齿轮打开帮助页；有新版本时，更新提示也会出现在这里。Help 内仍可打开版本更新说明和本页 Ponder。 | help：Folia 与帮助入口 | `ponder.anchors.grid.help` |
-| `grid-page` | `grid-page-structure` | 页头的每个入口 | `ponder.captions.pages.gridTabs` | 中间页签切换歌单、电台、专辑、本地库、Navidrome 与 Stage。Lattice 图标只在已有播放队列时出现。 | tabs：内容来源页签 | `ponder.anchors.grid.tabs` |
-| `grid-page` | `grid-page-structure` | 页头的每个入口 | `ponder.captions.pages.gridSearchBox` | 右侧是跨当前来源的歌曲搜索。输入后按 Enter 会进入搜索工作台；它不会筛选下方的集合海报。 | search：歌曲搜索 | `ponder.anchors.grid.search` |
-| `grid-page` | `grid-page-tabs` | 切换来源与专属操作 | `ponder.captions.pages.gridTabResult` | 切换页签后，下方 3D 轨道会换成该来源的集合，并记住各来源最后聚焦的位置。 | tabs：内容来源页签 | `ponder.anchors.grid.tabs` |
-| `grid-page` | `grid-page-tabs` | 切换来源与专属操作 | `ponder.captions.pages.gridSourceActions` | 这一组只在当前来源需要时出现，例如本地库的导入、刷新和播放列表导入，或服务器库的重新加载。 | sourceActions：来源专属操作 | `ponder.anchors.grid.sourceActions` |
-| `grid-page` | `grid-page-cards` | 移动焦点并打开集合 | `ponder.captions.pages.gridCardMove` | 拖动、滚轮或左右方向键移动轨道。点非中央海报只会把它移到中央，不会立刻打开。 | shelf：3D 海报轨道 | `ponder.anchors.grid.shelf` |
-| `grid-page` | `grid-page-cards` | 移动焦点并打开集合 | `ponder.captions.pages.gridCardOpen` | 再次点击中央海报，或按 Enter，才进入集合 GridView；底部文字始终描述当前中央海报。 | focusedCard：当前海报 | `ponder.anchors.grid.focusedCard` |
-| `grid-page` | `grid-page-map` | 用地图总览全部集合 | `ponder.captions.pages.gridMap` | 点顶部「全部」打开 GridMap 查看所有集合；{{mod}} + F 或直接输入可筛选集合。 | map：全部集合地图 | `ponder.anchors.grid.map` |
-| `grid-page` | `grid-page-search` | 搜索歌曲而不是筛选海报 | `ponder.captions.pages.gridSearchResult` | 提交右上角搜索后会打开独立搜索工作台，结果按歌曲列出，可播放、打开艺人/专辑或加入队列。 | search：歌曲搜索 | `ponder.anchors.grid.search` |
-| `grid-page` | `grid-page-keyboard` | Grid3D 的全部页面快捷键 | `ponder.captions.pages.gridCardKeys` | ← / → 切换中央海报，Enter 打开当前集合；滚轮和水平拖动执行同样的焦点移动。 | shelf：3D 海报轨道 | `ponder.anchors.grid.shelf` |
-| `grid-page` | `grid-page-keyboard` | Grid3D 的全部页面快捷键 | `ponder.captions.pages.gridPageKeys` | Tab / Shift + Tab 切换页签；{{mod}} + K 命令；{{mod}} + B 进 Lattice（需有队列）；Ctrl + G 本页 Ponder。 | page：海报墙 | `ponder.anchors.pages.grid` |
-| `grid-palette-hotkey` | `grid-palette-hotkey-owner` | 网格上的 S 归谁 | `ponder.captions.gridHotkey.off` | 在海报墙和集合页，按字母直接筛选；默认按 S 也是筛选，不会打开命令窗口。 | toggle：海报墙上用 S 键打开命令窗口 | `ponder.anchors.gridHotkey.toggle` |
-| `grid-palette-hotkey` | `grid-palette-hotkey-owner` | 网格上的 S 归谁 | `ponder.captions.gridHotkey.on` | 打开后，S 用于打开命令窗口，其他字母仍用于筛选。 | toggle：海报墙上用 S 键打开命令窗口 | `ponder.anchors.gridHotkey.toggle` |
-| `grid-view-card-settings` | `grid-view-card-cover` | 封面怎么占这张卡 | `ponder.captions.gridStyle.fullBleed` | 全画幅封面让集合页封面铺满卡片，歌名和歌手显示在渐变遮罩上。 | fullBleed：全画幅封面 | `ponder.anchors.gridViewCard.fullBleed` |
-| `grid-view-card-settings` | `grid-view-card-cover` | 封面怎么占这张卡 | `ponder.captions.gridStyle.squareCard` | 只有打开全画幅封面后才会显示「正方形卡片」。打开后卡片等宽等高，方形封面不会被裁切。 | square：正方形卡片 | `ponder.anchors.gridViewCard.square` |
-| `grid-view-card-settings` | `grid-view-card-falloff` | 离中心越远，衰减到多少 | `ponder.captions.gridStyle.minScale` | 这条滑杆设置外围卡片的最小缩放比例。调高更易辨认，调低纵深感更强。 | minScale：卡片最小尺寸 | `ponder.anchors.gridViewCard.minScale` |
-| `grid-view-card-settings` | `grid-view-card-falloff` | 离中心越远，衰减到多少 | `ponder.captions.gridStyle.minOpacity` | 同理，这条是「最多淡到多少」。两条一起决定了这片网格看起来是平铺的还是有纵深的。 | minOpacity：卡片最小透明度 | `ponder.anchors.gridViewCard.minOpacity` |
-| `grid-view-card-settings` | `grid-view-card-falloff` | 离中心越远，衰减到多少 | `ponder.captions.gridStyle.falloffReset` | 调乱了按这颗恢复默认衰减。它只复位那两条滑杆，封面形状那两个开关不受影响。 | reset：恢复默认衰减 | `ponder.anchors.gridViewCard.reset` |
-| `grid-view-edit-mode` | `grid-view-edit-mode-cards` | 进去之后卡片变成什么样 | `ponder.captions.gridViewEdit.normalCard` | 常态下卡片底部有两颗：左边圆的是播放，右边那颗是把这首加进队列。点卡片本身不播放，只是把它移到中央。 | actions：播放与加入队列 | `ponder.anchors.gridViewCards.actions` |
-| `grid-view-edit-mode` | `grid-view-edit-mode-cards` | 进去之后卡片变成什么样 | `ponder.captions.gridViewEdit.editCard` | 编辑模式下按钮移到右上角的红叉，点击立即移除歌曲，不会弹确认框。 | removeBadge：移除 | `ponder.anchors.gridViewCards.remove` |
-| `grid-view-edit-mode` | `grid-view-edit-mode-rename` | 改名什么时候才算数 | `ponder.captions.gridViewEdit.rename` | 本地和 Navidrome 歌单的改名会在退出编辑模式时提交；中途按 Esc 或关闭页面会丢失改动。 | page：集合页网格 | `ponder.anchors.gridViewCards.page` |
-| `grid-view-edit-mode` | `grid-view-edit-mode-rename` | 改名什么时候才算数 | `ponder.captions.gridViewEdit.onlinePlaylist` | 在线的自有歌单走的是另一条路：它是就地编辑，改一下算一下，没有「退出时提交」这个步骤。同一颗按钮，两种来源两种行为。 | cards：歌曲卡片 | `ponder.anchors.gridViewCards.cards` |
-| `grid-view-page` | `grid-view-page-structure` | 集合页的完整结构 | `ponder.captions.pages.gridViewBack` | 左上角返回按钮退出当前集合，并清理这次进入使用的导航记录。Esc 在没有更内层状态时也会返回。 | back：返回上一级 | `ponder.anchors.gridView.back` |
-| `grid-view-page` | `grid-view-page-structure` | 集合页的完整结构 | `ponder.captions.pages.gridViewTitle` | 中央标题显示集合名称和说明。有信息面板的集合可点击标题，展开或收起左侧详情。 | title：集合标题与信息开关 | `ponder.anchors.gridView.title` |
-| `grid-view-page` | `grid-view-page-structure` | 集合页的完整结构 | `ponder.captions.pages.gridViewCards` | 歌曲以可拖动的蜂窝网格铺开；这不是规则行列列表，卡片位置会围绕当前焦点重新组织。 | cards：蜂窝歌曲网格 | `ponder.anchors.gridView.cards` |
-| `grid-view-page` | `grid-view-page-navigation` | 拖动与键盘移动 | `ponder.captions.pages.gridViewPan` | 在空白处拖动整片蜂窝网格；触摸屏同样可拖。卡片内的按钮和艺人/专辑链接不会误触发平移。 | cards：蜂窝歌曲网格 | `ponder.anchors.gridView.cards` |
-| `grid-view-page` | `grid-view-page-navigation` | 拖动与键盘移动 | `ponder.captions.pages.gridViewFocus` | 方向键按空间方向寻找相邻卡片并把它带入焦点；当前焦点也会被记住，返回后不会跳回开头。 | card：当前歌曲卡片 | `ponder.anchors.gridView.card` |
-| `grid-view-page` | `grid-view-page-info` | 集合信息和批量操作 | `ponder.captions.pages.gridViewInfo` | 点击标题打开信息面板：封面、创建者和说明在上方，全部播放、加入队列以及编辑、重扫、导出等来源专属动作在下方。 | info：集合信息与批量操作 | `ponder.anchors.gridView.info` |
-| `grid-view-page` | `grid-view-page-filter` | 筛选当前集合 | `ponder.captions.pages.gridViewFilter` | {{mod}} + F 或直接输入打开筛选；--play 播放结果，--add 加入队列；Esc 清空并关闭。 | filter：本页筛选 | `ponder.anchors.gridView.filter` |
-| `grid-view-page` | `grid-view-page-activate` | 打开或播放卡片 | `ponder.captions.pages.gridViewActivate` | 点卡片只会把它移到中央；播放用卡片上的播放键，旁边是加入队列。编辑模式下改为右上角的移除按钮。 | card：当前歌曲卡片 | `ponder.anchors.gridView.card` |
-| `grid-view-page` | `grid-view-page-activate` | 打开或播放卡片 | `ponder.captions.pages.gridViewKeys` | Enter 激活当前卡片；Esc 依次关闭内层状态、清除焦点，最后返回上一级。 | card：当前歌曲卡片 | `ponder.anchors.gridView.card` |
-| `grid3d-card-style` | `grid3d-card-style-options` | 两种卡片长什么样 | `ponder.captions.gridStyle.grid3dImage` | 「纯图片封面」让整张卡就是一张封面，歌单名压在封面底部的渐变里。 | optionImage：纯图片封面 | `ponder.anchors.grid3dCardStyle.image` |
-| `grid3d-card-style` | `grid3d-card-style-options` | 两种卡片长什么样 | `ponder.captions.gridStyle.grid3dCard` | 「拍立得卡片」是默认的样子：封面缩到上半部，下面留一条边写名称；封面不裁切，但每屏能放的卡片更少。 | optionCard：拍立得卡片 | `ponder.anchors.grid3dCardStyle.card` |
-| `help-page` | `help-page-overview` | 思索复杂操作和组件 | `ponder.captions.onboarding.overviewCtrlG` | 第一步：在任何页面按下 Ctrl + G，就能打开这一页的思索。 | page：一页界面 | `ponder.anchors.onboarding.page` |
-| `help-page` | `help-page-overview` | 思索复杂操作和组件 | `ponder.captions.onboarding.overviewWholePage` | 思索会一步一步讲解当前页面：上面有什么，各在哪里，可以怎么操作。你现在看的就是一段思索。 | page：一页界面 | `ponder.anchors.onboarding.page` |
-| `help-page` | `help-page-overview` | 思索复杂操作和组件 | `ponder.captions.onboarding.overviewHover` | 第二步：有些按钮和组件比较复杂。把指针停在上面，旁边会出现思索提示。 | capsule：悬停提示 | `ponder.anchors.onboarding.capsule` |
-| `help-page` | `help-page-overview` | 思索复杂操作和组件 | `ponder.captions.onboarding.overviewHold` | 第三步：看到提示后，按住 G 不放。进度走满后，会打开这个组件的思索；提前松手则取消。 | page：一页界面 | `ponder.anchors.onboarding.page` |
-| `help-page` | `help-page-overview` | 思索复杂操作和组件 | `ponder.captions.onboarding.overviewSettings` | 不需要这些提示时，可以在设置中关闭。点下方按钮可直接打开设置。 | page：一页界面 | `ponder.anchors.onboarding.page` |
-| `help-page` | `help-page-command-palette` | 命令面板 | `ponder.captions.onboarding.overviewCommandPalette` | 在任何界面，按 Ctrl + K 呼出命令面板。命令面板是应用的主要操作方式。使用命令面板可以在任何页面进行常用功能调整。 | input：输入行 | `ponder.anchors.commandPalette.input` |
-| `help-page` | `help-page-command-examples` | 常用操作示例 | `ponder.captions.onboarding.overviewExampleVolume` | 例如在任何地方调节音量。 | volume：音量面板 | `ponder.anchors.playerBar.volumeSurface` |
-| `help-page` | `help-page-command-examples` | 常用操作示例 | `ponder.captions.onboarding.overviewExampleQueue` | 或者拉起队列搜索。 | queueSearch：队列窗口 | `ponder.anchors.queueCommand.panel` |
-| `help-page` | `help-page-command-examples` | 常用操作示例 | `ponder.captions.onboarding.overviewExampleFilter` | 或者直接对当前歌单进行二次检索，然后送入播放队列。 | playlistFilter：集合网格 | `ponder.anchors.pages.gridView` |
-| `help-page` | `help-page-docs` | 官方文档 | `ponder.captions.onboarding.overviewDocs` | 更多功能和说明，请查看官方文档站点了解。 | page：一页界面 | `ponder.anchors.onboarding.page` |
-| `import-export-settings` | `import-export-scope` | 它到底带走了什么 | `ponder.captions.importExport.scope` | 导出外观设置：主题、歌词动画、渲染参数、字幕、字体、背景和卡片。 | copy：这一组做什么 | `ponder.anchors.importExport.copy` |
-| `import-export-settings` | `import-export-scope` | 它到底带走了什么 | `ponder.captions.importExport.notBackup` | 它只备份外观：主题、歌词动画、渲染参数、字幕、字体、背景和卡片。歌单、曲库、播放设置、快捷键和账号不在里面。 | panel：设置 · 备份与导入 | `ponder.anchors.importExport.panel` |
-| `import-export-settings` | `import-export-export` | 导出 | `ponder.captions.importExport.themeChoice` | 导出前选择是否带主题：AI 主题、自定义主题，或不包含主题。只想分享视觉设置时选「不包含主题」。 | themeChips：带哪个主题 | `ponder.anchors.importExport.themeChips` |
-| `import-export-settings` | `import-export-export` | 导出 | `ponder.captions.importExport.clipboard` | 两个按钮都是复制：一个复制短码，一个复制可读 JSON。两者都是完整配置。 | exportButtons：复制出去 | `ponder.anchors.importExport.exportButtons` |
-| `import-export-settings` | `import-export-export` | 导出 | `ponder.captions.importExport.paste` | 导入走的是同一个框的反方向：把别人那串码粘进来，右边那颗导入就亮了。 | textarea：配置文本 | `ponder.anchors.importExport.textarea` |
-| `import-export-settings` | `import-export-confirm` | 导入会先问过你 | `ponder.captions.importExport.plan` | 导入前会按组列出变更，并显示修改前后的值。每一项都可以单独取消。 | dialogGroups：按组列出的改动 | `ponder.anchors.importExport.dialogGroups` |
-| `import-export-settings` | `import-export-confirm` | 导入会先问过你 | `ponder.captions.importExport.derived` | 有些改动不会写在配置里，但会随导入发生：例如切到自定义主题、删除已上传字体。它们不能单独取消，只能取消对应的主改动。 | dialogDerived：你没挑、却会被改掉的 | `ponder.anchors.importExport.dialogDerived` |
-| `lattice-chrome` | `lattice-chrome-layout` | 这条控制条上有什么 | `ponder.captions.latticeChrome.intro` | 在墙上展开一张海报，它底部会长出一条播放控制。这条只属于展开的那张卡，收起来就没有了。 | chrome：播放控制条 | `ponder.anchors.latticeChrome.chrome` |
-| `lattice-chrome` | `lattice-chrome-layout` | 这条控制条上有什么 | `ponder.captions.latticeChrome.playAndSeek` | 最左边是播放 / 暂停：这张卡不是当前歌曲时，按它是从这首开始播。底下那条进度条可以直接拖动跳转。 | play：播放 / 暂停 | `ponder.anchors.latticeChrome.play` |
-| `lattice-chrome` | `lattice-chrome-layout` | 这条控制条上有什么 | `ponder.captions.latticeChrome.openPlayer` | 右端那个斜箭头回到播放页。海报上的其它位置是选中和展开，只有这里会离开 Lattice。 | openPlayer：回到播放页 | `ponder.anchors.latticeChrome.openPlayer` |
-| `lattice-chrome` | `lattice-chrome-shared-slots` | 中间两个和底栏是同一份 | `ponder.captions.latticeChrome.ends` | 中间四个按钮，两端固定是上一首和下一首 —— 这两个位置不可配置。 | prev：上一首 | `ponder.anchors.latticeChrome.prev` |
-| `lattice-chrome` | `lattice-chrome-shared-slots` | 中间两个和底栏是同一份 | `ponder.captions.latticeChrome.sharedSlots` | 中间那两个不是另一套按钮，就是底部控制条右边那两个槽位的同一份：同一个动作、同一个图标、同一套可用性判断。 | slotPrimary：第一个槽位 | `ponder.anchors.latticeChrome.slotPrimary` |
-| `lattice-chrome` | `lattice-chrome-shared-slots` | 中间两个和底栏是同一份 | `ponder.captions.latticeChrome.swap` | 所以在设置里把底栏的槽位换掉，这里也跟着变 —— 不需要、也没有第二个地方再配一遍。 | slotPrimary：第一个槽位 | `ponder.anchors.latticeChrome.slotPrimary` |
-| `lattice-chrome` | `lattice-chrome-bottom-bar` | 卡片看不见时底栏顶上来 | `ponder.captions.latticeChrome.onlyWhenVisible` | 这条控制条只在展开的海报上。海报没展开，或者展开的那张被滚出了视口，它就不在屏幕上。 | chrome：播放控制条 | `ponder.anchors.latticeChrome.chrome` |
-| `lattice-chrome` | `lattice-chrome-bottom-bar` | 卡片看不见时底栏顶上来 | `ponder.captions.latticeChrome.barShows` | 这时候底部控制条会自己顶上来：正在播的那首海报一离开视口，它就出现；滚回去看得见了，它又收起。播放控制不会真的消失。 | bottomBar：底部控制条 | `ponder.anchors.latticeChrome.bottomBar` |
-| `lattice-page` | `lattice-page-structure` | 队列墙、返回与工具 | `ponder.captions.pages.latticeWall` | Lattice 将队列铺成不规则海报墙，同一首歌可重复出现；当前歌曲显示编号和状态。 | wall：播放队列海报墙 | `ponder.anchors.lattice.wall` |
-| `lattice-page` | `lattice-page-structure` | 队列墙、返回与工具 | `ponder.captions.pages.latticeBack` | 左上角返回；{{mod}} + B 关闭 Lattice。Esc 先收起展开内容或清除焦点，再按一次返回。 | back：返回 | `ponder.anchors.lattice.back` |
-| `lattice-page` | `lattice-page-navigation` | 在无限墙上移动焦点 | `ponder.captions.pages.latticePan` | 在墙面拖动或滚轮平移相机，海报会随视口动态出现；拖动结束后的惯性不会改变播放队列顺序。 | wall：播放队列海报墙 | `ponder.anchors.lattice.wall` |
-| `lattice-page` | `lattice-page-navigation` | 在无限墙上移动焦点 | `ponder.captions.pages.latticeFocusKeys` | 方向键从视口中央选择最近海报，再按空间方向移动焦点，并自动平移相机让目标可见。 | pannedPoster：队列海报 | `ponder.anchors.lattice.poster` |
-| `lattice-page` | `lattice-page-poster` | 展开海报并控制播放 | `ponder.captions.pages.latticePosterOpen` | 点击或按 Enter 展开海报。当前歌曲展开后显示同步歌词；其他歌曲展开后显示标题与播放入口，队列本身不会被重排。 | expanded：展开的歌曲 | `ponder.anchors.lattice.expanded` |
-| `lattice-page` | `lattice-page-poster` | 展开海报并控制播放 | `ponder.captions.pages.latticeChrome` | 展开海报显示播放、额外槽位、时间、进度和返回 Player；触屏点海报，键盘按 Space 显示或隐藏控制条。 | chrome：播放控制 | `ponder.anchors.lattice.chrome` |
-| `lattice-page` | `lattice-page-tools` | 定位、队列与灯光 | `ponder.captions.pages.latticeTools` | 右下角工具和资料库墙是同一套：顶上一排图标是聚焦当前歌曲、打乱队列、生成主题、播放队列、回到主页和前往播放页，下面是音量、切歌时自动跟随、灯光开关与快捷键说明；向左滑这个按钮会打开命令面板。 | toolsPanel：工具面板 | `ponder.anchors.lattice.toolsPanel` |
-| `lattice-page` | `lattice-page-tools` | 定位、队列与灯光 | `ponder.captions.pages.latticeLights` | 灯光关闭后海报退暗，只保留必要层次；这是显示设置，不会暂停播放或修改队列。 | wall：播放队列海报墙 | `ponder.anchors.lattice.wall` |
-| `lattice-page` | `lattice-page-keyboard` | Lattice 的完整键盘操作 | `ponder.captions.pages.latticePosterKeys` | 收起时 Enter/Space 展开；展开后 Enter 播放/暂停，Space 显示控制，Esc 收起。 | poster：队列海报 | `ponder.anchors.lattice.poster` |
-| `lattice-page` | `lattice-page-keyboard` | Lattice 的完整键盘操作 | `ponder.captions.pages.latticePageKeys` | : + C 当前歌曲；{{mod}} + P 队列；{{mod}} + B 返回；{{mod}} + K 命令；方向键移动。 | page：Lattice | `ponder.anchors.pages.lattice` |
-| `lattice-style-settings` | `lattice-style-tint` | 暗角与海报叠色 | `ponder.captions.gridStyle.latticeVignette` | 「边缘暗角」在队列拼贴页面四周压一层淡淡的暗，把视线收到中间的海报上。它只是显示效果，不影响队列本身。 | vignette：边缘暗角 | `ponder.anchors.latticeStyle.vignette` |
-| `lattice-style-settings` | `lattice-style-tint` | 暗角与海报叠色 | `ponder.captions.gridStyle.latticeTint` | 「海报聚焦叠色」会让播放中、聚焦和悬停的海报更醒目。关闭后，叠色强度和自定义颜色那几行也会隐藏。 | tint：海报聚焦叠色 | `ponder.anchors.latticeStyle.tint` |
-| `lattice-style-settings` | `lattice-style-tint` | 暗角与海报叠色 | `ponder.captions.gridStyle.latticeIntensity` | 打开之后下面才有「叠色强度」。它是百分比：调到 0 等于没叠色，调高普通海报越暗、正在播的那张越突出。 | intensity：叠色强度 | `ponder.anchors.latticeStyle.intensity` |
-| `lattice-style-settings` | `lattice-style-custom-color` | 换成一个固定颜色 | `ponder.captions.gridStyle.latticeCustomColor` | 默认的叠色是从当前主题算出来的渐变，会跟着换主题一起变。打开「强制使用自定义颜色」就把它钉死成一个颜色，主题怎么换都不动。 | customColor：强制使用自定义颜色 | `ponder.anchors.latticeStyle.customColor` |
-| `lattice-style-settings` | `lattice-style-custom-color` | 换成一个固定颜色 | `ponder.captions.gridStyle.latticePicker` | 开了它，下面才出现取色器。拖动时海报墙实时跟着变，松手才真正存下来。 | picker：取色器 | `ponder.anchors.latticeStyle.picker` |
-| `local-folder-actions` | `local-folder-actions-list` | 这一列有什么取决于你打开的是什么 | `ponder.captions.localFolderActions.conditional` | 操作栏随本地集合类型变化：文件夹可重扫和整理歌曲信息，本地歌单可导出，本地专辑或艺术家可编辑实体。 | panel：来源专属动作 | `ponder.anchors.localFolderActions.panel` |
-| `local-folder-actions` | `local-folder-actions-list` | 这一列有什么取决于你打开的是什么 | `ponder.captions.localFolderActions.playAll` | 最上面两颗任何集合都有：全部播放和加入队列。页面上开着筛选时，它们作用于筛出来的那些，按钮文字会写出条数。 | playAll：全部播放 | `ponder.anchors.localFolderActions.playAll` |
-| `local-folder-actions` | `local-folder-actions-maintenance` | 重扫与整理歌曲信息 | `ponder.captions.localFolderActions.reimport` | 重新导入会增量扫描文件夹：新增、更新和移除分别处理，不会重建已有记录。 | reimport：重新导入 | `ponder.anchors.localFolderActions.reimport` |
-| `local-folder-actions` | `local-folder-actions-maintenance` | 重扫与整理歌曲信息 | `ponder.captions.localFolderActions.organize` | 「整理歌曲信息」打开的是这个文件夹的批量改 tag 面板 —— 一次处理整个文件夹，不是一首一首改。 | organize：整理歌曲信息 | `ponder.anchors.localFolderActions.organize` |
-| `local-folder-actions` | `local-folder-actions-delete` | 红色那颗会删东西 | `ponder.captions.localFolderActions.remove` | 最下面这颗红的把这个文件夹从曲库里移除。它不删磁盘上的文件，但曲库里这些歌的记录、以及它们在歌单里的位置都会跟着没。 | remove：从曲库移除 | `ponder.anchors.localFolderActions.remove` |
-| `local-folder-actions` | `local-folder-actions-delete` | 红色那颗会删东西 | `ponder.captions.localFolderActions.confirm` | 删除前会确认；根文件夹和子文件夹的影响范围不同，确认框会说明。 | panel：来源专属动作 | `ponder.anchors.localFolderActions.panel` |
-| `local-grid-controls` | `local-grid-controls-sources` | 文件夹、专辑、艺术家与本地歌单 | `ponder.captions.localGridControls.sources` | 这一排在本地曲库内部切换文件夹、专辑、艺术家和本地歌单。它换的是 Grid3D 轨道里的集合类型，不是切换在线音乐来源。 | tabs：本地集合类型 | `ponder.anchors.localGridControls.tabs` |
-| `local-grid-controls` | `local-grid-controls-sources` | 文件夹、专辑、艺术家与本地歌单 | `ponder.captions.localGridControls.foldersAndPlaylists` | 「文件夹」保留导入时的目录结构；「歌单」是 Folia 保存在本地的歌单，和在线歌单、Navidrome 歌单彼此独立。 | playlists：本地歌单 | `ponder.anchors.localGridControls.playlists` |
-| `local-grid-controls` | `local-grid-controls-maintenance` | 导入与刷新本地曲库 | `ponder.captions.localGridControls.imports` | 「导入文件夹」从目录加入音乐；「导入歌单」读取 M3U/M3U8，并用 Folia 能解析到的曲目建立本地歌单。 | imports：导入文件 | `ponder.anchors.localGridControls.imports` |
-| `local-grid-controls` | `local-grid-controls-maintenance` | 导入与刷新本地曲库 | `ponder.captions.localGridControls.refresh` | 「刷新」重新扫描已经导入的根目录，找出新增、变化和丢失的文件；它不会再复制一份曲库。 | refresh：刷新曲库 | `ponder.anchors.localGridControls.refresh` |
-| `local-grid-map-directory-tree` | `local-grid-map-directory-hierarchy` | 目录层级 | `ponder.captions.localGridMapDirectory.hierarchy` | 这里按导入时的目录重建层级。缩进代表嵌套；只有单个子目录的长链会压缩显示，分叉点和直接包含歌曲的目录仍会单独列出。 | tree：目录树 | `ponder.anchors.localGridMap.tree` |
-| `local-grid-map-directory-tree` | `local-grid-map-directory-hierarchy` | 目录层级 | `ponder.captions.localGridMapDirectory.expand` | 箭头只展开或收起子目录，不会改变选择。标题栏里的加宽按钮能给较深的路径更多横向空间。 | expand：展开目录 | `ponder.anchors.localGridMap.expand` |
-| `local-grid-map-directory-tree` | `local-grid-map-directory-selection` | 选择子树或仅直属曲目 | `ponder.captions.localGridMapDirectory.selection` | 有子目录的文件夹会在三种状态间循环：整个子树、全部不选、只选这个目录直属的曲目。叶子目录只有全选与不选。数量以当前筛选后的地图为准。 | checkbox：选择状态 | `ponder.anchors.localGridMap.checkbox` |
-| `local-grid-map-directory-tree` | `local-grid-map-directory-selection` | 选择子树或仅直属曲目 | `ponder.captions.localGridMapDirectory.rootActions` | 导入根目录还带维护操作：重扫该根目录、恢复被忽略的目录，或从曲库移除根目录。移除曲库记录不会删除磁盘上的音频文件。 | rootActions：根目录维护操作 | `ponder.anchors.localGridMap.rootActions` |
-| `local-grid-map-page` | `local-grid-map-structure` | 本地集合地图 | `ponder.captions.localGridMap.page` | 这是本地曲库的 GridMap。它把当前分类里的文件夹、专辑、艺术家或本地歌单铺成一张蜂窝地图，而不是只看 Grid3D 的单条轨道。 | cards：本地集合 | `ponder.anchors.localGridMap.cards` |
-| `local-grid-map-page` | `local-grid-map-structure` | 本地集合地图 | `ponder.captions.localGridMap.cards` | 拖动或滚轮可在地图上移动。点一张卡会回到 Grid3D 并聚焦它；激活卡片则直接进入该集合。 | cards：本地集合 | `ponder.anchors.localGridMap.cards` |
-| `local-grid-map-page` | `local-grid-map-batch` | 选择集合并操作其中曲目 | `ponder.captions.localGridMap.openPanel` | 文件夹、专辑和艺术家地图可点击中央标题打开批量选择：文件夹显示目录树，专辑和艺术家显示扁平列表；本地歌单地图只提供浏览。 | panel：批量选择面板 | `ponder.anchors.localGridMap.panel` |
-| `local-grid-map-page` | `local-grid-map-batch` | 选择集合并操作其中曲目 | `ponder.captions.localGridMap.batchActions` | 面板会把选中的集合换算成曲目。可以播放、加入队列、建立本地歌单；在文件夹地图里还可移除选中的曲库记录。 | actions：操作所选曲目 | `ponder.anchors.localGridMap.actions` |
-| `local-grid-map-page` | `local-grid-map-filter` | 筛选与返回 | `ponder.captions.localGridMap.filter` | {{mod}} + F 或直接输入可筛选地图。批量选择与目录树会跟随筛选后的卡片，所以操作只作用于当前可见的选择。 | cards：本地集合 | `ponder.anchors.localGridMap.cards` |
-| `local-grid-map-page` | `local-grid-map-filter` | 筛选与返回 | `ponder.captions.localGridMap.back` | 返回会关闭 GridMap，回到进入前的本地 Grid3D 分类和焦点位置。 | back：返回 Grid3D | `ponder.anchors.localGridMap.back` |
-| `local-library-watch` | `local-library-watch-roots` | 监视列表与失效的那一行 | `ponder.captions.libraryWatch.enable` | 打开后，Folia 会监视已导入的本地文件夹并自动增量扫描。 | enable：自动扫描 | `ponder.anchors.libraryWatch.enable` |
-| `local-library-watch` | `local-library-watch-roots` | 监视列表与失效的那一行 | `ponder.captions.libraryWatch.roots` | 开关底下才展开这张列表，一行一个被监视的根文件夹，下面那行小字是它的真实路径。 | roots：监视中的文件夹 | `ponder.anchors.libraryWatch.roots` |
-| `local-library-watch` | `local-library-watch-roots` | 监视列表与失效的那一行 | `ponder.captions.libraryWatch.warning` | 眼睛表示监视正常；黄色三角表示路径或权限有问题，文件夹已停止自动扫描。 | roots：监视中的文件夹 | `ponder.anchors.libraryWatch.roots` |
-| `local-library-watch` | `local-library-watch-roots` | 监视列表与失效的那一行 | `ponder.captions.libraryWatch.recheck` | 看到三角就按右边这颗「重新检查文件夹」，它会重新挂一遍所有导入过的文件夹。旁边那行小字是上一次自动扫描的时间。 | recheck：重新检查文件夹 | `ponder.anchors.libraryWatch.recheck` |
-| `local-metadata-match` | `local-metadata-match-reveal` | 三重条件才出现的一颗铅笔 | `ponder.captions.localMetadata.conditions` | 手动匹配只在当前卡片是本地歌曲、且指针停在歌名上时显示。 | card：当前卡片 | `ponder.anchors.gridViewCards.card` |
-| `local-metadata-match` | `local-metadata-match-reveal` | 三重条件才出现的一颗铅笔 | `ponder.captions.localMetadata.pencil` | 满足之后它浮在歌名右端，只有 65% 不透明度。点开是手动匹配面板，重新给这首歌挑一份正确的标题、歌手和专辑。 | pencil：手动匹配 | `ponder.anchors.gridViewCards.pencil` |
-| `local-track-sorting` | `local-track-sorting-fields` | 只有本地文件夹能排序 | `ponder.captions.localTrackSorting.whereOnly` | 排序控件只对本地文件夹显示；其他来源的顺序由来源决定。 | sortMenu：排序方式 | `ponder.anchors.localTrackList.sortMenu` |
-| `local-track-sorting` | `local-track-sorting-fields` | 只有本地文件夹能排序 | `ponder.captions.localTrackSorting.fields` | 排序方式三选一：文件名、文件修改时间、专辑内音轨号。选好之后存在本地，换一个文件夹进去还是这个排法。 | menu：排序菜单 | `ponder.anchors.localTrackList.menu` |
-| `local-track-sorting` | `local-track-sorting-fields` | 只有本地文件夹能排序 | `ponder.captions.localTrackSorting.direction` | 左边那颗切升序和降序，和排序方式各自独立。 | direction：升序 / 降序 | `ponder.anchors.localTrackList.direction` |
-| `lyric-export` | `lyric-export-scope` | 导出哪些、哪一份 | `ponder.captions.lyricExport.whatItIs` | 这一页把本机已有的歌词打成一个 zip，不联网下载新的歌词。 | card：导出选项 | `ponder.anchors.lyricExport.card` |
-| `lyric-export` | `lyric-export-scope` | 导出哪些、哪一份 | `ponder.captions.lyricExport.effective` | 在线缓存是播放过的在线歌曲，导出的是播放时实际显示的版本，你导入或手动匹配的优先。本地曲库只导出在线匹配到的歌词：文件按音频文件名命名，按原目录结构放在 zip 的 local 文件夹里，解压到曲库所在的上一级目录，就会落在每首歌旁边。纯音乐和没有歌词的歌曲会跳过，并写进 manifest.json。 | scope：导出范围 | `ponder.anchors.lyricExport.scope` |
-| `lyric-export` | `lyric-export-formats` | 两种格式与文件名 | `ponder.captions.lyricExport.formats` | .fia 无损，可以直接导回 Folia；LRC 通用，但会丢掉背景和声和分词。两种都勾上，zip 里就是两个文件夹。 | formats：导出格式 | `ponder.anchors.lyricExport.formats` |
-| `lyric-export` | `lyric-export-formats` | 两种格式与文件名 | `ponder.captions.lyricExport.names` | 在线歌词缓存本身不带歌名。播放过的歌会顺手记下歌名，这是第一来源；没有的再从本机缓存过的歌单和队列里找，最后才联网问音乐平台，查到的结果会记下来，下次不用再问。关掉联网，查不到歌名的歌曲就以 ID 命名。 | names：文件命名 | `ponder.anchors.lyricExport.names` |
-| `lyric-export` | `lyric-export-formats` | 两种格式与文件名 | `ponder.captions.lyricExport.running` | 开始后这里显示进度，按钮变成取消。关掉命令面板也等于取消：导出不会在后台继续跑。 | run：开始导出 | `ponder.anchors.lyricExport.run` |
-| `lyric-match` | `lyric-match-search` | 换来源，重新搜 | `ponder.captions.lyricMatch.where` | 面板来源页的「匹配歌词」打开这个窗口。标题下面写着正在给哪一首歌找歌词。 | header：正在匹配的歌 | `ponder.anchors.lyricMatch.header` |
-| `lyric-match` | `lyric-match-search` | 换来源，重新搜 | `ponder.captions.lyricMatch.sources` | 这一排是歌词来源。点另一个，就在那个来源里再找一遍。 | sources：歌词来源 | `ponder.anchors.lyricMatch.sources` |
-| `lyric-match` | `lyric-match-search` | 换来源，重新搜 | `ponder.captions.lyricMatch.search` | 窗口打开时已经搜过一遍。结果不对，就改这里的字再搜。 | search：搜索 | `ponder.anchors.lyricMatch.search` |
-| `lyric-match` | `lyric-match-pick` | 挑一条，先看歌词 | `ponder.captions.lyricMatch.results` | 每一条是一首找到的歌：歌名、歌手和专辑。歌名旁边的百分数是它和这首歌有多像。 | results：搜索结果 | `ponder.anchors.lyricMatch.results` |
-| `lyric-match` | `lyric-match-pick` | 挑一条，先看歌词 | `ponder.captions.lyricMatch.preview` | 点一条，右边换成它的封面和名字，下面是它的歌词，跟着正在播放的位置走；角上标着这份歌词带不带逐字、翻译和罗马音。 | lyrics：歌词预览 | `ponder.anchors.lyricMatch.lyrics` |
-| `lyric-match` | `lyric-match-pick` | 挑一条，先看歌词 | `ponder.captions.lyricMatch.save` | 「保存」把选中的这一条用到这首歌上；「取消」什么都不改。 | save：保存 | `ponder.anchors.lyricMatch.save` |
-| `lyric-match` | `lyric-match-local` | 本地歌曲多出来的三个开关 | `ponder.captions.lyricMatch.switches` | 给本地文件匹配时，封面下面多三个开关：「封面」「元数据」「歌词」。亮着的那一项用选中的这一条，关掉的保持文件自己的。 | switches：封面、元数据、歌词 | `ponder.anchors.lyricMatch.switches` |
-| `lyric-match` | `lyric-match-local` | 本地歌曲多出来的三个开关 | `ponder.captions.lyricMatch.noMatch` | 左下角的「不使用在线数据」让这首歌只用文件自己的信息。 | noMatch：不使用在线数据 | `ponder.anchors.lyricMatch.noMatch` |
-| `lyric-style` | `lyric-style-per-style` | 每种样式有自己的设置 | `ponder.captions.lyricStyle.perStyleOwn` | 每种歌词样式都有一组专属设置，只对这个样式生效。右边这一页就是当前样式的那一组。 | rows：当前样式的设置 | `ponder.anchors.lyricStyle.rows` |
-| `lyric-style` | `lyric-style-per-style` | 每种样式有自己的设置 | `ponder.captions.lyricStyle.perStyleSwitch` | 换一种样式，预览和这一页设置一起整页换掉。不同样式的设置互不相通；旧样式调好的值会保留，换回去时还在。 | rows：当前样式的设置 | `ponder.anchors.lyricStyle.rows` |
-| `lyric-style` | `lyric-style-per-style` | 每种样式有自己的设置 | `ponder.captions.lyricStyle.perStyleWhere` | 在控制页点歌词样式那一行中间，弹出的那一格图底部的「更多设置」会直接打开这一页；也可以用下方按钮。 | tabs：四页 | `ponder.anchors.lyricStyle.tabs` |
-| `lyric-style` | `lyric-style-monet` | 莫奈：隐藏右侧部件 | `ponder.captions.lyricStyle.monetIntro` | 莫奈样式：左边歌词，右边肖像。最常见的问题是右边这几样东西怎么关。它们都在莫奈自己的设置里。 | preview：实时预览 | `ponder.anchors.lyricStyle.preview` |
-| `lyric-style` | `lyric-style-monet` | 莫奈：隐藏右侧部件 | `ponder.captions.lyricStyle.monetDescription` | 左下的文字是歌曲描述。关闭「显示歌曲描述」即可隐藏。 | monetDescription：歌曲描述 | `ponder.anchors.lyricStyle.monetDescription` |
-| `lyric-style` | `lyric-style-monet` | 莫奈：隐藏右侧部件 | `ponder.captions.lyricStyle.monetHanger` | 肖像上方的圆钮是拖拽调整按钮，用来挪动肖像。位置调好后，在「拖拽调整按钮」里把它隐藏。 | monetHanger：拖拽调整按钮 | `ponder.anchors.lyricStyle.monetHanger` |
-| `lyric-style` | `lyric-style-monet` | 莫奈：隐藏右侧部件 | `ponder.captions.lyricStyle.monetAudio` | 肖像下方是音频图案。在「音频图案」里可以隐藏它，「频谱样式」可以在柱状和线条之间切换。 | monetAudio：音频图案 | `ponder.anchors.lyricStyle.monetAudio` |
-| `lyric-style` | `lyric-style-monet` | 莫奈：隐藏右侧部件 | `ponder.captions.lyricStyle.monetBare` | 三项都关掉后，画面只剩歌词和肖像。这些开关只属于莫奈，换到别的样式时不会出现。 | preview：实时预览 | `ponder.anchors.lyricStyle.preview` |
-| `lyric-style` | `lyric-style-combine` | 背景和歌词样式各选各的 | `ponder.captions.lyricStyle.combineTwo` | 背景和歌词样式是两个独立的选择。控制页里它们是上下两行：「歌词样式」和「背景类型」，各切各的。 | preview：实时预览 | `ponder.anchors.lyricStyle.preview` |
-| `lyric-style` | `lyric-style-combine` | 背景和歌词样式各选各的 | `ponder.captions.lyricStyle.combineBackground` | 只换背景：歌词样式不动。背景自己的参数在歌词样式窗口的「背景」页。 | backgroundPictures：背景类型 | `ponder.anchors.lyricStyle.backgroundPictures` |
-| `lyric-style` | `lyric-style-combine` | 背景和歌词样式各选各的 | `ponder.captions.lyricStyle.combineStyle` | 再只换歌词样式：刚选的背景留着。任意背景都能配任意歌词样式；只有「静止」样式不渲染背景。 | preview：实时预览 | `ponder.anchors.lyricStyle.preview` |
-| `lyric-style` | `lyric-style-subtitle` | 通用底部副字幕 | `ponder.captions.lyricStyle.subtitleShared` | 多数歌词样式在底部共用这一条副字幕。莫奈、时计和静止把翻译排进自己的版面，不用这一条。 | subtitle：通用副字幕 | `ponder.anchors.lyricStyle.subtitle` |
-| `lyric-style` | `lyric-style-subtitle` | 通用底部副字幕 | `ponder.captions.lyricStyle.subtitleContent` | 它的设置在歌词样式窗口的「字幕」页，对所有使用它的样式一起生效。第二行选择显示翻译、罗马音、罗马音加翻译两行，或不显示。 | subtitleContent：第二行 | `ponder.anchors.lyricStyle.rowTwo` |
-| `lyric-style` | `lyric-style-subtitle` | 通用底部副字幕 | `ponder.captions.lyricStyle.subtitleBlur` | 关闭「非翻译歌词添加模糊效果」，副字幕就不再模糊。 | subtitleBlur：第五行 | `ponder.anchors.lyricStyle.rowFive` |
-| `lyric-style` | `lyric-style-subtitle` | 通用底部副字幕 | `ponder.captions.lyricStyle.subtitleFont` | 关闭「字幕继承歌词字体」后，可以给字幕单独设置字体和字重；「字幕缩放」单独调整字号，随时可用。 | subtitleFollowsFont：字幕字体 | `ponder.anchors.lyricStyle.subtitleFont` |
-| `lyrics-animation-settings` | `lyrics-animation-entry` | 换歌词动画在哪儿换 | `ponder.captions.lyricsAnimation.where` | 设置 · 外观最上面这一行「歌词动画样式」是换歌词样式的入口，右端写着现在用的是哪一个。 | entry：歌词动画样式 | `ponder.anchors.lyricsAnimation.entry` |
-| `lyrics-animation-settings` | `lyrics-animation-entry` | 换歌词动画在哪儿换 | `ponder.captions.lyricsAnimation.playground` | 点开是歌词样式窗口。左边那一大块是实时预览，放的就是播放页真正会渲染出来的样子；右边那条窄栏才是设置。 | panel：设置 · 歌词动画 | `ponder.anchors.lyricsAnimation.panel` |
-| `lyrics-animation-settings` | `lyrics-animation-entry` | 换歌词动画在哪儿换 | `ponder.captions.lyricsAnimation.playgroundSections` | 样式在预览下面那一架图里选。右栏分为歌词动画、背景、通用、字幕四页，「歌词动画」页是所选样式的参数。 | panel：设置 · 歌词动画 | `ponder.anchors.lyricsAnimation.panel` |
-| `lyrics-settings` | `lyrics-settings-source` | 歌词从哪来 | `ponder.captions.lyricsSource.autoBest` | 「自动使用最佳歌词」会从网易云、AMLLDB、QQ 和酷狗匹配歌词，并可能覆盖来源页的手动选择。手动选择没有生效时，先检查这里。 | autoBest：自动使用最佳歌词 | `ponder.anchors.lyricsSource.autoBest` |
-| `lyrics-settings` | `lyrics-settings-source` | 歌词从哪来 | `ponder.captions.lyricsSource.priority` | 「本地歌曲歌词优先级」这一行的两段决定本地和在线的歌词谁优先。本地文件自带的歌词和在线检索到的同时存在时，按这里说的来。 | priorityLocal：本地优先 | `ponder.anchors.lyricsSource.priorityLocal` |
-| `lyrics-settings` | `lyrics-settings-offset` | 两个偏移量 | `ponder.captions.lyricsSource.globalOffset` | 「全局时间偏移」点进去是一整屏的标尺，调的是所有歌的歌词整体提前或延后多少 —— 一般用来补声卡或蓝牙的固定延迟。 | globalOffset：全局时间偏移 | `ponder.anchors.lyricsSource.globalOffset` |
-| `lyrics-settings` | `lyrics-settings-offset` | 两个偏移量 | `ponder.captions.lyricsSource.offsetSum` | 来源页偏移只对当前歌曲有效，全局偏移长期生效；两者会相加。 | globalOffset：全局时间偏移 | `ponder.anchors.lyricsSource.globalOffset` |
-| `online-collection-actions` | `online-collection-actions-common` | 在线集合共用的操作 | `ponder.captions.onlineCollectionActions.common` | 在线与服务器集合都提供「播放全部」和「加入播放队列」。本页有筛选时，两颗按钮只处理筛选结果，并在文字里显示条数。 | playAll：全部播放 | `ponder.anchors.onlineCollectionActions.playAll` |
-| `online-collection-actions` | `online-collection-actions-provider` | 操作取决于当前来源 | `ponder.captions.onlineCollectionActions.provider` | 其余按钮由当前来源和集合类型决定：Navidrome 可能提供服务器歌单操作，在线专辑或歌单可能提供收藏、取消收藏或推荐管理。本地文件重扫和标签整理不会出现在这里。 | providerAction：来源专属操作 | `ponder.anchors.onlineCollectionActions.providerAction` |
-| `online-collection-actions` | `online-collection-actions-provider` | 操作取决于当前来源 | `ponder.captions.onlineCollectionActions.destructive` | 只有当前来源支持修改且这个集合允许操作时，才会显示删除或移除。它修改的是远端或服务器集合，不会删除本地音频文件。 | destructiveAction：删除或移除 | `ponder.anchors.onlineCollectionActions.destructiveAction` |
-| `panel-account-tab` | `panel-account-tab` | 账户页 | `ponder.captions.sidePanel.accountTab` | 账户页管的是当前音乐来源那一侧的事。 | tabs：标签页 | `ponder.anchors.sidePanel.tabs` |
-| `panel-account-tab` | `panel-account-tab` | 账户页 | `ponder.captions.sidePanel.accountTabDetail` | 账户页显示登录状态、默认音质和「同步数据」。没登录时，这里是一颗「去主页登录」。 | body：当前标签页内容 | `ponder.anchors.sidePanel.body` |
-| `panel-controls-tab` | `panel-controls-tab` | 控制页 | `ponder.captions.sidePanel.controlsTab` | 控制页最上面是音量一行，下面三格是循环、智能过渡和音频效果器：前两格点一下就开关，第三格打开一个窗口。 | tabs：标签页 | `ponder.anchors.sidePanel.tabs` |
-| `panel-controls-tab` | `panel-controls-tab` | 控制页 | `ponder.captions.sidePanel.controlsTabDetail` | 再往下是歌词样式、背景类型两行和「播放页透明背景」开关，最下面两行是主题：来源、当前主题、生成 AI 主题和明暗。音频增益与歌词偏移在来源页。 | body：当前标签页内容 | `ponder.anchors.sidePanel.body` |
-| `panel-controls-tab` | `panel-controls-tab-mode-list` | 全部样式藏在中间那颗按钮后面 | `ponder.captions.sidePanel.controlsSteppers` | 这两行选的是歌词样式和背景类型。两端那对箭头一次只换到相邻的一个 —— 十来个样式排着，这么翻要翻很久。 | modeRow：歌词样式那一行 | `ponder.anchors.sidePanel.modeRow` |
-| `panel-controls-tab` | `panel-controls-tab-mode-list` | 全部样式藏在中间那颗按钮后面 | `ponder.captions.sidePanel.controlsModeList` | 点中间那一块，弹出一格图，直接点想要的那一张。 | modeList：全部样式 | `ponder.anchors.sidePanel.modeList` |
-| `panel-controls-tab` | `panel-controls-tab-mode-list` | 全部样式藏在中间那颗按钮后面 | `ponder.captions.sidePanel.controlsModeListFooter` | 这一格图最底下那一条不是又一张图 ——「更多设置」打开的是这一行对应的完整设置，调参就在那儿。 | modeListFooter：更多设置 | `ponder.anchors.sidePanel.modeListFooter` |
-| `panel-cover-actions` | `panel-cover-actions-reveal` | 这首歌的三个动作 | `ponder.captions.panelCoverActions.appear` | 封面页上，歌名下面这一行一直在：左边是这首歌的几个动作，右端是回到首页和设置。换到别的页，这一行收起来，只在顶上留一颗喜欢。 | coverActions：这一行动作 | `ponder.anchors.sidePanel.coverActions` |
-| `panel-cover-actions` | `panel-cover-actions-reveal` | 这首歌的三个动作 | `ponder.captions.panelCoverActions.like` | 心形是喜欢这首歌。当前来源做不了这件事时它是灰的，指针停上去会写明原因。 | coverLike：喜欢 | `ponder.anchors.sidePanel.coverLike` |
-| `panel-cover-actions` | `panel-cover-actions-reveal` | 这首歌的三个动作 | `ponder.captions.panelCoverActions.addToPlaylist` | 星形那颗把当前这首加进歌单。只有当前来源支持歌单时它才在；加不了的时候它是灰的，指针停上去会写明原因。 | coverPlaylist：加入歌单 | `ponder.anchors.sidePanel.coverPlaylist` |
-| `panel-cover-actions` | `panel-cover-actions-reveal` | 这首歌的三个动作 | `ponder.captions.panelCoverActions.playingFrom` | 队列是从某张歌单或专辑开始播的，这里就多一枚写着它名字的按钮：点一下回到那一页，并找到这首歌。队列换成别的歌之后它就不在了。 | coverSource：播放自 | `ponder.anchors.sidePanel.coverSource` |
-| `panel-cover-actions` | `panel-cover-actions-right` | 右端：首页和设置 | `ponder.captions.panelCoverActions.home` | 右端的房子回到首页的海报墙，面板会先收起。播放不会中断。 | coverHome：回到首页 | `ponder.anchors.sidePanel.coverHome` |
-| `panel-cover-actions` | `panel-cover-actions-right` | 右端：首页和设置 | `ponder.captions.panelCoverActions.settings` | 齿轮打开设置。按下去面板会先收起来，再把设置窗口铺上来。 | coverSettings：打开设置 | `ponder.anchors.sidePanel.coverSettings` |
-| `panel-cover-tab` | `panel-cover-tab` | 封面页 | `ponder.captions.sidePanel.coverTab` | 封面页就是这首歌：大封面，下面是歌名、歌手和专辑，再下面一行动作。这一页没有别的内容。 | tabs：标签页 | `ponder.anchors.sidePanel.tabs` |
-| `panel-cover-tab` | `panel-cover-tab` | 封面页 | `ponder.captions.sidePanel.coverTabDetail` | 点击歌手或专辑可进入对应集合。点击歌名复制歌曲信息，按住 Ctrl 点击可打开来源页面。 | credits：歌名、歌手、专辑 | `ponder.anchors.sidePanel.credits` |
-| `panel-queue-tab` | `panel-queue-tab` | 播放列表页 | `ponder.captions.sidePanel.queueTab` | 播放列表页是当前播放队列的完整列表，顶上一行写着队列里有多少首。 | tabs：标签页 | `ponder.anchors.sidePanel.tabs` |
-| `panel-queue-tab` | `panel-queue-tab` | 播放列表页 | `ponder.captions.sidePanel.queueTabDetail` | 点击歌曲即可播放；悬停后可移到下一首、移到队尾或移除。顶部按钮可打开 Lattice 或打乱队列。这里不能拖动排序。 | body：当前标签页内容 | `ponder.anchors.sidePanel.body` |
-| `panel-queue-tab` | `panel-queue-tab-radio` | 私人 FM 下这一格是电台 | `ponder.captions.sidePanel.queueRadio` | 私人 FM 播放时，这一页会变成电台面板，不再显示队列。 | tabs：标签页 | `ponder.anchors.sidePanel.tabs` |
-| `panel-queue-tab` | `panel-queue-tab-radio` | 私人 FM 下这一格是电台 | `ponder.captions.sidePanel.queueRadioMode` | 顶上那颗按钮写的是你现在在哪个电台模式；点它打开的是命令窗口里的模式选择器，和命令面板给的是同一个。 | fmMode：电台模式 | `ponder.anchors.sidePanel.fmMode` |
-| `panel-queue-tab` | `panel-queue-tab-radio` | 私人 FM 下这一格是电台 | `ponder.captions.sidePanel.queueRadioActions` | 这一行两端是丢弃和喜欢。丢弃后服务不会再播放这首，电台会继续下一首。 | fmDiscard：丢弃 | `ponder.anchors.sidePanel.fmDiscard` |
-| `panel-slide` | `panel-slide-to-palette` | 滑动打开命令面板 | `ponder.captions.panelSlide.intro` | 这个按钮底下藏着一条滑轨。按住它，滑轨就会显出来。 | track：隐藏的滑轨 | `ponder.anchors.panelSlide.track` |
-| `panel-slide` | `panel-slide-to-palette` | 滑动打开命令面板 | `ponder.captions.panelSlide.grabbed` | 按住这个按钮不放，它背后的滑轨就亮起来了。 | toggle：面板开关 | `ponder.anchors.panelSlide.toggle` |
-| `panel-slide` | `panel-slide-to-palette` | 滑动打开命令面板 | `ponder.captions.panelSlide.threshold` | 往左拖。36 像素就够了 —— 到 44 像素按钮便不再跟手。 | threshold | — |
-| `panel-slide` | `panel-slide-to-palette` | 滑动打开命令面板 | `ponder.captions.panelSlide.outcome` | 越过那条线松手，命令面板就打开了。 | palette：命令面板 | `ponder.anchors.panelSlide.palette` |
-| `panel-slide` | `panel-slide-edge-hotspot` | 从边缘唤出手柄 | `ponder.captions.panelSlide.hotspotIntro` | 触屏上没有悬停这回事，所以屏幕边缘本身就是入口。 | toggle：面板开关 | `ponder.anchors.panelSlide.toggle` |
-| `panel-slide` | `panel-slide-edge-hotspot` | 从边缘唤出手柄 | `ponder.captions.panelSlide.hotspotRevealed` | 在右边缘附近点一下，手柄会自己出来。 | track：隐藏的滑轨 | `ponder.anchors.panelSlide.track` |
-| `panel-slide` | `panel-slide-keyboard` | 用键盘打开 | `ponder.captions.panelSlide.keyboardIntro` | 也可以完全不用指针。 | — | — |
-| `panel-slide` | `panel-slide-keyboard` | 用键盘打开 | `ponder.captions.panelSlide.keyboardOutcome` | 直接按 {{mod}} + K，打开的是同一个窗口。 | palette：命令面板 | `ponder.anchors.panelSlide.palette` |
-| `panel-source-tab` | `panel-source-tab-where` | 这一格什么时候才在 | `ponder.captions.sidePanel.sourceTab` | 本地、Navidrome 或在线来源的歌曲才有这一页，标签上写的是本地、Navidrome 或歌词；没有来源信息时只有四个标签。 | tabs：标签页 | `ponder.anchors.sidePanel.tabs` |
-| `panel-source-tab` | `panel-source-tab-where` | 这一格什么时候才在 | `ponder.captions.sidePanel.sourceInfo` | 最底下是这首歌的来历：本地歌曲是文件名、大小和码率，Navidrome 是 Song ID；在线歌曲没有这一块。 | sourceInfo：来源信息 | `ponder.anchors.sidePanel.sourceInfo` |
-| `panel-source-tab` | `panel-source-tab-contents` | 歌词、时间轴与增益 | `ponder.captions.sidePanel.sourceLyrics` | 歌词这一行右端是这首歌现有的几种歌词，点一段就换，正在用的那份从哪来写在「歌词」下面；只有一种时右端直接写它从哪来，比如歌词文件、文件内嵌或自动匹配。 | sourceLyrics：歌词 | `ponder.anchors.sidePanel.sourceLyrics` |
-| `panel-source-tab` | `panel-source-tab-contents` | 歌词、时间轴与增益 | `ponder.captions.sidePanel.sourceOffset` | 时间轴偏移按 250ms 调整，也可以直接输入。它只对当前播放生效；设置里的全局偏移会与它相加。 | sourceOffset：时间轴偏移 | `ponder.anchors.sidePanel.sourceOffset` |
-| `panel-source-tab` | `panel-source-tab-contents` | 歌词、时间轴与增益 | `ponder.captions.sidePanel.sourceGain` | 音频增益就是 ReplayGain，可选关闭、单曲或专辑。名字下面那行小字是这首歌自带的单曲和专辑增益值；没有标签时写着「未检测到 ReplayGain」。 | sourceGain：音频增益 | `ponder.anchors.sidePanel.sourceGain` |
-| `panel-source-tab` | `panel-source-tab-export` | 导入与导出歌词文件 | `ponder.captions.sidePanel.sourceLyricsFile` | 「导入 / 导出歌词」这颗把两件事合在一个窗口里，点开再选。它左边的「匹配歌词」打开匹配歌词的窗口。 | sourceLyricsFile：导入 / 导出歌词 | `ponder.anchors.sidePanel.sourceLyricsFile` |
-| `panel-source-tab` | `panel-source-tab-export` | 导入与导出歌词文件 | `ponder.captions.sidePanel.sourceExportFormats` | 窗口上面是导入，接受 lrc、vtt、ttml、qrc、yrc、krc、txt 和 Folia 导出的 .fia；Navidrome 的歌曲不能导入，窗口里只有导出。中间两块把这一首导成文件：.fia 保留逐字时间轴、翻译、背景和声和你保存的分词，能原样导回来；.lrc 是增强型 LRC，别的播放器也能读，但这些 Folia 专有的信息会丢掉。 | sourceFileDialog：歌词文件窗口 | `ponder.anchors.sidePanel.sourceFileDialog` |
-| `panel-source-tab` | `panel-source-tab-export` | 导入与导出歌词文件 | `ponder.captions.sidePanel.sourceExportBatch` | 最底下一行是批量导出：它会打开命令面板里的导出页，一次导出本机缓存的所有歌词。设置 · 存储与备份「缓存详情」里「歌词」那一行也有同一个入口。 | sourceFileDialog：歌词文件窗口 | `ponder.anchors.sidePanel.sourceFileDialog` |
-| `pinned-commands` | `pinned-commands-slots` | 三个槽位 | `ponder.captions.pinnedCommands.slots` | 三个下拉槽按顺序显示在命令窗口下方，默认是上一首、下一首和队列。 | slotSecond：槽位 2 | `ponder.anchors.pinnedCommands.slotSecond` |
-| `pinned-commands` | `pinned-commands-slots` | 三个槽位 | `ponder.captions.pinnedCommands.unique` | 同一命令只能放一个槽位；空槽保留空位，三个都空时整排隐藏。 | slotThird：槽位 3 | `ponder.anchors.pinnedCommands.slotThird` |
-| `pinned-commands` | `pinned-commands-vs-recent` | 固定不等于「最近用过」 | `ponder.captions.pinnedCommands.where` | 这三个下拉配出来的东西长在这儿：命令窗口下面一排三颗固定按钮，位置永远不变。点一下就执行，不用打字也不用翻。 | pinnedRow：固定的那三颗 | `ponder.anchors.pinnedCommands.pinnedRow` |
-| `pinned-commands` | `pinned-commands-vs-recent` | 固定不等于「最近用过」 | `ponder.captions.pinnedCommands.recent` | 上面的列表和固定按钮是两套机制。列表按最近使用情况重排，固定按钮始终保持原位。 | paletteList：会随使用重排的列表 | `ponder.anchors.pinnedCommands.paletteList` |
-| `pinned-commands` | `pinned-commands-vs-recent` | 固定不等于「最近用过」 | `ponder.captions.pinnedCommands.empty` | 所以两者各管各的用处：列表应付你临时要用的东西，那三颗应付你希望每次都在同一个位置的东西。 | pinnedRow：固定的那三颗 | `ponder.anchors.pinnedCommands.pinnedRow` |
-| `player-bar` | `player-bar-basics` | 这条胶囊上有什么 | `ponder.captions.playerBar.basicsIntro` | 播放控制只有这一条胶囊；上一首、下一首、随机、循环和音量都不常驻。 | bar：底部控制条 | `ponder.anchors.playerBar.bar` |
-| `player-bar` | `player-bar-basics` | 这条胶囊上有什么 | `ponder.captions.playerBar.basicsPlay` | 整条上唯一永远在的按钮是播放 / 暂停。宽屏时它在最左端；窄到一行放不下时，它落到第二行正中，两个槽位分列两侧。 | play：播放 / 暂停 | `ponder.anchors.playerBar.play` |
-| `player-bar` | `player-bar-basics` | 这条胶囊上有什么 | `ponder.captions.playerBar.basicsTitle` | 悬停歌名，两侧会显示上一首和下一首；点箭头切歌。 | title：曲目标题 | `ponder.anchors.playerBar.title` |
-| `player-bar` | `player-bar-basics` | 这条胶囊上有什么 | `ponder.captions.playerBar.basicsProgress` | 进度条就地拖动或点击跳转。点胶囊其他任何地方不是暂停，而是进入播放页；在 Lattice 上则是把视野拉回当前这首。 | progress：进度条 | `ponder.anchors.playerBar.progress` |
-| `player-bar` | `player-bar-basics` | 这条胶囊上有什么 | `ponder.captions.playerBar.basicsSlots` | 剩下的功能都归右边这两个位置。十个动作里你挑两个放上去，别的一律不在条上 —— 这就是这里没有一排固定按钮的原因。 | slots：两个槽位 | `ponder.anchors.playerBar.slots` |
-| `player-bar` | `player-bar-basics` | 这条胶囊上有什么 | `ponder.captions.playerBar.basicsCollapsed` | 移开指针，整条收回成一根进度条。你平时看到的是这个形态，需要控制时靠近它就会展开。 | bar：底部控制条 | `ponder.anchors.playerBar.bar` |
-| `player-bar` | `player-bar-basics` | 这条胶囊上有什么 | `ponder.captions.playerBar.basicsAutoExpand` | 暂停且不在首页时，控制条会自动展开。恢复播放或回到首页后，它会收起。 | bar：底部控制条 | `ponder.anchors.playerBar.bar` |
-| `player-bar` | `player-bar-height` | 整条的高度可以改 | `ponder.captions.playerBar.heightIntro` | 这条控制条离屏幕底边有多远是可以改的，各页面的歌曲卡片和侧边面板会跟着一起动。 | bar：底部控制条 | `ponder.anchors.playerBar.bar` |
-| `player-bar` | `player-bar-height` | 整条的高度可以改 | `ponder.captions.playerBar.heightSettings` | 入口在设置 → 播放页 → 控制栏。滑杆调整高度，「在播放页拖动调整」允许直接拖动控制条；命令窗口也能打开同一设置。 | settings：设置 · 控制栏 | `ponder.anchors.playerBar.bottomUiSettings` |
-| `player-bar` | `player-bar-height` | 整条的高度可以改 | `ponder.captions.playerBar.heightDrag` | 进了拖动调整之后，按住胶囊任意位置上下拖。松手即生效，而且会被记住。 | raised | — |
-| `player-bar` | `player-bar-slots` | 右边两个位置可以换 | `ponder.captions.playerBar.slotsIntro` | 进度条右边这两个按钮不是固定的，两个位置各自独立。 | slots：两个槽位 | `ponder.anchors.playerBar.slots` |
-| `player-bar` | `player-bar-slots` | 右边两个位置可以换 | `ponder.captions.playerBar.slotsWhere` | 在设置里挑：循环、随机、喜爱、队列、音量、睡眠定时等十个动作里任选，选完立刻生效。 | picker：设置里的选择器 | `ponder.anchors.playerBar.picker` |
-| `player-bar` | `player-bar-shuffle` | 随机只洗一次牌 | `ponder.captions.playerBar.shuffleIntro` | 这个随机和别处的不一样 —— 它不是一个开着就一直生效的模式。 | primarySlot：第一个槽位 | `ponder.anchors.playerBar.primarySlot` |
-| `player-bar` | `player-bar-shuffle` | 随机只洗一次牌 | `ponder.captions.playerBar.shuffleOnce` | 按一下，Folia 把当前队列原地洗一次牌，洗完这个顺序就定下来了。想换个顺序就再按一次。 | queue：播放队列 | `ponder.anchors.playerBar.queue` |
-| `player-bar` | `player-bar-volume` | 音量在命令面板里 | `ponder.captions.playerBar.volumeIntro` | 底部控制条上没有常驻的音量滑块。 | primarySlot：第一个槽位 | `ponder.anchors.playerBar.primarySlot` |
-| `player-bar` | `player-bar-volume` | 音量在命令面板里 | `ponder.captions.playerBar.volumeOpens` | 按这里打开的是命令面板里的音量面板，不是就地弹一个小滑块。 | volumeSurface：音量面板 | `ponder.anchors.playerBar.volumeSurface` |
-| `player-page` | `player-page-layout` | 页面上有什么、各在哪 | `ponder.captions.pages.playerLayout` | 播放页全屏显示歌词和可视化；入口只有底部控制条、右侧手柄和展开后的面板。 | page：播放器 | `ponder.anchors.pages.player` |
-| `player-page` | `player-page-layout` | 页面上有什么、各在哪 | `ponder.captions.pages.playerLyrics` | 中间这块是歌词与可视化。它不是控件：点它等于点背景，只切换控制条的显隐，不会暂停。 | lyrics：歌词与可视化 | `ponder.anchors.playerPage.lyrics` |
-| `player-page` | `player-page-layout` | 页面上有什么、各在哪 | `ponder.captions.pages.playerBarWhere` | 控制条浮在屏幕底部正中，不贴边。左端是播放/暂停，中间是歌名和进度条，右端两个位置放什么由你决定。 | bar：底部控制条 | `ponder.anchors.playerPage.bar` |
-| `player-page` | `player-page-layout` | 页面上有什么、各在哪 | `ponder.captions.pages.playerToggleWhere` | 侧边手柄贴在屏幕右缘，底边和控制条对齐。它是一颗圆按钮，按一下展开右侧控制面板。 | toggle：侧边手柄 | `ponder.anchors.playerPage.toggle` |
-| `player-page` | `player-page-layout` | 页面上有什么、各在哪 | `ponder.captions.pages.playerPanelWhere` | 面板从手柄上方展开，贴着右侧。打开时是这首歌的封面页，最底下一排是封面、控制、播放列表、账户等标签页。 | panel：控制面板 | `ponder.anchors.playerPage.panel` |
-| `player-page` | `player-page-open-palette` | 叫出命令窗口 | `ponder.captions.pages.playerPaletteSlide` | 手柄背后还藏着一条向左的滑轨。按住手柄往左拖，越过判定线再松手，打开的是命令窗口，不是面板。 | track：隐藏的滑轨 | `ponder.anchors.playerPage.track` |
-| `player-page` | `player-page-open-palette` | 叫出命令窗口 | `ponder.captions.pages.playerPaletteOpened` | 命令窗口从屏幕上方落下，水平居中。Folia 把「找功能」这件事全部收在这里。 | palette：命令窗口 | `ponder.anchors.playerPage.palette` |
-| `player-page` | `player-page-open-palette` | 叫出命令窗口 | `ponder.captions.pages.playerPaletteOtherWays` | {{mod}} + K 可随时打开命令窗口。播放页焦点不在输入框时，按 S 也可以；触屏先点右缘唤出手柄。 | palette：命令窗口 | `ponder.anchors.playerPage.palette` |
-| `player-page` | `player-page-run-commands` | 在命令窗口里执行 | `ponder.captions.pages.playerCommandFilter` | 窗口开着就直接打字，它按名字、别名和关键词一起筛。↑↓ 选，Enter 执行 —— 不必先想清楚这条命令归在哪一类。 | palette：命令窗口 | `ponder.anchors.playerPage.palette` |
-| `player-page` | `player-page-run-commands` | 在命令窗口里执行 | `ponder.captions.pages.playerCommandArgument` | 需要参数的命令不会立刻跑。打完命令名按空格，它收成输入行里的一枚标签，光标留在后面等你补参数，补完再 Enter。 | palette：命令窗口 | `ponder.anchors.playerPage.palette` |
-| `player-page` | `player-page-run-commands` | 在命令窗口里执行 | `ponder.captions.pages.playerExecuteCloseFirst` | 执行模式要在命令窗口关闭时进入。先按 Esc 关掉窗口：窗口开着时按冒号，只会把冒号打进输入框。 | bar：底部控制条 | `ponder.anchors.playerPage.bar` |
-| `player-page` | `player-page-run-commands` | 在命令窗口里执行 | `ponder.captions.pages.playerExecuteMode` | 回到播放页，焦点不在输入框时按冒号，命令窗口会直接以执行模式打开。进入后按 r/v/o/h 执行命令。 | palette：命令窗口 | `ponder.anchors.playerPage.palette` |
-| `player-page` | `player-page-shuffle` | 常见问题：怎么随机播放 | `ponder.captions.pages.playerShuffleNoSwitch` | Folia 没有常驻的随机播放开关；它是一次操作，按下后会打乱当前队列。 | bar：底部控制条 | `ponder.anchors.playerPage.bar` |
-| `player-page` | `player-page-shuffle` | 常见问题：怎么随机播放 | `ponder.captions.pages.playerShuffleHow` | 播放页按冒号进入执行模式，再按 r 打乱队列；再次执行可换顺序。 | palette：命令窗口 | `ponder.anchors.playerPage.palette` |
-| `player-page` | `player-page-shuffle` | 常见问题：怎么随机播放 | `ponder.captions.pages.playerShuffleSlot` | 如果你常用它，把「随机队列」放进控制条右边那两个位置之一，以后按一下就行。 | bar：底部控制条 | `ponder.anchors.playerPage.bar` |
-| `ponder-basics` | `help-page-ponder` | 你已经在思索里了 | `ponder.captions.onboarding.here` | 这是当前页面的思索教程，不是视频。进度条可拖，方向键切换关键帧，Space 暂停，Esc 退出。 | page：一页界面 | `ponder.anchors.onboarding.page` |
-| `ponder-basics` | `help-page-ponder` | 你已经在思索里了 | `ponder.captions.onboarding.hover` | 悬停在按钮或组件上会出现提示。按住 G，进度走满后打开对应教程。 | capsule：悬停提示 | `ponder.anchors.onboarding.capsule` |
-| `ponder-basics` | `help-page-ponder` | 你已经在思索里了 | `ponder.captions.onboarding.hold` | 按住不放，进度走满后打开教程；提前松手会取消。 | page：一页界面 | `ponder.anchors.onboarding.page` |
-| `ponder-basics` | `help-page-whole-page` | 整页的教程，以及触屏怎么办 | `ponder.captions.onboarding.wholePage` | 不想找组件也行：在任意页面上按住 Ctrl + G，打开的是整页的教程 —— 这一页上有什么、各在哪、能怎么操作。 | page：一页界面 | `ponder.anchors.onboarding.page` |
-| `ponder-basics` | `help-page-whole-page` | 整页的教程，以及触屏怎么办 | `ponder.captions.onboarding.touchBulb` | 触屏没有悬停，所以用右上角灯泡打开本页教程。它出现几秒后会收起，点右上角可再次唤出。鼠标看不到它是正常的。 | touchBulb：触屏上的思索按钮 | `ponder.anchors.onboarding.touchBulb` |
-| `ponder-basics` | `help-page-hint-settings` | 看够了就把提示关掉 | `ponder.captions.onboarding.hintSettings` | 可在设置 · 通用关闭思索提示，或只提示未看过的区域。下方按钮可直接打开设置。 | page：设置 | `ponder.anchors.pages.settings` |
-| `queue-command-surface` | `queue-command-facets` | @ 把范围收窄 | `ponder.captions.queueCommand.whatItIs` | {{mod}} + P 打开队列窗口。输入即可筛选，↑↓选择，Enter 播放。 | input：输入行 | `ponder.anchors.queueCommand.input` |
-| `queue-command-surface` | `queue-command-facets` | @ 把范围收窄 | `ponder.captions.queueCommand.atSign` | 输入 @ 可筛选队列中的歌手或专辑；后面会显示各项包含的歌曲数。 | suggestions：歌手 / 专辑建议 | `ponder.anchors.queueCommand.suggestions` |
-| `queue-command-surface` | `queue-command-facets` | @ 把范围收窄 | `ponder.captions.queueCommand.narrowed` | 选中后会收成输入行标签，列表只显示该项的歌曲。 | input：输入行 | `ponder.anchors.queueCommand.input` |
-| `queue-command-surface` | `queue-command-batch` | -- 对筛出来的全部下手 | `ponder.captions.queueCommand.flags` | 输入 -- 可查看批量操作：--remove 移除，--next 移到下一首，--end 移到队尾。 | input：输入行 | `ponder.anchors.queueCommand.input` |
-| `queue-command-surface` | `queue-command-batch` | -- 对筛出来的全部下手 | `ponder.captions.queueCommand.scope` | 它操作的是筛选出的全部歌曲，不是高亮行。预览会显示“将影响 N 首”。 | preview：批量操作预览 | `ponder.anchors.queueCommand.preview` |
-| `queue-command-surface` | `queue-command-batch` | -- 对筛出来的全部下手 | `ponder.captions.queueCommand.guards` | 没有搜索词或 @ 筛选时拒绝执行，避免清空队列；正在播放的歌曲会排除。 | preview：批量操作预览 | `ponder.anchors.queueCommand.preview` |
-| `queue-settings` | `queue-settings-behavior` | 加到末尾还是加到下一首 | `ponder.captions.queueSettings.append` | 这一行的两段决定「加入播放队列」到底加到哪儿。默认是追加到末尾，先听完手上排着的。 | append：追加到末尾 | `ponder.anchors.queueSettings.append` |
-| `queue-settings` | `queue-settings-behavior` | 加到末尾还是加到下一首 | `ponder.captions.queueSettings.next` | 选择后，新歌曲会插到当前歌曲后面。这个设置会影响卡片、队列行和命令窗口里的所有加入队列入口。 | next：追加到下一首 | `ponder.anchors.queueSettings.next` |
-| `queue-shuffle` | `queue-shuffle-no-mode` | 没有随机模式，只有打乱队列 | `ponder.captions.queueShuffle.noMode` | Folia 不提供传统的随机播放模式，循环按钮也不会切到随机。想随机听，就打乱当前队列。 | primarySlot：第一个槽位 | `ponder.anchors.playerBar.primarySlot` |
-| `queue-shuffle` | `queue-shuffle-no-mode` | 没有随机模式，只有打乱队列 | `ponder.captions.queueShuffle.once` | 打乱是一次操作：当前队列原地洗一次牌，之后按新顺序播放。想换个顺序，再打乱一次。 | queue：播放队列 | `ponder.anchors.playerBar.queue` |
-| `queue-shuffle` | `queue-shuffle-command` | 用命令打乱 | `ponder.captions.queueShuffle.command` | 最快的是命令：命令窗口关着、焦点不在输入框时按冒号进入执行模式，再按 r。也可以在命令窗口里搜「打乱队列」。 | palette：命令窗口 | `ponder.anchors.playerPage.palette` |
-| `queue-shuffle` | `queue-shuffle-slot` | 放进控制条按钮 | `ponder.captions.queueShuffle.slot` | 常用的话，在设置 · 播放页的「进度条右侧按钮」里选「随机队列」，控制条上就多一颗打乱按钮。 | primarySlot：第一个槽位 | `ponder.anchors.playerBar.primarySlot` |
-| `queue-shuffle` | `queue-shuffle-panel` | 队列面板上的按钮 | `ponder.captions.queueShuffle.panel` | 右侧控制面板的队列页，顶部最右那颗按钮也会打乱队列。 | queueShuffle：打乱队列 | `ponder.anchors.sidePanel.queueShuffle` |
-| `queue-shuffle` | `queue-shuffle-pinned` | 固定在命令窗口底部 | `ponder.captions.queueShuffle.pinSlot` | 在设置 · 快捷操作的「快捷命令」里，把「打乱队列」放进任意一个槽位。 | slotThird：槽位 3 | `ponder.anchors.pinnedCommands.slotThird` |
-| `queue-shuffle` | `queue-shuffle-pinned` | 固定在命令窗口底部 | `ponder.captions.queueShuffle.pinRow` | 它会一直显示在命令窗口底部，打开窗口点一下就行。 | pinnedRow：固定的那三颗 | `ponder.anchors.pinnedCommands.pinnedRow` |
-| `replay-gain-settings` | `replay-gain-modes` | 三个模式 | `ponder.captions.replayGain.off` | 关闭后不使用文件里的 ReplayGain 标签，每首歌按原始音量播放。 | modeOff：关闭 | `ponder.anchors.replayGain.modeOff` |
-| `replay-gain-settings` | `replay-gain-modes` | 三个模式 | `ponder.captions.replayGain.trackAlbum` | 按单曲会让不同歌曲的响度更接近；按专辑会保留专辑内部的强弱变化。两种模式都只改播放音量，不改文件。 | modeAlbum：按专辑 | `ponder.anchors.replayGain.modeAlbum` |
-| `replay-gain-settings` | `replay-gain-mirrored` | 同一个值，两处入口 | `ponder.captions.replayGain.sameValue` | 控制面板来源页的三个按钮与这里共用同一个 ReplayGain 设置，改一处会同步另一处。 | panelModes：同样那三个模式 | `ponder.anchors.replayGain.panelModes` |
-| `replay-gain-settings` | `replay-gain-mirrored` | 同一个值，两处入口 | `ponder.captions.replayGain.summary` | 来源页还会显示这首歌自带的单曲和专辑增益值；没有标签时写着「未检测到 ReplayGain」。 | panelSummary：这首歌的增益标签 | `ponder.anchors.replayGain.panelSummary` |
-| `settings-page` | `settings-page-overview` | 设置按用途分组 | `ponder.captions.pages.settings` | 左侧按界面、音乐、应用和高级分组列出类别；右侧显示当前类别里的具体设置。 | page：设置 | `ponder.anchors.pages.settings` |
-| `settings-page` | `settings-page-direct-navigation` | 从命令直接跳转 | `ponder.captions.pages.settingsDirectNavigation` | 不必逐层翻找：在命令面板搜索设置名称，Folia 会直接打开对应分组并滚到准确位置。 | palette：命令面板 | `ponder.anchors.pages.commandPalette` |
-| `side-panel` | `side-panel-structure` | 面板里有什么 | `ponder.captions.sidePanel.cover` | 面板打开时是封面页：这首歌的大封面，下面是歌名、歌手和专辑，再下面一行是它的几个动作。 | cover：当前封面 | `ponder.anchors.sidePanel.cover` |
-| `side-panel` | `side-panel-structure` | 面板里有什么 | `ponder.captions.sidePanel.tabs` | 最底下一排是标签页：封面、控制、播放列表、账户；这首歌有来源信息时，封面后面多一个来源页，就是这里的第二格。装了带页面的模组，后面还会多出它的页。 | tabs：标签页 | `ponder.anchors.sidePanel.tabs` |
-| `side-panel` | `side-panel-structure` | 面板里有什么 | `ponder.captions.sidePanel.body` | 换到别的页，顶上那首歌收成一行，点它回到封面页；中间是这一页的内容。内容有多高面板就有多高，标签那一排一直在底边。 | body：当前标签页内容 | `ponder.anchors.sidePanel.body` |
-| `side-panel` | `side-panel-tabs` | 换标签页 | `ponder.captions.sidePanel.cycle` | 不必去点那一排小格子。面板开着时按 Tab，就在标签页之间往后循环一格。 | tabs：标签页 | `ponder.anchors.sidePanel.tabs` |
-| `side-panel` | `side-panel-tabs` | 换标签页 | `ponder.captions.sidePanel.cycleReverse` | Shift + Tab 往回一格。循环只在当前真的有的那几页之间走 —— 来源不同，页数也不同。 | tabs：标签页 | `ponder.anchors.sidePanel.tabs` |
-| `sign-in` | `sign-in-entries` | 两个入口 | `ponder.captions.signIn.homeButton` | 没有人登录时，主页中间有一颗「登录」按钮。它打开登录窗口，平台在窗口里选。 | homeButton：登录 | `ponder.anchors.signIn.homeButton` |
-| `sign-in` | `sign-in-entries` | 两个入口 | `ponder.captions.signIn.pill` | 右下角这一枚一直都在。点左边的头像或平台记号，打开同一个窗口，停在正在用的平台上；右边的箭头返回播放器。 | pill：切换在线音乐平台 | `ponder.anchors.signIn.pill` |
-| `sign-in` | `sign-in-window` | 选平台，再登录 | `ponder.captions.signIn.platforms` | 左边一列是全部平台。已经登录的那一行右端有头像；灰着的行不能选，悬停会写原因。 | platforms：平台 | `ponder.anchors.signIn.platforms` |
-| `sign-in` | `sign-in-window` | 选平台，再登录 | `ponder.captions.signIn.code` | 选中一个平台，右边就是它的登录方式。多数是一张二维码，用那个平台的手机应用扫；有的要先选方式，有的点一下按钮去浏览器里登录。 | tile：二维码 | `ponder.anchors.signIn.tile` |
-| `sign-in` | `sign-in-window` | 选平台，再登录 | `ponder.captions.signIn.steps` | 右下角这一串小图标是登录走到哪一步：二维码、手机上确认、读到账号。 | steps：步骤 | `ponder.anchors.signIn.steps` |
-| `sign-in` | `sign-in-account` | 登录之后 | `ponder.captions.signIn.account` | 已经登录的平台，这里是它的账号。「退出登录」只退这一个平台。 | account：账号 | `ponder.anchors.signIn.account` |
-| `sign-in` | `sign-in-account` | 登录之后 | `ponder.captions.signIn.switch` | 几个平台可以同时登录着。选中的不是正在用的那一个时，多出一颗切换按钮，把它换成正在用的平台；右下角那一枚跟着换。 | actions：切换与退出 | `ponder.anchors.signIn.actions` |
-| `theme-park` | `theme-park-target` | 你在编辑哪一份主题 | `ponder.captions.themePark.which` | 标题旁边这一对切换当前编辑的主题：这首歌的 AI 主题，或你保存的自定义主题。两边草稿互不影响，保存只作用于当前选中的那一份。 | targetToggle：在编辑哪一份 | `ponder.anchors.themePark.targetToggle` |
-| `theme-park` | `theme-park-target` | 你在编辑哪一份主题 | `ponder.captions.themePark.reset` | 重置丢掉的是你这一次改的东西，把草稿退回刚打开时的样子。它不碰已经保存下来的那一份。 | reset：重置 | `ponder.anchors.themePark.reset` |
-| `theme-park` | `theme-park-colors` | 亮和暗是两份配色 | `ponder.captions.themePark.twoSides` | 亮色和暗色分别保存。切换这一项后，下面的颜色、取色器和 HEX 输入框都会跟着切换。 | modeToggle：亮 / 暗 | `ponder.anchors.themePark.modeToggle` |
-| `theme-park` | `theme-park-colors` | 亮和暗是两份配色 | `ponder.captions.themePark.fourColors` | 每面有背景、主文本、强调色和辅助色四种颜色。点一格，它就进到下方的取色器；取色器顶上那行字写着这种颜色用在哪里。 | colorWells：四种颜色 | `ponder.anchors.themePark.colorRows` |
-| `theme-park` | `theme-park-colors` | 亮和暗是两份配色 | `ponder.captions.themePark.recommended` | 最底下「推荐色」那排圆色块里，有几枚是从当前封面算出来的，其余是这套主题自己的颜色。点一枚直接填进正在选中的那一种。 | recommended：推荐色 | `ponder.anchors.themePark.recommended` |
-| `theme-park` | `theme-park-saving` | 保存为什么按不动 | `ponder.captions.themePark.blocked` | 保存有时是灰的，而你正看着的这一页上没有任何地方说明原因。原因是主题要有名字，而且亮暗两面都要有，才存得下去。 | save：保存 | `ponder.anchors.themePark.save` |
-| `theme-park` | `theme-park-saving` | 保存为什么按不动 | `ponder.captions.themePark.nameLivesHere` | 主题名称和描述在「信息」页；名称没填时，这个标签旁边有一个小圆点。保存按钮点不了，先去那里填写名称。 | tabDetails：信息那一页 | `ponder.anchors.themePark.tabDetails` |
-| `theme-park` | `theme-park-saving` | 保存为什么按不动 | `ponder.captions.themePark.applies` | 保存自定义主题后，应用会立即切换到它。 | save：保存 | `ponder.anchors.themePark.save` |
-| `theme-settings` | `theme-settings-presets` | 预设与自定义 | `ponder.captions.themeSettings.presetDefault` | 「配色主题预设」左边一段是内置的「墨染 / 素白」，跟着明暗模式在深色和浅色之间自动换。 | presetDefault：内置预设 | `ponder.anchors.themeSettings.presetDefault` |
-| `theme-settings` | `theme-settings-presets` | 预设与自定义 | `ponder.captions.themeSettings.presetCustom` | 右边一段是自定义配色。还没有自定义主题时它是灰的、按不动；有了之后选中它，播放页、卡片和面板都会换成这套颜色。 | presetCustom：自定义配色 | `ponder.anchors.themeSettings.presetCustom` |
-| `theme-settings` | `theme-settings-source` | 配色从哪来 | `ponder.captions.themeSettings.source` | 「主题生成来源」在下面「歌曲主题」那一组：AI 推断或封面取色。没有配置 API Key 时，这一行下面会多出一句提示和一颗去配置的按钮。 | source：主题生成来源 | `ponder.anchors.themeSettings.source` |
-| `theme-settings` | `theme-settings-source` | 配色从哪来 | `ponder.captions.themeSettings.themePark` | 「打开 Theme Park」这一行打开配色编辑窗口，左侧是实时预览。 | panel：设置 · 主题 | `ponder.anchors.themeSettings.panel` |
-| `theme-settings` | `theme-settings-source` | 配色从哪来 | `ponder.captions.themeSettings.themeParkTabs` | 右栏有配色、信息、内容、AI 四页。配色页分别保存亮暗两套颜色；AI 页复制提示词，再把 AI 写回的 JSON 导入草稿。 | panel：设置 · 主题 | `ponder.anchors.themeSettings.panel` |
-| `theme-settings` | `theme-settings-auto` | 配色什么时候自己变 | `ponder.captions.themeSettings.followSystem` | 「明暗模式」有三段：浅色、深色、跟随系统。选跟随系统，应用按系统的设置自动切换明暗。 | brightness：明暗模式 | `ponder.anchors.themeSettings.followSystem` |
-| `theme-settings` | `theme-settings-auto` | 配色什么时候自己变 | `ponder.captions.themeSettings.autoSwitch` | 「主题自动切换」会在播放有缓存主题的歌曲时应用它；打开它下面缩进的那一行，没有缓存的歌曲也会自动生成主题。 | autoSwitch：主题自动切换 | `ponder.anchors.themeSettings.autoSwitch` |
-| `theme-settings` | `theme-settings-auto` | 配色什么时候自己变 | `ponder.captions.themeSettings.preferCustom` | 「优先使用自定义主题」打开之后，主题自动切换会被关掉 —— 两者是互斥的。这就是开了它以后换歌颜色不再变的原因。 | preferCustom：优先使用自定义主题 | `ponder.anchors.themeSettings.preferCustom` |
-| `transition-settings` | `transition-settings-enable` | 总开关与两种模式 | `ponder.captions.transition.enable` | 这一组管的是两首歌之间怎么接上。最上面是总开关 —— 它和控制页里「智能过渡」那一格是同一个值，两处改的是同一件事。 | enable：过渡总开关 | `ponder.anchors.transition.enable` |
-| `transition-settings` | `transition-settings-enable` | 总开关与两种模式 | `ponder.captions.transition.modes` | 「过渡模式」有两段：Folia Crossfade 淡化切换歌曲，Folia Automix 分析音频后选择接点。 | automix：Folia Automix | `ponder.anchors.transition.automix` |
-| `transition-settings` | `transition-settings-fallback` | 选了不等于在跑 | `ponder.captions.transition.badge` | 两段左边那一小块字是运行状态：「完全体」或「兼容模式」表示自动混音正在运行；「已退回淡化」表示条件不足，系统改用淡化。 | badge：运行状态 | `ponder.anchors.transition.badge` |
-| `transition-settings` | `transition-settings-fallback` | 选了不等于在跑 | `ponder.captions.transition.notice` | 自动混音需要歌曲缓存；提示右端的「开启歌曲缓存」可以就地打开它。 | notice：缺条件时的提示 | `ponder.anchors.transition.notice` |
-| `vis-playground` | `vis-playground-layout` | 左边是真的在跑的预览 | `ponder.captions.visPlayground.preview` | 歌词样式窗口：左边是实时预览，右边是设置栏。预览用的是真实渲染器，改动马上显示。 | preview：实时预览 | `ponder.anchors.visPlayground.preview` |
-| `vis-playground` | `vis-playground-layout` | 左边是真的在跑的预览 | `ponder.captions.visPlayground.pause` | 预览右上角那颗按钮把画面停在当前这一帧，再点一下继续。调那种只闪一下的效果时用得上，也让预览在你读字的时候不再吃算力。 | pause：暂停预览 | `ponder.anchors.visPlayground.pause` |
-| `vis-playground` | `vis-playground-hotspots` | 三块你看不见的区域 | `ponder.captions.visPlayground.invisible` | 预览上有三块隐藏点击区，没有边框、底色或标签。 | preview：实时预览 | `ponder.anchors.visPlayground.preview` |
-| `vis-playground` | `vis-playground-hotspots` | 三块你看不见的区域 | `ponder.captions.visPlayground.three` | 指针扫过去它们才显形：顶上一条是背景，中间一大块是歌词动画，底下一条是字幕。 | hotspotVisualizer：歌词动画那一块 | `ponder.anchors.visPlayground.hotspotVisualizer` |
-| `vis-playground` | `vis-playground-hotspots` | 三块你看不见的区域 | `ponder.captions.visPlayground.jumps` | 点其中一块，右边设置栏就跳到对应那一页。这是这一屏里最快的走法 —— 指着画面上你想改的那部分，而不是去读标签的名字。 | tabs：四页 | `ponder.anchors.visPlayground.tabs` |
-| `vis-playground` | `vis-playground-common` | 四页各管什么，以及「通用」里有什么 | `ponder.captions.visPlayground.four` | 设置栏一共四页：歌词动画、背景、通用、字幕。热区指向的就是其中三页，所以标签和画面是同一份清单的两个入口。 | tabs：四页 | `ponder.anchors.visPlayground.tabs` |
-| `vis-playground` | `vis-playground-common` | 四页各管什么，以及「通用」里有什么 | `ponder.captions.visPlayground.common` | 只有一个例外：「通用」没有自己的热区，因为它不是画面的一部分 —— 它装的是作用于整屏的那些。那一页只能从这排标签进。 | tabCommon：通用 | `ponder.anchors.visPlayground.tabCommon` |
-| `vis-playground` | `vis-playground-common` | 四页各管什么，以及「通用」里有什么 | `ponder.captions.visPlayground.fonts` | 「通用」设置歌词字体、字号和字重。字重默认自动，也可手动指定。 | rowTwo：第二行 | `ponder.anchors.visPlayground.rowTwo` |
-| `vis-playground` | `vis-playground-common` | 四页各管什么，以及「通用」里有什么 | `ponder.captions.visPlayground.previewText` | 第一行挑的是预览唱什么。想看看这套字撑不撑得住长句、或者别的文字系统，换一段示例比等一首真歌放到那儿要快。 | rowOne：第一行 | `ponder.anchors.visPlayground.rowOne` |
-| `vis-playground` | `vis-playground-common` | 四页各管什么，以及「通用」里有什么 | `ponder.captions.visPlayground.sectionReset` | 标签那一行右端的「默认」只退当前这一页。它不是整个窗口的复位 —— 你在别的页上调过的东西不会被它带走。 | sectionReset：默认 | `ponder.anchors.visPlayground.sectionReset` |
-| `vis-playground` | `vis-playground-visuals` | 样式与背景 | `ponder.captions.visPlayground.animation` | 歌词样式在预览下面这一架图里选，点一张就换。样式比一章能讲完的多，值得你自己翻一遍，所以这里不把清单念一遍。 | shelf：样式 | `ponder.anchors.visPlayground.shelf` |
-| `vis-playground` | `vis-playground-visuals` | 样式与背景 | `ponder.captions.visPlayground.perMode` | 「歌词动画」页是当前样式自己的参数；换样式，这一页也跟着换。 | rows：这一页的控件 | `ponder.anchors.visPlayground.rows` |
-| `vis-playground` | `vis-playground-visuals` | 样式与背景 | `ponder.captions.visPlayground.background` | 「背景」页是同一套做法：先在这一格图里挑背景，再调这个背景。它和歌词样式是两层，各挑各的，任意组合都成立。 | backgroundPictures：背景类型 | `ponder.anchors.visPlayground.backgroundPictures` |
-| `vis-playground` | `vis-playground-subtitle` | 字幕 | `ponder.captions.visPlayground.subtitleContent` | 字幕第二行可选：翻译、罗马音、罗马音在上翻译在下的两行，或不显示。莫奈、时计和静止选两行时只显示翻译。 | rowTwo：第二行 | `ponder.anchors.visPlayground.rowTwo` |
-| `vis-playground` | `vis-playground-subtitle` | 字幕 | `ponder.captions.visPlayground.subtitleLegibility` | 下面三行管字幕看不看得清：「字幕透明度」「字幕背景」，以及「非翻译歌词添加模糊效果」。 | rowFour：第四行 | `ponder.anchors.visPlayground.rowFour` |
-| `vis-playground` | `vis-playground-subtitle` | 字幕 | `ponder.captions.visPlayground.subtitleFont` | 字幕默认跟随歌词字体。关闭后，字幕自己的字体和字重设置才会出现；「字幕缩放」一直都在。 | subtitleFollowsFont：字幕字体 | `ponder.anchors.visPlayground.subtitleFont` |
+| `audio-equalizer` | `audio-equalizer-presets` | 總開關、預設，和您自己的兩個槽 | `ponder.captions.audioEqualizer.enable` | 控制頁「音訊效果器」那一格開啟這個視窗。右上角這顆開關管整條處理鏈；關閉後設定保留，但不再生效。 | enable：總開關 | `ponder.anchors.audioEqualizer.enable` |
+| `audio-equalizer` | `audio-equalizer-presets` | 總開關、預設，和您自己的兩個槽 | `ponder.captions.audioEqualizer.presets` | 這一排前六個是內建預設。每一個同時帶著一條均衡曲線和一整套效果鏈，所以點一下是兩樣一起換。它們不可編輯。 | presets：內建預設 | `ponder.anchors.audioEqualizer.presets` |
+| `audio-equalizer` | `audio-equalizer-presets` | 總開關、預設，和您自己的兩個槽 | `ponder.captions.audioEqualizer.slots` | 同一排裡緊跟著的兩顆是您自己的：自定義 1 和自定義 2，各存著一條曲線加一套鏈。 | customSlots：自定義 1 / 自定義 2 | `ponder.anchors.audioEqualizer.customSlots` |
+| `audio-equalizer` | `audio-equalizer-silent-write` | 拖一下就覆寫一個槽 | `ponder.captions.audioEqualizer.bands` | 「頻段增益」是十根豎推子，左端 31 Hz 到右端 16 kHz，每根 ±12 dB；一條曲線連著十個把手。 | bands：十段推子 | `ponder.anchors.audioEqualizer.bands` |
+| `audio-equalizer` | `audio-equalizer-silent-write` | 拖一下就覆寫一個槽 | `ponder.captions.audioEqualizer.silent` | 內建預設不可編輯；拖動推子會切到一個自定義槽並寫入新值：正選著某個自定義槽就寫進它，否則寫進「自定義 1」。重要設定請先切到「自定義 2」。 | customSlots：自定義 1 / 自定義 2 | `ponder.anchors.audioEqualizer.customSlots` |
+| `audio-equalizer` | `audio-equalizer-silent-write` | 拖一下就覆寫一個槽 | `ponder.captions.audioEqualizer.reset` | 清空當前自定義槽，恢復平直曲線和中性效果。內建預設不能編輯，所以選中時按鈕是灰的。 | reset：清空這個槽 | `ponder.anchors.audioEqualizer.reset` |
+| `audio-equalizer` | `audio-equalizer-effects` | 底下那條效果鏈 | `ponder.captions.audioEqualizer.effects` | 「效果鏈」在頻段之後處理，一共九項：低頻截止、高頻截止、飽和失真、位元降質、抖晃、黑膠噪聲、立體聲寬度、空間混響、動態壓縮。它們和推子寫進同一個自定義槽。 | effects：效果鏈 | `ponder.anchors.audioEqualizer.effects` |
+| `audio-equalizer` | `audio-equalizer-effects` | 底下那條效果鏈 | `ponder.captions.audioEqualizer.noise` | 名字旁邊帶「噪聲」徽章的兩項（位元降質、黑膠噪聲）自己會加入噪聲；徽章不代表它當前已經開啟。 | noiseBadge：會加噪 | `ponder.anchors.audioEqualizer.noiseBadge` |
+| `bravais-seam` | `bravais-seam-levels` | 三檔：完整、書脊、摺疊 | `ponder.captions.bravaisSeam.levelsIntro` | 資訊條是牆中間裂開的那道縫，這一層的標題、說明和操作都在裡面。它有三檔：完整、書脊、摺疊。 | strip：完整資訊條 | `ponder.anchors.bravaisSeam.strip` |
+| `bravais-seam` | `bravais-seam-levels` | 三檔：完整、書脊、摺疊 | `ponder.captions.bravaisSeam.levelsSpine` | 點標題區域（引號連同豎排大標題）收成窄窄的書脊，兩邊的牆跟著合攏；在書脊上點豎排標題，又展開回完整資訊條。 | spineTitle：豎排標題 | `ponder.anchors.bravaisSeam.spineTitle` |
+| `bravais-seam` | `bravais-seam-levels` | 三檔：完整、書脊、摺疊 | `ponder.captions.bravaisSeam.levelsFold` | 要整條讓開，點「⋯ 更多」的最後一項「摺疊資訊條」。書脊頂上那顆向中間合攏的圖示也是摺疊。 | menuFold：摺疊資訊條 | `ponder.anchors.bravaisSeam.menuFold` |
+| `bravais-seam` | `bravais-seam-levels` | 三檔：完整、書脊、摺疊 | `ponder.captions.bravaisSeam.levelsHidden` | 摺疊之後牆合成一整面，側邊只留一枚豎排標籤，寫著這一層的標題。點它回到摺疊前那一檔。 | edgeTab：側邊標籤 | `ponder.anchors.bravaisSeam.edgeTab` |
+| `bravais-seam` | `bravais-seam-levels` | 三檔：完整、書脊、摺疊 | `ponder.captions.bravaisSeam.levelsGlobal` | 檔位是全域性的：收起之後再進別的歌單，資訊條照樣收著。視窗窄於 900px 時預設是書脊；三檔在命令面板裡也各有一條命令。 | — | — |
+| `bravais-seam` | `bravais-seam-collection` | 集合與歌手頁的資訊條 | `ponder.captions.bravaisSeam.collectionCrumbs` | 最上面是 ‹ 返回和麵包屑：書庫 › 歌手 › 專輯……點哪一項就退回哪一層，中間層多了會折成「…」。下面那道下劃線是當前頁過濾。 | crumbs：返回與麵包屑 | `ponder.anchors.bravaisSeam.crumbs` |
+| `bravais-seam` | `bravais-seam-collection` | 集合與歌手頁的資訊條 | `ponder.captions.bravaisSeam.collectionAbout` | 大標題下面是這一層的說明：歌單簡介、專輯介紹。歌手頁這一塊是頭像、名字和簡介，排得像書勒口上的作者簡介。正文長了會截斷，點一下展開。 | about：說明 | `ponder.anchors.bravaisSeam.about` |
+| `bravais-seam` | `bravais-seam-collection` | 集合與歌手頁的資訊條 | `ponder.captions.bravaisSeam.collectionActions` | 播放全部、加入佇列，行尾的星標是收藏（能收藏的集合才有）。歌手頁上這兩顆只管熱門歌曲。 | actions：播放與收藏 | `ponder.anchors.bravaisSeam.actions` |
+| `bravais-seam` | `bravais-seam-collection` | 集合與歌手頁的資訊條 | `ponder.captions.bravaisSeam.collectionList` | 「列表」把資訊條加寬成歌曲列表，麵包屑多出一級「列表」。懸停一行，牆上同一首的磁貼跟著亮起；單擊轉到它，雙擊播放。返回先關列表。 | linkedTile：牆上同一首 | `ponder.anchors.bravaisSeam.linkedTile` |
+| `bravais-seam` | `bravais-seam-home-navigation` | 首頁：頁籤、二級切換與直達 | `ponder.captions.bravaisSeam.homeTabs` | 首頁的資訊條是一道窄縫：最上面是「書庫」和摺疊，下面豎排著一級頁籤——歌單、電臺、專輯、本地、Navidrome。 | tabs：一級頁籤 | `ponder.anchors.bravaisSeam.tabs` |
+| `bravais-seam` | `bravais-seam-home-navigation` | 首頁：頁籤、二級切換與直達 | `ponder.captions.bravaisSeam.homeFlip` | 換頁籤時整條資訊條翻一次，牆也整面換成那一頁的內容。鍵盤上 F6 / Shift + F6 輪換頁籤。 | tabLocal：本地 | `ponder.anchors.bravaisSeam.tabLocal` |
+| `bravais-seam` | `bravais-seam-home-navigation` | 首頁：頁籤、二級切換與直達 | `ponder.captions.bravaisSeam.homeSections` | 本地和 Navidrome 多一列二級切換（資料夾、專輯、藝術家、歌單……）。只有選中的那項豎著寫出名字，其餘只留圖示，懸停看全名。切換隻換牆上的內容，不進新的一層。 | sections：二級切換 | `ponder.anchors.bravaisSeam.sections` |
+| `bravais-seam` | `bravais-seam-home-navigation` | 首頁：頁籤、二級切換與直達 | `ponder.captions.bravaisSeam.homeShortcuts` | 下面那幾列豎排小字是直達入口：我喜歡的音樂、私人 FM、全部歌曲……點它和點牆上那張卡一樣，私人 FM 直接開播。地方不夠時，它們挪進「⋯」。 | shortcuts：直達入口 | `ponder.anchors.bravaisSeam.shortcuts` |
+| `bravais-seam` | `bravais-seam-home-dock` | 帳戶入口與工具格 | `ponder.captions.bravaisSeam.dockAccount` | 工具格正上方是帳戶入口：登入了是頭像和暱稱，沒登入時是「連線線上平臺」。點它開啟登入視窗，換平臺、登入、退出都在裡面。 | account：帳戶入口 | `ponder.anchors.bravaisSeam.account` |
+| `bravais-seam` | `bravais-seam-home-dock` | 帳戶入口與工具格 | `ponder.captions.bravaisSeam.dockTools` | 最底下四格：搜尋線上平臺、設定、佇列拼貼（進入 Lattice）和「⋯」。 | tools：工具格 | `ponder.anchors.bravaisSeam.tools` |
+| `bravais-seam` | `bravais-seam-home-dock` | 帳戶入口與工具格 | `ponder.captions.bravaisSeam.dockMenu` | 其余的都在「⋯」裡：這一頁籤的項在前（過濾當前頁、目錄、管理隱藏、匯入……），分隔線之後是「回到播放頁」這類去處。 | menuPopup：⋯ 選單 | `ponder.anchors.bravaisSeam.menuPopup` |
+| `bravais-seam` | `bravais-seam-home-dock` | 帳戶入口與工具格 | `ponder.captions.bravaisSeam.dockStage` | 開著舞臺模式時，工具格最上面多一整行「舞臺」，點它開啟舞臺播放器。 | stageRow：舞台 | `ponder.anchors.bravaisSeam.stageRow` |
+| `bravais-seam` | `bravais-seam-filter` | 過濾當前頁，和搜尋不是一回事 | `ponder.captions.bravaisSeam.filterType` | 想在這面牆裡找東西，直接在牆上打字：資訊條裡冒出一道過濾輸入位，牆收成以資訊條為中心、只剩匹配項的一小片。 | filter：過濾輸入位 | `ponder.anchors.bravaisSeam.filter` |
+| `bravais-seam` | `bravais-seam-filter` | 過濾當前頁，和搜尋不是一回事 | `ponder.captions.bravaisSeam.filterKeys` | 過濾不聯網，只收窄眼前這面牆。Esc 有詞先清空，再按一次結束輸入；↓ 或 Enter 把焦點交給牆上第一張。 | filter：過濾輸入位 | `ponder.anchors.bravaisSeam.filter` |
+| `bravais-seam` | `bravais-seam-filter` | 過濾當前頁，和搜尋不是一回事 | `ponder.captions.bravaisSeam.filterSearch` | 放大鏡才是搜尋線上平臺（首頁上也可以按 /）：整條資訊條換成帶框的搜尋框，提交之後去搜索頁看結果。 | searchBox：搜索框 | `ponder.anchors.bravaisSeam.searchBox` |
+| `bravais-seam` | `bravais-seam-tools` | 右下角的牆面工具 | `ponder.captions.bravaisSeam.toolsQuick` | 右下角那顆是牆面工具。頂上一排圖示是一次性動作：定位正在播放、打亂佇列、為當前歌曲生成主題、播放佇列、前往 Lattice、前往播放頁；指標停在圖示上能看到名字和快捷鍵。 | toolsQuick：一次性動作 | `ponder.anchors.bravaisSeam.toolsQuick` |
+| `bravais-seam` | `bravais-seam-tools` | 右下角的牆面工具 | `ponder.captions.bravaisSeam.toolsVolume` | 中間是音量，和播放條上的是同一份；點左邊的圖示靜音。 | toolsVolume：音量 | `ponder.anchors.bravaisSeam.toolsVolume` |
+| `bravais-seam` | `bravais-seam-tools` | 右下角的牆面工具 | `ponder.captions.bravaisSeam.toolsAppearance` | 最下面是牆面外觀：透光在三檔之間輪換，還有海報疊色和開燈 / 關燈。向左滑這顆按鈕，直接開啟命令面板。 | toolsAppearance：牆面外觀 | `ponder.anchors.bravaisSeam.toolsAppearance` |
+| `bravais-wall` | `bravais-wall-structure` | 一面牆，一道縫 | `ponder.captions.bravaisWall.intro` | Bravais 把資料庫鋪成一面牆：歌單、專輯、歌手和歌曲都是牆上的磁貼。開啟、返回、過濾都不翻頁，只是給牆上的位置換內容。 | wall：磁貼牆 | `ponder.anchors.bravaisWall.wall` |
+| `bravais-wall` | `bravais-wall-structure` | 一面牆，一道縫 | `ponder.captions.bravaisWall.seam` | 中間裂開的那道縫是資訊條，頁籤、標題、過濾和各種操作都在裡面，它另有一篇教程。 | seam：資訊條 | `ponder.anchors.bravaisWall.seam` |
+| `bravais-wall` | `bravais-wall-structure` | 一面牆，一道縫 | `ponder.captions.bravaisWall.entrance` | 換首頁頁籤、換來源，或者從別處回到資料庫時，整面牆先抬起退場，再從左上角一波一波落回新內容。 | wall：磁貼牆 | `ponder.anchors.bravaisWall.wall` |
+| `bravais-wall` | `bravais-wall-pan` | 拖動與滾輪 | `ponder.captions.bravaisWall.pan` | 按住牆面拖動，鬆手後會順著速度再滑一段；橫著拖時，縫跟著牆一起走。首頁和普通開啟的集合是無限牆，內容不夠就迴圈鋪開，往哪邊都拖不到頭。 | wall：磁貼牆 | `ponder.anchors.bravaisWall.wall` |
+| `bravais-wall` | `bravais-wall-pan` | 拖動與滾輪 | `ponder.captions.bravaisWall.wheel` | 滑鼠滾輪也是平移：每一格平滑地滑過去，連著滾會疊成一段；按住 Shift 滾是橫向。觸控板不做平滑，直接跟手。 | wall：磁貼牆 | `ponder.anchors.bravaisWall.wall` |
+| `bravais-wall` | `bravais-wall-pan` | 拖動與滾輪 | `ponder.captions.bravaisWall.finite` | 在資訊條裡過濾時，牆會收成有限牆：結果不再迴圈重複，拖到盡頭就停住。清空過濾後，牆再翻回無限牆。 | pannedSeam：資訊條 | `ponder.anchors.bravaisWall.seam` |
+| `bravais-wall` | `bravais-wall-tiles` | 認出磁貼的種類 | `ponder.captions.bravaisWall.song` | 歌曲是滿版海報，左上角是它的序號。 | song：歌曲 | `ponder.anchors.bravaisWall.song` |
+| `bravais-wall` | `bravais-wall-tiles` | 認出磁貼的種類 | `ponder.captions.bravaisWall.collection` | 專輯、歌單和資料夾的右下角露出一疊錯開的頁邊，標籤寫成「種類 · 曲目數」，點開是一張曲目表。頁邊可以在設定裡關掉。 | collection：集合 | `ponder.anchors.bravaisWall.collection` |
+| `bravais-wall` | `bravais-wall-tiles` | 認出磁貼的種類 | `ponder.captions.bravaisWall.artist` | 歌手是雙色調人像，名字更大，沒有副標題。 | artist：歌手 | `ponder.anchors.bravaisWall.artist` |
+| `bravais-wall` | `bravais-wall-tiles` | 認出磁貼的種類 | `ponder.captions.bravaisWall.artistHover` | 指標停上去，或者鍵盤焦點落到它上面時，人像會恢復原來的顏色。 | artist：歌手 | `ponder.anchors.bravaisWall.artist` |
+| `bravais-wall` | `bravais-wall-tiles` | 認出磁貼的種類 | `ponder.captions.bravaisWall.special` | 我喜歡的音樂、私人 FM、全部歌曲這類特殊卡片，標籤換成強調色底，前面加一個小圖示。私人 FM 是電臺，點了直接開始播放，不會開啟新的一層。 | special：特殊集合 | `ponder.anchors.bravaisWall.special` |
+| `bravais-wall` | `bravais-wall-open` | 翻牌換層 | `ponder.captions.bravaisWall.open` | 點一張集合不會跳到新頁面：被點的那張原地變成新層的第 1 首（集合封面通常就是第一首的封面），其餘位置從它開始，一圈圈翻成新內容。 | origin：被點的集合 | `ponder.anchors.bravaisWall.origin` |
+| `bravais-wall` | `bravais-wall-open` | 翻牌換層 | `ponder.captions.bravaisWall.openSeam` | 縫不會合上，裡面的內容翻成這個集合的資訊條。 | seam：資訊條 | `ponder.anchors.bravaisWall.seam` |
+| `bravais-wall` | `bravais-wall-open` | 翻牌換層 | `ponder.captions.bravaisWall.back` | 返回時（資訊條裡的 ‹、Esc 或瀏覽器後退），牆從縫開始往兩邊翻回上一層，鍵盤焦點落回當初點的那張。 | origin：被點的集合 | `ponder.anchors.bravaisWall.origin` |
+| `bravais-wall` | `bravais-wall-focus` | 聚焦卡 | `ponder.captions.bravaisWall.expand` | 點一首歌不會馬上播放，它會在原地展開成一張大卡。讓位只發生在它所在的那一塊裡，塊外的磁貼一動不動。 | focusCard：聚焦卡 | `ponder.anchors.bravaisWall.focusCard` |
+| `bravais-wall` | `bravais-wall-focus` | 聚焦卡 | `ponder.captions.bravaisWall.queue` | 「加入佇列」把這首加進播放佇列，之後顯示「✓ 已在佇列」。 | focusQueue：加入佇列 | `ponder.anchors.bravaisWall.focusQueue` |
+| `bravais-wall` | `bravais-wall-focus` | 聚焦卡 | `ponder.captions.bravaisWall.play` | 播放鍵才會開始播放。播放之後去哪裡，由設定裡的「播放後進入的檢視」決定：視覺化播放頁、Lattice，或者留在原處。 | focusPlay：立即播放 | `ponder.anchors.bravaisWall.focusPlay` |
+| `bravais-wall` | `bravais-wall-focus` | 聚焦卡 | `ponder.captions.bravaisWall.current` | 正在播放的那張卡上，播放鍵變成暫停 / 繼續，旁邊多出一個「進入」按鈕，去播放頁或 Lattice。 | focusEnter：進入播放檢視 | `ponder.anchors.bravaisWall.focusEnter` |
+| `bravais-wall` | `bravais-wall-focus` | 聚焦卡 | `ponder.captions.bravaisWall.keep` | 從播放頁或 Lattice 回來，或者返回到這一層時，正在播放的那首會自己重新展開。按 Esc 或點空白牆面收起之後，就不再保持。 | focusCard：聚焦卡 | `ponder.anchors.bravaisWall.focusCard` |
+| `bravais-wall` | `bravais-wall-focus` | 聚焦卡 | `ponder.captions.bravaisWall.keyboard` | 用鍵盤也行：方向鍵移動焦點，Enter 展開，再按一次 Enter 播放，Shift + Enter 加入佇列，Esc 逐級收起。 | focusCard：聚焦卡 | `ponder.anchors.bravaisWall.focusCard` |
+| `bravais-wall` | `bravais-wall-look` | 透光與 Lattice | `ponder.captions.bravaisWall.tools` | 右下角是牆面工具：頂上一排是一次性的動作，中間是音量，下面是牆面外觀。 | toolsPanel：工具面板 | `ponder.anchors.bravaisWall.toolsPanel` |
+| `bravais-wall` | `bravais-wall-look` | 透光與 Lattice | `ponder.captions.bravaisWall.windows` | 「透光」在三檔之間輪換。部分透明時，每一塊裡固定有幾格是窗，透出下面的視覺化。內容不會被窗蓋住，只是跳過窗位往後排。 | window：窗 | `ponder.anchors.bravaisWall.window` |
+| `bravais-wall` | `bravais-wall-look` | 透光與 Lattice | `ponder.captions.bravaisWall.clear` | 全透明時，所有磁貼都是窗，只留下標題；展開的聚焦卡照常顯示封面。 | wall：磁貼牆 | `ponder.anchors.bravaisWall.wall` |
+| `bravais-wall` | `bravais-wall-look` | 透光與 Lattice | `ponder.captions.bravaisWall.solid` | 再點一次回到實色。實色和 Lattice 一致：牆完全蓋住播放頁，視覺化也不在後臺渲染。 | wall：磁貼牆 | `ponder.anchors.bravaisWall.wall` |
+| `bravais-wall` | `bravais-wall-look` | 透光與 Lattice | `ponder.captions.bravaisWall.lattice` | 頂上的「Lattice」（{{mod}} + B）把整面牆換成播放佇列：縫合上、窗關上，磁貼從起點向外翻成 Lattice 的海報。回來時反過來，正在播放的那首隨縫張開一起展開。 | wall：磁貼牆 | `ponder.anchors.bravaisWall.wall` |
+| `command-palette` | `command-palette-search` | 搜出來，回車執行 | `ponder.captions.commandPalette.type` | 命令是搜出來的，不是翻出來的。視窗一開就打字，它按名字、別名和關鍵詞一起篩；記不住全名，記得一半也找得到。 | input：輸入行 | `ponder.anchors.commandPalette.input` |
+| `command-palette` | `command-palette-search` | 搜出來，回車執行 | `ponder.captions.commandPalette.run` | ↑↓ 在結果裡移動，Enter 執行當前這條。最近用過的會排在前面，常用的那幾條越用越靠上。 | firstResult：當前結果 | `ponder.anchors.commandPalette.firstResult` |
+| `command-palette` | `command-palette-argument` | 給命令帶引數 | `ponder.captions.commandPalette.pill` | 需要引數的命令：輸入命令名後按空格，命令會收成標籤，繼續輸入引數。 | input：輸入行 | `ponder.anchors.commandPalette.input` |
+| `command-palette` | `command-palette-argument` | 給命令帶引數 | `ponder.captions.commandPalette.flags` | 帶標誌的命令在您輸入 -- 時會把自己的選項列出來。不必記有哪些標誌，輸入兩個減號就是在問它。 | results：結果列表 | `ponder.anchors.commandPalette.results` |
+| `command-palette` | `command-palette-execute-mode` | 冒號進執行模式 | `ponder.captions.commandPalette.executeEnter` | 視窗關閉且焦點不在輸入框時，按冒號進入執行模式；視窗開啟時，冒號只輸入到查詢框。 | input：輸入行 | `ponder.anchors.commandPalette.input` |
+| `command-palette` | `command-palette-execute-mode` | 冒號進執行模式 | `ponder.captions.commandPalette.executeKeys` | 進去之後一個鍵就是一條命令：r 打亂佇列、v 音量、o 設定、h 幫助。這些鍵互不構成字首，所以按完立即執行。 | results：結果列表 | `ponder.anchors.commandPalette.results` |
+| `custom-shortcut-settings` | `custom-shortcut-key` | Alt 是印死的，您挑的是字母 | `ponder.captions.customShortcut.alt` | 左邊固定為 Alt，右邊錄入字母。只支援 Alt + 字母。 | capAlt：Alt（固定） | `ponder.anchors.customShortcut.capAlt` |
+| `custom-shortcut-settings` | `custom-shortcut-key` | Alt 是印死的，您挑的是字母 | `ponder.captions.customShortcut.capture` | 點第二顆鍵帽開始錄入，下次按下的字母會繫結。修飾鍵忽略，按 Esc 取消。 | capKey：您按的那顆字母 | `ponder.anchors.customShortcut.capKey` |
+| `custom-shortcut-settings` | `custom-shortcut-key` | Alt 是印死的，您挑的是字母 | `ponder.captions.customShortcut.taken` | 已被佔用的字母不能繫結，紅字會說明原因。S、Ctrl+K 和其他命令的快捷鍵都算佔用。 | rejection：被退回的原因 | `ponder.anchors.customShortcut.rejection` |
+| `custom-shortcut-settings` | `custom-shortcut-key` | Alt 是印死的，您挑的是字母 | `ponder.captions.customShortcut.clear` | 錄上之後鍵帽旁邊會多一顆小小的 ✕，按它就把繫結清掉；在您重新錄一顆之前，這條快捷鍵什麼都不執行。 | clear：清除 | `ponder.anchors.customShortcut.clear` |
+| `custom-shortcut-settings` | `custom-shortcut-command` | 這份列表為什麼更短 | `ponder.captions.customShortcut.filtered` | 下拉框只列出可在所有頁面使用的命令；依賴特定頁面或面板的命令不會出現。 | commandList：在哪兒都成立的命令 | `ponder.anchors.customShortcut.commandList` |
+| `custom-shortcut-settings` | `custom-shortcut-command` | 這份列表為什麼更短 | `ponder.captions.customShortcut.goesQuiet` | 快捷鍵執行時還會再次檢查條件。命令失效或按鍵被佔用時，它不會改做別的事，只會失效。 | commandList：在哪兒都成立的命令 | `ponder.anchors.customShortcut.commandList` |
+| `folia-desktop` | `folia-desktop-wallpaper` | 桌布模式 | `ponder.captions.desktop.windowNormal` | 桌面版多出三項功能：視窗層級、系統托盤和遙控視窗。先從普通主視窗開始。 | mainWindow：主窗口 | `ponder.anchors.desktop.mainWindow` |
+| `folia-desktop` | `folia-desktop-wallpaper` | 桌布模式 | `ponder.captions.desktop.wallpaper` | 桌布模式會把視窗放到桌面底層，歌詞鋪在桌面上；鍵盤在此模式下不可用。 | page：桌面 | `ponder.anchors.desktop.page` |
+| `folia-desktop` | `folia-desktop-wallpaper` | 桌布模式 | `ponder.captions.desktop.wallpaperExit` | 所以退出桌布模式不能靠點視窗。走托盤選單裡的「桌布模式」，或者在命令窗口裡搜同一條命令。 | trayIcon：托盤圖示 | `ponder.anchors.desktop.trayIcon` |
+| `folia-desktop` | `folia-desktop-tray` | 系統托盤 | `ponder.captions.desktop.trayIcon` | 托盤圖示位於工作列角落。最小化到托盤後，主視窗不在工作列，但播放和媒體鍵仍正常。 | trayIcon：托盤圖示 | `ponder.anchors.desktop.trayIcon` |
+| `folia-desktop` | `folia-desktop-tray` | 系統托盤 | `ponder.captions.desktop.trayMenu` | 托盤選單可在不開啟主視窗的情況下顯示/隱藏視窗、開啟遙控視窗、設定透明和置頂等。桌布模式下，托盤是退出入口。 | trayMenu：托盤選單 | `ponder.anchors.desktop.trayMenu` |
+| `folia-desktop` | `folia-desktop-remote` | 遙控視窗 | `ponder.captions.desktop.remote` | 遙控視窗可從命令視窗或托盤開啟；主視窗最小化或進入桌布模式時仍可使用。 | remoteWindow：遙控視窗 | `ponder.anchors.desktop.remoteWindow` |
+| `folia-desktop` | `folia-desktop-remote` | 遙控視窗 | `ponder.captions.desktop.remoteChrome` | 遙控視窗有自己的置頂、透明、點選穿透、工作列圖示和自動隱藏設定，與主視窗互不影響。 | remoteWindow：遙控視窗 | `ponder.anchors.desktop.remoteWindow` |
+| `folia-shortcuts` | `help-page-shortcuts` | 四個最常用的快捷鍵 | `ponder.captions.onboarding.shortcutK` | {{mod}} + K 開啟命令視窗，功能和設定都可直接搜尋。 | page：命令面板 | `ponder.anchors.pages.commandPalette` |
+| `folia-shortcuts` | `help-page-shortcuts` | 四個最常用的快捷鍵 | `ponder.captions.onboarding.shortcutP` | {{mod}} + P 開啟播放佇列；輸入行可篩選，也支援 @artist: 等條件。 | page：命令面板 | `ponder.anchors.pages.commandPalette` |
+| `folia-shortcuts` | `help-page-shortcuts` | 四個最常用的快捷鍵 | `ponder.captions.onboarding.shortcutB` | {{mod}} + B 開啟 Lattice；已在 Lattice 時返回。 | page：命令面板 | `ponder.anchors.pages.commandPalette` |
+| `folia-shortcuts` | `help-page-shortcuts` | 四個最常用的快捷鍵 | `ponder.captions.onboarding.shortcutG` | Ctrl + G 就是剛才那一下：開啟當前頁面的思索教程。任何時候迷路了，先按它。 | page：命令面板 | `ponder.anchors.pages.commandPalette` |
+| `folia-transport` | `help-page-transport` | 不用切回來也能控制播放 | `ponder.captions.onboarding.mediaKeys` | Windows 用 SMTC，Linux 用 MPRIS；系統媒體鍵和媒體浮窗都可控制或顯示當前歌曲。 | page：播放器 | `ponder.anchors.pages.player` |
+| `folia-transport` | `help-page-transport` | 不用切回來也能控制播放 | `ponder.captions.onboarding.inAppTransport` | Space 播放/暫停，{{mod}} + ←/→ 切歌；播放頁 ←/→ 快退或快進 5 秒。更多操作用命令窗口。 | page：播放器 | `ponder.anchors.pages.player` |
+| `grid-action-button` | `grid-action-button-list` | 點一下開曲目列表 | `ponder.captions.gridActionButton.tap` | 集合頁和海報牆右下角都有這顆按鈕。點一下，曲目列表從右邊切進來 —— 這是它的第一個動作。 | button：右下角那顆按鈕 | `ponder.anchors.gridActionButton.button` |
+| `grid-action-button` | `grid-action-button-list` | 點一下開曲目列表 | `ponder.captions.gridActionButton.list` | 列表裡一行一首，點哪首播哪首。本地資料夾的列表頂上還多兩顆排序控制元件。 | listPanel：曲目列表 | `ponder.anchors.gridActionButton.list` |
+| `grid-action-button` | `grid-action-button-slide` | 往左滑是第二個動作 | `ponder.captions.gridActionButton.track` | 它背後還藏著一條向左的滑軌，平時看不見 —— 和播放頁右緣那顆手柄是同一個手勢。按住按鈕往左拖。 | track：隱藏的滑軌 | `ponder.anchors.gridActionButton.track` |
+| `grid-action-button` | `grid-action-button-slide` | 往左滑是第二個動作 | `ponder.captions.gridActionButton.slideTarget` | 鬆手後開啟本頁篩選，也可在設定 · 快捷操作中改為命令視窗。 | filterBar：本頁篩選 | `ponder.anchors.gridActionButton.slideTarget` |
+| `grid-page` | `grid-page-structure` | 頁頭的每個入口 | `ponder.captions.pages.gridHelp` | 左側齒輪開啟幫助頁；有新版本時，更新提示也會出現在這裡。Help 內仍可開啟版本更新說明和本頁 Ponder。 | help：Folia 與幫助入口 | `ponder.anchors.grid.help` |
+| `grid-page` | `grid-page-structure` | 頁頭的每個入口 | `ponder.captions.pages.gridTabs` | 中間頁籤切換歌單、電臺、專輯、本地庫、Navidrome 與 Stage。Lattice 圖示只在已有播放佇列時出現。 | tabs：內容來源頁籤 | `ponder.anchors.grid.tabs` |
+| `grid-page` | `grid-page-structure` | 頁頭的每個入口 | `ponder.captions.pages.gridSearchBox` | 右側是跨當前來源的歌曲搜尋。輸入後按 Enter 會進入搜尋工作臺；它不會篩選下方的集合海報。 | search：歌曲搜索 | `ponder.anchors.grid.search` |
+| `grid-page` | `grid-page-tabs` | 切換來源與專屬操作 | `ponder.captions.pages.gridTabResult` | 切換頁籤後，下方 3D 軌道會換成該來源的集合，並記住各來源最後聚焦的位置。 | tabs：內容來源頁籤 | `ponder.anchors.grid.tabs` |
+| `grid-page` | `grid-page-tabs` | 切換來源與專屬操作 | `ponder.captions.pages.gridSourceActions` | 這一組只在當前來源需要時出現，例如本地庫的匯入、重新整理和播放列表匯入，或伺服器庫的重新載入。 | sourceActions：來源專屬操作 | `ponder.anchors.grid.sourceActions` |
+| `grid-page` | `grid-page-cards` | 移動焦點並開啟集合 | `ponder.captions.pages.gridCardMove` | 拖動、滾輪或左右方向鍵移動軌道。點非中央海報只會把它移到中央，不會立刻開啟。 | shelf：3D 海報軌道 | `ponder.anchors.grid.shelf` |
+| `grid-page` | `grid-page-cards` | 移動焦點並開啟集合 | `ponder.captions.pages.gridCardOpen` | 再次點選中央海報，或按 Enter，才進入集合 GridView；底部文字始終描述當前中央海報。 | focusedCard：當前海報 | `ponder.anchors.grid.focusedCard` |
+| `grid-page` | `grid-page-map` | 用地圖總覽全部集合 | `ponder.captions.pages.gridMap` | 點頂部「全部」開啟 GridMap 查看所有集合；{{mod}} + F 或直接輸入可篩選集合。 | map：全部集合地圖 | `ponder.anchors.grid.map` |
+| `grid-page` | `grid-page-search` | 搜尋歌曲而不是篩選海報 | `ponder.captions.pages.gridSearchResult` | 提交右上角搜尋後會開啟獨立搜尋工作臺，結果按歌曲列出，可播放、開啟藝人/專輯或加入佇列。 | search：歌曲搜索 | `ponder.anchors.grid.search` |
+| `grid-page` | `grid-page-keyboard` | Grid3D 的全部頁面快捷鍵 | `ponder.captions.pages.gridCardKeys` | ← / → 切換中央海報，Enter 開啟當前集合；滾輪和水平拖動執行同樣的焦點移動。 | shelf：3D 海報軌道 | `ponder.anchors.grid.shelf` |
+| `grid-page` | `grid-page-keyboard` | Grid3D 的全部頁面快捷鍵 | `ponder.captions.pages.gridPageKeys` | Tab / Shift + Tab 切換頁籤；{{mod}} + K 命令；{{mod}} + B 進 Lattice（需有佇列）；Ctrl + G 本頁 Ponder。 | page：海報牆 | `ponder.anchors.pages.grid` |
+| `grid-palette-hotkey` | `grid-palette-hotkey-owner` | 網格上的 S 歸誰 | `ponder.captions.gridHotkey.off` | 在海報牆和集合頁，按字母直接篩選；預設按 S 也是篩選，不會開啟命令視窗。 | toggle：海報牆上用 S 鍵開啟命令視窗 | `ponder.anchors.gridHotkey.toggle` |
+| `grid-palette-hotkey` | `grid-palette-hotkey-owner` | 網格上的 S 歸誰 | `ponder.captions.gridHotkey.on` | 開啟後，S 用於開啟命令視窗，其他字母仍用於篩選。 | toggle：海報牆上用 S 鍵開啟命令視窗 | `ponder.anchors.gridHotkey.toggle` |
+| `grid-view-card-settings` | `grid-view-card-cover` | 封面怎麼佔這張卡 | `ponder.captions.gridStyle.fullBleed` | 全畫幅封面讓集合頁封面鋪滿卡片，歌名和歌手顯示在漸變遮罩上。 | fullBleed：全畫幅封面 | `ponder.anchors.gridViewCard.fullBleed` |
+| `grid-view-card-settings` | `grid-view-card-cover` | 封面怎麼佔這張卡 | `ponder.captions.gridStyle.squareCard` | 只有開啟全畫幅封面後才會顯示「正方形卡片」。開啟後卡片等寬等高，方形封面不會被裁切。 | square：正方形卡片 | `ponder.anchors.gridViewCard.square` |
+| `grid-view-card-settings` | `grid-view-card-falloff` | 離中心越遠，衰減到多少 | `ponder.captions.gridStyle.minScale` | 這條滑桿設定外圍卡片的最小縮放比例。調高更易辨認，調低縱深感更強。 | minScale：卡片最小尺寸 | `ponder.anchors.gridViewCard.minScale` |
+| `grid-view-card-settings` | `grid-view-card-falloff` | 離中心越遠，衰減到多少 | `ponder.captions.gridStyle.minOpacity` | 同理，這條是「最多淡到多少」。兩條一起決定了這片網格看起來是平鋪的還是有縱深的。 | minOpacity：卡片最小透明度 | `ponder.anchors.gridViewCard.minOpacity` |
+| `grid-view-card-settings` | `grid-view-card-falloff` | 離中心越遠，衰減到多少 | `ponder.captions.gridStyle.falloffReset` | 調亂了按這顆恢復預設衰減。它只復位那兩條滑桿，封面形狀那兩個開關不受影響。 | reset：恢復預設衰減 | `ponder.anchors.gridViewCard.reset` |
+| `grid-view-edit-mode` | `grid-view-edit-mode-cards` | 進去之後卡片變成什麼樣 | `ponder.captions.gridViewEdit.normalCard` | 常態下卡片底部有兩顆：左邊圓的是播放，右邊那顆是把這首加進佇列。點卡片本身不播放，只是把它移到中央。 | actions：播放與加入佇列 | `ponder.anchors.gridViewCards.actions` |
+| `grid-view-edit-mode` | `grid-view-edit-mode-cards` | 進去之後卡片變成什麼樣 | `ponder.captions.gridViewEdit.editCard` | 編輯模式下按鈕移到右上角的紅叉，點選立即移除歌曲，不會彈確認框。 | removeBadge：移除 | `ponder.anchors.gridViewCards.remove` |
+| `grid-view-edit-mode` | `grid-view-edit-mode-rename` | 改名什麼時候才算數 | `ponder.captions.gridViewEdit.rename` | 本地和 Navidrome 歌單的改名會在退出編輯模式時提交；中途按 Esc 或關閉頁面會丟失改動。 | page：集合頁網格 | `ponder.anchors.gridViewCards.page` |
+| `grid-view-edit-mode` | `grid-view-edit-mode-rename` | 改名什麼時候才算數 | `ponder.captions.gridViewEdit.onlinePlaylist` | 線上的自有歌單走的是另一條路：它是就地編輯，改一下算一下，沒有「退出時提交」這個步驟。同一顆按鈕，兩種來源兩種行為。 | cards：歌曲卡片 | `ponder.anchors.gridViewCards.cards` |
+| `grid-view-page` | `grid-view-page-structure` | 集合頁的完整結構 | `ponder.captions.pages.gridViewBack` | 左上角返回按鈕退出當前集合，並清理這次進入使用的導航記錄。Esc 在沒有更內層狀態時也會返回。 | back：返回上一級 | `ponder.anchors.gridView.back` |
+| `grid-view-page` | `grid-view-page-structure` | 集合頁的完整結構 | `ponder.captions.pages.gridViewTitle` | 中央標題顯示集合名稱和說明。有資訊面板的集合可點選標題，展開或收起左側詳情。 | title：集合標題與資訊開關 | `ponder.anchors.gridView.title` |
+| `grid-view-page` | `grid-view-page-structure` | 集合頁的完整結構 | `ponder.captions.pages.gridViewCards` | 歌曲以可拖動的蜂窩網格鋪開；這不是規則行列列表，卡片位置會圍繞當前焦點重新組織。 | cards：蜂窩歌曲網格 | `ponder.anchors.gridView.cards` |
+| `grid-view-page` | `grid-view-page-navigation` | 拖動與鍵盤移動 | `ponder.captions.pages.gridViewPan` | 在空白處拖動整片蜂窩網格；觸控式螢幕同樣可拖。卡片內的按鈕和藝人/專輯連結不會誤觸發平移。 | cards：蜂窩歌曲網格 | `ponder.anchors.gridView.cards` |
+| `grid-view-page` | `grid-view-page-navigation` | 拖動與鍵盤移動 | `ponder.captions.pages.gridViewFocus` | 方向鍵按空間方向尋找相鄰卡片並把它帶入焦點；當前焦點也會被記住，返回後不會跳回開頭。 | card：當前歌曲卡片 | `ponder.anchors.gridView.card` |
+| `grid-view-page` | `grid-view-page-info` | 集合信息和批量操作 | `ponder.captions.pages.gridViewInfo` | 點選標題開啟資訊面板：封面、建立者和說明在上方，全部播放、加入佇列以及編輯、重掃、匯出等來源專屬動作在下方。 | info：集合資訊與批次操作 | `ponder.anchors.gridView.info` |
+| `grid-view-page` | `grid-view-page-filter` | 篩選當前集合 | `ponder.captions.pages.gridViewFilter` | {{mod}} + F 或直接輸入開啟篩選；--play 播放結果，--add 加入佇列；Esc 清空並關閉。 | filter：本頁篩選 | `ponder.anchors.gridView.filter` |
+| `grid-view-page` | `grid-view-page-activate` | 開啟或播放卡片 | `ponder.captions.pages.gridViewActivate` | 點卡片只會把它移到中央；播放用卡片上的播放鍵，旁邊是加入佇列。編輯模式下改為右上角的移除按鈕。 | card：當前歌曲卡片 | `ponder.anchors.gridView.card` |
+| `grid-view-page` | `grid-view-page-activate` | 開啟或播放卡片 | `ponder.captions.pages.gridViewKeys` | Enter 啟用當前卡片；Esc 依次關閉內層狀態、清除焦點，最後返回上一級。 | card：當前歌曲卡片 | `ponder.anchors.gridView.card` |
+| `grid3d-card-style` | `grid3d-card-style-options` | 兩種卡片長什麼樣 | `ponder.captions.gridStyle.grid3dImage` | 「純圖片封面」讓整張卡就是一張封面，歌單名壓在封面底部的漸變裡。 | optionImage：純圖片封面 | `ponder.anchors.grid3dCardStyle.image` |
+| `grid3d-card-style` | `grid3d-card-style-options` | 兩種卡片長什麼樣 | `ponder.captions.gridStyle.grid3dCard` | 「拍立得卡片」是預設的樣子：封面縮到上半部，下面留一條邊寫名稱；封面不裁切，但每屏能放的卡片更少。 | optionCard：拍立得卡片 | `ponder.anchors.grid3dCardStyle.card` |
+| `help-page` | `help-page-overview` | 思索複雜操作和元件 | `ponder.captions.onboarding.overviewCtrlG` | 第一步：在任何頁面按下 Ctrl + G，就能開啟這一頁的思索。 | page：一頁介面 | `ponder.anchors.onboarding.page` |
+| `help-page` | `help-page-overview` | 思索複雜操作和元件 | `ponder.captions.onboarding.overviewWholePage` | 思索會一步一步講解當前頁面：上面有什麼，各在哪裡，可以怎麼操作。您現在看的就是一段思索。 | page：一頁介面 | `ponder.anchors.onboarding.page` |
+| `help-page` | `help-page-overview` | 思索複雜操作和元件 | `ponder.captions.onboarding.overviewHover` | 第二步：有些按鈕和元件比較複雜。把指標停在上面，旁邊會出現思索提示。 | capsule：懸停提示 | `ponder.anchors.onboarding.capsule` |
+| `help-page` | `help-page-overview` | 思索複雜操作和元件 | `ponder.captions.onboarding.overviewHold` | 第三步：看到提示后，按住 G 不放。進度走滿後，會開啟這個元件的思索；提前鬆手則取消。 | page：一頁介面 | `ponder.anchors.onboarding.page` |
+| `help-page` | `help-page-overview` | 思索複雜操作和元件 | `ponder.captions.onboarding.overviewSettings` | 不需要這些提示時，可以在設定中關閉。點下方按鈕可直接開啟設定。 | page：一頁介面 | `ponder.anchors.onboarding.page` |
+| `help-page` | `help-page-command-palette` | 命令面板 | `ponder.captions.onboarding.overviewCommandPalette` | 在任何界面，按 Ctrl + K 撥出命令面板。命令面板是應用的主要操作方式。使用命令面板可以在任何頁面進行常用功能調整。 | input：輸入行 | `ponder.anchors.commandPalette.input` |
+| `help-page` | `help-page-command-examples` | 常用操作示例 | `ponder.captions.onboarding.overviewExampleVolume` | 例如在任何地方調節音量。 | volume：音量面板 | `ponder.anchors.playerBar.volumeSurface` |
+| `help-page` | `help-page-command-examples` | 常用操作示例 | `ponder.captions.onboarding.overviewExampleQueue` | 或者拉起佇列搜尋。 | queueSearch：佇列視窗 | `ponder.anchors.queueCommand.panel` |
+| `help-page` | `help-page-command-examples` | 常用操作示例 | `ponder.captions.onboarding.overviewExampleFilter` | 或者直接對當前歌單進行二次檢索，然後送入播放佇列。 | playlistFilter：集合網格 | `ponder.anchors.pages.gridView` |
+| `help-page` | `help-page-docs` | 官方文件 | `ponder.captions.onboarding.overviewDocs` | 更多功能和說明，請檢視官方文件站點了解。 | page：一頁介面 | `ponder.anchors.onboarding.page` |
+| `import-export-settings` | `import-export-scope` | 它到底帶走了什麼 | `ponder.captions.importExport.scope` | 匯出外觀設定：主題、歌詞動畫、渲染引數、字幕、字型、背景和卡片。 | copy：這一組做什麼 | `ponder.anchors.importExport.copy` |
+| `import-export-settings` | `import-export-scope` | 它到底帶走了什麼 | `ponder.captions.importExport.notBackup` | 它只備份外觀：主題、歌詞動畫、渲染引數、字幕、字型、背景和卡片。歌單、曲庫、播放設定、快捷鍵和帳號不在裡面。 | panel：設定 · 備份與匯入 | `ponder.anchors.importExport.panel` |
+| `import-export-settings` | `import-export-export` | 匯出 | `ponder.captions.importExport.themeChoice` | 匯出前選擇是否帶主題：AI 主題、自定義主題，或不包含主題。只想分享視覺設定時選「不包含主題」。 | themeChips：帶哪個主題 | `ponder.anchors.importExport.themeChips` |
+| `import-export-settings` | `import-export-export` | 匯出 | `ponder.captions.importExport.clipboard` | 兩個按鈕都是複製：一個複製短碼，一個複製可讀 JSON。兩者都是完整配置。 | exportButtons：複製出去 | `ponder.anchors.importExport.exportButtons` |
+| `import-export-settings` | `import-export-export` | 匯出 | `ponder.captions.importExport.paste` | 匯入走的是同一個框的反方向：把別人那串碼粘進來，右邊那顆匯入就亮了。 | textarea：配置文本 | `ponder.anchors.importExport.textarea` |
+| `import-export-settings` | `import-export-confirm` | 匯入會先問過您 | `ponder.captions.importExport.plan` | 匯入前會按組列出變更，並顯示修改前後的值。每一項都可以單獨取消。 | dialogGroups：按組列出的改動 | `ponder.anchors.importExport.dialogGroups` |
+| `import-export-settings` | `import-export-confirm` | 匯入會先問過您 | `ponder.captions.importExport.derived` | 有些改動不會寫在配置裡，但會隨匯入發生：例如切到自定義主題、刪除已上傳字型。它們不能單獨取消，只能取消對應的主改動。 | dialogDerived：您沒挑、卻會被改掉的 | `ponder.anchors.importExport.dialogDerived` |
+| `lattice-chrome` | `lattice-chrome-layout` | 這條控制條上有什麼 | `ponder.captions.latticeChrome.intro` | 在牆上展開一張海報，它底部會長出一條播放控制。這條只屬於展開的那張卡，收起來就沒有了。 | chrome：播放控制條 | `ponder.anchors.latticeChrome.chrome` |
+| `lattice-chrome` | `lattice-chrome-layout` | 這條控制條上有什麼 | `ponder.captions.latticeChrome.playAndSeek` | 最左邊是播放 / 暫停：這張卡不是當前歌曲時，按它是從這首開始播。底下那條進度條可以直接拖動跳轉。 | play：播放 / 暫停 | `ponder.anchors.latticeChrome.play` |
+| `lattice-chrome` | `lattice-chrome-layout` | 這條控制條上有什麼 | `ponder.captions.latticeChrome.openPlayer` | 右端那個斜箭頭回到播放頁。海報上的其它位置是選中和展開，只有這裡會離開 Lattice。 | openPlayer：回到播放頁 | `ponder.anchors.latticeChrome.openPlayer` |
+| `lattice-chrome` | `lattice-chrome-shared-slots` | 中間兩個和底欄是同一份 | `ponder.captions.latticeChrome.ends` | 中間四個按鈕，兩端固定是上一首和下一首 —— 這兩個位置不可配置。 | prev：上一首 | `ponder.anchors.latticeChrome.prev` |
+| `lattice-chrome` | `lattice-chrome-shared-slots` | 中間兩個和底欄是同一份 | `ponder.captions.latticeChrome.sharedSlots` | 中間那兩個不是另一套按鈕，就是底部控制條右邊那兩個槽位的同一份：同一個動作、同一個圖示、同一套可用性判斷。 | slotPrimary：第一個槽位 | `ponder.anchors.latticeChrome.slotPrimary` |
+| `lattice-chrome` | `lattice-chrome-shared-slots` | 中間兩個和底欄是同一份 | `ponder.captions.latticeChrome.swap` | 所以在設定裡把底欄的槽位換掉，這裡也跟著變 —— 不需要、也沒有第二個地方再配一遍。 | slotPrimary：第一個槽位 | `ponder.anchors.latticeChrome.slotPrimary` |
+| `lattice-chrome` | `lattice-chrome-bottom-bar` | 卡片看不見時底欄頂上來 | `ponder.captions.latticeChrome.onlyWhenVisible` | 這條控制條只在展開的海報上。海報沒展開，或者展開的那張被滾出了視口，它就不在螢幕上。 | chrome：播放控制條 | `ponder.anchors.latticeChrome.chrome` |
+| `lattice-chrome` | `lattice-chrome-bottom-bar` | 卡片看不見時底欄頂上來 | `ponder.captions.latticeChrome.barShows` | 這時候底部控制條會自己頂上來：正在播的那首海報一離開視口，它就出現；滾回去看得見了，它又收起。播放控制不會真的消失。 | bottomBar：底部控制條 | `ponder.anchors.latticeChrome.bottomBar` |
+| `lattice-page` | `lattice-page-structure` | 佇列牆、返回與工具 | `ponder.captions.pages.latticeWall` | Lattice 將佇列鋪成不規則海報牆，同一首歌可重複出現；當前歌曲顯示編號和狀態。 | wall：播放佇列海報牆 | `ponder.anchors.lattice.wall` |
+| `lattice-page` | `lattice-page-structure` | 佇列牆、返回與工具 | `ponder.captions.pages.latticeBack` | 左上角返回；{{mod}} + B 關閉 Lattice。Esc 先收起展開內容或清除焦點，再按一次返回。 | back：返回 | `ponder.anchors.lattice.back` |
+| `lattice-page` | `lattice-page-navigation` | 在無限牆上移動焦點 | `ponder.captions.pages.latticePan` | 在牆面拖動或滾輪平移相機，海報會隨視口動態出現；拖動結束後的慣性不會改變播放佇列順序。 | wall：播放佇列海報牆 | `ponder.anchors.lattice.wall` |
+| `lattice-page` | `lattice-page-navigation` | 在無限牆上移動焦點 | `ponder.captions.pages.latticeFocusKeys` | 方向鍵從視口中央選擇最近海報，再按空間方向移動焦點，並自動平移相機讓目標可見。 | pannedPoster：佇列海報 | `ponder.anchors.lattice.poster` |
+| `lattice-page` | `lattice-page-poster` | 展開海報並控制播放 | `ponder.captions.pages.latticePosterOpen` | 點選或按 Enter 展開海報。當前歌曲展開後顯示同步歌詞；其他歌曲展開後顯示標題與播放入口，佇列本身不會被重排。 | expanded：展開的歌曲 | `ponder.anchors.lattice.expanded` |
+| `lattice-page` | `lattice-page-poster` | 展開海報並控制播放 | `ponder.captions.pages.latticeChrome` | 展開海報顯示播放、額外槽位、時間、進度和返回 Player；觸屏點海報，鍵盤按 Space 顯示或隱藏控制條。 | chrome：播放控制 | `ponder.anchors.lattice.chrome` |
+| `lattice-page` | `lattice-page-tools` | 定位、佇列與燈光 | `ponder.captions.pages.latticeTools` | 右下角工具和資料庫牆是同一套：頂上一排圖示是聚焦當前歌曲、打亂佇列、生成主題、播放佇列、回到主頁和前往播放頁，下面是音量、切歌時自動跟隨、燈光開關與快捷鍵說明；向左滑這個按鈕會開啟命令面板。 | toolsPanel：工具面板 | `ponder.anchors.lattice.toolsPanel` |
+| `lattice-page` | `lattice-page-tools` | 定位、佇列與燈光 | `ponder.captions.pages.latticeLights` | 燈光關閉後海報退暗，只保留必要層次；這是顯示設定，不會暫停播放或修改佇列。 | wall：播放佇列海報牆 | `ponder.anchors.lattice.wall` |
+| `lattice-page` | `lattice-page-keyboard` | Lattice 的完整鍵盤操作 | `ponder.captions.pages.latticePosterKeys` | 收起時 Enter/Space 展開；展開後 Enter 播放/暫停，Space 顯示控制，Esc 收起。 | poster：佇列海報 | `ponder.anchors.lattice.poster` |
+| `lattice-page` | `lattice-page-keyboard` | Lattice 的完整鍵盤操作 | `ponder.captions.pages.latticePageKeys` | : + C 當前歌曲；{{mod}} + P 佇列；{{mod}} + B 返回；{{mod}} + K 命令；方向鍵移動。 | page：Lattice | `ponder.anchors.pages.lattice` |
+| `lattice-style-settings` | `lattice-style-tint` | 暗角與海報疊色 | `ponder.captions.gridStyle.latticeVignette` | 「邊緣暗角」在佇列拼貼頁面四周壓一層淡淡的暗，把視線收到中間的海報上。它只是顯示效果，不影響佇列本身。 | vignette：邊緣暗角 | `ponder.anchors.latticeStyle.vignette` |
+| `lattice-style-settings` | `lattice-style-tint` | 暗角與海報疊色 | `ponder.captions.gridStyle.latticeTint` | 「海報聚焦疊色」會讓播放中、聚焦和懸停的海報更醒目。關閉後，疊色強度和自定義顏色那幾行也會隱藏。 | tint：海報聚焦疊色 | `ponder.anchors.latticeStyle.tint` |
+| `lattice-style-settings` | `lattice-style-tint` | 暗角與海報疊色 | `ponder.captions.gridStyle.latticeIntensity` | 開啟之後下面才有「疊色強度」。它是百分比：調到 0 等於沒疊色，調高普通海報越暗、正在播的那張越突出。 | intensity：疊色強度 | `ponder.anchors.latticeStyle.intensity` |
+| `lattice-style-settings` | `lattice-style-custom-color` | 換成一個固定顏色 | `ponder.captions.gridStyle.latticeCustomColor` | 預設的疊色是從當前主題算出來的漸變，會跟著換主題一起變。開啟「強制使用自定義顏色」就把它釘死成一個顏色，主題怎麼換都不動。 | customColor：強制使用自定義顏色 | `ponder.anchors.latticeStyle.customColor` |
+| `lattice-style-settings` | `lattice-style-custom-color` | 換成一個固定顏色 | `ponder.captions.gridStyle.latticePicker` | 開了它，下面才出現取色器。拖動時海報牆即時跟著變，鬆手才真正存下來。 | picker：取色器 | `ponder.anchors.latticeStyle.picker` |
+| `local-folder-actions` | `local-folder-actions-list` | 這一列有什麼取決於您開啟的是什麼 | `ponder.captions.localFolderActions.conditional` | 操作欄隨本地集合型別變化：資料夾可重掃和整理歌曲資訊，本地歌單可匯出，本地專輯或藝術家可編輯實體。 | panel：來源專屬動作 | `ponder.anchors.localFolderActions.panel` |
+| `local-folder-actions` | `local-folder-actions-list` | 這一列有什麼取決於您開啟的是什麼 | `ponder.captions.localFolderActions.playAll` | 最上面兩顆任何集合都有：全部播放和加入佇列。頁面上開著篩選時，它們作用於篩出來的那些，按鈕文字會寫出條數。 | playAll：全部播放 | `ponder.anchors.localFolderActions.playAll` |
+| `local-folder-actions` | `local-folder-actions-maintenance` | 重掃與整理歌曲資訊 | `ponder.captions.localFolderActions.reimport` | 重新匯入會增量掃描資料夾：新增、更新和移除分別處理，不會重建已有記錄。 | reimport：重新匯入 | `ponder.anchors.localFolderActions.reimport` |
+| `local-folder-actions` | `local-folder-actions-maintenance` | 重掃與整理歌曲資訊 | `ponder.captions.localFolderActions.organize` | 「整理歌曲資訊」開啟的是這個資料夾的批次改 tag 面板 —— 一次處理整個資料夾，不是一首一首改。 | organize：整理歌曲信息 | `ponder.anchors.localFolderActions.organize` |
+| `local-folder-actions` | `local-folder-actions-delete` | 紅色那顆會刪東西 | `ponder.captions.localFolderActions.remove` | 最下面這顆紅的把這個資料夾從曲庫裡移除。它不刪磁碟上的檔案，但曲庫裡這些歌的記錄、以及它們在歌單裡的位置都會跟著沒。 | remove：從曲庫移除 | `ponder.anchors.localFolderActions.remove` |
+| `local-folder-actions` | `local-folder-actions-delete` | 紅色那顆會刪東西 | `ponder.captions.localFolderActions.confirm` | 刪除前會確認；根資料夾和子資料夾的影響範圍不同，確認框會說明。 | panel：來源專屬動作 | `ponder.anchors.localFolderActions.panel` |
+| `local-grid-controls` | `local-grid-controls-sources` | 資料夾、專輯、藝術家與本地歌單 | `ponder.captions.localGridControls.sources` | 這一排在本地曲庫內部切換資料夾、專輯、藝術家和本地歌單。它換的是 Grid3D 軌道里的集合型別，不是切換線上音樂來源。 | tabs：本地集合型別 | `ponder.anchors.localGridControls.tabs` |
+| `local-grid-controls` | `local-grid-controls-sources` | 資料夾、專輯、藝術家與本地歌單 | `ponder.captions.localGridControls.foldersAndPlaylists` | 「資料夾」保留匯入時的目錄結構；「歌單」是 Folia 儲存在本地的歌單，和線上歌單、Navidrome 歌單彼此獨立。 | playlists：本地歌單 | `ponder.anchors.localGridControls.playlists` |
+| `local-grid-controls` | `local-grid-controls-maintenance` | 匯入與重新整理本地曲庫 | `ponder.captions.localGridControls.imports` | 「匯入資料夾」從目錄加入音樂；「匯入歌單」讀取 M3U/M3U8，並用 Folia 能解析到的曲目建立本地歌單。 | imports：匯入檔案 | `ponder.anchors.localGridControls.imports` |
+| `local-grid-controls` | `local-grid-controls-maintenance` | 匯入與重新整理本地曲庫 | `ponder.captions.localGridControls.refresh` | 「重新整理」重新掃描已經匯入的根目錄，找出新增、變化和丟失的檔案；它不會再複製一份曲庫。 | refresh：刷新曲庫 | `ponder.anchors.localGridControls.refresh` |
+| `local-grid-map-directory-tree` | `local-grid-map-directory-hierarchy` | 目錄層級 | `ponder.captions.localGridMapDirectory.hierarchy` | 這裡按匯入時的目錄重建層級。縮排代表巢狀；只有單個子目錄的長鏈會壓縮顯示，分叉點和直接包含歌曲的目錄仍會單獨列出。 | tree：目錄樹 | `ponder.anchors.localGridMap.tree` |
+| `local-grid-map-directory-tree` | `local-grid-map-directory-hierarchy` | 目錄層級 | `ponder.captions.localGridMapDirectory.expand` | 箭頭只展開或收起子目錄，不會改變選擇。標題欄裡的加寬按鈕能給較深的路徑更多橫向空間。 | expand：展開目錄 | `ponder.anchors.localGridMap.expand` |
+| `local-grid-map-directory-tree` | `local-grid-map-directory-selection` | 選擇子樹或僅直屬曲目 | `ponder.captions.localGridMapDirectory.selection` | 有子目錄的資料夾會在三種狀態間迴圈：整個子樹、全部不選、只選這個目錄直屬的曲目。葉子目錄只有全選與不選。數量以當前篩選後的地圖為準。 | checkbox：選擇狀態 | `ponder.anchors.localGridMap.checkbox` |
+| `local-grid-map-directory-tree` | `local-grid-map-directory-selection` | 選擇子樹或僅直屬曲目 | `ponder.captions.localGridMapDirectory.rootActions` | 匯入根目錄還帶維護操作：重掃該根目錄、恢復被忽略的目錄，或從曲庫移除根目錄。移除曲庫記錄不會刪除磁碟上的音訊檔案。 | rootActions：根目錄維護操作 | `ponder.anchors.localGridMap.rootActions` |
+| `local-grid-map-page` | `local-grid-map-structure` | 本地集合地圖 | `ponder.captions.localGridMap.page` | 這是本地曲庫的 GridMap。它把當前分類裡的資料夾、專輯、藝術家或本地歌單鋪成一張蜂窩地圖，而不是隻看 Grid3D 的單條軌道。 | cards：本地集合 | `ponder.anchors.localGridMap.cards` |
+| `local-grid-map-page` | `local-grid-map-structure` | 本地集合地圖 | `ponder.captions.localGridMap.cards` | 拖動或滾輪可在地圖上移動。點一張卡會回到 Grid3D 並聚焦它；啟用卡片則直接進入該集合。 | cards：本地集合 | `ponder.anchors.localGridMap.cards` |
+| `local-grid-map-page` | `local-grid-map-batch` | 選擇集合並操作其中曲目 | `ponder.captions.localGridMap.openPanel` | 資料夾、專輯和藝術家地圖可點選中央標題開啟批次選擇：資料夾顯示目錄樹，專輯和藝術家顯示扁平列表；本地歌單地圖只提供瀏覽。 | panel：批次選擇面板 | `ponder.anchors.localGridMap.panel` |
+| `local-grid-map-page` | `local-grid-map-batch` | 選擇集合並操作其中曲目 | `ponder.captions.localGridMap.batchActions` | 面板會把選中的集合換算成曲目。可以播放、加入佇列、建立本地歌單；在資料夾地圖裡還可移除選中的曲庫記錄。 | actions：操作所選曲目 | `ponder.anchors.localGridMap.actions` |
+| `local-grid-map-page` | `local-grid-map-filter` | 篩選與返回 | `ponder.captions.localGridMap.filter` | {{mod}} + F 或直接輸入可篩選地圖。批次選擇與目錄樹會跟隨篩選後的卡片，所以操作只作用於當前可見的選擇。 | cards：本地集合 | `ponder.anchors.localGridMap.cards` |
+| `local-grid-map-page` | `local-grid-map-filter` | 篩選與返回 | `ponder.captions.localGridMap.back` | 返回會關閉 GridMap，回到進入前的本地 Grid3D 分類和焦點位置。 | back：返回 Grid3D | `ponder.anchors.localGridMap.back` |
+| `local-library-watch` | `local-library-watch-roots` | 監視列表與失效的那一行 | `ponder.captions.libraryWatch.enable` | 開啟後，Folia 會監視已匯入的本地資料夾並自動增量掃描。 | enable：自動掃描 | `ponder.anchors.libraryWatch.enable` |
+| `local-library-watch` | `local-library-watch-roots` | 監視列表與失效的那一行 | `ponder.captions.libraryWatch.roots` | 開關底下才展開這張列表，一行一個被監視的根資料夾，下面那行小字是它的真實路徑。 | roots：監視中的資料夾 | `ponder.anchors.libraryWatch.roots` |
+| `local-library-watch` | `local-library-watch-roots` | 監視列表與失效的那一行 | `ponder.captions.libraryWatch.warning` | 眼睛表示監視正常；黃色三角表示路徑或許可權有問題，資料夾已停止自動掃描。 | roots：監視中的資料夾 | `ponder.anchors.libraryWatch.roots` |
+| `local-library-watch` | `local-library-watch-roots` | 監視列表與失效的那一行 | `ponder.captions.libraryWatch.recheck` | 看到三角就按右邊這顆「重新檢查資料夾」，它會重新掛一遍所有匯入過的資料夾。旁邊那行小字是上一次自動掃描的時間。 | recheck：重新檢查資料夾 | `ponder.anchors.libraryWatch.recheck` |
+| `local-metadata-match` | `local-metadata-match-reveal` | 三重條件才出現的一顆鉛筆 | `ponder.captions.localMetadata.conditions` | 手動匹配只在當前卡片是本地歌曲、且指標停在歌名上時顯示。 | card：當前卡片 | `ponder.anchors.gridViewCards.card` |
+| `local-metadata-match` | `local-metadata-match-reveal` | 三重條件才出現的一顆鉛筆 | `ponder.captions.localMetadata.pencil` | 滿足之後它浮在歌名右端，只有 65% 不透明度。點開是手動匹配面板，重新給這首歌挑一份正確的標題、歌手和專輯。 | pencil：手動匹配 | `ponder.anchors.gridViewCards.pencil` |
+| `local-track-sorting` | `local-track-sorting-fields` | 只有本地資料夾能排序 | `ponder.captions.localTrackSorting.whereOnly` | 排序控制元件只對本地資料夾顯示；其他來源的順序由來源決定。 | sortMenu：排序方式 | `ponder.anchors.localTrackList.sortMenu` |
+| `local-track-sorting` | `local-track-sorting-fields` | 只有本地資料夾能排序 | `ponder.captions.localTrackSorting.fields` | 排序方式三選一：檔名、檔案修改時間、專輯內音軌號。選好之後存在本地，換一個資料夾進去還是這個排法。 | menu：排序選單 | `ponder.anchors.localTrackList.menu` |
+| `local-track-sorting` | `local-track-sorting-fields` | 只有本地資料夾能排序 | `ponder.captions.localTrackSorting.direction` | 左邊那顆切升序和降序，和排序方式各自獨立。 | direction：升序 / 降序 | `ponder.anchors.localTrackList.direction` |
+| `lyric-export` | `lyric-export-scope` | 匯出哪些、哪一份 | `ponder.captions.lyricExport.whatItIs` | 這一頁把本機已有的歌詞打成一個 zip，不聯網下載新的歌詞。 | card：匯出選項 | `ponder.anchors.lyricExport.card` |
+| `lyric-export` | `lyric-export-scope` | 匯出哪些、哪一份 | `ponder.captions.lyricExport.effective` | 線上快取是播放過的線上歌曲，匯出的是播放時實際顯示的版本，您匯入或手動匹配的優先。本地曲庫只匯出線上匹配到的歌詞：檔案按音訊檔名命名，按原目錄結構放在 zip 的 local 資料夾裡，解壓到曲庫所在的上一級目錄，就會落在每首歌旁邊。純音樂和沒有歌詞的歌曲會跳過，並寫進 manifest.json。 | scope：匯出範圍 | `ponder.anchors.lyricExport.scope` |
+| `lyric-export` | `lyric-export-formats` | 兩種格式與檔名 | `ponder.captions.lyricExport.formats` | .fia 無損，可以直接導回 Folia；LRC 通用，但會丟掉背景和聲和分詞。兩種都勾上，zip 裡就是兩個資料夾。 | formats：匯出格式 | `ponder.anchors.lyricExport.formats` |
+| `lyric-export` | `lyric-export-formats` | 兩種格式與檔名 | `ponder.captions.lyricExport.names` | 線上歌詞快取本身不帶歌名。播放過的歌會順手記下歌名，這是第一來源；沒有的再從本機快取過的歌單和佇列裡找，最後才聯網問音樂平臺，查到的結果會記下來，下次不用再問。關掉聯網，查不到歌名的歌曲就以 ID 命名。 | names：文件命名 | `ponder.anchors.lyricExport.names` |
+| `lyric-export` | `lyric-export-formats` | 兩種格式與檔名 | `ponder.captions.lyricExport.running` | 開始後這裡顯示進度，按鈕變成取消。關掉命令面板也等於取消：匯出不會在後臺繼續跑。 | run：開始匯出 | `ponder.anchors.lyricExport.run` |
+| `lyric-match` | `lyric-match-search` | 換來源，重新搜 | `ponder.captions.lyricMatch.where` | 面板來源頁的「匹配歌詞」開啟這個視窗。標題下面寫著正在給哪一首歌找歌詞。 | header：正在匹配的歌 | `ponder.anchors.lyricMatch.header` |
+| `lyric-match` | `lyric-match-search` | 換來源，重新搜 | `ponder.captions.lyricMatch.sources` | 這一排是歌詞來源。點另一個，就在那個來源裡再找一遍。 | sources：歌詞來源 | `ponder.anchors.lyricMatch.sources` |
+| `lyric-match` | `lyric-match-search` | 換來源，重新搜 | `ponder.captions.lyricMatch.search` | 視窗開啟時已經搜過一遍。結果不對，就改這裡的字再搜。 | search：搜索 | `ponder.anchors.lyricMatch.search` |
+| `lyric-match` | `lyric-match-pick` | 挑一條，先看歌詞 | `ponder.captions.lyricMatch.results` | 每一條是一首找到的歌：歌名、歌手和專輯。歌名旁邊的百分數是它和這首歌有多像。 | results：搜尋結果 | `ponder.anchors.lyricMatch.results` |
+| `lyric-match` | `lyric-match-pick` | 挑一條，先看歌詞 | `ponder.captions.lyricMatch.preview` | 點一條，右邊換成它的封面和名字，下面是它的歌詞，跟著正在播放的位置走；角上標著這份歌詞帶不帶逐字、翻譯和羅馬音。 | lyrics：歌詞預覽 | `ponder.anchors.lyricMatch.lyrics` |
+| `lyric-match` | `lyric-match-pick` | 挑一條，先看歌詞 | `ponder.captions.lyricMatch.save` | 「儲存」把選中的這一條用到這首歌上；「取消」什麼都不改。 | save：保存 | `ponder.anchors.lyricMatch.save` |
+| `lyric-match` | `lyric-match-local` | 本地歌曲多出來的三個開關 | `ponder.captions.lyricMatch.switches` | 給本地檔案匹配時，封面下面多三個開關：「封面」「後設資料」「歌詞」。亮著的那一項用選中的這一條，關掉的保持檔案自己的。 | switches：封面、後設資料、歌詞 | `ponder.anchors.lyricMatch.switches` |
+| `lyric-match` | `lyric-match-local` | 本地歌曲多出來的三個開關 | `ponder.captions.lyricMatch.noMatch` | 左下角的「不使用線上資料」讓這首歌只用檔案自己的資訊。 | noMatch：不使用線上資料 | `ponder.anchors.lyricMatch.noMatch` |
+| `lyric-style` | `lyric-style-per-style` | 每種樣式有自己的設定 | `ponder.captions.lyricStyle.perStyleOwn` | 每種歌詞樣式都有一組專屬設定，只對這個樣式生效。右邊這一頁就是當前樣式的那一組。 | rows：當前樣式的設定 | `ponder.anchors.lyricStyle.rows` |
+| `lyric-style` | `lyric-style-per-style` | 每種樣式有自己的設定 | `ponder.captions.lyricStyle.perStyleSwitch` | 換一種樣式，預覽和這一頁設定一起整頁換掉。不同樣式的設定互不相通；舊樣式調好的值會保留，換回去時還在。 | rows：當前樣式的設定 | `ponder.anchors.lyricStyle.rows` |
+| `lyric-style` | `lyric-style-per-style` | 每種樣式有自己的設定 | `ponder.captions.lyricStyle.perStyleWhere` | 在控制頁點歌詞樣式那一行中間，彈出的那一格圖底部的「更多設定」會直接開啟這一頁；也可以用下方按鈕。 | tabs：四頁 | `ponder.anchors.lyricStyle.tabs` |
+| `lyric-style` | `lyric-style-monet` | 莫奈：隱藏右側部件 | `ponder.captions.lyricStyle.monetIntro` | 莫奈樣式：左邊歌詞，右邊肖像。最常見的問題是右邊這幾樣東西怎麼關。它們都在莫奈自己的設定裡。 | preview：即時預覽 | `ponder.anchors.lyricStyle.preview` |
+| `lyric-style` | `lyric-style-monet` | 莫奈：隱藏右側部件 | `ponder.captions.lyricStyle.monetDescription` | 左下的文字是歌曲描述。關閉「顯示歌曲描述」即可隱藏。 | monetDescription：歌曲描述 | `ponder.anchors.lyricStyle.monetDescription` |
+| `lyric-style` | `lyric-style-monet` | 莫奈：隱藏右側部件 | `ponder.captions.lyricStyle.monetHanger` | 肖像上方的圓鈕是拖拽調整按鈕，用來挪動肖像。位置調好後，在「拖拽調整按鈕」裡把它隱藏。 | monetHanger：拖拽調整按鈕 | `ponder.anchors.lyricStyle.monetHanger` |
+| `lyric-style` | `lyric-style-monet` | 莫奈：隱藏右側部件 | `ponder.captions.lyricStyle.monetAudio` | 肖像下方是音訊圖案。在「音訊圖案」裡可以隱藏它，「頻譜樣式」可以在柱狀和線條之間切換。 | monetAudio：音訊圖案 | `ponder.anchors.lyricStyle.monetAudio` |
+| `lyric-style` | `lyric-style-monet` | 莫奈：隱藏右側部件 | `ponder.captions.lyricStyle.monetBare` | 三項都關掉後，畫面只剩歌詞和肖像。這些開關只屬於莫奈，換到別的樣式時不會出現。 | preview：即時預覽 | `ponder.anchors.lyricStyle.preview` |
+| `lyric-style` | `lyric-style-combine` | 背景和歌詞樣式各選各的 | `ponder.captions.lyricStyle.combineTwo` | 背景和歌詞樣式是兩個獨立的選擇。控制頁裡它們是上下兩行：「歌詞樣式」和「背景型別」，各切各的。 | preview：即時預覽 | `ponder.anchors.lyricStyle.preview` |
+| `lyric-style` | `lyric-style-combine` | 背景和歌詞樣式各選各的 | `ponder.captions.lyricStyle.combineBackground` | 只換背景：歌詞樣式不動。背景自己的引數在歌詞樣式視窗的「背景」頁。 | backgroundPictures：背景型別 | `ponder.anchors.lyricStyle.backgroundPictures` |
+| `lyric-style` | `lyric-style-combine` | 背景和歌詞樣式各選各的 | `ponder.captions.lyricStyle.combineStyle` | 再只換歌詞樣式：剛選的背景留著。任意背景都能配任意歌詞樣式；只有「靜止」樣式不渲染背景。 | preview：即時預覽 | `ponder.anchors.lyricStyle.preview` |
+| `lyric-style` | `lyric-style-subtitle` | 通用底部副字幕 | `ponder.captions.lyricStyle.subtitleShared` | 多數歌詞樣式在底部共用這一條副字幕。莫奈、時計和靜止把翻譯排進自己的版面，不用這一條。 | subtitle：通用副字幕 | `ponder.anchors.lyricStyle.subtitle` |
+| `lyric-style` | `lyric-style-subtitle` | 通用底部副字幕 | `ponder.captions.lyricStyle.subtitleContent` | 它的設定在歌詞樣式視窗的「字幕」頁，對所有使用它的樣式一起生效。第二行選擇顯示翻譯、羅馬音、羅馬音加翻譯兩行，或不顯示。 | subtitleContent：第二行 | `ponder.anchors.lyricStyle.rowTwo` |
+| `lyric-style` | `lyric-style-subtitle` | 通用底部副字幕 | `ponder.captions.lyricStyle.subtitleBlur` | 關閉「非翻譯歌詞新增模糊效果」，副字幕就不再模糊。 | subtitleBlur：第五行 | `ponder.anchors.lyricStyle.rowFive` |
+| `lyric-style` | `lyric-style-subtitle` | 通用底部副字幕 | `ponder.captions.lyricStyle.subtitleFont` | 關閉「字幕繼承歌詞字型」後，可以給字幕單獨設定字型和字重；「字幕縮放」單獨調整字號，隨時可用。 | subtitleFollowsFont：字幕字型 | `ponder.anchors.lyricStyle.subtitleFont` |
+| `lyrics-animation-settings` | `lyrics-animation-entry` | 換歌詞動畫在哪兒換 | `ponder.captions.lyricsAnimation.where` | 設定 · 外觀最上面這一行「歌詞動畫樣式」是換歌詞樣式的入口，右端寫著現在用的是哪一個。 | entry：歌詞動畫樣式 | `ponder.anchors.lyricsAnimation.entry` |
+| `lyrics-animation-settings` | `lyrics-animation-entry` | 換歌詞動畫在哪兒換 | `ponder.captions.lyricsAnimation.playground` | 點開是歌詞樣式視窗。左邊那一大塊是即時預覽，放的就是播放頁真正會渲染出來的樣子；右邊那條窄欄才是設定。 | panel：設定 · 歌詞動畫 | `ponder.anchors.lyricsAnimation.panel` |
+| `lyrics-animation-settings` | `lyrics-animation-entry` | 換歌詞動畫在哪兒換 | `ponder.captions.lyricsAnimation.playgroundSections` | 樣式在預覽下面那一架圖裡選。右欄分為歌詞動畫、背景、通用、字幕四頁，「歌詞動畫」頁是所選樣式的引數。 | panel：設定 · 歌詞動畫 | `ponder.anchors.lyricsAnimation.panel` |
+| `lyrics-settings` | `lyrics-settings-source` | 歌詞從哪來 | `ponder.captions.lyricsSource.autoBest` | 「自動使用最佳歌詞」會從網易雲、AMLLDB、QQ 和酷狗匹配歌詞，並可能覆蓋來源頁的手動選擇。手動選擇沒有生效時，先檢查這裡。 | autoBest：自動使用最佳歌詞 | `ponder.anchors.lyricsSource.autoBest` |
+| `lyrics-settings` | `lyrics-settings-source` | 歌詞從哪來 | `ponder.captions.lyricsSource.priority` | 「本地歌曲歌詞優先順序」這一行的兩段決定本地和線上的歌詞誰優先。本地檔案自帶的歌詞和線上檢索到的同時存在時，按這裡說的來。 | priorityLocal：本地優先 | `ponder.anchors.lyricsSource.priorityLocal` |
+| `lyrics-settings` | `lyrics-settings-offset` | 兩個偏移量 | `ponder.captions.lyricsSource.globalOffset` | 「全域性時間偏移」點進去是一整屏的標尺，調的是所有歌的歌詞整體提前或延後多少 —— 一般用來補音效卡或藍牙的固定延遲。 | globalOffset：全域性時間偏移 | `ponder.anchors.lyricsSource.globalOffset` |
+| `lyrics-settings` | `lyrics-settings-offset` | 兩個偏移量 | `ponder.captions.lyricsSource.offsetSum` | 來源頁偏移只對當前歌曲有效，全域性偏移長期生效；兩者會相加。 | globalOffset：全域性時間偏移 | `ponder.anchors.lyricsSource.globalOffset` |
+| `online-collection-actions` | `online-collection-actions-common` | 線上集合共用的操作 | `ponder.captions.onlineCollectionActions.common` | 線上與伺服器集合都提供「播放全部」和「加入播放佇列」。本頁有篩選時，兩顆按鈕只處理篩選結果，並在文字裡顯示條數。 | playAll：全部播放 | `ponder.anchors.onlineCollectionActions.playAll` |
+| `online-collection-actions` | `online-collection-actions-provider` | 操作取決於當前來源 | `ponder.captions.onlineCollectionActions.provider` | 其餘按鈕由當前來源和集合型別決定：Navidrome 可能提供伺服器歌單操作，線上專輯或歌單可能提供收藏、取消收藏或推薦管理。本地檔案重掃和標籤整理不會出現在這裡。 | providerAction：來源專屬操作 | `ponder.anchors.onlineCollectionActions.providerAction` |
+| `online-collection-actions` | `online-collection-actions-provider` | 操作取決於當前來源 | `ponder.captions.onlineCollectionActions.destructive` | 只有當前來源支援修改且這個集合允許操作時，才會顯示刪除或移除。它修改的是遠端或伺服器集合，不會刪除本地音訊檔案。 | destructiveAction：刪除或移除 | `ponder.anchors.onlineCollectionActions.destructiveAction` |
+| `panel-account-tab` | `panel-account-tab` | 帳戶頁 | `ponder.captions.sidePanel.accountTab` | 帳戶頁管的是當前音樂來源那一側的事。 | tabs：標籤頁 | `ponder.anchors.sidePanel.tabs` |
+| `panel-account-tab` | `panel-account-tab` | 帳戶頁 | `ponder.captions.sidePanel.accountTabDetail` | 帳戶頁顯示登入狀態、預設音質和「同步資料」。沒登入時，這裡是一顆「去主頁登入」。 | body：當前標籤頁內容 | `ponder.anchors.sidePanel.body` |
+| `panel-controls-tab` | `panel-controls-tab` | 控制頁 | `ponder.captions.sidePanel.controlsTab` | 控制頁最上面是音量一行，下面三格是迴圈、智慧過渡和音訊效果器：前兩格點一下就開關，第三格開啟一個視窗。 | tabs：標籤頁 | `ponder.anchors.sidePanel.tabs` |
+| `panel-controls-tab` | `panel-controls-tab` | 控制頁 | `ponder.captions.sidePanel.controlsTabDetail` | 再往下是歌詞樣式、背景型別兩行和「播放頁透明背景」開關，最下面兩行是主題：來源、當前主題、生成 AI 主題和明暗。音訊增益與歌詞偏移在來源頁。 | body：當前標籤頁內容 | `ponder.anchors.sidePanel.body` |
+| `panel-controls-tab` | `panel-controls-tab-mode-list` | 全部樣式藏在中間那顆按鈕後面 | `ponder.captions.sidePanel.controlsSteppers` | 這兩行選的是歌詞樣式和背景型別。兩端那對箭頭一次只換到相鄰的一個 —— 十來個樣式排著，這麼翻要翻很久。 | modeRow：歌詞樣式那一行 | `ponder.anchors.sidePanel.modeRow` |
+| `panel-controls-tab` | `panel-controls-tab-mode-list` | 全部樣式藏在中間那顆按鈕後面 | `ponder.captions.sidePanel.controlsModeList` | 點中間那一塊，彈出一格圖，直接點想要的那一張。 | modeList：全部樣式 | `ponder.anchors.sidePanel.modeList` |
+| `panel-controls-tab` | `panel-controls-tab-mode-list` | 全部樣式藏在中間那顆按鈕後面 | `ponder.captions.sidePanel.controlsModeListFooter` | 這一格圖最底下那一條不是又一張圖 ——「更多設定」開啟的是這一行對應的完整設定，調參就在那兒。 | modeListFooter：更多設定 | `ponder.anchors.sidePanel.modeListFooter` |
+| `panel-cover-actions` | `panel-cover-actions-reveal` | 這首歌的三個動作 | `ponder.captions.panelCoverActions.appear` | 封面頁上，歌名下面這一行一直在：左邊是這首歌的幾個動作，右端是回到首頁和設定。換到別的頁，這一行收起來，只在頂上留一顆喜歡。 | coverActions：這一行動作 | `ponder.anchors.sidePanel.coverActions` |
+| `panel-cover-actions` | `panel-cover-actions-reveal` | 這首歌的三個動作 | `ponder.captions.panelCoverActions.like` | 心形是喜歡這首歌。當前來源做不了這件事時它是灰的，指標停上去會寫明原因。 | coverLike：喜歡 | `ponder.anchors.sidePanel.coverLike` |
+| `panel-cover-actions` | `panel-cover-actions-reveal` | 這首歌的三個動作 | `ponder.captions.panelCoverActions.addToPlaylist` | 星形那顆把當前這首加進歌單。只有當前來源支援歌單時它才在；加不了的時候它是灰的，指標停上去會寫明原因。 | coverPlaylist：加入歌單 | `ponder.anchors.sidePanel.coverPlaylist` |
+| `panel-cover-actions` | `panel-cover-actions-reveal` | 這首歌的三個動作 | `ponder.captions.panelCoverActions.playingFrom` | 佇列是從某張歌單或專輯開始播的，這裡就多一枚寫著它名字的按鈕：點一下回到那一頁，並找到這首歌。佇列換成別的歌之後它就不在了。 | coverSource：播放自 | `ponder.anchors.sidePanel.coverSource` |
+| `panel-cover-actions` | `panel-cover-actions-right` | 右端：首頁和設定 | `ponder.captions.panelCoverActions.home` | 右端的房子回到首頁的海報牆，面板會先收起。播放不會中斷。 | coverHome：回到首頁 | `ponder.anchors.sidePanel.coverHome` |
+| `panel-cover-actions` | `panel-cover-actions-right` | 右端：首頁和設定 | `ponder.captions.panelCoverActions.settings` | 齒輪開啟設定。按下去面板會先收起來，再把設定視窗鋪上來。 | coverSettings：開啟設定 | `ponder.anchors.sidePanel.coverSettings` |
+| `panel-cover-tab` | `panel-cover-tab` | 封面頁 | `ponder.captions.sidePanel.coverTab` | 封面頁就是這首歌：大封面，下面是歌名、歌手和專輯，再下面一行動作。這一頁沒有別的內容。 | tabs：標籤頁 | `ponder.anchors.sidePanel.tabs` |
+| `panel-cover-tab` | `panel-cover-tab` | 封面頁 | `ponder.captions.sidePanel.coverTabDetail` | 點選歌手或專輯可進入對應集合。點選歌名複製歌曲資訊，按住 Ctrl 點選可開啟來源頁面。 | credits：歌名、歌手、專輯 | `ponder.anchors.sidePanel.credits` |
+| `panel-queue-tab` | `panel-queue-tab` | 播放列表頁 | `ponder.captions.sidePanel.queueTab` | 播放列表頁是當前播放佇列的完整列表，頂上一行寫著佇列裡有多少首。 | tabs：標籤頁 | `ponder.anchors.sidePanel.tabs` |
+| `panel-queue-tab` | `panel-queue-tab` | 播放列表頁 | `ponder.captions.sidePanel.queueTabDetail` | 點選歌曲即可播放；懸停後可移到下一首、移到隊尾或移除。頂部按鈕可開啟 Lattice 或打亂佇列。這裡不能拖動排序。 | body：當前標籤頁內容 | `ponder.anchors.sidePanel.body` |
+| `panel-queue-tab` | `panel-queue-tab-radio` | 私人 FM 下這一格是電臺 | `ponder.captions.sidePanel.queueRadio` | 私人 FM 播放時，這一頁會變成電臺面板，不再顯示佇列。 | tabs：標籤頁 | `ponder.anchors.sidePanel.tabs` |
+| `panel-queue-tab` | `panel-queue-tab-radio` | 私人 FM 下這一格是電臺 | `ponder.captions.sidePanel.queueRadioMode` | 頂上那顆按鈕寫的是您現在在哪個電臺模式；點它開啟的是命令窗口裡的模式選擇器，和命令面板給的是同一個。 | fmMode：電臺模式 | `ponder.anchors.sidePanel.fmMode` |
+| `panel-queue-tab` | `panel-queue-tab-radio` | 私人 FM 下這一格是電臺 | `ponder.captions.sidePanel.queueRadioActions` | 這一行兩端是丟棄和喜歡。丟棄後服務不會再播放這首，電臺會繼續下一首。 | fmDiscard：丟棄 | `ponder.anchors.sidePanel.fmDiscard` |
+| `panel-slide` | `panel-slide-to-palette` | 滑動開啟命令面板 | `ponder.captions.panelSlide.intro` | 這個按鈕底下藏著一條滑軌。按住它，滑軌就會顯出來。 | track：隱藏的滑軌 | `ponder.anchors.panelSlide.track` |
+| `panel-slide` | `panel-slide-to-palette` | 滑動開啟命令面板 | `ponder.captions.panelSlide.grabbed` | 按住這個按鈕不放，它背後的滑軌就亮起來了。 | toggle：面板開關 | `ponder.anchors.panelSlide.toggle` |
+| `panel-slide` | `panel-slide-to-palette` | 滑動開啟命令面板 | `ponder.captions.panelSlide.threshold` | 往左拖。36 畫素就夠了 —— 到 44 畫素按鈕便不再跟手。 | threshold | — |
+| `panel-slide` | `panel-slide-to-palette` | 滑動開啟命令面板 | `ponder.captions.panelSlide.outcome` | 越過那條線鬆手，命令面板就打開了。 | palette：命令面板 | `ponder.anchors.panelSlide.palette` |
+| `panel-slide` | `panel-slide-edge-hotspot` | 從邊緣喚出手柄 | `ponder.captions.panelSlide.hotspotIntro` | 觸屏上沒有懸停這回事，所以螢幕邊緣本身就是入口。 | toggle：面板開關 | `ponder.anchors.panelSlide.toggle` |
+| `panel-slide` | `panel-slide-edge-hotspot` | 從邊緣喚出手柄 | `ponder.captions.panelSlide.hotspotRevealed` | 在右邊緣附近點一下，手柄會自己出來。 | track：隱藏的滑軌 | `ponder.anchors.panelSlide.track` |
+| `panel-slide` | `panel-slide-keyboard` | 用鍵盤開啟 | `ponder.captions.panelSlide.keyboardIntro` | 也可以完全不用指標。 | — | — |
+| `panel-slide` | `panel-slide-keyboard` | 用鍵盤開啟 | `ponder.captions.panelSlide.keyboardOutcome` | 直接按 {{mod}} + K，開啟的是同一個視窗。 | palette：命令面板 | `ponder.anchors.panelSlide.palette` |
+| `panel-source-tab` | `panel-source-tab-where` | 這一格什麼時候才在 | `ponder.captions.sidePanel.sourceTab` | 本地、Navidrome 或線上來源的歌曲才有這一頁，標籤上寫的是本地、Navidrome 或歌詞；沒有來源資訊時只有四個標籤。 | tabs：標籤頁 | `ponder.anchors.sidePanel.tabs` |
+| `panel-source-tab` | `panel-source-tab-where` | 這一格什麼時候才在 | `ponder.captions.sidePanel.sourceInfo` | 最底下是這首歌的來歷：本地歌曲是檔名、大小和位元速率，Navidrome 是 Song ID；線上歌曲沒有這一塊。 | sourceInfo：來源資訊 | `ponder.anchors.sidePanel.sourceInfo` |
+| `panel-source-tab` | `panel-source-tab-contents` | 歌詞、時間軸與增益 | `ponder.captions.sidePanel.sourceLyrics` | 歌詞這一行右端是這首歌現有的幾種歌詞，點一段就換，正在用的那份從哪來寫在「歌詞」下面；只有一種時右端直接寫它從哪來，比如歌詞檔案、檔案內嵌或自動匹配。 | sourceLyrics：歌詞 | `ponder.anchors.sidePanel.sourceLyrics` |
+| `panel-source-tab` | `panel-source-tab-contents` | 歌詞、時間軸與增益 | `ponder.captions.sidePanel.sourceOffset` | 時間軸偏移按 250ms 調整，也可以直接輸入。它只對當前播放生效；設定裡的全域性偏移會與它相加。 | sourceOffset：時間軸偏移 | `ponder.anchors.sidePanel.sourceOffset` |
+| `panel-source-tab` | `panel-source-tab-contents` | 歌詞、時間軸與增益 | `ponder.captions.sidePanel.sourceGain` | 音訊增益就是 ReplayGain，可選關閉、單曲或專輯。名字下面那行小字是這首歌自帶的單曲和專輯增益值；沒有標籤時寫著「未檢測到 ReplayGain」。 | sourceGain：音訊增益 | `ponder.anchors.sidePanel.sourceGain` |
+| `panel-source-tab` | `panel-source-tab-export` | 匯入與匯出歌詞檔案 | `ponder.captions.sidePanel.sourceLyricsFile` | 「匯入 / 匯出歌詞」這顆把兩件事合在一個窗口裡，點開再選。它左邊的「匹配歌詞」開啟匹配歌詞的視窗。 | sourceLyricsFile：匯入 / 匯出歌詞 | `ponder.anchors.sidePanel.sourceLyricsFile` |
+| `panel-source-tab` | `panel-source-tab-export` | 匯入與匯出歌詞檔案 | `ponder.captions.sidePanel.sourceExportFormats` | 視窗上面是匯入，接受 lrc、vtt、ttml、qrc、yrc、krc、txt 和 Folia 匯出的 .fia；Navidrome 的歌曲不能匯入，窗口裡只有匯出。中間兩塊把這一首導成檔案：.fia 保留逐字時間軸、翻譯、背景和聲和您儲存的分詞，能原樣導回來；.lrc 是增強型 LRC，別的播放器也能讀，但這些 Folia 專有的資訊會丟掉。 | sourceFileDialog：歌詞檔案視窗 | `ponder.anchors.sidePanel.sourceFileDialog` |
+| `panel-source-tab` | `panel-source-tab-export` | 匯入與匯出歌詞檔案 | `ponder.captions.sidePanel.sourceExportBatch` | 最底下一行是批次匯出：它會開啟命令面板裡的匯出頁，一次匯出本機快取的所有歌詞。設定 · 儲存與備份「快取詳情」裡「歌詞」那一行也有同一個入口。 | sourceFileDialog：歌詞檔案視窗 | `ponder.anchors.sidePanel.sourceFileDialog` |
+| `pinned-commands` | `pinned-commands-slots` | 三個槽位 | `ponder.captions.pinnedCommands.slots` | 三個下拉槽按順序顯示在命令視窗下方，預設是上一首、下一首和佇列。 | slotSecond：槽位 2 | `ponder.anchors.pinnedCommands.slotSecond` |
+| `pinned-commands` | `pinned-commands-slots` | 三個槽位 | `ponder.captions.pinnedCommands.unique` | 同一命令只能放一個槽位；空槽保留空位，三個都空時整排隱藏。 | slotThird：槽位 3 | `ponder.anchors.pinnedCommands.slotThird` |
+| `pinned-commands` | `pinned-commands-vs-recent` | 固定不等於「最近用過」 | `ponder.captions.pinnedCommands.where` | 這三個下拉配出來的東西長在這兒：命令視窗下面一排三顆固定按鈕，位置永遠不變。點一下就執行，不用打字也不用翻。 | pinnedRow：固定的那三顆 | `ponder.anchors.pinnedCommands.pinnedRow` |
+| `pinned-commands` | `pinned-commands-vs-recent` | 固定不等於「最近用過」 | `ponder.captions.pinnedCommands.recent` | 上面的列表和固定按鈕是兩套機制。列表按最近使用情況重排，固定按鈕始終保持原位。 | paletteList：會隨使用重排的列表 | `ponder.anchors.pinnedCommands.paletteList` |
+| `pinned-commands` | `pinned-commands-vs-recent` | 固定不等於「最近用過」 | `ponder.captions.pinnedCommands.empty` | 所以兩者各管各的用處：列表應付您臨時要用的東西，那三顆應付您希望每次都在同一個位置的東西。 | pinnedRow：固定的那三顆 | `ponder.anchors.pinnedCommands.pinnedRow` |
+| `player-bar` | `player-bar-basics` | 這條膠囊上有什麼 | `ponder.captions.playerBar.basicsIntro` | 播放控制只有這一條膠囊；上一首、下一首、隨機、迴圈和音量都不常駐。 | bar：底部控制條 | `ponder.anchors.playerBar.bar` |
+| `player-bar` | `player-bar-basics` | 這條膠囊上有什麼 | `ponder.captions.playerBar.basicsPlay` | 整條上唯一永遠在的按鈕是播放 / 暫停。寬屏時它在最左端；窄到一行放不下時，它落到第二行正中，兩個槽位分列兩側。 | play：播放 / 暫停 | `ponder.anchors.playerBar.play` |
+| `player-bar` | `player-bar-basics` | 這條膠囊上有什麼 | `ponder.captions.playerBar.basicsTitle` | 懸停歌名，兩側會顯示上一首和下一首；點箭頭切歌。 | title：曲目標題 | `ponder.anchors.playerBar.title` |
+| `player-bar` | `player-bar-basics` | 這條膠囊上有什麼 | `ponder.captions.playerBar.basicsProgress` | 進度條就地拖動或點選跳轉。點膠囊其他任何地方不是暫停，而是進入播放頁；在 Lattice 上則是把視野拉回當前這首。 | progress：進度條 | `ponder.anchors.playerBar.progress` |
+| `player-bar` | `player-bar-basics` | 這條膠囊上有什麼 | `ponder.captions.playerBar.basicsSlots` | 剩下的功能都歸右邊這兩個位置。十個動作裡您挑兩個放上去，別的一律不在條上 —— 這就是這裡沒有一排固定按鈕的原因。 | slots：兩個槽位 | `ponder.anchors.playerBar.slots` |
+| `player-bar` | `player-bar-basics` | 這條膠囊上有什麼 | `ponder.captions.playerBar.basicsCollapsed` | 移開指標，整條收回成一根進度條。您平時看到的是這個形態，需要控制時靠近它就會展開。 | bar：底部控制條 | `ponder.anchors.playerBar.bar` |
+| `player-bar` | `player-bar-basics` | 這條膠囊上有什麼 | `ponder.captions.playerBar.basicsAutoExpand` | 暫停且不在首頁時，控制條會自動展開。恢復播放或回到首頁後，它會收起。 | bar：底部控制條 | `ponder.anchors.playerBar.bar` |
+| `player-bar` | `player-bar-height` | 整條的高度可以改 | `ponder.captions.playerBar.heightIntro` | 這條控制條離螢幕底邊有多遠是可以改的，各頁面的歌曲卡片和側邊面板會跟著一起動。 | bar：底部控制條 | `ponder.anchors.playerBar.bar` |
+| `player-bar` | `player-bar-height` | 整條的高度可以改 | `ponder.captions.playerBar.heightSettings` | 入口在設定 → 播放頁 → 控制欄。滑桿調整高度，「在播放頁拖動調整」允許直接拖動控制條；命令視窗也能開啟同一設定。 | settings：設定 · 控制欄 | `ponder.anchors.playerBar.bottomUiSettings` |
+| `player-bar` | `player-bar-height` | 整條的高度可以改 | `ponder.captions.playerBar.heightDrag` | 進了拖動調整之後，按住膠囊任意位置上下拖。鬆手即生效，而且會被記住。 | raised | — |
+| `player-bar` | `player-bar-slots` | 右邊兩個位置可以換 | `ponder.captions.playerBar.slotsIntro` | 進度條右邊這兩個按鈕不是固定的，兩個位置各自獨立。 | slots：兩個槽位 | `ponder.anchors.playerBar.slots` |
+| `player-bar` | `player-bar-slots` | 右邊兩個位置可以換 | `ponder.captions.playerBar.slotsWhere` | 在設定裡挑：迴圈、隨機、喜愛、佇列、音量、睡眠定時等十個動作裡任選，選完立刻生效。 | picker：設定裡的選擇器 | `ponder.anchors.playerBar.picker` |
+| `player-bar` | `player-bar-shuffle` | 隨機只洗一次牌 | `ponder.captions.playerBar.shuffleIntro` | 這個隨機和別處的不一樣 —— 它不是一個開著就一直生效的模式。 | primarySlot：第一個槽位 | `ponder.anchors.playerBar.primarySlot` |
+| `player-bar` | `player-bar-shuffle` | 隨機只洗一次牌 | `ponder.captions.playerBar.shuffleOnce` | 按一下，Folia 把當前佇列原地洗一次牌，洗完這個順序就定下來了。想換個順序就再按一次。 | queue：播放佇列 | `ponder.anchors.playerBar.queue` |
+| `player-bar` | `player-bar-volume` | 音量在命令面板里 | `ponder.captions.playerBar.volumeIntro` | 底部控制條上沒有常駐的音量滑塊。 | primarySlot：第一個槽位 | `ponder.anchors.playerBar.primarySlot` |
+| `player-bar` | `player-bar-volume` | 音量在命令面板里 | `ponder.captions.playerBar.volumeOpens` | 按這裡開啟的是命令面板裡的音量面板，不是就地彈一個小滑塊。 | volumeSurface：音量面板 | `ponder.anchors.playerBar.volumeSurface` |
+| `player-page` | `player-page-layout` | 頁面上有什麼、各在哪 | `ponder.captions.pages.playerLayout` | 播放頁全屏顯示歌詞和視覺化；入口只有底部控制條、右側手柄和展開後的面板。 | page：播放器 | `ponder.anchors.pages.player` |
+| `player-page` | `player-page-layout` | 頁面上有什麼、各在哪 | `ponder.captions.pages.playerLyrics` | 中間這塊是歌詞與視覺化。它不是控制元件：點它等於點背景，只切換控制條的顯隱，不會暫停。 | lyrics：歌詞與視覺化 | `ponder.anchors.playerPage.lyrics` |
+| `player-page` | `player-page-layout` | 頁面上有什麼、各在哪 | `ponder.captions.pages.playerBarWhere` | 控制條浮在螢幕底部正中，不貼邊。左端是播放/暫停，中間是歌名和進度條，右端兩個位置放什麼由您決定。 | bar：底部控制條 | `ponder.anchors.playerPage.bar` |
+| `player-page` | `player-page-layout` | 頁面上有什麼、各在哪 | `ponder.captions.pages.playerToggleWhere` | 側邊手柄貼在螢幕右緣，底邊和控制條對齊。它是一顆圓按鈕，按一下展開右側控制面板。 | toggle：側邊手柄 | `ponder.anchors.playerPage.toggle` |
+| `player-page` | `player-page-layout` | 頁面上有什麼、各在哪 | `ponder.captions.pages.playerPanelWhere` | 面板從手柄上方展開，貼著右側。開啟時是這首歌的封面頁，最底下一排是封面、控制、播放列表、帳戶等標籤頁。 | panel：控制面板 | `ponder.anchors.playerPage.panel` |
+| `player-page` | `player-page-open-palette` | 叫出命令窗口 | `ponder.captions.pages.playerPaletteSlide` | 手柄背後還藏著一條向左的滑軌。按住手柄往左拖，越過判定線再鬆手，開啟的是命令視窗，不是面板。 | track：隱藏的滑軌 | `ponder.anchors.playerPage.track` |
+| `player-page` | `player-page-open-palette` | 叫出命令窗口 | `ponder.captions.pages.playerPaletteOpened` | 命令視窗從螢幕上方落下，水平居中。Folia 把「找功能」這件事全部收在這裡。 | palette：命令窗口 | `ponder.anchors.playerPage.palette` |
+| `player-page` | `player-page-open-palette` | 叫出命令窗口 | `ponder.captions.pages.playerPaletteOtherWays` | {{mod}} + K 可隨時開啟命令視窗。播放頁焦點不在輸入框時，按 S 也可以；觸屏先點右緣喚出手柄。 | palette：命令窗口 | `ponder.anchors.playerPage.palette` |
+| `player-page` | `player-page-run-commands` | 在命令窗口裡執行 | `ponder.captions.pages.playerCommandFilter` | 視窗開著就直接打字，它按名字、別名和關鍵詞一起篩。↑↓ 選，Enter 執行 —— 不必先想清楚這條命令歸在哪一類。 | palette：命令窗口 | `ponder.anchors.playerPage.palette` |
+| `player-page` | `player-page-run-commands` | 在命令窗口裡執行 | `ponder.captions.pages.playerCommandArgument` | 需要引數的命令不會立刻跑。打完命令名按空格，它收成輸入行裡的一枚標籤，游標留在後面等您補引數，補完再 Enter。 | palette：命令窗口 | `ponder.anchors.playerPage.palette` |
+| `player-page` | `player-page-run-commands` | 在命令窗口裡執行 | `ponder.captions.pages.playerExecuteCloseFirst` | 執行模式要在命令視窗關閉時進入。先按 Esc 關掉視窗：視窗開著時按冒號，只會把冒號打進輸入框。 | bar：底部控制條 | `ponder.anchors.playerPage.bar` |
+| `player-page` | `player-page-run-commands` | 在命令窗口裡執行 | `ponder.captions.pages.playerExecuteMode` | 回到播放頁，焦點不在輸入框時按冒號，命令視窗會直接以執行模式開啟。進入後按 r/v/o/h 執行命令。 | palette：命令窗口 | `ponder.anchors.playerPage.palette` |
+| `player-page` | `player-page-shuffle` | 常見問題：怎麼隨機播放 | `ponder.captions.pages.playerShuffleNoSwitch` | Folia 沒有常駐的隨機播放開關；它是一次操作，按下後會打亂當前佇列。 | bar：底部控制條 | `ponder.anchors.playerPage.bar` |
+| `player-page` | `player-page-shuffle` | 常見問題：怎麼隨機播放 | `ponder.captions.pages.playerShuffleHow` | 播放頁按冒號進入執行模式，再按 r 打亂佇列；再次執行可換順序。 | palette：命令窗口 | `ponder.anchors.playerPage.palette` |
+| `player-page` | `player-page-shuffle` | 常見問題：怎麼隨機播放 | `ponder.captions.pages.playerShuffleSlot` | 如果您常用它，把「隨機佇列」放進控制條右邊那兩個位置之一，以後按一下就行。 | bar：底部控制條 | `ponder.anchors.playerPage.bar` |
+| `ponder-basics` | `help-page-ponder` | 您已經在思索裡了 | `ponder.captions.onboarding.here` | 這是當前頁面的思索教程，不是影片。進度條可拖，方向鍵切換關鍵幀，Space 暫停，Esc 退出。 | page：一頁介面 | `ponder.anchors.onboarding.page` |
+| `ponder-basics` | `help-page-ponder` | 您已經在思索裡了 | `ponder.captions.onboarding.hover` | 懸停在按鈕或元件上會出現提示。按住 G，進度走滿後開啟對應教程。 | capsule：懸停提示 | `ponder.anchors.onboarding.capsule` |
+| `ponder-basics` | `help-page-ponder` | 您已經在思索裡了 | `ponder.captions.onboarding.hold` | 按住不放，進度走滿後開啟教程；提前鬆手會取消。 | page：一頁介面 | `ponder.anchors.onboarding.page` |
+| `ponder-basics` | `help-page-whole-page` | 整頁的教程，以及觸屏怎麼辦 | `ponder.captions.onboarding.wholePage` | 不想找元件也行：在任意頁面上按住 Ctrl + G，開啟的是整頁的教程 —— 這一頁上有什麼、各在哪、能怎麼操作。 | page：一頁介面 | `ponder.anchors.onboarding.page` |
+| `ponder-basics` | `help-page-whole-page` | 整頁的教程，以及觸屏怎麼辦 | `ponder.captions.onboarding.touchBulb` | 觸屏沒有懸停，所以用右上角燈泡開啟本頁教程。它出現幾秒後會收起，點右上角可再次喚出。滑鼠看不到它是正常的。 | touchBulb：觸屏上的思索按鈕 | `ponder.anchors.onboarding.touchBulb` |
+| `ponder-basics` | `help-page-hint-settings` | 看夠了就把提示關掉 | `ponder.captions.onboarding.hintSettings` | 可在設定 · 通用關閉思索提示，或只提示未看過的區域。下方按鈕可直接開啟設定。 | page：設定 | `ponder.anchors.pages.settings` |
+| `queue-command-surface` | `queue-command-facets` | @ 把範圍收窄 | `ponder.captions.queueCommand.whatItIs` | {{mod}} + P 開啟佇列視窗。輸入即可篩選，↑↓選擇，Enter 播放。 | input：輸入行 | `ponder.anchors.queueCommand.input` |
+| `queue-command-surface` | `queue-command-facets` | @ 把範圍收窄 | `ponder.captions.queueCommand.atSign` | 輸入 @ 可篩選佇列中的歌手或專輯；後面會顯示各項包含的歌曲數。 | suggestions：歌手 / 專輯建議 | `ponder.anchors.queueCommand.suggestions` |
+| `queue-command-surface` | `queue-command-facets` | @ 把範圍收窄 | `ponder.captions.queueCommand.narrowed` | 選中後會收成輸入行標籤，列表只顯示該項的歌曲。 | input：輸入行 | `ponder.anchors.queueCommand.input` |
+| `queue-command-surface` | `queue-command-batch` | -- 對篩出來的全部下手 | `ponder.captions.queueCommand.flags` | 輸入 -- 可查看批量操作：--remove 移除，--next 移到下一首，--end 移到隊尾。 | input：輸入行 | `ponder.anchors.queueCommand.input` |
+| `queue-command-surface` | `queue-command-batch` | -- 對篩出來的全部下手 | `ponder.captions.queueCommand.scope` | 它操作的是篩選出的全部歌曲，不是高亮行。預覽會顯示“將影響 N 首”。 | preview：批次操作預覽 | `ponder.anchors.queueCommand.preview` |
+| `queue-command-surface` | `queue-command-batch` | -- 對篩出來的全部下手 | `ponder.captions.queueCommand.guards` | 沒有搜尋詞或 @ 篩選時拒絕執行，避免清空佇列；正在播放的歌曲會排除。 | preview：批次操作預覽 | `ponder.anchors.queueCommand.preview` |
+| `queue-settings` | `queue-settings-behavior` | 加到末尾還是加到下一首 | `ponder.captions.queueSettings.append` | 這一行的兩段決定「加入播放佇列」到底加到哪兒。預設是追加到末尾，先聽完手上排著的。 | append：追加到末尾 | `ponder.anchors.queueSettings.append` |
+| `queue-settings` | `queue-settings-behavior` | 加到末尾還是加到下一首 | `ponder.captions.queueSettings.next` | 選擇後，新歌曲會插到當前歌曲後面。這個設定會影響卡片、佇列行和命令窗口裡的所有加入佇列入口。 | next：追加到下一首 | `ponder.anchors.queueSettings.next` |
+| `queue-shuffle` | `queue-shuffle-no-mode` | 沒有隨機模式，只有打亂佇列 | `ponder.captions.queueShuffle.noMode` | Folia 不提供傳統的隨機播放模式，迴圈按鈕也不會切到隨機。想隨機聽，就打亂當前佇列。 | primarySlot：第一個槽位 | `ponder.anchors.playerBar.primarySlot` |
+| `queue-shuffle` | `queue-shuffle-no-mode` | 沒有隨機模式，只有打亂佇列 | `ponder.captions.queueShuffle.once` | 打亂是一次操作：當前佇列原地洗一次牌，之後按新順序播放。想換個順序，再打亂一次。 | queue：播放佇列 | `ponder.anchors.playerBar.queue` |
+| `queue-shuffle` | `queue-shuffle-command` | 用命令打亂 | `ponder.captions.queueShuffle.command` | 最快的是命令：命令視窗關著、焦點不在輸入框時按冒號進入執行模式，再按 r。也可以在命令窗口裡搜「打亂佇列」。 | palette：命令窗口 | `ponder.anchors.playerPage.palette` |
+| `queue-shuffle` | `queue-shuffle-slot` | 放進控制條按鈕 | `ponder.captions.queueShuffle.slot` | 常用的話，在設定 · 播放頁的「進度條右側按鈕」裡選「隨機佇列」，控制條上就多一顆打亂按鈕。 | primarySlot：第一個槽位 | `ponder.anchors.playerBar.primarySlot` |
+| `queue-shuffle` | `queue-shuffle-panel` | 佇列面板上的按鈕 | `ponder.captions.queueShuffle.panel` | 右側控制面板的佇列頁，頂部最右那顆按鈕也會打亂佇列。 | queueShuffle：打亂佇列 | `ponder.anchors.sidePanel.queueShuffle` |
+| `queue-shuffle` | `queue-shuffle-pinned` | 固定在命令窗口底部 | `ponder.captions.queueShuffle.pinSlot` | 在設定 · 快捷操作的「快捷命令」裡，把「打亂佇列」放進任意一個槽位。 | slotThird：槽位 3 | `ponder.anchors.pinnedCommands.slotThird` |
+| `queue-shuffle` | `queue-shuffle-pinned` | 固定在命令窗口底部 | `ponder.captions.queueShuffle.pinRow` | 它會一直顯示在命令視窗底部，開啟視窗點一下就行。 | pinnedRow：固定的那三顆 | `ponder.anchors.pinnedCommands.pinnedRow` |
+| `replay-gain-settings` | `replay-gain-modes` | 三個模式 | `ponder.captions.replayGain.off` | 關閉後不使用檔案裡的 ReplayGain 標籤，每首歌按原始音量播放。 | modeOff：關閉 | `ponder.anchors.replayGain.modeOff` |
+| `replay-gain-settings` | `replay-gain-modes` | 三個模式 | `ponder.captions.replayGain.trackAlbum` | 按單曲會讓不同歌曲的響度更接近；按專輯會保留專輯內部的強弱變化。兩種模式都只改播放音量，不改檔案。 | modeAlbum：按專輯 | `ponder.anchors.replayGain.modeAlbum` |
+| `replay-gain-settings` | `replay-gain-mirrored` | 同一個值，兩處入口 | `ponder.captions.replayGain.sameValue` | 控制面板來源頁的三個按鈕與這裡共用同一個 ReplayGain 設定，改一處會同步另一處。 | panelModes：同樣那三個模式 | `ponder.anchors.replayGain.panelModes` |
+| `replay-gain-settings` | `replay-gain-mirrored` | 同一個值，兩處入口 | `ponder.captions.replayGain.summary` | 來源頁還會顯示這首歌自帶的單曲和專輯增益值；沒有標籤時寫著「未檢測到 ReplayGain」。 | panelSummary：這首歌的增益標籤 | `ponder.anchors.replayGain.panelSummary` |
+| `settings-page` | `settings-page-overview` | 設定按用途分組 | `ponder.captions.pages.settings` | 左側按介面、音樂、應用和高階分組列出類別；右側顯示當前類別裡的具體設定。 | page：設定 | `ponder.anchors.pages.settings` |
+| `settings-page` | `settings-page-direct-navigation` | 從命令直接跳轉 | `ponder.captions.pages.settingsDirectNavigation` | 不必逐層翻找：在命令面板搜尋設定名稱，Folia 會直接開啟對應分組並滾到準確位置。 | palette：命令面板 | `ponder.anchors.pages.commandPalette` |
+| `side-panel` | `side-panel-structure` | 面板裡有什麼 | `ponder.captions.sidePanel.cover` | 面板開啟時是封面頁：這首歌的大封面，下面是歌名、歌手和專輯，再下面一行是它的幾個動作。 | cover：當前封面 | `ponder.anchors.sidePanel.cover` |
+| `side-panel` | `side-panel-structure` | 面板裡有什麼 | `ponder.captions.sidePanel.tabs` | 最底下一排是標籤頁：封面、控制、播放列表、帳戶；這首歌有來源資訊時，封面後面多一個來源頁，就是這裡的第二格。裝了帶頁面的模組，後面還會多出它的頁。 | tabs：標籤頁 | `ponder.anchors.sidePanel.tabs` |
+| `side-panel` | `side-panel-structure` | 面板裡有什麼 | `ponder.captions.sidePanel.body` | 換到別的頁，頂上那首歌收成一行，點它回到封面頁；中間是這一頁的內容。內容有多高面板就有多高，標籤那一排一直在底邊。 | body：當前標籤頁內容 | `ponder.anchors.sidePanel.body` |
+| `side-panel` | `side-panel-tabs` | 換標籤頁 | `ponder.captions.sidePanel.cycle` | 不必去點那一排小格子。面板開著時按 Tab，就在標籤頁之間往後迴圈一格。 | tabs：標籤頁 | `ponder.anchors.sidePanel.tabs` |
+| `side-panel` | `side-panel-tabs` | 換標籤頁 | `ponder.captions.sidePanel.cycleReverse` | Shift + Tab 往回一格。迴圈只在當前真的有的那幾頁之間走 —— 來源不同，頁數也不同。 | tabs：標籤頁 | `ponder.anchors.sidePanel.tabs` |
+| `sign-in` | `sign-in-entries` | 兩個入口 | `ponder.captions.signIn.homeButton` | 沒有人登入時，主頁中間有一顆「登入」按鈕。它開啟登入視窗，平臺在窗口裡選。 | homeButton：登入 | `ponder.anchors.signIn.homeButton` |
+| `sign-in` | `sign-in-entries` | 兩個入口 | `ponder.captions.signIn.pill` | 右下角這一枚一直都在。點左邊的頭像或平臺記號，開啟同一個視窗，停在正在用的平臺上；右邊的箭頭返回播放器。 | pill：切換線上音樂平臺 | `ponder.anchors.signIn.pill` |
+| `sign-in` | `sign-in-window` | 選平臺，再登入 | `ponder.captions.signIn.platforms` | 左邊一列是全部平臺。已經登入的那一行右端有頭像；灰著的行不能選，懸停會寫原因。 | platforms：平台 | `ponder.anchors.signIn.platforms` |
+| `sign-in` | `sign-in-window` | 選平臺，再登入 | `ponder.captions.signIn.code` | 選中一個平臺，右邊就是它的登入方式。多數是一張二維碼，用那個平臺的手機應用掃；有的要先選方式，有的點一下按鈕去瀏覽器裡登入。 | tile：二維碼 | `ponder.anchors.signIn.tile` |
+| `sign-in` | `sign-in-window` | 選平臺，再登入 | `ponder.captions.signIn.steps` | 右下角這一串小圖示是登入走到哪一步：二維碼、手機上確認、讀到帳號。 | steps：步驟 | `ponder.anchors.signIn.steps` |
+| `sign-in` | `sign-in-account` | 登入之後 | `ponder.captions.signIn.account` | 已經登入的平臺，這裡是它的帳號。「退出登入」只退這一個平臺。 | account：帳號 | `ponder.anchors.signIn.account` |
+| `sign-in` | `sign-in-account` | 登入之後 | `ponder.captions.signIn.switch` | 幾個平臺可以同時登入著。選中的不是正在用的那一個時，多出一顆切換按鈕，把它換成正在用的平臺；右下角那一枚跟著換。 | actions：切換與退出 | `ponder.anchors.signIn.actions` |
+| `theme-park` | `theme-park-target` | 您在編輯哪一份主題 | `ponder.captions.themePark.which` | 標題旁邊這一對切換當前編輯的主題：這首歌的 AI 主題，或您儲存的自定義主題。兩邊草稿互不影響，儲存只作用於當前選中的那一份。 | targetToggle：在編輯哪一份 | `ponder.anchors.themePark.targetToggle` |
+| `theme-park` | `theme-park-target` | 您在編輯哪一份主題 | `ponder.captions.themePark.reset` | 重置丟掉的是您這一次改的東西，把草稿退回剛開啟時的樣子。它不碰已經儲存下來的那一份。 | reset：重置 | `ponder.anchors.themePark.reset` |
+| `theme-park` | `theme-park-colors` | 亮和暗是兩份配色 | `ponder.captions.themePark.twoSides` | 亮色和暗色分別儲存。切換這一項後，下面的顏色、取色器和 HEX 輸入框都會跟著切換。 | modeToggle：亮 / 暗 | `ponder.anchors.themePark.modeToggle` |
+| `theme-park` | `theme-park-colors` | 亮和暗是兩份配色 | `ponder.captions.themePark.fourColors` | 每面有背景、主文本、強調色和輔助色四種顏色。點一格，它就進到下方的取色器；取色器頂上那行字寫著這種顏色用在哪裡。 | colorWells：四種顏色 | `ponder.anchors.themePark.colorRows` |
+| `theme-park` | `theme-park-colors` | 亮和暗是兩份配色 | `ponder.captions.themePark.recommended` | 最底下「推薦色」那排圓色塊裡，有幾枚是從當前封面算出來的，其餘是這套主題自己的顏色。點一枚直接填進正在選中的那一種。 | recommended：推荐色 | `ponder.anchors.themePark.recommended` |
+| `theme-park` | `theme-park-saving` | 儲存為什麼按不動 | `ponder.captions.themePark.blocked` | 儲存有時是灰的，而您正看著的這一頁上沒有任何地方說明原因。原因是主題要有名字，而且亮暗兩面都要有，才存得下去。 | save：保存 | `ponder.anchors.themePark.save` |
+| `theme-park` | `theme-park-saving` | 儲存為什麼按不動 | `ponder.captions.themePark.nameLivesHere` | 主題名稱和描述在「資訊」頁；名稱沒填時，這個標籤旁邊有一個小圓點。儲存按鈕點不了，先去那裡填寫名稱。 | tabDetails：資訊那一頁 | `ponder.anchors.themePark.tabDetails` |
+| `theme-park` | `theme-park-saving` | 儲存為什麼按不動 | `ponder.captions.themePark.applies` | 儲存自定義主題後，應用會立即切換到它。 | save：保存 | `ponder.anchors.themePark.save` |
+| `theme-settings` | `theme-settings-presets` | 預設與自定義 | `ponder.captions.themeSettings.presetDefault` | 「配色主題預設」左邊一段是內建的「墨染 / 素白」，跟著明暗模式在深色和淺色之間自動換。 | presetDefault：內建預設 | `ponder.anchors.themeSettings.presetDefault` |
+| `theme-settings` | `theme-settings-presets` | 預設與自定義 | `ponder.captions.themeSettings.presetCustom` | 右邊一段是自定義配色。還沒有自定義主題時它是灰的、按不動；有了之後選中它，播放頁、卡片和麵板都會換成這套顏色。 | presetCustom：自定義配色 | `ponder.anchors.themeSettings.presetCustom` |
+| `theme-settings` | `theme-settings-source` | 配色從哪來 | `ponder.captions.themeSettings.source` | 「主題生成來源」在下面「歌曲主題」那一組：AI 推斷或封面取色。沒有配置 API Key 時，這一行下面會多出一句提示和一顆去配置的按鈕。 | source：主題生成來源 | `ponder.anchors.themeSettings.source` |
+| `theme-settings` | `theme-settings-source` | 配色從哪來 | `ponder.captions.themeSettings.themePark` | 「開啟 Theme Park」這一行開啟配色編輯視窗，左側是即時預覽。 | panel：設定 · 主題 | `ponder.anchors.themeSettings.panel` |
+| `theme-settings` | `theme-settings-source` | 配色從哪來 | `ponder.captions.themeSettings.themeParkTabs` | 右欄有配色、資訊、內容、AI 四頁。配色頁分別儲存亮暗兩套顏色；AI 頁複製提示詞，再把 AI 寫回的 JSON 匯入草稿。 | panel：設定 · 主題 | `ponder.anchors.themeSettings.panel` |
+| `theme-settings` | `theme-settings-auto` | 配色什麼時候自己變 | `ponder.captions.themeSettings.followSystem` | 「明暗模式」有三段：淺色、深色、跟隨系統。選跟隨系統，應用按系統的設定自動切換明暗。 | brightness：明暗模式 | `ponder.anchors.themeSettings.followSystem` |
+| `theme-settings` | `theme-settings-auto` | 配色什麼時候自己變 | `ponder.captions.themeSettings.autoSwitch` | 「主題自動切換」會在播放有快取主題的歌曲時應用它；開啟它下面縮排的那一行，沒有快取的歌曲也會自動生成主題。 | autoSwitch：主題自動切換 | `ponder.anchors.themeSettings.autoSwitch` |
+| `theme-settings` | `theme-settings-auto` | 配色什麼時候自己變 | `ponder.captions.themeSettings.preferCustom` | 「優先使用自定義主題」開啟之後，主題自動切換會被關掉 —— 兩者是互斥的。這就是開了它以後換歌顏色不再變的原因。 | preferCustom：優先使用自定義主題 | `ponder.anchors.themeSettings.preferCustom` |
+| `transition-settings` | `transition-settings-enable` | 總開關與兩種模式 | `ponder.captions.transition.enable` | 這一組管的是兩首歌之間怎麼接上。最上面是總開關 —— 它和控制頁裡「智慧過渡」那一格是同一個值，兩處改的是同一件事。 | enable：過渡總開關 | `ponder.anchors.transition.enable` |
+| `transition-settings` | `transition-settings-enable` | 總開關與兩種模式 | `ponder.captions.transition.modes` | 「過渡模式」有兩段：Folia Crossfade 淡化切換歌曲，Folia Automix 分析音訊後選擇接點。 | automix：Folia Automix | `ponder.anchors.transition.automix` |
+| `transition-settings` | `transition-settings-fallback` | 選了不等於在跑 | `ponder.captions.transition.badge` | 兩段左邊那一小塊字是執行狀態：「完全體」或「相容模式」表示自動混音正在執行；「已退回淡化」表示條件不足，系統改用淡化。 | badge：執行狀態 | `ponder.anchors.transition.badge` |
+| `transition-settings` | `transition-settings-fallback` | 選了不等於在跑 | `ponder.captions.transition.notice` | 自動混音需要歌曲快取；提示右端的「開啟歌曲快取」可以就地開啟它。 | notice：缺條件時的提示 | `ponder.anchors.transition.notice` |
+| `vis-playground` | `vis-playground-layout` | 左邊是真的在跑的預覽 | `ponder.captions.visPlayground.preview` | 歌詞樣式視窗：左邊是即時預覽，右邊是設定欄。預覽用的是真實渲染器，改動馬上顯示。 | preview：即時預覽 | `ponder.anchors.visPlayground.preview` |
+| `vis-playground` | `vis-playground-layout` | 左邊是真的在跑的預覽 | `ponder.captions.visPlayground.pause` | 預覽右上角那顆按鈕把畫面停在當前這一幀，再點一下繼續。調那種只閃一下的效果時用得上，也讓預覽在您讀字的時候不再吃算力。 | pause：暫停預覽 | `ponder.anchors.visPlayground.pause` |
+| `vis-playground` | `vis-playground-hotspots` | 三塊您看不見的區域 | `ponder.captions.visPlayground.invisible` | 預覽上有三塊隱藏點選區，沒有邊框、底色或標籤。 | preview：即時預覽 | `ponder.anchors.visPlayground.preview` |
+| `vis-playground` | `vis-playground-hotspots` | 三塊您看不見的區域 | `ponder.captions.visPlayground.three` | 指標掃過去它們才顯形：頂上一條是背景，中間一大塊是歌詞動畫，底下一條是字幕。 | hotspotVisualizer：歌詞動畫那一塊 | `ponder.anchors.visPlayground.hotspotVisualizer` |
+| `vis-playground` | `vis-playground-hotspots` | 三塊您看不見的區域 | `ponder.captions.visPlayground.jumps` | 點其中一塊，右邊設定欄就跳到對應那一頁。這是這一屏裡最快的走法 —— 指著畫面上您想改的那部分，而不是去讀標籤的名字。 | tabs：四頁 | `ponder.anchors.visPlayground.tabs` |
+| `vis-playground` | `vis-playground-common` | 四頁各管什麼，以及「通用」裡有什麼 | `ponder.captions.visPlayground.four` | 設定欄一共四頁：歌詞動畫、背景、通用、字幕。熱區指向的就是其中三頁，所以標籤和畫面是同一份清單的兩個入口。 | tabs：四頁 | `ponder.anchors.visPlayground.tabs` |
+| `vis-playground` | `vis-playground-common` | 四頁各管什麼，以及「通用」裡有什麼 | `ponder.captions.visPlayground.common` | 只有一個例外：「通用」沒有自己的熱區，因為它不是畫面的一部分 —— 它裝的是作用於整屏的那些。那一頁只能從這排標籤進。 | tabCommon：通用 | `ponder.anchors.visPlayground.tabCommon` |
+| `vis-playground` | `vis-playground-common` | 四頁各管什麼，以及「通用」裡有什麼 | `ponder.captions.visPlayground.fonts` | 「通用」設定歌詞字型、字號和字重。字重預設自動，也可手動指定。 | rowTwo：第二行 | `ponder.anchors.visPlayground.rowTwo` |
+| `vis-playground` | `vis-playground-common` | 四頁各管什麼，以及「通用」裡有什麼 | `ponder.captions.visPlayground.previewText` | 第一行挑的是預覽唱什麼。想看看這套字撐不撐得住長句、或者別的文字系統，換一段示例比等一首真歌放到那兒要快。 | rowOne：第一行 | `ponder.anchors.visPlayground.rowOne` |
+| `vis-playground` | `vis-playground-common` | 四頁各管什麼，以及「通用」裡有什麼 | `ponder.captions.visPlayground.sectionReset` | 標籤那一行右端的「預設」只退當前這一頁。它不是整個視窗的復位 —— 您在別的頁上調過的東西不會被它帶走。 | sectionReset：預設 | `ponder.anchors.visPlayground.sectionReset` |
+| `vis-playground` | `vis-playground-visuals` | 樣式與背景 | `ponder.captions.visPlayground.animation` | 歌詞樣式在預覽下面這一架圖裡選，點一張就換。樣式比一章能講完的多，值得您自己翻一遍，所以這裡不把清單念一遍。 | shelf：樣式 | `ponder.anchors.visPlayground.shelf` |
+| `vis-playground` | `vis-playground-visuals` | 樣式與背景 | `ponder.captions.visPlayground.perMode` | 「歌詞動畫」頁是當前樣式自己的引數；換樣式，這一頁也跟著換。 | rows：這一頁的控制元件 | `ponder.anchors.visPlayground.rows` |
+| `vis-playground` | `vis-playground-visuals` | 樣式與背景 | `ponder.captions.visPlayground.background` | 「背景」頁是同一套做法：先在這一格圖裡挑背景，再調這個背景。它和歌詞樣式是兩層，各挑各的，任意組合都成立。 | backgroundPictures：背景型別 | `ponder.anchors.visPlayground.backgroundPictures` |
+| `vis-playground` | `vis-playground-subtitle` | 字幕 | `ponder.captions.visPlayground.subtitleContent` | 字幕第二行可選：翻譯、羅馬音、羅馬音在上翻譯在下的兩行，或不顯示。莫奈、時計和靜止選兩行時只顯示翻譯。 | rowTwo：第二行 | `ponder.anchors.visPlayground.rowTwo` |
+| `vis-playground` | `vis-playground-subtitle` | 字幕 | `ponder.captions.visPlayground.subtitleLegibility` | 下面三行管字幕看不看得清：「字幕透明度」「字幕背景」，以及「非翻譯歌詞新增模糊效果」。 | rowFour：第四行 | `ponder.anchors.visPlayground.rowFour` |
+| `vis-playground` | `vis-playground-subtitle` | 字幕 | `ponder.captions.visPlayground.subtitleFont` | 字幕預設跟隨歌詞字型。關閉後，字幕自己的字型和字重設定才會出現；「字幕縮放」一直都在。 | subtitleFollowsFont：字幕字型 | `ponder.anchors.visPlayground.subtitleFont` |

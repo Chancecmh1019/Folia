@@ -42,11 +42,11 @@ import {
 // src/components/visualizer/tempera/createTemperaPixiRuntime.ts
 // Owns Pixi lifecycle and mutates bounded scene views directly from absolute playback time.
 // Tempera loads no external textures, so destroy only walks filters -> containers -> app.
-// 片尾海报、画框与擦除块、图片纹理池、shot 逐帧姿态和场景转场决策在相邻模块；这里只管生命周期、
-// 段落场景缓存、换歌交接和每帧调度。
+// 片尾海報、畫框與擦除塊、圖片紋理池、shot 逐幀姿態和場景轉場決策在相鄰模組；這裡只管生命週期、
+// 段落場景快取、換歌交接和每幀排程。
 type PixiModule = typeof import('pixi.js');
 
-/** How long 墨染奥行's camera and glyph depth take to ease in or out when the effect is switched. */
+/** How long 墨染奧行's camera and glyph depth take to ease in or out when the effect is switched. */
 const DEPTH_EASE_SECONDS = 0.6;
 /** How long the 景深 slider must rest before the scenes are rebuilt with the new baked blur. */
 const DEPTH_BLUR_REBAKE_MS = 250;
@@ -81,11 +81,11 @@ export interface TemperaRuntimeOptions {
     theme: Theme;
     tuning: TemperaTuning;
     /**
-     * 分辨率倍数（#929，全局挡位叠上样式覆盖）：乘在 `textureResolution` 上再做纹理池吸附。
-     * 就地改，见 setRenderScale。
+     * 解析度倍數（#929，全域性擋位疊上樣式覆蓋）：乘在 `textureResolution` 上再做紋理池吸附。
+     * 就地改，見 setRenderScale。
      */
     renderScale: LyricRenderScale;
-    /** 画布开不开 MSAA（#929）：「自动」时就是原来的 `!postProcessEnabled`。只在建上下文时定，变了由外壳重建。 */
+    /** 畫布開不開 MSAA（#929）：「自動」時就是原來的 `!postProcessEnabled`。只在建上下文時定，變了由外殼重建。 */
     antialias: boolean;
     currentTime: MotionValue<number>;
     lyricsFontScale: number;
@@ -102,8 +102,8 @@ export interface TemperaRuntimeOptions {
 
 
 /**
- * 渲染器实际用的 resolution：`textureResolution` 是样式原来的像素密度（base），乘上分辨率倍数（#929）
- * 后再吸附到纹理池档位。
+ * 渲染器實際用的 resolution：`textureResolution` 是樣式原來的畫素密度（base），乘上解析度倍數（#929）
+ * 後再吸附到紋理池檔位。
  */
 const resolveTemperaRenderResolution = (
     width: number,
@@ -154,11 +154,11 @@ export class TemperaPixiRuntime {
     private creditsLayer!: TemperaCreditsLayer;
     private imageTextures!: TemperaImageTextures;
     private overlay!: TemperaOverlay;
-    /** 智能动感模式「墨染奥行」's ink: the stain and the ink flash, between the scenes and the overlay. */
+    /** 智慧動感模式「墨染奧行」's ink: the stain and the ink flash, between the scenes and the overlay. */
     private inkFlash!: TemperaInkFlash;
     private inkFlashSupported: boolean | undefined;
     /**
-     * 墨染奥行 also owns the depth: the baked depth blur, the parallax, the per-shot camera pan and the
+     * 墨染奧行 also owns the depth: the baked depth blur, the parallax, the per-shot camera pan and the
      * size-as-depth glyphs. Off, Tempera looks as it did before the effect.
      */
     private depthOn = false;
@@ -193,7 +193,7 @@ export class TemperaPixiRuntime {
             // With post-processing the scene is drawn into the filters' own multisampled target and
             // the back buffer only gets the filtered picture and the frame marks: its 4-sample buffer
             // would cost about 70 MB of video memory for those. The marks' edges are then not
-            // smoothed. That is the default; the 抗锯齿 setting (#929) can force it either way. The
+            // smoothed. That is the default; the 抗鋸齒 setting (#929) can force it either way. The
             // resolved value is in VisualizerTempera's rebuildKey, so a change rebuilds this runtime.
             antialias: options.antialias,
             powerPreference: 'high-performance',
@@ -399,7 +399,7 @@ export class TemperaPixiRuntime {
         scene.bakedTextures.forEach(texture => texture.destroy(true));
         scene.bakedTextures.clear();
         destroyTemperaGradientFills(this.pixi, scene.container);
-        // 逐节点销毁：destroy({ children: true }) 会留下每个 Graphics 自建的 GraphicsContext 与它的 GPU 缓冲。
+        // 逐節點銷燬：destroy({ children: true }) 會留下每個 Graphics 自建的 GraphicsContext 與它的 GPU 緩衝。
         destroyPixiDisplayTree(scene.container);
     }
 
@@ -419,7 +419,7 @@ export class TemperaPixiRuntime {
             staticMode: this.options.staticMode,
             coverColors: song.coverColors,
             imageTextures: this.imageTextures.textures,
-            // The depth blur is baked when the scene is built, and only while 墨染奥行 is on.
+            // The depth blur is baked when the scene is built, and only while 墨染奧行 is on.
             renderer: this.depthOn ? this.app.renderer : null,
         }, song.program.paragraphs[index]);
     }
@@ -566,7 +566,7 @@ export class TemperaPixiRuntime {
     };
 
     /**
-     * Follows the 墨染奥行 switch. The scenes on hand were built with or without the depth blur, so a
+     * Follows the 墨染奧行 switch. The scenes on hand were built with or without the depth blur, so a
      * change rebuilds them (once, on the frame it lands; not mid song handover); the camera and glyph
      * depth ease in and out over DEPTH_EASE_SECONDS instead of jumping.
      */
@@ -584,7 +584,7 @@ export class TemperaPixiRuntime {
     }
 
     /**
-     * 墨染奥行's ink reads the drum hits off the beat clock's heard track, as 时计 does: nothing until the
+     * 墨染奧行's ink reads the drum hits off the beat clock's heard track, as 時計 does: nothing until the
      * playing track's hits are in, and nothing past where a track still separating has them.
      */
     private updateInkFlash(time: number, width: number, height: number, paragraphIndex: number) {
@@ -733,8 +733,8 @@ export class TemperaPixiRuntime {
     }
 
     /**
-     * 换分辨率倍数（#929）：和 textureResolution 一样就地改渲染器的 resolution，不重建 WebGL 上下文、
-     * 不重新解码图片；场景上的定分辨率滤镜都由 renderResolution 推出，所以吸附后的值变了就重建场景。
+     * 換解析度倍數（#929）：和 textureResolution 一樣就地改渲染器的 resolution，不重建 WebGL 上下文、
+     * 不重新解碼圖片；場景上的定解析度濾鏡都由 renderResolution 推出，所以吸附後的值變了就重建場景。
      */
     setRenderScale(renderScale: LyricRenderScale) {
         if (this.destroyed || this.options.renderScale === renderScale) return;
@@ -770,7 +770,7 @@ export class TemperaPixiRuntime {
         this.depthBlurTimer = setTimeout(() => {
             this.depthBlurTimer = null;
             if (this.destroyed) return;
-            // Not under a song handover, as with the 墨染奥行 switch: wait for it to land.
+            // Not under a song handover, as with the 墨染奧行 switch: wait for it to land.
             if (this.songSwap.active) {
                 this.scheduleDepthBlurRebake();
                 return;

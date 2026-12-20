@@ -48,7 +48,7 @@
 // beats or drum hits before automix's background profile, a request whose track was left is dropped
 // before it runs, and every run's time is measured. Each request is one unit there - an htdemucs
 // segment, a beat_this run over a track's chunks (about half a second), a percussive pass.
-// (From the PR #750 review: "dropped before it runs" holds for 时计's drum segments only, which carry
+// (From the PR #750 review: "dropped before it runs" holds for 時計's drum segments only, which carry
 // `stillWanted`; a beat_this or percussive request runs once submitted, whichever track is playing.)
 //
 // Residency (analysis service plan, phase 4): each model is released on its own once idle -
@@ -399,7 +399,7 @@ let adapterProbe: Promise<boolean> | null = null;
 /**
  * Whether this renderer can run the WebGPU path, as far as can be told without loading the model:
  * not already failed this session, and an adapter on offer. Asked by settings that depend on it
- * (智能动感模式) so they can say so instead of sitting on and inert; `navigator.gpu` alone
+ * (智慧動感模式) so they can say so instead of sitting on and inert; `navigator.gpu` alone
  * exists on machines whose GPU is blocklisted and hands out no adapter. The adapter is not kept.
  */
 export const probeBeatThisGpu = (): Promise<boolean> => {

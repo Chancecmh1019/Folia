@@ -2,12 +2,12 @@ import { PONDER_ONBOARDING_GEOMETRY as O } from '../../surfaces/basics/onboardin
 import type { PonderAnchorSource, PonderRelativeRect, PonderSurfaceKind } from '../../../../types/ponder';
 
 // src/components/ponder/targets/basics/ponderOnboardingShared.ts
-// 入门那一族目标共用的锚点。
+// 入門那一族目標共用的錨點。
 //
-// 文件名不是 *.target.ts：注册表用 glob 收目标，共用件混进去会被当成一个缺 default export
-// 的目标直接抛错。
+// 檔名不是 *.target.ts：登入檔用 glob 收目標，共用件混進去會被當成一個缺 default export
+// 的目標直接拋錯。
 
-/** startsHidden 给那些「按了键才出现」的面：一进场就摆着的话，字幕在讲一件已经发生的事。 */
+/** startsHidden 給那些「按了鍵才出現」的面：一進場就擺著的話，字幕在講一件已經發生的事。 */
 export const onboardingSurface = (
     labelKey: string,
     surfaceKind: PonderSurfaceKind,
@@ -27,7 +27,7 @@ const onIllustration = (rect: PonderRelativeRect, labelKey: string): PonderAncho
     { kind: 'relative', from: 'page', rect, role: 'region', labelKey }
 );
 
-/** 那张讲思索本身的示意图，加上图里两处可以被指到的东西。 */
+/** 那張講思索本身的示意圖，加上圖裡兩處可以被指到的東西。 */
 export const ONBOARDING_ILLUSTRATION: Record<string, PonderAnchorSource> = {
     ...onboardingSurface('ponder.anchors.onboarding.page', 'ponder-onboarding'),
     component: onIllustration(O.cardC, 'ponder.anchors.onboarding.component'),

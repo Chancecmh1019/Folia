@@ -1,17 +1,17 @@
-# Cappella 头像
+# Cappella 頭像
 
-此文件夹内存放供 Cappella 使用的内置头像。
+此資料夾記憶體放供 Cappella 使用的內建頭像。
 
-运行时由上级 `../avatarImages.ts` 通过 Vite `import.meta.glob` 自动加载目录中的图片文件（png、jpg、jpeg、gif、webp、svg），文件名去掉扩展名后作为头像名称，并生成 `builtin-avatar-*` id。头像选择按 seed、左右位置和 avatar index 稳定分配，不需要在这里维护额外的注册表。
+執行時由上級 `../avatarImages.ts` 通過 Vite `import.meta.glob` 自動載入目錄中的圖片檔案（png、jpg、jpeg、gif、webp、svg），檔名去掉副檔名後作為頭像名稱，並生成 `builtin-avatar-*` id。頭像選擇按 seed、左右位置和 avatar index 穩定分配，不需要在這裡維護額外的登入檔。
 
-用户上传的自定义头像不放入此目录，而是由 `src/services/cappellaAvatarPack.ts` 经 `src/services/db.ts` 保存到 IndexedDB，并通过 Cappella 设置面板选择或清空。选择 `color` 时不读取图片，选择 `cover` 时可直接使用歌曲封面。
+使用者上傳的自定義頭像不放入此目錄，而是由 `src/services/cappellaAvatarPack.ts` 經 `src/services/db.ts` 保存到 IndexedDB，並通過 Cappella 設定面板選擇或清空。選擇 `color` 時不讀取圖片，選擇 `cover` 時可直接使用歌曲封面。
 
 # disclaimer
 
-文件夹中的图片人物为 Folia 拟人形象(folia-chan)，任何与已有人物的相似之处纯属巧合。
+資料夾中的圖片人物為 Folia 擬人形象(folia-chan)，任何與已有人物的相似之處純屬巧合。
 
-这些头像图片皆为 GPT Image2 模型生成，即AI生成的图片。
+這些頭像圖片皆為 GPT Image2 模型生成，即AI生成的圖片。
 
-这些图片的版权不受本仓库代码的 AGPL-3.0 许可证的约束，任何人都可以自由地使用，修改和分发这些图片，因为这些图片是由 AI 模型生成的，而不是由人类艺术家创作的，因此不受传统版权法的保护。
+這些圖片的版權不受本儲存庫程式碼的 AGPL-3.0 許可證的約束，任何人都可以自由地使用，修改和分發這些圖片，因為這些圖片是由 AI 模型生成的，而不是由人類藝術家創作的，因此不受傳統版權法的保護。
 
-向所有曾上传作品至互联网的艺术家们致敬，他们的作品使得这些图片的生成成为可能。我们鼓励用户尊重人类艺术家的创作，关注那些真正的艺术家和他们的作品。
+向所有曾上傳作品至網際網路的藝術家們致敬，他們的作品使得這些圖片的生成成為可能。我們鼓勵使用者尊重人類藝術家的創作，關注那些真正的藝術家和他們的作品。

@@ -238,7 +238,7 @@ describe('applyLocalSongMatchSelection', () => {
     });
 
     it('writes only lyrics for an AMLL selection, keeping online metadata and the cached cover', async () => {
-        // AMLL 搜索结果：artists 是同一歌手的别名，没有封面，专辑 ID 是假的
+        // AMLL 搜尋結果：artists 是同一歌手的別名，沒有封面，專輯 ID 是假的
         const amllCandidate: OnlineMetadataCandidate = {
             ...candidate,
             source: 'netease',
@@ -264,7 +264,7 @@ describe('applyLocalSongMatchSelection', () => {
         expect(mocks.applyMatchedMetadata).toHaveBeenCalledTimes(1);
         const [songId, metadata, options] = mocks.applyMatchedMetadata.mock.calls[0];
         expect(songId).toBe('song-1');
-        // 没有 source 就不会改 onlineMetadata，lyricsOnly 不会改歌手 / 专辑实体
+        // 沒有 source 就不會改 onlineMetadata，lyricsOnly 不會改歌手 / 專輯實體
         expect(metadata).toEqual({});
         expect(options.lyricsOnly).toBe(true);
         expect(options.songPatch).not.toHaveProperty('useOnlineCover');
@@ -282,7 +282,7 @@ describe('applyLocalSongMatchSelection', () => {
             .toMatchObject({ metadata: 'online', cover: 'keep' });
     });
 
-    // 第二轮中-5：没碰过的开关（undefined）那一项保持原样，候选也不交出去（交出去会换掉存着的匹配）。
+    // 第二輪中-5：沒碰過的開關（undefined）那一項保持原樣，候選也不交出去（交出去會換掉存著的匹配）。
     it('leaves the metadata and the cover as they are while their switches are untouched', () => {
         expect(resolveLyricMatchMetadataSelection('qq', candidate, {})).toEqual({ candidate: undefined, metadata: 'keep', cover: 'keep' });
         expect(resolveLyricMatchMetadataSelection('qq', candidate, { useOnlineCover: true }))
@@ -291,7 +291,7 @@ describe('applyLocalSongMatchSelection', () => {
             .toEqual({ candidate, metadata: 'imported', cover: 'keep' });
     });
 
-    // 中-1 / 低-2：换封面之前先放掉这首还在下的自动匹配封面（并等它了结），它写完缓存后的核对才不会把这里写的删掉。
+    // 中-1 / 低-2：換封面之前先放掉這首還在下的自動匹配封面（並等它了結），它寫完快取後的核對才不會把這裡寫的刪掉。
     it('lets go of a matched cover still downloading before changing the cover, and only then', async () => {
         await applyLocalSongMatchSelection({ songId: 'song', candidate, metadata: 'keep', cover: 'online', lyrics: 'keep' });
         expect(mocks.releaseAutoMatchedCovers).toHaveBeenCalledWith(['song']);

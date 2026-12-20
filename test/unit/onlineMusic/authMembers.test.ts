@@ -38,7 +38,7 @@ const AUTH_MEMBERS: Record<string, string[]> = {
         'cancelLogin', 'checkLogin', 'describeLoginFailure', 'getLoginStatus', 'getLoginTexts', 'logout', 'openLoginPage',
         'opensLoginPageItself', 'showsKeptAccountAtStart', 'signInRanOut', 'startLogin',
     ],
-    // 表单式登录：不扫码不开浏览器，登录窗口按 getLoginForm 声明渲染账号密码表单。
+    // 表單式登入：不掃碼不開瀏覽器，登入視窗按 getLoginForm 宣告渲染賬號密碼錶單。
     fnmusic: [
         'checkLogin', 'describeLoginFailure', 'getLoginForm', 'getLoginStatus', 'getLoginTexts', 'logout', 'startLogin', 'submitLoginForm',
     ],

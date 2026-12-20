@@ -1,12 +1,12 @@
 'use strict';
 
-// D-Bus 线上格式的最小实现（纯函数）：按签名编解码、拼和拆消息、解析总线地址、SASL 的 EXTERNAL 认证行。
-// 只做 MPRIS 用得到的部分：不传文件描述符（h 只编成一个下标），不支持 unix 以外的传输。
+// D-Bus 線上格式的最小實現（純函式）：按簽名編解碼、拼和拆訊息、解析匯流排地址、SASL 的 EXTERNAL 認證行。
+// 只做 MPRIS 用得到的部分：不傳檔案描述符（h 只編成一個下標），不支援 unix 以外的傳輸。
 
 const MESSAGE_TYPE = Object.freeze({ methodCall: 1, methodReturn: 2, error: 3, signal: 4 });
 const FLAG_NO_REPLY_EXPECTED = 0x1;
 const PROTOCOL_VERSION = 1;
-// 规范给的上限是 128 MiB；超过的就当对端出了错。
+// 規範給的上限是 128 MiB；超過的就當對端出了錯。
 const MAX_MESSAGE_BYTES = 128 * 1024 * 1024;
 
 const HEADER_FIELD = Object.freeze({
@@ -37,7 +37,7 @@ const ALIGNMENT = Object.freeze({
 
 const align = (offset, boundary) => (offset + boundary - 1) & ~(boundary - 1);
 
-/** 从 index 开始的那个完整类型在签名里结束的位置（不含）。 */
+/** 從 index 開始的那個完整型別在簽名裡結束的位置（不含）。 */
 const completeTypeEnd = (signature, index) => {
     const code = signature[index];
     if (code === undefined) throw new TypeError(`D-Bus signature "${signature}" ends early`);
@@ -55,7 +55,7 @@ const completeTypeEnd = (signature, index) => {
     return index + 1;
 };
 
-/** 把签名拆成一个个完整类型：'sa{sv}as' → ['s', 'a{sv}', 'as']。 */
+/** 把簽名拆成一個個完整型別：'sa{sv}as' → ['s', 'a{sv}', 'as']。 */
 const splitSignature = signature => {
     const types = [];
     let index = 0;
@@ -67,7 +67,7 @@ const splitSignature = signature => {
     return types;
 };
 
-/** 一个变体值：签名必须是单个完整类型。 */
+/** 一個變體值：簽名必須是單個完整型別。 */
 const variant = (signature, value) => ({ signature, value });
 
 class Writer {
@@ -138,7 +138,7 @@ const toUtf8 = (value, code) => {
     return encoded;
 };
 
-// 字典的值可以是 [键, 值] 对的数组、Map 或普通对象。
+// 字典的值可以是 [鍵, 值] 對的陣列、Map 或普通物件。
 const dictEntries = value => {
     if (value instanceof Map) return [...value.entries()];
     if (Array.isArray(value)) return value;
@@ -184,7 +184,7 @@ const writeValue = (writer, type, value) => {
             const element = type.slice(1);
             writer.fixed('u', 0);
             const lengthAt = writer.length - 4;
-            // 长度不算元素前的对齐填充。
+            // 長度不算元素前的對齊填充。
             writer.pad(ALIGNMENT[element[0]]);
             const start = writer.length;
             if (element[0] === '{') {
@@ -213,7 +213,7 @@ const writeValue = (writer, type, value) => {
     }
 };
 
-/** 按签名把一组值编进一个新缓冲区；对齐从缓冲区开头算（消息体从 8 字节边界开始，和从消息开头算一样）。 */
+/** 按簽名把一組值編進一個新緩衝區；對齊從緩衝區開頭算（訊息體從 8 位元組邊界開始，和從訊息開頭算一樣）。 */
 const marshal = (signature, values) => {
     const types = splitSignature(signature);
     if (!Array.isArray(values) || values.length !== types.length) throw new TypeError('D-Bus body needs one value per type');
@@ -320,7 +320,7 @@ const readValue = (reader, type) => {
     }
 };
 
-/** 拼一条消息。fields 里是 path、interface、member、errorName、replySerial、destination、sender；signature 和 body 是消息体。 */
+/** 拼一條訊息。fields 裡是 path、interface、member、errorName、replySerial、destination、sender；signature 和 body 是訊息體。 */
 const encodeMessage = ({ type, flags = 0, serial, signature = '', body = [], ...fields }) => {
     const bodyBytes = signature === '' ? Buffer.alloc(0) : marshal(signature, body);
     const headerFields = [];
@@ -342,7 +342,7 @@ const encodeMessage = ({ type, flags = 0, serial, signature = '', body = [], ...
     return writer.toBuffer();
 };
 
-/** 缓冲区开头那条完整消息占的字节数；不够 16 字节时为 null。 */
+/** 緩衝區開頭那條完整訊息佔的位元組數；不夠 16 位元組時為 null。 */
 const messageLength = buffer => {
     if (buffer.length < 16) return null;
     const littleEndian = buffer[0] === 0x6c;
@@ -354,7 +354,7 @@ const messageLength = buffer => {
     return total;
 };
 
-/** 拆一条完整的消息（缓冲区正好是这条消息）。 */
+/** 拆一條完整的訊息（緩衝區正好是這條訊息）。 */
 const decodeMessage = buffer => {
     const littleEndian = buffer[0] === 0x6c;
     const reader = new Reader(buffer, 1, littleEndian);
@@ -377,8 +377,8 @@ const decodeMessage = buffer => {
 const unescapeAddressValue = value => value.replace(/%([0-9a-f]{2})/gi, (_match, hex) => String.fromCharCode(parseInt(hex, 16)));
 
 /**
- * 总线地址里能连的 unix 端点，按地址里的顺序：{ path } 是文件系统里的套接字，{ abstract } 是 Linux 的抽象套接字。
- * 别的传输（tcp、launchd、unixexec）和 unix 的 dir / tmpdir（只给服务端用）跳过。
+ * 匯流排地址裡能連的 unix 端點，按地址裡的順序：{ path } 是檔案系統裡的套接字，{ abstract } 是 Linux 的抽象套接字。
+ * 別的傳輸（tcp、launchd、unixexec）和 unix 的 dir / tmpdir（只給服務端用）跳過。
  */
 const parseBusAddress = address => {
     if (typeof address !== 'string') return [];
@@ -396,14 +396,14 @@ const parseBusAddress = address => {
     return endpoints;
 };
 
-/** 会话总线的地址：DBUS_SESSION_BUS_ADDRESS，没有时用 $XDG_RUNTIME_DIR/bus（systemd 的默认位置）。 */
+/** 會話匯流排的地址：DBUS_SESSION_BUS_ADDRESS，沒有時用 $XDG_RUNTIME_DIR/bus（systemd 的預設位置）。 */
 const sessionBusAddress = env => {
     if (typeof env.DBUS_SESSION_BUS_ADDRESS === 'string' && env.DBUS_SESSION_BUS_ADDRESS !== '') return env.DBUS_SESSION_BUS_ADDRESS;
     if (typeof env.XDG_RUNTIME_DIR === 'string' && env.XDG_RUNTIME_DIR !== '') return `unix:path=${env.XDG_RUNTIME_DIR}/bus`;
     return null;
 };
 
-/** 连上后先发的那一个空字节和 EXTERNAL 认证行：身份是本进程 uid 的十进制写法再转十六进制。 */
+/** 連上後先發的那一個空位元組和 EXTERNAL 認證行：身份是本程序 uid 的十進位制寫法再轉十六進位制。 */
 const authExternalLine = uid => `\0AUTH EXTERNAL ${Buffer.from(String(uid), 'ascii').toString('hex')}\r\n`;
 
 module.exports = {

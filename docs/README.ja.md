@@ -13,4 +13,4 @@
 | リリースとインストール | [リリース方針](release-policy.ja.md)、[GitHub Releases](https://github.com/Chancecmh1019/Folia/releases)、[macOS のセキュリティ警告](desktop/macos-app-damaged.ja.md) · [Cloudflare へのデプロイ](../deploy/web/CLOUDFLARE_MIGRATION.md) · [Docker](deployment/docker-local.ja.md) · [Folia 同期サーバーをローカルで運用する](deployment/sync-local.ja.md) · [デスクトップ壁紙モード](desktop/wallpaper.ja.md) · [デスクトップ版のバージョン確認と手動更新](desktop/manual-update.ja.md) |
 | 保守とライセンス | [翻訳状況](../project/DOCUMENTATION_COVERAGE.json)、[貢献者](../CONTRIBUTORS.md)、[ライセンス](../LICENSE) · [クライアントログ](client-logging.ja.md) |
 
-公開済みのウェブプレビューはフロントエンドのアーカイブです。ホスティングされたサービスやネイティブインストーラーではありません。日本語版がない技術文書へのリンクは既存の原文を参照します。翻訳状況は管理表で確認できます。文書は四言語で、簡体字中国語を含むアプリの五言語対応とは別です。
+アプリと主要な文書は繁体字中国語、英語、日本語、韓国語に対応しています。

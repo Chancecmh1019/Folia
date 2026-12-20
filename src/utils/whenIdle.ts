@@ -1,7 +1,7 @@
 // src/utils/whenIdle.ts
-// 等页面空下来再做一件事：有 requestIdleCallback 用它（最多等 timeout），没有（WebKit）就用一个短定时器。
+// 等頁面空下來再做一件事：有 requestIdleCallback 用它（最多等 timeout），沒有（WebKit）就用一個短定時器。
 
-/** 页面空下来时跑 run，最晚 timeout 毫秒后。返回的函数把它撤掉。 */
+/** 頁面空下來時跑 run，最晚 timeout 毫秒後。返回的函式把它撤掉。 */
 export const whenIdle = (run: () => void, timeout = 500): (() => void) => {
     if (typeof window.requestIdleCallback !== 'function') {
         const timer = window.setTimeout(run, 50);

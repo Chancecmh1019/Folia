@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 
 // src/library/suites/grid/home/HomeSearchHistory.tsx
-// 首页搜索框点开时贴在它下面的搜索历史：一条一个标签，标签本身点了就再搜一次，
-// 右边的叉删这一条，右上角「清空」删整份。数据是全局那一份（useSearchNavigationStore 的 searchHistory）。
-// 面板上的按下都挡住默认行为：那样输入框不会先失焦，面板也就不会在点击落下之前消失。
+// 首頁搜尋框點開時貼在它下面的搜尋歷史：一條一個標籤，標籤本身點了就再搜一次，
+// 右邊的叉刪這一條，右上角「清空」刪整份。資料是全域性那一份（useSearchNavigationStore 的 searchHistory）。
+// 面板上的按下都擋住預設行為：那樣輸入框不會先失焦，面板也就不會在點選落下之前消失。
 
 type HomeSearchHistoryProps = {
     items: readonly string[];
@@ -13,12 +13,12 @@ type HomeSearchHistoryProps = {
     onRemove: (query: string) => void;
     onClear: () => void;
     isDaylight: boolean;
-    /** 铺满它所在的那一块：紧凑档的搜索层占满整条页头，历史面板也跟着同宽，不再固定 288px。 */
+    /** 鋪滿它所在的那一塊：緊湊檔的搜尋層佔滿整條頁頭，歷史面板也跟著同寬，不再固定 288px。 */
     stretch?: boolean;
     className?: string;
 };
 
-/** 让输入框保持焦点：面板上的点击不用先 blur 再 click。 */
+/** 讓輸入框保持焦點：面板上的點選不用先 blur 再 click。 */
 const keepFocus = (event: React.MouseEvent) => event.preventDefault();
 
 export const HomeSearchHistory: React.FC<HomeSearchHistoryProps> = ({

@@ -2,90 +2,90 @@ import type { FoliumLabel, FoliumSetting } from '../../mods/folium/contract';
 import type { DualTheme, Line } from '../../types';
 
 // src/components/scenes/definition.ts
-// 场景的契约：场景作者只依赖这个文件（和可选的 kit/）。一个场景 = 一份纯数据的清单 + 第一次显示时才加载的运行体。
-// 内建、模组、数据包三种来源最后都变成 SceneDefinition，宿主分不出来。
+// 場景的契約：場景作者只依賴這個檔案（和可選的 kit/）。一個場景 = 一份純資料的清單 + 第一次顯示時才載入的執行體。
+// 內建、模組、資料包三種來源最後都變成 SceneDefinition，宿主分不出來。
 //
-// 约定（定了就不改）：
-// - 清单是纯数据，能原样写成 JSON（数据包的 scene.json 和内建场景 entry.ts 里的清单是同一个形状）。
-// - 坐标单位是米，Y 轴朝上，右手坐标，和 glTF 一致。
-// - 听者和摄像机分开：ctx.sound 里没有任何读摄像机的地方，听者只能是一个座位锚点或一个显式的位置。
-// - 场景 id 的三种前缀见 src/types/sceneIds.ts：内建 `cinema`，模组 `mod:<模组>:<id>`，数据包 `pkg:<id>`。
-// - 契约里没有 three.js 和 React：场景拿到一个盒子（ctx.container），怎么画都行。
+// 約定（定了就不改）：
+// - 清單是純資料，能原樣寫成 JSON（資料包的 scene.json 和內建場景 entry.ts 裡的清單是同一個形狀）。
+// - 座標單位是米，Y 軸朝上，右手座標，和 glTF 一致。
+// - 聽者和攝像機分開：ctx.sound 裡沒有任何讀攝像機的地方，聽者只能是一個座位錨點或一個顯式的位置。
+// - 場景 id 的三種字首見 src/types/sceneIds.ts：內建 `cinema`，模組 `mod:<模組>:<id>`，資料包 `pkg:<id>`。
+// - 契約裡沒有 three.js 和 React：場景拿到一個盒子（ctx.container），怎麼畫都行。
 
-/** 场景接口的版本。清单的 `engine` 写它能用的范围，比如 '^1.0'；1.x 之内接口只增不改。 */
+/** 場景介面的版本。清單的 `engine` 寫它能用的範圍，比如 '^1.0'；1.x 之內介面只增不改。 */
 export const SCENE_ENGINE_VERSION = '1.0.0';
 
 export type SceneQualityPreset = 'low' | 'medium' | 'high';
 
-/** 米，Y 朝上，右手坐标。 */
+/** 米，Y 朝上，右手座標。 */
 export type Vec3 = readonly [number, number, number];
 
 export interface Pose {
     position: Vec3;
-    /** 看向的点；没有时朝 -z。 */
+    /** 看向的點；沒有時朝 -z。 */
     lookAt?: Vec3;
 }
 
-/** 盒子里的一点，CSS 像素，左上角为原点。 */
+/** 盒子裡的一點，CSS 畫素，左上角為原點。 */
 export interface ScreenPoint {
     x: number;
     y: number;
     /**
-     * 齐次坐标的 w：给了时 x、y 是乘过 w 的，屏幕上的点是 (x / w, y / w)，w ≤ 0 的角在镜头后面。
-     * 四个角都带 w 时，宿主按这块平面在 3D 里的位置贴（角要是 3D 里的平行四边形），镜头后面的部分由浏览器裁掉，
-     * 所以只要还看得到一角，表面就照常显示。kit 的 threeStage.projectQuad 给的就是这种角。
+     * 齊次座標的 w：給了時 x、y 是乘過 w 的，螢幕上的點是 (x / w, y / w)，w ≤ 0 的角在鏡頭後面。
+     * 四個角都帶 w 時，宿主按這塊平面在 3D 裡的位置貼（角要是 3D 裡的平行四邊形），鏡頭後面的部分由瀏覽器裁掉，
+     * 所以只要還看得到一角，表面就照常顯示。kit 的 threeStage.projectQuad 給的就是這種角。
      */
     w?: number;
 }
 
-/** 一个表面四个角在盒子里的位置：左上、右上、右下、左下。 */
+/** 一個表面四個角在盒子裡的位置：左上、右上、右下、左下。 */
 export type ScreenQuad = readonly [ScreenPoint, ScreenPoint, ScreenPoint, ScreenPoint];
 
-/** 用户选的歌词样式、背景放到哪里：不能用、整窗叠在上面（歌词）或放在后面（背景）、贴到某个表面上。 */
+/** 使用者選的歌詞樣式、背景放到哪裡：不能用、整窗疊在上面（歌詞）或放在後面（背景）、貼到某個表面上。 */
 export type SceneLyricPlacement = 'none' | 'overlay' | { surface: string };
 
-/** 表面上场景自己的画面是暗还是亮（和 DualTheme 的两个键同名）。 */
+/** 表面上場景自己的畫面是暗還是亮（和 DualTheme 的兩個鍵同名）。 */
 export type SceneSurfaceTone = 'dark' | 'light';
 export type SceneBackgroundPlacement = 'none' | 'behind' | { surface: string };
 
 export interface SceneManifest {
-    /** 包的文件格式版本。宿主读不懂的格式就拒绝加载。 */
+    /** 包的檔案格式版本。宿主讀不懂的格式就拒絕載入。 */
     format: 1;
-    /** 要求的场景接口版本范围，如 '^1.0'。 */
+    /** 要求的場景介面版本範圍，如 '^1.0'。 */
     engine: string;
     id: string;
-    /** 场景自己的版本；存下来的设置和缓存都带着它。 */
+    /** 場景自己的版本；存下來的設定和快取都帶著它。 */
     version: string;
     name: FoliumLabel;
     description?: FoliumLabel;
-    /** 选择器里的图（数据包里的相对路径，或内建场景打包后的地址）。 */
+    /** 選擇器裡的圖（資料包裡的相對路徑，或內建場景打包後的地址）。 */
     preview?: string;
     order?: number;
     /**
-     * 宿主可以贴东西的平面。`occludable`：前面的东西会挡住它（场景要在那里留透明的洞）。
-     * `tone`（1.x 新增）：这个表面上场景自己的画面是暗还是亮。只贴歌词、没贴用户背景时，宿主按它给歌词样式
-     * 歌曲主题里对应的那一个（暗画面配暗主题），不跟 app 的亮暗模式走；没写时歌词样式和播放页一样。
+     * 宿主可以貼東西的平面。`occludable`：前面的東西會擋住它（場景要在那裡留透明的洞）。
+     * `tone`（1.x 新增）：這個表面上場景自己的畫面是暗還是亮。只貼歌詞、沒貼使用者背景時，宿主按它給歌詞樣式
+     * 歌曲主題裡對應的那一個（暗畫面配暗主題），不跟 app 的亮暗模式走；沒寫時歌詞樣式和播放頁一樣。
      */
     surfaces?: { id: string; aspect: number; occludable?: boolean; tone?: SceneSurfaceTone }[];
     /**
-     * 歌词永远是用户选的歌词样式，场景不自己画歌词：`style` 放在哪（'none' 这个场景不显示歌词）；
-     * `exclude` 放上去不合适的样式 id：用户选了（或随机抽到）这种样式时，宿主在场景里改显示第一个合适的；选择器不受影响。
+     * 歌詞永遠是使用者選的歌詞樣式，場景不自己畫歌詞：`style` 放在哪（'none' 這個場景不顯示歌詞）；
+     * `exclude` 放上去不合適的樣式 id：使用者選了（或隨機抽到）這種樣式時，宿主在場景裡改顯示第一個合適的；選擇器不受影響。
      */
     lyrics: { style: SceneLyricPlacement; exclude?: string[] };
-    /** 背景永远是用户选的背景：`host` 放在哪（'none' 这个场景不用背景，它自己就是画面）；`exclude` 同上。 */
+    /** 背景永遠是使用者選的背景：`host` 放在哪（'none' 這個場景不用背景，它自己就是畫面）；`exclude` 同上。 */
     background: { host: SceneBackgroundPlacement; exclude?: string[] };
-    /** 场景发布了座位锚点时，宿主给一张座位图。 */
+    /** 場景釋出了座位錨點時，宿主給一張座點陣圖。 */
     viewpoints?: 'anchors' | 'none';
     sound?: { acoustics: 'mesh' | 'none'; music: 'speakers' | 'off' };
-    /** 低/中/高三档各自的值；用户自己选，宿主从不自动调。 */
+    /** 低/中/高三檔各自的值；使用者自己選，宿主從不自動調。 */
     quality: { presets: Record<SceneQualityPreset, Record<string, number | boolean>>; default: SceneQualityPreset };
-    /** 场景的设置表，格式和 Folium 模组的一样；宿主画表单、存值、进导入导出。 */
+    /** 場景的設定表，格式和 Folium 模組的一樣；宿主畫表單、存值、進匯入匯出。 */
     settings?: FoliumSetting[];
 }
 
-// ---------------------------------------------------------------- 锚点
+// ---------------------------------------------------------------- 錨點
 
-/** 场景里一个有名字、有用途的位置。宿主和声音引擎只通过锚点理解场景。数据场景用 glTF 空物体的名字：`viewpoint.R7-12`、`speaker.L`、`surface.screen`。 */
+/** 場景裡一個有名字、有用途的位置。宿主和聲音引擎只通過錨點理解場景。資料場景用 glTF 空物體的名字：`viewpoint.R7-12`、`speaker.L`、`surface.screen`。 */
 export type SceneAnchor =
     | { kind: 'surface'; id: string; corners: readonly [Vec3, Vec3, Vec3, Vec3] }
     | { kind: 'viewpoint'; id: string; ear: Vec3; eye: Vec3; lookAt: Vec3; row?: string; number?: number; occupied?: boolean; preferred?: boolean }
@@ -93,14 +93,14 @@ export type SceneAnchor =
     | { kind: 'emitter'; id: string; position: Vec3 }
     | { kind: 'lyricPlace'; id: string; surface: string; rect: { x: number; y: number; width: number; height: number } }
     | { kind: 'path'; id: string; points: readonly { position: Vec3; lookAt: Vec3; seconds: number }[] }
-    /** 可以挂内容的位置（墙上的海报框）：让模组往别人的场景里加东西。第一期只定类型。 */
+    /** 可以掛內容的位置（牆上的海報框）：讓模組往別人的場景里加東西。第一期只定型別。 */
     | { kind: 'slot'; id: string; pose: Pose; size?: readonly [number, number]; accepts?: string[] };
 
 export type SceneAnchorKind = SceneAnchor['kind'];
 
-// ---------------------------------------------------------------- 信号
+// ---------------------------------------------------------------- 訊號
 
-/** 前奏、唱着、句间、间奏、尾奏、纯音乐（没有歌词）。宿主统一算，场景不自己扫歌词。 */
+/** 前奏、唱著、句間、間奏、尾奏、純音樂（沒有歌詞）。宿主統一算，場景不自己掃歌詞。 */
 export type LyricPhase = 'intro' | 'singing' | 'between-lines' | 'interlude' | 'outro' | 'instrumental';
 
 export interface SceneSong {
@@ -110,26 +110,26 @@ export interface SceneSong {
     album: string | null;
     coverUrl: string | null;
     /**
-     * 歌曲的一对主题（亮、暗两个，带用户的歌词字体）。不跟 app 的亮暗模式走：场景按自己的画面挑一个
-     * （影厅是暗的，用 dark）。app 现在的模式在 ctx.display.isDaylight()。
+     * 歌曲的一對主題（亮、暗兩個，帶使用者的歌詞字型）。不跟 app 的亮暗模式走：場景按自己的畫面挑一個
+     * （影廳是暗的，用 dark）。app 現在的模式在 ctx.display.isDaylight()。
      */
     theme: DualTheme;
-    /** 秒；不知道时为 0。 */
+    /** 秒；不知道時為 0。 */
     duration: number;
 }
 
 export interface SongSignals {
     current(): SceneSong;
-    /** 自动混音交接时下一首和交接进度（0..1），没在交接时为 null。 */
+    /** 自動混音交接時下一首和交接進度（0..1），沒在交接時為 null。 */
     handoff(): { song: SceneSong; progress: number } | null;
 }
 
 export interface LyricSignals {
     lines(): readonly Line[];
-    /** 当前行，没有时为 -1。 */
+    /** 當前行，沒有時為 -1。 */
     lineIndex(): number;
     phase(): LyricPhase;
-    /** 离下一句开始还有几秒；后面没有了为 Infinity。 */
+    /** 離下一句開始還有幾秒；後面沒有了為 Infinity。 */
     nextLineIn(): number;
 }
 
@@ -141,7 +141,7 @@ export interface MusicBands {
     treble: number;
 }
 
-/** 唱片类音效的强度，0..1；场景用它让画面跟着「变旧」。 */
+/** 唱片類音效的強度，0..1；場景用它讓畫面跟著「變舊」。 */
 export interface MusicCharacter {
     saturation: number;
     bitcrush: number;
@@ -151,18 +151,18 @@ export interface MusicCharacter {
 }
 
 export interface MusicSignals {
-    /** 总能量 0..1。 */
+    /** 總能量 0..1。 */
     power(): number;
-    /** 五个频段，0..1。 */
+    /** 五個頻段，0..1。 */
     bands(): MusicBands;
-    /** 智能动感模式开着时的拍点包络 0..1，没有时为 0。 */
+    /** 智慧動感模式開著時的拍點包絡 0..1，沒有時為 0。 */
     beat(): number;
     character(): MusicCharacter;
 }
 
 export interface PlayerSignals {
     paused(): boolean;
-    /** 歌词时间（秒，含歌词偏移），歌词和画面按它走。 */
+    /** 歌詞時間（秒，含歌詞偏移），歌詞和畫面按它走。 */
     lyricTime(): number;
 }
 
@@ -174,24 +174,24 @@ export interface SceneEvents {
     play: Record<string, never>;
     pause: Record<string, never>;
     seek: { time: number };
-    /** 歌单放完了，播放停在最后一首的结尾。 */
+    /** 歌單放完了，播放停在最後一首的結尾。 */
     queueEnd: Record<string, never>;
 }
 
 export type Disposer = () => void;
 
-// ---------------------------------------------------------------- 声音（接口先定好，第二期接上）
+// ---------------------------------------------------------------- 聲音（介面先定好，第二期接上）
 
-/** 房间的形状和材质（米）。 */
+/** 房間的形狀和材質（米）。 */
 export interface AcousticWorld {
     meshes: {
         id: string;
         positions: Float32Array;
         indices: Uint32Array;
         triangleMaterials: Uint16Array;
-        /** 声学材质 id。 */
+        /** 聲學材質 id。 */
         materials: string[];
-        /** 会动的（门、幕帘），只能整体移动。 */
+        /** 會動的（門、幕簾），只能整體移動。 */
         dynamic?: boolean;
     }[];
 }
@@ -202,26 +202,26 @@ export interface SoundHandle {
     stop(): void;
 }
 
-/** 场景看到的声音一面。第一期是什么都不做的实现（tier 'off'）；房间声在第二期接到这里，场景代码不用改。 */
+/** 場景看到的聲音一面。第一期是什麼都不做的實現（tier 'off'）；房間聲在第二期接到這裡，場景程式碼不用改。 */
 export interface SceneSound {
-    /** 房间的形状和材质；加载时交一次，房间变了再交。 */
+    /** 房間的形狀和材質；載入時交一次，房間變了再交。 */
     setAcoustics(world: AcousticWorld): void;
     moveObject(id: string, matrix: ArrayLike<number>): void;
-    /** 听者；宿主默认放在用户选的座位上。不跟摄像机。 */
+    /** 聽者；宿主預設放在使用者選的座位上。不跟攝像機。 */
     setListener(pose: Pose | { viewpoint: string }): void;
     play(clip: string, at: Pose | { emitter: string }, options?: { loop?: boolean; gainDb?: number; audible?: SceneSoundAudible }): SoundHandle;
     readonly tier: 'realtime' | 'cached' | 'baked' | 'estimated' | 'off';
 }
 
-// ---------------------------------------------------------------- 上下文和运行体
+// ---------------------------------------------------------------- 上下文和執行體
 
 export interface SceneContext {
-    /** 场景的盒子；画布由场景自己放进去，或用 kit/threeStage。 */
+    /** 場景的盒子；畫布由場景自己放進去，或用 kit/threeStage。 */
     readonly container: HTMLElement;
     readonly manifest: SceneManifest;
     /**
-     * 宿主的情况。staticMode、reducedMotion（「减少动态效果」的 uiMicroMotion 一面）每次读都是当下的值，
-     * 场景每帧读，用户改了设置不用重载场景。影厅在 reducedMotion 时不随音乐律动、暂停不演幕间。
+     * 宿主的情況。staticMode、reducedMotion（「減少動態效果」的 uiMicroMotion 一面）每次讀都是當下的值，
+     * 場景每幀讀，使用者改了設定不用過載場景。影廳在 reducedMotion 時不隨音樂律動、暫停不演幕間。
      */
     readonly host: { readonly kind: 'player' | 'preview' | 'obs'; readonly staticMode: boolean; readonly reducedMotion: boolean };
     readonly song: SongSignals;
@@ -229,39 +229,39 @@ export interface SceneContext {
     readonly music: MusicSignals;
     readonly player: PlayerSignals;
     /**
-     * 按住拖动转头：上次调用以来拖过的角度（弧度，向左、向上为正），拿走就清零。
-     * 按下不动就松开是点击，照常落到歌词上；拖过之后的那次点击宿主吞掉。
+     * 按住拖動轉頭：上次呼叫以來拖過的角度（弧度，向左、向上為正），拿走就清零。
+     * 按下不動就鬆開是點選，照常落到歌詞上；拖過之後的那次點選宿主吞掉。
      */
     readonly input: { look(): { yaw: number; pitch: number } };
     readonly display: { isDaylight(): boolean; showText(): boolean; lyricsFontScale(): number };
     readonly settings: { get(): Record<string, unknown>; onChange(fn: () => void): Disposer };
-    /** 用户换画质时场景不重载：onChange 里就地用新值（kit 的 threeStage 换分辨率）。 */
+    /** 使用者換畫質時場景不過載：onChange 裡就地用新值（kit 的 threeStage 換解析度）。 */
     readonly quality: { preset(): SceneQualityPreset; get(key: string): number | boolean | undefined; onChange(fn: () => void): Disposer };
     readonly anchors: { add(anchor: SceneAnchor): void; list<K extends SceneAnchorKind>(kind: K): Extract<SceneAnchor, { kind: K }>[] };
     /**
-     * 每帧告诉宿主一个表面的四个角在盒子里的位置，宿主把借来的歌词样式、背景贴上去（清单写了贴什么；
-     * 贴着背景的表面，场景要在那里留透明的洞）。传 null 时盒子藏起来，也不接点击。
-     * opacity（1.x 新增，默认 1）：贴上去的东西有多亮，比如放映机遮光板关上时荧幕上什么都没有。
+     * 每幀告訴宿主一個表面的四個角在盒子裡的位置，宿主把借來的歌詞樣式、背景貼上去（清單寫了貼什麼；
+     * 貼著背景的表面，場景要在那裡留透明的洞）。傳 null 時盒子藏起來，也不接點選。
+     * opacity（1.x 新增，預設 1）：貼上去的東西有多亮，比如放映機遮光板關上時熒幕上什麼都沒有。
      */
     readonly surfaces: {
         place(id: string, cornersOnScreen: ScreenQuad | null, look?: { opacity?: number }): void;
         /**
-         * 这个表面现在显示的画面（用户的歌词样式和背景，看到的样子），缩成 width × height（每边最多 64）。
-         * 拿不到时为 null：网页版、表面没放上或在窗口外、窗口最小化。要截窗口，一秒几次就够。
+         * 這個表面現在顯示的畫面（使用者的歌詞樣式和背景，看到的樣子），縮成 width × height（每邊最多 64）。
+         * 拿不到時為 null：網頁版、表面沒放上或在視窗外、視窗最小化。要截視窗，一秒幾次就夠。
          */
         sample(id: string, width: number, height: number): Promise<ImageBitmap | null>;
     };
-    /** 用户在座位图上选的座位锚点 id，没选时为 null（场景用自己的 preferred 座位）。 */
+    /** 使用者在座點陣圖上選的座位錨點 id，沒選時為 null（場景用自己的 preferred 座位）。 */
     readonly viewpoints: { chosen(): string | null };
     readonly sound: SceneSound;
     on<K extends keyof SceneEvents>(type: K, fn: (event: SceneEvents[K]) => void): Disposer;
-    /** 第一帧画好了；宿主这时才把场景露出来。 */
+    /** 第一幀畫好了；宿主這時才把場景露出來。 */
     ready(): void;
     log: { info(message: string, ...rest: unknown[]): void; warn(message: string, ...rest: unknown[]): void };
 }
 
 export interface SceneRuntime {
-    /** 每帧一次；暂停时 dt 为 0。秒。 */
+    /** 每幀一次；暫停時 dt 為 0。秒。 */
     frame: (frame: { dt: number; now: number }) => void;
     resize?: (size: { width: number; height: number; dpr: number }) => void;
     dispose: () => void;
@@ -271,7 +271,7 @@ export type SceneFactory = (ctx: SceneContext) => SceneRuntime | Promise<SceneRu
 
 export interface SceneDefinition {
     manifest: SceneManifest;
-    /** 第一次显示时才调；返回建运行体的函数。 */
+    /** 第一次顯示時才調；返回建執行體的函式。 */
     load: () => Promise<SceneFactory>;
 }
 
@@ -281,14 +281,14 @@ export interface SceneEntryModule {
 
 export const defineScene = (definition: SceneDefinition) => definition;
 
-// ---------------------------------------------------------------- 清单校验
+// ---------------------------------------------------------------- 清單校驗
 
 const isPlacement = (value: unknown, words: readonly string[]) => (
     (typeof value === 'string' && words.includes(value))
     || (typeof value === 'object' && value !== null && typeof (value as { surface?: unknown }).surface === 'string')
 );
 
-/** 宿主读得懂的 engine 范围：主版本是 1。 */
+/** 宿主讀得懂的 engine 範圍：主版本是 1。 */
 const engineRangeFits = (range: unknown) => typeof range === 'string' && /^[\^~]?1(\.\d+){0,2}$/.test(range.trim());
 
 /**

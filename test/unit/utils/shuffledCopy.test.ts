@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { shuffledCopy } from '@/utils/shuffledCopy';
 
 // test/unit/utils/shuffledCopy.test.ts
-// 集合「随机播放」用的打乱：出一份新数组、元素一个不少，原数组不动。
+// 集合「隨機播放」用的打亂：出一份新陣列、元素一個不少，原陣列不動。
 
 const sequence = (...draws: number[]) => {
     let index = 0;
@@ -19,9 +19,9 @@ describe('shuffledCopy', () => {
     });
 
     it('swaps from the end with the drawn index (Fisher–Yates)', () => {
-        // 全取 0：每一步都和第一个换。
+        // 全取 0：每一步都和第一個換。
         expect(shuffledCopy(['a', 'b', 'c'], sequence(0))).toEqual(['b', 'c', 'a']);
-        // 取到最大：每一步都和自己换，顺序不变。
+        // 取到最大：每一步都和自己換，順序不變。
         expect(shuffledCopy(['a', 'b', 'c'], sequence(0.999))).toEqual(['a', 'b', 'c']);
     });
 

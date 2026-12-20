@@ -28,7 +28,7 @@ export type {
     NavidromeGridViewCollectionType,
     OnlineGridViewCollectionDescriptor,
 } from '../../../library/core/collection/collection.contract';
-// 集合身份搬到了 library/core/collection/collectionIdentity：store 与组件共用一份，在线集合带上 provider。
+// 集合身份搬到了 library/core/collection/collectionIdentity：store 與元件共用一份，線上集合帶上 provider。
 export { collectionKey } from '../../../library/core/collection/collectionIdentity';
 
 const getDisplayName = (name: React.ReactNode) => (
@@ -106,7 +106,7 @@ export const createNavidromeGridViewCollection = (
     editable: Boolean((item as { editable?: boolean }).editable),
 });
 
-/** 本地专辑的专辑歌手：专辑里各首歌的歌手实体去重（跟随合并），按出现顺序；id 是歌手实体 id，可以直接打开歌手页。 */
+/** 本地專輯的專輯歌手：專輯裡各首歌的歌手實體去重（跟隨合併），按出現順序；id 是歌手實體 id，可以直接開啟歌手頁。 */
 export const resolveLocalAlbumArtists = (
     songIds: string[],
     catalog: { entities: LocalLibraryEntity[]; assignments: LocalLibraryAssignment[]; },
@@ -159,9 +159,9 @@ export const refreshLocalGridViewCollection = (
             .map(assignment => assignment.songId);
         const songIdSet = new Set(songIds);
         const currentSongs = localSongs.filter(song => songIdSet.has(song.id));
-        // 专辑按碟号、曲号排，和首页专辑分组同一套规则；按文件名排会把各碟同号的曲目挤在一起。
+        // 專輯按碟號、曲號排，和首頁專輯分組同一套規則；按檔名排會把各碟同號的曲目擠在一起。
         const refreshedSongs = entity.kind === 'album' ? sortLocalAlbumSongs(currentSongs) : currentSongs;
-        // 专辑歌手带着实体 id（artists），专辑页头的歌手名可以点开歌手页；albumArtist 是拼好的一串名字。
+        // 專輯歌手帶著實體 id（artists），專輯頁頭的歌手名可以點開歌手頁；albumArtist 是拼好的一串名字。
         const albumArtists = entity.kind === 'album' ? resolveLocalAlbumArtists(songIds, catalog) : [];
         const albumArtist = albumArtists.map(artist => artist.name).join(', ');
         return {
@@ -206,8 +206,8 @@ export const resolveLocalGridViewTracks = (
     return buildLocalQueue(orderedSongs, undefined, catalog, LIST_ROW_COVER_SIZE) as SongResult[];
 };
 
-// 换了来源的条目（转存时改由别的音源播放）把原来那首的 key 带在行上，界面据此画一个记号。只跟着这一行走：
-// 快照里要是留着别处带来的这个字段（这首歌是从另一张转存歌单里加过来的），而这一条自己没换过，就拿掉。
+// 換了來源的條目（轉存時改由別的音源播放）把原來那首的 key 帶在行上，介面據此畫一個記號。只跟著這一行走：
+// 快照裡要是留著別處帶來的這個欄位（這首歌是從另一張轉存歌單里加過來的），而這一條自己沒換過，就拿掉。
 const withFoliaOriginalKey = (song: SongResult, originalKey: string | undefined): SongResult => {
     const carried = (song as UnifiedSong).foliaOriginalKey;
     if (carried === originalKey) return song;
@@ -216,8 +216,8 @@ const withFoliaOriginalKey = (song: SongResult, originalKey: string | undefined)
 };
 
 /**
- * Folia 聚合歌单的曲目，按歌单里的顺序：本地条目换成曲库里那首（和本地集合同一种行），别的来源的条目用歌单存着的快照
- * （来源停用、卸载后照样显示）。曲库里没有的本地条目不出现（歌单下次读的时候会把它删掉）。
+ * Folia 聚合歌單的曲目，按歌單裡的順序：本地條目換成曲庫裡那首（和本地集合同一種行），別的來源的條目用歌單存著的快照
+ * （來源停用、解除安裝後照樣顯示）。曲庫裡沒有的本地條目不出現（歌單下次讀的時候會把它刪掉）。
  */
 export const resolveFoliaPlaylistTracks = (
     playlist: Pick<FoliaPlaylist, 'entries'>,
@@ -273,7 +273,7 @@ export const resolveLocalGridViewCoverSource = (
     return getLocalGridViewCoverSource(orderedSongs);
 };
 
-// Navidrome 曲目的加载搬到了 library/core/collection/resource/navidromeCollectionTracks.service；资源直接使用它，这里只适配集合描述与本地数据。
+// Navidrome 曲目的載入搬到了 library/core/collection/resource/navidromeCollectionTracks.service；資源直接使用它，這裡只適配集合描述與本地資料。
 
 export const isLocalGridViewCollection = (
     collection: GridViewCollectionDescriptor

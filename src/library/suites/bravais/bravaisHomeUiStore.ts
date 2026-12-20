@@ -1,17 +1,17 @@
 import { create } from 'zustand';
 
 // src/library/suites/bravais/bravaisHomeUiStore.ts
-// 首页缝里的全局搜索框开没开（B9）。它不是导航（不写 history），也不是缝的等级：开着时首页窄缝临时展开成完整宽度的
-// 搜索框（bravaisSeamTarget 的 search 变体），提交（走 onSearchCommitted 去 SearchWorkspace）、「关闭搜索」、Esc、
-// 折叠缝、换 suite（stage 卸载）都会关上。模块作用域，stage 与 surface 共用。
-// fb3：书脊上的「⋯」要先把缝展开成窄缝、再打开窄缝里的菜单。书脊与窄缝是同一个组件的两种
-// 排版，但翻转换内容时不保证是同一个实例，所以「展开后要打开什么」记在这里（openRequest），窄缝渲染出来时消费掉。
-// 窄缝里的弹层（工具格的「⋯」菜单）开没开记在 popover。
+// 首頁縫裡的全域性搜尋框開沒開（B9）。它不是導航（不寫 history），也不是縫的等級：開著時首頁窄縫臨時展開成完整寬度的
+// 搜尋框（bravaisSeamTarget 的 search 變體），提交（走 onSearchCommitted 去 SearchWorkspace）、「關閉搜尋」、Esc、
+// 摺疊縫、換 suite（stage 解除安裝）都會關上。模組作用域，stage 與 surface 共用。
+// fb3：書脊上的「⋯」要先把縫展開成窄縫、再開啟窄縫裡的選單。書脊與窄縫是同一個元件的兩種
+// 排版，但翻轉換內容時不保證是同一個例項，所以「展開後要開啟什麼」記在這裡（openRequest），窄縫渲染出來時消費掉。
+// 窄縫裡的彈層（工具格的「⋯」選單）開沒開記在 popover。
 
-/** 书脊展开成窄缝后要打开的东西：工具格的「⋯」菜单。 */
+/** 書脊展開成窄縫後要開啟的東西：工具格的「⋯」選單。 */
 export type BravaisHomeOpenRequest = 'menu';
 
-/** 首页窄缝里此刻开着的弹层（与 openRequest 同一组取值）。 */
+/** 首頁窄縫裡此刻開著的彈層（與 openRequest 同一組取值）。 */
 export type BravaisHomePopover = BravaisHomeOpenRequest;
 
 type BravaisHomeUiState = {
@@ -26,17 +26,17 @@ export const setBravaisSearchOpen = (open: boolean) => {
     if (useBravaisHomeUiStore.getState().searchOpen !== open) useBravaisHomeUiStore.setState({ searchOpen: open });
 };
 
-/** 记下 / 清掉书脊展开后要打开的东西。 */
+/** 記下 / 清掉書脊展開後要開啟的東西。 */
 export const setBravaisHomeOpenRequest = (request: BravaisHomeOpenRequest | null) => {
     if (useBravaisHomeUiStore.getState().openRequest !== request) useBravaisHomeUiStore.setState({ openRequest: request });
 };
 
-/** 开一个弹层，或收起（null）。 */
+/** 開一個彈層，或收起（null）。 */
 export const setBravaisHomePopover = (popover: BravaisHomePopover | null) => {
     if (useBravaisHomeUiStore.getState().popover !== popover) useBravaisHomeUiStore.setState({ popover });
 };
 
-/** 收起某一个弹层：此刻开着的正是它才收（别的弹层开着时不动）。 */
+/** 收起某一個彈層：此刻開著的正是它才收（別的彈層開著時不動）。 */
 export const closeBravaisHomePopover = (popover: BravaisHomePopover) => {
     if (useBravaisHomeUiStore.getState().popover === popover) useBravaisHomeUiStore.setState({ popover: null });
 };

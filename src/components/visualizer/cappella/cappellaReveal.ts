@@ -4,7 +4,7 @@ import type { CharacterRevealPlan, PreparedBubbleMetrics } from './cappellaTypes
 import { DEFAULT_CHAR_FADE_MS, MIN_CHAR_FADE_MS } from './cappellaConstants';
 
 // src/components/visualizer/cappella/cappellaReveal.ts
-// 逐字出现的时间表：每个字素的出现时刻、淡入时长与时间戳就绪时刻。
+// 逐字出現的時間表：每個字素的出現時刻、淡入時長與時間戳就緒時刻。
 
 export const getLineCharacters = (line: Line) => splitLyricGraphemes(line.fullText);
 

@@ -7,14 +7,14 @@ import type { LatticeCamera } from './useWallCameraPan';
 import { createWallWheelClassifier, stepWallWheel, wallWheelDelta, WALL_PAN_INERTIA } from './wallPanMotion';
 
 // Drag and wheel panning. Camera writes bypass React state; only the cull bounds are published.
-// 鼠标滚轮平滑、触控板直接跟手（判别与参数见 wallPanMotion.ts）。平滑滚动占用共享的 animationRef，
-// 所以 panTo / bravais 的补间、按下拖动、键盘输入一开始就会把它停在原地；降低动效时滚轮也一帧到位。
+// 滑鼠滾輪平滑、觸控板直接跟手（判別與引數見 wallPanMotion.ts）。平滑滾動佔用共享的 animationRef，
+// 所以 panTo / bravais 的補間、按下拖動、鍵盤輸入一開始就會把它停在原地；降低動效時滾輪也一幀到位。
 
 const DRAG_THRESHOLD_PX = 7;
 const CULL_EDGE_MARGIN_PX = 180;
-// 两下 wheel 之间隔得比这短就算同一次手势（触控板 / 惯性约 16ms 一下；停手再滚是新手势，按光标下面的东西重新算）。
+// 兩下 wheel 之間隔得比這短就算同一次手勢（觸控板 / 慣性約 16ms 一下；停手再滾是新手勢，按游標下面的東西重新算）。
 const WHEEL_LATCH_MS = 160;
-// 锁定期间光标挪开超过这么多才算换了目标（墙在光标下滑动时浏览器补发的 pointermove 坐标不变）。
+// 鎖定期間游標挪開超過這麼多才算換了目標（牆在游標下滑動時瀏覽器補發的 pointermove 座標不變）。
 const LATCH_MOVE_PX = 4;
 
 type WallPointerPanOptions = {
@@ -143,7 +143,7 @@ export const useWallPointerPan = ({
         event.stopPropagation();
     }, []);
 
-    // 平滑滚轮的状态：还没走完的屏幕位移、下一帧、上一帧的时刻。运行时它的 handle 就挂在 animationRef 上。
+    // 平滑滾輪的狀態：還沒走完的螢幕位移、下一幀、上一幀的時刻。執行時它的 handle 就掛在 animationRef 上。
     const wheelRef = useRef<{
         pending: { x: number; y: number };
         frame: number | null;
@@ -156,7 +156,7 @@ export const useWallPointerPan = ({
         if (!container) return;
         const overlayRoot = wheelOverlayRoot?.current;
         const classify = createWallWheelClassifier();
-        // 交接（翻牌到另一面墙）期间不接滚轮，正在平滑的也停下：交接要按此刻的相机量磁贴位置。
+        // 交接（翻牌到另一面牆）期間不接滾輪，正在平滑的也停下：交接要按此刻的相機量磁貼位置。
         const inHandoff = () => Boolean(container.closest('[data-wall-handoff]'));
         const stopWheel = () => {
             const wheel = wheelRef.current;
@@ -179,7 +179,7 @@ export const useWallPointerPan = ({
             const from = cameraRef.current;
             const requested = { x: from.x + step.x, y: from.y + step.y };
             updateCamera(requested.x, requested.y);
-            // 宿主钳制了相机（bravais 有限拼贴的边界）：这个轴上剩下的位移作废，免得反向滚动要先抵掉顶在边上的那段。
+            // 宿主鉗制了相機（bravais 有限拼貼的邊界）：這個軸上剩下的位移作廢，免得反向滾動要先抵掉頂在邊上的那段。
             const actual = cameraRef.current;
             wheel.pending = {
                 x: Math.abs(actual.x - requested.x) > 0.5 ? 0 : pending.x,
@@ -191,10 +191,10 @@ export const useWallPointerPan = ({
             }
             wheel.frame = requestAnimationFrame(tick);
         };
-        // 一次滚动手势锁定在墙上：触控板双指平移时光标不动、墙在动，叠在墙上的东西（bravais 的海报缝）会滑到光标下面，
-        // 之后的 wheel 落到它身上、不再经过墙——上一下 wheel 不久之前还在推墙，就接着算墙的（同浏览器原生滚动的锁定）。
-        // 锁定时才在 window 上挂监听（平时不拦整页的 wheel）；隔 WHEEL_LATCH_MS 没有 wheel 或光标真的挪开了就解开——
-        // 惯性还没停时把光标移到缝里的列表上再滚，滚的是列表，不是墙。
+        // 一次滾動手勢鎖定在牆上：觸控板雙指平移時游標不動、牆在動，疊在牆上的東西（bravais 的海報縫）會滑到游標下面，
+        // 之後的 wheel 落到它身上、不再經過牆——上一下 wheel 不久之前還在推牆，就接著算牆的（同瀏覽器原生滾動的鎖定）。
+        // 鎖定時才在 window 上掛監聽（平時不攔整頁的 wheel）；隔 WHEEL_LATCH_MS 沒有 wheel 或游標真的挪開了就解開——
+        // 慣性還沒停時把游標移到縫裡的列表上再滾，滾的是列表，不是牆。
         let latch: { timer: number; x: number; y: number } | null = null;
         const releaseLatch = () => {
             if (!latch) return;
@@ -230,7 +230,7 @@ export const useWallPointerPan = ({
             const { dx, dy } = wallWheelDelta(event, viewportRef.current.height);
             let wheel = wheelRef.current;
             if (source === 'trackpad' || reducedMotion) {
-                // 直接跟手：把还没走完的平滑位移一并补上，当帧到位（滚动总量与输入一致）。
+                // 直接跟手：把還沒走完的平滑位移一併補上，當幀到位（滾動總量與輸入一致）。
                 const carry = wheel && animationRef.current === wheel.handle ? wheel.pending : { x: 0, y: 0 };
                 const from = cameraRef.current;
                 stopPan();
@@ -238,7 +238,7 @@ export const useWallPointerPan = ({
                 updateCamera(from.x + carry.x - dx, from.y + carry.y - dy);
                 return;
             }
-            // 鼠标滚轮：位移叠加到剩余里，正在平滑就接着追；否则先停掉别的相机动画（补间、惯性）再起一段。
+            // 滑鼠滾輪：位移疊加到剩餘裡，正在平滑就接著追；否則先停掉別的相機動畫（補間、慣性）再起一段。
             if (!wheel || animationRef.current !== wheel.handle) {
                 stopPan();
                 stopWheel();
@@ -262,7 +262,7 @@ export const useWallPointerPan = ({
             onWheel(event);
         };
         const cancel = () => { pointerRef.current = null; interrupt(); };
-        // 只按修饰键（按住 Shift 横向滚动时 Shift 会自动重复 keydown）不算键盘输入，不打断平滑滚动。
+        // 只按修飾鍵（按住 Shift 橫向滾動時 Shift 會自動重複 keydown）不算鍵盤輸入，不打斷平滑滾動。
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Shift' || event.key === 'Control' || event.key === 'Alt' || event.key === 'Meta') return;
             cancel();

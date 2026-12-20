@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createWallWheelClassifier, stepWallWheel, wallWheelDelta, WALL_WHEEL_SMOOTHING } from '@/components/wall/wallPanMotion';
 
 // test/unit/wall/wallPanMotion.test.ts
-// 墙面滚轮的判别（鼠标滚轮平滑、触控板直接跟手）、增量换算与平滑的一帧：单调趋近、不过冲、最后精确落到目标。
+// 牆面滾輪的判別（滑鼠滾輪平滑、觸控板直接跟手）、增量換算與平滑的一幀：單調趨近、不過沖、最後精確落到目標。
 
 const wheel = (deltaX: number, deltaY: number, timeStamp: number, deltaMode = 0) => ({ deltaX, deltaY, timeStamp, deltaMode });
 
@@ -54,7 +54,7 @@ describe('stepWallWheel', () => {
         let frames = 0;
         while (pending.x !== 0 || pending.y !== 0) {
             const result = stepWallWheel(pending, 1000 / 60);
-            // 每帧都朝目标走（位置单调）、不越过目标；除了最后落地的不到半像素，每帧走得比上一帧少（减速）。
+            // 每幀都朝目標走（位置單調）、不越過目標；除了最後落地的不到半畫素，每幀走得比上一幀少（減速）。
             expect(result.step.x).toBeLessThan(0);
             expect(result.pending.x).toBeLessThanOrEqual(0);
             if (result.pending.x !== 0) expect(Math.abs(result.step.x)).toBeLessThanOrEqual(previousStep + 1e-9);
@@ -66,7 +66,7 @@ describe('stepWallWheel', () => {
             expect(frames).toBeLessThan(60);
         }
         expect(travelled).toBeCloseTo(-100, 9);
-        // 一格不是一帧跳完，也不会拖太久。
+        // 一格不是一幀跳完，也不會拖太久。
         expect(frames).toBeGreaterThan(8);
         expect(frames * 1000 / 60).toBeLessThan(600);
     });

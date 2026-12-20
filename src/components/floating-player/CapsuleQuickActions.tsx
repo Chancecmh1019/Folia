@@ -13,17 +13,17 @@ import {
 } from './playerControlSlotActions';
 
 // src/components/floating-player/CapsuleQuickActions.tsx
-// 胶囊上方浮出的一排控件（浮岛）：指针在胶囊上停一会儿才出现。放哪几个、什么顺序是用户在设置里摆的
-// （和右侧两个槽位共用一个控件池），此刻画哪几个见 capsuleQuickActionSelection。
-// 最右边固定一个打开命令面板的按钮，不受名单和上限影响。
-// 手指没有悬停：播放页上点开胶囊、或者暂停时，由 FloatingPlayerControls 直接浮出 4 秒。
+// 膠囊上方浮出的一排控制元件（浮島）：指標在膠囊上停一會兒才出現。放哪幾個、什麼順序是使用者在設定裡擺的
+// （和右側兩個槽位共用一個控制元件池），此刻畫哪幾個見 capsuleQuickActionSelection。
+// 最右邊固定一個開啟命令面板的按鈕，不受名單和上限影響。
+// 手指沒有懸停：播放頁上點開膠囊、或者暫停時，由 FloatingPlayerControls 直接浮出 4 秒。
 
-/** 胶囊悬停展开后再停这么久才浮出：路过的指针不该每次都带出一排按钮。 */
+/** 膠囊懸停展開後再停這麼久才浮出：路過的指標不該每次都帶出一排按鈕。 */
 const DWELL_MS = 250;
 
 /**
- * 指针在胶囊上停够了没有。只看悬停：暂停时胶囊自己展开不算停留。
- * 只在悬停状态翻转时起停一个定时器，不进任何高频路径。
+ * 指標在膠囊上停夠了沒有。只看懸停：暫停時膠囊自己展開不算停留。
+ * 只在懸停狀態翻轉時起停一個定時器，不進任何高頻路徑。
  */
 export const useCapsuleQuickActionsDwell = (isHovered: boolean) => {
     const [hasDwelled, setHasDwelled] = useState(false);
@@ -43,11 +43,11 @@ interface CapsuleQuickActionsProps {
     slotSecondary: PlayerControlSlotActionId;
     context: PlayerControlSlotContext;
     isDaylight?: boolean;
-    /** 手指点开的：按钮放大到手指点得准的 44px，音量不上（见 capsuleQuickActionSelection）。 */
+    /** 手指點開的：按鈕放大到手指點得準的 44px，音量不上（見 capsuleQuickActionSelection）。 */
     touch?: boolean;
-    /** 紧凑档（progress-bar v3）：画成展开胶囊里的一行，不浮在胶囊外面；命令面板那一格推到最右。 */
+    /** 緊湊檔（progress-bar v3）：畫成展開膠囊裡的一行，不浮在膠囊外面；命令面板那一格推到最右。 */
     inline?: boolean;
-    /** 最多几条（不算命令面板那一格）；窄胶囊里放不下默认那么多时由调用方给。 */
+    /** 最多幾條（不算命令面板那一格）；窄膠囊裡放不下預設那麼多時由呼叫方給。 */
     limit?: number;
 }
 
@@ -62,7 +62,7 @@ const CapsuleQuickActions: React.FC<CapsuleQuickActionsProps> = ({
 }) => {
     const { t } = useTranslation();
     const island = usePlayerChromeSettingsStore(state => state.playerCapsuleIsland);
-    // 不可用的在截断之前就去掉：灰掉的按钮占着位置，还会把能用的挤出这一排。
+    // 不可用的在截斷之前就去掉：灰掉的按鈕佔著位置，還會把能用的擠出這一排。
     const actions = useMemo(() => resolveCapsuleQuickActions({
         island,
         slots: [slotPrimary, slotSecondary],
@@ -75,11 +75,11 @@ const CapsuleQuickActions: React.FC<CapsuleQuickActionsProps> = ({
 
     return (
         <motion.div
-            // 下边距画在自己身上而不是外层：指针从胶囊往上挪到这排按钮时一直在悬停区里，胶囊不会中途收起。
-            // 紧凑档（inline）里这一排是展开胶囊里的一行，没有自己的玻璃，也不用垫下边距。
+            // 下邊距畫在自己身上而不是外層：指標從膠囊往上挪到這排按鈕時一直在懸停區裡，膠囊不會中途收起。
+            // 緊湊檔（inline）裡這一排是展開膠囊裡的一行，沒有自己的玻璃，也不用墊下邊距。
             className={inline ? 'pointer-events-auto w-full' : 'pointer-events-auto pb-3'}
             data-testid="capsule-quick-actions"
-            // 紧凑档的这一行由外面那层的 compact-reveal 淡入，这里不再叠一层。
+            // 緊湊檔的這一行由外面那層的 compact-reveal 淡入，這裡不再疊一層。
             initial={inline ? false : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={inline ? undefined : { opacity: 0, y: 6 }}
@@ -92,10 +92,10 @@ const CapsuleQuickActions: React.FC<CapsuleQuickActionsProps> = ({
                 className={inline
                     ? 'flex w-full items-center gap-0.5'
                     : `flex items-center gap-0.5 rounded-full p-1 ${capsuleGlassClass(isDaylight)}`}
-                // 和进度条胶囊同一层玻璃。
+                // 和進度條膠囊同一層玻璃。
                 style={inline ? { color: 'var(--text-primary)' } : capsuleGlassStyle(isDaylight)}
             >
-                {/* 紧凑档的这一行把命令在整行里匀开，不挤在左边；命令面板那一格连同分隔线留在最右，和最下一行的挂件位上下对齐。 */}
+                {/* 緊湊檔的這一行把命令在整行裡勻開，不擠在左邊；命令面板那一格連同分隔線留在最右，和最下一行的掛件位上下對齊。 */}
                 <div className={inline ? 'flex min-w-0 flex-1 items-center justify-between' : 'contents'}>
                     {actions.map(button => {
                         const Icon = button.icon;
@@ -120,7 +120,7 @@ const CapsuleQuickActions: React.FC<CapsuleQuickActionsProps> = ({
                 {actions.length > 0 && (
                     <span aria-hidden="true" className={`h-4 w-px shrink-0 bg-current opacity-15 ${inline ? 'mx-2' : 'mx-0.5'}`} />
                 )}
-                {/* 固定在最右：不管上面挑出了几条，总有一条路通到完整的命令面板，从进度条原地长出来。 */}
+                {/* 固定在最右：不管上面挑出了幾條，總有一條路通到完整的命令面板，從進度條原地長出來。 */}
                 <button
                     type="button"
                     data-capsule-action="open-command-palette"

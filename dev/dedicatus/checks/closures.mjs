@@ -6,14 +6,14 @@ import { readSpecifiers } from './importPins.mjs';
 import { readText } from './sourceText.mjs';
 import { startupClosure } from './startupWeight.mjs';
 // dev/dedicatus/checks/closures.mjs
-// D114：登记的入口（dev/dedicatus/closures.mjs）在运行时会加载到的文件里，不出现登记的文件和包。
-// 闭包从模块图上走：只走值导入；`dynamic: false` 的不走动态 import()（和首屏闭包同一个走法）。
-// 闭包悄悄变小的三种情形都要报，不然“不许出现”会一直通过：入口不在了、点名要有的文件没走到、
-// 闭包里有解析不到的仓库内说明符。
+// D114：登記的入口（dev/dedicatus/closures.mjs）在執行時會載入到的檔案裡，不出現登記的檔案和包。
+// 閉包從模組圖上走：只走值匯入；`dynamic: false` 的不走動態 import()（和首屏閉包同一個走法）。
+// 閉包悄悄變小的三種情形都要報，不然“不許出現”會一直通過：入口不在了、點名要有的檔案沒走到、
+// 閉包裡有解析不到的儲存庫內說明符。
 
 const RESOLVE_SUFFIXES = ['', '.ts', '.tsx', '/index.ts', '/index.tsx'];
 
-/** 入口的运行时闭包。dynamic 为 true 时连动态 import() 的边一起走；globs 为 false 时不走 import.meta.glob 收集来的边。 */
+/** 入口的執行時閉包。dynamic 為 true 時連動態 import() 的邊一起走；globs 為 false 時不走 import.meta.glob 收集來的邊。 */
 export function runtimeClosure(graph, entry, dynamic, globs = true) {
     if (!dynamic && globs) return startupClosure(graph, [entry]);
     const seen = new Set([entry]);
@@ -31,7 +31,7 @@ export function runtimeClosure(graph, entry, dynamic, globs = true) {
     return seen;
 }
 
-/** 仓库内的说明符（相对路径或 @/）有没有对应的文件：先问模块图的文件清单，图里没有的（.json、样式、图片）再看磁盘。 */
+/** 儲存庫內的說明符（相對路徑或 @/）有沒有對應的檔案：先問模組圖的檔案清單，圖裡沒有的（.json、樣式、圖片）再看磁碟。 */
 const resolves = (root, fileSet, file, specifier) => {
     const clean = specifier.replace(/\?.*$/, '');
     const base = clean.startsWith('@/')
@@ -52,8 +52,8 @@ const matches = (pattern, file) => (typeof pattern === 'string' ? pattern === fi
 const TABLE = 'dev/dedicatus/closures.mjs';
 
 /**
- * @param {string} root 代码目录
- * @param {object} graph 模块图
+ * @param {string} root 程式碼目錄
+ * @param {object} graph 模組圖
  * @param {{ rules?: typeof CLOSURE_RULES, read?: (file: string) => string | null }} [options]
  */
 export function checkClosures(root, graph, { rules = CLOSURE_RULES, read = file => readText(root, file) } = {}) {
@@ -71,7 +71,7 @@ export function checkClosures(root, graph, { rules = CLOSURE_RULES, read = file 
         return closures.get(id);
     };
     const scanned = new Map();
-    /** 一个文件在运行时的说明符：不含 import type；dynamic 为 false 时不含动态 import()。 */
+    /** 一個檔案在執行時的說明符：不含 import type；dynamic 為 false 時不含動態 import()。 */
     const runtimeSpecifiers = (file, dynamic) => {
         if (!scanned.has(file)) scanned.set(file, readSpecifiers(read, file) ?? []);
         return scanned.get(file).filter(entry => !entry.typeOnly && (dynamic || !entry.dynamic));

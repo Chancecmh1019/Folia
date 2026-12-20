@@ -6,22 +6,22 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations, PonderSurfaceProps as SurfaceProps } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/panel/lyricMatch.surface.tsx
-// 匹配歌词的窗口：左边歌词来源、搜索和结果，右边选中的那一条和它的歌词预览，底边取消和保存。
+// 匹配歌詞的視窗：左邊歌詞來源、搜尋和結果，右邊選中的那一條和它的歌詞預覽，底邊取消和儲存。
 //
-// 画了三幅，后两幅各自替换第一幅：刚打开、还没有选（保存灰着，预览是空的）；选中了第一条
-// （那一行描着边，右边换成它的封面和名字，预览里有歌词）；给本地文件匹配时选中第一条
-// （多出文件名、三个开关、歌词来自哪里和底边左端的按钮）。
+// 畫了三幅，後兩幅各自替換第一幅：剛開啟、還沒有選（儲存灰著，預覽是空的）；選中了第一條
+// （那一行描著邊，右邊換成它的封面和名字，預覽裡有歌詞）；給本地檔案匹配時選中第一條
+// （多出檔名、三個開關、歌詞來自哪裡和底邊左端的按鈕）。
 
 type Paint = Pick<SurfaceProps, 'accent' | 'line' | 'outline'>;
 
-/** 每一条结果的歌名有多长（占一行的几成）。 */
+/** 每一條結果的歌名有多長（佔一行的幾成）。 */
 const ROW_NAME_WIDTHS = [22, 14, 20, 16];
 
-/** 本地文件的三个开关：封面、元数据、歌词。这里画的是封面和歌词开着、元数据关着。 */
+/** 本地檔案的三個開關：封面、後設資料、歌詞。這裡畫的是封面和歌詞開著、後設資料關著。 */
 const SWITCHES_ON = [true, false, true];
 
 /**
- * 整个窗口。picked：选中了第一条。local：正在匹配的是本地文件，多出只有它才有的那几样。
+ * 整個視窗。picked：選中了第一條。local：正在匹配的是本地檔案，多出只有它才有的那幾樣。
  */
 const MatchWindow: React.FC<Paint & { picked?: boolean; local?: boolean }> = ({ picked, local, accent, line, outline }) => (
     <>
@@ -40,7 +40,7 @@ const MatchWindow: React.FC<Paint & { picked?: boolean; local?: boolean }> = ({ 
             style={{ top: `${G.header.height * 100}%`, bottom: `${G.footer.height * 100}%`, backgroundColor: line }}
         />
 
-        {/* 歌词来源：一排文字，选中的那个下面有一道线。 */}
+        {/* 歌詞來源：一排文字，選中的那個下面有一道線。 */}
         <span data-ponder-lyric-match-sources className="flex items-stretch gap-[7%]" style={relativeRectStyle(G.sources)}>
             {[24, 20, 19, 22].map((width, index) => (
                 <span key={index} className="relative flex items-center" style={{ width: `${width}%` }}>
@@ -50,7 +50,7 @@ const MatchWindow: React.FC<Paint & { picked?: boolean; local?: boolean }> = ({ 
             ))}
         </span>
 
-        {/* 搜索：一条输入框，右边一颗按钮。 */}
+        {/* 搜尋：一條輸入框，右邊一顆按鈕。 */}
         <span data-ponder-lyric-match-search className="flex items-stretch gap-[2%]" style={relativeRectStyle(G.search)}>
             <span className="flex min-w-0 flex-1 items-center gap-[3%] rounded-xl px-[2.5%]" style={{ backgroundColor: line }}>
                 <Search className="h-[38%] w-auto shrink-0 opacity-50" />
@@ -61,7 +61,7 @@ const MatchWindow: React.FC<Paint & { picked?: boolean; local?: boolean }> = ({ 
             </span>
         </span>
 
-        {/* 结果：小封面，歌名和它旁边的相似度，下面歌手和专辑；选中的那一条描边，右端一个勾。 */}
+        {/* 結果：小封面，歌名和它旁邊的相似度，下面歌手和專輯；選中的那一條描邊，右端一個勾。 */}
         <div data-ponder-lyric-match-results style={relativeRectStyle(G.results)}>
             {Array.from({ length: LYRIC_MATCH_ROW_COUNT }, (_, index) => {
                 const chosen = Boolean(picked) && index === 0;
@@ -81,7 +81,7 @@ const MatchWindow: React.FC<Paint & { picked?: boolean; local?: boolean }> = ({ 
                             <span className="flex items-center gap-[2.5%]">
                                 <span className="h-1 rounded-full" style={{ width: `${ROW_NAME_WIDTHS[index]}%`, backgroundColor: outline }} />
                                 <span className="h-1.5 w-[5%] rounded-sm" style={{ backgroundColor: `${accent}66` }} />
-                                {/* 时长对得上的那一枚，只有本地文件的结果旁边有。 */}
+                                {/* 時長對得上的那一枚，只有本地檔案的結果旁邊有。 */}
                                 {local && index === 0 && <span className="h-1.5 w-[8%] rounded-sm opacity-60" style={{ backgroundColor: 'var(--st-ok)' }} />}
                             </span>
                             <span className="h-0.5 w-[30%] rounded-full opacity-70" style={{ backgroundColor: outline }} />
@@ -123,7 +123,7 @@ const MatchWindow: React.FC<Paint & { picked?: boolean; local?: boolean }> = ({ 
             </span>
         )}
 
-        {/* 歌词预览：选了才有。当前一句走到哪儿亮到哪儿，下面一行小字，角上标着这份歌词带什么。 */}
+        {/* 歌詞預覽：選了才有。當前一句走到哪兒亮到哪兒，下面一行小字，角上標著這份歌詞帶什麼。 */}
         <span data-ponder-lyric-match-lyrics className="rounded-xl" style={{ ...relativeRectStyle(G.lyrics), boxShadow: `inset 0 0 0 1px ${line}` }}>
             {picked ? (
                 <>
@@ -160,7 +160,7 @@ const MatchWindow: React.FC<Paint & { picked?: boolean; local?: boolean }> = ({ 
         <span className="flex items-center justify-center rounded-lg" style={{ ...relativeRectStyle(G.cancel), backgroundColor: line }}>
             <span className="h-[12%] w-[44%] rounded-full" style={{ backgroundColor: outline }} />
         </span>
-        {/* 保存：没有选中任何一条时是灰的。 */}
+        {/* 儲存：沒有選中任何一條時是灰的。 */}
         <span
             data-ponder-lyric-match-save
             className="flex items-center justify-center rounded-lg"

@@ -14,19 +14,19 @@ import { useNavidromeHomeSectionStore } from './useNavidromeHomeSectionStore';
 import { navidromeApi } from '../../../../services/navidromeService';
 
 // src/library/core/home/navidrome/useLibraryHomeNavidrome.ts
-// Navidrome 页签的模型：概览资源（首页宿主持有的 core/home/navidrome/navidromeHomeLibrary.service，进页签时 ensure——离开页签
-// 时宿主让它作废，与原先每次进页签都重新请求一致；换 suite 不再请求）、当前 section（store 记忆）、各 section 的
-// 文案、当前 section 的卡片与刷新动作。
+// Navidrome 頁籤的模型：概覽資源（首頁宿主持有的 core/home/navidrome/navidromeHomeLibrary.service，進頁籤時 ensure——離開頁籤
+// 時宿主讓它作廢，與原先每次進頁籤都重新請求一致；換 suite 不再請求）、當前 section（store 記憶）、各 section 的
+// 文案、當前 section 的卡片與重新整理動作。
 
 export type LibraryHomeNavidrome = {
-    /** 没有配置时为 null（显示「去设置」）。 */
+    /** 沒有配置時為 null（顯示「去設定」）。 */
     config: NavidromeConfig | null;
     section: NavidromeHomeSection;
     setSection: (section: NavidromeHomeSection) => void;
     sections: { key: NavidromeHomeSection; label: string; active: boolean }[];
     title: string;
     items: LibraryHomeCard[];
-    /** 五个 section 各自的卡片（与 items 同一份；首页的直达入口要看当前 section 之外的卡片，例如歌单里的随机 / 收藏）。 */
+    /** 五個 section 各自的卡片（與 items 同一份；首頁的直達入口要看當前 section 之外的卡片，例如歌單裡的隨機 / 收藏）。 */
     cardsBySection: Readonly<Record<NavidromeHomeSection, LibraryHomeCard[]>>;
     isLoading: boolean;
     emptyMessage: string;
@@ -36,8 +36,8 @@ export type LibraryHomeNavidrome = {
 
 export const useLibraryHomeNavidrome = (resource: LibraryNavidromeHomeResource): LibraryHomeNavidrome => {
     const { t } = useTranslation();
-    // 概览资源属于首页宿主（homeResources.navidromeOverview）：这里只 ensure，换 suite 挂上的新 surface 不会再读；
-    // 宿主在离开 Navidrome 页签或首页时让它作废，下次进页签重读。
+    // 概覽資源屬於首頁宿主（homeResources.navidromeOverview）：這裡只 ensure，換 suite 掛上的新 surface 不會再讀；
+    // 宿主在離開 Navidrome 頁籤或首頁時讓它作廢，下次進頁籤重讀。
     useEffect(() => {
         void resource.ensure();
     }, [resource]);
@@ -45,7 +45,7 @@ export const useLibraryHomeNavidrome = (resource: LibraryNavidromeHomeResource):
     const section = useNavidromeHomeSectionStore(state => state.section);
     const setSection = useNavidromeHomeSectionStore(state => state.setSection);
 
-    // 五个 section 的卡片一起组装、只随数据变（与原先各自 memo 一样）：切 section 不重挑虚拟歌单的随机封面。
+    // 五個 section 的卡片一起組裝、只隨資料變（與原先各自 memo 一樣）：切 section 不重挑虛擬歌單的隨機封面。
     const cardsBySection = useMemo(() => {
         const cards = { albums: [], 'recently-added': [], 'recently-played': [], playlists: [], artists: [] } as Record<NavidromeHomeSection, LibraryHomeCard[]>;
         if (!config) return cards;

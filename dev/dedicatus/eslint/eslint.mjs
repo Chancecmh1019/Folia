@@ -3,12 +3,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LINT_TARGETS, spawnEslint } from './run.mjs';
 // dev/dedicatus/eslint/eslint.mjs
-// 直接调用隔离环境里的 ESLint，参数原样转交；没给路径时检查 LINT_TARGETS。
-//   npm run lint:fix -- src/foo.ts   自动修复（必须给路径：全仓一修就是十几万处缩进和引号）
-//   npm run lint:prune               删掉抑制文件里已经修好的条目：见 prune.mjs（默认只看这次改过的文件）
-//   node dev/dedicatus/eslint/eslint.mjs src/foo.ts   只看一个文件，原样的 ESLint 输出
+// 直接呼叫隔離環境裡的 ESLint，引數原樣轉交；沒給路徑時檢查 LINT_TARGETS。
+//   npm run lint:fix -- src/foo.ts   自動修復（必須給路徑：全倉一修就是十幾萬處縮排和引號）
+//   npm run lint:prune               刪掉抑制檔案裡已經修好的條目：見 prune.mjs（預設只看這次改過的檔案）
+//   node dev/dedicatus/eslint/eslint.mjs src/foo.ts   只看一個檔案，原樣的 ESLint 輸出
 
-/** 后面跟一个值的 ESLint 选项：这个值不是要检查的路径。 */
+/** 後面跟一個值的 ESLint 選項：這個值不是要檢查的路徑。 */
 const OPTIONS_WITH_VALUE = new Set([
     '-c', '--config', '-f', '--format', '-o', '--output-file', '--rule', '--fix-type', '--max-warnings',
     '--cache-location', '--cache-strategy', '--suppressions-location', '--ignore-pattern', '--parser', '--parser-options',

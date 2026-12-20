@@ -2,7 +2,7 @@ import type { Line, Word } from '@/types';
 import { createRng } from '@/components/visualizer/lumiere/lumiereRandom';
 
 // test/unit/visualizer/lumiere/lumiereFixtures.ts
-// 绘光单测共用的合成歌词：7 段、主歌 / 副歌交替、中日文与拉丁词混排、段间有长短不一的间隙（取自 lumisynth 的 syntheticSong）。
+// 繪光單測共用的合成歌詞：7 段、主歌 / 副歌交替、中日文與拉丁詞混排、段間有長短不一的間隙（取自 lumisynth 的 syntheticSong）。
 const LATIN = ['light', 'falls', 'through', 'the', 'haze', 'we', 'drift', 'again', 'slowly', 'home'];
 const CJK = Array.from('光落在晨雾里我们慢慢走回去星河与风');
 
@@ -43,8 +43,8 @@ export const syntheticSong = (seed: number, wordByWord = true): Line[] => {
 };
 
 /**
- * 给 pretext 一个假的 OffscreenCanvas：node 里没有 canvas，歌词窗口的折行要量字宽。
- * 宽度模型与各测试里假的字形条一致：中日文一个字号，空格 0.3 个字号，其余 0.55 个字号（按字体串里的 px）。
+ * 給 pretext 一個假的 OffscreenCanvas：node 裡沒有 canvas，歌詞視窗的折行要量字寬。
+ * 寬度模型與各測試裡假的字形條一致：中日文一個字號，空格 0.3 個字號，其餘 0.55 個字號（按字型串裡的 px）。
  */
 export const installFakeTextMeasure = () => {
     const UPRIGHT = /[ᄀ-ᇿ⺀-⿿　-〿぀-ヿ㄀-ㇿ㈀-鿿가-힯豈-﫿︰-﹏＀-￯]/u;

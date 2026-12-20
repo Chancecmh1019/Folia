@@ -8,7 +8,7 @@ import { createSafeObjectUrl } from '../../../../../utils/blobGuards';
 import { formatLocalDateTimeStamp } from '../../../../../utils/downloadFileName';
 
 // src/components/modal/settings/pages/integration/useSyncServer.ts
-// The sync server form of the 连接与集成 page. The switch, the address and the token are a draft
+// The sync server form of the 連線與整合 page. The switch, the address and the token are a draft
 // until they are saved (the save button, a test that succeeds, or either sync). Besides the draft
 // it holds what is running, the line that says how the last action went, and the actions: save,
 // test, sync the AI themes, sync the visual settings, and write or read the sync library as a file.

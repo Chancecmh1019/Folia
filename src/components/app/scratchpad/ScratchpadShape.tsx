@@ -2,12 +2,12 @@ import React, { memo } from 'react';
 import { scratchpadShapePath, type ScratchpadShapeKind } from './scratchpadLook';
 
 // src/components/app/scratchpad/ScratchpadShape.tsx
-// 一个几何体（圆 / 三角 / 「》」），画成内联 SVG：填充、线框或两者。只是装饰，读屏跳过。
+// 一個幾何體（圓 / 三角 / 「》」），畫成內聯 SVG：填充、線框或兩者。只是裝飾，讀屏跳過。
 
 type ScratchpadShapeProps = {
     kind: ScratchpadShapeKind;
     size: number;
-    /** 填充色；线框时给 'none'。 */
+    /** 填充色；線框時給 'none'。 */
     fill?: string;
     stroke?: string;
     strokeWidth?: number;

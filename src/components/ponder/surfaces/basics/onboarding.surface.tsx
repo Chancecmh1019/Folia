@@ -6,11 +6,11 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/basics/onboarding.surface.tsx
-// 入门教程的示意图：思索自己是怎么用的。
+// 入門教程的示意圖：思索自己是怎麼用的。
 //
-// 它不对应任何一个真实页面。入门教程要讲的是一套机制 —— 指针停在某个组件上会浮出提示、
-// 按住 G 打开它、或从设置帮助页进入 —— 而这套机制没有「所在页面」可言。
-// 之前这里借用的是通用页面轮廓，图上只有几个色块，字幕等于对着空白念。
+// 它不對應任何一個真實頁面。入門教程要講的是一套機制 —— 指標停在某個元件上會浮出提示、
+// 按住 G 開啟它、或從設定幫助頁進入 —— 而這套機制沒有「所在頁面」可言。
+// 之前這裡借用的是通用頁面輪廓，圖上只有幾個色塊，字幕等於對著空白念。
 
 type PonderOnboardingSurfaceProps = {
     accent: string;
@@ -19,12 +19,12 @@ type PonderOnboardingSurfaceProps = {
     registerStateNode?: PonderSurfaceStateRegistrar;
 };
 
-/** 提示胶囊：灯泡、两行字、一枚 G 键帽。和真实的 PonderHintCapsule 同构。 */
+/** 提示膠囊：燈泡、兩行字、一枚 G 鍵帽。和真實的 PonderHintCapsule 同構。 */
 const HintCapsule: React.FC<{
     accent: string;
     line: string;
     outline: string;
-    /** 长按进行中：擦除铺满，第二行换成「进入思索」。 */
+    /** 長按進行中：擦除鋪滿，第二行換成「進入思索」。 */
     holding?: boolean;
 }> = ({ accent, line, outline, holding }) => (
     <div
@@ -32,7 +32,7 @@ const HintCapsule: React.FC<{
         className="flex items-center gap-[4%] overflow-hidden rounded-full border px-[4%]"
         style={{ ...relativeRectStyle(G.capsule), borderColor: outline, backgroundColor: 'rgba(24,24,27,0.94)' }}
     >
-        {/* 长按时从左往右铺满的那道擦除。 */}
+        {/* 長按時從左往右鋪滿的那道擦除。 */}
         <span
             data-ponder-onboarding-capsule-wipe
             className="absolute inset-y-0 left-0"
@@ -52,7 +52,7 @@ const HintCapsule: React.FC<{
     </div>
 );
 
-/** 三张卡加上下两条，一眼读得出「这是一页界面」。被指的是最右那张。 */
+/** 三張卡加上下兩條，一眼讀得出「這是一頁介面」。被指的是最右那張。 */
 const PageShell: React.FC<{ accent: string; line: string; outline: string }> = ({ accent, line, outline }) => (
     <>
         <span className="rounded-full" style={{ ...relativeRectStyle(G.topBar), backgroundColor: line, opacity: 0.6 }} />
@@ -96,17 +96,17 @@ const PonderOnboardingSurface: React.FC<PonderOnboardingSurfaceProps> = ({
             <PageShell accent={accent} line={line} outline={outline} />
         </PonderSurfaceBase>
 
-        {/* 指针停满 600ms：胶囊浮在那个组件旁边。 */}
+        {/* 指標停滿 600ms：膠囊浮在那個元件旁邊。 */}
         <PonderSurfaceStateLayer state="hint-shown" registerStateNode={registerStateNode}>
             <HintCapsule accent={accent} line={line} outline={outline} />
         </PonderSurfaceStateLayer>
 
-        {/* 按住 G：擦除铺满，文案换成「进入思索」。 */}
+        {/* 按住 G：擦除鋪滿，文案換成「進入思索」。 */}
         <PonderSurfaceStateLayer state="hint-holding" registerStateNode={registerStateNode} replaces="hint-shown">
             <HintCapsule accent={accent} line={line} outline={outline} holding />
         </PonderSurfaceStateLayer>
 
-        {/* 教程打开之后的样子：一整屏接管，底下的界面退成轮廓。 */}
+        {/* 教程開啟之後的樣子：一整屏接管，底下的介面退成輪廓。 */}
         <PonderSurfaceStateLayer state="ponder-open" registerStateNode={registerStateNode} replaces>
             <div
                 data-ponder-onboarding-stage

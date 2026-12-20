@@ -12,8 +12,8 @@ import {
 } from '@/library/suites/bravais/bravaisLayoutMemory';
 
 // test/unit/library/bravais/bravaisFrameAndMemory.test.ts
-// 每帧写到 DOM 的几何（墙的两半各让出半个开口、缝随墙移动并在屏幕边缘挤窄、内容按排版宽度淡出、边缘标签），
-// 与每层的布局记忆（sessionStorage 读写、坏数据当没有、manifest 的 layout.forget 按会话键删掉）。
+// 每幀寫到 DOM 的幾何（牆的兩半各讓出半個開口、縫隨牆移動並在螢幕邊緣擠窄、內容按排版寬度淡出、邊緣標籤），
+// 與每層的佈局記憶（sessionStorage 讀寫、壞資料當沒有、manifest 的 layout.forget 按會話鍵刪掉）。
 
 const view = { width: 1200, height: 800, scale: 0.5 };
 const metrics = { cellSize: 128, gap: 8 };
@@ -88,7 +88,7 @@ describe('layout memory', () => {
     it('moves a remembered anchor and start onto the shape it is used with', () => {
         const explore = createExploreShape([{ key: 'a', heading: 'A', entries: [{ index: 0, kind: 'album' }] }], { column: 0, row: 0 });
         const blockWidth = getBlockSize(metrics).width;
-        // 探索形状记下的（街中线上的锚点、第 2 块地的起点与焦点）拿到块墙上用。
+        // 探索形狀記下的（街中線上的錨點、第 2 塊地的起點與焦點）拿到塊牆上用。
         const fromExplore = { center: { x: 1, y: 2 }, anchorX: 2 * EXPLORE_BLOCK_SIZE.width - 36, startSlotKey: '1,0,4', focusSlotKey: '1,0,4', shapeKind: 'explore' as const };
         const onBlocks = fitBravaisLayoutToShape(fromExplore, BRAVAIS_BLOCK_SHAPE);
         expect(onBlocks.anchorX).toBe(nearestShapeBoundaryX(BRAVAIS_BLOCK_SHAPE, fromExplore.anchorX));
@@ -96,12 +96,12 @@ describe('layout memory', () => {
         const start = BRAVAIS_BLOCK_SHAPE.slotAt(...(onBlocks.startSlotKey!.split(',').map(Number) as [number, number, number]))!;
         expect(Math.floor(start.centerX / EXPLORE_BLOCK_SIZE.width)).toBe(1);
         expect(onBlocks).toMatchObject({ center: fromExplore.center, focusSlotKey: null, shapeKind: 'blocks' });
-        // 块墙记下的（没有种类的旧记录也算块）拿到探索形状上：起点是它块中心所在那块地的第一个座位。
+        // 塊牆記下的（沒有種類的舊記錄也算塊）拿到探索形狀上：起點是它塊中心所在那塊地的第一個座位。
         const onExplore = fitBravaisLayoutToShape(record, explore);
         expect(onExplore.anchorX).toBe(nearestShapeBoundaryX(explore, record.anchorX));
         expect(onExplore.startSlotKey).toBe('1,0,0');
         expect(onExplore.focusSlotKey).toBeNull();
-        // 同一种形状：照用，只把锚点落到边界上。
+        // 同一種形狀：照用，只把錨點落到邊界上。
         expect(fitBravaisLayoutToShape(record, BRAVAIS_BLOCK_SHAPE)).toEqual({ ...record, anchorX: -metrics.gap / 2, shapeKind: 'blocks' });
     });
 

@@ -69,7 +69,7 @@ test('expanded cover drags and coasts; pressing again stops inertia', async ({ m
     await expect(wall.locator('.lattice-poster.is-expanded')).toHaveCount(1);
 });
 
-// 触控板式的增量（单轴小于一格、或两轴同时）照旧当帧直接写进相机；鼠标滚轮的平滑见 wallWheelSmoothing.spec.ts。
+// 觸控板式的增量（單軸小於一格、或兩軸同時）照舊當幀直接寫進相機；滑鼠滾輪的平滑見 wallWheelSmoothing.spec.ts。
 test('trackpad-sized wheel deltas apply immediately without a tail and leave browser zoom intact', async ({ mount, page }) => {
     const wall = await mount('lattice');
     await settle(page);
@@ -116,10 +116,10 @@ test('playback buttons and seek gestures do not pan; slider arrows keep native b
     expect(await cameraX(wall)).toBeCloseTo(before, 1);
 });
 
-// 拆成两条、并且改用设置而不是 emulateMedia：动效不再跟随系统偏好（issue #370），
-// emulateMedia 已经影响不了 fling。这里用 addInitScript 在页面脚本运行前写好 localStorage，
-// store 初始化时读到的就是降级值；运行时切换开关是即时生效的，只是这个测试框架里没有入口去点它，
-// 所以「降级」和「完整动效」各挂一次。
+// 拆成兩條、並且改用設定而不是 emulateMedia：動效不再跟隨系統偏好（issue #370），
+// emulateMedia 已經影響不了 fling。這裡用 addInitScript 在頁面指令碼執行前寫好 localStorage，
+// store 初始化時讀到的就是降級值；執行時切換開關是即時生效的，只是這個測試框架裡沒有入口去點它，
+// 所以「降級」和「完整動效」各掛一次。
 test('reduced queue collage motion disables fling', async ({ mount, page }) => {
     await page.addInitScript(() => localStorage.setItem('reduce_motion_lattice', 'true'));
     const wall = await mount('lattice');
@@ -143,7 +143,7 @@ test('cancellation never starts a fling', async ({ mount, page }) => {
 });
 
 test('the system preference alone no longer reduces motion', async ({ mount, page }) => {
-    // #370 的回归点：系统关掉动画效果时，应用默认仍然播放完整动效。
+    // #370 的迴歸點：系統關掉動畫效果時，應用預設仍然播放完整動效。
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const wall = await mount('lattice');
     await settle(page);
@@ -188,7 +188,7 @@ test('Shift and line-mode wheels pan horizontally with normalized distance', asy
     await settle(page);
     const before = await cameraX(wall);
     await wall.locator('.lattice-field').dispatchEvent('wheel', { shiftKey: true, deltaY: 3, deltaMode: 1 });
-    // 按行的是鼠标滚轮：平滑地走过去，落定后正好 3 行。
+    // 按行的是滑鼠滾輪：平滑地走過去，落定後正好 3 行。
     await expect.poll(() => cameraX(wall)).toBeCloseTo(before - 48, 1);
 });
 
@@ -404,8 +404,8 @@ test('the wall tool panel shares the six-cell layout and its home cell always go
     const root = wall.locator('[data-homes]');
     await wall.getByRole('button', { name: 'Lattice tools', exact: true }).click();
     const menu = wall.getByRole('menu', { name: 'Lattice tools', exact: true });
-    // 探针没有墙面工具宿主：洗牌、主题、播放器三格跳过，队列格在但禁用；去处是「主页」。定位不是一格：它是按钮上方的定位按钮
-    // （集合页的那一个）。「切歌时自动聚焦」是条目里的一个开关，不是快捷格；面板没有「墙面」那一组小标题。
+    // 探針沒有牆面工具宿主：洗牌、主題、播放器三格跳過，佇列格在但停用；去處是「主頁」。定位不是一格：它是按鈕上方的定位按鈕
+    // （集合頁的那一個）。「切歌時自動聚焦」是條目裡的一個開關，不是快捷格；面板沒有「牆面」那一組小標題。
     expect(await menu.locator('[data-wall-tools-quick]').evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset.wallToolsQuick)))
         .toEqual(['queue', 'go-home']);
     await expect(menu.locator('[data-wall-tools-quick="queue"]')).toBeDisabled();
@@ -557,7 +557,7 @@ test('expanded chrome operates next, previous and all three loop modes', async (
     await chrome.getByRole('button', { name: 'Previous track', exact: true }).click();
     await expect(wall.locator('.is-expanded')).toHaveAttribute('aria-label', 'Poster 0 · Artist');
     await expectExpandedCentered(wall);
-    // 循环按钮的名字跟随当前模式（Loop all / Loop one / Loop off），所以按 data-action 找它。
+    // 迴圈按鈕的名字跟隨當前模式（Loop all / Loop one / Loop off），所以按 data-action 找它。
     const loop = chrome.locator('[data-action=loop]');
     for (const [mode, name] of [['one', 'Loop one'], ['off', 'Loop off'], ['all', 'Loop all']]) {
         await wall.locator('.is-expanded').hover({ position: { x: 100, y: 80 } });
@@ -611,8 +611,8 @@ test('pause, resume and duration updates re-render no poster', async ({ mount, p
     expect((await counts()).LatticePoster ?? 0).toBe(0);
 });
 
-// bravais 的集合叠页边（--lattice-poster-elevation 接进共享海报的阴影列表）与缝的叠色 / 熄灯只在 bravais 的样式里：
-// Lattice 的海报仍是四条阴影（三条透明的聚焦环位 + 抬升投影），没有向右下错开的页边。
+// bravais 的集合疊頁邊（--lattice-poster-elevation 接進共享海報的陰影列表）與縫的疊色 / 熄燈只在 bravais 的樣式裡：
+// Lattice 的海報仍是四條陰影（三條透明的聚焦環位 + 抬升投影），沒有向右下錯開的頁邊。
 test('Lattice posters keep their own shadow list without bravais stack edges', async ({ mount, page }) => {
     const wall = await mount('lattice');
     await settle(page);

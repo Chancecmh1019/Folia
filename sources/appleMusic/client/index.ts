@@ -4,10 +4,10 @@ import { connectAppleMusicLibraryName } from './appleMusicData';
 import { createAppleMusicSource } from './appleMusicProvider';
 
 // sources/appleMusic/client/index.ts
-// Apple Music 音源模组的 client 入口：请求经 folium.rpc 交给 main 入口（它带着伴侣程序）；短名、登录窗口的字、
-// Linux 不支持的说明和「全部歌曲」歌单名来自模组自己的语言表。在第一个 await 之前注册（方案 §5.4 末尾的约定）。
+// Apple Music 音源模組的 client 入口：請求經 folium.rpc 交給 main 入口（它帶著伴侶程式）；短名、登入視窗的字、
+// Linux 不支援的說明和「全部歌曲」歌單名來自模組自己的語言表。在第一個 await 之前註冊（方案 §5.4 末尾的約定）。
 
-// 应用跑在哪个系统上：渲染进程只看得到 navigator，这里按 Node 的叫法交给定义（决定可用与否）。
+// 應用跑在哪個系統上：渲染程序只看得到 navigator，這裡按 Node 的叫法交給定義（決定可用與否）。
 function platformOf(): string {
     const nav = typeof navigator !== 'undefined' ? navigator : null;
     const name = `${(nav as { userAgentData?: { platform?: string } } | null)?.userAgentData?.platform ?? ''} ${nav?.platform ?? ''} ${nav?.userAgent ?? ''}`;

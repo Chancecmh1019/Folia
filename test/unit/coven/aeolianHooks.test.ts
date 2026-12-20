@@ -7,8 +7,8 @@ import { renderMarker } from '../../../.github/scripts/triage/lib/comments.mjs';
 import { aeolianAdapterOf, aeolianConfigOf } from '../../../packages/coven/src/aeolian/config.mjs';
 
 // test/unit/coven/aeolianHooks.test.ts
-// Aeolian 的 Folia 部分（dev/coven/aeolianHooks.mjs）：配置和适配层的 aeolian 段过得了 harness 的检查，
-// 已知问题从分类机器人的登录诊断表生成，分类机器人的结论从它的隐藏标记读，关闭走它的护栏。
+// Aeolian 的 Folia 部分（dev/coven/aeolianHooks.mjs）：配置和適配層的 aeolian 段過得了 harness 的檢查，
+// 已知問題從分類機器人的登入診斷表生成，分類機器人的結論從它的隱藏標記讀，關閉走它的護欄。
 
 const issue = (overrides: Record<string, unknown> = {}) => ({
     number: 5, labels: ['aeolian: go'], state: 'open', association: 'NONE', assignees: 0, milestone: false, locked: false, ...overrides,
@@ -20,11 +20,11 @@ describe('folia aeolian config', () => {
         expect(aeolian.labels.go.name).toBe('aeolian: go');
         expect(Object.keys(aeolian.agents)).toEqual(expect.arrayContaining(['claude-acp', 'agy-acp', 'codex-acp', 'claude-cli', 'codex-cli', 'agy-cli']));
         expect(() => aeolianAdapterOf(adapter, config)).not.toThrow();
-        // 实现和 PR 评审打开了：两个角色都要配，外部 PR 改依赖和 CI 的不在本机跑，previous host 的检查不算
+        // 實現和 PR 評審打開了：兩個角色都要配，外部 PR 改依賴和 CI 的不在本機跑，previous host 的檢查不算
         expect(aeolian).toMatchObject({ implement: true, review: true });
         expect(Object.keys(aeolian.roles).sort()).toEqual(['reviewer', 'worker']);
         for (const role of ['worker', 'reviewer']) expect(aeolian.roles[role].agent).toBe('claude-acp');
-        // claude-acp 写级别用 Claude Code 自己的 auto 模式判断权限；别的代理来要权限时交给判断模型
+        // claude-acp 寫級別用 Claude Code 自己的 auto 模式判斷許可權；別的代理來要許可權時交給判斷模型
         expect(aeolian.agents['claude-acp'].modes).toEqual({ 'read-only': 'default', write: 'auto' });
         expect(aeolian.judge).toMatchObject({ agent: 'claude-judge', model: 'haiku' });
         expect(aeolian.agents['claude-judge'].sessionMeta['read-only'].claudeCode.options.tools).toEqual([]);

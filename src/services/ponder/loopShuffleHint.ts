@@ -4,24 +4,24 @@ import { usePonderStore } from '../../stores/usePonderStore';
 import { dismissStatusChannel, setStatusMessage, useStatusMessageStore } from '../../stores/useStatusMessageStore';
 
 // src/services/ponder/loopShuffleHint.ts
-// 连点循环按钮时的「想找随机播放吗」提示。
+// 連點迴圈按鈕時的「想找隨機播放嗎」提示。
 //
-// 别的播放器把随机做成循环按钮上的一档，于是找随机的人会在循环按钮上一直点。Folia 没有随机
-// 模式，所以连点到第三下就弹一条不打断操作的提示，点它进 queue-shuffle 思索。
-// 提示只弹两次：看过两次还在点的人，不是在找随机。
-// 凑满三下后不立刻弹，而是等连点停下（MAX_PRESS_GAP_MS 内没有新的一下）再弹，
-// 否则会被后续每一下点击带出的循环模式 toast 盖掉。
+// 別的播放器把隨機做成迴圈按鈕上的一檔，於是找隨機的人會在迴圈按鈕上一直點。Folia 沒有隨機
+// 模式，所以連點到第三下就彈一條不打斷操作的提示，點它進 queue-shuffle 思索。
+// 提示只彈兩次：看過兩次還在點的人，不是在找隨機。
+// 湊滿三下後不立刻彈，而是等連點停下（MAX_PRESS_GAP_MS 內沒有新的一下）再彈，
+// 否則會被後續每一下點選帶出的迴圈模式 toast 蓋掉。
 
 const HINT_COUNT_STORAGE_KEY = 'folia_loop_shuffle_hint_count';
 const PRESSES_TO_TRIGGER = 3;
-/** 两下之间超过这个间隔就不算连点，从头数。 */
+/** 兩下之間超過這個間隔就不算連點，從頭數。 */
 const MAX_PRESS_GAP_MS = 1500;
 const MAX_HINT_SHOWS = 2;
 const HINT_DURATION_MS = 8000;
 
 export type LoopPressStreak = { count: number; lastAt: number };
 
-/** 记一次按下，返回新的连点状态和这一下是否凑满了次数。凑满后从零重新数。 */
+/** 記一次按下，返回新的連點狀態和這一下是否湊滿了次數。湊滿後從零重新數。 */
 export const advanceLoopPressStreak = (
     streak: LoopPressStreak,
     now: number,
@@ -45,13 +45,13 @@ const writeShownCount = (count: number) => {
     try {
         localStorage.setItem(HINT_COUNT_STORAGE_KEY, String(count));
     } catch {
-        // 写不进去就只在本次会话里少弹：宁可多弹一次，也不让按钮因为存储失败出错。
+        // 寫不進去就只在本次會話裡少彈：寧可多彈一次，也不讓按鈕因為儲存失敗出錯。
     }
 };
 
 let streak: LoopPressStreak = { count: 0, lastAt: -Infinity };
 let shownThisSession = 0;
-/** 连点凑满后挂起的提示：等连点停下才弹，期间任何新的一下都会把它顺延。 */
+/** 連點湊滿後掛起的提示：等連點停下才彈，期間任何新的一下都會把它順延。 */
 let pendingHintTimer: ReturnType<typeof setTimeout> | null = null;
 
 const clearPendingHint = () => {
@@ -62,13 +62,13 @@ const clearPendingHint = () => {
 };
 
 /**
- * 连点停下之后真正弹提示。开关、教程会话和累计次数在这一刻才判断，
- * 次数也在 toast 写进去之后才记，所以被条件挡掉的或还没呈现的提示不会耗额度。
+ * 連點停下之後真正彈提示。開關、教程會話和累計次數在這一刻才判斷，
+ * 次數也在 toast 寫進去之後才記，所以被條件擋掉的或還沒呈現的提示不會耗額度。
  */
 const presentHint = () => {
     pendingHintTimer = null;
     const ponder = usePonderStore.getState();
-    // 关了思索提示的人也不要这条；教程已经开着时更不该再弹。
+    // 關了思索提示的人也不要這條；教程已經開著時更不該再彈。
     if (ponder.ponderHintVisibility === 'off' || ponder.session) {
         return;
     }
@@ -76,7 +76,7 @@ const presentHint = () => {
     if (shown >= MAX_HINT_SHOWS) {
         return;
     }
-    // 等待期间可能来了错误提示或需要用户确认的常驻提示（如不可用歌曲的跳过确认），不能被这条教程盖掉。
+    // 等待期間可能來了錯誤提示或需要使用者確認的常駐提示（如不可用歌曲的跳過確認），不能被這條教程蓋掉。
     const current = useStatusMessageStore.getState().message;
     if (current && (current.persistent || current.type === 'error')) {
         return;
@@ -99,11 +99,11 @@ const presentHint = () => {
 };
 
 /**
- * 循环按钮每被点一下调用一次，必须排在切循环之后。只接真实按钮，命令和快捷键切循环不算。
+ * 迴圈按鈕每被點一下呼叫一次，必須排在切迴圈之後。只接真實按鈕，命令和快捷鍵切迴圈不算。
  *
- * 切循环本身会弹一条模式 toast，而连点时每一下都会弹，凑满三下就立刻弹提示会被第四下的
- * 模式 toast 盖掉。所以凑满只是「挂起」，等 MAX_PRESS_GAP_MS 内没有新的一下再弹；
- * 挂起期间又点了就重新计时，一整串连点只会合并成一次提示。
+ * 切迴圈本身會彈一條模式 toast，而連點時每一下都會彈，湊滿三下就立刻彈提示會被第四下的
+ * 模式 toast 蓋掉。所以湊滿只是「掛起」，等 MAX_PRESS_GAP_MS 內沒有新的一下再彈；
+ * 掛起期間又點了就重新計時，一整串連點只會合併成一次提示。
  */
 export const noteLoopButtonPress = (now = Date.now()) => {
     const next = advanceLoopPressStreak(streak, now);

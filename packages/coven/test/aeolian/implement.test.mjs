@@ -3,7 +3,7 @@ import { evaluatorNotes, judgeEvaluation, manualCriteria, relatedIssueNumbers, r
 import { ciStateOf } from '../../src/aeolian/tracker.mjs';
 
 // packages/coven/test/aeolian/implement.test.mjs
-// 实现、评审路上各角色输出的核对，外部 PR 的确定性拦截，以及 CI 状态的汇总。
+// 實現、評審路上各角色輸出的核對，外部 PR 的確定性攔截，以及 CI 狀態的彙總。
 
 const CHECKS = {
     typecheck: { deterministic: true },
@@ -103,7 +103,7 @@ describe('judgeEvaluation', () => {
     it('passes only when verify passed and every criterion holds', () => {
         const json = { verdict: 'pass', head: 'h', criteria: { c1: { passes: true }, c2: { passes: true } }, issues: [] };
         expect(judgeEvaluation(json, { contract, verify: verify(true), checks: CHECKS, head: 'h' }).pass).toBe(true);
-        // evaluator 说过了，verify 没过：不算过
+        // evaluator 說過了，verify 沒過：不算過
         expect(judgeEvaluation(json, { contract, verify: verify(false), checks: CHECKS, head: 'h' }).pass).toBe(false);
     });
 

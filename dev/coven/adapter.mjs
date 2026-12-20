@@ -6,29 +6,29 @@ import { ESLINT_RULE_CODES, codeInfo } from '../dedicatus/codes.mjs';
 import { aeolianHooks } from './aeolianHooks.mjs';
 import { missingPackageNotes, setupWorktree } from './setupWorktree.mjs';
 // dev/coven/adapter.mjs
-// Coven 的 Folia 适配层（harness 在 packages/coven/，接口见那里的 README 和 src/adapter.mjs）。
-// 工作从 Dedicatus 来：基线条目（边界、环……）和 ESLint 抑制；验证用 tsc、vitest、Dedicatus；
-// 账本是基线和抑制文件，只减不增；角色提示里的项目规则指向 docs/repository-layout.md 和 skills/。
+// Coven 的 Folia 適配層（harness 在 packages/coven/，介面見那裡的 README 和 src/adapter.mjs）。
+// 工作從 Dedicatus 來：基線條目（邊界、環……）和 ESLint 抑制；驗證用 tsc、vitest、Dedicatus；
+// 賬本是基線和抑制檔案，只減不增；角色提示裡的專案規則指向 docs/repository-layout.md 和 skills/。
 
 const BASELINE_FILE = 'dev/dedicatus/baseline.json';
 const SUPPRESSIONS_FILE = 'eslint-suppressions.json';
-/** 只动空白和引号的风格规则（R0），可自动修复的 lint（R1）。其余 R2。 */
+/** 只動空白和引號的風格規則（R0），可自動修復的 lint（R1）。其餘 R2。 */
 const STYLE_CODES = new Set(['D430', 'D431', 'D432']);
 const AUTOFIX_CODES = new Set(['D405']);
 
-// ---- 条目 ----
+// ---- 條目 ----
 
-/** 基线 key 里涉及的路径：`D102:a->b` 是 a、b，`D301:a` 是 a。 */
+/** 基線 key 裡涉及的路徑：`D102:a->b` 是 a、b，`D301:a` 是 a。 */
 export function pathsOfKey(key) {
     const colon = key.indexOf(':');
     return key.slice(colon + 1).split('->');
 }
 
-/** 抑制条目的 key：`lint:<规则>@<路径前缀>`。 */
+/** 抑制條目的 key：`lint:<規則>@<路徑字首>`。 */
 export const lintKey = (rule, prefix) => `lint:${rule}@${prefix}`;
 
 /**
- * 基线条目变成范围条目。codes 按前缀匹配（D1 匹配 D101–D190）；已废弃、不存在的代码跳过。
+ * 基線條目變成範圍條目。codes 按字首匹配（D1 匹配 D101–D190）；已廢棄、不存在的程式碼跳過。
  * @param {string[]} entries
  * @param {{ codes?: string[] }} options
  */
@@ -42,9 +42,9 @@ export function baselineItems(entries, { codes = [] } = {}) {
 }
 
 /**
- * eslint-suppressions.json 里的抑制变成范围条目，每个“规则 × 路径前缀”一项（一个目录几十个文件，逐个认领会刷屏）。
- * 风险按其中每个文件算（riskPaths）。同时给了 `src/` 和 `src/demo/` 这样套在一起的前缀时，只按外面那个出条目：
- * 两个条目会盖住同样的文件，分进两个任务就会改同一批文件。
+ * eslint-suppressions.json 裡的抑制變成範圍條目，每個“規則 × 路徑字首”一項（一個目錄幾十個檔案，逐個認領會刷屏）。
+ * 風險按其中每個檔案算（riskPaths）。同時給了 `src/` 和 `src/demo/` 這樣套在一起的字首時，只按外面那個出條目：
+ * 兩個條目會蓋住同樣的檔案，分進兩個任務就會改同一批檔案。
  * @param {Record<string, Record<string, { count: number }>>} suppressions
  * @param {{ rules: string[], prefixes: string[] }} options
  */
@@ -65,9 +65,9 @@ export function lintItems(suppressions, { rules, prefixes }) {
     return items;
 }
 
-// ---- Compass 里来源选项的候选值 ----
+// ---- Compass 裡來源選項的候選值 ----
 
-/** 基线里有哪些代码，各几条（Compass 的 --codes 选项）。 */
+/** 基線裡有哪些程式碼，各幾條（Compass 的 --codes 選項）。 */
 export function baselineHints(entries) {
     const counts = new Map();
     for (const key of entries) {
@@ -77,7 +77,7 @@ export function baselineHints(entries) {
     return { codes: [...counts].sort(([a], [b]) => a.localeCompare(b)).map(([code, count]) => ({ value: code, label: codeInfo(code).name, count })) };
 }
 
-/** 抑制文件里有哪些规则、哪些目录（到第三层）有抑制，各多少处（Compass 的 --rules、--paths 选项）。 */
+/** 抑制檔案裡有哪些規則、哪些目錄（到第三層）有抑制，各多少處（Compass 的 --rules、--paths 選項）。 */
 export function lintHints(suppressions, { maxPaths = 80 } = {}) {
     const rules = new Map();
     const dirs = new Map();
@@ -92,29 +92,29 @@ export function lintHints(suppressions, { maxPaths = 80 } = {}) {
     }
     return {
         rules: [...rules].sort((a, b) => b[1] - a[1]).map(([rule, count]) => ({ value: rule, label: ESLINT_RULE_CODES[rule] ?? 'D490', count })),
-        // 计数是这个目录下所有规则的抑制合计（不随选的规则变）
+        // 計數是這個目錄下所有規則的抑制合計（不隨選的規則變）
         paths: [...dirs].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, maxPaths).map(([dir, count]) => ({ value: dir, label: '各规则合计', count })),
     };
 }
 
-/** 条目本身的基础风险级。 */
+/** 條目本身的基礎風險級。 */
 export function baseRisk(item) {
     if (STYLE_CODES.has(item.code)) return 'R0';
     if (AUTOFIX_CODES.has(item.code)) return 'R1';
     return 'R2';
 }
 
-// ---- 账本：基线和抑制只减不增 ----
+// ---- 賬本：基線和抑制只減不增 ----
 
 const parseJsonOr = (text, fallback) => (text === null ? fallback : JSON.parse(text));
 
 const readSuppressions = root => JSON.parse(fs.readFileSync(path.join(root, SUPPRESSIONS_FILE), 'utf8'));
 
 /**
- * 基线和抑制有没有增长（harness 的 D841）：不看契约写没写 dedicatus 项，每次都查。
- * 修掉两条、顺手登记一条新违规，或者把抑制从一个文件挪到另一个文件，总数照样变小，只比总数是挡不住的。
- * 挪文件时条目跟着改名走不算增长；拆文件时搬进新文件的基线条目按 Dedicatus 的规则抵扣。
- * 抑制这边比 CI 严：CI 能把搬进新文件的抑制按挪过来的行抵扣；这个关口只比账本文件、不看搬了哪些行，拆文件带走抑制的重构会被拦下，交给维护者。
+ * 基線和抑制有沒有增長（harness 的 D841）：不看契約寫沒寫 dedicatus 項，每次都查。
+ * 修掉兩條、順手登記一條新違規，或者把抑制從一個檔案挪到另一個檔案，總數照樣變小，只比總數是擋不住的。
+ * 挪檔案時條目跟著改名走不算增長；拆檔案時搬進新檔案的基線條目按 Dedicatus 的規則抵扣。
+ * 抑制這邊比 CI 嚴：CI 能把搬進新檔案的抑制按挪過來的行抵扣；這個關口只比賬本檔案、不看搬了哪些行，拆檔案帶走抑制的重構會被攔下，交給維護者。
  * @param {{ baseEntries: string[], headEntries: string[], baseSuppressions: object, headSuppressions: object, renameMap: Map<string, string>, newFiles: Set<string> }} input
  * @returns {string[]}
  */
@@ -129,9 +129,9 @@ export function growthProblems({ baseEntries, headEntries, baseSuppressions, hea
 const suppressionTotal = suppressions => Object.values(suppressions).reduce((sum, rules) => sum + Object.values(rules).reduce((inner, entry) => inner + (entry.count ?? 0), 0), 0);
 
 /**
- * 重构有没有让基线变小（D806），以及契约里的条目是不是真的消掉了。
- * 基线条目：HEAD 的基线里没有它，Dedicatus 也查不出它（防止只删基线不修代码，D190 这种 warning 级的尤其要看）。
- * lint 条目（`lint:<规则>@<前缀>`）：前缀下这条规则的抑制计数要降到 0。
+ * 重構有沒有讓基線變小（D806），以及契約裡的條目是不是真的消掉了。
+ * 基線條目：HEAD 的基線裡沒有它，Dedicatus 也查不出它（防止只刪基線不修程式碼，D190 這種 warning 級的尤其要看）。
+ * lint 條目（`lint:<規則>@<字首>`）：字首下這條規則的抑制計數要降到 0。
  * @param {{ items: string[], baseEntries: string[], headEntries: string[], baseSuppressions: object, headSuppressions: object, findingKeys: Set<string> }} input
  * @returns {{ ok: boolean, shrank: boolean, items: Record<string, { ok: boolean, detail: string }> }}
  */
@@ -166,11 +166,11 @@ const ledgersAt = (read, ref) => ({
     suppressions: parseJsonOr(read(ref, SUPPRESSIONS_FILE), {}),
 });
 
-// ---- 确定性验收项 ----
+// ---- 確定性驗收項 ----
 
 const tail = (text, lines = 40) => text.split('\n').slice(-lines).join('\n');
 
-/** Node 25 的 jsdom 没有 localStorage，本机跑单测要加这个参数。 */
+/** Node 25 的 jsdom 沒有 localStorage，本機跑單測要加這個引數。 */
 function vitestEnv() {
     const major = Number(process.versions.node.split('.')[0]);
     const current = process.env.NODE_OPTIONS ?? '';
@@ -178,14 +178,14 @@ function vitestEnv() {
 }
 
 /**
- * 模块图检查加上改过的文件的 ESLint（有基点时 Dedicatus 只 lint 改过的文件，和 CI 的 lint job 查的一样）。
- * 不能只跑模块图：ESLint 有按路径生效的规则，挪文件会换规则。Op. 1 里 exploreFeedMemory 从 src/components/ 挪进 src/stores/，
- * 直接用 localStorage 从 D411（有抑制）变成 D508（没有抑制），只跑模块图的 verify 照样全绿，要到 CI 才暴露。
+ * 模組圖檢查加上改過的檔案的 ESLint（有基點時 Dedicatus 只 lint 改過的檔案，和 CI 的 lint job 查的一樣）。
+ * 不能只跑模組圖：ESLint 有按路徑生效的規則，挪檔案會換規則。Op. 1 裡 exploreFeedMemory 從 src/components/ 挪進 src/stores/，
+ * 直接用 localStorage 從 D411（有抑制）變成 D508（沒有抑制），只跑模組圖的 verify 照樣全綠，要到 CI 才暴露。
  */
 function runDedicatus(ctx) {
     const args = ['dev/dedicatus/cli.mjs', '--json', '--base', ctx.mergeBase, '--all'];
     if (!fs.existsSync(path.join(ctx.worktree, 'dev/dedicatus/lint/node_modules'))) {
-        // 在这次改动之前切出的集成分支上，worktree 里的 coven:setup 还是旧版（要 --lint 才装），所以直接给 lint:install
+        // 在這次改動之前切出的整合分支上，worktree 裡的 coven:setup 還是舊版（要 --lint 才裝），所以直接給 lint:install
         return { ok: false, summary: 'worktree 里没装 ESLint 隔离环境：在那里跑 npm run lint:install', findings: null };
     }
     const run = ctx.run(process.execPath, args);
@@ -203,7 +203,7 @@ function runDedicatus(ctx) {
     };
 }
 
-/** Dedicatus 一次 verify 只跑一遍，dedicatus 和 baseline 两项共用结果。 */
+/** Dedicatus 一次 verify 只跑一遍，dedicatus 和 baseline 兩項共用結果。 */
 const dedicatusFor = ctx => ctx.memo('dedicatus', () => runDedicatus(ctx));
 
 const checks = {
@@ -227,7 +227,7 @@ const checks = {
     },
     dedicatus: {
         deterministic: true,
-        // 不用写 target：模块图和改过的文件的 ESLint 总是一起跑。旧契约里的 graph、all 照样认，跑的都是这一套
+        // 不用寫 target：模組圖和改過的檔案的 ESLint 總是一起跑。舊契約裡的 graph、all 照樣認，跑的都是這一套
         validate: verify => (verify.target !== undefined && !['graph', 'all'].includes(verify.target) ? 'dedicatus 不用写 target（模块图和 ESLint 总是一起跑）' : null),
         run(ctx) {
             const result = dedicatusFor(ctx);
@@ -236,7 +236,7 @@ const checks = {
     },
     baseline: {
         deterministic: true,
-        // 用 Dedicatus 的结果判断条目是不是真的消掉了，放在 dedicatus 之后
+        // 用 Dedicatus 的結果判斷條目是不是真的消掉了，放在 dedicatus 之後
         order: 10,
         run(ctx) {
             const result = dedicatusFor(ctx);
@@ -383,7 +383,7 @@ export default defineAdapter({
     checks,
     requiredKinds: { refactor: ['baseline'] },
     worktree: {
-        // verify 每次都跑 ESLint，隔离环境总要装
+        // verify 每次都跑 ESLint，隔離環境總要裝
         setup: ({ worktree }) => setupWorktree(worktree, { lint: true }),
         inspect: worktree => missingPackageNotes(worktree),
     },

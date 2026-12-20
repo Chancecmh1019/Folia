@@ -2,7 +2,7 @@ import { BEAT_THIS_FPS, MEL_BANDS, melBandCentresHz, type MelSpectrogram } from 
 import type { PercussiveEnergyFrames } from './beatThisGpu';
 
 // src/services/analysis/beatAccents.ts
-// What each beat sounds like, for 智能动感模式: how hard it hits, whether the hit is low, mid or high,
+// What each beat sounds like, for 智慧動感模式: how hard it hits, whether the hit is low, mid or high,
 // and how much the beats of the whole track stand out at all. Read off the mel spectrogram the
 // Beat This! run already computed, in the same run (analysis/beatGrid.ts), so it costs a few
 // milliseconds and no second decode.
@@ -12,7 +12,7 @@ import type { PercussiveEnergyFrames } from './beatThisGpu';
 //               normalised over the track (p10 -> 0, p90 -> 1) and mixed, then a gentle curve that
 //               lifts the middle, so one huge hit does not flatten the rest. The rise alone (v2) read
 //               a sparse intro, where every hit stands out of silence, as the strongest part of
-//               玛丽亚 and its full vocal sections, where hits land on an already loud mix, as weak
+//               瑪麗亞 and its full vocal sections, where hits land on an already loud mix, as weak
 //   low/mid/high  each band's share of that rise (sum 1): measured, not assigned by bar position
 //   trackScale  0.45..1, from how much the track's beats rise at all (their median rise); a ballad
 //               whose beats barely rise gets less motion. Only ever lowers: the user's strength stays
@@ -21,32 +21,32 @@ import type { PercussiveEnergyFrames } from './beatThisGpu';
 //               alone - so no beat FX fire there. A bar's percussive share of the energy comes from
 //               HPSS on the same spectrogram, run on the GPU with the model (beatThisWgsl/
 //               percussive.ts); a bar is off below PERCUSSIVE_GATE of the track's median share. From
-//               the demo's method 9 (「无节奏关」), where it took out exactly the horn intro of
+//               the demo's method 9 (「無節奏關」), where it took out exactly the horn intro of
 //               裏表ラバーズ and kept every bar once the drums come in. Without the energy (the GPU
 //               could not run it) every beat is rhythmic, as before the gate. Nor is a track gated whose
-//               median bar is under MIN_GATED_SHARE percussive: with no drums at all (雪绒花, 0.10) the
+//               median bar is under MIN_GATED_SHARE percussive: with no drums at all (雪絨花, 0.10) the
 //               share only follows the arrangement, and the gate switched whole phrases off and on.
-//               Also 0 through a stretch the model is unsure of (resolveUnsureBeats): 夢灯籠's free piano
+//               Also 0 through a stretch the model is unsure of (resolveUnsureBeats): 夢燈籠's free piano
 //               and voice intro, where it laid an even grid at logit ~3 against ~7 once the band is in,
 //               and the FX flashed at nothing.
 //   pulse       per beat, 1 when it is a felt beat. Beat This! now and then counts a level below the
 //               felt beat. In compound time (6/8, 9/8, 12/8) it counts the eighth notes - 小半 and
-//               麦恩莉 came out at 144 and 166 BPM, six a bar - while the music is felt in dotted
-//               quarters, every third of them; a slow song can come out at twice its tempo (走马, ~70
-//               BPM felt, counted at 143 with bars of 4 and 8; 理想三旬 and 绝对占有 相对自由 at 100 and
+//               麥恩莉 came out at 144 and 166 BPM, six a bar - while the music is felt in dotted
+//               quarters, every third of them; a slow song can come out at twice its tempo (走馬, ~70
+//               BPM felt, counted at 143 with bars of 4 and 8; 理想三旬 and 絕對佔有 相對自由 at 100 and
 //               111). Either way the beat FX ran two or three
 //               times the felt pace. The model gives no meter, so it is read off the bars: the usual
 //               bar is a multiple of the group (3, else 2), and the head of every group stands clearly
 //               above the beats either side of it, both in rise and in the model's own confidence (its
 //               beat logit) - 小半 0.93 against 0.32 / 0.36 at position 4 and 7.8 against 5.9 / 5.6,
-//               走马 0.63 against 0.30 / 0.33 at position 3 and 7.4 against 5.5 / 5.2, where tracks
+//               走馬 0.63 against 0.30 / 0.33 at position 3 and 7.4 against 5.5 / 5.2, where tracks
 //               counted right stay under 0.5. An evenly strummed song (理想三旬) rises alike on every
-//               eighth, and one with hi-hats and snare on the eighths (夢灯籠, counted at 176 once the
+//               eighth, and one with hi-hats and snare on the eighths (夢燈籠, counted at 176 once the
 //               band is in, 86 felt) rises more off the beat than on it, so for a pair the logits
-//               decide alone. A slow waltz counted in quarters (雪绒花 at 107, 1.29 against 0.38 / 0.52 and
-//               6.6 against 5.8 / 5.5) is felt a bar at a time, and so is a fast one (第二圆舞曲 at 187):
+//               decide alone. A slow waltz counted in quarters (雪絨花 at 107, 1.29 against 0.38 / 0.52 and
+//               6.6 against 5.8 / 5.5) is felt a bar at a time, and so is a fast one (第二圓舞曲 at 187):
 //               there the bar is the group. Then only the heads are 1, counted from every
-//               downbeat. And wherever the model slips to a finer level for a while - 雪绒花's intro goes
+//               downbeat. And wherever the model slips to a finer level for a while - 雪絨花's intro goes
 //               between quarters (0.58 s) and eighths (0.30 s) bar by bar - a beat closer than
 //               MIN_PULSE_SPACING of the felt beat to the last one kept is dropped too.
 //
@@ -115,26 +115,26 @@ const FALLBACK_BAR_BEATS = 4;
  * The groups a counted beat can be a part of, tried in order: three (compound time, eighth notes to a
  * dotted quarter) before two (a track counted at twice its tempo), so a bar of 6 reads as 6/8 first.
  *   ratio      how much more the head's mean rise must be than the beats either side of it, with the
- *              logits to go by too: 麦恩莉 clears 1.2 at 1.26, 小半 at 2.6; 0 for a pair, whose
- *              logits decide alone (理想三旬 rises alike on every eighth, 夢灯籠 more off the beat)
+ *              logits to go by too: 麥恩莉 clears 1.2 at 1.26, 小半 at 2.6; 0 for a pair, whose
+ *              logits decide alone (理想三旬 rises alike on every eighth, 夢燈籠 more off the beat)
  *   riseRatio  the same without the logits (a refill whose GPU run failed): the rise alone must then
- *              be clear - 走马 1.9, tracks counted right up to 1.09 at the head of a pair
+ *              be clear - 走馬 1.9, tracks counted right up to 1.09 at the head of a pair
  *   minBpm     the counted tempo it takes, so what is left is still a beat: 40 BPM felt for three, 45
  *              for two (理想三旬 is counted at 100)
  */
 const PULSE_GROUPS = [
     { size: 3, ratio: 1.2, riseRatio: 1.2, minBpm: 120 },
-    // 0: the rise is not asked (夢灯籠's head rises 0.83 against 0.93 / 0.94, its logit 1.0 above).
+    // 0: the rise is not asked (夢燈籠's head rises 0.83 against 0.93 / 0.94, its logit 1.0 above).
     { size: 2, ratio: 0, riseRatio: 1.5, minBpm: 90 },
 ] as const;
 /**
  * A bar of three counted as the group itself (a waltz felt a bar at a time), its head the downbeat
- * against the beats either side of it. 30 BPM felt at the least: 雪绒花 is counted at 107 (36 felt).
+ * against the beats either side of it. 30 BPM felt at the least: 雪絨花 is counted at 107 (36 felt).
  */
 const WHOLE_BAR_GROUP = { size: 3, ratio: 1.2, riseRatio: 1.5, minBpm: 90 } as const;
 /**
  * A felt beat closer than this share of the usual felt spacing to the last one kept is dropped:
- * the model slipping to a level below for a stretch, as in 雪绒花's intro (0.30 s among 0.58 s).
+ * the model slipping to a level below for a stretch, as in 雪絨花's intro (0.30 s among 0.58 s).
  */
 const MIN_PULSE_SPACING = 0.7;
 /** A track whose median bar is less percussive than this is not rhythm-gated (see `rhythmic`). */
@@ -142,18 +142,18 @@ const MIN_GATED_SHARE = 0.15;
 /**
  * A felt beat is unsure when the mean logit of the felt beats around it (UNSURE_HALF either side) is
  * under this share of the track's p75 felt-beat logit, and only in a run of UNSURE_RUN or more. Read
- * on the felt beats so a track counted at twice its tempo (走马), whose off-beats are faint, is not
- * cut up. At 0.55 it takes 夢灯籠's intro whole (0-27 s), the quiet openings of パラジクロロベンゼン
- * (0-16 s) and 裏表ラバーズ (0-3 s), and nothing of 走马, 雪绒花, 理想三旬 or the 6/8 tracks.
+ * on the felt beats so a track counted at twice its tempo (走馬), whose off-beats are faint, is not
+ * cut up. At 0.55 it takes 夢燈籠's intro whole (0-27 s), the quiet openings of パラジクロロベンゼン
+ * (0-16 s) and 裡表ラバーズ (0-3 s), and nothing of 走馬, 雪絨花, 理想三旬 or the 6/8 tracks.
  */
 const UNSURE_SHARE = 0.55;
 /**
  * A track this percussive (whole-track share) is driven by its drums, and a stretch of it counted at
- * twice its tempo may really run at that tempo: 夢灯籠 (0.36) is counted at 176 once the band is in,
+ * twice its tempo may really run at that tempo: 夢燈籠 (0.36) is counted at 176 once the band is in,
  * its verse with the off-beats faint (logit 0.53 to 0.57 of the felt beats') and its second half
  * with them nearly as sure (0.63 to 0.92) - the hard-driving part, which halved lost its drive.
- * There every beat is kept again. 理想三旬 (0.23) and 走马 (0.19), strummed, stay halved throughout
- * though their off-beats read 0.7 to 0.85: logits alone cannot tell them from 夢灯籠's chorus.
+ * There every beat is kept again. 理想三旬 (0.23) and 走馬 (0.19), strummed, stay halved throughout
+ * though their off-beats read 0.7 to 0.85: logits alone cannot tell them from 夢燈籠's chorus.
  */
 const DRIVEN_TRACK_SHARE = 0.3;
 /** The off-beats' mean logit against the felt beats' around a group, at or above which it runs at the counted tempo. */
@@ -164,7 +164,7 @@ const UNSURE_HALF = 4;
 const UNSURE_RUN = 8;
 /**
  * How far above the beats either side of it the head's median beat logit must be. Measured on small0:
- * 小半 1.9, 麦恩莉 1.1, 走马 1.9, 绝对占有 相对自由 1.6, 理想三旬 1.1, another slow song ~0.8; the
+ * 小半 1.9, 麥恩莉 1.1, 走馬 1.9, 絕對佔有 相對自由 1.6, 理想三旬 1.1, another slow song ~0.8; the
  * third beat of the 4/4 tracks counted right 0.29 to 0.42.
  *
  * The beat FX run final0 since 2026-10-17 (small0 dropped), with this and the other thresholds here
@@ -544,7 +544,7 @@ export const resolveUnsureBeats = (confidence: readonly number[] | null, pulse: 
  * In a drum-driven track (`percussiveShare` at least DRIVEN_TRACK_SHARE) halved for being counted at
  * twice its tempo (`group` 2), puts back the beats between felt beats wherever the model is nearly as
  * sure of them (DRIVEN_OFFBEAT_SHARE); returns how many it put back. `pulse` is changed in place.
- * A group in a stretch left silent as unsure (`unsure`) is neither read nor put back: 夢灯籠's free
+ * A group in a stretch left silent as unsure (`unsure`) is neither read nor put back: 夢燈籠's free
  * intro, counted at the felt tempo, would otherwise read as driven and bleed into its verse.
  */
 export const restoreDrivenBeats = (

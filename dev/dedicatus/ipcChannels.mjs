@@ -1,14 +1,14 @@
 // dev/dedicatus/ipcChannels.mjs
-// D605 的登记表：主进程注册的每个 IPC 通道和它的信任级别。
-// - any：任意窗口都能调（只读、不含个人数据的状态查询）。平台请求（*-request）不能是 any，测试强制；写操作、花钱的、回个人数据的都不该是 any
-// - first-party：只给第一方窗口（主窗口、遥控窗口等），处理函数必须经登记的守卫工厂（scanIpc.mjs 的 GUARD_FACTORIES），或第一条语句就校验 event.sender
-// 新加通道要先登记并写原因。2026-11-08 复核过一遍：只有主窗口和遥控窗口带 preload（2026-11-15 起还有性能检测窗口，
-// electron/perfCheck.cjs：它不算第一方，第一方通道一律拒它，它自己的两条通道按它的 webContents 校验），main.cjs 的 isolateFirstPartyWindow
-// 不让它们开出别的窗口、也不让它们导航到应用以外的页面（那样的页面会带着 preload）；写、花钱、回个人数据的通道都加了来源校验。
-// 循环里拼出名字的通道（模组系统 folia-mods:*、HiFi hifi:*）扫描认不出，按前缀登记在 IPC_DYNAMIC_PREFIXES。
-// 检查在 test/unit/dedicatus/contracts/ipc.test.ts。
-// Folium 2.0：平台的 *-api-request 等通道随平台迁成模组（S5）逐个删掉（模组的 main 入口经 folia-mods:rpc 答，不再自己注册通道）；
-// sources/ 里的代码 import 不了 electron（构建脚本拒绝），注册不了通道。
+// D605 的登記表：主程序註冊的每個 IPC 通道和它的信任級別。
+// - any：任意視窗都能調（只讀、不含個人資料的狀態查詢）。平臺請求（*-request）不能是 any，測試強制；寫操作、花錢的、回個人資料的都不該是 any
+// - first-party：只給第一方視窗（主視窗、遙控視窗等），處理函式必須經登記的守衛工廠（scanIpc.mjs 的 GUARD_FACTORIES），或第一條語句就校驗 event.sender
+// 新加通道要先登記並寫原因。2026-11-08 複核過一遍：只有主視窗和遙控視窗帶 preload（2026-11-15 起還有效能檢測視窗，
+// electron/perfCheck.cjs：它不算第一方，第一方通道一律拒它，它自己的兩條通道按它的 webContents 校驗），main.cjs 的 isolateFirstPartyWindow
+// 不讓它們開出別的視窗、也不讓它們導航到應用以外的頁面（那樣的頁面會帶著 preload）；寫、花錢、回個人資料的通道都加了來源校驗。
+// 迴圈裡拼出名字的通道（模組系統 folia-mods:*、HiFi hifi:*）掃描認不出，按字首登記在 IPC_DYNAMIC_PREFIXES。
+// 檢查在 test/unit/dedicatus/contracts/ipc.test.ts。
+// Folium 2.0：平臺的 *-api-request 等通道隨平臺遷成模組（S5）逐個刪掉（模組的 main 入口經 folia-mods:rpc 答，不再自己註冊通道）；
+// sources/ 裡的程式碼 import 不了 electron（建置指令碼拒絕），註冊不了通道。
 
 /** @type {Record<string, { level: 'any' | 'first-party', why: string }>} */
 export const IPC_CHANNELS = {
@@ -154,12 +154,12 @@ export const IPC_CHANNELS = {
     'window-toggle-maximize': { level: 'first-party', why: '操作主窗口（firstParty）' },
 };
 
-/** 循环里拼出名字、扫描认不出的通道前缀。 */
+/** 迴圈裡拼出名字、掃描認不出的通道字首。 */
 export const IPC_DYNAMIC_PREFIXES = {
-    // Folium 2.0 S2：通道表（foliumShared.json channels）的每一条都经 modSystem.cjs 的 isMainWindowFrame，只答主窗口的主 frame。
-    // S2 新加的 source-states、set-source-state、source-data、clear-source-data、confirm-override、assign-source-claim 同在这张表里。
-    // S8 新加的 answer-sources-onboarding（开箱引导一次交上勾选的音源）同在这张表里。
-    // 收尾补项 A 新加的 source-usage（「设置 → 音源」每行的占用，只读）同在这张表里。
+    // Folium 2.0 S2：通道表（foliumShared.json channels）的每一條都經 modSystem.cjs 的 isMainWindowFrame，只答主視窗的主 frame。
+    // S2 新加的 source-states、set-source-state、source-data、clear-source-data、confirm-override、assign-source-claim 同在這張表裡。
+    // S8 新加的 answer-sources-onboarding（開箱引導一次交上勾選的音源）同在這張表裡。
+    // 收尾補項 A 新加的 source-usage（「設定 → 音源」每行的佔用，只讀）同在這張表裡。
     'folia-mods:': 'electron/modSystem/modSystem.cjs 按通道表循环注册，每条都只答主窗口的主 frame（isMainWindowFrame）',
     'hifi:': 'electron/hifi/hifiIpc.cjs 按通道表循环注册',
 };

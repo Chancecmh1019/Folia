@@ -5,8 +5,8 @@ import type { LyricRenderQuality } from '@/types';
 import { DEFAULT_LYRIC_RENDER_QUALITY } from '@/utils/lyricRenderQuality';
 
 // test/unit/visualizer/machi/machiQuality.test.ts
-// 町景的画质 → 渲染参数：各档、各种抗锯齿算出来的东西；超采样的像素比与封顶；分辨率、抗锯齿跟随全局挡位；自动降级只会比
-// 用户选的低、按顺序一格格压（省得多的先退，阴影最后）、压到底就停；关了自动降级不压；预览（样式小图）的限制。
+// 町景的畫質 → 渲染引數：各檔、各種抗鋸齒算出來的東西；超取樣的畫素比與封頂；解析度、抗鋸齒跟隨全域性擋位；自動降級只會比
+// 使用者選的低、按順序一格格壓（省得多的先退，陰影最後）、壓到底就停；關了自動降級不壓；預覽（樣式小圖）的限制。
 
 const at = (quality: MachiQuality, degrade = 0, devicePixelRatio = 1, previewMode = false, global: LyricRenderQuality = DEFAULT_LYRIC_RENDER_QUALITY) => (
     resolveMachiRenderQuality(quality, { degrade, devicePixelRatio, previewMode, global })
@@ -14,7 +14,7 @@ const at = (quality: MachiQuality, degrade = 0, devicePixelRatio = 1, previewMod
 
 describe('resolveMachiRenderQuality', () => {
     it('turns the presets into render parameters', () => {
-        // 高档跟随全局：全局挡位默认时是 1 倍 + SMAA（MSAA×4 加 SMAA），和原来的高档一样。
+        // 高檔跟隨全域性：全域性擋位預設時是 1 倍 + SMAA（MSAA×4 加 SMAA），和原來的高檔一樣。
         expect(at(DEFAULT_MACHI_QUALITY)).toEqual({
             pixelRatio: 1, samples: 4, postAA: 'smaa', inkScale: 1, shadowMapSize: 2048, reflectionScale: 0.5,
             bloom: true, streaks: true, dof: true, antialias: 'smaa', renderScale: 1, degrade: 0,
@@ -48,12 +48,12 @@ describe('resolveMachiRenderQuality', () => {
     });
 
     it('follows the global lyric canvas setting where it is told to', () => {
-        // 全局倍数大于 1：按超采样画，封顶 3，墨线按屏幕像素取样。
+        // 全域性倍數大於 1：按超取樣畫，封頂 3，墨線按螢幕畫素取樣。
         expect(at(DEFAULT_MACHI_QUALITY, 0, 1, false, { scale: 2, antialias: 'auto' })).toMatchObject({ pixelRatio: 2, inkScale: 2, samples: 4, renderScale: 2 });
         expect(at(DEFAULT_MACHI_QUALITY, 0, 2, false, { scale: 2, antialias: 'auto' })).toMatchObject({ pixelRatio: 3, inkScale: 1.5 });
         expect(at(DEFAULT_MACHI_QUALITY, 0, 1, false, { scale: 0.5, antialias: 'on' })).toMatchObject({ pixelRatio: 0.5, antialias: 'smaa' });
         expect(at(DEFAULT_MACHI_QUALITY, 0, 1, false, { scale: 1, antialias: 'off' })).toMatchObject({ samples: 0, postAA: 'none', antialias: 'off' });
-        // 选了具体值的不跟。
+        // 選了具體值的不跟。
         expect(at({ ...DEFAULT_MACHI_QUALITY, renderScale: 0.75, antialias: 'fxaa' }, 0, 1, false, { scale: 2, antialias: 'off' })).toMatchObject({ pixelRatio: 0.75, postAA: 'fxaa' });
     });
 
@@ -62,17 +62,17 @@ describe('resolveMachiRenderQuality', () => {
         const picked = steps.map(step => [step.dof, step.samples, step.reflectionScale, step.bloom, step.pixelRatio, step.antialias, step.shadowMapSize, step.degrade]);
         expect(picked.slice(0, 8)).toEqual([
             [true, 4, 0.5, true, 1, 'smaa', 2048, 0],
-            // 没有超采样可退：第一格是几何边缘的 MSAA（后期 SMAA 留着）。
+            // 沒有超取樣可退：第一格是幾何邊緣的 MSAA（後期 SMAA 留著）。
             [true, 0, 0.5, true, 1, 'smaa', 2048, 1],
             [true, 0, 0.5, false, 1, 'smaa', 2048, 2],
             [true, 0, 0.3, false, 1, 'smaa', 2048, 3],
             [false, 0, 0.3, false, 1, 'smaa', 2048, 4],
             [false, 0, 0.3, false, 0.75, 'smaa', 2048, 5],
             [false, 0, 0.3, false, 0.75, 'fxaa', 2048, 6],
-            // 阴影最后。
+            // 陰影最後。
             [false, 0, 0.3, false, 0.75, 'fxaa', 1024, 7],
         ]);
-        // 第二圈：倒影关掉，分辨率到一半，抗锯齿关掉，阴影关掉；之后压不动了。
+        // 第二圈：倒影關掉，解析度到一半，抗鋸齒關掉，陰影關掉；之後壓不動了。
         expect(steps[11]).toMatchObject({ reflectionScale: 0, shadowMapSize: 0, pixelRatio: 0.5, antialias: 'off', degrade: 11 });
         expect(steps[13]).toEqual(steps[11]);
         // 每一格都不比前一格高。
@@ -92,14 +92,14 @@ describe('resolveMachiRenderQuality', () => {
         expect(ratios).toEqual([
             [2, 'ssaa', 0], [1, 'smaa', 4], [1, 'smaa', 0], [1, 'smaa', 0], [1, 'smaa', 0], [1, 'smaa', 0], [0.75, 'smaa', 0], [0.75, 'fxaa', 0],
         ]);
-        // 全局倍数的超采样也是一格退回 1 倍。
+        // 全域性倍數的超取樣也是一格退回 1 倍。
         const global = { scale: 2, antialias: 'auto' } as const;
         expect([0, 1, 2].map(degrade => at(DEFAULT_MACHI_QUALITY, degrade, 1, false, global).pixelRatio)).toEqual([2, 1, 1]);
     });
 
     it('skips notches that are already at the bottom', () => {
         const low = { ...MACHI_QUALITY_PRESETS.low, adaptive: true };
-        // 低档只剩景深离焦层、分辨率（0.75 → 0.5）可以压。
+        // 低檔只剩景深離焦層、解析度（0.75 → 0.5）可以壓。
         expect(at(low, 1)).toMatchObject({ dof: false, pixelRatio: 0.75, degrade: 1 });
         expect(at(low, 2)).toMatchObject({ dof: false, pixelRatio: 0.5, degrade: 2 });
         expect(at(low, 5)).toMatchObject({ degrade: 2 });
@@ -130,18 +130,18 @@ describe('resolveMachiRenderQuality', () => {
     it('asks no more than 90 fps of a 144 Hz or 240 Hz display', () => {
         expect(resolveMachiDegradeThreshold(1000 / 144)).toBeCloseTo(1000 / 90, 2);
         expect(resolveMachiDegradeThreshold(1000 / 240)).toBeCloseTo(1000 / 90, 2);
-        // 240Hz 上稳定 120fps：不降。
+        // 240Hz 上穩定 120fps：不降。
         const step = stepMachiDegrade(createMachiDegradeState(), Array.from({ length: 120 }, (_, i) => (i % 2 === 0 ? 1000 / 240 : 1000 / 80)));
         expect(step).toMatchObject({ degrade: false, state: { slowChecks: 0 } });
     });
 
     it('degrades after two slow checks, keeping the fastest refresh seen so far', () => {
         const frames = (fast: number, slow: number, slowEvery: number) => Array.from({ length: 120 }, (_, i) => (i % slowEvery === 0 ? slow : fast));
-        // 120Hz、每十帧掉一帧（约 109fps）：不降。
+        // 120Hz、每十幀掉一幀（約 109fps）：不降。
         let step = stepMachiDegrade(createMachiDegradeState(), frames(8.33, 16.67, 10));
         expect(step).toMatchObject({ degrade: false, state: { slowChecks: 0 } });
         expect(step.state.refresh).toBeCloseTo(8.33);
-        // 之后每帧都赶不上（稳定 60fps，这一段较快的帧也是 16.67）：门槛仍按 120Hz 算，连着两次就降。
+        // 之後每幀都趕不上（穩定 60fps，這一段較快的幀也是 16.67）：門檻仍按 120Hz 算，連著兩次就降。
         const at60 = Array.from({ length: 120 }, () => 16.67);
         step = stepMachiDegrade(step.state, at60);
         expect(step).toMatchObject({ degrade: false, state: { slowChecks: 1 } });
@@ -154,13 +154,13 @@ describe('resolveMachiRenderQuality', () => {
     });
 
     it('takes the display as slowed down when a step down did not speed the frames up', () => {
-        // 120Hz 上学到 8.33，屏幕自己降到 60Hz（动态刷新率、低电量）：两次检查后降了一格。
+        // 120Hz 上學到 8.33，螢幕自己降到 60Hz（動態重新整理率、低電量）：兩次檢查後降了一格。
         let step = stepMachiDegrade(createMachiDegradeState(), Array.from({ length: 120 }, () => 8.33));
         const at60 = Array.from({ length: 120 }, () => 16.67);
         step = stepMachiDegrade(step.state, at60);
         step = stepMachiDegrade(step.state, at60);
         expect(step).toMatchObject({ degrade: true });
-        // 降了一格还是 16.67：卡住的是刷新，按 60Hz 重新认，门槛回到 21 毫秒，不再降。
+        // 降了一格還是 16.67：卡住的是重新整理，按 60Hz 重新認，門檻回到 21 毫秒，不再降。
         step = stepMachiDegrade(step.state, at60);
         expect(step).toMatchObject({ degrade: false, threshold: 21, state: { slowChecks: 0, degradedAverage: 0 } });
         expect(step.state.displayFloor).toBeCloseTo(16.67);
@@ -177,26 +177,26 @@ describe('resolveMachiRenderQuality', () => {
         step = stepMachiDegrade(step.state, at60);
         step = stepMachiDegrade(step.state, at60);
         expect(step).toMatchObject({ degrade: true });
-        // 降了一格到 80fps：确实变快了，仍按 8.33 判断（门槛约 11.1，80fps 仍算慢）。
+        // 降了一格到 80fps：確實變快了，仍按 8.33 判斷（門檻約 11.1，80fps 仍算慢）。
         const at80 = Array.from({ length: 120 }, () => 12.5);
         step = stepMachiDegrade(step.state, at80);
         expect(step).toMatchObject({ degrade: false, state: { slowChecks: 1, degradedAverage: 0 } });
         expect(step.state.refresh).toBeCloseTo(8.33);
         expect(step.threshold).toBeCloseTo(1000 / 90, 2);
-        // 下一次又慢回 60fps：不再拿降级那次的平均比，照旧按 8.33 判断，降。
+        // 下一次又慢回 60fps：不再拿降級那次的平均比，照舊按 8.33 判斷，降。
         step = stepMachiDegrade(step.state, at60);
         expect(step).toMatchObject({ degrade: true });
         expect(step.threshold).toBeCloseTo(1000 / 90, 2);
     });
 
     it('does not loosen the refresh when the GPU falls short on a 120 Hz display', () => {
-        // 120Hz 上学到 8.33，之后 GPU 不够，帧对齐到刷新间隔的整数倍：16.67 和 25 交替（约 48fps），较快那一成是 16.67。
+        // 120Hz 上學到 8.33，之後 GPU 不夠，幀對齊到重新整理間隔的整數倍：16.67 和 25 交替（約 48fps），較快那一成是 16.67。
         let step = stepMachiDegrade(createMachiDegradeState(), Array.from({ length: 120 }, () => 8.33));
         const uneven = Array.from({ length: 120 }, (_, i) => (i % 2 === 0 ? 16.67 : 25));
         step = stepMachiDegrade(step.state, uneven);
         step = stepMachiDegrade(step.state, uneven);
         expect(step).toMatchObject({ degrade: true });
-        // 降的这一格省得很少，没变快：但间隔快慢混着，不是屏幕卡着刷新，不放宽，接着降。
+        // 降的這一格省得很少，沒變快：但間隔快慢混著，不是螢幕卡著重新整理，不放寬，接著降。
         step = stepMachiDegrade(step.state, uneven);
         expect(step).toMatchObject({ degrade: false, state: { slowChecks: 1, displayFloor: 0 } });
         expect(step.state.refresh).toBeCloseTo(8.33);
@@ -213,7 +213,7 @@ describe('resolveMachiRenderQuality', () => {
         expect(step).toMatchObject({ degrade: true });
         step = stepMachiDegrade(step.state, at60);
         expect(step.state.displayFloor).toBeCloseTo(16.67);
-        // 之后屏幕时不时升回 120Hz 一小会儿（一段里一成半的帧是 8.33）：较快的帧不把刷新拉回 8.33，不再白降。
+        // 之後螢幕時不時升回 120Hz 一小會兒（一段裡一成半的幀是 8.33）：較快的幀不把重新整理拉回 8.33，不再白降。
         const burst = Array.from({ length: 120 }, (_, i) => (i < 18 ? 8.33 : 16.67));
         let degrades = 0;
         for (let round = 0; round < 6; round += 1) {

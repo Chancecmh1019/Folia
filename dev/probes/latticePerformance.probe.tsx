@@ -83,25 +83,25 @@ function LatticePerformanceProbe() {
         return () => document.removeEventListener('visibilitychange', hidden);
     }, [job]);
     return <div className="lattice-perf">
-        <header><h1>Lattice 标题性能对比</h1>
-            <p>真实 Lattice 墙；每轮重新挂载，预热 2.2 秒 → 运动 → 停稳 1.4 秒。原版为当前 0.95 行高的 CSS-only 对照。</p>
+        <header><h1>Lattice 標題效能對比</h1>
+            <p>真實 Lattice 牆；每輪重新掛載，預熱 2.2 秒 → 運動 → 停穩 1.4 秒。原版為當前 0.95 行高的 CSS-only 對照。</p>
             <fieldset disabled={Boolean(job)}>
                 <label>方案 <select value={strategy} onChange={event => setStrategy(event.target.value as Strategy)}>{STRATEGIES.map(value => <option key={value} value={value}>{labels[value]}</option>)}</select></label>
-                <label>运动 <select value={scenario} onChange={event => setScenario(event.target.value as Scenario)}>{SCENARIOS.map(value => <option key={value} value={value}>{labels[value]}</option>)}</select></label>
-                <label>队列 <select value={count} onChange={event => setCount(Number(event.target.value))}>{[100, 300, 1000].map(value => <option key={value}>{value}</option>)}</select></label>
-                <label>运动秒数 <select value={seconds} onChange={event => setSeconds(Number(event.target.value))}>{[3, 6, 12].map(value => <option key={value}>{value}</option>)}</select></label>
-                <label>重复 <select value={repeats} onChange={event => setRepeats(Number(event.target.value))}>{[1, 3, 5].map(value => <option key={value}>{value}</option>)}</select></label>
-                <button onClick={() => start(false)}>运行所选</button><button onClick={() => start(true)}>运行全部 9 组</button>
+                <label>運動 <select value={scenario} onChange={event => setScenario(event.target.value as Scenario)}>{SCENARIOS.map(value => <option key={value} value={value}>{labels[value]}</option>)}</select></label>
+                <label>佇列 <select value={count} onChange={event => setCount(Number(event.target.value))}>{[100, 300, 1000].map(value => <option key={value}>{value}</option>)}</select></label>
+                <label>運動秒數 <select value={seconds} onChange={event => setSeconds(Number(event.target.value))}>{[3, 6, 12].map(value => <option key={value}>{value}</option>)}</select></label>
+                <label>重複 <select value={repeats} onChange={event => setRepeats(Number(event.target.value))}>{[1, 3, 5].map(value => <option key={value}>{value}</option>)}</select></label>
+                <button onClick={() => start(false)}>執行所選</button><button onClick={() => start(true)}>執行全部 9 組</button>
             </fieldset>
             <button disabled={!job} onClick={() => { setJobs([]); setPhase('idle'); }}>停止</button>
-            <button disabled={!results.length} onClick={download}>导出 JSON</button>
-            <button disabled={Boolean(job)} onClick={() => setResults([])}>清空结果</button>
+            <button disabled={!results.length} onClick={download}>匯出 JSON</button>
+            <button disabled={Boolean(job)} onClick={() => setResults([])}>清空結果</button>
             <output data-testid="perf-status">{job ? `${labels[job.strategy]} / ${labels[job.scenario]} / ${phase} / 剩余 ${jobs.length} 轮` : 'idle'}</output>
             {error && <p role="alert">{error}</p>}
-            <p>RAF 间隔不是 GPU 耗时。DOM 读取仅统计裁切高度校验；测量总时不含 React 提交。相同设备、视口下比较，保持页面前台。</p>
+            <p>RAF 間隔不是 GPU 耗時。DOM 讀取僅統計裁切高度校驗；測量總時不含 React 提交。相同裝置、視口下比較，保持頁面前臺。</p>
         </header>
-        <div className="lattice-perf-stage">{job ? <Trial key={`${results.length}-${job.strategy}-${job.scenario}-${job.repeat}`} job={job} done={done} phase={setPhase} /> : <p>选择方案后开始。运行时请勿手动拖动墙或调整窗口。</p>}</div>
-        <div className="lattice-perf-results"><table><thead><tr><th>方案 / 场景 / 轮 / 队列 / 时长</th><th>阶段</th><th>平均 / P95 / 最大 ms</th><th>&gt;33.3ms / 帧数</th><th>测量次数 / DOM 读取</th><th>测量总时 ms</th><th>挂载峰值</th></tr></thead>
+        <div className="lattice-perf-stage">{job ? <Trial key={`${results.length}-${job.strategy}-${job.scenario}-${job.repeat}`} job={job} done={done} phase={setPhase} /> : <p>選擇方案後開始。執行時請勿手動拖動牆或調整視窗。</p>}</div>
+        <div className="lattice-perf-results"><table><thead><tr><th>方案 / 場景 / 輪 / 佇列 / 時長</th><th>階段</th><th>平均 / P95 / 最大 ms</th><th>&gt;33.3ms / 幀數</th><th>測量次數 / DOM 讀取</th><th>測量總時 ms</th><th>掛載峰值</th></tr></thead>
             <tbody>{results.flatMap((result, index) => (['motion', 'settle'] as const).map(part => {
                 const stats = result[part];
                 return <tr key={`${index}-${part}`}><td>{labels[result.strategy]} / {labels[result.scenario]} / {result.repeat} / {result.count} 首 / {result.seconds}s</td><td>{part}</td>

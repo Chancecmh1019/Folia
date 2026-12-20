@@ -19,7 +19,7 @@ import { useLocalLibraryRestoreRequestStore } from './useLocalLibraryRestoreRequ
 import { useLocalMetadataCoverProgress, useLocalMetadataFillProgress, useLocalMetadataFillRate } from './useLocalMetadataFillProgress';
 
 // src/components/modal/settings/pages/localLibrary/OnlineFillGroup.tsx
-// The 在线补全 group: the five switches for what an online match may fill in on a local song, the background fill's
+// The 線上補全 group: the five switches for what an online match may fill in on a local song, the background fill's
 // progress (songs processed, speed, a pause after many failed searches, the cover downloads after it), "match all
 // missing" and "restore all to the file's metadata" (asked first: it cannot be undone).
 

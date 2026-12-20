@@ -3,21 +3,21 @@ import type { DailyStyleGroup, DailyStyleSelection } from '../../../types/online
 import type { LucideIcon } from 'lucide-react';
 
 // src/library/suites/bravais/bravaisSeamModels.ts
-// B7 集合页挂在层描述上的扩展类型（设计稿 §10.2 / §10.6）：缝里的收藏星标、补页进度、状态行、结果提示、过滤输入位（每面墙都有）、
-// 每日推荐的日期步进、「⋯ 更多」与表单态；墙的内容规则（循环周期、有限拼贴的规划条目数、过滤身份）；列表面板与
-// 聚焦卡「⋯」要的条目动作。都是已翻译的文案与身份稳定的回调，stage 只读、只调。
+// B7 集合頁掛在層描述上的擴充套件型別（設計稿 §10.2 / §10.6）：縫裡的收藏星標、補頁進度、狀態行、結果提示、過濾輸入位（每面牆都有）、
+// 每日推薦的日期步進、「⋯ 更多」與表單態；牆的內容規則（迴圈週期、有限拼貼的規劃條目數、過濾身份）；列表面板與
+// 聚焦卡「⋯」要的條目動作。都是已翻譯的文案與身份穩定的回撥，stage 只讀、只調。
 
-/** 缝底状态行的语气：加载、错误、空、过滤无结果的文案与图标都不同（错误与空不能混在一起）。 */
+/** 縫底狀態行的語氣：載入、錯誤、空、過濾無結果的文案與圖示都不同（錯誤與空不能混在一起）。 */
 export type BravaisSeamTone = 'loading' | 'error' | 'empty' | 'no-match';
 
 export type BravaisSeamStatus = {
     tone: BravaisSeamTone;
     text: string;
-    /** 错误态的「重试」（reload）、过滤无结果的「清除过滤」。 */
+    /** 錯誤態的「重試」（reload）、過濾無結果的「清除過濾」。 */
     action?: { id: 'retry' | 'clear-filter'; label: string; run: () => void };
 };
 
-/** 元数据行的补页进度：进行中只显示已载 / 总数；中断时整行是「续传」按钮。 */
+/** 後設資料行的補頁進度：進行中只顯示已載 / 總數；中斷時整行是「續傳」按鈕。 */
 export type BravaisSeamSync = {
     state: 'syncing' | 'interrupted';
     label: string;
@@ -25,18 +25,18 @@ export type BravaisSeamSync = {
     onResume?: () => void;
 };
 
-/** 动作结果（判别式翻译后的文案），在缝底显示几秒；seq 区分两次相同的提示。 */
+/** 動作結果（判別式翻譯後的文案），在縫底顯示幾秒；seq 區分兩次相同的提示。 */
 export type BravaisSeamNotice = { seq: number; text: string; tone: 'info' | 'error' };
 
 export type BravaisSeamSubscribe = {
     subscribed: boolean;
     pending: boolean;
-    /** 「收藏歌单 / 取消收藏」等按钮标题（同时是 title 与读屏名）。 */
+    /** 「收藏歌單 / 取消收藏」等按鈕標題（同時是 title 與讀屏名）。 */
     title: string;
     onToggle: () => void;
 };
 
-/** 每日推荐的日期步进：‹ 日期 ›，再加一个「刷新今天」。 */
+/** 每日推薦的日期步進：‹ 日期 ›，再加一個「重新整理今天」。 */
 export type BravaisSeamDaily = {
     label: string;
     ariaLabel: string;
@@ -45,34 +45,34 @@ export type BravaisSeamDaily = {
     onNext?: () => void;
     refreshLabel: string;
     onRefresh?: () => void;
-    /** 默认推荐 / 风格推荐的切换（#938，平台有风格推荐才给）。 */
+    /** 預設推薦 / 風格推薦的切換（#938，平臺有風格推薦才給）。 */
     modes?: {
         ariaLabel: string;
         items: readonly { id: 'default' | 'style'; label: string; active: boolean; run: () => void }[];
     };
-    /** 正在看风格推荐：日期步进换成选中的风格，点它翻出风格选择。 */
+    /** 正在看風格推薦：日期步進換成選中的風格，點它翻出風格選擇。 */
     style?: { label: string; title: string; onOpen: () => void };
-    /** 「偏好设置」（平台声明了每日推荐的偏好入口才给）：放在「默认推荐 / 风格推荐」的位置，打开命令面板里的偏好面板。 */
+    /** 「偏好設定」（平臺聲明瞭每日推薦的偏好入口才給）：放在「預設推薦 / 風格推薦」的位置，開啟命令面板裡的偏好面板。 */
     preferences?: { label: string; onOpen: () => void };
 };
 
 /**
- * 缝里的过滤输入位（设计稿 §7.6）：每面墙都有。过滤词是这一层的 core 会话 query（query / setQuery 直接读写它），
- * 输入位是缝自己画的（BravaisSeamFilterField）；打字、匹配数、清除都经这里。
+ * 縫裡的過濾輸入位（設計稿 §7.6）：每面牆都有。過濾詞是這一層的 core 會話 query（query / setQuery 直接讀寫它），
+ * 輸入位是縫自己畫的（BravaisSeamFilterField）；打字、匹配數、清除都經這裡。
  */
 export type BravaisSeamFilter = {
     query: string;
-    /** 「过滤当前页」占位（同时是输入框的读屏名）。 */
+    /** 「過濾當前頁」佔位（同時是輸入框的讀屏名）。 */
     placeholder: string;
-    /** 「匹配 / 总数」（有过滤词时显示）。 */
+    /** 「匹配 / 總數」（有過濾詞時顯示）。 */
     matchLabel: string;
     clearLabel: string;
     setQuery: (query: string) => void;
 };
 
 /**
- * 「⋯ 更多」里的一项（集合级的动作）。方案 C：给了 `priority`（越小越先）与 `icon` 的项，按钮行下面的动作格放得下时
- * 直接成一格图标按钮（读屏名与悬停提示是 label），放不下才留在「⋯」里；没给 priority 的（删除、折叠）永远在「⋯」里。
+ * 「⋯ 更多」裡的一項（集合級的動作）。方案 C：給了 `priority`（越小越先）與 `icon` 的項，按鈕行下面的動作格放得下時
+ * 直接成一格圖示按鈕（讀屏名與懸停提示是 label），放不下才留在「⋯」裡；沒給 priority 的（刪除、摺疊）永遠在「⋯」裡。
  */
 export type BravaisSeamMenuItem = {
     id: string;
@@ -81,17 +81,17 @@ export type BravaisSeamMenuItem = {
     danger?: boolean;
     icon?: LucideIcon;
     priority?: number;
-    /** 进行中：格子里的图标转圈（重新拉取这类）。 */
+    /** 進行中：格子裡的圖示轉圈（重新拉取這類）。 */
     busy?: boolean;
     run: () => void;
 };
 
-/** 表单态里要渲染的东西（状态在 bravaisFormModel，文案与回调由 surface 给）。 */
+/** 表單態裡要渲染的東西（狀態在 bravaisFormModel，文案與回撥由 surface 給）。 */
 export type BravaisSeamForm = {
     state: BravaisFormState;
-    /** B9：同一种形态的不同表单（首页面板里的建歌单 / 移除所选 / 移除根），挂在 data-bravais-form-id 上。 */
+    /** B9：同一種形態的不同表單（首頁面板裡的建歌單 / 移除所選 / 移除根），掛在 data-bravais-form-id 上。 */
     formId?: string;
-    /** 来源动作进行中：提交按钮禁用、显示进行中。 */
+    /** 來源動作進行中：提交按鈕停用、顯示進行中。 */
     pending: boolean;
     labels: {
         title: string;
@@ -102,11 +102,11 @@ export type BravaisSeamForm = {
         createLabel?: string;
         empty?: string;
     };
-    /** pick-playlist 的候选（可写的 Navidrome 歌单）。 */
+    /** pick-playlist 的候選（可寫的 Navidrome 歌單）。 */
     playlists?: readonly { id: string; name: string }[];
     /**
-     * pick-daily-style 的风格分组与正在看的风格。分组还没取到时是空的，显示 labels.empty；没取到（failed）时显示
-     * failedLabel 和重试。
+     * pick-daily-style 的風格分組與正在看的風格。分組還沒取到時是空的，顯示 labels.empty；沒取到（failed）時顯示
+     * failedLabel 和重試。
      */
     dailyStyle?: {
         groups: readonly DailyStyleGroup[];
@@ -123,7 +123,7 @@ export type BravaisSeamForm = {
     onCancel: () => void;
 };
 
-/** 元数据行上的「重新拉取」。 */
+/** 後設資料行上的「重新拉取」。 */
 export type BravaisSeamReload = {
     label: string;
     disabled: boolean;
@@ -131,11 +131,11 @@ export type BravaisSeamReload = {
     run: () => void;
 };
 
-/** 集合层在缝里的那一部分（首页没有）。 */
+/** 集合層在縫裡的那一部分（首頁沒有）。 */
 export type BravaisSeamCollection = {
     /**
-     * 集合的描述（歌单简介、专辑介绍……；core 的 resolveCollectionDescription，与网格信息面板同一份），完整信息条里
-     * 标题下方、可展开（BravaisSeamBlurb）；没有就不给、不占位。
+     * 集合的描述（歌單簡介、專輯介紹……；core 的 resolveCollectionDescription，與網格資訊面板同一份），完整資訊條裡
+     * 標題下方、可展開（BravaisSeamBlurb）；沒有就不給、不佔位。
      */
     description?: string;
     subscribe?: BravaisSeamSubscribe;
@@ -144,44 +144,44 @@ export type BravaisSeamCollection = {
     notice?: BravaisSeamNotice | null;
     daily?: BravaisSeamDaily;
     /**
-     * 重新拉取：不进「⋯ 更多」，画成元数据行（「N 首」）本身的按钮，计数后面一个刷新图标；读首页时转圈、禁用。
-     * 只有在线集合有（core 的 reload 能力 ∩ suite 声明）。
+     * 重新拉取：不進「⋯ 更多」，畫成後設資料行（「N 首」）本身的按鈕，計數後面一個重新整理圖示；讀首頁時轉圈、停用。
+     * 只有在線集合有（core 的 reload 能力 ∩ suite 宣告）。
      */
     reload?: BravaisSeamReload;
     menu: readonly BravaisSeamMenuItem[];
     moreLabel: string;
-    /** 打开列表面板（只有支持面板的层有）。 */
+    /** 開啟列表面板（只有支援面板的層有）。 */
     listLabel?: string;
     form?: BravaisSeamForm | null;
 };
 
-/** 墙的内容规则。 */
+/** 牆的內容規則。 */
 export type BravaisLayerWall = {
     /**
-     * 无限拼贴的循环周期按多少条算。后台补页期间给上游总数：周期不随每一页变，新页只填进原本空着的 slot（只有新 slot
-     * 翻牌）；不给就是条目数。
+     * 無限拼貼的迴圈週期按多少條算。後臺補頁期間給上游總數：週期不隨每一頁變，新頁只填進原本空著的 slot（只有新 slot
+     * 翻牌）；不給就是條目數。
      */
     periodCount?: number;
-    /** 有限拼贴规划世界用的条目数（全量；过滤只改有内容的 rank 数）。 */
+    /** 有限拼貼規劃世界用的條目數（全量；過濾只改有內容的 rank 數）。 */
     planCount?: number;
-    /** 过滤身份（提交了的过滤词）：变了就按「缝的两侧边缘」为起点翻牌。 */
+    /** 過濾身份（提交了的過濾詞）：變了就按「縫的兩側邊緣」為起點翻牌。 */
     filterKey?: string;
-    /** 首屏加载中：空画框轻微呼吸。 */
+    /** 首屏載入中：空畫框輕微呼吸。 */
     loading?: boolean;
     /**
-     * 墙上没有内容时画在墙面上的说明（背景字，BravaisWallHint）：首页的来源因为还没连在线平台、还没导入本地文件夹而空着时
-     * 由来源给（bravaisWallHint）；层里有条目时 stage 不画它。
+     * 牆上沒有內容時畫在牆面上的說明（背景字，BravaisWallHint）：首頁的來源因為還沒連線上平臺、還沒匯入本地資料夾而空著時
+     * 由來源給（bravaisWallHint）；層裡有條目時 stage 不畫它。
      */
     hint?: BravaisWallHint;
 };
 
-/** 空墙上的说明：一行大字标题，下面一段怎么开始的说明（可以没有）。文案都是已翻译的。 */
+/** 空牆上的說明：一行大字標題，下面一段怎麼開始的說明（可以沒有）。文案都是已翻譯的。 */
 export type BravaisWallHint = {
     title: string;
     body?: string;
 };
 
-/** 列表面板工具行的排序（本地文件夹才有）。 */
+/** 列表面板工具行的排序（本地資料夾才有）。 */
 export type BravaisListSort = {
     field: string;
     fields: readonly { value: string; label: string }[];
@@ -192,17 +192,17 @@ export type BravaisListSort = {
 };
 
 /**
- * 集合页的删除模式（useBravaisDeleteMode）：只在模式开着时有。文案都是已翻译的；canUndo / canRedo 决定按钮可不可按。
- * 列表行与磁贴上的 X 调 remove（条目 key），面板上的「完成」调 exit（整批写入）。
+ * 集合頁的刪除模式（useBravaisDeleteMode）：只在模式開著時有。文案都是已翻譯的；canUndo / canRedo 決定按鈕可不可按。
+ * 列表行與磁貼上的 X 調 remove（條目 key），面板上的「完成」調 exit（整批寫入）。
  */
 export type BravaisDeleteMode = {
     title: string;
-    /** 「已移出 N 首」，还没移出时是一句提示。 */
+    /** 「已移出 N 首」，還沒移出時是一句提示。 */
     status: string;
     doneLabel: string;
     undoLabel: string;
     redoLabel: string;
-    /** X 的可访问名（带歌名）。 */
+    /** X 的可訪問名（帶歌名）。 */
     removeLabel: (title: string) => string;
     canUndo: boolean;
     canRedo: boolean;
@@ -212,77 +212,77 @@ export type BravaisDeleteMode = {
     exit: () => void;
 };
 
-/** 聚焦卡「⋯」里的一项。 */
+/** 聚焦卡「⋯」裡的一項。 */
 export type BravaisEntryMenuItem = { id: string; label: string; danger?: boolean };
 
 export type BravaisLayerEntries = {
-    /** 有列表面板（歌单 / 专辑 / 文件夹）。 */
+    /** 有列表面板（歌單 / 專輯 / 資料夾）。 */
     hasPanel: boolean;
     panelTitle: string;
     listCrumb: string;
     sort?: BravaisListSort;
-    /** 某一项的「⋯」菜单（空数组就不显示「⋯」）。 */
+    /** 某一項的「⋯」選單（空陣列就不顯示「⋯」）。 */
     menuFor?: (key: string) => readonly BravaisEntryMenuItem[];
     onMenuAction?: (key: string, actionId: string) => void;
-    /** Esc 阶梯的「过滤词」一级：有过滤词时先清掉它。 */
+    /** Esc 階梯的「過濾詞」一級：有過濾詞時先清掉它。 */
     hasQuery: boolean;
     clearQuery?: () => void;
-    /** 表单态开着：Esc 先撤销它。 */
+    /** 表單態開著：Esc 先撤銷它。 */
     hasForm: boolean;
     cancelForm?: () => void;
-    /** B9 首页：管理隐藏视图开着（视图模式，不是导航）：Esc 在面板之后、过滤词之前退出它。 */
+    /** B9 首頁：管理隱藏檢視開著（檢視模式，不是導航）：Esc 在面板之後、過濾詞之前退出它。 */
     hasViewMode?: boolean;
     exitViewMode?: () => void;
-    /** 集合页的删除模式开着：Esc 在面板之前退出它（并写入）。 */
+    /** 集合頁的刪除模式開著：Esc 在面板之前退出它（並寫入）。 */
     deleteMode?: BravaisDeleteMode;
-    /** 列表面板底部「移除歌曲」的入口（删除模式可用且没开着时才有；与缝「⋯」里的那一项同一个开关）。 */
+    /** 列表面板底部「移除歌曲」的入口（刪除模式可用且沒開著時才有；與縫「⋯」裡的那一項同一個開關）。 */
     enterDeleteMode?: { label: string; disabled: boolean; enter: () => void };
 };
 
-/** B8 歌手页在缝里的信息块（设计稿 §10.4「缝承载 ArtistGridView 的信息」）：都是已翻译的展示文字。 */
+/** B8 歌手頁在縫裡的資訊塊（設計稿 §10.4「縫承載 ArtistGridView 的資訊」）：都是已翻譯的展示文字。 */
 /**
- * 歌手的「全部歌曲」那一层（#918，在线集合 artist_songs）：完整等级照样画成歌手页那种倾斜海报，做一点变体——
- * 大字是歌手名、旁边的小词是「全部歌曲」，热门三首换成一个超大的歌曲数（BravaisSeamPoster）。
+ * 歌手的「全部歌曲」那一層（#918，線上集合 artist_songs）：完整等級照樣畫成歌手頁那種傾斜海報，做一點變體——
+ * 大字是歌手名、旁邊的小詞是「全部歌曲」，熱門三首換成一個超大的歌曲數（BravaisSeamPoster）。
  */
 export type BravaisSeamArtistSongs = {
-    /** 歌手名（海报大字）。 */
+    /** 歌手名（海報大字）。 */
     name: string;
-    /** 歌手头像（定妆照）。 */
+    /** 歌手頭像（定妝照）。 */
     coverUrl?: string;
-    /** 歌手的歌曲总数（平台给的；补页期间就是终点）。 */
+    /** 歌手的歌曲總數（平臺給的；補頁期間就是終點）。 */
     trackCount: number;
 };
 
 export type BravaisSeamArtist = {
     coverUrl?: string;
-    /** 别名（「又名 …」已拼好）；没有就不显示。 */
+    /** 別名（「又名 …」已拼好）；沒有就不顯示。 */
     aliases?: string;
     description?: string;
-    /** 「N 首 · M 张专辑」。 */
+    /** 「N 首 · M 張專輯」。 */
     stats?: string;
-    /** 头像的替代文字（歌手名）。 */
+    /** 頭像的替代文字（歌手名）。 */
     name: string;
 };
 
-/** 专辑页海报上的一个专辑歌手：targetId 有值时名字可以点，打开那位歌手的页（交给宿主的 onOpenArtist）。 */
+/** 專輯頁海報上的一個專輯歌手：targetId 有值時名字可以點，開啟那位歌手的頁（交給宿主的 onOpenArtist）。 */
 export type BravaisSeamAlbumArtist = {
     name: string;
     targetId?: number | string;
-    /** 在线平台给的目录引用，原样交给宿主。 */
+    /** 線上平臺給的目錄引用，原樣交給宿主。 */
     catalogRef?: unknown;
 };
 
 /**
- * 专辑页的海报（左边钉住的凝彩海报）要的信息：封面、歌手、「专辑 · 年份」标签、元信息行（首数、总时长、流派）。
- * 只有专辑类型的集合有（歌单、每日推荐、文件夹仍是原来的竖缝）；简介在 collection.description 里。
+ * 專輯頁的海報（左邊釘住的凝彩海報）要的資訊：封面、歌手、「專輯 · 年份」標籤、元資訊行（首數、總時長、流派）。
+ * 只有專輯型別的集合有（歌單、每日推薦、資料夾仍是原來的豎縫）；簡介在 collection.description 裡。
  */
 export type BravaisSeamAlbum = {
     coverUrl?: string;
     artists: readonly BravaisSeamAlbumArtist[];
-    /** 打开一个专辑歌手的歌手页；只有声明了 open-artist 时才有，且只对带 targetId 的歌手调用。 */
+    /** 開啟一個專輯歌手的歌手頁；只有聲明瞭 open-artist 時才有，且只對帶 targetId 的歌手呼叫。 */
     onOpenArtist?: (artist: BravaisSeamAlbumArtist) => void;
-    /** 「专辑 · 2024」（没有年份时只有「专辑」）。 */
+    /** 「專輯 · 2024」（沒有年份時只有「專輯」）。 */
     kicker: string;
-    /** 首数、总时长、流派，已经排好的几段。 */
+    /** 首數、總時長、流派，已經排好的幾段。 */
     facts: readonly string[];
 };

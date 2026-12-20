@@ -20,19 +20,19 @@ import { pinMachiQualityForExport } from './machiTuning';
 import type { MachiSceneId, MachiTuning } from './types';
 
 // src/components/visualizer/machi/VisualizerMachi.tsx
-// 町景的 React 外壳：挂共享 shell 与底部字幕层，把按需加载的 three.js 运行时建一次（useVisualizerPixiHost 托管，
-// 它与渲染器无关），换歌、换主题、换设置（场景、时间、天气）、暂停、静态模式都就地推给运行时。
-// WebGL 上下文丢了就换一个 epoch 重建；透明模式（播放页透明）切换时也重建（画布带不带 alpha 只能在建上下文时定）。
-// 每帧的时间只在运行时的循环里读 currentTime，不进 React state。
-// 播放页上（不是预览、宿主存得下改动）控制面板的摄影机按钮打开取景控制条（MachiCameraBar）：开着时底部字幕让开；
-// 拖它的滑块时改动先记在这里的草稿上、只推给运行时，松手或收起时再一次存下。
+// 町景的 React 外殼：掛共享 shell 與底部字幕層，把按需載入的 three.js 執行時建一次（useVisualizerPixiHost 託管，
+// 它與渲染器無關），換歌、換主題、換設定（場景、時間、天氣）、暫停、靜態模式都就地推給執行時。
+// WebGL 上下文丟了就換一個 epoch 重建；透明模式（播放頁透明）切換時也重建（畫布帶不帶 alpha 只能在建上下文時定）。
+// 每幀的時間只在執行時的迴圈裡讀 currentTime，不進 React state。
+// 播放頁上（不是預覽、宿主存得下改動）控制面板的攝影機按鈕開啟取景控制條（MachiCameraBar）：開著時底部字幕讓開；
+// 拖它的滑塊時改動先記在這裡的草稿上、只推給執行時，鬆手或收起時再一次存下。
 
 const EMPTY_LINES: Line[] = [];
 
-/** 主题没有图标时招牌上用的兜底图标。 */
+/** 主題沒有圖示時招牌上用的兜底圖示。 */
 export const MACHI_FALLBACK_ICONS = ['Store', 'Umbrella', 'CloudRain', 'Moon'];
 
-/** 招牌同步画图标：建运行时与换歌 / 换主题前先把主题图标和兜底图标加载好。 */
+/** 招牌同步畫圖示：建執行時與換歌 / 換主題前先把主題圖示和兜底圖示載入好。 */
 const loadMachiIcons = (theme: Theme) => loadLucideIcons([...(theme.lyricsIcons ?? []), ...MACHI_FALLBACK_ICONS]);
 
 interface VisualizerMachiProps extends VisualizerSharedProps {
@@ -67,22 +67,22 @@ const VisualizerMachi: React.FC<VisualizerMachiProps> = (props) => {
         subtitleUpcomingLyricsBlur,
         onVisualizerTuningChange,
     } = props;
-    // 透明模式：町景不画天空，只留街景本身。样式小图也把背景标成透明，那只是「不画共用背景」，小图照样画天空。
+    // 透明模式：町景不畫天空，只留街景本身。樣式小圖也把背景標成透明，那只是「不畫共用背景」，小圖照樣畫天空。
     const transparent = !isPreviewMode && (props.background?.transparent ?? false);
     const { t } = useTranslation();
     const hostRef = useRef<HTMLDivElement>(null);
     const [runtimeFailed, setRuntimeFailed] = useState(false);
-    // 歌词画布的全局分辨率与抗锯齿挡位：画质里跟随全局的两项用它。视频导出钉住了 1× 时，町景自己选的分辨率、抗锯齿和自动降级
+    // 歌詞畫布的全域性解析度與抗鋸齒擋位：畫質裡跟隨全域性的兩項用它。影片匯出釘住了 1× 時，町景自己選的解析度、抗鋸齒和自動降級
     // 也不算（下面 shownTuning，pinMachiQualityForExport）。
     const renderQuality = useGlobalLyricRenderQuality();
     const renderPinned = useLyricRenderQualityPin() !== null;
     const [contextEpoch, setContextEpoch] = useState(0);
-    // 取景控制条：只在播放页上（预览不接拖拽，也没有地方存改动；画面在主页后面当背景时也不出）。
+    // 取景控制條：只在播放頁上（預覽不接拖拽，也沒有地方存改動；畫面在主頁後面當背景時也不出）。
     const onPlayerPage = useAppViewStore(state => state.view === 'player');
     const cameraBarAvailable = onPlayerPage && !isPreviewMode && Boolean(onVisualizerTuningChange);
     const cameraBarOpen = useSyncExternalStore(subscribeMachiCameraBar, isMachiCameraBarOpen, isMachiCameraBarOpen) && cameraBarAvailable;
     const [shownScene, setShownScene] = useState<MachiSceneId | null>(null);
-    // 取景控制条拖动中的改动（还没存）：画面用存下的 tuning 叠上它。
+    // 取景控制條拖動中的改動（還沒存）：畫面用存下的 tuning 疊上它。
     const barDraftRef = useRef<Partial<MachiTuning> | null>(null);
     const [barDraft, setBarDraft] = useState<Partial<MachiTuning> | null>(null);
     const shownTuning = useMemo(() => {
@@ -92,7 +92,7 @@ const VisualizerMachi: React.FC<VisualizerMachiProps> = (props) => {
         return quality === tuning.quality ? tuning : { ...tuning, quality };
     }, [machiTuning, barDraft, renderPinned]);
 
-    // 运行时创建期间这些输入可能已经变了；create 完成后按最新值补一次。
+    // 執行時建立期間這些輸入可能已經變了；create 完成後按最新值補一次。
     const latestRef = useRef({ theme, paused, showText, staticMode, machiTuning, shownTuning, renderQuality, onVisualizerTuningChange });
     latestRef.current = { theme, paused, showText, staticMode, machiTuning, shownTuning, renderQuality, onVisualizerTuningChange };
 
@@ -100,7 +100,7 @@ const VisualizerMachi: React.FC<VisualizerMachiProps> = (props) => {
         barDraftRef.current = { ...barDraftRef.current, ...patch };
         setBarDraft(barDraftRef.current);
     }, []);
-    // 把草稿（连同这一下的改动）存下；没有要存的就什么也不做。
+    // 把草稿（連同這一下的改動）存下；沒有要存的就什麼也不做。
     const commitFromBar = useCallback((patch?: Partial<MachiTuning>) => {
         const draft = { ...barDraftRef.current, ...patch };
         barDraftRef.current = null;
@@ -109,7 +109,7 @@ const VisualizerMachi: React.FC<VisualizerMachiProps> = (props) => {
     }, []);
     const flushBar = useCallback(() => commitFromBar(), [commitFromBar]);
 
-    // 真正在画的歌：切歌时滞后于 props，免得对着还没到的歌词换牌面（songHandover.ts）。
+    // 真正在畫的歌：切歌時滯後於 props，免得對著還沒到的歌詞換牌面（songHandover.ts）。
     const committedSong = useVisualizerSongCommit({ seed, lines, currentTime, readyGraceMs: 3000 });
     const committedLines = committedSong.isInstrumental ? EMPTY_LINES : committedSong.lines;
 
@@ -132,7 +132,7 @@ const VisualizerMachi: React.FC<VisualizerMachiProps> = (props) => {
     const runtimeRef = useVisualizerPixiHost<MachiRuntime, MachiSongContext>({
         hostRef,
         label: 'Machi',
-        // 只有真正需要新 WebGL 上下文的输入；歌、主题、暂停、静态模式都就地推给运行时。
+        // 只有真正需要新 WebGL 上下文的輸入；歌、主題、暫停、靜態模式都就地推給執行時。
         rebuildKey: [currentTime, audioPower, audioBands, isPreviewMode, transparent, contextEpoch],
         song: songContext,
         create: async (host, song, signal) => {
@@ -155,7 +155,7 @@ const VisualizerMachi: React.FC<VisualizerMachiProps> = (props) => {
                 showText: latest.showText,
                 previewMode: isPreviewMode,
                 transparent,
-                // 自定义视角下拖动停稳了：新视角存进 tuning 里这个场景的那一份（宿主经 onVisualizerTuningChange 存）。
+                // 自定義視角下拖動停穩了：新視角存進 tuning 裡這個場景的那一份（宿主經 onVisualizerTuningChange 存）。
                 onViewChange: (view, scene) => {
                     const latest = latestRef.current;
                     latest.onVisualizerTuningChange?.({ camera: 'custom', views: { ...latest.machiTuning.views, [scene]: view } } satisfies Partial<MachiTuning>);
@@ -210,18 +210,18 @@ const VisualizerMachi: React.FC<VisualizerMachiProps> = (props) => {
         runtimeRef.current?.setPaused(paused);
     }, [paused, runtimeRef]);
 
-    // 离开播放页、播放页的町景画面拆掉（换了别的歌词样式）时收起取景控制条。
+    // 離開播放頁、播放頁的町景畫面拆掉（換了別的歌詞樣式）時收起取景控制條。
     useEffect(() => {
         if (!cameraBarAvailable) return undefined;
         return () => closeMachiCameraBar();
     }, [cameraBarAvailable]);
 
-    // 取景控制条收起（不论从哪收起）时，还没存的拖动改动存下。
+    // 取景控制條收起（不論從哪收起）時，還沒存的拖動改動存下。
     useEffect(() => {
         if (!cameraBarOpen) commitFromBar();
     }, [cameraBarOpen, commitFromBar]);
 
-    // 暂停时循环停着，拖动进度要手动补一帧。
+    // 暫停時迴圈停著，拖動進度要手動補一幀。
     useEffect(() => currentTime.on('change', () => {
         if (paused || staticMode) runtimeRef.current?.renderOnce();
     }), [currentTime, paused, staticMode, runtimeRef]);
@@ -239,7 +239,7 @@ const VisualizerMachi: React.FC<VisualizerMachiProps> = (props) => {
             renderBackground={false}
         >
             <div className="absolute inset-0 z-10 overflow-hidden">
-                {/* 拖拽旋转、缩放要收到指针，所以这一层不是 pointer-events-none；预览里不接拖拽。 */}
+                {/* 拖拽旋轉、縮放要收到指標，所以這一層不是 pointer-events-none；預覽裡不接拖拽。 */}
                 <div
                     ref={hostRef}
                     className={`absolute inset-0 z-10 ${isPreviewMode ? 'pointer-events-none' : ''}`}

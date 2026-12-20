@@ -6,19 +6,19 @@ import { NEBBIA_MAX_BURSTS, NEBBIA_MAX_JELLIES, type NebbiaTuning } from './type
 import { NebbiaWeedSway } from './nebbiaWeedSway';
 
 // src/components/visualizer/nebbia/nebbiaAquarium.ts
-// 窗外是水族箱时运行时每帧调的那一份：水母（nebbiaJellies.ts），和智能动感模式「舞潮踏拍」的三项——
-// 水母跟拍收缩、水草跟拍摇一下（nebbiaWeedSway.ts）、每拍从沙底冒出一排大泡、聚光灯光斑跟拍放大。走过的拍由 nebbiaBeatCursor.ts 给，拖进度不补拍；
-// 拍按听到的时刻走（getBeatFxHeard，扣掉输出延迟），蓝牙耳机上也不抢拍。
-// 算好的都写进同一份 uniform（nebbiaGlUtils.ts 的 NebbiaAquaUniforms），着色器只读。
+// 窗外是水族箱時執行時每幀調的那一份：水母（nebbiaJellies.ts），和智慧動感模式「舞潮踏拍」的三項——
+// 水母跟拍收縮、水草跟拍搖一下（nebbiaWeedSway.ts）、每拍從沙底冒出一排大泡、聚光燈光斑跟拍放大。走過的拍由 nebbiaBeatCursor.ts 給，拖進度不補拍；
+// 拍按聽到的時刻走（getBeatFxHeard，扣掉輸出延遲），藍牙耳機上也不搶拍。
+// 算好的都寫進同一份 uniform（nebbiaGlUtils.ts 的 NebbiaAquaUniforms），著色器只讀。
 
 type Rgb = [number, number, number];
 
-/** 跟拍时读的：这首歌的节拍表，听到的歌里时刻（秒），三项各自的强度（0 是这一项不跟）。 */
+/** 跟拍時讀的：這首歌的節拍表，聽到的歌裡時刻（秒），三項各自的強度（0 是這一項不跟）。 */
 export interface NebbiaAquaBeats { events: readonly BeatFxEvent[]; heard: number; jelly: number; weed: number; bubble: number; spot: number }
 
-/** 一排泡留多久（秒）：这么久早浮出画面了，之后那一格可以给新的一排。 */
+/** 一排泡留多久（秒）：這麼久早浮出畫面了，之後那一格可以給新的一排。 */
 const BURST_LIFE = 6;
-/** 聚光灯跟拍：一下满力的拍光斑放大多少，60 毫秒放大、再 0.25 秒缩回。 */
+/** 聚光燈跟拍：一下滿力的拍光斑放大多少，60 毫秒放大、再 0.25 秒縮回。 */
 const SPOT_GROW = 0.45, SPOT_ATTACK = 0.06, SPOT_DECAY = 0.25;
 
 const rand = (n: number) => {
@@ -41,12 +41,12 @@ export class NebbiaAquarium {
         beatRows: 0,
         spotScale: 1,
     };
-    /** 聚光灯跟拍：这一下放大到多少、从多少开始放大、过了几秒。 */
+    /** 聚光燈跟拍：這一下放大到多少、從多少開始放大、過了幾秒。 */
     private spotKick = 0;
     private spotFrom = 0;
     private spotAge = 10;
     private readonly weed = new NebbiaWeedSway();
-    /** 下一排泡写进哪一格（环形）。 */
+    /** 下一排泡寫進哪一格（環形）。 */
     private nextBurst = 0;
 
     setPalette(la: Rgb, lb: Rgb, lc: Rgb) {
@@ -54,8 +54,8 @@ export class NebbiaAquarium {
     }
 
     /**
-     * 走一帧：dt 是窗外时钟走的秒数（暂停时 0），time 是窗外时钟，aspect 是画面宽高比；
-     * beats 为 null 时不跟拍。返回这一帧给着色器的水族箱 uniform（同一个对象，每帧改写）。
+     * 走一幀：dt 是窗外時鐘走的秒數（暫停時 0），time 是窗外時鐘，aspect 是畫面寬高比；
+     * beats 為 null 時不跟拍。返回這一幀給著色器的水族箱 uniform（同一個物件，每幀改寫）。
      */
     step(dt: number, time: number, aspect: number, tuning: NebbiaTuning, beats: NebbiaAquaBeats | null): NebbiaAquaUniforms {
         const { out } = this;
@@ -65,16 +65,16 @@ export class NebbiaAquarium {
         const { sway, bursts } = out;
         for (const hit of hits) {
             const weed = beats?.weed ?? 0, bubble = beats?.bubble ?? 0;
-            // 水草：左右交替推一下，小节第一拍推得更大
+            // 水草：左右交替推一下，小節第一拍推得更大
             if (weed > 0) this.weed.kick(hit.gain * weed * (hit.down ? 1 : 0.7));
-            // 聚光灯：光斑放大一下，从还没缩回的大小接着放大
+            // 聚光燈：光斑放大一下，從還沒縮回的大小接著放大
             const spot = beats?.spot ?? 0;
             if (spot > 0) {
                 this.spotFrom = this.spotLevel();
                 this.spotKick = Math.max(this.spotFrom, Math.min(1.5, hit.gain * spot * (hit.down ? 1 : 0.7)));
                 this.spotAge = 0;
             }
-            // 大泡：每拍一排，小节第一拍大一些；位置每拍不同，只由拍的序号决定
+            // 大泡：每拍一排，小節第一拍大一些；位置每拍不同，只由拍的序號決定
             if (bubble > 0) {
                 const o = this.nextBurst * 4;
                 bursts[o] = 0.17 + rand(hit.index) * Math.max(0, aspect - 0.34);
@@ -88,10 +88,10 @@ export class NebbiaAquarium {
         this.spotAge += dt;
         out.spotScale = 1 + SPOT_GROW * this.spotLevel();
         this.weed.step(dt, sway);
-        // 舞潮踏拍的水草一项开着：水草自己的摆动按 0.6 秒的时间常数收掉（0.6 秒剩约 1/3，2 秒左右收干净），只跟拍走；关掉时同样慢慢摆回来
+        // 舞潮踏拍的水草一項開著：水草自己的擺動按 0.6 秒的時間常數收掉（0.6 秒剩約 1/3，2 秒左右收乾淨），只跟拍走；關掉時同樣慢慢擺回來
         const idle = beats && beats.weed > 0 ? 0 : 1;
         out.weedIdle += (idle - out.weedIdle) * (1 - Math.exp(-dt / 0.6));
-        // 着色器只看前 burstCount 排：把早浮出去的排除掉（时钟回绕、换歌归零时冒出时刻在将来的也丢）
+        // 著色器只看前 burstCount 排：把早浮出去的排除掉（時鐘迴繞、換歌歸零時冒出時刻在將來的也丟）
         let n = 0;
         for (let i = 0; i < NEBBIA_MAX_BURSTS; i += 1) {
             const age = time - bursts[i * 4 + 1];

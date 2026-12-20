@@ -10,11 +10,11 @@ import {
 import { COMMAND_PALETTE_COMMANDS, rankCommands } from '../../../src/components/command-palette/commandRegistry';
 
 // test/unit/command-palette/commandFrequency.test.ts
-// 频次加成的衰减、上界，以及最重要的那条保证：它不能动最近使用的排序规则。
+// 頻次加成的衰減、上界，以及最重要的那條保證：它不能動最近使用的排序規則。
 
 const DAY = 24 * 60 * 60 * 1000;
 
-// 单测跑在 node 环境里，没有 window。和 recentCommands.test.ts 一样自己搭一个 localStorage。
+// 單測跑在 node 環境裡，沒有 window。和 recentCommands.test.ts 一樣自己搭一個 localStorage。
 const createStorage = (initial: Record<string, string> = {}) => {
     const values = new Map(Object.entries(initial));
     return {
@@ -92,7 +92,7 @@ describe('command frequency state', () => {
         const decayed = decayCommandFrequencyState(state, start + 14 * DAY);
 
         expect(decayed.counts.heavy).toBeCloseTo(16, 5);
-        // 0.6 减半后低于 MIN_KEPT_COUNT，直接丢弃而不是留一个趋近于零的残留。
+        // 0.6 減半後低於 MIN_KEPT_COUNT，直接丟棄而不是留一個趨近於零的殘留。
         expect(decayed.counts.light).toBeUndefined();
         expect(decayed.anchor).toBe(start + 14 * DAY);
     });
@@ -119,11 +119,11 @@ describe('frequency never disturbs the recency rule', () => {
     const queries = ['queue', 'set', 'play', 'panel', 'vis', 'lyric', 'search', 'the'];
 
     /**
-     * 这条属性测试就是 commandFrequency.ts 顶部那段保证的可执行版本。
+     * 這條屬性測試就是 commandFrequency.ts 頂部那段保證的可執行版本。
      *
-     * 比较器第二步在任一方出现在最近列表里且名次不同时就 return，而名次是唯一的；所以第三步
-     * （分数，也就是频次加成唯一介入的地方）只在双方都不在最近列表里时才会被执行。推论：
-     * 只要一对命令中有任意一方最近用过，有无频次数据的排序结果必须逐字相同。
+     * 比較器第二步在任一方出現在最近列表裡且名次不同時就 return，而名次是唯一的；所以第三步
+     * （分數，也就是頻次加成唯一介入的地方）只在雙方都不在最近列表裡時才會被執行。推論：
+     * 只要一對命令中有任意一方最近用過，有無頻次資料的排序結果必須逐字相同。
      */
     it('produces byte-identical order for pairs where either side is remembered', () => {
         const heavyCounts: Record<string, number> = {};
@@ -169,7 +169,7 @@ describe('frequency never disturbs the recency rule', () => {
     });
 
     it('can lift a frequently used command among ones nobody used recently', () => {
-        // 加成确实有效，只是作用域被限制在「都不在最近列表里」的那部分。
+        // 加成確實有效，只是作用域被限制在「都不在最近列表裡」的那部分。
         const baseline = rankCommands('panel', commands, [], 'en');
         const underdog = baseline[baseline.length - 1]?.command.id;
         expect(underdog).toBeTruthy();

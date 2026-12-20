@@ -12,9 +12,9 @@ import { getPlaybackSongKey } from '@/utils/appPlaybackGuards';
 import type { LocalSong, SongResult, UnifiedSong } from '@/types';
 
 // test/unit/library/core/collectionView.test.ts
-// 「展示什么、能播什么、操作作用在哪些歌上」的派生规则。逻辑原样搬自 GridView，
-// 这里把那些不显眼的细节钉住：隐藏按两种拼法匹配、本地排序只在给了排序上下文时生效、
-// 操作范围在有筛选时只取命中且可播放的歌。
+// 「展示什麼、能播什麼、操作作用在哪些歌上」的派生規則。邏輯原樣搬自 GridView，
+// 這裡把那些不顯眼的細節釘住：隱藏按兩種拼法匹配、本地排序只在給了排序上下文時生效、
+// 操作範圍在有篩選時只取命中且可播放的歌。
 
 const localSong = (index: number, album: string, trackNumber: number, lastModified: number): LocalSong => ({
     id: `local-${index}`,
@@ -42,7 +42,7 @@ const songsById = new Map(LOCAL_SONGS.map(song => [song.id, song]));
 const sort = (field: LocalTrackSortContext['field'], direction: LocalTrackSortContext['direction'] = 'asc'): LocalTrackSortContext => (
     { songsById, field, direction }
 );
-// 本地曲目的播放 id 是派生出来的数字，断言用它指向的本地歌 id。
+// 本地曲目的播放 id 是派生出來的數字，斷言用它指向的本地歌 id。
 const ids = (tracks: SongResult[]) => tracks.map(track => (track as UnifiedSong).localRef?.songId ?? String(track.id));
 
 const online = (id: string): SongResult => ({
@@ -70,7 +70,7 @@ describe('deriveDisplayTracks', () => {
         expect(ids(deriveDisplayTracks(LOCAL_TRACKS, new Set(), sort('fileName')))).toEqual(['local-1', 'local-2', 'local-3', 'local-4']);
         expect(ids(deriveDisplayTracks(LOCAL_TRACKS, new Set(), sort('fileLastModified')))).toEqual(['local-2', 'local-3', 'local-1', 'local-4']);
         expect(ids(deriveDisplayTracks(LOCAL_TRACKS, new Set(), sort('fileLastModified', 'desc')))).toEqual(['local-4', 'local-1', 'local-3', 'local-2']);
-        // 专辑名领先，再按曲目号：Alpha(2,4) 在 Beta(3,1) 之前。
+        // 專輯名領先，再按曲目號：Alpha(2,4) 在 Beta(3,1) 之前。
         expect(ids(deriveDisplayTracks(LOCAL_TRACKS, new Set(), sort('albumTrack')))).toEqual(['local-2', 'local-4', 'local-3', 'local-1']);
         expect(ids(deriveDisplayTracks(LOCAL_TRACKS, new Set(), sort('albumTrack', 'desc')))).toEqual(['local-1', 'local-3', 'local-4', 'local-2']);
     });
@@ -97,13 +97,13 @@ describe('playable and context tracks', () => {
     });
 
     it('keeps the grid wrapper on the same rule', () => {
-        // 网格那一层用的是「这一行现在播不播得了」（歌下架，或者它的音源不在）：这里让音源在。
+        // 網格那一層用的是「這一行現在播不播得了」（歌下架，或者它的音源不在）：這裡讓音源在。
         const naming = vi.spyOn(omni, 'getProviderNaming').mockReturnValue({ displayName: 'N', shortName: 'N' });
         const switchedOn = vi.spyOn(omni, 'isSourceSwitchedOn').mockReturnValue(true);
         const playable = derivePlayableTracks(tracks, () => false);
         expect(resolveGridViewContextTracks([{ rawTrack: tracks[2] }, {}], playable, true)).toEqual([tracks[2]]);
         expect(resolveGridViewContextTracks([{ rawTrack: tracks[2] }], playable, false)).toBe(playable);
-        // 音源被停用：筛选命中的那一行也不算在操作范围里。
+        // 音源被停用：篩選命中的那一行也不算在操作範圍裡。
         switchedOn.mockReturnValue(false);
         expect(resolveGridViewContextTracks([{ rawTrack: tracks[2] }, {}], playable, true)).toEqual([]);
         naming.mockRestore();

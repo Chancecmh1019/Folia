@@ -12,20 +12,20 @@ import {
 import type { BravaisLayerSurface } from './bravaisLayer';
 
 // src/library/suites/bravais/bravaisSeamLevel.ts
-// 缝的开口等级（设计稿 §5「开口等级」）：全局一个等级，跨层沿用——用户收起后进别的歌单，缝仍是收起的。
-// full = 完整信息条（首页是窄缝），spine = 书脊，hidden = 折叠到屏幕侧边只剩悬浮按钮。
-// 默认：宽屏 full、窄屏（< 900px）spine；跨过阈值时非 hidden 的等级回到新宽度下的默认值。
-// 折叠时记下折叠前的等级，悬浮按钮恢复到它。纯规则 + 一个模块级的小 store（stage 卸载后等级不丢）。
-// 信息条横向时（轴 'y'）开口量的是横条的高度，等级与内容不变（bravaisSeamTarget 决定哪几套内容走横向）。
+// 縫的開口等級（設計稿 §5「開口等級」）：全域性一個等級，跨層沿用——使用者收起後進別的歌單，縫仍是收起的。
+// full = 完整資訊條（首頁是窄縫），spine = 書脊，hidden = 摺疊到螢幕側邊只剩懸浮按鈕。
+// 預設：寬屏 full、窄屏（< 900px）spine；跨過閾值時非 hidden 的等級回到新寬度下的預設值。
+// 摺疊時記下摺疊前的等級，懸浮按鈕恢復到它。純規則 + 一個模組級的小 store（stage 解除安裝後等級不丟）。
+// 資訊條橫向時（軸 'y'）開口量的是橫條的高度，等級與內容不變（bravaisSeamTarget 決定哪幾套內容走橫向）。
 
 export type BravaisSeamLevel = 'full' | 'spine' | 'hidden';
 
-/** 缝里渲染哪一套内容：首页窄缝 / 首页书脊 / 完整信息条 / 书脊 / 没有（折叠）。 */
+/** 縫裡渲染哪一套內容：首頁窄縫 / 首頁書脊 / 完整資訊條 / 書脊 / 沒有（摺疊）。 */
 export type BravaisSeamVariant = 'home' | 'home-spine' | 'full' | 'spine' | 'none';
 
 export type BravaisSeamLevelState = {
     level: BravaisSeamLevel;
-    /** 折叠前的等级（悬浮按钮恢复到它）。 */
+    /** 摺疊前的等級（懸浮按鈕恢復到它）。 */
     restoreLevel: Exclude<BravaisSeamLevel, 'hidden'>;
 };
 
@@ -35,19 +35,19 @@ export const defaultSeamLevel = (viewportWidth: number): Exclude<BravaisSeamLeve
     isNarrowViewport(viewportWidth) ? 'spine' : 'full'
 );
 
-/** 换等级：折叠时记下当前等级；其它等级直接换。 */
+/** 換等級：摺疊時記下當前等級；其它等級直接換。 */
 export const applySeamLevel = (state: BravaisSeamLevelState, next: BravaisSeamLevel): BravaisSeamLevelState => {
     if (next === state.level) return state;
     if (next === 'hidden') return { level: 'hidden', restoreLevel: state.level === 'hidden' ? state.restoreLevel : state.level };
     return { level: next, restoreLevel: next };
 };
 
-/** 悬浮按钮：恢复折叠前的等级。 */
+/** 懸浮按鈕：恢復摺疊前的等級。 */
 export const restoreSeamLevel = (state: BravaisSeamLevelState): BravaisSeamLevelState => (
     state.level === 'hidden' ? applySeamLevel(state, state.restoreLevel) : state
 );
 
-/** 视口宽度跨过窄屏阈值：非 hidden 的等级回到新宽度的默认值（hidden 的恢复目标也跟着换）。 */
+/** 視口寬度跨過窄屏閾值：非 hidden 的等級回到新寬度的預設值（hidden 的恢復目標也跟著換）。 */
 export const resolveSeamLevelOnResize = (
     state: BravaisSeamLevelState,
     previousWidth: number,
@@ -58,7 +58,7 @@ export const resolveSeamLevelOnResize = (
     return state.level === 'hidden' ? { level: 'hidden', restoreLevel: fallback } : { level: fallback, restoreLevel: fallback };
 };
 
-/** 某一层在某个等级下的开口宽度（屏幕 px；横向的缝是横条的高度）。 */
+/** 某一層在某個等級下的開口寬度（螢幕 px；橫向的縫是橫條的高度）。 */
 export const resolveSeamOpenWidth = (surface: BravaisLayerSurface, level: BravaisSeamLevel, axis: SeamAxis = 'x'): number => {
     if (level === 'hidden') return 0;
     if (level === 'spine') return axis === 'y' ? BRAVAIS_SEAM_ROW_SPINE_HEIGHT : BRAVAIS_SEAM_SPINE_WIDTH;
@@ -73,8 +73,8 @@ export const resolveSeamVariant = (surface: BravaisLayerSurface, level: BravaisS
 };
 
 /**
- * 一套内容排版用的宽度：翻转时旧内容保持旧宽度排版，转到 90° 才换成新宽度（设计稿 §5「切换时的翻转不能重排」）。
- * 横向的缝（轴 'y'）给的是横条的排版高度。
+ * 一套內容排版用的寬度：翻轉時舊內容保持舊寬度排版，轉到 90° 才換成新寬度（設計稿 §5「切換時的翻轉不能重排」）。
+ * 橫向的縫（軸 'y'）給的是橫條的排版高度。
  */
 export const seamVariantWidth = (variant: BravaisSeamVariant, axis: SeamAxis = 'x'): number => {
     switch (variant) {
@@ -87,7 +87,7 @@ export const seamVariantWidth = (variant: BravaisSeamVariant, axis: SeamAxis = '
 };
 
 type BravaisSeamStore = BravaisSeamLevelState & {
-    /** 上一次见到的视口宽度（判断跨阈值）；0 表示还没量过。 */
+    /** 上一次見到的視口寬度（判斷跨閾值）；0 表示還沒量過。 */
     viewportWidth: number;
     setLevel: (level: BravaisSeamLevel) => void;
     restore: () => void;
@@ -105,7 +105,7 @@ export const useBravaisSeamStore = create<BravaisSeamStore>((set, get) => ({
     syncViewport: width => {
         const previous = get().viewportWidth;
         if (previous === width) return;
-        // 第一次量到宽度时只记下，不改等级：初值已经按窗口宽度定过。
+        // 第一次量到寬度時只記下，不改等級：初值已經按視窗寬度定過。
         if (previous === 0) {
             set({ viewportWidth: width });
             return;

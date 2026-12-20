@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useIsHifiRoute } from './useHifiSignalPath';
 
 // src/components/hifi/HifiBypassNotice.tsx
-// 音频效果器窗口顶上的说明：这首歌走 HiFi（mpv 直接送到输出设备），均衡器和音效都绕过了，设置留着给原来的引擎用。
-// 样子照 equalizer/ModCurveNotice.tsx；不在 HiFi 路线上时什么都不画。
+// 音訊效果器視窗頂上的說明：這首歌走 HiFi（mpv 直接送到輸出裝置），均衡器和音效都繞過了，設定留著給原來的引擎用。
+// 樣子照 equalizer/ModCurveNotice.tsx；不在 HiFi 路線上時什麼都不畫。
 
 const HifiBypassNotice: React.FC = () => {
     const { t } = useTranslation();

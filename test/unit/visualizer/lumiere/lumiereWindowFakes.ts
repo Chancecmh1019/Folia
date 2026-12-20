@@ -1,12 +1,12 @@
 import type { LightSprites } from '@/components/visualizer/lumiere/light/sprites';
 
 // test/unit/visualizer/lumiere/lumiereWindowFakes.ts
-// 歌词窗口单测共用的假 Pixi 与假字形条：只实现窗口用到的那一点（容器树、精灵属性、Graphics 的链式画线），
-// 字形条按「中日文一个字号、拉丁字母 0.55 个字号、空格 0.3 个字号」排，与 installFakeTextMeasure 的宽度模型一致。
+// 歌詞視窗單測共用的假 Pixi 與假字形條：只實現視窗用到的那一點（容器樹、精靈屬性、Graphics 的鏈式畫線），
+// 字形條按「中日文一個字號、拉丁字母 0.55 個字號、空格 0.3 個字號」排，與 installFakeTextMeasure 的寬度模型一致。
 
 type GlyphLineModule = typeof import('@/components/visualizer/lumiere/text/glyphLine');
 
-/** 给 vi.mock 用：替换 buildGlyphLine，其余照旧。 */
+/** 給 vi.mock 用：替換 buildGlyphLine，其餘照舊。 */
 export const fakeGlyphLineModule = (actual: GlyphLineModule): GlyphLineModule => ({
     ...actual,
     buildGlyphLine: ((_pixi: unknown, options: { text: string; fontPx: number; letterSpacing?: number }) => {
@@ -39,7 +39,7 @@ export class FakeContainer {
     addChild(...items: unknown[]) { items.forEach(item => { (item as FakeContainer).parent = this; }); this.children.push(...items); return items[0]; }
     addChildAt(item: unknown, index: number) { (item as FakeContainer).parent = this; this.children.splice(index, 0, item); return item; }
     removeChild(item: unknown) { const index = this.children.indexOf(item); if (index >= 0) this.children.splice(index, 1); (item as FakeContainer).parent = null; return item; }
-    /** 与 Pixi 一样：带 children 时把同一份选项传给每个子节点。 */
+    /** 與 Pixi 一樣：帶 children 時把同一份選項傳給每個子節點。 */
     destroy(options?: boolean | { children?: boolean; context?: boolean }) {
         if (options === true || (typeof options === 'object' && options.children)) {
             this.children.forEach(item => (item as FakeContainer).destroy(options));
@@ -50,14 +50,14 @@ export class FakeContainer {
 export class FakeSprite extends FakeContainer {
     constructor(public texture?: unknown) { super(); }
 }
-/** 记下每一笔径迹的透明度（stroke 的 alpha），测试用来看径迹是否也被当前行压低。 */
+/** 記下每一筆徑跡的透明度（stroke 的 alpha），測試用來看徑跡是否也被當前行壓低。 */
 export class FakeGraphics extends FakeContainer {
-    /** 建过的每个 Graphics（测试看销毁时它们自建的 context 有没有一起放掉）。 */
+    /** 建過的每個 Graphics（測試看銷燬時它們自建的 context 有沒有一起放掉）。 */
     static created: FakeGraphics[] = [];
     strokes: number[] = [];
     contextDestroyed = false;
     constructor() { super(); FakeGraphics.created.push(this); }
-    /** 照 Pixi 8 的 Graphics.destroy：不传选项或传 true / { context: true } 才销毁自建的 context。 */
+    /** 照 Pixi 8 的 Graphics.destroy：不傳選項或傳 true / { context: true } 才銷燬自建的 context。 */
     destroy(options?: boolean | { children?: boolean; context?: boolean }) {
         if (!options || options === true || options.context === true) this.contextDestroyed = true;
         super.destroy(options);

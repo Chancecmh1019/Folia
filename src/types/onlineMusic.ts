@@ -106,7 +106,7 @@ export interface ProviderAccountSummary {
     providerId: OnlineProviderId;
     displayName: string;
     shortName: string;
-    /** 短名的 i18n key（OnlineMusicProvider.shortNameKey）；界面按它取当前语言的名字。没有就显示 shortName。 */
+    /** 短名的 i18n key（OnlineMusicProvider.shortNameKey）；介面按它取當前語言的名字。沒有就顯示 shortName。 */
     shortNameKey?: string;
     availability: ProviderAvailability;
     /** False for a provider with no account at all (a Folium mod source): it is used without signing in. Absent means true. */
@@ -155,9 +155,9 @@ export interface ProviderSongAvailability {
     state: ProviderSongAvailabilityState;
     label?: string;
     /**
-     * state 'unavailable' 只能搭配 'taken-down'；不带 reason 的 'unavailable'（mod provider）也按 taken-down 处理。
-     * 权限 / 付费 / 地区这类限制只能是 state 'unknown' + reason 'restricted'，交给运行时判定。
-     * 运行时失败永不回写这里。
+     * state 'unavailable' 只能搭配 'taken-down'；不帶 reason 的 'unavailable'（mod provider）也按 taken-down 處理。
+     * 許可權 / 付費 / 地區這類限制只能是 state 'unknown' + reason 'restricted'，交給執行時判定。
+     * 執行時失敗永不回寫這裡。
      */
     reason?: ProviderSongUnavailableReason;
 }
@@ -257,26 +257,26 @@ export type LoginState =
     | { state: 'waiting' }
     | { state: 'scanned' }
     | { state: 'confirmed' }
-    // `failure`：provider 对这次过期还知道的事实（比如过多久才能再要一个码）；是哪一种情况照旧按扫没扫过码分。
+    // `failure`：provider 對這次過期還知道的事實（比如過多久才能再要一個碼）；是哪一種情況照舊按掃沒掃過碼分。
     | { state: 'expired'; failure?: LoginFailureDetail }
-    // `failure`：provider 对这次失败知道的事实，登录窗口据此分出是哪一种情况。
-    // `transient`：这一次检查在网络这一层没有成功（没拿到平台的回答，比如连接被重置），码在平台那边还有效：
-    // 登录接着检查，连着几次都这样才算失败。
+    // `failure`：provider 對這次失敗知道的事實，登入視窗據此分出是哪一種情況。
+    // `transient`：這一次檢查在網路這一層沒有成功（沒拿到平臺的回答，比如連線被重置），碼在平臺那邊還有效：
+    // 登入接著檢查，連著幾次都這樣才算失敗。
     | { state: 'error'; message?: string; failure?: LoginFailureDetail; transient?: boolean };
 
-// 扫码登录失败的几种形态，写在诊断报告的 `failure:` 那一行。登录窗口画什么看的是 LoginCaseId。
-// 没扫码就过期属于正常情况，不算失败；扫过码却过期，多半是手机端确认被拒。
+// 掃碼登入失敗的幾種形態，寫在診斷報告的 `failure:` 那一行。登入視窗畫什麼看的是 LoginCaseId。
+// 沒掃碼就過期屬於正常情況，不算失敗；掃過碼卻過期，多半是手機端確認被拒。
 export type LoginFailureKind =
     | 'start-error'
     | 'check-error'
     | 'expired-after-scan'
     | 'account-refresh-failed';
 
-// 一次登录停在哪一步：'start' 建二维码或开始浏览器登录，'open' 打开登录的页面，'wait' 等待期间过期，
-// 'check' 检查扫码或浏览器的结果，'account' 确认之后读账号。
+// 一次登入停在哪一步：'start' 建二維碼或開始瀏覽器登入，'open' 開啟登入的頁面，'wait' 等待期間過期，
+// 'check' 檢查掃碼或瀏覽器的結果，'account' 確認之後讀賬號。
 export type LoginStep = 'start' | 'open' | 'wait' | 'check' | 'account' | 'form';
 
-// 登录没有成功时能分出的情况。每一种的类别、给出的操作、有没有详情，见 services/onlineMusic/login/loginFailureCase.ts 的表。
+// 登入沒有成功時能分出的情況。每一種的類別、給出的操作、有沒有詳情，見 services/onlineMusic/login/loginFailureCase.ts 的表。
 export type LoginCaseId =
     | 'code-expired' | 'expired-after-scan' | 'browser-unfinished' | 'not-authorized'
     | 'unreachable' | 'no-answer'
@@ -286,23 +286,23 @@ export type LoginCaseId =
     | 'account-not-read'
     | 'unknown';
 
-// provider 对一次登录失败知道的事实。只放可以公开贴出来的内容：不含 cookie、token、IP 或账号信息。
+// provider 對一次登入失敗知道的事實。只放可以公開貼出來的內容：不含 cookie、token、IP 或賬號資訊。
 export interface LoginFailureDetail {
-    // 只有 provider 认得出是哪一种情况时，由它直接点名；不点名就由共用的规则按下面的事实去分。
+    // 只有 provider 認得出是哪一種情況時，由它直接點名；不點名就由共用的規則按下面的事實去分。
     case?: LoginCaseId;
-    // 平台自己的状态码和原话，平台说了才有。
+    // 平臺自己的狀態碼和原話，平臺說了才有。
     code?: string;
     message?: string;
     httpStatus?: number;
-    // 平台转述的上游状态码，和它要求等多久再试。
+    // 平臺轉述的上游狀態碼，和它要求等多久再試。
     upstreamCode?: string;
     retryAfterMs?: number;
-    // 桌面端主进程给这次失败起的代号（在浏览器里确认的登录）。
+    // 桌面端主程序給這次失敗起的代號（在瀏覽器裡確認的登入）。
     mainCode?: string;
 }
 
-// 一首在线歌要播放地址、一个集合读歌曲没有成功时能分出的情况。每一种停不停播放、给不给重试，
-// 见 services/onlineMusic/failure/onlineFailureCase.ts 的表。
+// 一首線上歌要播放地址、一個集合讀歌曲沒有成功時能分出的情況。每一種停不停播放、給不給重試，
+// 見 services/onlineMusic/failure/onlineFailureCase.ts 的表。
 export type OnlineFailureCaseId =
     | 'unreachable' | 'local-service-stopped' | 'retry-later'
     | 'sign-in-needed' | 'account-refused' | 'subscription-required' | 'purchase-required' | 'entitlement-required'
@@ -310,36 +310,36 @@ export type OnlineFailureCaseId =
     | 'taken-down' | 'no-audio' | 'audio-unplayable' | 'not-public'
     | 'refused' | 'unknown';
 
-// 没有成功的是哪一种请求：一首歌的播放地址，或者一个集合（歌单、专辑）的歌曲。
+// 沒有成功的是哪一種請求：一首歌的播放地址，或者一個集合（歌單、專輯）的歌曲。
 export type OnlineFailureOperation = 'audio' | 'collection';
 
-// provider 对一次没有成功的请求知道的事实。只放可以公开贴出来的内容：不含 cookie、token、IP 或账号信息。
+// provider 對一次沒有成功的請求知道的事實。只放可以公開貼出來的內容：不含 cookie、token、IP 或賬號資訊。
 export interface OnlineFailureDetail {
-    // 只有 provider 认得出是哪一种情况时，由它直接点名；不点名就由共用的规则按下面的事实去分。
+    // 只有 provider 認得出是哪一種情況時，由它直接點名；不點名就由共用的規則按下面的事實去分。
     case?: OnlineFailureCaseId;
-    // 平台自己的状态码和原话，平台说了才有。
+    // 平臺自己的狀態碼和原話，平臺說了才有。
     code?: string;
     message?: string;
     httpStatus?: number;
-    // 平台转述的上游状态码，和它要求等多久再试。
+    // 平臺轉述的上游狀態碼，和它要求等多久再試。
     upstreamCode?: string;
     retryAfterMs?: number;
-    // 平台没给地址、原因说不准时，它的回答透出来的「可能」的原因：登录后可能能放，可能要会员，可能限地区。
-    // 只是可能，情况不变，界面只多说一句。
+    // 平臺沒給地址、原因說不準時，它的回答透出來的「可能」的原因：登入後可能能放，可能要會員，可能限地區。
+    // 只是可能，情況不變，介面只多說一句。
     likelyCause?: 'sign-in' | 'subscription' | 'region';
-    // 发出请求时这个平台没有登录的账号：要登录的失败说「登录后才能播放」，不说「登录已失效」。
+    // 發出請求時這個平臺沒有登入的賬號：要登入的失敗說「登入後才能播放」，不說「登入已失效」。
     signedOut?: boolean;
 }
 
 export type ProviderErrorCode =
     | 'auth-required'
     | 'unsupported'
-    // 集合设为不公开，当前这条读取路径没资格读它。与 `unsupported`（这个后端或 provider 没有这项能力）
-    // 分开，界面才能只在这种情况下给出「不是公开歌单」的解释。
+    // 集合設為不公開，當前這條讀取路徑沒資格讀它。與 `unsupported`（這個後端或 provider 沒有這項能力）
+    // 分開，介面才能只在這種情況下給出「不是公開歌單」的解釋。
     | 'not-public'
-    // 平台或它的服务没能接下这次请求（没有配置、没有在跑、拒绝了）；从不表示歌曲下架。
+    // 平臺或它的服務沒能接下這次請求（沒有配置、沒有在跑、拒絕了）；從不表示歌曲下架。
     | 'unavailable'
-    // 平台答了，却没给这首歌的音频，为什么不知道。
+    // 平臺答了，卻沒給這首歌的音訊，為什麼不知道。
     | 'not-playable'
     | 'preview-only'
     // The platform plays for paying accounts only, and this account does not pay.
@@ -354,9 +354,9 @@ export class OnlineProviderError extends Error {
         message: string,
         public readonly providerId?: OnlineProviderId,
         public readonly cause?: unknown,
-        /** 非 2xx 响应的 HTTP 状态，与响应体里的 code 分开；只有按 HTTP 状态分流的 transport 会传。 */
+        /** 非 2xx 響應的 HTTP 狀態，與響應體裡的 code 分開；只有按 HTTP 狀態分流的 transport 會傳。 */
         public readonly httpStatus?: number,
-        /** 后端要求的冷却时长（429 退避）；只有能读出它的 transport 会传。 */
+        /** 後端要求的冷卻時長（429 退避）；只有能讀出它的 transport 會傳。 */
         public readonly retryAfterMs?: number,
     ) {
         super(message);
@@ -425,7 +425,7 @@ export interface OnlinePlaybackProvider {
      * call. A positive integer; any other value counts as left out.
      */
     songDetailsPerRequest?: number;
-    // 拿不到地址而知道为什么的抛错（provider 的 `describeFailure` 说它的意思）；null 是没有地址、也没有可说的。
+    // 拿不到地址而知道為什麼的拋錯（provider 的 `describeFailure` 說它的意思）；null 是沒有地址、也沒有可說的。
     getAudioSource(song: SongResult, quality: AudioQualityPreference): Promise<ProviderAudioSource | null>;
     /**
      * The quality levels the provider really tells apart, for one whose audio does not differ at
@@ -596,7 +596,7 @@ export interface OnlineLyricsProvider {
      */
     prefersOwnWordByWord?: boolean;
     getChorusRanges?(songId: MediaId): Promise<ChorusRange[]>;
-    // 这首歌的歌手在别的平台上可能用的另一个名字；没有就返回 null。
+    // 這首歌的歌手在別的平臺上可能用的另一個名字；沒有就返回 null。
     getAlternateArtistName?(song: SongResult): Promise<string | null>;
     /**
      * The other names these songs' artists go by, as the platform lists them in each artist's own record, keyed by
@@ -610,71 +610,71 @@ export interface OnlineSongMetadataProvider {
     getSongMetadata(song: SongResult): ProviderSongMetadata;
 }
 
-// provider 自行声明它支持哪几种扫码登录方式；不声明即代表只有单一方式，UI 维持单步流程。
+// provider 自行宣告它支援哪幾種掃碼登入方式；不宣告即代表只有單一方式，UI 維持單步流程。
 export interface LoginMethod {
-    id: string;          // 传给后端的识别值（QQ: 'qq' | 'wechat'）
-    labelKey: string;    // i18n key，由 UI 层翻译
-    iconKey: string;     // 图标的名字：UI 层按它取 src/assets/providers/ 里同名的 .svg
-    // 选中这种方式时那一行说明（i18n key）：浏览器登录的几种方式靠它说清楚彼此差在哪。不给就用平台的登录说明。
+    id: string;          // 傳給後端的識別值（QQ: 'qq' | 'wechat'）
+    labelKey: string;    // i18n key，由 UI 層翻譯
+    iconKey: string;     // 圖示的名字：UI 層按它取 src/assets/providers/ 裡同名的 .svg
+    // 選中這種方式時那一行說明（i18n key）：瀏覽器登入的幾種方式靠它說清楚彼此差在哪。不給就用平臺的登入說明。
     noteKey?: string;
-    // 开始时先替用的人选上的那一种（例如此刻在用的那一种）：浏览器登录停在「打开浏览器」，扫码登录当场用它要码，
-    // 自带表单的给表单。都不标时，浏览器登录选第一种，扫码登录停在选方式那一步。
+    // 開始時先替用的人選上的那一種（例如此刻在用的那一種）：瀏覽器登入停在「開啟瀏覽器」，掃碼登入當場用它要碼，
+    // 自帶表單的給表單。都不標時，瀏覽器登入選第一種，掃碼登入停在選方式那一步。
     preferred?: boolean;
-    // 这一种方式靠表单登录（粘贴一把 token 或 cookie）：选中它时窗口给表单、什么都不开始，提交走
-    // provider 的 submitLoginMethodForm。只有声明了 submitLoginMethodForm 的 provider 的方式才带它。
+    // 這一種方式靠表單登入（貼上一把 token 或 cookie）：選中它時視窗給表單、什麼都不開始，提交走
+    // provider 的 submitLoginMethodForm。只有聲明瞭 submitLoginMethodForm 的 provider 的方式才帶它。
     form?: ProviderLoginForm;
 }
 
-// —— 平台的配置清单 ——
-// 登录之外、要用的人一步步做完的事（例如装一个本机程序、填一把密钥），登录窗口按平台给的清单逐步画出来。
-// 清单只有数据：每一步的状态、说明和操作都由平台决定，窗口不认识任何平台。
+// —— 平臺的配置清單 ——
+// 登入之外、要用的人一步步做完的事（例如裝一個本機程式、填一把金鑰），登入視窗按平臺給的清單逐步畫出來。
+// 清單只有資料：每一步的狀態、說明和操作都由平臺決定，視窗不認識任何平臺。
 
-/** 清单里一步的一个操作。 */
+/** 清單裡一步的一個操作。 */
 export interface ProviderSetupAction {
     id: string;
     labelKey: string;
     /**
-     * link：打开平台说的页面；run：做一件事；pick-file：选一个本机文件（平台自己弹系统的选择框）；
-     * submit-secret：交出这一步密码框里填的内容。
+     * link：開啟平臺說的頁面；run：做一件事；pick-file：選一個本機檔案（平臺自己彈系統的選擇框）；
+     * submit-secret：交出這一步密碼框裡填的內容。
      */
     kind: 'link' | 'run' | 'pick-file' | 'submit-secret';
     primary?: boolean;
 }
 
-/** 清单里的一步。 */
+/** 清單裡的一步。 */
 export interface ProviderSetupStep {
     id: string;
     titleKey: string;
     noteKey?: string;
-    /** titleKey 与 noteKey 的插值。 */
+    /** titleKey 與 noteKey 的插值。 */
     params?: Record<string, string | number>;
     state: 'done' | 'todo' | 'warn' | 'error';
-    /** 原样显示的一行事实（路径、版本）；不翻译。 */
+    /** 原樣顯示的一行事實（路徑、版本）；不翻譯。 */
     detail?: string;
-    /** 这一步有一个密码框。saved：已经存过一份（框里只画掩码，要换才清空）。 */
+    /** 這一步有一個密碼框。saved：已經存過一份（框裡只畫掩碼，要換才清空）。 */
     secret?: { labelKey: string; saved: boolean };
     actions?: ProviderSetupAction[];
 }
 
-/** 平台此刻的配置清单。 */
+/** 平臺此刻的配置清單。 */
 export interface ProviderSetupView {
     titleKey: string;
     noteKey?: string;
     params?: Record<string, string | number>;
     steps: ProviderSetupStep[];
-    /** 每一步都做完了：可以结束。 */
+    /** 每一步都做完了：可以結束。 */
     complete: boolean;
-    /** 平台对刚做的那一个操作说的话（i18n key）；没有可说的就不给。 */
+    /** 平臺對剛做的那一個操作說的話（i18n key）；沒有可說的就不給。 */
     message?: { key: string; tone: 'ok' | 'warn' | 'error' };
 }
 
-// —— 表单式登录（账号密码类平台）——
-// provider 声明登录窗口要渲染的字段，登录窗口按声明画表单；提交后由 provider 自己完成登录。
-// 这样新平台接入不需要改登录界面本身（omni 通用能力）。
+// —— 表單式登入（賬號密碼類平臺）——
+// provider 宣告登入視窗要渲染的欄位，登入視窗按宣告畫表單；提交後由 provider 自己完成登入。
+// 這樣新平臺接入不需要改登入介面本身（omni 通用能力）。
 export interface ProviderLoginFormField {
-    key: string;                    // 提交时 values 里的字段名
+    key: string;                    // 提交時 values 裡的欄位名
     type: 'text' | 'password' | 'url';
-    labelKey?: string;              // i18n key，由 UI 层翻译；缺省用 label
+    labelKey?: string;              // i18n key，由 UI 層翻譯；預設用 label
     label?: string;
     placeholderKey?: string;
     placeholder?: string;
@@ -685,48 +685,48 @@ export interface ProviderLoginForm {
     fields: ProviderLoginFormField[];
     submitLabelKey?: string;
     submitLabel?: string;
-    noteKey?: string;               // 表单下方的提示文字（i18n key）
+    noteKey?: string;               // 表單下方的提示文字（i18n key）
     note?: string;
     /**
-     * 提交失败时按错误 code 显示的 i18n key（键是 OnlineProviderError.code，如 'network' / 'auth-required'）。
-     * 没有对应项的 code 由界面显示通用失败文案；provider 错误信息只进日志，不直接上屏。
+     * 提交失敗時按錯誤 code 顯示的 i18n key（鍵是 OnlineProviderError.code，如 'network' / 'auth-required'）。
+     * 沒有對應項的 code 由介面顯示通用失敗文案；provider 錯誤資訊只進日誌，不直接上屏。
      */
     errorKeys?: Record<string, string>;
 }
 
-// 平台的记号：一个字和一种颜色，画在登录窗口、切换器和账号头像的角上。平台自己声明；没有声明的
-// （mod 加进来的平台）由界面从它的短名取第一个字、配一个中性的颜色。
+// 平臺的記號：一個字和一種顏色，畫在登入視窗、切換器和賬號頭像的角上。平臺自己宣告；沒有宣告的
+// （mod 加進來的平臺）由介面從它的短名取第一個字、配一箇中性的顏色。
 export interface ProviderMark {
     letter: string;
     color: string;
 }
 
-// 登录窗口里这个平台自己的文字，都是 i18n key，由 UI 层翻译。
+// 登入窗口裡這個平臺自己的文字，都是 i18n key，由 UI 層翻譯。
 export interface LoginTexts {
     title: string;
     note: string;
-    // 某一种失败在这个平台上才说得通的那一句（标题下面的第二行），按情况的名字给。
+    // 某一種失敗在這個平臺上才說得通的那一句（標題下面的第二行），按情況的名字給。
     caseNotes?: Partial<Record<LoginCaseId, string>>;
 }
 
-// 登录要靠的、可以在登录窗口里重启的本地服务（桌面端内嵌的后端）此刻的样子。
+// 登入要靠的、可以在登入窗口裡重啟的本地服務（桌面端內嵌的後端）此刻的樣子。
 export interface LoginLocalServiceStatus {
-    // 服务没能起来。
+    // 服務沒能起來。
     failed: boolean;
-    // 服务自己的错误原话；没有就是 null。
+    // 服務自己的錯誤原話；沒有就是 null。
     error: string | null;
     restarting: boolean;
 }
 
 export interface LoginLocalService {
     subscribe(listener: () => void): () => void;
-    // 两次变化之间回同一个对象。
+    // 兩次變化之間回同一個物件。
     getStatus(): LoginLocalServiceStatus;
-    // 重启它；回 true 表示它又在跑了。
+    // 重啟它；回 true 表示它又在跑了。
     restart(): Promise<boolean>;
 }
 
-/** 自检里一项失败的原因：Node 错误码（没有时为 null）、原文、断在哪一步。 */
+/** 自檢裡一項失敗的原因：Node 錯誤碼（沒有時為 null）、原文、斷在哪一步。 */
 export type LoginSelfCheckError = {
     code: string | null;
     message: string;
@@ -735,7 +735,7 @@ export type LoginSelfCheckError = {
 
 export type LoginSelfCheckAddress = { address: string; family: 4 | 6 };
 
-/** 对一个上游域名的检查：DNS → 分协议族的 TCP + TLS 握手 → 一次真实的 HTTPS 请求。 */
+/** 對一個上游域名的檢查：DNS → 分協議族的 TCP + TLS 握手 → 一次真實的 HTTPS 請求。 */
 export type LoginSelfCheckHost = {
     host: string;
     dns: {
@@ -756,14 +756,14 @@ export type LoginSelfCheckHost = {
         durationMs: number;
         remote: LoginSelfCheckAddress | null;
         error: LoginSelfCheckError | null;
-        /** 本机时间减服务器 Date 头的时间（毫秒）；拿不到时为 null。 */
+        /** 本機時間減伺服器 Date 頭的時間（毫秒）；拿不到時為 null。 */
         clockSkewMs: number | null;
     } | null;
 };
 
 /**
- * 扫码登录失败后的主动自检结果。桌面版由主进程检查本地后端、代理、DNS、TCP / TLS 与 HTTPS；
- * 网页版只能检查配置的远端 API 能不能连上（hosts 为空、proxy 为 null）。
+ * 掃碼登入失敗後的主動自檢結果。桌面版由主程序檢查本地後端、代理、DNS、TCP / TLS 與 HTTPS；
+ * 網頁版只能檢查配置的遠端 API 能不能連上（hosts 為空、proxy 為 null）。
  */
 export type LoginSelfCheckResult = {
     providerId: OnlineProviderId;
@@ -771,20 +771,20 @@ export type LoginSelfCheckResult = {
     startedAt: number;
     durationMs: number;
     backend: {
-        /** 桌面版是内嵌后端的状态（running / starting / error / unavailable）；网页版固定为 remote。 */
+        /** 桌面版是內嵌後端的狀態（running / starting / error / unavailable）；網頁版固定為 remote。 */
         status: string;
         port: number | null;
         error: string | null;
-        /** 对后端发的一次 HTTP 请求；后端不在运行时为 null。 */
+        /** 對後端發的一次 HTTP 請求；後端不在執行時為 null。 */
         probe: { ok: boolean; httpStatus: number | null; durationMs: number; error: LoginSelfCheckError | null } | null;
-        /** 网页版检查的远端 API 地址。 */
+        /** 網頁版檢查的遠端 API 地址。 */
         url?: string;
     } | null;
     proxy: { env: Record<string, string>; system: string | null } | null;
     hosts: LoginSelfCheckHost[];
-    /** 桌面版的凭据加密后端（safeStorage）；Linux 上为 basic_text 时，要它加密的登录态无法保存。网页版没有。 */
+    /** 桌面版的憑據加密後端（safeStorage）；Linux 上為 basic_text 時，要它加密的登入態無法儲存。網頁版沒有。 */
     credentialStore?: { encryptionAvailable?: boolean; backend?: string | null; error?: string } | null;
-    /** 这个 provider 的登录态要 credentialStore 加密才能保存：自检才查它。provider 在自己的 runLoginSelfCheck 里标上。 */
+    /** 這個 provider 的登入態要 credentialStore 加密才能儲存：自檢才查它。provider 在自己的 runLoginSelfCheck 裡標上。 */
     keepsSignInEncrypted?: boolean;
 };
 
@@ -821,59 +821,59 @@ export interface OnlineAuthProvider {
      * the caches are then asked for again at the next start. Never rejects.
      */
     forgetOldKeptAccount?(): Promise<void>;
-    // 登录窗口里这个平台自己的标题和说明。
+    // 登入窗口裡這個平臺自己的標題和說明。
     getLoginTexts?(): LoginTexts;
-    // 登录要靠的本地服务：它没起来时登录窗口显示它的错误原话和重启的按钮。
+    // 登入要靠的本地服務：它沒起來時登入視窗顯示它的錯誤原話和重啟的按鈕。
     localService?: LoginLocalService;
     getLoginMethods?(): LoginMethod[];
-    // 需要远端能力发现的 provider 在这里等待结果；UI 用同一份返回值决定单步或多步流程。
+    // 需要遠端能力發現的 provider 在這裡等待結果；UI 用同一份返回值決定單步或多步流程。
     resolveLoginMethods?(): Promise<LoginMethod[]>;
     startLogin?(methodId?: string): Promise<string>;
-    // —— 表单式登录（账号密码类平台）——
-    // 声明后登录窗口按此渲染表单（替代扫码/浏览器确认流程）；提交后 provider 完成登录。
+    // —— 表單式登入（賬號密碼類平臺）——
+    // 聲明後登入視窗按此渲染表單（替代掃碼/瀏覽器確認流程）；提交後 provider 完成登入。
     getLoginForm?(): ProviderLoginForm;
     submitLoginForm?(values: Record<string, string>): Promise<unknown>;
-    // 某一种登录方式自带的表单（LoginMethod.form）提交到这里，带着那一种方式的 id。
+    // 某一種登入方式自帶的表單（LoginMethod.form）提交到這裡，帶著那一種方式的 id。
     submitLoginMethodForm?(methodId: string, values: Record<string, string>): Promise<unknown>;
-    // 登录的某一步抛了错时，provider 把自己的错误翻成共用的事实，或者直接点名是哪一种情况；没有可说的
-    // 就回 null，由共用的规则去分（services/onlineMusic/login/loginFailureCase.ts）。在失败之后才被问到，自己不抛错。
+    // 登入的某一步拋了錯時，provider 把自己的錯誤翻成共用的事實，或者直接點名是哪一種情況；沒有可說的
+    // 就回 null，由共用的規則去分（services/onlineMusic/login/loginFailureCase.ts）。在失敗之後才被問到，自己不拋錯。
     describeLoginFailure?(step: LoginStep, error: unknown): LoginFailureDetail | null;
     createQr?(key: string): Promise<string>;
-    // 不靠扫码、而是在浏览器里确认的登录：provider 实现 createQr 或这一个其中之一；轮询、取消、
-    // 过期仍走同一套 key 流程。它在系统浏览器里打开登录的页面，地址由 provider 自己决定，调用方
-    // 不传 URL。没有图片可看，UI 开始登录时就打开这个页面（Spotify）。
+    // 不靠掃碼、而是在瀏覽器裡確認的登入：provider 實現 createQr 或這一個其中之一；輪詢、取消、
+    // 過期仍走同一套 key 流程。它在系統瀏覽器裡開啟登入的頁面，地址由 provider 自己決定，呼叫方
+    // 不傳 URL。沒有圖片可看，UI 開始登入時就開啟這個頁面（Spotify）。
     openLoginPage?(key: string): Promise<void>;
-    // 这一次登录的页面是不是 provider 在开始登录时自己打开的、之后也不能再打开一次（YouTube Music
-    // 的浏览器登录：那个窗口关掉就是登录结束）。是的话 UI 不在开始时打开它，也不留“重新打开”的按钮。
+    // 這一次登入的頁面是不是 provider 在開始登入時自己開啟的、之後也不能再開啟一次（YouTube Music
+    // 的瀏覽器登入：那個視窗關掉就是登入結束）。是的話 UI 不在開始時開啟它，也不留“重新開啟”的按鈕。
     opensLoginPageItself?(key: string): boolean;
     checkLogin?(key: string): Promise<LoginState>;
-    // 只释放这一把 key 的会话，实现必须是幂等的：调用方在关窗时 fire-and-forget，
-    // 未知或已过期的 key 也算成功。没有会话概念的 provider 不必实现。
+    // 只釋放這一把 key 的會話，實現必須是冪等的：呼叫方在關窗時 fire-and-forget，
+    // 未知或已過期的 key 也算成功。沒有會話概念的 provider 不必實現。
     cancelLogin?(key: string): Promise<void>;
-    // 这一次登录的有效期。声明了它，UI 才会自己计时并在到点时停止轮询、给出重试；
-    // 不声明就沿用原本的做法——只认后端报出的过期状态。
+    // 這一次登入的有效期。聲明瞭它，UI 才會自己計時並在到點時停止輪詢、給出重試；
+    // 不宣告就沿用原本的做法——只認後端報出的過期狀態。
     getLoginTtlMs?(): number;
-    // 登录失败后附进诊断报告的 provider 专属信息，每项一行。
-    // 只能返回可以公开贴出来的内容：不含 cookie、token、IP 或账号信息。
+    // 登入失敗後附進診斷報告的 provider 專屬資訊，每項一行。
+    // 只能返回可以公開貼出來的內容：不含 cookie、token、IP 或賬號資訊。
     getLoginDiagnostics?(): Promise<LoginDiagnosticLine[]>;
-    // 主动自检：登录失败后由登录调用一次，结果进诊断报告，结论显示在登录窗口上。
-    // canRunLoginSelfCheck 同步回答此刻能不能检查（界面据此决定要不要显示「正在检查」）。
+    // 主動自檢：登入失敗後由登入呼叫一次，結果進診斷報告，結論顯示在登入視窗上。
+    // canRunLoginSelfCheck 同步回答此刻能不能檢查（介面據此決定要不要顯示「正在檢查」）。
     canRunLoginSelfCheck?(): boolean;
     runLoginSelfCheck?(): Promise<LoginSelfCheckResult | null>;
-    // 登录确认、账号读到之后多走的一步：查这个账号此刻能不能用（例如能不能播放）。回一份配置清单，
-    // 登录窗口就停在清单上让用的人做完；回 null 是没有要做的。methodId 是这一次选的登录方式。
-    // 有时限，超时或抛错都当作 null：这一步挡不住登录。
+    // 登入確認、賬號讀到之後多走的一步：查這個賬號此刻能不能用（例如能不能播放）。回一份配置清單，
+    // 登入視窗就停在清單上讓用的人做完；回 null 是沒有要做的。methodId 是這一次選的登入方式。
+    // 有時限，超時或拋錯都當作 null：這一步擋不住登入。
     checkAfterLogin?(methodId: string | null): Promise<ProviderSetupView | null>;
-    // 平台此刻的配置清单（登录之后也能从账号那一幅打开）；此刻没有要配置的回 null。窗口开着清单时会反复问它。
+    // 平臺此刻的配置清單（登入之後也能從賬號那一幅開啟）；此刻沒有要配置的回 null。視窗開著清單時會反覆問它。
     getSetup?(): Promise<ProviderSetupView | null>;
-    // 做清单上的一个操作，回做完之后的清单。value 是 submit-secret 交出的内容。操作失败写在回的清单里，不抛错。
+    // 做清單上的一個操作，回做完之後的清單。value 是 submit-secret 交出的內容。操作失敗寫在回的清單裡，不拋錯。
     runSetupAction?(stepId: string, actionId: string, value?: string): Promise<ProviderSetupView>;
 }
 
 declare const builtDiagnosticLine: unique symbol;
 
-// 诊断报告里 provider 自己的一行。写它只有一条路：services/onlineMusic/login/loginDiagnosticReport.ts 的
-// diagnosticLine。不是它写出来的行（一个 mod 交来的字符串，或者随便什么），报告整行转成字符串再印。
+// 診斷報告裡 provider 自己的一行。寫它只有一條路：services/onlineMusic/login/loginDiagnosticReport.ts 的
+// diagnosticLine。不是它寫出來的行（一個 mod 交來的字串，或者隨便什麼），報告整行轉成字串再印。
 export interface LoginDiagnosticLine {
     readonly text: string;
     readonly [builtDiagnosticLine]: true;
@@ -1147,7 +1147,7 @@ export interface OnlineExploreProvider {
 
 export interface OnlineMutationProvider {
     canAddToPlaylist?(playlist: ProviderCollection): boolean;
-    /** 这个歌单能不能进编辑模式加删歌（「我喜欢」另走 likeSong）；不实现视为能。给自建却不收写入的歌单（不是普通目录的）用。 */
+    /** 這個歌單能不能進編輯模式加刪歌（「我喜歡」另走 likeSong）；不實現視為能。給自建卻不收寫入的歌單（不是普通目錄的）用。 */
     canEditPlaylistTracks?(playlist: ProviderCollection): boolean;
     likeSong?(song: MediaId | SongResult, liked: boolean): Promise<void>;
     updatePlaylistTracks?(
@@ -1173,39 +1173,39 @@ export interface ProviderNotice {
     durationMs?: number;
 }
 
-// 平台后端原始接口的一类：read 只读，write 会改动账号里的数据，denied 永远拒绝（登录、会话、凭据，
-// 以及把任意请求转发出去的透传接口）。
+// 平臺後端原始介面的一類：read 只讀，write 會改動賬號裡的資料，denied 永遠拒絕（登入、會話、憑據，
+// 以及把任意請求轉發出去的透傳介面）。
 export type ProviderRawEndpointAccess = 'read' | 'write' | 'denied';
 
-// 分类表里的一行。
+// 分類表裡的一行。
 export interface ProviderRawEndpoint {
     access: ProviderRawEndpointAccess;
-    // 已经有对应能力的 omni 方法名（例如 'getLyrics'）：调用方应改用它。
+    // 已經有對應能力的 omni 方法名（例如 'getLyrics'）：呼叫方應改用它。
     omni?: string;
-    // 指明「当前登录用户」的参数名（例如 'uid'）：调用方没给时由 omni 填上当前账号的用户 id。
+    // 指明「當前登入使用者」的引數名（例如 'uid'）：呼叫方沒給時由 omni 填上當前賬號的使用者 id。
     selfParam?: string;
 }
 
 /**
- * 平台后端的原始接口：调用平台还没有做进 omni 的专有能力的后备通道（Folium 实验接口 `platform.raw`）。
- * 只有 omni 调它；回答是平台原始的 JSON，跟随宿主钉住的后端库版本，不承诺稳定。会话由 provider 自己
- * 补上，调用方碰不到凭据；接口分类表由平台自己维护，表外的接口按拒绝处理。
+ * 平臺後端的原始介面：呼叫平臺還沒有做進 omni 的專有能力的後備通道（Folium 實驗介面 `platform.raw`）。
+ * 只有 omni 調它；回答是平臺原始的 JSON，跟隨宿主釘住的後端庫版本，不承諾穩定。會話由 provider 自己
+ * 補上，呼叫方碰不到憑據；介面分類表由平臺自己維護，表外的介面按拒絕處理。
  */
 export interface OnlineRawRequestProvider {
-    // 宿主钉住的后端库：名字和版本，取自包的元数据。
+    // 宿主釘住的後端庫：名字和版本，取自包的後設資料。
     backend: { name: string; version: string };
-    // 由宿主自己设置、调用方不能给的参数名（会话、代理、来源 IP 这类）。
+    // 由宿主自己設定、呼叫方不能給的引數名（會話、代理、來源 IP 這類）。
     reservedParams: readonly string[];
-    // 这个平台自己的凭据字段名（例如它的会话 cookie 的名字）：回答里这些字段和共用的那几种
-    // （cookie、token 等，见 rawResponse.ts）一起剥掉。
+    // 這個平臺自己的憑據欄位名（例如它的會話 cookie 的名字）：回答裡這些欄位和共用的那幾種
+    // （cookie、token 等，見 rawResponse.ts）一起剝掉。
     credentialFields?: readonly string[];
-    // 一个接口属于哪一类；不在表里回 null。
+    // 一個介面屬於哪一類；不在表裡回 null。
     describeEndpoint(endpoint: string): ProviderRawEndpoint | null;
-    // 检查参数的取值，名字之外的那一层：后端会把一些参数原样拼进上游请求的路径（例如 id），这些参数只收
-    // 平台认得的格式，免得 `../` 之类的取值把带着会话的请求引到表外的接口。有问题回一句说明，没有回 null。
+    // 檢查引數的取值，名字之外的那一層：後端會把一些引數原樣拼進上游請求的路徑（例如 id），這些引數只收
+    // 平臺認得的格式，免得 `../` 之類的取值把帶著會話的請求引到表外的介面。有問題回一句說明，沒有回 null。
     checkParams?(endpoint: string, params: Record<string, JsonValue>): string | null;
-    // 发出请求，回平台原始的回答。参数已经过 omni 校验；`signal` 中止时请求跟着中止。时限由 provider
-    // 自己定（照它别的在线请求）。登录失效抛 auth-required，被限流抛带 HTTP 429 的 OnlineProviderError。
+    // 發出請求，回平臺原始的回答。引數已經過 omni 校驗；`signal` 中止時請求跟著中止。時限由 provider
+    // 自己定（照它別的線上請求）。登入失效拋 auth-required，被限流拋帶 HTTP 429 的 OnlineProviderError。
     request(endpoint: string, params: Record<string, JsonValue>, signal: AbortSignal): Promise<unknown>;
 }
 
@@ -1213,7 +1213,7 @@ export interface OnlineMusicProvider {
     id: OnlineProviderId;
     displayName: string;
     shortName?: string;
-    /** 界面上显示的平台名（i18n key）；不给就用 shortName / displayName。名字由界面翻译。 */
+    /** 介面上顯示的平臺名（i18n key）；不給就用 shortName / displayName。名字由介面翻譯。 */
     shortNameKey?: string;
     mark?: ProviderMark;
     getAvailability?(): ProviderAvailability;
@@ -1224,9 +1224,9 @@ export interface OnlineMusicProvider {
      */
     watch?(tell: (notice: ProviderNotice) => void): () => void;
     /**
-     * 要一首歌的播放地址、或者读一个集合的歌曲抛了错时，provider 把自己的错误翻成共用的事实，或者直接点名
-     * 是哪一种情况；没有可说的就回 null，由共用的规则去分（services/onlineMusic/failure/onlineFailureCase.ts）。
-     * 在失败之后才被问到，自己不抛错。
+     * 要一首歌的播放地址、或者讀一個集合的歌曲拋了錯時，provider 把自己的錯誤翻成共用的事實，或者直接點名
+     * 是哪一種情況；沒有可說的就回 null，由共用的規則去分（services/onlineMusic/failure/onlineFailureCase.ts）。
+     * 在失敗之後才被問到，自己不拋錯。
      */
     describeFailure?(operation: OnlineFailureOperation, error: unknown): OnlineFailureDetail | null;
     capabilities: ProviderCapabilities;
@@ -1256,7 +1256,7 @@ export interface OnlineMusicProvider {
     recommendations?: OnlineRecommendationProvider;
     explore?: OnlineExploreProvider;
     mutations?: OnlineMutationProvider;
-    /** 平台后端的原始接口（OnlineRawRequestProvider）；没有它的平台不能直通。 */
+    /** 平臺後端的原始介面（OnlineRawRequestProvider）；沒有它的平臺不能直通。 */
     raw?: OnlineRawRequestProvider;
 }
 

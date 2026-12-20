@@ -248,8 +248,8 @@ export const createSoundPresetCommand = (
     group: 'playback',
     title,
     description,
-    // 拼音由构建期从 '音效预设' 生成，不再手写。
-    keywords: [...keywords, 'sound preset', 'audio preset', '音效预设'],
+    // 拼音由建置期從 '音效預設' 生成，不再手寫。
+    keywords: [...keywords, 'sound preset', 'audio preset', '音效預設'],
     execute: (_input, context) => {
         context.playback.applyAudioSoundPreset(presetId);
         return true;

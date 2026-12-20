@@ -150,7 +150,7 @@ describe('SentenceLayout', () => {
 
     it('splits CJK boundaries at level 3-4 (targetCount = -3)', () => {
         const result = SentenceLayout.splitIntoSentences(testStr1, -3);
-        //   包含冒号>=2，所以 Level 3 在 西文字符的前方不分割，后方分割
+        //   包含冒號>=2，所以 Level 3 在 西文字元的前方不分割，後方分割
         expect(result.length).toBe(2);
         const texts = result.map(r => r.text);
         expect(texts.some(t => t.includes('ミックス：Kensei Ogata'))).toBe(true);

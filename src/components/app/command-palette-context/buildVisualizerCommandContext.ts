@@ -34,7 +34,7 @@ export const buildVisualizerCommandContext = (
         setMonetBackgroundTuning: visualizer.handleSetMonetBackgroundTuning,
         setLatentBackgroundTuning: visualizer.handleSetLatentBackgroundTuning,
         setNomandBackgroundTuning: visualizer.handleSetNomandBackgroundTuning,
-        // 和雾笺设置面板一样：换窗外不动玻璃，换玻璃不动窗外
+        // 和霧箋設定面板一樣：換窗外不動玻璃，換玻璃不動窗外
         cycleNebbiaBehind: () => {
             const latest = useVisualizerSettingsStore.getState();
             const { behind } = latest.nebbiaTuning;

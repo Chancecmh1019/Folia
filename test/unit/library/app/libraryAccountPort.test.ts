@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/library/app/libraryAccountPort.test.ts
-// 平台换了时的播放器端口。队列可以混着几个平台、本地与 Navidrome 的歌：
-// - 切到别的平台：退出私人 FM（排进队列的歌留着当普通队列）、收起集合导航；歌、队列、声音、存着的会话、搜索都不动；
-// - 退出一个平台：只把它的歌移出队列；正在放的是它的就停下（automix 尾音、audio、blob 地址、还在取地址的播放、歌词、
-//   封面、播放状态），别的歌照旧；只作废这个平台还在路上的播放；当前歌还在时按新队列重新预取；私人 FM 只在退的是
-//   当前平台时结束；存着的会话跟着改；打开着它的集合时收起集合导航。App 的句柄按调用现读。
-// HiFi 路线上的声音在 mpv 里：停下时也离开这条路线（服务是替身，只钉住停下叫了它、叫在清掉歌之前）。
+// 平臺換了時的播放器埠。佇列可以混著幾個平臺、本地與 Navidrome 的歌：
+// - 切到別的平臺：退出私人 FM（排進佇列的歌留著當普通佇列）、收起集合導航；歌、佇列、聲音、存著的會話、搜尋都不動；
+// - 退出一個平臺：只把它的歌移出佇列；正在放的是它的就停下（automix 尾音、audio、blob 地址、還在取地址的播放、歌詞、
+//   封面、播放狀態），別的歌照舊；只作廢這個平臺還在路上的播放；當前歌還在時按新佇列重新預取；私人 FM 只在退的是
+//   當前平臺時結束；存著的會話跟著改；開啟著它的集合時收起集合導航。App 的控制程式碼按呼叫現讀。
+// HiFi 路線上的聲音在 mpv 裡：停下時也離開這條路線（服務是替身，只釘住停下叫了它、叫在清掉歌之前）。
 
 const services = vi.hoisted(() => ({ clearPrefetchRuntime: vi.fn(), refreshPrefetchAfterQueueEdit: vi.fn() }));
 vi.mock('@/services/prefetchService', () => services);
@@ -15,7 +15,7 @@ const playback = vi.hoisted(() => ({
     persistPlaybackCache: vi.fn(async (_song: unknown, _queue: unknown) => { }),
 }));
 vi.mock('@/components/app/playback/persistPlaybackCache', () => playback);
-// HiFi 路线的出口：mpv 停下、独占设备放开、路线切回 web；不在这条路线上时它自己什么都不做。
+// HiFi 路線的出口：mpv 停下、獨佔裝置放開、路線切回 web；不在這條路線上時它自己什麼都不做。
 const hifi = vi.hoisted(() => ({ leaveHifiRoute: vi.fn(() => false) }));
 vi.mock('@/services/hifi/hifiPlayback', () => ({ leaveHifiRoute: hifi.leaveHifiRoute }));
 

@@ -17,12 +17,12 @@ import { frameStage, stageBelowBox } from '../../../src/components/visualizer/pr
 
 describe('resolvePlayerBottomBarMaxOffset', () => {
     it('keeps the expanded capsule below half the viewport', () => {
-        // 900 / 2 = 450，减去展开态胶囊的 132
+        // 900 / 2 = 450，減去展開態膠囊的 132
         expect(resolvePlayerBottomBarMaxOffset(900)).toBe(318);
     });
 
     it('collapses to the base offset on viewports too short to lift anything', () => {
-        // 半屏减去胶囊高度已经低于基线，range 退化成一个点
+        // 半屏減去膠囊高度已經低於基線，range 退化成一個點
         expect(resolvePlayerBottomBarMaxOffset(200)).toBe(PLAYER_BOTTOM_BAR_BASE_OFFSET_PX);
     });
 
@@ -70,10 +70,10 @@ describe('resolvePlayerBottomComponentBottomPx', () => {
 });
 
 describe('resolvePlayerSubtitleBottomFromPresence', () => {
-    // 拖动改 offset 要跟手，控制条出现/消失改 presence 要走 spring，
-    // 所以这两段必须能分开插值。
+    // 拖動改 offset 要跟手，控制條出現/消失改 presence 要走 spring，
+    // 所以這兩段必須能分開插值。
     it('lands on the lifted clearance and the bare baseline at the two ends', () => {
-        // 控制条在场：当前基线之上再留净空；不在场：没有让位对象，落回基线。
+        // 控制條在場：當前基線之上再留淨空；不在場：沒有讓位物件，落回基線。
         expect(resolvePlayerSubtitleBottomFromPresence(200, 1))
             .toBe(200 + PLAYER_BOTTOM_BAR_SUBTITLE_CLEARANCE_PX);
         expect(resolvePlayerSubtitleBottomFromPresence(200, 0))
@@ -85,7 +85,7 @@ describe('resolvePlayerSubtitleBottomFromPresence', () => {
     });
 
     it('interpolates the whole gap, lift included, midway through the transition', () => {
-        // presence 0.5：基线 32 + 一半的 (168 抬高量 + 80 净空)
+        // presence 0.5：基線 32 + 一半的 (168 抬高量 + 80 淨空)
         expect(resolvePlayerSubtitleBottomFromPresence(200, 0.5)).toBe(32 + 0.5 * (168 + 80));
     });
 

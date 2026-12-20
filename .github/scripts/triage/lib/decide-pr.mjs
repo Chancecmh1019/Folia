@@ -1,6 +1,6 @@
 // .github/scripts/triage/lib/decide-pr.mjs
-// PR 管理决策，纯确定性、不调用 LLM：按标题前缀打类型标签、检查暂停区、判断改动规模。
-// 只看 PR 的元数据和改动文件名，从不读取或执行 PR 里的代码。
+// PR 管理決策，純確定性、不呼叫 LLM：按標題字首打型別標籤、檢查暫停區、判斷改動規模。
+// 只看 PR 的後設資料和改動檔名，從不讀取或執行 PR 裡的程式碼。
 
 import { isMaintainerAssociation } from './config.mjs';
 import { renderPrComment } from './comments.mjs';
@@ -13,7 +13,7 @@ export function parseConventionalTitle(title) {
     return match ? { type: match[1].toLowerCase(), breaking: Boolean(match[2]) } : null;
 }
 
-// 把 `**/*.snap` 这类简单 glob 转成正则；只支持 `**`、`*`，够用即可。
+// 把 `**/*.snap` 這類簡單 glob 轉成正則；只支援 `**`、`*`，夠用即可。
 export function globToRegExp(glob) {
     let source = '';
     for (let index = 0; index < glob.length; index += 1) {
@@ -30,7 +30,7 @@ export function globToRegExp(glob) {
     return new RegExp(`^${source}$`);
 }
 
-// 读取 announcement 正文里的 ```folia-triage 块：
+// 讀取 announcement 正文裡的 ```folia-triage 塊：
 //   paused-path-prefixes:
 //     - src/components/
 export function parseAnnouncementBlock(body) {
@@ -47,7 +47,7 @@ export function parseAnnouncementBlock(body) {
     return prefixes;
 }
 
-// 生效的暂停区：只认维护者开的、open 且带 announcement 标签的 issue。
+// 生效的暫停區：只認維護者開的、open 且帶 announcement 標籤的 issue。
 export function activePausedAreas(announcements, config) {
     const areas = [];
     for (const announcement of announcements) {
@@ -66,10 +66,10 @@ export function measureSize(files, config) {
     return { lines: counted.reduce((sum, file) => sum + (file.additions ?? 0) + (file.deletions ?? 0), 0), files: counted.length };
 }
 
-// 临时放宽撤标签白名单，只放行 bot 自己打过的那几个标签。
+// 臨時放寬撤標籤白名單，只放行 bot 自己打過的那幾個標籤。
 const allowRemoving = (config, names) => ({ ...config, labels: { ...config.labels, botMayRemove: [...config.labels.botMayRemove, ...names] } });
 
-// 主入口。pr 为 normalizeIssue 后的结构（另带 draft）；botOwnedLabels 来自时间线。
+// 主入口。pr 為 normalizeIssue 後的結構（另帶 draft）；botOwnedLabels 來自時間線。
 export function decidePr({ pr, files, announcements, botOwnedLabels, config, hasExistingComment }) {
     const plan = createPlan(pr.number, 'pr');
     if (pr.labels.includes('bot: skip') || config.pr.exemptAuthors.includes(pr.author) || /\[bot\]$/.test(pr.author)) {
@@ -84,11 +84,11 @@ export function decidePr({ pr, files, announcements, botOwnedLabels, config, has
     if (typeLabel) desired.add(typeLabel);
     if (parsed?.breaking || /^BREAKING CHANGE:/m.test(pr.body)) desired.add('breaking-change');
     plan.labelsAdd.push(...desired);
-    // 只撤 bot 自己打过、且已不再符合标题的类型标签；维护者手动打的永远不动。
+    // 只撤 bot 自己打過、且已不再符合標題的型別標籤；維護者手動打的永遠不動。
     for (const name of botOwnedLabels) {
         if ((typeLabelSet.has(name) || name === 'breaking-change') && !desired.has(name)) plan.labelsRemove.push(name);
     }
-    // 类型标签不在 botMayRemove 里，这里单独放行 bot 自己打的那几个。
+    // 型別標籤不在 botMayRemove 裡，這裡單獨放行 bot 自己打的那幾個。
     const removable = [...plan.labelsRemove];
 
     if (isMaintainerAssociation(config, pr.authorAssociation)) {

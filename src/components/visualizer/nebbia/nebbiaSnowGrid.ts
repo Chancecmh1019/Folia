@@ -1,8 +1,8 @@
 import { segDist } from './nebbiaSegments';
 
 // src/components/visualizer/nebbia/nebbiaSnowGrid.ts
-// 雪窗水珠的网格（nebbiaSnowWater.ts 用）：增量维护（放下时进格、走动时挪格、清掉时出格），不用每帧重建；
-// 查挨着线段的（被歌词的水吸走）和某一点落在谁上（雪落在水珠上）。
+// 雪窗水珠的網格（nebbiaSnowWater.ts 用）：增量維護（放下時進格、走動時挪格、清掉時出格），不用每幀重建；
+// 查挨著線段的（被歌詞的水吸走）和某一點落在誰上（雪落在水珠上）。
 
 export interface GridItem { x: number; y: number; dead: boolean; cell: number }
 
@@ -35,7 +35,7 @@ export class NebbiaSnowGrid<T extends GridItem> {
         d.cell = -1;
     }
 
-    /** 挨着线段（每段 5 个数：x0、y0、x1、y1、宽）的：边（半径 radius）进到线段两边 pad 以内就 hit；reach 是最大的半径。 */
+    /** 挨著線段（每段 5 個數：x0、y0、x1、y1、寬）的：邊（半徑 radius）進到線段兩邊 pad 以內就 hit；reach 是最大的半徑。 */
     alongSegments(segs: readonly number[], pad: number, reach: number, radius: (d: T) => number, hit: (d: T) => void) {
         for (let p = 0; p < segs.length; p += 5) {
             const hw = segs[p + 4] / 2, m = hw + pad + reach;
@@ -47,7 +47,7 @@ export class NebbiaSnowGrid<T extends GridItem> {
         }
     }
 
-    /** (x, y) 落在谁上：半径再加 extra 以内的第一个（只查周围一圈格子），没有返回 null。 */
+    /** (x, y) 落在誰上：半徑再加 extra 以內的第一個（只查周圍一圈格子），沒有返回 null。 */
     at(x: number, y: number, extra: number, radius: (d: T) => number): T | null {
         if (!this.cells.length) return null;
         const cx = this.gx(x), cy = this.gy(y);

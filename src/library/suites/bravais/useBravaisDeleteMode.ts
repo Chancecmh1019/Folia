@@ -21,16 +21,16 @@ import { useBravaisUiStore } from './bravaisUiStore';
 import type { useBravaisMutationNotice } from './useBravaisMutationNotice';
 
 // src/library/suites/bravais/useBravaisDeleteMode.ts
-// 集合页的删除模式（Folia 歌单）：进入时打开列表面板、墙翻成有限拼贴，列表行和磁贴上都有 X；按 X 只记进草稿
-// （bravaisDeleteSession），Ctrl+Z / Ctrl+Shift+Z 与面板上的按钮撤销、重做；退出时整批写进歌单。
-// 不管怎么退出（「完成」、Esc、‹ 或浏览器后退关掉面板、离开这一层、组件卸载）都是写入：草稿是用户已经按下的删除，
-// 没有「放弃」这一条路。例外：退出应用、刷新页面时 React 不跑清理，草稿不写入（歌单的写入是 IndexedDB 异步事务，
-// 页面卸载途中开不起来；在 pagehide 里补写试过，写不进去）。
-// 进入时信息条若收起出屏，先恢复它，退出时再收回去。只移出歌单，不碰文件、曲库，也不碰播放队列。
+// 集合頁的刪除模式（Folia 歌單）：進入時開啟列表面板、牆翻成有限拼貼，列表行和磁貼上都有 X；按 X 只記進草稿
+// （bravaisDeleteSession），Ctrl+Z / Ctrl+Shift+Z 與面板上的按鈕撤銷、重做；退出時整批寫進歌單。
+// 不管怎麼退出（「完成」、Esc、‹ 或瀏覽器後退關掉面板、離開這一層、元件解除安裝）都是寫入：草稿是使用者已經按下的刪除，
+// 沒有「放棄」這一條路。例外：退出應用、重新整理頁面時 React 不跑清理，草稿不寫入（歌單的寫入是 IndexedDB 非同步事務，
+// 頁面解除安裝途中開不起來；在 pagehide 裡補寫試過，寫不進去）。
+// 進入時資訊條若收起出屏，先恢復它，退出時再收回去。只移出歌單，不碰檔案、曲庫，也不碰播放佇列。
 
 type Notice = ReturnType<typeof useBravaisMutationNotice>;
 
-/** 两次按 X 至少隔这么久：挡住双击的第二下，不挡有意的连点。 */
+/** 兩次按 X 至少隔這麼久：擋住雙擊的第二下，不擋有意的連點。 */
 const REMOVE_REPEAT_GUARD_MS = 250;
 
 export const useBravaisDeleteMode = ({
@@ -42,9 +42,9 @@ export const useBravaisDeleteMode = ({
     notice,
 }: {
     layerKey: string;
-    /** 这个集合能进删除模式（Folia 歌单，suite 声明了 remove-entry，控制器也支持）。 */
+    /** 這個集合能進刪除模式（Folia 歌單，suite 聲明瞭 remove-entry，控制器也支援）。 */
     enabled: boolean;
-    /** surface 此刻可交互：不可交互了（上面压了一层、离开）就退出并写入。 */
+    /** surface 此刻可互動：不可互動了（上面壓了一層、離開）就退出並寫入。 */
     isActive: boolean;
     mutations: CollectionMutationController | null;
     trackByKey: ReadonlyMap<string, SongResult>;
@@ -52,12 +52,12 @@ export const useBravaisDeleteMode = ({
 }) => {
     const { t } = useTranslation();
     const [session, setSession] = useState<BravaisDeleteSession>(IDLE_DELETE_SESSION);
-    // 退出可能发生在卸载的清理里：读写都经 ref，卸载后只改 ref、不再 setState。
+    // 退出可能發生在解除安裝的清理裡：讀寫都經 ref，解除安裝後只改 ref、不再 setState。
     const sessionRef = useRef(session);
     const mountedRef = useRef(true);
-    /** 进入时信息条是收起出屏的（进入时恢复了它，退出时收回去；模式里用户自己改过等级就不动）。 */
+    /** 進入時資訊條是收起出屏的（進入時恢復了它，退出時收回去；模式裡使用者自己改過等級就不動）。 */
     const seamWasHiddenRef = useRef(false);
-    /** 上一次按 X 的时刻：双击的第二下（行、磁贴会复用，第二下落在下一首上）与按住键的自动重复不算。 */
+    /** 上一次按 X 的時刻：雙擊的第二下（行、磁貼會複用，第二下落在下一首上）與按住鍵的自動重複不算。 */
     const lastRemoveAtRef = useRef(-Infinity);
     const latest = useRef({ mutations, trackByKey, notice, t, layerKey });
     latest.current = { mutations, trackByKey, notice, t, layerKey };
@@ -79,7 +79,7 @@ export const useBravaisDeleteMode = ({
             return;
         }
         void notices.run(() => controller.removeEntries(entries)).then((result) => {
-            // 成功时资源里已经没有它们，放开后不会闪回来；失败时它们重新出现，提示由 notice.run 给。
+            // 成功時資源裡已經沒有它們，放開後不會閃回來；失敗時它們重新出現，提示由 notice.run 給。
             apply(settleDeleteBatch(sessionRef.current, batch));
             if (result?.ok) notices.show(translate('libraryBravaisCollection.deleteModeSaved', { count: entries.length }), 'info');
         });
@@ -103,8 +103,8 @@ export const useBravaisDeleteMode = ({
         if (!enabled || sessionRef.current.active) return;
         const key = latest.current.layerKey;
         const panelWasOpen = useBravaisUiStore.getState().panelFor === key;
-        // 面板开着时缝按完整等级画（书脊、折叠都一样），等级本身不动，退出后回到原来的样子；只有收起出屏时先恢复，
-        // 退出时再收回去。
+        // 面板開著時縫按完整等級畫（書脊、摺疊都一樣），等級本身不動，退出後回到原來的樣子；只有收起出屏時先恢復，
+        // 退出時再收回去。
         seamWasHiddenRef.current = useBravaisSeamStore.getState().level === 'hidden';
         if (seamWasHiddenRef.current) useBravaisSeamStore.getState().restore();
         openBravaisPanel(key);
@@ -121,13 +121,13 @@ export const useBravaisDeleteMode = ({
     const redo = useCallback(() => apply(redoDeleteSession(sessionRef.current)), [apply]);
     const toggle = useCallback(() => (sessionRef.current.active ? exit() : enter()), [enter, exit]);
 
-    // 面板被关掉（Esc、‹、浏览器后退）、离开这一层、集合不再支持：退出并写入。
+    // 面板被關掉（Esc、‹、瀏覽器後退）、離開這一層、集合不再支援：退出並寫入。
     const panelFor = useBravaisUiStore(state => state.panelFor);
     useEffect(() => {
         if (session.active && (!enabled || !isActive || panelFor !== layerKey)) exit();
     }, [enabled, exit, isActive, layerKey, panelFor, session.active]);
 
-    // 模式里信息条等级被改过（收起、展开、换书脊）：那是用户自己的选择，退出时不再收回去。
+    // 模式裡資訊條等級被改過（收起、展開、換書脊）：那是使用者自己的選擇，退出時不再收回去。
     useEffect(() => {
         if (!session.active) return;
         return useBravaisSeamStore.subscribe((state, previous) => {
@@ -143,7 +143,7 @@ export const useBravaisDeleteMode = ({
         };
     }, [exit]);
 
-    // 撤销 / 重做的快捷键（与排序编辑器一样）：输入框里的 Ctrl+Z 留给输入框自己，命令面板、对话框开着时也不接。
+    // 撤銷 / 重做的快捷鍵（與排序編輯器一樣）：輸入框裡的 Ctrl+Z 留給輸入框自己，命令面板、對話方塊開著時也不接。
     useEffect(() => {
         if (!session.active || !isActive) return;
         const onKeyDown = (event: KeyboardEvent) => {

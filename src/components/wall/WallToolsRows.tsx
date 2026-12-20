@@ -3,26 +3,26 @@ import type { LucideIcon } from 'lucide-react';
 import { Tooltip } from '../modal/settings/kit';
 
 // src/components/wall/WallToolsRows.tsx
-// 墙面工具面板（WallToolsButton）里的各种行：条目（动作 / 开关 / 滑条 / 分组小标题）与顶部那排纯图标快捷格。
-// 从 WallToolsButton.tsx 拆出来；面板的外壳、开合与 dock 认领仍在 WallToolsButton。
+// 牆面工具面板（WallToolsButton）裡的各種行：條目（動作 / 開關 / 滑條 / 分組小標題）與頂部那排純圖示快捷格。
+// 從 WallToolsButton.tsx 拆出來；面板的外殼、開合與 dock 認領仍在 WallToolsButton。
 
-/** 面板里的一行：动作（点了默认收起面板）或开关（menuitemcheckbox，点了不收起）。 */
+/** 面板裡的一行：動作（點了預設收起面板）或開關（menuitemcheckbox，點了不收起）。 */
 export type WallToolsEntry =
     | {
         kind: 'action';
         id: string;
         icon: LucideIcon;
         label: string;
-        /** 右侧的按键提示（`: + C` 这类）。 */
+        /** 右側的按鍵提示（`: + C` 這類）。 */
         kbd?: string;
-        /** 按键提示不进可访问名。 */
+        /** 按鍵提示不進可訪問名。 */
         kbdHidden?: boolean;
-        /** 右侧的当前值（不是按键，不画框）。 */
+        /** 右側的當前值（不是按鍵，不畫框）。 */
         value?: string;
         disabled?: boolean;
-        /** 悬停时的提示（与播放页面板里的提示同一个样式）；置灰时用它写原因。 */
+        /** 懸停時的提示（與播放頁面板裡的提示同一個樣式）；置灰時用它寫原因。 */
         hint?: string;
-        /** 点了不收起面板（循环切换一类的条目，让人看到新值）。 */
+        /** 點了不收起面板（迴圈切換一類的條目，讓人看到新值）。 */
         keepOpen?: boolean;
         onSelect: () => void;
     }
@@ -35,60 +35,60 @@ export type WallToolsEntry =
         onToggle: (next: boolean) => void;
     }
     | {
-        /** 一条 0–1 的滑条（音量一类）：拖动时 onPreview，松手 / 失焦时 onCommit；方向键、PageUp/Down、Home/End 直接 onCommit。 */
+        /** 一條 0–1 的滑條（音量一類）：拖動時 onPreview，鬆手 / 失焦時 onCommit；方向鍵、PageUp/Down、Home/End 直接 onCommit。 */
         kind: 'slider';
         id: string;
-        /** 滑条的可访问名（也是这一组的名字）。 */
+        /** 滑條的可訪問名（也是這一組的名字）。 */
         label: string;
         value: number;
-        /** 左侧图标。 */
+        /** 左側圖示。 */
         icon: LucideIcon;
-        /** 按此刻显示的值换图标（音量：静音 / 小 / 大）；不给就一直是 icon。 */
+        /** 按此刻顯示的值換圖示（音量：靜音 / 小 / 大）；不給就一直是 icon。 */
         iconFor?: (value: number) => LucideIcon;
-        /** 点左侧图标做的事（音量的静音切换）；不给时图标只是装饰。 */
+        /** 點左側圖示做的事（音量的靜音切換）；不給時圖示只是裝飾。 */
         iconAction?: { label: string; pressed: boolean; onPress: () => void };
-        /** 方向键一步（缺省 0.05）；PageUp / PageDown 是它的两倍。 */
+        /** 方向鍵一步（預設 0.05）；PageUp / PageDown 是它的兩倍。 */
         keyStep?: number;
-        /** 右侧数值与 aria-valuetext。 */
+        /** 右側數值與 aria-valuetext。 */
         formatValue: (value: number) => string;
         onPreview?: (value: number) => void;
         onCommit: (value: number) => void;
     }
     | {
-        /** 分组的小标题（之后的几行属于它）；只是视觉分组，读屏读作带名字的分隔线。 */
+        /** 分組的小標題（之後的幾行屬於它）；只是視覺分組，讀屏讀作帶名字的分隔線。 */
         kind: 'heading';
         id: string;
         label: string;
     };
 
 /**
- * 面板顶部一排的纯图标快捷格：格子里只有图标，名字是可访问名，名字 · 状态 · 按键提示进 tooltip（title），
- * 状态另进 aria-description；点了默认收起面板。
+ * 面板頂部一排的純圖示快捷格：格子裡只有圖示，名字是可訪問名，名字 · 狀態 · 按鍵提示進 tooltip（title），
+ * 狀態另進 aria-description；點了預設收起面板。
  */
 export type WallToolsQuickAction = {
     id: string;
     icon: LucideIcon;
-    /** 全名：可访问名与 tooltip。 */
+    /** 全名：可訪問名與 tooltip。 */
     label: string;
-    /** tooltip 里的按键提示（`: + C`、`Ctrl + B`），不进可访问名。 */
+    /** tooltip 裡的按鍵提示（`: + C`、`Ctrl + B`），不進可訪問名。 */
     kbd?: string;
     disabled?: boolean;
-    /** 此刻的状态（「正在生成主题…」、不可用的原因）：进 tooltip 与 aria-description。`busy` 时图标轻轻呼吸，按钮挂 aria-busy。 */
+    /** 此刻的狀態（「正在生成主題…」、不可用的原因）：進 tooltip 與 aria-description。`busy` 時圖示輕輕呼吸，按鈕掛 aria-busy。 */
     status?: string;
     busy?: boolean;
-    /** 点了不收起面板（让人看到状态变化：洗牌、生成主题、队列）。 */
+    /** 點了不收起面板（讓人看到狀態變化：洗牌、生成主題、佇列）。 */
     keepOpen?: boolean;
-    /** 这一格开合着别的东西（队列浮岛）时给：aria-expanded 与 aria-controls。 */
+    /** 這一格開合著別的東西（佇列浮島）時給：aria-expanded 與 aria-controls。 */
     expanded?: boolean;
     controls?: string;
     onSelect: () => void;
 };
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
-/** 取到百分之一，免得 0.1 + 0.05 一类的浮点尾巴进了存储。 */
+/** 取到百分之一，免得 0.1 + 0.05 一類的浮點尾巴進了儲存。 */
 const roundPercent = (value: number) => Math.round(value * 100) / 100;
 
-/** 滑条一行（kind: 'slider'）。拖动中的值留在本地（只预览），松手 / 失焦才提交，免得每一帧都写偏好、重渲染应用。 */
+/** 滑條一行（kind: 'slider'）。拖動中的值留在本地（只預覽），鬆手 / 失焦才提交，免得每一幀都寫偏好、重渲染應用。 */
 function WallToolsSliderRow({ entry }: { entry: Extract<WallToolsEntry, { kind: 'slider' }> }) {
     const [draft, setDraft] = useState<number | null>(null);
     const draftRef = useRef<number | null>(null);
@@ -114,7 +114,7 @@ function WallToolsSliderRow({ entry }: { entry: Extract<WallToolsEntry, { kind: 
         else if (event.key === 'Home') next = 0;
         else if (event.key === 'End') next = 1;
         if (next === null) return;
-        // 自己按步长走（原生 range 一步是 step=0.01，太细）；这一下不再交给浏览器，墙的按键监听也认 defaultPrevented。
+        // 自己按步長走（原生 range 一步是 step=0.01，太細）；這一下不再交給瀏覽器，牆的按鍵監聽也認 defaultPrevented。
         event.preventDefault();
         draftRef.current = null;
         setDraft(null);
@@ -163,7 +163,7 @@ function WallToolsSliderRow({ entry }: { entry: Extract<WallToolsEntry, { kind: 
     );
 }
 
-/** 顶部一排纯图标快捷格（menu 里的一个 group，按钮仍是 menuitem）。 */
+/** 頂部一排純圖示快捷格（menu 裡的一個 group，按鈕仍是 menuitem）。 */
 export function WallToolsQuickRow({ actions, onDone }: { actions: readonly WallToolsQuickAction[]; onDone: () => void }) {
     return (
         <div role="group" className="lattice-tools-quick">
@@ -197,7 +197,7 @@ export function WallToolsQuickRow({ actions, onDone }: { actions: readonly WallT
     );
 }
 
-/** 一行条目。 */
+/** 一行條目。 */
 export function WallToolsRow({ entry, onDone }: { entry: WallToolsEntry; onDone: () => void }) {
     if (entry.kind === 'slider') return <WallToolsSliderRow entry={entry} />;
     if (entry.kind === 'heading') {
@@ -243,6 +243,6 @@ export function WallToolsRow({ entry, onDone }: { entry: WallToolsEntry; onDone:
             {entry.kbd !== undefined && (entry.kbdHidden ? <kbd aria-hidden="true">{entry.kbd}</kbd> : <kbd>{entry.kbd}</kbd>)}
         </button>
     );
-    // 有提示的条目包一层提示（悬停在外面这一层上；置灰的按钮不接指针，见 WallToolsButton.css）。
+    // 有提示的條目包一層提示（懸停在外面這一層上；置灰的按鈕不接指標，見 WallToolsButton.css）。
     return entry.hint ? <Tooltip text={entry.hint} className="lattice-tools-hint">{button}</Tooltip> : button;
 }

@@ -2,11 +2,11 @@
 // icu-folia's lyric test set. Lines are written for this file in the style of lyrics, not quoted
 // from songs.
 //
-// `expected` is the word split with whitespace pieces left out: "Baby/我/想你" for "Baby 我想你".
+// `expected` is the word split with whitespace pieces left out: "Baby/我/想您" for "Baby 我想您".
 // The target grain is "one content word plus the function words that hang off it": a Japanese
-// bunsetsu (君の / 夜に), and for Chinese a word with its trailing 的/了/着/吗 attached (走过的 / 日子啊).
+// bunsetsu (君の / 夜に), and for Chinese a word with its trailing 的/了/著/嗎 attached (走過的 / 日子啊).
 // Prepositions, conjunctions and pronouns stand alone, as they do in a bunsetsu split. Where jieba's
-// dictionary keeps a fixed phrase whole (太晚, 好想你, 向东流) that is accepted as the grain too.
+// dictionary keeps a fixed phrase whole (太晚, 好想您, 向東流) that is accepted as the grain too.
 //
 // Coverage is organised by what can go wrong, one group per row. When adding a case, put it under
 // the row it exercises; when a row has no case for a new kind of input, add a row.
@@ -15,7 +15,7 @@
 //               really a content word (的确, 着急, 了解, 大地, 得到), idioms, reduplication, numbers and
 //               measure words, names, classic ambiguous strings, line-initial interjections, vocables
 //   zh-Hant/*   traditional text through the length-preserving simplifier, Taiwan and Hong Kong forms,
-//               and simplified characters the simplifier must leave alone (么, 著)
+//               and simplified characters the simplifier must leave alone (麼, 著)
 //   yue         Cantonese words the lexicon adds and Cantonese particles
 //   ja/*        bunsetsu, ー, 々, ヶ, katakana loanwords, hiragana-only, kanji-only, half-width kana
 //   ko, th, other-scripts
@@ -61,7 +61,7 @@ export const GOLDEN: Record<string, CorpusCase[]> = {
         { text: '月光洒在安静的湖面', expected: '月光/洒/在/安静的/湖面' },
         { text: '慢慢地走回家', expected: '慢慢地/走/回家' },
         { text: '终于得到了自由', expected: '终于/得到了/自由' },
-        // 的话 is demoted in the lexicon so it cannot swallow the particle of 说过的话
+        // 的話 is demoted in the lexicon so it cannot swallow the particle of 說過的話
         { text: '你说过的话我都记得', expected: '你/说过的/话/我/都/记得' },
         { text: '如果可以的话', expected: '如果/可以的/话' },
     ],
@@ -116,7 +116,7 @@ export const GOLDEN: Record<string, CorpusCase[]> = {
         { text: '我爱你們', expected: '我/爱/你們' },
     ],
     // The simplifier maps characters one by one and also runs on simplified text, so it must not
-    // rewrite a valid simplified character: OpenCC's Taiwan preset maps 么 -> 幺 and 著 -> 着.
+    // rewrite a valid simplified character: OpenCC's Taiwan preset maps 麼 -> 麼 and 著 -> 著.
     'zh-Hant/simplifier-keeps-simplified': [
         { text: '为什么你还不明白', expected: '为什么/你/还/不/明白' },
         { text: '他是著名的歌手', expected: '他/是/著名的/歌手' },

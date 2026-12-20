@@ -7,17 +7,17 @@ import { RECOMMENDATION_PREFERENCES_COMMAND_ID } from '../command-palette/comman
 import { offersRecommendationPreferencesAt, selectPreferencesAccountKey } from './useRecommendationPreferencesStore';
 
 // src/components/recommendationPreferences/recommendationPreferencesEntry.ts
-// 各处的「偏好设置」入口共用的两样：这一处该不该出现（当前平台声明了这个入口、已经登录），和打开同一个面板
-// （命令面板里的「偏好设置」）。换平台、换账号、平台列表变了都会重新判断。
+// 各處的「偏好設定」入口共用的兩樣：這一處該不該出現（當前平臺聲明瞭這個入口、已經登入），和開啟同一個面板
+// （命令面板裡的「偏好設定」）。換平臺、換賬號、平臺列表變了都會重新判斷。
 
-/** 打开偏好面板。 */
+/** 開啟偏好面板。 */
 export const openRecommendationPreferences = (): void => {
     openCommandPaletteCommand(RECOMMENDATION_PREFERENCES_COMMAND_ID);
 };
 
-/** 这个入口现在出不出现。 */
+/** 這個入口現在出不出現。 */
 export const useRecommendationPreferencesEntry = (entry: RecommendationPreferenceEntry): boolean => {
-    // 只为了在账号这一侧变化时重新渲染；判断本身每次现读。
+    // 只為了在賬號這一側變化時重新渲染；判斷本身每次現讀。
     useOnlineProviderAccountStore(selectPreferencesAccountKey);
     return useSyncExternalStore(omni.subscribeProviders, () => offersRecommendationPreferencesAt(entry));
 };

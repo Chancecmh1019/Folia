@@ -1,8 +1,8 @@
 import { edgeKey } from '../../mcp/ts-code-map/graph/modules.mjs';
 import { MOD_INTEGRATION_POINTS } from '../modIntegrationPoints.mjs';
 // dev/dedicatus/checks/modIntegration.mjs
-// D307：`src/mods/` 之外的应用代码在运行时引用 `src/mods/**`，必须是登记过的接入点（dev/dedicatus/modIntegrationPoints.mjs）。
-// 只看值导入；测试、开发脚本不算应用代码。
+// D307：`src/mods/` 之外的應用程式碼在執行時引用 `src/mods/**`，必須是登記過的接入點（dev/dedicatus/modIntegrationPoints.mjs）。
+// 只看值匯入；測試、開發指令碼不算應用程式碼。
 
 const MODS = 'src/mods/';
 

@@ -5,51 +5,51 @@ description: Use when asked to run, start, launch, drive, or screenshot the Foli
 
 # Run Desktop
 
-Folia 桌面版是 Electron 应用，开发模式下主窗口加载 Vite（`http://localhost:3000`）。
-agent 通过 `skills/run-desktop/driver.mjs` 驱动它：`serve` 在后台拉起 Vite（已有就复用）、
-用隔离的 profile 启动 Electron，然后在 `127.0.0.1:9230` 收命令；之后每条命令都是
-`node skills/run-desktop/driver.mjs <command>`，一次一条，返回结果后退出。不需要 tmux，Windows 可用。
+Folia 桌面版是 Electron 應用，開發模式下主視窗載入 Vite（`http://localhost:3000`）。
+agent 通過 `skills/run-desktop/driver.mjs` 驅動它：`serve` 在后台拉起 Vite（已有就複用）、
+用隔離的 profile 啟動 Electron，然后在 `127.0.0.1:9230` 收命令；之後每條命令都是
+`node skills/run-desktop/driver.mjs <command>`，一次一條，返回結果後退出。不需要 tmux，Windows 可用。
 
-下文路径都相对仓库根目录。只在 Windows 11 上验证过；Linux 无头环境没跑过。
+下文路徑都相對儲存庫根目錄。只在 Windows 11 上驗證過；Linux 無頭環境沒跑過。
 
 ## 前置
 
-装依赖：
+裝依賴：
 
 ```bash
 npm ci --ignore-scripts
 ```
 
-`--ignore-scripts` 跳过了 Electron 的 postinstall，`node_modules/electron/dist` 是空的；
-`electron@43` 会在第一次 `require('electron')` 时自己下载二进制，所以装完后第一次 `serve`
-会先打印 `Downloading Electron binary...`，多等一会儿。想提前下好可以单独跑：
+`--ignore-scripts` 跳過了 Electron 的 postinstall，`node_modules/electron/dist` 是空的；
+`electron@43` 會在第一次 `require('electron')` 時自己下載二進位制，所以裝完後第一次 `serve`
+會先列印 `Downloading Electron binary...`，多等一會兒。想提前下好可以單獨跑：
 
 ```bash
 node node_modules/electron/install.js
 ```
 
-构建内置音源模组：
+建置內建音源模組：
 
 ```bash
 npm run sources:build
 ```
 
-驱动不构建音源。开发版的内置音源从 `dist-mods/` 加载（见 `dev/sources/README.md`），`dist-mods/` 是构建产物、不进 git：
-第一次跑、或者 `sources/`、`packages/folium-source-kit/` 有改动之后不先跑这一步，QQ 等内置音源加载不出来或者跑的是旧代码。
+驅動不建置音源。開發版的內建音源從 `dist-mods/` 載入（見 `dev/sources/README.md`），`dist-mods/` 是建置產物、不進 git：
+第一次跑、或者 `sources/`、`packages/folium-source-kit/` 有改動之後不先跑這一步，QQ 等內建音源載入不出來或者跑的是舊程式碼。
 
-## 运行（agent 路径）
+## 執行（agent 路徑）
 
-后台启动驱动（Bash 用 `run_in_background`），等输出出现 `driver ready on 127.0.0.1:9230`，
-本机实测约 15 秒（刚装完依赖时 Vite 预构建和 Electron 下载会更久）：
+後臺啟動驅動（Bash 用 `run_in_background`），等輸出出現 `driver ready on 127.0.0.1:9230`，
+本機實測約 15 秒（剛裝完依賴時 Vite 預建置和 Electron 下載會更久）：
 
 ```bash
 node skills/run-desktop/driver.mjs serve
 ```
 
-可选参数：`--lang en`（界面切英文，按文字点击更稳定）、`--keep-profile`（沿用上次的 profile，
-默认每次清空）。
+可選引數：`--lang en`（介面切英文，按文字點選更穩定）、`--keep-profile`（沿用上次的 profile，
+預設每次清空）。
 
-然后逐条发命令：
+然後逐條發命令：
 
 ```bash
 node skills/run-desktop/driver.mjs status
@@ -79,66 +79,66 @@ node skills/run-desktop/driver.mjs eval "window.electron.getSettings().then(s =>
 node skills/run-desktop/driver.mjs quit
 ```
 
-截图落在 `test-results/run-desktop/shots/<name>.png`，**截完要打开看**。
-主进程输出同时写进 `test-results/run-desktop/main.log`，Vite 日志在 `test-results/run-desktop/vite.log`（仅当驱动自己起了 Vite）。
+截圖落在 `test-results/run-desktop/shots/<name>.png`，**截完要開啟看**。
+主程序輸出同時寫進 `test-results/run-desktop/main.log`，Vite 日志在 `test-results/run-desktop/vite.log`（僅當驅動自己起了 Vite）。
 
 | 命令 | 作用 |
 |---|---|
-| `status` | profile 路径、当前页面、所有窗口 |
-| `ss [name]` | 截当前页面 |
-| `eval <js>` | 在页面里求值（Promise 会 await）；`window.electron.*` 就是 preload 暴露的 IPC |
-| `main-eval <js>` | 在主进程求值，作用域里有 `electron`（如 `electron.app.getPath('userData')`） |
-| `click <selector>` / `click-text <text>` | Playwright 点击；`click-text` 先按按钮可访问名精确匹配，再按文字 |
-| `fill <selector> <value>` | 填输入框 |
-| `hover <selector>` | 把指针移到元素上（悬停才出现的按钮先悬停再点） |
-| `upload <selector> <file>` | 给 `<input type=file>` 选一个文件（隐藏的也行），页面读到的是真实文件 |
-| `drag <from> <to>` | 按住第一个选择器的中心，分步挪到第二个的中心再松开（指针拖动的排序） |
-| `type <text>` / `press <key>` | 键盘；`press` 用 Playwright 键名：`ControlOrMeta+k`（macOS 上是 Cmd，应用在 mac 只认 Cmd）、`Escape`、`Enter` |
-| `text [selector]` | 读 innerText，默认 body |
-| `wait <selector> [ms]` | 等元素可见，默认 10 秒 |
-| `palette <query>` | Ctrl+K（macOS 上 Cmd+K）→ 输入 → 回车，执行命令面板第一条结果（打开设置页最快：`palette desktop`） |
-| `windows` / `page <index>` | 列窗口 / 切换后续命令作用的窗口 |
-| `logs [n]` / `console [n]` | 主进程输出 / 渲染层 console 的最后 n 行 |
-| `reload` | 重载当前页面 |
-| `quit` | 关 Electron；只关驱动自己起的 Vite，复用的不动 |
+| `status` | profile 路徑、當前頁面、所有視窗 |
+| `ss [name]` | 截當前頁面 |
+| `eval <js>` | 在頁面裡求值（Promise 會 await）；`window.electron.*` 就是 preload 暴露的 IPC |
+| `main-eval <js>` | 在主程序求值，作用域裡有 `electron`（如 `electron.app.getPath('userData')`） |
+| `click <selector>` / `click-text <text>` | Playwright 點選；`click-text` 先按按鈕可訪問名精確匹配，再按文字 |
+| `fill <selector> <value>` | 填輸入框 |
+| `hover <selector>` | 把指標移到元素上（懸停才出現的按鈕先懸停再點） |
+| `upload <selector> <file>` | 給 `<input type=file>` 選一個檔案（隱藏的也行），頁面讀到的是真實檔案 |
+| `drag <from> <to>` | 按住第一個選擇器的中心，分步挪到第二個的中心再鬆開（指標拖動的排序） |
+| `type <text>` / `press <key>` | 鍵盤；`press` 用 Playwright 鍵名：`ControlOrMeta+k`（macOS 上是 Cmd，應用在 mac 只認 Cmd）、`Escape`、`Enter` |
+| `text [selector]` | 讀 innerText，預設 body |
+| `wait <selector> [ms]` | 等元素可見，預設 10 秒 |
+| `palette <query>` | Ctrl+K（macOS 上 Cmd+K）→ 輸入 → 回車，執行命令面板第一條結果（開啟設定頁最快：`palette desktop`） |
+| `windows` / `page <index>` | 列窗口 / 切換後續命令作用的視窗 |
+| `logs [n]` / `console [n]` | 主程序輸出 / 渲染層 console 的最后 n 行 |
+| `reload` | 過載當前頁面 |
+| `quit` | 關 Electron；只關驅動自己起的 Vite，複用的不動 |
 
-## 运行（人工路径）
+## 執行（人工路徑）
 
-`npm run dev:electron` 会同时起 Vite 和一个真实窗口，用的是本机真实 profile；agent 不要用它。
+`npm run dev:electron` 會同時起 Vite 和一個真實視窗，用的是本機真實 profile；agent 不要用它。
 
-## 测试
+## 測試
 
-单测、类型检查、UI 截图测试怎么选，看 `skills/testing-strategy/SKILL.md`。
+單測、型別檢查、UI 截圖測試怎麼選，看 `skills/testing-strategy/SKILL.md`。
 
 ## Gotchas
 
-- **真实 profile 里有账号和 AI 密钥。** 驱动用 `--user-data-dir=test-results/run-desktop/userdata`
-  启动，并在第一条命令前核对 `app.getPath('userData')`，不一致直接退出。不要绕过这个检查去驱动真实 profile。
-- **全新 profile 有两道首启门槛**：思索模式引导、「资料库用哪种界面？」选择弹窗。后者会盖在设置面板上。
-  驱动启动时写入 `folia_last_seen_ponder_onboarding_version` 和 `library_suite_prompt_seen`
-  （与 `test/component/fixtures.ts` 相同）后 reload；直接 `eval` 改这些键要再 `reload` 才生效。
-- **全新 profile 要在开箱引导里勾上要测的音源。** 在答完「你用哪些平台听歌？」之前不运行任何音源模组（Folium 2.0 方案 §5.3：没勾的不能先联网）：
-  这时 `window.electron.mods.getSourceStates()` 里音源行都是 `loaded: false`，注册表里没有这些平台。要测在线音源，先在
-  引导里勾上要用的几家（或一个不勾走完：网易云、QQ 只用于匹配，其余停用），再到「设置 → 音源」开。跳过引导的
-  `?skipStartup` 不会替你回答这一页；这时在「设置 → 音源」切任意一家就算答过，其余没切过的按启用运行。
-- **要一首能放的歌**：`eval "window.__foliaDev.playMockSong().then(s => s.filePath)"`，导入并播放开发用的 mock 歌
-  （合成音频 + 逐字歌词 + 封面，不用网络和登录）。细节见 `testing-strategy` 的“开发服务器已经在跑”。
-- **主窗口地址默认是 `http://localhost:3000`**（`electron/main.cjs` 的 `loadAppEntry`），驱动会复用已经在 3000 上的 Vite。
-  3000 上跑着的是别的工作树的 dev 版时，那不是你的代码：给 `serve` 设环境变量 `FOLIA_DEV_SERVER_PORT=<端口>`（驱动自己的
-  命令端口用 `FOLIA_DRIVER_PORT` 换，之后每条命令也带上它），驱动在那个端口起自己的 Vite（`--strictPort`，被占着就启动失败）
-  并让 Electron 连它。
-- **开发模式会多开一个 DevTools 窗口**，`app.windows()` 第一个往往是 `devtools://`。
-  驱动按 URL 选 localhost 那个；`windows` 里带 `*` 的是当前目标。
-- **`main-eval` 拿不到 `electron/main.cjs` 里的模块级变量**（`store`、`aiCredentials` 等）。
-  读写设置走渲染层：`eval "window.electron.getSettings()"` / `window.electron.saveSettings(key, value)`。
-- **界面语言默认跟系统**（本机是中文），`click-text` 依赖文案。要稳定的英文标签用 `serve --lang en`；
-  英文界面里仍有个别描述是中文，属于现有文案缺口，不是驱动问题。
-- **全新 profile 没有 AI 密钥**，启动后会弹「主题生成已切换为封面取色」提示；在线音乐 provider 未登录，
-  `console` 里有 KuGou 502 之类的告警。这些是预期噪音。
-- **`test-results/` 会被 Playwright 测试清空**，profile 和截图都是临时的，`--keep-profile` 只是尽力而为。
+- **真實 profile 裡有帳號和 AI 金鑰。** 驅動用 `--user-data-dir=test-results/run-desktop/userdata`
+  啟動，並在第一條命令前核對 `app.getPath('userData')`，不一致直接退出。不要繞過這個檢查去驅動真實 profile。
+- **全新 profile 有兩道首啟門檻**：思索模式引導、「資料庫用哪種介面？」選擇彈窗。後者會蓋在設定面板上。
+  驅動啟動時寫入 `folia_last_seen_ponder_onboarding_version` 和 `library_suite_prompt_seen`
+  （與 `test/component/fixtures.ts` 相同）后 reload；直接 `eval` 改這些鍵要再 `reload` 才生效。
+- **全新 profile 要在開箱引導裡勾上要測的音源。** 在答完「您用哪些平臺聽歌？」之前不執行任何音源模組（Folium 2.0 方案 §5.3：沒勾的不能先聯網）：
+  這時 `window.electron.mods.getSourceStates()` 里音源行都是 `loaded: false`，登入檔裡沒有這些平臺。要測線上音源，先在
+  引導裡勾上要用的幾家（或一個不勾走完：網易雲、QQ 只用於匹配，其餘停用），再到「設定 → 音源」開。跳過引導的
+  `?skipStartup` 不會替您回答這一頁；這時在「設定 → 音源」切任意一家就算答過，其餘沒切過的按啟用執行。
+- **要一首能放的歌**：`eval "window.__foliaDev.playMockSong().then(s => s.filePath)"`，匯入並播放開發用的 mock 歌
+  （合成音訊 + 逐字歌詞 + 封面，不用網路和登入）。細節見 `testing-strategy` 的“開發伺服器已經在跑”。
+- **主視窗地址預設是 `http://localhost:3000`**（`electron/main.cjs` 的 `loadAppEntry`），驅動會複用已經在 3000 上的 Vite。
+  3000 上跑著的是別的工作樹的 dev 版時，那不是您的程式碼：給 `serve` 設環境變數 `FOLIA_DEV_SERVER_PORT=<連接埠>`（驅動自己的
+  命令連接埠用 `FOLIA_DRIVER_PORT` 換，之後每條命令也帶上它），驅動在那個埠起自己的 Vite（`--strictPort`，被佔著就啟動失敗）
+  並讓 Electron 連它。
+- **開發模式會多開一個 DevTools 窗口**，`app.windows()` 第一個往往是 `devtools://`。
+  驅動按 URL 選 localhost 那個；`windows` 裡帶 `*` 的是當前目標。
+- **`main-eval` 拿不到 `electron/main.cjs` 裡的模組級變數**（`store`、`aiCredentials` 等）。
+  讀寫設定走渲染層：`eval "window.electron.getSettings()"` / `window.electron.saveSettings(key, value)`。
+- **介面語言預設跟系統**（本機是中文），`click-text` 依賴文案。要穩定的英文標籤用 `serve --lang en`；
+  英文介面裡仍有個別描述是中文，屬於現有文案缺口，不是驅動問題。
+- **全新 profile 沒有 AI 金鑰**，啟動後會彈「主題生成已切換為封面取色」提示；線上音樂 provider 未登入，
+  `console` 里有 KuGou 502 之類的告警。這些是預期噪音。
+- **`test-results/` 會被 Playwright 測試清空**，profile 和截圖都是臨時的，`--keep-profile` 只是盡力而為。
 
 ## Troubleshooting
 
-- **`port 9230 is busy`**：已有驱动在跑（同一时间只能跑一个，第二个会在清空 profile 之前就退出），先发 `quit`。
-- **`driver is not running on 127.0.0.1:9230`**（退出码 2）：`serve` 没起来或已退出，看后台任务输出。
-- **vitest 报 `Cannot find package 'vitest'`**：`node_modules` 是空的，先 `npm ci --ignore-scripts`。
+- **`port 9230 is busy`**：已有驅動在跑（同一時間只能跑一個，第二個會在清空 profile 之前就退出），先發 `quit`。
+- **`driver is not running on 127.0.0.1:9230`**（退出碼 2）：`serve` 沒起來或已退出，看後臺任務輸出。
+- **vitest 報 `Cannot find package 'vitest'`**：`node_modules` 是空的，先 `npm ci --ignore-scripts`。

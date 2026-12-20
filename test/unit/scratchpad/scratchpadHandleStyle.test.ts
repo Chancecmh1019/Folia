@@ -10,7 +10,7 @@ import { decompressConfig } from '@/utils/appearanceCodec';
 import { scratchpadShapeClipPath, scratchpadShapePath, scratchpadShapePolygons } from '@/components/app/scratchpad/scratchpadLook';
 
 // test/unit/scratchpad/scratchpadHandleStyle.test.ts
-// 速记簿悬浮标签的样式设置：只认四种、存进本机、随外观配置导出导入（短码 sphs）；以及三页几何体的形状。
+// 速記簿懸浮標籤的樣式設定：只認四種、存進本機、隨外觀配置匯出匯入（短碼 sphs）；以及三頁幾何體的形狀。
 
 afterEach(() => {
     useScratchpadSettingsStore.getState().setHandleStyle('strip');

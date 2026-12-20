@@ -3,11 +3,11 @@ import { ChevronRight, ListMusic, RotateCcw, Volume2 } from 'lucide-react';
 import type { PonderSurfaceDeclarations } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/settings/controlBarSettings.surface.tsx
-// 设置里管底部控制条的两块：进度条按钮的摆放编辑器，和「控制栏」那一组。
+// 設定裡管底部控制條的兩塊：進度條按鈕的擺放編輯器，和「控制欄」那一組。
 
 /**
- * 进度条按钮的摆放编辑器（设置 · 播放页）：上面是缩小的胶囊（浮岛一排在上，进度条和右侧两个槽位在下），
- * 下面是没摆出去的控件。两个槽位画成带记号的方格（data-ponder-picker-field）。
+ * 進度條按鈕的擺放編輯器（設定 · 播放頁）：上面是縮小的膠囊（浮島一排在上，進度條和右側兩個槽位在下），
+ * 下面是沒擺出去的控制元件。兩個槽位畫成帶記號的方格（data-ponder-picker-field）。
  */
 const PickerContents: React.FC<{ line: string; outline: string; accent: string }> = ({ line, outline, accent }) => (
     <div className="absolute inset-0 flex flex-col justify-center gap-[8%] px-[8%] py-[8%]">
@@ -34,7 +34,7 @@ const PickerContents: React.FC<{ line: string; outline: string; accent: string }
     </div>
 );
 
-/** 一行左边的名字和它下面那句说明。 */
+/** 一行左邊的名字和它下面那句說明。 */
 const RowLabel: React.FC<{ line: string; width: string; note?: boolean }> = ({ line, width, note }) => (
     <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="h-1.5 rounded-full" style={{ width, backgroundColor: line, opacity: 0.95 }} />
@@ -43,10 +43,10 @@ const RowLabel: React.FC<{ line: string; width: string; note?: boolean }> = ({ l
 );
 
 /**
- * 设置 · 播放页里的「控制栏」那一组，一张卡四行：自动隐藏控制栏（开关）；底部组件高度（复位的小图标
- * 和一条滑杆）；在播放页拖动调整（点这一行，右端一个箭头）；进度条按钮（右端「恢复默认」，下面一块缩小的胶囊）。
+ * 設定 · 播放頁裡的「控制欄」那一組，一張卡四行：自動隱藏控制欄（開關）；底部元件高度（復位的小圖示
+ * 和一條滑桿）；在播放頁拖動調整（點這一行，右端一個箭頭）；進度條按鈕（右端「恢復預設」，下面一塊縮小的膠囊）。
  *
- * 教程讲的是中间那两行：滑杆直接定高度，点「在播放页拖动调整」那一行把控制条变成可以拖的东西。
+ * 教程講的是中間那兩行：滑桿直接定高度，點「在播放頁拖動調整」那一行把控制條變成可以拖的東西。
  */
 const BottomUiSettingsContents: React.FC<{ line: string; outline: string; accent: string }> = ({ line, outline, accent }) => (
     <div data-ponder-bottom-ui-settings className="absolute inset-0 flex flex-col px-[5%] py-[4%]">

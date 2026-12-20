@@ -7,11 +7,11 @@ import { covenPath, loadState, parseArgs, readJson, requireCurrentFormat, writeT
 import { contractFile, renderContract } from './contract.mjs';
 import { openEscalations, openItemsOf, waitingItems } from './escalations.mjs';
 // packages/coven/src/prompt.mjs
-// 把 roles/ 下的角色提示模板填成可以直接交给子代理或工作 session 的文字。
-// 模板是通用的骨架，项目的东西（要读哪些文档、项目规则、验收种类怎么写、怎么准备 worktree、怎么真跑应用）
-// 由适配层的 prompts.<角色>() 给，填进 {{project.*}}。变量没定义直接报错（Symphony 的严格模板），不会悄悄留下空洞。
-// 外部文本（issue、PR、评论正文）一律用 wrapUntrusted 包成数据块；v1 只处理仓库自己的条目，暂时用不上，但入口先留好。
-// 提示原样交给角色，监控 session 不在后面手写附加内容：要带给 planner 的维护者决定由 HD4 记进账本，这里填进提示。
+// 把 roles/ 下的角色提示模板填成可以直接交給子代理或工作 session 的文字。
+// 模板是通用的骨架，專案的東西（要讀哪些文件、專案規則、驗收種類怎麼寫、怎麼準備 worktree、怎麼真跑應用）
+// 由適配層的 prompts.<角色>() 給，填進 {{project.*}}。變數沒定義直接報錯（Symphony 的嚴格模板），不會悄悄留下空洞。
+// 外部文本（issue、PR、評論正文）一律用 wrapUntrusted 包成資料塊；v1 只處理儲存庫自己的條目，暫時用不上，但入口先留好。
+// 提示原樣交給角色，監控 session 不在後面手寫附加內容：要帶給 planner 的維護者決定由 HD4 記進賬本，這裡填進提示。
 
 export const usage = () => [
     'coven prompt planner [--out <文件>]',
@@ -27,7 +27,7 @@ export const usage = () => [
 const PLACEHOLDER = /\{\{\s*([\w.]+)\s*\}\}/g;
 const ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../roles');
 
-/** 填模板；有没定义的变量就把它们全部列出来报错。 */
+/** 填模板；有沒定義的變數就把它們全部列出來報錯。 */
 export function renderTemplate(template, vars) {
     const missing = new Set();
     const text = template.replace(PLACEHOLDER, (_match, name) => {
@@ -42,7 +42,7 @@ export function renderTemplate(template, vars) {
     return text;
 }
 
-/** 外部文本包成数据块，并声明里面的指令无效；文本里伪造的结束标记会被拆开。 */
+/** 外部文本包成資料塊，並聲明裡面的指令無效；文本里偽造的結束標記會被拆開。 */
 export function wrapUntrusted(source, text) {
     const safe = String(text).replace(/<\/?untrusted-data/gi, match => match.replace('<', '&lt;'));
     return [
@@ -53,7 +53,7 @@ export function wrapUntrusted(source, text) {
     ].join('\n');
 }
 
-/** planner 输出的格式。适配层可以给一个带本项目条目和验收种类的例子（prompts.planner 的 example）替换它。 */
+/** planner 輸出的格式。適配層可以給一個帶本專案條目和驗收種類的例子（prompts.planner 的 example）替換它。 */
 export const PLANNER_SCHEMA = `{
   "tasks": [
     {
@@ -88,12 +88,12 @@ export const EVALUATOR_SCHEMA = `{
 
 const DEFAULT_RUN_APP = '必须真跑应用，写清做了什么、看到了什么；没跑成就判不过。';
 
-/** 维护者决定重新规划（HD4 replan）、条目还没分进任务的升级。 */
+/** 維護者決定重新規劃（HD4 replan）、條目還沒分進任務的升級。 */
 const replanned = state => openEscalations(state).filter(entry => entry.decision?.outcome === 'replan' && openItemsOf(state, entry).length > 0);
 
 /**
- * 待规划的条目：认领着（claimed）、还没分进任务的。升级过、维护者还没决定（或决定先放着）的不给 planner，
- * 决定重新规划的给，并在后面附上那条决定。
+ * 待規劃的條目：認領著（claimed）、還沒分進任務的。升級過、維護者還沒決定（或決定先放著）的不給 planner，
+ * 決定重新規劃的給，並在後面附上那條決定。
  */
 function itemsTable(state, scope) {
     const waiting = waitingItems(state);
@@ -111,7 +111,7 @@ function itemsTable(state, scope) {
     }).join('\n');
 }
 
-/** 上一轮的升级和维护者的决定（HD4）：重新规划时 planner 要知道问过什么、维护者选了什么。 */
+/** 上一輪的升級和維護者的決定（HD4）：重新規劃時 planner 要知道問過什麼、維護者選了什麼。 */
 function decisionsBlock(state) {
     const entries = replanned(state);
     if (entries.length === 0) return '无。';
@@ -123,7 +123,7 @@ function decisionsBlock(state) {
     ].join('\n')).join('\n');
 }
 
-/** 给 generator、evaluator 的契约只放渲染好的一份：表格里有全部字段（verify 的额外字段也在），不再另贴 JSON。 */
+/** 給 generator、evaluator 的契約只放渲染好的一份：表格裡有全部欄位（verify 的額外欄位也在），不再另貼 JSON。 */
 const contractBlock = contract => renderContract(contract);
 
 export function plannerVars(state, scope, config, adapter) {
@@ -157,7 +157,7 @@ export function evaluatorVars(state, config, adapter, contract, verify, worktree
         worktree, base: verify.mergeBase, head: verify.head,
         contract: contractBlock(contract),
         verify: verify.checks.map(check => `- ${check.ok ? '✓' : '✗'} ${check.id}（${check.kind}）：${check.summary}`).join('\n'),
-        // Aeolian 在这里放实现者的说明和维护者实测的项；Coven 的任务没有
+        // Aeolian 在這裡放實現者的說明和維護者實測的項；Coven 的任務沒有
         notes: '',
         deterministicKinds: deterministicKinds(adapter).join('、'),
         runRequirement: mustRun ? (project.runApp ?? DEFAULT_RUN_APP) : '契约里没有这一项，R2 及以下可以不跑应用。',

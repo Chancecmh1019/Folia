@@ -9,20 +9,20 @@ import {
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetId } from '../../../../types/ponder';
 
 // src/components/ponder/targets/panel/sidePanelShared.ts
-// 右侧控制面板那一族目标共用的锚点和场景形状。
+// 右側控制面板那一族目標共用的錨點和場景形狀。
 //
-// 文件名刻意不是 *.target.ts：注册表用 import.meta.glob('./targets/**/*.target.ts') 收目标，
-// 共用件混进去会被当成一个缺 default export 的目标而直接抛错。
+// 檔名刻意不是 *.target.ts：登入檔用 import.meta.glob('./targets/**/*.target.ts') 收目標，
+// 共用件混進去會被當成一個缺 default export 的目標而直接拋錯。
 //
-// 为什么是一族而不是一个目标：面板里真正需要解释的东西彼此没有关系 —— 封面下面那一行是
-// 几个不相干的动作，几个标签页各是一整套设置。全部塞进一个目标，用户悬停在队列标签上
-// 得到的是从封面讲起的六章；拆开之后，指哪儿讲哪儿。
+// 為什麼是一族而不是一個目標：面板裡真正需要解釋的東西彼此沒有關係 —— 封面下面那一行是
+// 幾個不相干的動作，幾個標籤頁各是一整套設定。全部塞進一個目標，使用者懸停在佇列標籤上
+// 得到的是從封面講起的六章；拆開之後，指哪兒講哪兒。
 
-/** 面板本身。几何和 sidePanel.surface.tsx 画的那块是同一组数。 */
+/** 面板本身。幾何和 sidePanel.surface.tsx 畫的那塊是同一組數。 */
 export const sidePanelAnchor = {
     kind: 'synthetic',
-    // aspect 是这张图的 540 ÷ 360：真实面板宽 360，高度跟着内容走，封面页 512、控制页 535。
-    // 不锁比例的话，宽屏上按宽度定尺寸的正方形封面会长到压住按高度定位的那一行动作。
+    // aspect 是這張圖的 540 ÷ 360：真實面板寬 360，高度跟著內容走，封面頁 512、控制頁 535。
+    // 不鎖比例的話，寬屏上按寬度定尺寸的正方形封面會長到壓住按高度定位的那一行動作。
     rect: { left: 0.5, top: 0.10, width: 0.32, height: 0.62, aspect: 1.5, anchorX: 'center' },
     role: 'surface',
     surfaceKind: 'side-panel',
@@ -34,8 +34,8 @@ const region = (from: string, rect: PonderRelativeRect, labelKey: string): Ponde
 );
 
 /**
- * 面板结构：封面页上的大封面和它下面的歌名歌手专辑；别的页顶上那一行、当前这一页的内容；
- * 以及最底下那排标签。
+ * 面板結構：封面頁上的大封面和它下面的歌名歌手專輯；別的頁頂上那一行、當前這一頁的內容；
+ * 以及最底下那排標籤。
  */
 export const SIDE_PANEL_ANCHORS = {
     panel: sidePanelAnchor,
@@ -46,7 +46,7 @@ export const SIDE_PANEL_ANCHORS = {
     tabs: region('panel', G.tabs, 'ponder.anchors.sidePanel.tabs'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 结构锚点加封面页那一行动作。五件各自一个锚点，才指得到「星形那颗」。 */
+/** 結構錨點加封面頁那一行動作。五件各自一個錨點，才指得到「星形那顆」。 */
 export const SIDE_PANEL_COVER_ANCHORS = {
     ...SIDE_PANEL_ANCHORS,
     coverActions: region('panel', G.actions, 'ponder.anchors.sidePanel.coverActions'),
@@ -57,13 +57,13 @@ export const SIDE_PANEL_COVER_ANCHORS = {
     coverSettings: region('coverActions', A.settings, 'ponder.anchors.sidePanel.coverSettings'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 标签排里的哪一格：封面、来源、控制、播放列表、账户。 */
+/** 標籤排裡的哪一格：封面、來源、控制、播放列表、賬戶。 */
 export type SidePanelTab = keyof typeof T;
 
-/** 那一格的中心在整排的哪里（0..1）。光标点一格标签时落在这里。 */
+/** 那一格的中心在整排的哪裡（0..1）。游標點一格標籤時落在這裡。 */
 export const sidePanelTabCenterX = (tab: SidePanelTab): number => T[tab].left + T[tab].width / 2;
 
-/** 来源页里的几块，坐标系是 body。 */
+/** 來源頁裡的幾塊，座標系是 body。 */
 export const SIDE_PANEL_SOURCE_ANCHORS = {
     ...SIDE_PANEL_ANCHORS,
     sourceLyrics: region('body', S.lyrics, 'ponder.anchors.sidePanel.sourceLyrics'),
@@ -74,7 +74,7 @@ export const SIDE_PANEL_SOURCE_ANCHORS = {
     sourceFileDialog: region('body', S.fileDialog, 'ponder.anchors.sidePanel.sourceFileDialog'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 控制页里歌词样式那一行、它中间那颗按钮，以及点开之后弹出来的那一格图。 */
+/** 控制頁裡歌詞樣式那一行、它中間那顆按鈕，以及點開之後彈出來的那一格圖。 */
 export const SIDE_PANEL_CONTROLS_ANCHORS = {
     ...SIDE_PANEL_ANCHORS,
     modeRow: region('body', C.modeRowVisualizer, 'ponder.anchors.sidePanel.modeRow'),
@@ -83,7 +83,7 @@ export const SIDE_PANEL_CONTROLS_ANCHORS = {
     modeListFooter: region('body', C.modeListFooter, 'ponder.anchors.sidePanel.modeListFooter'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 电台页里那几块。私人 FM 打开时，队列那一格整格换成它。 */
+/** 電臺頁裡那幾塊。私人 FM 開啟時，佇列那一格整格換成它。 */
 export const SIDE_PANEL_FM_ANCHORS = {
     ...SIDE_PANEL_ANCHORS,
     fmMode: region('body', F.modeChip, 'ponder.anchors.sidePanel.fmMode'),
@@ -93,11 +93,11 @@ export const SIDE_PANEL_FM_ANCHORS = {
 } satisfies Record<string, PonderAnchorSource>;
 
 /**
- * 一个标签页的教程：点到那一格、换过去，然后讲这一页是什么、里面有什么。
+ * 一個標籤頁的教程：點到那一格、換過去，然後講這一頁是什麼、裡面有什麼。
  *
- * 每个标签页各自一个目标，所以这里只产出一章 —— 用户是悬停在那一格上问「这页是什么」，
- * 不是来看四页连播的。detailAnchor 是第二句指着的那一块：一般是这一页的内容，
- * 封面页没有内容区，指的是封面下面那几行字。
+ * 每個標籤頁各自一個目標，所以這裡只產出一章 —— 使用者是懸停在那一格上問「這頁是什麼」，
+ * 不是來看四頁連播的。detailAnchor 是第二句指著的那一塊：一般是這一頁的內容，
+ * 封面頁沒有內容區，指的是封面下面那幾行字。
  */
 export const sidePanelTabScene = (
     id: string,
@@ -130,7 +130,7 @@ export const sidePanelTabScene = (
     ],
 });
 
-/** 每个标签页目标都指回整块面板和相邻的那几页。 */
+/** 每個標籤頁目標都指回整塊面板和相鄰的那幾頁。 */
 export const sidePanelTabRelatedIds = (self: PonderTargetId): PonderTargetId[] => (
     ([
         'side-panel',

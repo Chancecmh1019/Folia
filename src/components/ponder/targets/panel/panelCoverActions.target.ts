@@ -2,18 +2,18 @@ import { SIDE_PANEL_COVER_ANCHORS } from './sidePanelShared';
 import type { PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/panel/panelCoverActions.target.ts
-// 控制面板封面页上，歌名下面那一行按钮。
+// 控制面板封面頁上，歌名下面那一行按鈕。
 //
-// 这一行一直在，不用悬停，但五件事彼此没有关系：喜欢、加入歌单、回到这份队列的来处，
-// 以及右端回到首页、打开设置。其中两件时有时无（来源不支持歌单；队列不来自某张歌单），
-// 一句「这首歌的操作」既漏掉了右端那两条离开面板的路，也讲不出它们为什么有时不在。
+// 這一行一直在，不用懸停，但五件事彼此沒有關係：喜歡、加入歌單、回到這份佇列的來處，
+// 以及右端回到首頁、開啟設定。其中兩件時有時無（來源不支援歌單；佇列不來自某張歌單），
+// 一句「這首歌的操作」既漏掉了右端那兩條離開面板的路，也講不出它們為什麼有時不在。
 //
-// 单独成一个目标而不是并进 side-panel：用户是指着封面问「这下面是什么」的，
-// 而不是想从头看一遍面板结构。
+// 單獨成一個目標而不是並進 side-panel：使用者是指著封面問「這下面是什麼」的，
+// 而不是想從頭看一遍面板結構。
 
 const anchors = SIDE_PANEL_COVER_ANCHORS;
 
-/** 第一章：这一行在哪，以及左边三件 —— 对这首歌做的事。 */
+/** 第一章：這一行在哪，以及左邊三件 —— 對這首歌做的事。 */
 const songActions: PonderSceneScript = {
     id: 'panel-cover-actions-reveal',
     titleKey: 'ponder.scenes.panelCoverActionsReveal',
@@ -56,7 +56,7 @@ const songActions: PonderSceneScript = {
     ],
 };
 
-/** 第二章：右端那两颗 —— 离开面板的两条路。 */
+/** 第二章：右端那兩顆 —— 離開面板的兩條路。 */
 const rightEnd: PonderSceneScript = {
     id: 'panel-cover-actions-right',
     titleKey: 'ponder.scenes.panelCoverActionsRight',
@@ -87,7 +87,7 @@ export default {
     category: 'playback',
     summaryKey: 'ponder.summaries.panel_cover_actions',
     hoverSelector: '[data-ponder-panel-artwork]',
-    // 封面整块都在面板选择器里，深度相同的情况不会出现；priority 用来保证嵌套关系稳定。
+    // 封面整塊都在面板選擇器裡，深度相同的情況不會出現；priority 用來保證巢狀關係穩定。
     priority: 1,
     relatedTargetIds: ['side-panel', 'panel-cover-tab'],
     scenes: [songActions, rightEnd],

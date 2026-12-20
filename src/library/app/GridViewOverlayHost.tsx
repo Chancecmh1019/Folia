@@ -70,29 +70,29 @@ import LibrarySuiteStageSlot from './LibrarySuiteStageSlot';
 
 // src/library/app/GridViewOverlayHost.tsx
 // Hosts the GridView overlay outside Grid3D so it can be opened/restored independently.
-// R3 起集合层与歌手页经 registry 解析：当前选中的 suite 实现了就由它渲染，否则回退默认 suite（grid）。
-// 宿主只交出契约里的输入（core/suite/suite.contract）；网格专属的转场（移形换影的入场计划、返回时的测量、
-// 常驻的转场层）由网格 entry 的 transitions 提供，宿主不再直接 import 任何 suite。
-// B1 起还挂生效 suite 的常驻舞台（manifest 的 stage，见 LibrarySuiteStageSlot）：当前层归带 stage 的 suite 时
-// 不垫背景板、不藏首页（规则在 core/suite/libraryStage）；grid / TUI 没有 stage，行为不变。
+// R3 起集合層與歌手頁經 registry 解析：當前選中的 suite 實現了就由它渲染，否則回退預設 suite（grid）。
+// 宿主只交出契約裡的輸入（core/suite/suite.contract）；網格專屬的轉場（移形換影的入場計劃、返回時的測量、
+// 常駐的轉場層）由網格 entry 的 transitions 提供，宿主不再直接 import 任何 suite。
+// B1 起還掛生效 suite 的常駐舞臺（manifest 的 stage，見 LibrarySuiteStageSlot）：當前層歸帶 stage 的 suite 時
+// 不墊背景板、不藏首頁（規則在 core/suite/libraryStage）；grid / TUI 沒有 stage，行為不變。
 //
-// 返回的语义（P4.5，同一个手势在每套 suite 里含义相同）：
-// - 返回按钮 = 完成（onDone）：清掉这一层的浏览会话，让每套 suite 忘掉这一层的布局记录，再返回；
-// - Escape 与浏览器后退 = 离开但保留（onBack / popstate）。
-// 两条返回路径都只让渲染这一层的 suite 跑一次 beforeBack：应用内返回在这里先跑，再走历史后退；浏览器后退
-// 不经过这里，由导航 store 在 popstate 弹栈之前通知（subscribeCollectionPop），界面那时还是返回前的样子。
-// N1 起「进入的正好是上一层」（歌手 ↔ 专辑来回点，折成一次返回）与面包屑跳层（onPopTo）也是弹栈：导航层走浏览器
-// 历史退回，beforeBack 同样由弹栈通知跑一次；这两条路径在宿主这里都不跑 beforePush / beforeBack。
+// 返回的語義（P4.5，同一個手勢在每套 suite 裡含義相同）：
+// - 返回按鈕 = 完成（onDone）：清掉這一層的瀏覽會話，讓每套 suite 忘掉這一層的佈局記錄，再返回；
+// - Escape 與瀏覽器後退 = 離開但保留（onBack / popstate）。
+// 兩條返回路徑都只讓渲染這一層的 suite 跑一次 beforeBack：應用內返回在這裡先跑，再走歷史後退；瀏覽器後退
+// 不經過這裡，由導航 store 在 popstate 彈棧之前通知（subscribeCollectionPop），介面那時還是返回前的樣子。
+// N1 起「進入的正好是上一層」（歌手 ↔ 專輯來回點，折成一次返回）與麵包屑跳層（onPopTo）也是彈棧：導航層走瀏覽器
+// 歷史退回，beforeBack 同樣由彈棧通知跑一次；這兩條路徑在宿主這裡都不跑 beforePush / beforeBack。
 
-// suite 的切换浮层：懒加载、且只在 DEV 下引用，生产包不受影响（生产构建里也只有一套 suite）。
+// suite 的切換浮層：懶載入、且只在 DEV 下引用，生產包不受影響（生產建置裡也只有一套 suite）。
 const DevLibraryRendererSwitch = import.meta.env.DEV ? React.lazy(() => import('./DevLibraryRendererSwitch')) : null;
 const HAS_SUITE_CHOICE = hasLibrarySuiteChoice();
-/** 在首页上切 suite 时交给 switchLibrarySuite 的会话 key（首页没有集合浏览会话，冲刷什么都不做）。 */
+/** 在首頁上切 suite 時交給 switchLibrarySuite 的會話 key（首頁沒有集合瀏覽會話，沖刷什麼都不做）。 */
 const HOME_SUITE_SESSION_KEY = LIBRARY_HOME_SESSION_KEY;
-// 声明了转场层的 suite：常驻渲染，只有当前负责集合层的那套收到 enabled。
+// 聲明瞭轉場層的 suite：常駐渲染，只有當前負責集合層的那套收到 enabled。
 const SUITE_OVERLAYS = listLibrarySuiteOverlays();
 
-/** 导航快照 → 交给 suite 的导航上下文（转场钩子与 stage 共用一种形状；B11 起带上每一层的面包屑）。 */
+/** 導航快照 → 交給 suite 的導航上下文（轉場鉤子與 stage 共用一種形狀；B11 起帶上每一層的麵包屑）。 */
 const toNavigationContext = (snapshot: CollectionNavigationSnapshot | null): LibraryNavigationContext => {
     const depth = snapshot?.stack.length ?? 0;
     return {
@@ -103,7 +103,7 @@ const toNavigationContext = (snapshot: CollectionNavigationSnapshot | null): Lib
     };
 };
 
-/** 导航发生之前的栈状态，交给 suite 的转场钩子。 */
+/** 導航發生之前的棧狀態，交給 suite 的轉場鉤子。 */
 const readNavigationContext = (): LibraryNavigationContext => (
     toNavigationContext(useCollectionNavigationStore.getState().snapshot)
 );
@@ -112,7 +112,7 @@ type GridViewOverlayHostProps = {
     surfaceProps: HomeSurfaceProps;
     onOpenCollection: (collection: GridViewCollectionDescriptor) => void;
     onPushCollection: (collection: GridViewCollectionDescriptor) => void;
-    /** 跳到导航栈第 depth 层（保留的层数，0 为整个关掉）；交给 surface 的 onPopTo。 */
+    /** 跳到導航棧第 depth 層（保留的層數，0 為整個關掉）；交給 surface 的 onPopTo。 */
     onPopCollectionTo: (depth: number) => void;
     onBackCollection: () => void;
     isInteractive?: boolean;
@@ -149,7 +149,7 @@ const resolveLocalCollectionCoverUrlFromTracks = (
     });
 
     if (!preferredSong) {
-        // 没有带封面的本地歌（Folia 聚合歌单里全是别的来源的歌时）：用第一首带封面的条目的那张。
+        // 沒有帶封面的本地歌（Folia 聚合歌單裡全是別的來源的歌時）：用第一首帶封面的條目的那張。
         return tracks.flatMap(track => (track.localRef ? [] : getSongCoverUrl(track) || []))[0];
     }
 
@@ -171,7 +171,7 @@ const resolveLiveLocalCollection = (
     catalog: LibraryLocalCatalogSnapshot,
     t: TFunction,
     language: string,
-    /** 这张歌单读出来的全部条目（打开着的那一张）；还没读到是 null，这时先用摘要里有的。 */
+    /** 這張歌單讀出來的全部條目（開啟著的那一張）；還沒讀到是 null，這時先用摘要裡有的。 */
     content: FoliaPlaylist | null,
 ): LocalGridViewCollectionDescriptor | null => {
     if (!collection.playlistId) {
@@ -187,8 +187,8 @@ const resolveLiveLocalCollection = (
         return null;
     }
 
-    // songIds 只是歌单里的本地歌（自定义封面对话框、自动封面用）；歌单本身混着各个来源，首数按全部条目算。
-    // 条目读到之前用摘要里记着的那一小段本地歌和条目数。
+    // songIds 只是歌單裡的本地歌（自定義封面對話方塊、自動封面用）；歌單本身混著各個來源，首數按全部條目算。
+    // 條目讀到之前用摘要裡記著的那一小段本地歌和條目數。
     const loaded = content?.id === playlist.id ? content : null;
     const validSongIds = new Set(surfaceProps.localSongs.map(song => song.id));
     const localSongIds = loaded ? getFoliaPlaylistLocalSongIds(loaded) : playlist.coverLocalSongIds ?? [];
@@ -200,7 +200,7 @@ const resolveLiveLocalCollection = (
         songIds,
         trackCount: (loaded ? loaded.entries.length : playlist.entryCount) - (localSongIds.length - songIds.length),
         isVirtual: playlist.isFavorite,
-        // 转存来的歌单在详情里写明出处（来自哪张、上次更新时间、现在改由谁播放）。
+        // 轉存來的歌單在詳情裡寫明出處（來自哪張、上次更新時間、現在改由誰播放）。
         ...(playlist.origin ? { description: describeFoliaProvenance(playlist.origin, t, language) } : {}),
     };
 };
@@ -221,18 +221,18 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
     const localLibraryCatalog = surfaceProps.localLibraryCatalog;
     const selectedCollection = getActiveGridViewCollection(collectionSnapshot);
     const suiteId = useLibrarySuiteStore(state => state.suite);
-    // 集合层与歌手页都由选中的 suite 渲染（它没实现那个 surface 时回退网格；P4.3 起 TUI 也实现了歌手页）。
+    // 集合層與歌手頁都由選中的 suite 渲染（它沒實現那個 surface 時回退網格；P4.3 起 TUI 也實現了歌手頁）。
     const collectionSurface = resolveLibrarySurface('collection', suiteId);
     const artistSurface = resolveLibrarySurface('artist', suiteId);
-    // 转场属于渲染集合层的那套 suite：已经打开的看它所在的 surface；还在首页时看「将要打开的集合」由谁渲染
-    // （选中 TUI 时，首页卡片点开的集合是 TUI，不该起飞移形换影）。
+    // 轉場屬於渲染集合層的那套 suite：已經開啟的看它所在的 surface；還在首頁時看「將要開啟的集合」由誰渲染
+    // （選中 TUI 時，首頁卡片點開的集合是 TUI，不該起飛移形換影）。
     const transitionSurface: LibrarySurfaceId = selectedCollection?.type === 'artist' ? 'artist' : 'collection';
     const transitionOwner = transitionSurface === 'artist' ? artistSurface : collectionSurface;
-    // 背景板和转场启用状态由实际渲染这一层的 suite 解析；未声明背景板时使用中性淡入淡出。
+    // 背景板和轉場啟用狀態由實際渲染這一層的 suite 解析；未宣告背景板時使用中性淡入淡出。
     const backdrop = useLibraryBackdrop(transitionOwner.transitions?.backdrop);
     const activeTransitions = backdrop.enabled ? transitionOwner.transitions : undefined;
-    // 生效 suite 的 stage（B1；grid / TUI 没有，未知 id 回退 grid 也没有）。当前层由带 stage 的 suite 渲染时，
-    // 画面归 stage：不垫背景板、不藏首页。当前层回退到 grid 时与没有 stage 一样。
+    // 生效 suite 的 stage（B1；grid / TUI 沒有，未知 id 回退 grid 也沒有）。當前層由帶 stage 的 suite 渲染時，
+    // 畫面歸 stage：不墊背景板、不藏首頁。當前層回退到 grid 時與沒有 stage 一樣。
     const stage = resolveLibraryStage(suiteId);
     const layerPresentation = resolveLibraryLayerPresentation({
         hasOpenLayer: Boolean(selectedCollection),
@@ -268,10 +268,10 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
     const [organizingFolder, setOrganizingFolder] = useState<LocalGridViewCollectionDescriptor | null>(null);
     const [matchingSongId, setMatchingSongId] = useState<string | null>(null);
     const [coverEditingCollection, setCoverEditingCollection] = useState<LocalGridViewCollectionDescriptor | null>(null);
-    // 本地集合的自定义封面（键 → URL）：盖在下面由曲目推出来的自动封面上。
+    // 本地集合的自定義封面（鍵 → URL）：蓋在下面由曲目推出來的自動封面上。
     const localCollectionCoverUrls = useLocalCollectionCoverUrls();
     const selectedCollectionKey = collectionKey(selectedCollection);
-    // 打开着的是一张 Folia 聚合歌单：它的条目这时才读（摘要常驻，条目不常驻），关掉就放掉。
+    // 開啟著的是一張 Folia 聚合歌單：它的條目這時才讀（摘要常駐，條目不常駐），關掉就放掉。
     const openPlaylistId = selectedCollection && isLocalGridViewCollection(selectedCollection) ? selectedCollection.playlistId ?? null : null;
     const { playlist: openPlaylist, isLoaded: isOpenPlaylistLoaded, isFailed: isOpenPlaylistFailed } = useFoliaPlaylistContent(openPlaylistId);
     const refreshedSelectedCollection = useMemo(() => {
@@ -289,9 +289,9 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
 
         return resolveLiveLocalCollection(selectedCollection, surfaceProps, localLibraryCatalog, t, i18n.language, openPlaylist);
     }, [surfaceProps.localPlaylists, surfaceProps.localSongs, surfaceProps.playlists, localLibraryCatalog, selectedCollection, t, i18n.language, openPlaylist]);
-    // Navidrome 歌单的名字以刷新过的歌单列表为准：改名之后 refreshNavidromePlaylists 带回新名字，
-    // 不必就地改写导航栈里的描述（嵌套返回再进来也还是新名字）。单独一层 memo：别的来源不随歌单列表换新对象
-    // （本地集合的 effect 会清空这个列表，放进同一个 memo 会互相触发）。
+    // Navidrome 歌單的名字以重新整理過的歌單列表為準：改名之後 refreshNavidromePlaylists 帶回新名字，
+    // 不必就地改寫導航棧裡的描述（巢狀返回再進來也還是新名字）。單獨一層 memo：別的來源不隨歌單列表換新物件
+    // （本地集合的 effect 會清空這個列表，放進同一個 memo 會互相觸發）。
     const liveSelectedCollection = useMemo(() => {
         const collection = refreshedSelectedCollection;
         if (collection?.source !== 'navidrome' || collection.type !== 'playlist') return collection;
@@ -307,9 +307,9 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
             return liveSelectedCollection;
         }
 
-        // 设了自定义封面就用它（固定不变）；否则是由曲目推出来的自动封面。自动封面另外带着，画曲目的地方
-        // （Bravais 的专辑墙）用它：集合封面不影响集合里的歌。（自定义封面是 blob: 地址，getPersistentCoverUrl
-        // 不会把导航栈里带着的那张当成自动封面。）
+        // 設了自定義封面就用它（固定不變）；否則是由曲目推出來的自動封面。自動封面另外帶著，畫曲目的地方
+        // （Bravais 的專輯牆）用它：集合封面不影響集合裡的歌。（自定義封面是 blob: 地址，getPersistentCoverUrl
+        // 不會把導航棧裡帶著的那張當成自動封面。）
         const automaticCoverUrl = resolvedLocalCollectionCoverUrl || getPersistentCoverUrl(liveSelectedCollection.coverUrl);
         const coverUrl = resolveLocalCollectionCover(liveSelectedCollection, automaticCoverUrl, localCollectionCoverUrls);
 
@@ -320,29 +320,29 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
         };
     }, [liveSelectedCollection, localCollectionCoverUrls, resolvedLocalCollectionCoverUrl]);
 
-    // 本地集合的曲目在渲染期算好：放在 effect 里的话，新打开的网格第一帧会带着上一个集合的曲目。
-    // Folia 聚合歌单（描述带 playlistId）的曲目是歌单的全部条目，混着各个来源；别的本地集合按 songIds 从曲库里取。
+    // 本地集合的曲目在渲染期算好：放在 effect 裡的話，新開啟的網格第一幀會帶著上一個集合的曲目。
+    // Folia 聚合歌單（描述帶 playlistId）的曲目是歌單的全部條目，混著各個來源；別的本地集合按 songIds 從曲庫裡取。
     const localTracks = useMemo(() => {
         if (!liveSelectedCollection || !isLocalGridViewCollection(liveSelectedCollection)) return undefined;
         if (liveSelectedCollection.playlistId) {
-            // 条目还在读（或这一份是上一张歌单的）：先是空的，读到了再换上。
+            // 條目還在讀（或這一份是上一張歌單的）：先是空的，讀到了再換上。
             const playlist = openPlaylist?.id === liveSelectedCollection.playlistId ? openPlaylist : null;
             return (playlist ? resolveFoliaPlaylistTracks(playlist, surfaceProps.localSongs, localLibraryCatalog) : []) as UnifiedSong[];
         }
         return resolveLocalGridViewTracks(liveSelectedCollection, surfaceProps.localSongs, localLibraryCatalog) as UnifiedSong[];
     }, [liveSelectedCollection, localLibraryCatalog, openPlaylist, surfaceProps.localSongs]);
-    // 宿主持有集合资源，网格（以及别的 renderer）只订阅它：切换 renderer 不会重新请求。
-    // 宿主自己不订阅快照，所以分页到达不会让首页这棵大树重渲染。歌手页同理，见下面的 artistResource。
+    // 宿主持有集合資源，網格（以及別的 renderer）只訂閱它：切換 renderer 不會重新請求。
+    // 宿主自己不訂閱快照，所以分頁到達不會讓首頁這棵大樹重渲染。歌手頁同理，見下面的 artistResource。
     const collectionResource = useCollectionResource({
         descriptor: liveSelectedCollection && liveSelectedCollection.type !== 'artist' ? liveSelectedCollection : null,
         currentUserId: surfaceProps.user?.id,
         localTracks,
-        // Folia 歌单的条目还没读到：资源是加载中，不是「就绪的空歌单」（读失败了就不再等，按空的显示，错误在日志里）。
+        // Folia 歌單的條目還沒讀到：資源是載入中，不是「就緒的空歌單」（讀失敗了就不再等，按空的顯示，錯誤在日誌裡）。
         localTracksLoading: Boolean(liveSelectedCollection && isLocalGridViewCollection(liveSelectedCollection) && liveSelectedCollection.playlistId)
             && !isOpenPlaylistLoaded && !isOpenPlaylistFailed,
     });
-    // 歌手资源：宿主按导航栈里那一层的 collectionKey 持有（本地描述的 id 会在 catalog 就绪后改写，不拿它算 key），
-    // 本地歌手由宿主这一份 catalog 派生（歌手页不再自带第二个 catalog 实例）。宿主同样不订阅它的快照。
+    // 歌手資源：宿主按導航棧裡那一層的 collectionKey 持有（本地描述的 id 會在 catalog 就緒後改寫，不拿它算 key），
+    // 本地歌手由宿主這一份 catalog 派生（歌手頁不再自帶第二個 catalog 例項）。宿主同樣不訂閱它的快照。
     const artistLocalLibrary = useMemo(() => ({
         catalog: localLibraryCatalog,
         songs: surfaceProps.localSongs,
@@ -353,7 +353,7 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
         descriptor: isArtistSelected ? liveSelectedCollection : null,
         local: artistLocalLibrary,
     });
-    // 播放与入队的语义集中在端口里，网格与别的 renderer 共用。
+    // 播放與入隊的語義集中在端口裡，網格與別的 renderer 共用。
     // A collection page of tracks: what is played from it is said to be started there (the
     // navigation's descriptor of the page on show), so that "locate the playing song" knows
     // which page to come back to. An artist's page is no such page.
@@ -371,10 +371,10 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
         onOpenCollection(collection);
     }, [onOpenCollection]);
 
-    // 压栈 / 返回之前先让负责集合层的 suite 安排转场（网格：级联入场计划、反向移形换影，原先写在这里的
-    // 两段逻辑原样搬进了 suites/grid/transitions/gridHostTransitions）。
-    // 只有真的压栈才安排入场：要进入的正好是上一层时（N1 折叠紧邻往返）是一次返回，反向转场由弹栈通知跑；
-    // 就是当前这一层时什么都不发生，也不该留下一个没人用的入场计划。
+    // 壓棧 / 返回之前先讓負責集合層的 suite 安排轉場（網格：級聯入場計劃、反向移形換影，原先寫在這裡的
+    // 兩段邏輯原樣搬進了 suites/grid/transitions/gridHostTransitions）。
+    // 只有真的壓棧才安排入場：要進入的正好是上一層時（N1 摺疊緊鄰往返）是一次返回，反向轉場由彈棧通知跑；
+    // 就是當前這一層時什麼都不發生，也不該留下一個沒人用的入場計劃。
     const handlePushCollection = useCallback((col: GridViewCollectionDescriptor) => {
         const decision = resolveCollectionPush(useCollectionNavigationStore.getState().snapshot, col);
         if (decision.kind === 'push') {
@@ -383,8 +383,8 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
         onPushCollection(col);
     }, [activeTransitions, onPushCollection]);
 
-    // 应用内返回已经跑过 beforeBack 的那次弹栈（弹栈前的快照）：随后 history.back() 的 popstate 再通知时认出它、不重跑。
-    // 快照每次导航都是新对象，按引用比较；没等来通知（例如返回被忽略）也无妨，下一次弹栈的快照不会是它。
+    // 應用內返回已經跑過 beforeBack 的那次彈棧（彈棧前的快照）：隨後 history.back() 的 popstate 再通知時認出它、不重跑。
+    // 快照每次導航都是新物件，按引用比較；沒等來通知（例如返回被忽略）也無妨，下一次彈棧的快照不會是它。
     const armedBackRef = useRef<CollectionNavigationSnapshot | null>(null);
     const handleBackCollection = useCallback(() => {
         activeTransitions?.beforeBack?.(readNavigationContext());
@@ -392,8 +392,8 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
         onBackCollection();
     }, [activeTransitions, onBackCollection]);
 
-    // 浏览器后退（popstate 直接恢复历史里的栈，不经过上面的 handleBackCollection）：在 store 变化之前跑同一个
-    // beforeBack，网格的反向移形换影与卡片散开和应用内返回一样出现。
+    // 瀏覽器後退（popstate 直接恢復歷史裡的棧，不經過上面的 handleBackCollection）：在 store 變化之前跑同一個
+    // beforeBack，網格的反向移形換影與卡片散開和應用內返回一樣出現。
     const activeTransitionsRef = useRef(activeTransitions);
     activeTransitionsRef.current = activeTransitions;
     useEffect(() => subscribeCollectionPop((from) => {
@@ -431,9 +431,9 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
         const source = selectedCollection.source;
         const albumName = album?.name || '';
         const albumCoverUrl = album?.coverUrl;
-        // 点的是当前正在看的这张专辑时直接返回：不必再去解析 catalog（在线路径会发请求，
-        // 解析失败还会弹「目录不可用」，而用户只是点了自己在看的那张专辑）。解析之后再比一次
-        // 由 store 的 push 兜底 —— 那条才是所有分支都绕不过的不变式。
+        // 點的是當前正在看的這張專輯時直接返回：不必再去解析 catalog（線上路徑會發請求，
+        // 解析失敗還會彈「目錄不可用」，而使用者只是點了自己在看的那張專輯）。解析之後再比一次
+        // 由 store 的 push 兜底 —— 那條才是所有分支都繞不過的不變式。
         if (selectedCollection.type === 'album' && String(selectedCollection.id) === String(albumId)) {
             return;
         }
@@ -522,7 +522,7 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
 
         const source = selectedCollection.source;
         const artistName = artist?.name || String(artistId);
-        // 同上：歌手页的曲目卡片带着同一张歌手的入口，点它不该再压一层同样的歌手页。
+        // 同上：歌手頁的曲目卡片帶著同一張歌手的入口，點它不該再壓一層同樣的歌手頁。
         if (selectedCollection.type === 'artist' && String(selectedCollection.id) === String(artistId)) {
             return;
         }
@@ -602,7 +602,7 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
             return;
         }
 
-        // Folia 歌单的条目还没读到：曲目是空的不代表歌没了，等读到再判断。
+        // Folia 歌單的條目還沒讀到：曲目是空的不代表歌沒了，等讀到再判斷。
         if (liveSelectedCollection.playlistId && !(isOpenPlaylistLoaded && openPlaylist?.id === liveSelectedCollection.playlistId)) return;
 
         const resolvedTracks = localTracks ?? [];
@@ -648,10 +648,10 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
     }, [refreshNavidromePlaylists, selectedCollection]);
 
 
-    // 「完成」（任意 suite 的返回按钮）：清掉这一层的浏览会话，让每套 suite 忘掉这一层的布局记录，再返回。
-    // 键与 suite 用的会话键一致：歌手页是导航栈那一层的 collectionKey（= 歌手资源的 key），集合是显示用描述的
-    // collectionKey（本地集合在 catalog 就绪后可能换 id，两个都清）。先清再返回：正在离开的 TUI 卸载时想写回焦点，
-    // 会被会话的「代」挡住（core/shared/useLibraryBrowseSessionStore）。
+    // 「完成」（任意 suite 的返回按鈕）：清掉這一層的瀏覽會話，讓每套 suite 忘掉這一層的佈局記錄，再返回。
+    // 鍵與 suite 用的會話鍵一致：歌手頁是導航棧那一層的 collectionKey（= 歌手資源的 key），集合是顯示用描述的
+    // collectionKey（本地集合在 catalog 就緒後可能換 id，兩個都清）。先清再返回：正在離開的 TUI 解除安裝時想寫回焦點，
+    // 會被會話的「代」擋住（core/shared/useLibraryBrowseSessionStore）。
     const handleDoneCollection = useCallback(() => {
         const keys = new Set([selectedCollectionKey, collectionKey(displaySelectedCollection)].filter(Boolean));
         const sessions = useLibraryBrowseSessionStore.getState();
@@ -662,15 +662,15 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
         handleBackCollection();
     }, [displaySelectedCollection, handleBackCollection, selectedCollectionKey]);
 
-    // 来源动作（本地曲库、Navidrome、对话框、账户刷新）集中在变更端口里，只交给变更控制器；
-    // suite 不直接拿端口，所有变更都经控制器（能力判定、进行中标记与重复提交保护在那里）。
+    // 來源動作（本地曲庫、Navidrome、對話方塊、賬戶重新整理）集中在變更端口裡，只交給變更控制器；
+    // suite 不直接拿埠，所有變更都經控制器（能力判定、進行中標記與重複提交保護在那裡）。
     const mutationPort = useMemo(() => createLibraryMutationPort({
         surface: surfaceProps,
         t,
         dialogs: {
             editEntity: setEditingEntityId,
             editCover: setCoverEditingCollection,
-            // 排序编辑器要这张歌单的全部条目：打开时读一次（编辑器按草稿开始时的顺序核对，不跟着重读）。
+            // 排序編輯器要這張歌單的全部條目：開啟時讀一次（編輯器按草稿開始時的順序核對，不跟著重讀）。
             reorderPlaylist: (playlist) => {
                 void getFoliaPlaylist(playlist.id).then(content => setOrderingPlaylist(content)).catch((error: unknown) => {
                     console.error('[FoliaPlaylist] Failed to load a playlist for reordering', error);
@@ -682,8 +682,8 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
         navidromePlaylists: navidromePlaylistItems,
         refreshNavidromePlaylists,
     }), [surfaceProps, t, navidromePlaylistItems, refreshNavidromePlaylists]);
-    // 变更动作控制器：宿主按集合会话创建与释放，自己不订阅快照（不会因进行中的状态重渲染首页）。
-    // 交给集合 surface：网格与 TUI 都订阅它（换 suite 不重建，订阅状态、进行中的删除都留在这里）。
+    // 變更動作控制器：宿主按集合會話建立與釋放，自己不訂閱快照（不會因進行中的狀態重渲染首頁）。
+    // 交給集合 surface：網格與 TUI 都訂閱它（換 suite 不重建，訂閱狀態、進行中的刪除都留在這裡）。
     const collectionMutations = useCollectionMutations({
         descriptor: liveSelectedCollection && liveSelectedCollection.type !== 'artist' ? liveSelectedCollection : null,
         resource: collectionResource,
@@ -710,14 +710,14 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
     const matchingSong = matchingSongId
         ? surfaceProps.localSongs.find(song => song.id === matchingSongId)
         : undefined;
-    // 本地实体、歌曲信息、手动匹配这几个弹窗和首页层在同一个层叠上下文里，盖不过左边的速记簿：开着时让它藏起来。
+    // 本地實體、歌曲資訊、手動匹配這幾個彈窗和首頁層在同一個層疊上下文裡，蓋不過左邊的速記簿：開著時讓它藏起來。
     const isScratchpadCovered = Boolean(editingEntity || organizingFolder || matchingSong || orderingPlaylist);
     useEffect(() => {
         useScratchpadStore.getState().setCovered(isScratchpadCovered);
     }, [isScratchpadCovered]);
     useEffect(() => () => useScratchpadStore.getState().setCovered(false), []);
 
-    // 封面对话框列的是集合此刻的歌（导航栈里的描述可能落后于曲库，取刷新过的那一份）。
+    // 封面對話方塊列的是集合此刻的歌（導航棧裡的描述可能落後於曲庫，取重新整理過的那一份）。
     const coverEditingTarget = coverEditingCollection && liveSelectedCollection
         && isLocalGridViewCollection(liveSelectedCollection)
         && collectionKey(liveSelectedCollection) === collectionKey(coverEditingCollection)
@@ -730,9 +730,9 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
             .map(songId => songsById.get(songId))
             .filter((song): song is LocalSong => Boolean(song));
     }, [coverEditingTarget, surfaceProps.localSongs]);
-    // Folia 聚合歌单的「用一首歌的封面」列全部条目（别的来源的歌用存着的快照里的封面），不只是其中的本地歌。
+    // Folia 聚合歌單的「用一首歌的封面」列全部條目（別的來源的歌用存著的快照裡的封面），不只是其中的本地歌。
     const coverEditingCoverSongs = useMemo(() => {
-        // 封面对话框是从打开着的歌单里开的：条目用那一份。
+        // 封面對話方塊是從開啟著的歌單裡開的：條目用那一份。
         const playlist = coverEditingTarget?.playlistId && openPlaylist?.id === coverEditingTarget.playlistId ? openPlaylist : undefined;
         if (!playlist) return undefined;
         const songsById = new Map(surfaceProps.localSongs.map(song => [song.id, song]));
@@ -766,7 +766,7 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
             >
                 {isSurfaceMounted && children(openGridView, isInteractive && !selectedCollection)}
             </div>
-            {/* 生效 suite 的常驻舞台：首页之上、背景板与集合层之下；始终占这个位置，打开 / 关闭集合不重挂。 */}
+            {/* 生效 suite 的常駐舞臺：首頁之上、背景板與集合層之下；始終佔這個位置，開啟 / 關閉集合不重掛。 */}
             <LibrarySuiteStageSlot
                 stage={stage}
                 isInteractive={isInteractive}
@@ -796,8 +796,8 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
             </AnimatePresence>
             <AnimatePresence initial={false}>
                 {displaySelectedCollection && (
-                    // key 带上实际渲染它的 suite：切换 suite 时集合层换一个实例；两个都回退到网格的 suite 之间
-                    // 切换（例如歌手页）不重新挂载。Suspense 给 lazy 的 suite 组件用，即时组件不会挂起。
+                    // key 帶上實際渲染它的 suite：切換 suite 時集合層換一個例項；兩個都回退到網格的 suite 之間
+                    // 切換（例如歌手頁）不重新掛載。Suspense 給 lazy 的 suite 元件用，即時元件不會掛起。
                     displaySelectedCollection.type === 'artist' ? (
                         <React.Suspense key={`${artistSurface.suiteId}:${selectedCollectionKey}`} fallback={null}>
                             <ArtistSurface
@@ -847,8 +847,8 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
             {SUITE_OVERLAYS.map(({ suiteId: overlaySuiteId, Overlay }) => (
                 <Overlay key={overlaySuiteId} enabled={backdrop.enabled && transitionOwner.suiteId === overlaySuiteId} />
             ))}
-            {/* 首页上也有（切换的是首页 surface；没有集合会话要冲刷，用首页的固定 key）；歌手页上也有（P4.3 起 TUI 实现了歌手页，
-                冲刷的是这一层歌手页的会话——键与歌手资源的 key 相同）。 */}
+            {/* 首頁上也有（切換的是首頁 surface；沒有集合會話要衝刷，用首頁的固定 key）；歌手頁上也有（P4.3 起 TUI 實現了歌手頁，
+                沖刷的是這一層歌手頁的會話——鍵與歌手資源的 key 相同）。 */}
             {DevLibraryRendererSwitch && HAS_SUITE_CHOICE && (isInteractive || displaySelectedCollection) && (
                 <React.Suspense fallback={null}>
                     <DevLibraryRendererSwitch

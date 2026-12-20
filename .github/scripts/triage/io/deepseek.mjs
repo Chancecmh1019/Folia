@@ -1,6 +1,6 @@
 // .github/scripts/triage/io/deepseek.mjs
-// DeepSeek chat/completions 调用（OpenAI 兼容接口，JSON 输出模式）。
-// 每次运行共享一个调用预算，重试也计入预算；余额不足单独抛出，调用方据此全局降级并通知维护者。
+// DeepSeek chat/completions 呼叫（OpenAI 相容介面，JSON 輸出模式）。
+// 每次執行共享一個呼叫預算，重試也計入預算；餘額不足單獨丟擲，呼叫方據此全域性降級並通知維護者。
 
 export class LlmBudgetExceeded extends Error {}
 export class LlmInsufficientBalance extends Error {}
@@ -35,7 +35,7 @@ export function createDeepSeek({ apiKey, config, fetchImpl = fetch }) {
         usage.promptTokens += data.usage?.prompt_tokens ?? 0;
         usage.completionTokens += data.usage?.completion_tokens ?? 0;
         const content = data.choices?.[0]?.message?.content;
-        // JSON 模式偶尔返回空 content，按可重试处理。
+        // JSON 模式偶爾返回空 content，按可重試處理。
         if (!content || !content.trim()) return { retry: true, error: '空响应' };
         try {
             return { value: JSON.parse(content) };
@@ -44,7 +44,7 @@ export function createDeepSeek({ apiKey, config, fetchImpl = fetch }) {
         }
     }
 
-    // 发送一次对话并解析 JSON；可重试错误按退避重试，直到预算耗尽。
+    // 傳送一次對話並解析 JSON；可重試錯誤按退避重試，直到預算耗盡。
     async function completeJson(messages) {
         let lastError = null;
         for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt += 1) {

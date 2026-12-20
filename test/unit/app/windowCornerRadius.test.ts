@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { resolveWindowCornerRadius } from '../../../src/components/app/AppShell';
 
 // test/unit/app/windowCornerRadius.test.ts
-// 透明播放窗口的圆角半径跟宿主系统对齐：Windows 11 原生窗口圆角是 8px，其余平台沿用 18px。
+// 透明播放視窗的圓角半徑跟宿主系統對齊：Windows 11 原生視窗圓角是 8px，其餘平臺沿用 18px。
 
 describe('resolveWindowCornerRadius', () => {
     it('uses 8px on Windows to match the native window radius', () => {

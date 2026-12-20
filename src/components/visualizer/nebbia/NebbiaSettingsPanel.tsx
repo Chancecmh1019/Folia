@@ -22,11 +22,11 @@ import {
 } from './types';
 
 // src/components/visualizer/nebbia/NebbiaSettingsPanel.tsx
-// 雾笺的设置：最上面是窗外（选背景：街景、梦海流萤或共用背景，连同窗外画哪几样），然后是雾上写字（笔画、手写歪斜和变形、雾、片尾写曲名），字怎么出现、怎么消失、一句怎么构图（每种一个开关，开几种用几种），
-// 窗外（车、霓虹、聚光灯），窗外画哪几样在最上面那组（聚光灯、楼群、光斑、车灯、马路各一个开关，雨斜着、竖直或不下），渲染（分辨率，
-// 默认跟随全局）。用设置窗口的共用控件画成几组。
-// 窗外选了水族箱时多三个滑块（水母数量、大小、气泡多少），开关和雨换成水族箱的说法（同一组位，见 nebbiaAquaGlsl.ts）。
-// 前面雾玻璃上的水单独一组：雨窗（小雨点密度、大雨点大小）或凝露（冷凝水珠多少、大小、高光）；换窗外时玻璃换成那套的默认搭配。
+// 霧箋的設定：最上面是窗外（選背景：街景、夢海流螢或共用背景，連同窗外畫哪幾樣），然後是霧上寫字（筆畫、手寫歪斜和變形、霧、片尾寫曲名），字怎麼出現、怎麼消失、一句怎麼構圖（每種一個開關，開幾種用幾種），
+// 窗外（車、霓虹、聚光燈），窗外畫哪幾樣在最上面那組（聚光燈、樓群、光斑、車燈、馬路各一個開關，雨斜著、豎直或不下），渲染（解析度，
+// 預設跟隨全域性）。用設定視窗的共用控制元件畫成幾組。
+// 窗外選了水族箱時多三個滑塊（水母數量、大小、氣泡多少），開關和雨換成水族箱的說法（同一組位，見 nebbiaAquaGlsl.ts）。
+// 前面霧玻璃上的水單獨一組：雨窗（小雨點密度、大雨點大小）或凝露（冷凝水珠多少、大小、高光）；換窗外時玻璃換成那套的預設搭配。
 
 export const NEBBIA_APPEAR_LABEL_KEYS: Record<NebbiaAppearStyle, string> = {
     write: 'options.nebbiaAppearWrite',
@@ -64,9 +64,9 @@ const WINDOW_SLIDERS: SliderSpec[] = [
     ['spot', 'options.nebbiaSpot', 0.05, times],
     ['spotX', 'options.nebbiaSpotX', 0.01, percent],
 ];
-// 分辨率（#929）：原来窗外一组里的分辨率滑块换成共用的「跟随全局 / 指定倍数」；全屏着色器没有 MSAA，不出抗锯齿那行。
+// 解析度（#929）：原來窗外一組裡的解析度滑塊換成共用的「跟隨全域性 / 指定倍數」；全屏著色器沒有 MSAA，不出抗鋸齒那行。
 const RENDER_GROUP: SettingsGroupDef = { id: 'vis-nebbia-render', titleKey: 'options.lyricRenderSection' };
-/** 水族箱里车不颠：这条不显示。 */
+/** 水族箱裡車不顛：這條不顯示。 */
 const NOT_IN_AQUARIUM: readonly NebbiaNumberKey[] = ['bump'];
 const AQUA_WINDOW_SLIDERS = WINDOW_SLIDERS.filter(([key]) => !NOT_IN_AQUARIUM.includes(key));
 const AQUA_SLIDERS: SliderSpec[] = [
@@ -96,7 +96,7 @@ const FADE_GROUP: SettingsGroupDef = { id: 'vis-nebbia-fade', titleKey: 'options
 const LAYOUT_GROUP: SettingsGroupDef = { id: 'vis-nebbia-layouts', titleKey: 'options.nebbiaLayouts' };
 const SCENERY_GROUP: SettingsGroupDef = { id: 'vis-nebbia-scenery', titleKey: 'options.nebbiaScenery' };
 
-/** 开关组里打开或关掉一项，按 choices 的顺序排；全关了返回 null（最后一项关不掉）。 */
+/** 開關組裡開啟或關掉一項，按 choices 的順序排；全關了返回 null（最後一項關不掉）。 */
 const toggled = <T extends string>(choices: readonly T[], on: readonly T[], item: T, next: boolean): T[] | null => {
     const out = choices.filter(c => (c === item ? next : on.includes(c)));
     return out.length ? out : null;
@@ -112,9 +112,9 @@ const NebbiaSettingsPanel: React.FC<VisualizerSettingsPanelProps<NebbiaTuning>> 
     const resolved = tuning ?? DEFAULT_NEBBIA_TUNING;
     const drag = { onDragStart: onSliderPointerDown, onDragEnd: onSliderCommit };
     const aquarium = resolved.behind === 'aquarium';
-    // 播放页透明时窗外固定透出后面：提示换一句，说明这里选的只决定水珠里折射什么（开着原生模糊也算透明，和 App.tsx 的 isPlayerPageTransparent 一样）
+    // 播放頁透明時窗外固定透出後面：提示換一句，說明這裡選的只決定水珠裡折射什麼（開著原生模糊也算透明，和 App.tsx 的 isPlayerPageTransparent 一樣）
     const transparent = usePlayerChromeSettingsStore(state => state.transparentPlayerBackground || state.enablePlayerPageNativeBlur);
-    // 开关和雨的文案：水族箱换一套说法
+    // 開關和雨的文案：水族箱換一套說法
     const sceneryKey = aquarium ? 'options.nebbiaAquaScenery' : 'options.nebbiaScenery';
     const rainKey = aquarium ? 'options.nebbiaAquaRain' : 'options.nebbiaRain';
     const sliders = (specs: SliderSpec[]) => specs.map(([key, labelKey, step, format]) => (
@@ -130,7 +130,7 @@ const NebbiaSettingsPanel: React.FC<VisualizerSettingsPanelProps<NebbiaTuning>> 
             onChange={value => onTuningChange({ [key]: value } as Partial<NebbiaTuning>)}
         />
     ));
-    // 一组开关：on 是打开的几项，patch 把新的一组写回 tuning；只剩一项时它的开关不能点
+    // 一組開關：on 是開啟的幾項，patch 把新的一組寫回 tuning；只剩一項時它的開關不能點
     const toggles = <T extends string>(choices: readonly T[], on: readonly T[], labels: Record<T, string>, patch: (next: T[]) => Partial<NebbiaTuning>) => (
         choices.map(item => (
             <ToggleRow
@@ -148,7 +148,7 @@ const NebbiaSettingsPanel: React.FC<VisualizerSettingsPanelProps<NebbiaTuning>> 
 
     return (
         <>
-            {/* 选窗外（背景）放在最上面，后面几组的说法和可调项都跟着它变；窗外每样单独开关，和下面几组不同，可以全关 */}
+            {/* 選窗外（背景）放在最上面，後面幾組的說法和可調項都跟著它變；窗外每樣單獨開關，和下面幾組不同，可以全關 */}
             <Group def={SCENERY_GROUP} foot={t(`${sceneryKey}Hint`)}>
                 <Row label={t('options.nebbiaBehind')} note={t(transparent ? 'options.nebbiaBehindTransparentHint' : 'options.nebbiaBehindHint')}>
                     <Segmented<NebbiaTuning['behind']>
@@ -158,7 +158,7 @@ const NebbiaSettingsPanel: React.FC<VisualizerSettingsPanelProps<NebbiaTuning>> 
                     />
                 </Row>
                 {aquarium && sliders(AQUA_SLIDERS)}
-                {/* 窗外用共用背景时街景不画，下面几项看不出来（聚光灯照在雾上的那圈光还在） */}
+                {/* 窗外用共用背景時街景不畫，下面幾項看不出來（聚光燈照在霧上的那圈光還在） */}
                 {NEBBIA_SCENERY.map(part => (
                     <ToggleRow
                         key={part}
@@ -168,7 +168,7 @@ const NebbiaSettingsPanel: React.FC<VisualizerSettingsPanelProps<NebbiaTuning>> 
                         onChange={next => onTuningChange({ scenery: NEBBIA_SCENERY.filter(c => (c === part ? next : resolved.scenery.includes(c))) })}
                     />
                 ))}
-                {/* 街景的雨只画在聚光灯光柱里（被照亮的雨丝），聚光灯关着或强度为 0 时这项看不出来；水族箱的细气泡不看聚光灯；雪窗时街景窗外不下雨，这项不管用 */}
+                {/* 街景的雨只畫在聚光燈光柱裡（被照亮的雨絲），聚光燈關著或強度為 0 時這項看不出來；水族箱的細氣泡不看聚光燈；雪窗時街景窗外不下雨，這項不管用 */}
                 <Row label={t(rainKey)} note={t(`${rainKey}Hint`)}>
                     <Segmented<NebbiaTuning['rain']>
                         disabled={resolved.behind === 'backdrop' || (!aquarium && (resolved.glass === 'snow' || !resolved.scenery.includes('spot') || resolved.spot <= 0))}

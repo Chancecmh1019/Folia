@@ -55,8 +55,8 @@ import { probeRefreshGate, releaseAllProbeRefreshGates } from './probeGates';
 import { installLibraryProbeApi } from './libraryProbeApi';
 
 // dev/probes/libraryBehavior/useLibraryProbeHarness.ts
-// 探针的「假 App」：装配 GridViewOverlayHost 需要的 surfaceProps（回调全部记账）、导航回调
-// （去掉 history 的 useAppNavigation），以及把 fixture id 换成首页同款集合描述的入口。
+// 探針的「假 App」：裝配 GridViewOverlayHost 需要的 surfaceProps（回撥全部記賬）、導航回撥
+// （去掉 history 的 useAppNavigation），以及把 fixture id 換成首頁同款集合描述的入口。
 
 const NAVIDROME_CONFIG_KEY = 'navidrome_config';
 const ALL_FIXTURES = [
@@ -89,15 +89,15 @@ const STATIC_CATALOG: LocalLibraryCatalogSnapshot = {
     reload: async () => {},
 };
 
-// 首页「歌单」页签里能看到的那几张：每日推荐在真实首页属于电台页签，不在歌单列表里。
+// 首頁「歌單」頁籤裡能看到的那幾張：每日推薦在真實首頁屬於電臺頁籤，不在歌單列表裡。
 const buildPlaylistList = (): ProviderCollection[] => (
     (Object.keys(ONLINE_FIXTURES) as OnlineFixtureId[])
         .filter(id => ONLINE_FIXTURES[id].type === 'playlist')
         .map(describeOnlineFixture)
 );
 
-// 等价于浏览器后退（popstate）：先发「将要弹栈」的通知（宿主据此让 suite 跑 beforeBack），再改 store。
-// 应用内返回（返回按钮、Escape）也落到这里，和真实应用里 backCollection 走 history.back() 一样。
+// 等價於瀏覽器後退（popstate）：先發「將要彈棧」的通知（宿主據此讓 suite 跑 beforeBack），再改 store。
+// 應用內返回（返回按鈕、Escape）也落到這裡，和真實應用裡 backCollection 走 history.back() 一樣。
 const popNavigation = () => {
     const store = useCollectionNavigationStore.getState();
     const snapshot = store.snapshot;
@@ -111,20 +111,20 @@ const popNavigation = () => {
     store.restore(next);
 };
 
-// 弹到 to（更浅的一层；null 是整个关掉）：和浏览器后退同一个顺序，先通知再改 store。真实应用里面包屑跳层
-// 走 history.go(-k)，落地后的 popstate 也是这个顺序（见 useAppNavigation 的 traverseCollectionTo）。
+// 彈到 to（更淺的一層；null 是整個關掉）：和瀏覽器後退同一個順序，先通知再改 store。真實應用裡面包屑跳層
+// 走 history.go(-k)，落地後的 popstate 也是這個順序（見 useAppNavigation 的 traverseCollectionTo）。
 const popNavigationTo = (to: CollectionNavigationSnapshot | null) => {
     notifyCollectionPop(to);
     useCollectionNavigationStore.getState().restore(to);
 };
 
-// 压栈（N1 折叠紧邻往返）：要进入的正好是上一层时当作一次返回，与真实应用一致（那里走 backCollection）。
+// 壓棧（N1 摺疊緊鄰往返）：要進入的正好是上一層時當作一次返回，與真實應用一致（那裡走 backCollection）。
 const pushNavigation = (collection: GridViewCollectionDescriptor) => {
     const decision = useCollectionNavigationStore.getState().push(collection);
     if (decision.kind === 'back') popNavigation();
 };
 
-// 面包屑跳层：depth 是保留的层数，0 为整个关掉。
+// 麵包屑跳層：depth 是保留的層數，0 為整個關掉。
 const popNavigationToDepth = (depth: number) => {
     const to = resolveCollectionPopTo(useCollectionNavigationStore.getState().snapshot, depth);
     if (to !== undefined) popNavigationTo(to);
@@ -151,14 +151,14 @@ export const useLibraryProbeHarness = (): LibraryProbeHarness => {
     const liveCatalog = useLocalLibraryCatalog(sandbox ? localSongs : null);
     const localLibraryCatalog = sandbox ? liveCatalog : STATIC_CATALOG;
 
-    // 假 provider、Navidrome 垫片和种子数据都在挂载时装、卸载时拆：gallery 会 eager import 全部探针，
-    // 模块顶层的副作用会污染别的探针。
+    // 假 provider、Navidrome 墊片和種子資料都在掛載時裝、解除安裝時拆：gallery 會 eager import 全部探針，
+    // 模組頂層的副作用會汙染別的探針。
     useEffect(() => {
         registerFakeProviders();
         resetFakeProviders();
         resetProbeQueue();
         releaseAllProbeRefreshGates();
-        // 全局 toast 通道上的每一条都记账（歌手页的入队提示走它，不经过 onStatusMessage）。
+        // 全域性 toast 通道上的每一條都記賬（歌手頁的入隊提示走它，不經過 onStatusMessage）。
         useStatusMessageStore.getState().setMessage(null);
         const unsubscribeToasts = useStatusMessageStore.subscribe((state, previous) => {
             if (!state.message || state.message === previous.message) return;
@@ -166,10 +166,10 @@ export const useLibraryProbeHarness = (): LibraryProbeHarness => {
         });
         setPlaylists(buildPlaylistList());
         const previousProviderId = useOnlineProviderAccountStore.getState().activeProviderId;
-        // 直接 setState，不走 setActiveProviderId：后者会写 localStorage，手动打开探针会改掉开发者自己的选择。
+        // 直接 setState，不走 setActiveProviderId：後者會寫 localStorage，手動開啟探針會改掉開發者自己的選擇。
         useOnlineProviderAccountStore.setState({ activeProviderId: PROBE_PROVIDER_A });
         useCollectionNavigationStore.getState().clear();
-        // 每次挂载都从默认 suite（网格）、空会话开始；用例需要 TUI 时自己切。
+        // 每次掛載都從預設 suite（網格）、空會話開始；用例需要 TUI 時自己切。
         useLibrarySuiteStore.setState({ suite: DEFAULT_LIBRARY_SUITE_ID });
         useLibraryBrowseSessionStore.setState({ sessions: {}, order: [] });
 
@@ -251,7 +251,7 @@ export const useLibraryProbeHarness = (): LibraryProbeHarness => {
         pushNavigation(collection);
     }, []);
 
-    // 把 fixture id 换成首页同款的集合描述：在线走 createOnlineGridViewCollection，本地走 Grid3D 的分组。
+    // 把 fixture id 換成首頁同款的集合描述：線上走 createOnlineGridViewCollection，本地走 Grid3D 的分組。
     const resolveFixture = useCallback((fixtureId: ProbeFixtureId): GridViewCollectionDescriptor | null => {
         if (fixtureId in ONLINE_FIXTURES) {
             const id = fixtureId as OnlineFixtureId;
@@ -301,7 +301,7 @@ export const useLibraryProbeHarness = (): LibraryProbeHarness => {
         else useCollectionNavigationStore.getState().openRoot(collection, origin);
     }, [onOpenCollection, resolveFixture, sandbox]);
 
-    // 从当前集合压入一个 fixture 集合（经 onPushCollection，N1 的规则与真实宿主一致）。
+    // 從當前集合壓入一個 fixture 集合（經 onPushCollection，N1 的規則與真實宿主一致）。
     const push = useCallback((fixtureId: ProbeFixtureId): boolean => {
         if (SANDBOX_ONLY.has(fixtureId) && !sandbox) return false;
         const collection = resolveFixture(fixtureId);
@@ -310,8 +310,8 @@ export const useLibraryProbeHarness = (): LibraryProbeHarness => {
         return true;
     }, [onPushCollection, resolveFixture, sandbox]);
 
-    // 从当前集合压入一个本地歌手页（首页同款的分组描述）。用来验证没实现歌手页的 suite 回退到网格；
-    // 直接写导航 store，与真实界面里点歌手名之后宿主做的压栈是同一个动作（只是没有转场）。
+    // 從當前集合壓入一個本地歌手頁（首頁同款的分組描述）。用來驗證沒實現歌手頁的 suite 回退到網格；
+    // 直接寫導航 store，與真實介面裡點歌手名之後宿主做的壓棧是同一個動作（只是沒有轉場）。
     const pushArtist = useCallback((): boolean => {
         if (!sandbox) return false;
         const groups = buildLocalHomeGroups(localSongs, t, localLibraryCatalog.ready ? localLibraryCatalog : undefined, getLocalCoverAssetUrl);
@@ -321,8 +321,8 @@ export const useLibraryProbeHarness = (): LibraryProbeHarness => {
         return true;
     }, [localLibraryCatalog, localSongs, onPushCollection, sandbox, t]);
 
-    // 以根层打开一个歌手页。在线用搜索结果同款的描述（createSearchArtistCollection 解析出的形状），
-    // Navidrome 与本地用首页同款（本地走 Grid3D 的歌手分组）。
+    // 以根層開啟一個歌手頁。線上用搜索結果同款的描述（createSearchArtistCollection 解析出的形狀），
+    // Navidrome 與本地用首頁同款（本地走 Grid3D 的歌手分組）。
     const openArtist = useCallback((fixtureId: ArtistFixtureId): boolean => {
         if (fixtureId === 'artist-main' || fixtureId === 'artist-guest') {
             const rule = ONLINE_ARTISTS[fixtureId];

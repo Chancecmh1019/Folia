@@ -6,11 +6,11 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/command/queueCommand.surface.tsx
-// 队列命令窗口。
+// 佇列命令視窗。
 //
-// 和通用的 queue surface（播放队列那块面板）分开画：那一块是一张列表，这一块是一扇
-// 命令窗口 —— 输入行、@ 建议、批量预览条，三样都不在那张列表上。共用一个 surfaceKind
-// 的话，讲 @ 语法时屏幕上没有输入行可指。
+// 和通用的 queue surface（播放佇列那塊面板）分開畫：那一塊是一張列表，這一塊是一扇
+// 命令視窗 —— 輸入行、@ 建議、批次預覽條，三樣都不在那張列表上。共用一個 surfaceKind
+// 的話，講 @ 語法時螢幕上沒有輸入行可指。
 
 type SurfaceProps = {
     accent: string;
@@ -19,7 +19,7 @@ type SurfaceProps = {
     registerStateNode?: PonderSurfaceStateRegistrar;
 };
 
-/** 输入行。chip 给的是「输入行里已经收成一枚标签」的那个状态。 */
+/** 輸入行。chip 給的是「輸入行裡已經收成一枚標籤」的那個狀態。 */
 const InputLine: React.FC<{
     accent: string;
     line: string;
@@ -49,7 +49,7 @@ const InputLine: React.FC<{
     </div>
 );
 
-/** 一行歌：左边缩略图，右边歌名与歌手。 */
+/** 一行歌：左邊縮圖，右邊歌名與歌手。 */
 const QueueRows: React.FC<{
     accent: string;
     line: string;
@@ -74,7 +74,7 @@ const PonderQueueCommandSurface: React.FC<SurfaceProps> = ({ accent, line, outli
     <div className="absolute inset-0 overflow-hidden" data-ponder-queue-command-structure>
         <PonderSurfaceBase registerStateNode={registerStateNode}>
             <InputLine accent={accent} line={line} outline={outline} />
-            {/* 输入行下面那行小字：输入 @ 筛选，输入 -- 批量操作。 */}
+            {/* 輸入行下面那行小字：輸入 @ 篩選，輸入 -- 批次操作。 */}
             <span
                 data-ponder-queue-command-hint
                 className="h-1 rounded-full opacity-35"
@@ -83,7 +83,7 @@ const PonderQueueCommandSurface: React.FC<SurfaceProps> = ({ accent, line, outli
             <QueueRows accent={accent} line={line} outline={outline} rect={Q.rows} widths={[82, 64, 74, 56, 70]} />
         </PonderSurfaceBase>
 
-        {/* 打一个 @：底下列出可选的歌手和专辑，每条带着这一项在队列里有几首。 */}
+        {/* 打一個 @：底下列出可選的歌手和專輯，每條帶著這一項在佇列裡有幾首。 */}
         <PonderSurfaceStateLayer state="facet-suggestions" registerStateNode={registerStateNode}>
             <div
                 data-ponder-queue-command-suggestions
@@ -101,13 +101,13 @@ const PonderQueueCommandSurface: React.FC<SurfaceProps> = ({ accent, line, outli
             </div>
         </PonderSurfaceStateLayer>
 
-        {/* 选中之后收成一枚标签，列表只剩这一项底下的那几首。 */}
+        {/* 選中之後收成一枚標籤，列表只剩這一項底下的那幾首。 */}
         <PonderSurfaceStateLayer state="facet-narrowed" registerStateNode={registerStateNode} replaces>
             <InputLine accent={accent} line={line} outline={outline} chip="facet" />
             <QueueRows accent={accent} line={line} outline={outline} rect={Q.rows} widths={[74, 58, 66]} />
         </PonderSurfaceStateLayer>
 
-        {/* 再打 --remove：底下长出一条预览，写明这一下会动几首。 */}
+        {/* 再打 --remove：底下長出一條預覽，寫明這一下會動幾首。 */}
         <PonderSurfaceStateLayer state="batch-preview" registerStateNode={registerStateNode} replaces>
             <InputLine accent={accent} line={line} outline={outline} chip="action" />
             <QueueRows accent={accent} line={line} outline={outline} rect={Q.narrowedRows} widths={[74, 58, 66]} />

@@ -5,7 +5,7 @@ import { OnboardingChoiceCards, type OnboardingChoiceArt, type OnboardingChoiceC
 import type { PlaybackEntryView } from '../../../stores/usePlaybackEntryViewStore';
 
 // src/components/modal/playback-entry-view/PlaybackEntryViewOptions.tsx
-// The picture-and-text cards for choosing where playback opens (fb3 added the third, 留在原处).
+// The picture-and-text cards for choosing where playback opens (fb3 added the third, 留在原處).
 //
 // Shared by the one-time prompt and the settings section so the two cannot drift: the prompt is
 // most people's only look at this choice, and the settings copy has to describe the same thing.

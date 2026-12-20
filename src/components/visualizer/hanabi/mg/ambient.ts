@@ -6,11 +6,11 @@ import { drawBursts, planBurst, type BurstPlan, type SparkEmit, type SparkTextur
 import { clamp01, GOLD, hash01, hashString, mixColor, TAU, WHITE, wrap } from './mgMath';
 
 // src/components/visualizer/hanabi/mg/ambient.ts
-// 环境层（整单元一份）：back = 薄烟、远处星点（缓慢闪烁）、远方的小烟花；front = 上升的火星、前景散景。
-// 两层都按屏幕坐标画（0..width × 0..height），每个点在自己的视差层里随 rise 下移，并在纵向 [−margin, height + margin) 里无缝循环，
-// 所以上升多少屏也不会空。远方小烟花按种子排在整个单元的时间里，也用 burstPlan 的闭式解。
+// 環境層（整單元一份）：back = 薄煙、遠處星點（緩慢閃爍）、遠方的小煙花；front = 上升的火星、前景散景。
+// 兩層都按螢幕座標畫（0..width × 0..height），每個點在自己的視差層裡隨 rise 下移，並在縱向 [−margin, height + margin) 裡無縫迴圈，
+// 所以上升多少屏也不會空。遠方小煙花按種子排在整個單元的時間裡，也用 burstPlan 的閉式解。
 
-/** 各层的视差系数：远处 0.2–0.6，前景 1.2–1.5。 */
+/** 各層的視差係數：遠處 0.2–0.6，前景 1.2–1.5。 */
 export const AMBIENT_PARALLAX = {
     starsNear: 0.42,
     starsFar: 0.2,
@@ -20,15 +20,15 @@ export const AMBIENT_PARALLAX = {
     bokeh: 1.45,
 } as const;
 
-/** 视差层里一个点的屏幕 y：y0 + rise × parallax + drift，在 [−margin, height + margin) 里循环（换位只发生在画面外）。 */
+/** 視差層裡一個點的螢幕 y：y0 + rise × parallax + drift，在 [−margin, height + margin) 裡迴圈（換位只發生在畫面外）。 */
 export const parallaxY = (y0: number, rise: number, parallax: number, drift: number, height: number, margin: number) =>
     wrap(y0 + rise * parallax + drift + margin, height + margin * 2) - margin;
 
-/** 远方小烟花：第 k 发的时刻、位置与规格（纯函数，按种子确定）。 */
+/** 遠方小煙花：第 k 發的時刻、位置與規格（純函式，按種子確定）。 */
 export interface DistantBurst {
     at: number;
     x: number;
-    /** 在视差层里的纵向位置（0..span）。 */
+    /** 在視差層裡的縱向位置（0..span）。 */
     y0: number;
     event: BurstEvent;
 }
@@ -68,7 +68,7 @@ export const distantBurstAt = (seed: string, k: number, rate: number, startTime:
     };
 };
 
-/** time 时可能在燃烧的远方小烟花序号范围 [first, last]。 */
+/** time 時可能在燃燒的遠方小煙花序號範圍 [first, last]。 */
 export const distantRange = (time: number, rate: number, startTime: number, endTime: number) => {
     if (rate <= 0) return [0, -1] as const;
     const count = Math.max(0, Math.floor((endTime - startTime) * rate));
@@ -92,7 +92,7 @@ interface Dot {
 
 const tintedSpark = (palette: HanabiPalette, i: number) => palette.sparks[i % Math.max(1, palette.sparks.length)] ?? WHITE;
 
-/** 薄烟只用 glow 纹理中间这一块（边长比例）。 */
+/** 薄煙只用 glow 紋理中間這一塊（邊長比例）。 */
 const SMOKE_CROP = 0.8;
 
 export const createAmbient: CreateAmbient = (options): AmbientLayer => {
@@ -100,8 +100,8 @@ export const createAmbient: CreateAmbient = (options): AmbientLayer => {
     const unit = Math.min(width, height);
     const density = Math.max(0, Math.min(2, options.density));
     const rng = createRng(`${options.seed}:ambient`);
-    // 两层各是一个渲染组：远方小烟花的精灵池每帧都有显隐，星点、火星出入画面也会显隐（Pixi 改 visible 要整组重排绘制指令），
-    // 重排只排这一层。远方小烟花叠加的闪光另用一层画在上面，精灵不再来回换混合模式。
+    // 兩層各是一個渲染組：遠方小煙花的精靈池每幀都有顯隱，星點、火星出入畫面也會顯隱（Pixi 改 visible 要整組重排繪製指令），
+    // 重排只排這一層。遠方小煙花疊加的閃光另用一層畫在上面，精靈不再來回換混合模式。
     const back = new pixi.Container({ isRenderGroup: true });
     const front = new pixi.Container({ isRenderGroup: true });
     const smokeLayer = new pixi.Container();
@@ -148,8 +148,8 @@ export const createAmbient: CreateAmbient = (options): AmbientLayer => {
             sway: 0,
         };
     });
-    // 薄烟的精灵很大（0.6–1.1 个 unit）又很淡：glow 纹理半径 0.8 以外那圈乘上烟的透明度不到 1/255，
-    // 裁掉那圈、按 0.8 倍画，每团烟少填约 36% 的像素，画面看不出差别。
+    // 薄煙的精靈很大（0.6–1.1 個 unit）又很淡：glow 紋理半徑 0.8 以外那圈乘上煙的透明度不到 1/255，
+    // 裁掉那圈、按 0.8 倍畫，每團煙少填約 36% 的畫素，畫面看不出差別。
     const glowFrame = textures.glow.frame;
     const smokeTexture = new pixi.Texture({
         source: textures.glow.source,
@@ -178,7 +178,7 @@ export const createAmbient: CreateAmbient = (options): AmbientLayer => {
         tint: mixColor(GOLD, tintedSpark(palette, i), 0.3),
         x: rng() * width,
         y0: rng() * span,
-        // glow 纹理的亮芯只占三成：画面上约 3–7 px 的火星。
+        // glow 紋理的亮芯只佔三成：畫面上約 3–7 px 的火星。
         size: unit * (0.012 + rng() * 0.016),
         alpha: 0.55 + rng() * 0.45,
         parallax: AMBIENT_PARALLAX.embers + rng() * 0.1,
@@ -201,7 +201,7 @@ export const createAmbient: CreateAmbient = (options): AmbientLayer => {
         sway: unit * 0.02,
     }));
 
-    // 远方小烟花：固定大小的精灵池（普通 / 叠加闪光两个池，合起来不超过上限）。
+    // 遠方小煙花：固定大小的精靈池（普通 / 疊加閃光兩個池，合起來不超過上限）。
     const distantPools = [distantLayer, distantFlashLayer].map(layer => ({ layer, sprites: [] as Sprite[], used: 0, shown: 0 }));
     const distantMax = Math.round(240 * Math.min(1.5, density));
     const distantPlans = new Map<number, { burst: DistantBurst; plan: BurstPlan }>();
@@ -229,7 +229,7 @@ export const createAmbient: CreateAmbient = (options): AmbientLayer => {
         s.rotation = rotation;
         s.width = w;
         s.height = h;
-        // 远处的更淡。
+        // 遠處的更淡。
         s.alpha = Math.min(1, alpha) * 0.6;
         s.tint = tint;
         distantUsed += 1;
@@ -262,7 +262,7 @@ export const createAmbient: CreateAmbient = (options): AmbientLayer => {
             const y = parallaxY(dot.y0, rise, dot.parallax, -time * dot.speed, height, margin);
             const x = dot.x + Math.sin(time * dot.freq * TAU + dot.phase) * dot.sway;
             const flicker = hash01(Math.floor(time * 14 + dot.phase * 10), dot.phase) < 0.25 ? 0.35 : 1;
-            // 越往上越暗：像飘起来慢慢燃尽的火星。
+            // 越往上越暗：像飄起來慢慢燃盡的火星。
             const fade = 0.35 + 0.65 * clamp01(y / height);
             place(dot, x, y, dot.size * (0.8 + 0.4 * flicker), dot.alpha * flicker * fade);
         }

@@ -7,17 +7,17 @@ import {
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/basics/signIn.target.ts
-// 登录在线音乐平台：两个入口，和它们打开的同一个窗口。
+// 登入線上音樂平臺：兩個入口，和它們開啟的同一個視窗。
 //
-// 单独成目标的理由：入口有两处而且长得不像（主页中间一颗按钮，右下角一枚头像）；窗口里选中
-// 一行之后右边是什么跟着平台变（二维码、先选方式、去浏览器）；已经登录的平台还多出切换和退出。
-// 这些在照着做一遍之前，从画面上看不出来。
+// 單獨成目標的理由：入口有兩處而且長得不像（主頁中間一顆按鈕，右下角一枚頭像）；窗口裡選中
+// 一行之後右邊是什麼跟著平臺變（二維碼、先選方式、去瀏覽器）；已經登入的平臺還多出切換和退出。
+// 這些在照著做一遍之前，從畫面上看不出來。
 //
-// 几何来自 signIn.geometry，和 signIn.surface.tsx 画的是同一组数。
+// 幾何來自 signIn.geometry，和 signIn.surface.tsx 畫的是同一組數。
 
 const page = {
     kind: 'synthetic',
-    // aspect 是 900 ÷ 1440：画的是一整页，登录窗口按它在页面里的真实大小盖在上面。
+    // aspect 是 900 ÷ 1440：畫的是一整頁，登入視窗按它在頁面裡的真實大小蓋在上面。
     rect: { left: 0.5, top: 0.09, width: 0.6, height: 0.6, aspect: 0.625, anchorX: 'center' },
     role: 'surface',
     surfaceKind: 'sign-in',
@@ -41,7 +41,7 @@ const anchors = {
     actions: region('window', W.actions, 'ponder.anchors.signIn.actions'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：两个入口。主页中间的按钮，和右下角一直都在的那一枚。 */
+/** 第一章：兩個入口。主頁中間的按鈕，和右下角一直都在的那一枚。 */
 const entries: PonderSceneScript = {
     id: 'sign-in-entries',
     titleKey: 'ponder.scenes.signInEntries',
@@ -66,7 +66,7 @@ const entries: PonderSceneScript = {
     ],
 };
 
-/** 第二章：点右下角那一枚，窗口打开。左边选平台，右边是那个平台的登录方式和步骤。 */
+/** 第二章：點右下角那一枚，視窗開啟。左邊選平臺，右邊是那個平臺的登入方式和步驟。 */
 const signInWindow: PonderSceneScript = {
     id: 'sign-in-window',
     titleKey: 'ponder.scenes.signInWindow',
@@ -102,7 +102,7 @@ const signInWindow: PonderSceneScript = {
     ],
 };
 
-/** 第三章：选中一个已经登录的平台，右边换成它的账号，和切换、退出两颗按钮。 */
+/** 第三章：選中一個已經登入的平臺，右邊換成它的賬號，和切換、退出兩顆按鈕。 */
 const account: PonderSceneScript = {
     id: 'sign-in-account',
     titleKey: 'ponder.scenes.signInAccount',
@@ -135,7 +135,7 @@ export default {
     titleKey: 'ponder.targets.signIn',
     category: 'basics',
     summaryKey: 'ponder.summaries.sign_in',
-    // 右下角那一枚挂着它自己的 data-testid；主页的「登录」按钮和整个登录窗口（平台那一列、标题那一行都在内）
+    // 右下角那一枚掛著它自己的 data-testid；主頁的「登入」按鈕和整個登入視窗（平臺那一列、標題那一行都在內）
     // 挂 data-ponder="sign-in"。
     hoverSelector: '[data-testid="online-provider-switcher"], [data-ponder="sign-in"]',
     relatedTargetIds: ['panel-account-tab'],

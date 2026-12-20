@@ -1,11 +1,11 @@
-# 所有文本文件在任何平台检出都是 LF，与 .editorconfig 一致。Git for Windows 的系统配置默认
-# core.autocrlf=true，会把工作区转成 CRLF，编辑器按 .editorconfig 写回 LF 后每次 add / commit
-# 都报 "LF will be replaced by CRLF"；这里的属性优先于 autocrlf，Windows 与 Linux 行为一致。
-# 二进制文件由 text=auto 自动识别，不做转换。
+# 所有文本檔案在任何平臺檢出都是 LF，與 .editorconfig 一致。Git for Windows 的系統配置預設
+# core.autocrlf=true，會把工作區轉成 CRLF，編輯器按 .editorconfig 寫回 LF 後每次 add / commit
+# 都報 "LF will be replaced by CRLF"；這裡的屬性優先於 autocrlf，Windows 與 Linux 行為一致。
+# 二進位制檔案由 text=auto 自動識別，不做轉換。
 * text=auto eol=lf
 
-# 保证容器内执行的脚本在 Windows 检出后仍是 LF（上面的规则已覆盖，保留以免被误删）。
-# core.autocrlf=true 会把 *.sh 换成 CRLF，容器启动时 `#!/bin/sh\r` 会失败于
+# 保證容器內執行的指令碼在 Windows 檢出後仍是 LF（上面的規則已覆蓋，保留以免被誤刪）。
+# core.autocrlf=true 會把 *.sh 換成 CRLF，容器啟動時 `#!/bin/sh\r` 會失敗於
 # "exec /usr/local/bin/...: no such file or directory"。
 *.sh text eol=lf
 

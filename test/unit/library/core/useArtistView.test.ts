@@ -9,8 +9,8 @@ import type { LibraryPlaybackPort } from '@/library/core/shared/ports.contract';
 import { LIBRARY_ARTIST_ACTION_IDS } from '@/library/core/suite/librarySuites';
 
 // test/unit/library/core/useArtistView.test.ts
-// 歌手页视图里的「全部歌曲」（#918）：宿主给了压栈的口子才出现（能力、命令面板的动作），执行时压进去的是
-// core 的 artistSongsCollection 给的那一层在线集合，名字按 artistGrid.allSongsCollectionName 翻译。
+// 歌手頁視圖裡的「全部歌曲」（#918）：宿主給了壓棧的口子才出現（能力、命令面板的動作），執行時壓進去的是
+// core 的 artistSongsCollection 給的那一層線上集合，名字按 artistGrid.allSongsCollectionName 翻譯。
 
 vi.mock('react-i18next', async importOriginal => ({
     ...(await importOriginal<typeof import('react-i18next')>()),

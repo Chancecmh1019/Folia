@@ -29,12 +29,12 @@ export const loadProviderAccountSnapshot = async (
     const cached = await getFromCache<ProviderAccountSnapshot>(getProviderAccountSnapshotCacheKey(providerId));
     if (!cached || cached.version !== SNAPSHOT_VERSION || !cached.user) return null;
     if (!Array.isArray(cached.collections) || !Array.isArray(cached.likedSongIds)) return null;
-    // 歌单内行号（KuGou fileid）只在本次会话有效，旧版本写进来的一律不还原，由刷新重建。
+    // 歌單內行號（KuGou fileid）只在本次會話有效，舊版本寫進來的一律不還原，由重新整理重建。
     const { likedSongFileIds: _sessionScopedRowIds, ...snapshot } = cached as ProviderAccountSnapshot & {
         likedSongFileIds?: unknown;
     };
-    // 缓存可能是上一版本、另一台设备或被改坏的文件写的。坏元素单独剔除就够了，
-    // 为一个空字符串丢掉整份快照会让首页白屏到刷新结束。
+    // 快取可能是上一版本、另一臺裝置或被改壞的檔案寫的。壞元素單獨剔除就夠了，
+    // 為一個空字串丟掉整份快照會讓首頁白屏到重新整理結束。
     return { ...snapshot, likedSongIds: snapshot.likedSongIds.filter(isUsableMediaId) };
 };
 

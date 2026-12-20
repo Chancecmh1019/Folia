@@ -1,85 +1,84 @@
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/b5d0e863-48be-497b-b0e9-4bd8d8ce9bf0" alt="Folia プロジェクトバナー" width="100%">
-</p>
+<p align="center"><a href="README.md">繁體中文</a> &nbsp; / &nbsp; <a href="README.en.md">English</a> &nbsp; / &nbsp; <a href="README.ja.md">日本語</a> &nbsp; / &nbsp; <a href="README.ko.md">한국어</a></p>
 
-<h1 align="center">Folia</h1>
-<p align="center"><strong>歌詞を中心に、音楽体験を再構築する。</strong></p>
-<p align="center">没入型歌詞プレーヤー、個人音楽ライブラリ、拡張可能な音源アーキテクチャ。</p>
+<p align="center"><img src="docs/media/folia-cover.svg" width="100%" alt="Folia — Open Source Music Player"></p>
 
-<p align="center">
-  <a href="README.md">繁體中文</a> ·
-  <a href="README.en.md">English</a> ·
-  <a href="README.ja.md">日本語</a> ·
-  <a href="README.ko.md">한국어</a>
-</p>
+<h2 align="center">音楽に合わせて、歌詞が動き出す。</h2>
+<p align="center">デスクトップでもブラウザーでも、音楽を整理してアルバムを再生し、全画面で同期歌詞を楽しめます。</p>
 
 <p align="center">
-  <a href="https://github.com/Chancecmh1019/Folia/actions/workflows/distribution-checks.yml"><img src="https://github.com/Chancecmh1019/Folia/actions/workflows/distribution-checks.yml/badge.svg?branch=main" alt="CI 状態"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="AGPL-3.0 ライセンス"></a>
-  <a href="https://github.com/Chancecmh1019/Folia/releases"><img src="https://img.shields.io/badge/releases-GitHub-24292f" alt="リリース"></a>
+  <a href="https://folia-one.pages.dev/"><strong>ウェブ版を開く</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/Chancecmh1019/Folia/releases"><strong>デスクトップ版を入手</strong></a> &nbsp; · &nbsp;
+  <a href="https://folia-one.pages.dev/guide/ja.html">使い方</a> &nbsp; · &nbsp;
+  <a href="docs/README.ja.md">ドキュメント</a>
 </p>
 
-**独立メンテナンス版。** 本リポジトリは [Chancecmh1019](https://github.com/Chancecmh1019) が保守し、[chthollyphile/folia-major](https://github.com/chthollyphile/folia-major) を基に開発されています。元の Git 履歴、著作権表示、貢献者情報、AGPL-3.0 ライセンスを継承しています。上流プロジェクトの公式リリースや承認を意味するものではありません。
+<p align="center">
+  <a href="https://github.com/Chancecmh1019/Folia/actions/workflows/distribution-checks.yml"><img alt="Distribution checks" src="https://github.com/Chancecmh1019/Folia/actions/workflows/distribution-checks.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/Chancecmh1019/Folia/releases"><img alt="GitHub releases" src="https://img.shields.io/github/v/release/Chancecmh1019/Folia?include_prereleases&amp;label=release&amp;color=287560"></a>
+  <a href="LICENSE"><img alt="AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-287560"></a>
+</p>
 
-## Folia について
+## ライブラリから全画面の歌詞へ
 
-Folia は、同期歌詞、全画面の視覚表現、音楽再生を一つの体験にまとめたプレーヤーです。Electron によるデスクトップアプリケーションとセルフホスト可能な Web アプリケーションを含み、Folium 拡張機構によって音源、歌詞機能、視覚コンポーネントを拡張できます。
+![Folia の歌詞ビジュアライザー](docs/media/visualizer.png)
 
-本配布版では、再生の信頼性、歌詞の照合精度、性能、多言語対応、元の Folia のユーザーデータに干渉しない独立したインストールと更新機構を重視します。機能の提供状況は、計画ではなく検証済みのビルドとリリース記録に基づきます。
+<table>
+<tr>
+<td width="45%" valign="middle"><img src="test/ui/app.screenshot.spec.ts-snapshots/navidrome-home-linux.png" alt="Folia · Navidrome" width="100%"></td>
+<td width="55%" valign="middle">
 
-## ダウンロードと提供状況
+**コレクションを整理**
 
-**本配布版の正式な配布元は [Chancecmh1019/Folia Releases](https://github.com/Chancecmh1019/Folia/releases) のみです。** 上流版や第三者のインストーラーは本配布版とは別のものです。
+ローカルの音楽を取り込むか、Navidrome に接続します。ジャケットを眺めながら、聴きたい曲を再生キューに追加できます。
 
-公開済みプレリリース： [v0.0.1-dev.3](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.3)
+**歌詞を追う**
 
-このソースは **v0.0.1-dev.3** に対応しています。[変更一覧](updates/latest.en.md)を参照し、公開状況と配布ファイルは GitHub Releases で確認してください。
+書体と背景を選び、行ごとに歌詞を表示できます。単語ごとの時刻情報があれば、歌に合わせて文字が強調されます。
 
-| 対象 | 現在の状況 |
-| --- | --- |
-| Web | Web アーカイブ（tar.gz）。[Folia One](https://folia-one.pages.dev/) も利用できます。 |
-| Windows | Windows x64 インストーラー（EXE） |
-| macOS | macOS Apple Silicon ディスクイメージ（DMG）。公証済みとは限りません。 |
-| Linux | Linux x64 パッケージ（DEB） |
+</td>
+</tr>
+</table>
 
-今後の安定版とプレリリースは、**Web、Windows、macOS、Linux** を同じバージョンとソースリビジョンで検証し、同時に配布します。詳細は[リリースポリシー](docs/release-policy.ja.md)をご覧ください。
+## 利用する環境を選ぶ
 
-## 主な機能
+公開中のプレビュー版 &nbsp; [v0.0.1-dev.3](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.3) &nbsp; · &nbsp; ソース &nbsp; **v0.0.1-dev.4**
 
-- **没入型歌詞表示。** 同期歌詞、視覚スタイル、カスタマイズ可能な再生画面。単語単位の同期精度は歌詞ソースとデータに依存します。
-- **複数の音楽ソース。** 上流からローカル音源、QQ Music、Kugou、Navidrome などの構造を継承しています。デスクトップ拡張には YouTube Music なども含まれます。利用可否は認証、サービス規約、バージョンによって異なります。
-- **ローカルライブラリ。** ローカル音声と関連する歌詞ファイルを読み込めます。高度な操作や OS 権限についてはプラットフォーム別の検証が必要です。
-- **Folium 拡張。** 音源、再生画面、視覚コンポーネントを拡張できます。
-- **レスポンシブな操作画面。** 4 言語の入門ガイドはスマートフォン、タブレット、デスクトップ相当のブラウザー幅で検証済みです。
+| 環境 | 対象 | 入手方法 |
+| :--- | :--- | :--- |
+| **Web** | 主要ブラウザー | [Folia One](https://folia-one.pages.dev/) · [tar.gz](https://github.com/Chancecmh1019/Folia/releases) |
+| **Windows** | x64 | [EXE](https://github.com/Chancecmh1019/Folia/releases) |
+| **macOS** | Apple Silicon | [DMG](https://github.com/Chancecmh1019/Folia/releases) · [インストール](docs/desktop/macos-app-damaged.ja.md) |
+| **Linux** | x64 | [DEB](https://github.com/Chancecmh1019/Folia/releases) |
 
-<p align="center"><img src="docs/media/visualizer.png" alt="Folia の歌詞ビジュアライザー" width="88%"></p>
+> [!NOTE]
+> デスクトップ版は手動で更新してください。ウェブ版の機能は [v0.0.1-dev.3](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.3) と異なる場合があります。
 
-## はじめに
+## 開発と拡張
 
-**Web 版：** [Folia One](https://folia-one.pages.dev/) を開くか、[v0.0.1-dev.3](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.3) の Web アーカイブをダウンロードしてください。公開サイトとアーカイブのリビジョンは別々に確認してください。
+<details>
+<summary><strong>ソースから起動</strong> &nbsp; · &nbsp; Node.js 24+ / npm</summary>
 
-**ウェブ版を自分で配信する：** [Cloudflare デプロイガイド](deploy/web/CLOUDFLARE_MIGRATION.md)をご覧ください。
+~~~sh
+git clone https://github.com/Chancecmh1019/Folia.git
+cd Folia
+npm ci
+npm run dev
+~~~
 
-**入門ガイド：** [繁體中文](public/guide/index.html) · [English](public/guide/en.html) · [日本語](public/guide/ja.html) · [한국어](public/guide/ko.html)。
+~~~sh
+npm run typecheck
+npm run test:unit
+npm run build
+~~~
 
-**ソースからの開発：** Node.js 24 以降が必要です。依存関係のインストール処理を確認したうえで、`npm ci`、`npm run typecheck`、`npm run test:unit`、`npm run build` を実行します。ネイティブパッケージには OS ごとのツールチェーンが必要です。現行の安全検証ゲートを回避しないでください。
+</details>
 
-技術資料：[アーキテクチャ](docs/technical.ja.md) · [ローカルライブラリ](docs/local-library-management.ja.md) · [Folium API](docs/folium/api.md)。
+- [アーキテクチャ](docs/technical.ja.md) · [ローカルライブラリ](docs/local-library-management.ja.md)
+- [Folium API](docs/folium/api.md) · [Cloudflare](deploy/web/CLOUDFLARE_MIGRATION.md) · [Docker](deploy/docker/README.md)
+- [開発に参加](CONTRIBUTING.ja.md) · [問題を報告](https://github.com/Chancecmh1019/Folia/issues/new/choose) · [リリース方針](docs/release-policy.ja.md)
 
-## 更新とリリースノート
+---
 
-デスクトップ版には GitHub Release を使った更新確認の実装と、アプリ内のリリースノート画面があります。ただし、**本配布版の自動更新は現在無効**です。インストール識別子、署名、更新メタデータ、インストールと復旧の検証が完了するまで有効化しません。アプリ内の説明は現在バージョンに紐付く固定データです。新バージョンの公開前には各言語の内容を必ず同期させます。
-
-[リリース一覧](https://github.com/Chancecmh1019/Folia/releases) · [繁體中文の開発記録](updates/latest.zh-TW.md) · [English updates](updates/latest.en.md) · [リリースポリシー](docs/release-policy.ja.md)。
-
-## 開発への参加
-
-再現可能な不具合報告、互換性の検証、多言語対応、テスト済みの改善を歓迎します。投稿前に [コントリビューションガイド](CONTRIBUTING.ja.md)と[文書索引](docs/README.ja.md) を確認してください。外部 Issue、Pull Request、添付ファイル、コードは安全性の確認対象です。Cookie、Token などの機密情報を公開しないでください。
-
-変更には明確な根拠と検証が必要です。計画段階の機能を提供済みとして扱いません。
-
-## 元のプロジェクトとライセンス
-
-Folia は [chthollyphile](https://github.com/chthollyphile) と[上流の貢献者](CONTRIBUTORS.md)によって開発されました。本配布版はその成果と Git 履歴を継承し、敬意を表します。元の著作権表示と第三者ライセンスを保持します。
-
-本リポジトリは [GNU Affero General Public License v3.0](LICENSE) に基づき配布されます。再配布、改変、ネットワーク経由のサービス提供では、ライセンスと対応するソースコード提供義務を遵守してください。
+<p align="center"><img src="public/icon.svg" width="42" alt="Folia"></p>
+<p align="center"><a href="https://github.com/chthollyphile/folia-major">オリジナル版</a> &nbsp; · &nbsp; 独自に保守されている配布版</p>
+<p align="center"><a href="CONTRIBUTORS.md">謝辞</a> &nbsp; · &nbsp; <a href="NOTICE">NOTICE</a> &nbsp; · &nbsp; <a href="LICENSE">AGPL-3.0</a></p>

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { getMachiDegrade, reportMachiDegrade, subscribeMachiDegrade, withdrawMachiDegrade } from '@/components/visualizer/machi/degradeStatus';
 
 // test/unit/visualizer/machi/degradeStatus.test.ts
-// 町景自动降级压了几格的报告：几个运行时并存时取压得最多的那个，撤掉的不算（预览运行时不报，见 createMachiRuntime.ts）。
+// 町景自動降級壓了幾格的報告：幾個執行時並存時取壓得最多的那個，撤掉的不算（預覽執行時不報，見 createMachiRuntime.ts）。
 
 const a = {};
 const b = {};

@@ -2,7 +2,7 @@ import { createRequire } from 'module';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/electron/backgroundThrottling.test.ts
-// The 后台节流 switch in the main process: the main window is throttled only while the switch is on
+// The 後臺節流 switch in the main process: the main window is throttled only while the switch is on
 // and nothing needs the window live, and the renderer hears of every change of that, and of the
 // window going out of sight while it holds, exactly once.
 const require = createRequire(import.meta.url);

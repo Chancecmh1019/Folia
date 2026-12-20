@@ -19,8 +19,8 @@ import { bodianMutations } from './bodianMutations';
 import { toBodianLyrics } from './bodianLyrics';
 
 // sources/bodian/client/bodianProvider.ts
-// 波点音源的定义（folium.sources.register 收的那份）：每个能力族一组成员，形状是公开契约的。
-// 宿主的开关由实现了哪些能力推导（适配层 parts.ts），和迁之前手写的开关表一致。
+// 波點音源的定義（folium.sources.register 收的那份）：每個能力族一組成員，形狀是公開契約的。
+// 宿主的開關由實現了哪些能力推導（適配層 parts.ts），和遷之前手寫的開關表一致。
 
 const BODIAN_DISCOVER_MODULE_ID = 1;
 
@@ -69,8 +69,8 @@ async function getBodianDiscoverCollections(): Promise<FoliumSourceCollection[]>
 }
 
 /**
- * songs@1.getAvailability. 只有下架信号会给 unavailable / taken-down；播放限制交给运行时。缓存里旧的布尔 `unavailable`
- * 分不清下架还是限制，一律按 unknown。每次交回同样的几个对象：宿主每个对象只转一次形状（画行时问，热路径）。
+ * songs@1.getAvailability. 只有下架訊號會給 unavailable / taken-down；播放限制交給執行時。快取裡舊的布林 `unavailable`
+ * 分不清下架還是限制，一律按 unknown。每次交回同樣的幾個物件：宿主每個物件只轉一次形狀（畫行時問，熱路徑）。
  */
 function bodianSongAvailability(): (song: FoliumSourceSong) => FoliumSourceSongAvailability {
     const takenDown = Object.freeze({ state: 'unavailable', reason: 'taken-down' } as const);

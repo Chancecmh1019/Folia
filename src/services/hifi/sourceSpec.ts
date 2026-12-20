@@ -3,9 +3,9 @@ import type { HifiSourceSpec } from '../../types/hifi';
 import { withMetadataParserTypeHint } from '../../utils/metadataParserTypeHint';
 
 // src/services/hifi/sourceSpec.ts
-// 信号路径的第一级：源文件本身是什么格式。本地文件读文件头（music-metadata），Navidrome 用 Subsonic 返回的字段。
+// 訊號路徑的第一級：原始檔本身是什麼格式。本地檔案讀檔案頭（music-metadata），Navidrome 用 Subsonic 返回的欄位。
 
-/** 按后缀判断是否无损；m4a/mp4 里可能是 ALAC 也可能是 AAC，判不出来就不在表里（null）。 */
+/** 按字尾判斷是否無損；m4a/mp4 裡可能是 ALAC 也可能是 AAC，判不出來就不在表裡（null）。 */
 const LOSSLESS_BY_SUFFIX: Record<string, boolean> = {
     flac: true,
     alac: true,
@@ -28,7 +28,7 @@ const LOSSLESS_BY_SUFFIX: Record<string, boolean> = {
     mpc: false,
 };
 
-/** 后缀能确定编码时给出编码名，写法尽量和 music-metadata 的 format.codec 一致。 */
+/** 字尾能確定編碼時給出編碼名，寫法儘量和 music-metadata 的 format.codec 一致。 */
 const CODEC_BY_SUFFIX: Record<string, string> = {
     flac: 'FLAC',
     alac: 'ALAC',
@@ -48,7 +48,7 @@ const CODEC_BY_SUFFIX: Record<string, string> = {
 };
 
 const DSD_SUFFIXES = new Set(['dsf', 'dff']);
-/** DSD64 的位速率；比它小一个数量级的值是 ffmpeg 那种按字节计的写法（DSD64 记作 352800）。 */
+/** DSD64 的位速率；比它小一個數量級的值是 ffmpeg 那種按位元組計的寫法（DSD64 記作 352800）。 */
 const DSD64_RATE = 2822400;
 
 const emptySpec = (origin: HifiSourceSpec['origin']): HifiSourceSpec => ({
@@ -72,7 +72,7 @@ const nonEmptyOrNull = (value: unknown): string | null => (
     typeof value === 'string' && value.trim() ? value.trim() : null
 );
 
-/** 把 DSD 的采样率统一成位速率：2822400 原样返回，352800 这种按字节计的乘 8。 */
+/** 把 DSD 的取樣率統一成位速率：2822400 原樣返回，352800 這種按位元組計的乘 8。 */
 const normalizeDsdRate = (rate: number | null): number | null => {
     if (rate === null) return null;
     if (rate >= DSD64_RATE / 2) return rate;
@@ -87,7 +87,7 @@ export const readLocalSourceSpec = async (file: Blob, fileName: string): Promise
         const container = nonEmptyOrNull(format.container);
         const bitDepth = positiveOrNull(format.bitsPerSample);
         const sampleRate = positiveOrNull(format.sampleRate);
-        // DSF 和未压缩的 DSDIFF 报 1 bit；DST 压缩的 DSDIFF 不报位深，只能看容器名。
+        // DSF 和未壓縮的 DSDIFF 報 1 bit；DST 壓縮的 DSDIFF 不報位深，只能看容器名。
         const isDsd = bitDepth === 1 || /^(DSF|DSDIFF)\b/i.test(container ?? '');
         const bitrate = positiveOrNull(format.bitrate);
         return {
@@ -111,15 +111,15 @@ export const readLocalSourceSpec = async (file: Blob, fileName: string): Promise
 export type NavidromeSourceFields = {
     suffix: string | null | undefined;
     contentType?: string | null;
-    /** Subsonic 的 bitRate，单位 kbps。 */
+    /** Subsonic 的 bitRate，單位 kbps。 */
     bitRate?: number | null;
-    /** OpenSubsonic 扩展字段；有损格式常为 0。 */
+    /** OpenSubsonic 擴充套件欄位；有損格式常為 0。 */
     bitDepth?: number | null;
     samplingRate?: number | null;
     channelCount?: number | null;
 };
 
-/** 'audio/x-flac' → 'flac'；后缀缺失时才拿 contentType 顶上。 */
+/** 'audio/x-flac' → 'flac'；字尾缺失時才拿 contentType 頂上。 */
 const formatKeyOf = (suffix: string | null | undefined, contentType: string | null | undefined): string | null => {
     const fromSuffix = nonEmptyOrNull(suffix)?.toLowerCase().replace(/^\./, '');
     if (fromSuffix) return fromSuffix;

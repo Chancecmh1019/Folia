@@ -4,12 +4,12 @@ import { useTranslation } from 'react-i18next';
 import type { BravaisSeamModel } from './bravaisLayer';
 
 // src/library/suites/bravais/BravaisSeamPlayScope.tsx
-// 缝、列表面板与海报上的「播放全部」。集合给了随机播放（core 的 shuffle-scope）时按钮切成两半：
-// 左边照常从头播放当前范围，右边一格随机播放（当前范围打乱后成为队列）；没给时还是原来的一颗按钮。
+// 縫、列表面板與海報上的「播放全部」。集合給了隨機播放（core 的 shuffle-scope）時按鈕切成兩半：
+// 左邊照常從頭播放當前範圍，右邊一格隨機播放（當前範圍打亂後成為佇列）；沒給時還是原來的一顆按鈕。
 
 type BravaisSeamPlayScopeProps = {
     seam: Pick<BravaisSeamModel, 'onPlayScope' | 'onShuffleScope' | 'scopeLabels'>;
-    /** 这一处按钮的样式类（缝里是 bravais-chrome-button，海报上是 bravais-poster-button）。 */
+    /** 這一處按鈕的樣式類（縫裡是 bravais-chrome-button，海報上是 bravais-poster-button）。 */
     buttonClassName: string;
 };
 

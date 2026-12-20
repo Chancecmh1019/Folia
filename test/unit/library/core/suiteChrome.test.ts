@@ -5,7 +5,7 @@ import type { LibrarySuiteManifest } from '@/library/core/suite/suite.contract';
 import type { LibrarySuiteChromeActionMeta } from '@/library/core/suite/suiteChrome.contract';
 
 // test/unit/library/core/suiteChrome.test.ts
-// suite 外观动作（B2）的纯规则：命令 id 的拼法与 manifest 声明的自检（建索引时抛错）。用假清单，不经过 glob。
+// suite 外觀動作（B2）的純規則：命令 id 的拼法與 manifest 宣告的自檢（建索引時拋錯）。用假清單，不經過 glob。
 
 const component = (name: string) => Object.assign(() => name, { displayName: name });
 

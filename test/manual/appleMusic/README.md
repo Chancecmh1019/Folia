@@ -1,27 +1,27 @@
-# Apple Music 原生逐词歌词探针
+# Apple Music 原生逐詞歌詞探針
 
-这个手动探针用于验证 Apple Music 网页会话的 `syllable-lyrics` 接口是否返回带逐词时间的 TTML。它只打印状态、带时间的元素数量和 XML 解析状态，不输出歌词正文或账号凭据。这个接口没有确认属于 Apple 的公开契约；探针不是 companion 的正式实现。
+這個手動探針用於驗證 Apple Music 網頁會話的 `syllable-lyrics` 介面是否返回帶逐詞時間的 TTML。它只打印狀態、帶時間的元素數量和 XML 解析狀態，不輸出歌詞正文或帳號憑據。這個介面沒有確認屬於 Apple 的公開契約；探針不是 companion 的正式實現。
 
-在本机隔离的测试资料目录中启动已准备好的 Sidra 参考环境，并只在测试期间开启本机调试端口。例如在 Sidra 仓库运行：
+在本機隔離的測試資料目錄中啟動已準備好的 Sidra 參考環境，並只在測試期間開啟本機除錯埠。例如在 Sidra 儲存庫執行：
 
 ```bash
-./node_modules/electron/dist/Electron.app/Contents/MacOS/Electron . --user-data-dir=/绝对路径/隔离测试资料 --remote-debugging-address=127.0.0.1 --remote-debugging-port=19225
+./node_modules/electron/dist/Electron.app/Contents/MacOS/Electron . --user-data-dir=/絕對路徑/隔離測試資料 --remote-debugging-address=127.0.0.1 --remote-debugging-port=19225
 ```
 
-用户自行在 Apple 官方窗口登录，并播放一首已确认 Apple Music 提供逐词歌词的歌曲；然后在 Folia 仓库运行：
+使用者自行在 Apple 官方視窗登入，並播放一首已確認 Apple Music 提供逐詞歌詞的歌曲；然後在 Folia 儲存庫執行：
 
 ```bash
 node test/manual/appleMusic/checkLyrics.cjs
 ```
 
-默认查询已登录账号的 storefront；它可能与网页当前显示的地区不同。需要对比指定地区时，可传入两位小写地区代码，例如 `node test/manual/appleMusic/checkLyrics.cjs cn`；这是诊断用途，不表示正式产品应擅自切换地区。
+預設查詢已登入帳號的 storefront；它可能與網頁當前顯示的地區不同。需要對比指定地區時，可傳入兩位小寫地區程式碼，例如 `node test/manual/appleMusic/checkLyrics.cjs cn`；這是診斷用途，不表示正式產品應擅自切換地區。
 
-- `no-current-track`：网页尚未提供当前歌曲或 MusicKit 尚未就绪。
-- `lyrics-api-unavailable`：当前网页的 MusicKit 没有探针认识的请求方法。
-- `storefront-unavailable`：没有指定地区且无法读取已登录账号的 storefront。
-- `request-failed`：网页歌词请求失败，若可用则显示 HTTP 状态；不要据此判断歌曲没有歌词或推断具体失败原因。
-- `no-ttml`：请求返回的数据没有 TTML；不能据此断言歌曲没有歌词。
-- `ok`：成功取得 TTML。`timedLineCount` 是带起止时间的段落数量；`timedSpanCount` 大于零表示存在带起止时间的 span，仍需人工确认这些 span 对应词、时间正确且歌曲来源正确。
-- `evaluation-failed` 或进程报错：检查测试窗口和本机调试端口。
+- `no-current-track`：網頁尚未提供當前歌曲或 MusicKit 尚未就緒。
+- `lyrics-api-unavailable`：當前網頁的 MusicKit 沒有探針認識的請求方法。
+- `storefront-unavailable`：沒有指定地區且無法讀取已登入帳號的 storefront。
+- `request-failed`：網頁歌詞請求失敗，若可用則顯示 HTTP 狀態；不要據此判斷歌曲沒有歌詞或推斷具體失敗原因。
+- `no-ttml`：請求返回的資料沒有 TTML；不能據此斷言歌曲沒有歌詞。
+- `ok`：成功取得 TTML。`timedLineCount` 是帶起止時間的段落數量；`timedSpanCount` 大於零表示存在帶起止時間的 span，仍需人工確認這些 span 對應詞、時間正確且歌曲來源正確。
+- `evaluation-failed` 或程序報錯：檢查測試視窗和本機除錯埠。
 
-测试结束后关闭该调试实例；不要让调试端口在日常使用时保持开放。使用独立测试资料目录，不提交会话文件或将账号信息写入测试记录。
+測試結束後關閉該除錯例項；不要讓除錯埠在日常使用時保持開放。使用獨立測試資料目錄，不提交會話檔案或將帳號資訊寫入測試記錄。

@@ -11,7 +11,7 @@ import { computeBeatAccents, formatBeatMeter, isBeatAccents, resolveBeatConfiden
 // and in flight for as long as one run is going.
 //
 // Two features want them and neither should pay twice. Automix's profile keeps only the collapsed
-// `{offset, period}` grid, while 智能动感模式 needs every beat and downbeat; whichever asks
+// `{offset, period}` grid, while 智慧動感模式 needs every beat and downbeat; whichever asks
 // first runs the model and stores the list, and the other reads it - or, if it asks while the run is
 // still going, waits for that run instead of decoding and inferring the same track beside it. It is
 // also what lets a replayed track have beat FX from its first second.
@@ -20,7 +20,7 @@ import { computeBeatAccents, formatBeatMeter, isBeatAccents, resolveBeatConfiden
 // streaming, and a beat list that stops at twelve seconds would leave the FX silent for the rest.
 // Such a caller runs `analyseBeatGrid` itself and stores nothing.
 //
-// One model, final0, for both: automix and the beat FX (智能动感模式) read the same list. (The beat FX
+// One model, final0, for both: automix and the beat FX (智慧動感模式) read the same list. (The beat FX
 // once ran small0 and kept their own lists; those are left unread - beatGridKeys.ts.)
 //
 // A list also carries the beats' accents (beatAccents.ts) - how hard and how low or high each one
@@ -87,7 +87,7 @@ export interface TrackBeatGridOptions {
      */
     cpuFallback?: boolean;
     /**
-     * Never start a run (智能动感模式's `cached`): a stored list, or a run already in flight (automix's)
+     * Never start a run (智慧動感模式's `cached`): a stored list, or a run already in flight (automix's)
      * joined, or null - and `readMid` is never called, so nothing is decoded or read off a stream.
      */
     storedOnly?: boolean;

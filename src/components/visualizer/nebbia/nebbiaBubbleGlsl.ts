@@ -1,18 +1,18 @@
 // src/components/visualizer/nebbia/nebbiaBubbleGlsl.ts
-// 水族箱里的气泡（GLSL，nebbiaAquaGlsl.ts 拼进去）：像温泉，海底零散几个泉眼一股股往上冒细泡（窗外「雨」那一项：斜着、竖直、不冒），
-// 偶尔一个大泡慢慢晃着浮上去（「车灯」那一项）。uBubbles 是多少（设置里的滑杆）。
-// 智能动感模式「舞潮踏拍」的气泡一项：每拍从沙底冒出一排大泡，先冲一下再慢慢浮（每排的位置、时刻由 nebbiaAquarium.ts 给）；
-// 开着时不冒随机的大泡，细泡照常一直冒。
-// 一颗泡边缘按菲涅尔变亮、上沿受光，里面略暗，左上高光、右下反高光、底部聚起一小团光；很小的泡只是一个亮点。
-// 雾后面细泡看不清，只算每股一道淡淡的光；模糊时泡的光和压暗按面积摊薄，不会糊成暗心的光圈。
+// 水族箱裡的氣泡（GLSL，nebbiaAquaGlsl.ts 拼進去）：像溫泉，海底零散幾個泉眼一股股往上冒細泡（窗外「雨」那一項：斜著、豎直、不冒），
+// 偶爾一個大泡慢慢晃著浮上去（「車燈」那一項）。uBubbles 是多少（設定裡的滑桿）。
+// 智慧動感模式「舞潮踏拍」的氣泡一項：每拍從沙底冒出一排大泡，先衝一下再慢慢浮（每排的位置、時刻由 nebbiaAquarium.ts 給）；
+// 開著時不冒隨機的大泡，細泡照常一直冒。
+// 一顆泡邊緣按菲涅爾變亮、上沿受光，裡面略暗，左上高光、右下反高光、底部聚起一小團光；很小的泡只是一個亮點。
+// 霧後面細泡看不清，只算每股一道淡淡的光；模糊時泡的光和壓暗按面積攤薄，不會糊成暗心的光圈。
 export const NEBBIA_BUBBLE_GLSL = /* glsl */ `
 uniform float uBubbles;
-// 跟拍冒的每排：x、冒出的时刻、大小（0 是空格）、种子
+// 跟拍冒的每排：x、冒出的時刻、大小（0 是空格）、種子
 uniform vec4 uBurst[12];
 uniform int uBurstN;
-// 1 时舞潮踏拍的气泡一项开着：不冒随机的大泡
+// 1 時舞潮踏拍的氣泡一項開著：不冒隨機的大泡
 uniform float uBeatRows;
-// 一颗泡（d 是到泡心的偏移，y 朝下）：rgb 加上去的光，a 泡里压暗多少
+// 一顆泡（d 是到泡心的偏移，y 朝下）：rgb 加上去的光，a 泡裡壓暗多少
 vec4 aqBubble(vec2 d, float rad, float b) {
   float l = length(d), aa = max(b, 0.0005);
   float keep = rad * rad / (rad * rad + b * b * 4.0);
@@ -31,7 +31,7 @@ vec3 aqBubbles(vec3 col, vec2 q, float b, vec3 bc) {
   float drift = sceneryOn(SCN_RAIN_SLANT) ? 0.1 : 0.0;
   float fade = smoothstep(0.93, 0.8, q.y);
   float qx = q.x + (0.92 - q.y) * drift;
-  // 细泡：每股从一个泉眼冒出，越往上越散、泡越大一点
+  // 細泡：每股從一個泉眼冒出，越往上越散、泡越大一點
   if (sceneryOn(SCN_RAIN)) {
     float cw = 0.055, cx = floor(qx / cw);
     for (float k = -1.0; k <= 1.0; k++) {
@@ -48,7 +48,7 @@ vec3 aqBubbles(vec3 col, vec2 q, float b, vec3 bc) {
       for (float j = -1.0; j <= 1.0; j++) {
         float m = iy + j, hb = h1(m * 1.31 + n * 17.0);
         if (hb > 0.85) continue;
-        // 每颗在格子里上下错一点、左右散开，不排成一串珠子
+        // 每顆在格子裡上下錯一點、左右散開，不排成一串珠子
         float y = (m + 0.2 + 0.6 * h1(m * 2.7 + n)) * ch - t * sp;
         float up = clamp((0.92 - y) / 0.9, 0.0, 1.0);
         float rad = 0.0012 + 0.003 * hb * hb * hb + 0.0012 * up;
@@ -58,7 +58,7 @@ vec3 aqBubbles(vec3 col, vec2 q, float b, vec3 bc) {
       }
     }
   }
-  // 大泡：少、慢，上下略扁，边缘一边浮一边轻轻晃
+  // 大泡：少、慢，上下略扁，邊緣一邊浮一邊輕輕晃
   if (sceneryOn(SCN_CARS) && uBeatRows < 0.5) {
     float bw = 0.13, bx = floor(qx / bw);
     for (float k = -1.0; k <= 1.0; k++) {
@@ -71,7 +71,7 @@ vec3 aqBubbles(vec3 col, vec2 q, float b, vec3 bc) {
         float rad = 0.008 + 0.016 * pow(h1(m + n * 5.0), 1.5);
         vec2 c = vec2((n + 0.2 + 0.6 * h1(m * 7.0 + n)) * bw + sin(t * 1.3 + m) * 0.02, (m + 0.5) * ch - t * sp);
         vec2 d = vec2(qx, q.y) - c;
-        // 按方向缩放偏移，轮廓就晃：sin(3θ + φ)、sin(2θ - φ') 用方向的余弦正弦展开，不用 atan
+        // 按方向縮放偏移，輪廓就晃：sin(3θ + φ)、sin(2θ - φ') 用方向的餘弦正弦展開，不用 atan
         vec2 u = d / max(length(d), 1e-5);
         float c2 = u.x * u.x - u.y * u.y, s2 = 2.0 * u.x * u.y;
         float c3 = u.x * (4.0 * u.x * u.x - 3.0), s3 = u.y * (3.0 - 4.0 * u.y * u.y);
@@ -82,8 +82,8 @@ vec3 aqBubbles(vec3 col, vec2 q, float b, vec3 bc) {
       }
     }
   }
-  // 跟拍冒的一排排大泡：一排六颗，冒出时从小涨到全大，先冲一下再慢慢浮；离这一排远的像素直接跳过。
-  // 每颗带一圈光晕，雾后面糊开也是一排亮点，看得出跟拍
+  // 跟拍冒的一排排大泡：一排六顆，冒出時從小漲到全大，先衝一下再慢慢浮；離這一排遠的畫素直接跳過。
+  // 每顆帶一圈光暈，霧後面糊開也是一排亮點，看得出跟拍
   for (int i = 0; i < 12; i++) {
     if (i >= uBurstN) break;
     vec4 B = uBurst[i];

@@ -11,12 +11,12 @@ import { isModsBridgeAvailable } from '../../../mods/ipc';
 import { getSourceDeclaration } from '../../../services/onlineMusic/sourceDeclarations';
 
 // src/components/app/search/searchSources.ts
-// 搜索页列出哪些来源：当前在线平台，加上已经登录的、不需要登录的在线平台；本地曲库里有歌才列本地，Navidrome
-// 开着并且填好了服务器才列它。没登录的在线平台不列（搜到了也放不了它的歌）。别的在线平台列不列，按跨音源功能的
-// 同一条规则（services/onlineMusic/crossSource.ts）：没注册的不在摘要里，没配好的、要账号而没登录的跳过，跳过的不画。
-// 要不要账号：Folium 2 的音源按它 search@1 的 access（sourceDeclarations.ts）；内置平台照旧按有没有账号。
-// 只用于匹配的音源（Folium 2.0 方案 §5.3）不在 omni.getProviderSummaries 里（只列启用的），所以不进联邦搜索。
-// 搜不了的平台（Folium 2 的音源没有 search@1）一个都不列，当前平台也不列：点开它只会是空结果（S4 桌面实测发现，S5 修）。
+// 搜尋頁列出哪些來源：當前線上平臺，加上已經登入的、不需要登入的線上平臺；本地曲庫裡有歌才列本地，Navidrome
+// 開著並且填好了伺服器才列它。沒登入的線上平臺不列（搜到了也放不了它的歌）。別的線上平臺列不列，按跨音源功能的
+// 同一條規則（services/onlineMusic/crossSource.ts）：沒註冊的不在摘要裡，沒配好的、要賬號而沒登入的跳過，跳過的不畫。
+// 要不要賬號：Folium 2 的音源按它 search@1 的 access（sourceDeclarations.ts）；內建平臺照舊按有沒有賬號。
+// 只用於匹配的音源（Folium 2.0 方案 §5.3）不在 omni.getProviderSummaries 裡（只列啟用的），所以不進聯邦搜尋。
+// 搜不了的平臺（Folium 2 的音源沒有 search@1）一個都不列，當前平臺也不列：點開它只會是空結果（S4 桌面實測發現，S5 修）。
 
 type SearchSourceAvailability = {
     providers: readonly ProviderAccountSummary[];
@@ -28,7 +28,7 @@ type SearchSourceAvailability = {
     canSearch?: (providerId: OnlineProviderId) => boolean;
 };
 
-/** 按上面的规则排出来源：当前平台在最前，其余在线平台按注册顺序，然后本地、Navidrome。 */
+/** 按上面的規則排出來源：當前平臺在最前，其餘線上平臺按註冊順序，然後本地、Navidrome。 */
 export const resolveSearchSources = ({
     providers,
     activeProviderId,
@@ -94,19 +94,19 @@ export function shouldShowSearchNoResults(notice: SearchSourceNotice | undefined
     return notice === undefined || notice === 'playback-sign-in-required' || notice === 'playback-backend-missing';
 }
 
-/** Navidrome 开着，并且存着服务器地址与用户名。 */
+/** Navidrome 開著，並且存著伺服器地址與使用者名稱。 */
 const isNavidromeReady = (enabled: boolean): boolean => {
     if (!enabled) return false;
     const config = getNavidromeConfig();
     return Boolean(config?.serverUrl && config.username);
 };
 
-// 平台增减和音源状态切换（启用 / 只用于匹配 / 停用）都经这一对通知。
+// 平臺增減和音源狀態切換（啟用 / 只用於匹配 / 停用）都經這一對通知。
 const subscribeProviders = (listener: () => void) => omni.subscribeProviders(listener);
 const getProviderRegistryVersion = () => omni.getProviderRegistryVersion();
 
 /**
- * 搜索页此刻的来源与当前平台（存的平台不在了时是回落后的那个）：账户 store 与 provider 注册表（mod 源增删）变了就重排。
+ * 搜尋頁此刻的來源與當前平臺（存的平臺不在了時是回落後的那個）：賬戶 store 與 provider 登入檔（mod 源增刪）變了就重排。
  */
 export const useSearchSources = (hasLocalSongs: boolean): {
     sources: SearchSource[];
@@ -115,7 +115,7 @@ export const useSearchSources = (hasLocalSongs: boolean): {
     sourceNotices: ReadonlyMap<SearchSource, SearchSourceNotice>;
 } => {
     const storedProviderId = useOnlineProviderAccountStore(state => state.activeProviderId);
-    // 这里只看各平台登没登录：点红心、读喜欢列表不改这串字，搜索页不跟着重渲染。
+    // 這裡只看各平臺登沒登入：點紅心、讀喜歡列表不改這串字，搜尋頁不跟著重渲染。
     const signIns = useOnlineProviderAccountStore(state => Object.entries(state.accounts)
         .map(([providerId, account]) => `${providerId}:${account.status}:${account.hydration}`)
         .join('|'));

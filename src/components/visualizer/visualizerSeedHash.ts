@@ -1,7 +1,7 @@
 // Copyright (c) 2026 chthollyphile
 // src/components/visualizer/visualizerSeedHash.ts
-// 各模式共用的确定性散列：FNV-1a 字符串散列、带盐的数字种子混合、按元素下标取 0..1 抖动、按 key 播种的随机流。
-// 不依赖全局随机状态，seek、重建、预热都得到同一帧。sonnet / tempera / lumiere / hanabi 的 *Random.ts 都从这里取。
+// 各模式共用的確定性雜湊：FNV-1a 字串雜湊、帶鹽的數字種子混合、按元素下標取 0..1 抖動、按 key 播種的隨機流。
+// 不依賴全域性隨機狀態，seek、重建、預熱都得到同一幀。sonnet / tempera / lumiere / hanabi 的 *Random.ts 都從這裡取。
 
 /** FNV-1a 32 位字符串散列。 */
 export const hashVisualizerSeed = (value: string): number => {
@@ -13,19 +13,19 @@ export const hashVisualizerSeed = (value: string): number => {
     return hash >>> 0;
 };
 
-/** 把数字种子与盐混合，让不同子系统（版式、装饰、逐字抖动）互不相关。 */
+/** 把數字種子與鹽混合，讓不同子系統（版式、裝飾、逐字抖動）互不相關。 */
 export const mixVisualizerSeed = (seed: number, salt: number) => (
     Math.imul((Math.trunc(seed) ^ salt) >>> 0, 2654435761) >>> 0
 );
 
-/** 按元素下标取确定性的 0..1 抖动。 */
+/** 按元素下標取確定性的 0..1 抖動。 */
 export const visualizerHash01 = (seed: number, index: number, salt: number) => (
     mixVisualizerSeed(seed + Math.imul(index + 1, 97), salt) / 4294967296
 );
 
 /**
- * 按 key 播种、可连续取值的随机流：mulberry32，32 位状态，周期 2^32，对装饰用的随机足够。数字种子直接当状态，
- * 字符串种子先经 FNV-1a 散列。绘光、花火的编译与场景构建里的随机量都从这里取。
+ * 按 key 播種、可連續取值的隨機流：mulberry32，32 位狀態，週期 2^32，對裝飾用的隨機足夠。數字種子直接當狀態，
+ * 字串種子先經 FNV-1a 雜湊。繪光、花火的編譯與場景建置裡的隨機量都從這裡取。
  */
 export const createVisualizerRng = (seed: string | number) => {
     let state = typeof seed === 'number' ? seed >>> 0 : hashVisualizerSeed(seed);
@@ -38,7 +38,7 @@ export const createVisualizerRng = (seed: string | number) => {
 };
 
 /**
- * 与 createVisualizerRng(seed) 同一条流，但从第 skip 个值之后开始：mulberry32 每取一次状态加一个常数，跳过是 O(1)。
+ * 與 createVisualizerRng(seed) 同一條流，但從第 skip 個值之後開始：mulberry32 每取一次狀態加一個常數，跳過是 O(1)。
  */
 export const createVisualizerRngAt = (seed: string | number, skip: number) => {
     const state = typeof seed === 'number' ? seed >>> 0 : hashVisualizerSeed(seed);

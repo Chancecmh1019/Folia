@@ -1,10 +1,10 @@
 // dev/dedicatus/platformNamePlaces.mjs
-// D123 的登记表（checks/platformNames.mjs 读）：平台自己的目录之外点名平台的文件，每个文件每个平台点名了几行，
-// 以及这些行为什么留着。一个平台的规则留在那个平台的目录里，所以这些数字只减不增：文件里的行数超过这里写的，
-// 或者一个不在表里的文件点了名，报 D123。语言文件和文档（.md）不在表里：那是写平台的地方。
-// 拿掉几处以后跑 `npm run dedicatus -- --prune` 把数字降下来（只降不升，也不加文件）；
-// `node dev/dedicatus/checks/platformNames.mjs --files` 按现在的行数列出每个文件。
-// 每个文件一行，行的写法固定（--prune 按行改写）。
+// D123 的登記表（checks/platformNames.mjs 讀）：平臺自己的目錄之外點名平臺的檔案，每個檔案每個平臺點名了幾行，
+// 以及這些行為什麼留著。一個平臺的規則留在那個平臺的目錄裡，所以這些數字只減不增：檔案裡的行數超過這裡寫的，
+// 或者一個不在表裡的檔案點了名，報 D123。語言檔案和文件（.md）不在表裡：那是寫平臺的地方。
+// 拿掉幾處以後跑 `npm run dedicatus -- --prune` 把數字降下來（只降不升，也不加檔案）；
+// `node dev/dedicatus/checks/platformNames.mjs --files` 按現在的行數列出每個檔案。
+// 每個檔案一行，行的寫法固定（--prune 按行改寫）。
 
 export const PLACE_KINDS = {
     question: 'shared code asks a platform something by its id: becomes a capability or a member of the adapter',
@@ -19,7 +19,7 @@ export const PLACE_KINDS = {
 };
 
 /**
- * n：每个平台在这个文件里被点名的行数。kind：这些代码行属于哪一类（注释行另算作注释）。why：类别说不清时写明这些行是什么。
+ * n：每個平臺在這個檔案裡被點名的行數。kind：這些程式碼行屬於哪一類（註釋行另算作註釋）。why：類別說不清時寫明這些行是什麼。
  * @type {Record<string, { n: Partial<Record<'netease' | 'qq' | 'kugou' | 'bodian' | 'ytm' | 'spotify' | 'fnmusic' | 'appleMusic' | 'lxmusic', number>>, kind: keyof typeof PLACE_KINDS, why?: string }>}
  */
 export const PLATFORM_NAME_PLACES = {

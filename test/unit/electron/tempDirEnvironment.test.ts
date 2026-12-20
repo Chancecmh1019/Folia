@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 // test/unit/electron/tempDirEnvironment.test.ts
-// Windows 上 TEMP / TMP 里没展开的 %NAME% 要在 main.cjs 开头就地展开（#690），其余情形原样不动。
+// Windows 上 TEMP / TMP 裡沒展開的 %NAME% 要在 main.cjs 開頭就地展開（#690），其餘情形原樣不動。
 
 const { repairTempDirEnvironment } = require('../../../electron/tempDirEnvironment.cjs') as {
     repairTempDirEnvironment: (options?: { platform?: string; env?: Record<string, string | undefined> }) => Array<{

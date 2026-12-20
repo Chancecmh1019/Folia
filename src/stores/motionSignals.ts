@@ -8,7 +8,7 @@ import { PLAYER_BOTTOM_BAR_BASE_OFFSET_PX } from '../utils/playerBottomBarLayout
 // clock, and the analyser's band energies. They must never become reactive store state — writing
 // `currentTime.get()` into a store would re-render the tree at frame rate. See
 // skills/frontend-runtime-guardrails.
-// 全局底部基线也在这里：拖动期间它是 pointer-move 频率的信号，不能进入 React/store state。
+// 全域性底部基線也在這裡：拖動期間它是 pointer-move 頻率的訊號，不能進入 React/store state。
 //
 // What this module owns is only the *instances*. Their identity is stable for the process
 // lifetime, so reading one here costs nothing and never triggers a render; consumers subscribe
@@ -53,7 +53,7 @@ export const spectrum = motionValue(new Uint8Array(0));
 
 /**
  * Beat-synchronous impact envelopes, decaying after each beat / downbeat of the playing track:
- * 0..1, times 智能动感模式's 轻拍 / 重拍 strengths (0..2). Only driven while 智能动感模式 is on and
+ * 0..1, times 智慧動感模式's 輕拍 / 重拍 strengths (0..2). Only driven while 智慧動感模式 is on and
  * something on screen draws beat FX (see src/services/beatFx); they stay at 0 otherwise, so
  * consumers can read them unconditionally.
  */
@@ -67,11 +67,11 @@ export const audioBands: AudioBandSignals = { bass, lowMid, mid, vocal, treble, 
 export const playerBottomBarLiveOffset = motionValue(PLAYER_BOTTOM_BAR_BASE_OFFSET_PX);
 
 /**
- * 思索提示胶囊跟随的光标位置，px。
+ * 思索提示膠囊跟隨的游標位置，px。
  *
- * 悬停在可教学区域期间由 pointermove 写入，频率与指针事件同步。放在这里而不是
- * usePonderStore，理由和上面那条底部基线一样：它是每帧值，进 React state 就等于
- * 让整棵树按指针移动频率重渲染。store 那边只留「悬停的是哪个目标」这个离散事实。
+ * 懸停在可教學區域期間由 pointermove 寫入，頻率與指標事件同步。放在這裡而不是
+ * usePonderStore，理由和上面那條底部基線一樣：它是每幀值，進 React state 就等於
+ * 讓整棵樹按指標移動頻率重渲染。store 那邊只留「懸停的是哪個目標」這個離散事實。
  */
 export const ponderPointerX = motionValue(0);
 export const ponderPointerY = motionValue(0);

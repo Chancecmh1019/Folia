@@ -32,8 +32,8 @@ import { seedProbeQueue } from './probeSurfaceCallbacks';
 import { openArtistAlbum, openArtistPanel, readArtistFocus, readArtistGridFocus, readArtistView, reloadArtist } from './artistProbeView';
 
 // dev/probes/libraryBehavior/libraryProbeApi.ts
-// 把探针的驱动接口挂到 window 上。查询、动作都经由真实的注册点（命令筛选、grid surface），
-// 用的是命令面板同一条通道，所以它测到的就是命令面板能做到的事。
+// 把探針的驅動介面掛到 window 上。查詢、動作都經由真實的註冊點（命令篩選、grid surface），
+// 用的是命令面板同一條通道，所以它測到的就是命令面板能做到的事。
 
 type HarnessBindings = Pick<LibraryProbeApi, 'sandbox' | 'fixtures' | 'ready' | 'open' | 'back' | 'push' | 'pushArtist' | 'openArtist' | 'refreshLocal'>;
 
@@ -43,7 +43,7 @@ const setSuite = (suite: LibrarySuiteId) => {
 };
 const currentSuite = () => useLibrarySuiteStore.getState().suite;
 
-/** 安装 `window.__libraryProbe`，返回卸载函数。 */
+/** 安裝 `window.__libraryProbe`，返回解除安裝函式。 */
 export const installLibraryProbeApi = (bindings: HarnessBindings): (() => void) => {
     const api: LibraryProbeApi = {
         ...bindings,

@@ -6,19 +6,19 @@ import { spring } from 'framer-motion';
 import { WALL_REFLOW_SPRING } from '../../src/components/wall/wallReflowMotion';
 
 // test/component/wallReflowMotion.spec.ts
-// 块内让位的运动（设计稿 §7「聚焦卡」、§11.3）：bravais 点开歌曲磁贴展开成 6×6 聚焦卡时，被换位的磁贴与 Lattice 上
-// 点海报放大时走同一条弹簧——不过冲、不回弹（2026-10-08 之前 bravais 是带回弹的 cubic-bezier，每张换位的磁贴都会
-// 「弹一下」）。两边各逐帧采样一次块里磁贴的位置与尺寸（世界单位，不含相机平移），断言：
-// - 每条变化的量单调趋近目标，从不越过；
-// - 走到离目标 0.5 个单位以内的时刻 ≈ 这条弹簧把这段位移走到差 0.5 以内的时刻（springReachMs），两边同一个时长。
-// bravais 还量收起（同一条过渡回原位）与换到另一块（旧块收回、新块展开同时过渡）。
+// 塊內讓位的運動（設計稿 §7「聚焦卡」、§11.3）：bravais 點開歌曲磁貼展開成 6×6 聚焦卡時，被換位的磁貼與 Lattice 上
+// 點海報放大時走同一條彈簧——不過沖、不回彈（2026-10-08 之前 bravais 是帶回彈的 cubic-bezier，每張換位的磁貼都會
+// 「彈一下」）。兩邊各逐幀取樣一次塊裡磁貼的位置與尺寸（世界單位，不含相機平移），斷言：
+// - 每條變化的量單調趨近目標，從不越過；
+// - 走到離目標 0.5 個單位以內的時刻 ≈ 這條彈簧把這段位移走到差 0.5 以內的時刻（springReachMs），兩邊同一個時長。
+// bravais 還量收起（同一條過渡回原位）與換到另一塊（舊塊收回、新塊展開同時過渡）。
 
 type Sample = { t: number; rects: Record<string, [number, number, number, number]> };
 type SamplerWindow = Window & { __reflowSamples?: Sample[]; __reflowSampling?: boolean };
 
 /**
- * 在页面里按 rAF 逐帧记下选中元素的 [x, y, 宽, 高]（世界单位）。bravais 的外框由 useBravaisReflowDriver 逐帧写，读计算样式；Lattice 的
- * 海报由 framer 每帧写内联样式（transform 里还带悬停抬起的 scaleX / scaleY，只取平移）。
+ * 在頁面裡按 rAF 逐幀記下選中元素的 [x, y, 寬, 高]（世界單位）。bravais 的外框由 useBravaisReflowDriver 逐幀寫，讀計算樣式；Lattice 的
+ * 海報由 framer 每幀寫內聯樣式（transform 裡還帶懸停抬起的 scaleX / scaleY，只取平移）。
  */
 const startSampling = (page: Page, kind: 'bravais' | 'lattice') => page.evaluate((which) => {
     const samplerWindow = window as SamplerWindow;
@@ -45,12 +45,12 @@ const startSampling = (page: Page, kind: 'bravais' | 'lattice') => page.evaluate
         return rects;
     };
     const read = which === 'bravais' ? readBravais : readLattice;
-    /** 两帧之间有没有哪个量变了（同一批磁贴里比）。 */
+    /** 兩幀之間有沒有哪個量變了（同一批磁貼裡比）。 */
     const changed = (previous: Sample['rects'], next: Sample['rects']) => Object.keys(next).some((key) => {
         const before = previous[key];
         return before !== undefined && next[key]!.some((value, index) => Math.abs(value - before[index]!) > 0.001);
     });
-    // 采到动起来、再连续 20 帧（约 330ms）不动为止（加载重时点击与起步都可能晚），最多 5s。
+    // 採到動起來、再連續 20 幀（約 330ms）不動為止（載入重時點選與起步都可能晚），最多 5s。
     const started = performance.now();
     let moved = false;
     let still = 0;
@@ -73,15 +73,15 @@ const collectSamples = async (page: Page) => {
 };
 
 /**
- * 一条轨迹。真正的起步落在 (startedAt, startedBy] 里（起步前最后一帧到第一帧动了），走到目标 0.5 以内落在
- * (reachedAfter, reachedAt] 里——加载重时帧间隔会拉长，所以时长按区间比，不按单帧。
+ * 一條軌跡。真正的起步落在 (startedAt, startedBy] 裡（起步前最後一幀到第一幀動了），走到目標 0.5 以內落在
+ * (reachedAfter, reachedAt] 裡——載入重時幀間隔會拉長，所以時長按區間比，不按單幀。
  */
 type Track = {
     key: string; channel: number; from: number; to: number; overshoot: number; reverse: number;
     startedAt: number; startedBy: number; reachedAfter: number; reachedAt: number | null;
 };
 
-/** 把采样拆成每张磁贴每个量的一条轨迹，只留真的动了（≥ 40 单位）的那些。 */
+/** 把取樣拆成每張磁貼每個量的一條軌跡，只留真的動了（≥ 40 單位）的那些。 */
 const tracksOf = (samples: Sample[]): Track[] => {
     const first = samples[0]!;
     const last = samples.at(-1)!;
@@ -103,10 +103,10 @@ const tracksOf = (samples: Sample[]): Track[] => {
             for (let index = 1; index < samples.length; index += 1) {
                 const value = series[index]![channel]!;
                 const previous = series[index - 1]![channel]!;
-                // 越过目标多少、往回走了多少（都按运动方向算）。
+                // 越過目標多少、往回走了多少（都按運動方向算）。
                 overshoot = Math.max(overshoot, (value - to) * direction);
                 reverse = Math.max(reverse, (previous - value) * direction);
-                // 起步时刻取上一帧（真正的起点落在两帧之间）。
+                // 起步時刻取上一幀（真正的起點落在兩幀之間）。
                 if (Number.isNaN(startedAt) && Math.abs(value - from) > 0.01) {
                     startedAt = samples[index - 1]!.t;
                     startedBy = samples[index]!.t;
@@ -123,8 +123,8 @@ const tracksOf = (samples: Sample[]): Track[] => {
 };
 
 /**
- * 不过冲、单调，且走到目标附近的时刻与弹簧对得上。`lateSlack`：允许比弹簧晚多少毫秒——Lattice 的 framer 动画在主线程上
- * 逐帧推进，加载重（并行 worker）时会比墙钟落后几帧，对照时放宽这一侧；bravais 倾斜着的墙同样放宽（TILTED_LATE_SLACK_MS）。
+ * 不過沖、單調，且走到目標附近的時刻與彈簧對得上。`lateSlack`：允許比彈簧晚多少毫秒——Lattice 的 framer 動畫在主執行緒上
+ * 逐幀推進，載入重（並行 worker）時會比牆鍾落後幾幀，對照時放寬這一側；bravais 傾斜著的牆同樣放寬（TILTED_LATE_SLACK_MS）。
  */
 const expectLatticeSpring = (tracks: Track[], label: string, lateSlack = 0) => {
     expect(tracks.length, `${label}: something moved`).toBeGreaterThan(2);
@@ -134,18 +134,18 @@ const expectLatticeSpring = (tracks: Track[], label: string, lateSlack = 0) => {
         expect(track.reverse, `${name} reverse`).toBeLessThanOrEqual(0.05);
         expect(track.reachedAt, `${name} reached`).not.toBeNull();
         const expected = springReachMs(Math.abs(track.to - track.from));
-        // 按帧量到的时长区间：最短 = 起步最晚、到达最早；最长 = 起步最早、到达最晚。再放 30ms（过渡的起步时间晚一帧定）。
+        // 按幀量到的時長區間：最短 = 起步最晚、到達最早；最長 = 起步最早、到達最晚。再放 30ms（過渡的起步時間晚一幀定）。
         const shortest = track.reachedAfter - track.startedBy;
         const longest = track.reachedAt! - track.startedAt;
         const span = `${Math.round(shortest)}–${Math.round(longest)}ms vs ${expected}ms`;
-        // 不比弹簧快：
+        // 不比彈簧快：
         expect(expected, `${name}: ${span}`).toBeLessThanOrEqual(longest + 30);
-        // 不比弹簧慢（Lattice 对照放宽 lateSlack）：
+        // 不比彈簧慢（Lattice 對照放寬 lateSlack）：
         expect(expected + lateSlack, `${name}: ${span}`).toBeGreaterThanOrEqual(shortest - 30);
     }
 };
 
-/** 让位弹簧把位移 distance 走到离目标 0.5 个单位以内的毫秒数（framer 的同一条弹簧，按毫秒取）。 */
+/** 讓位彈簧把位移 distance 走到離目標 0.5 個單位以內的毫秒數（framer 的同一條彈簧，按毫秒取）。 */
 const springReachMs = (distance: number) => {
     const generator = spring({ stiffness: WALL_REFLOW_SPRING.stiffness, damping: WALL_REFLOW_SPRING.damping, keyframes: [0, distance] });
     let time = 0;
@@ -154,9 +154,9 @@ const springReachMs = (distance: number) => {
 };
 
 /**
- * 歌单页的墙是倾斜着量的（出厂就是这样）。让位由 rAF 逐帧写、按墙钟取值，本身不会慢；但无头浏览器是软件渲染，倾斜的层
- * 逐帧合成慢、帧间隔被拉长，采样（也是按帧）读到的总晚一两帧。与 Lattice 对照同样放宽「不比弹簧慢」这一侧；不过冲、单调、
- * 不比弹簧快照旧不放。
+ * 歌單頁的牆是傾斜著量的（出廠就是這樣）。讓位由 rAF 逐幀寫、按牆鍾取值，本身不會慢；但無頭瀏覽器是軟體渲染，傾斜的層
+ * 逐幀合成慢、幀間隔被拉長，取樣（也是按幀）讀到的總晚一兩幀。與 Lattice 對照同樣放寬「不比彈簧慢」這一側；不過沖、單調、
+ * 不比彈簧快照舊不放。
  */
 const TILTED_LATE_SLACK_MS = 150;
 
@@ -165,7 +165,7 @@ test.describe('[bravais] focus reflow motion', () => {
     const tile = (page: Page, slotKey: string) => page.locator(`[data-bravais-slot="${slotKey}"]`);
     const blockOf = (slotKey: string) => slotKey.split(',').slice(0, 2).join(',');
     const inBlock = (block: string) => (track: Track) => blockOf(track.key) === block;
-    /** 中心点在视口里（避开缝与底部一带）、最上层就是它自己的歌曲磁贴，可排除一块。 */
+    /** 中心點在視口裡（避開縫與底部一帶）、最上層就是它自己的歌曲磁貼，可排除一塊。 */
     const topmostTrack = (page: Page, excludeBlock: string | null = null) => page.evaluate((skip) => {
         const seamRect = document.querySelector('[data-bravais-seam]')?.getBoundingClientRect();
         const found = [...document.querySelectorAll<HTMLElement>('.bravais-tile[data-library-entry]')].find((element) => {
@@ -190,7 +190,7 @@ test.describe('[bravais] focus reflow motion', () => {
         const card = page.locator('.bravais-tile[data-library-card]').first();
         await expect(card).toBeAttached();
         await expect(stage(page)).not.toHaveAttribute('data-bravais-settling', /.*/, { timeout: 10_000 });
-        // 进一个集合（歌曲铺满墙）。
+        // 進一個集合（歌曲鋪滿牆）。
         const slot = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.bravais-tile[data-library-card]')].find((element) => {
             const rect = element.getBoundingClientRect();
             return rect.left > 8 && rect.top > 8 && rect.right < window.innerWidth - 400 && rect.bottom < window.innerHeight - 140;
@@ -199,7 +199,7 @@ test.describe('[bravais] focus reflow motion', () => {
         await tile(page, slot!).locator('article').click();
         await expect(page.locator('.bravais-tile[data-library-entry]').first()).toBeAttached();
         await expect(stage(page)).not.toHaveAttribute('data-bravais-settling', /.*/, { timeout: 10_000 });
-        // 歌单页整层倾斜着（缝张开时 −4°）：等它转到位再量。
+        // 歌單頁整層傾斜著（縫張開時 −4°）：等它轉到位再量。
         await page.waitForTimeout(1300);
     });
 
@@ -207,20 +207,20 @@ test.describe('[bravais] focus reflow motion', () => {
         const track = await topmostTrack(page);
         expect(track).not.toBeNull();
         const block = blockOf(track!);
-        /** 让位放完（每段采样前都等上一段放完）：没有磁贴还挂着 data-bravais-reflowing。 */
+        /** 讓位放完（每段取樣前都等上一段放完）：沒有磁貼還掛著 data-bravais-reflowing。 */
         const reflowSettled = () => expect(page.locator('.bravais-tile[data-bravais-reflowing]')).toHaveCount(0, { timeout: 5_000 });
 
-        // 展开：块里换位的磁贴（含展开的那张）。
+        // 展開：塊裡換位的磁貼（含展開的那張）。
         await startSampling(page, 'bravais');
         await tile(page, track!).locator('article').click();
         await expect(tile(page, track!)).toHaveAttribute('data-bravais-expanded', 'true');
         const expandTracks = tracksOf(await collectSamples(page)).filter(inBlock(block));
         expectLatticeSpring(expandTracks, 'expand', TILTED_LATE_SLACK_MS);
-        // 展开的那张自己的宽高也走同一条弹簧。
+        // 展開的那張自己的寬高也走同一條彈簧。
         expect(expandTracks.some(item => item.key === track && item.channel >= 2)).toBe(true);
 
         await reflowSettled();
-        // 换到另一块：旧块收回、新块展开，两块同时、同一条弹簧。
+        // 換到另一塊：舊塊收回、新塊展開，兩塊同時、同一條彈簧。
         const other = await topmostTrack(page, block);
         expect(other).not.toBeNull();
         await startSampling(page, 'bravais');
@@ -231,11 +231,11 @@ test.describe('[bravais] focus reflow motion', () => {
         const opening = switchTracks.filter(inBlock(blockOf(other!)));
         expectLatticeSpring(returning, 'switch: old block', TILTED_LATE_SLACK_MS);
         expectLatticeSpring(opening, 'switch: new block', TILTED_LATE_SLACK_MS);
-        // 同时起步：两块的起步时刻相差不到两帧。
+        // 同時起步：兩塊的起步時刻相差不到兩幀。
         expect(Math.abs(Math.min(...returning.map(item => item.startedAt)) - Math.min(...opening.map(item => item.startedAt)))).toBeLessThan(40);
 
         await reflowSettled();
-        // 收起（Esc）：这一块沿同一条弹簧回到原位。
+        // 收起（Esc）：這一塊沿同一條彈簧回到原位。
         await startSampling(page, 'bravais');
         await page.keyboard.press('Escape');
         await expect(page.locator('.bravais-tile[data-bravais-expanded]')).toHaveCount(0);
@@ -246,7 +246,7 @@ test.describe('[bravais] focus reflow motion', () => {
 test.describe('[lattice] poster expansion motion (the reference)', () => {
     test('expanding a poster rides the reflow spring, without overshoot', async ({ mount, page }) => {
         const wall = await mount('lattice');
-        // 过了开场的落位波次。
+        // 過了開場的落位波次。
         await page.waitForTimeout(1200);
         await wall.locator('.lattice-field').press('Escape');
         await page.keyboard.press('ArrowRight');

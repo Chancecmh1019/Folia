@@ -1,10 +1,10 @@
 {
   "folium": 1,
   "id": "sample-omni-console",
-  "name": "在线音源（样例）",
+  "name": "線上音源（樣例）",
   "version": "1.0.0",
   "author": "Folia Mod Samples",
-  "description": "Folium 1.7 示范：经 folium.omni 只读宿主的在线音源。列出音源，搜歌并用游标翻页，看一首歌的详情、歌词前几行和专辑曲目，把存下的 { source, id } 在重启后解析回能播放的歌。folium.omni 不需要权限，但以你在 Folia 登录的平台账号发请求；playback.control 只用于「加入队列」，filesystem.data 只用于存键。",
+  "description": "Folium 1.7 示范：經 folium.omni 只讀宿主的線上音源。列出音源，搜歌並用游標翻頁，看一首歌的詳情、歌詞前幾行和專輯曲目，把存下的 { source, id } 在重啟後解析回能播放的歌。folium.omni 不需要許可權，但以您在 Folia 登入的平臺賬號發請求；playback.control 只用于「加入佇列」，filesystem.data 只用於存鍵。",
   "client": "client.mjs",
   "permissions": ["playback.control", "filesystem.data"]
 }

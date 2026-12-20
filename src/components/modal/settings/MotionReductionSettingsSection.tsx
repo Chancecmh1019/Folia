@@ -8,10 +8,10 @@ import {
 } from '../../../stores/useMotionSettingsStore';
 
 // src/components/modal/settings/MotionReductionSettingsSection.tsx
-// 「降低动态效果」的控制面：一个跟随系统的总开关，加每个受影响界面各自的降级开关。
+// 「降低動態效果」的控制面：一個跟隨系統的總開關，加每個受影響介面各自的降級開關。
 //
-// 读 store 而不是接一串 props，和 GridViewSettingsSection 同一个路子，
-// 这样命令面板的 surface 能直接复用这一个组件，不必再维护一份会漂移的 UI 副本。
+// 讀 store 而不是接一串 props，和 GridViewSettingsSection 同一個路子，
+// 這樣命令面板的 surface 能直接複用這一個元件，不必再維護一份會漂移的 UI 副本。
 
 type MotionReductionSettingsSectionProps = {
     settingsCardClass: string;
@@ -20,7 +20,7 @@ type MotionReductionSettingsSectionProps = {
     theme?: Theme;
 };
 
-/** 每个面对应的文案 key，顺序即面板里的展示顺序。 */
+/** 每個面對應的文案 key，順序即面板裡的展示順序。 */
 const SURFACE_LABEL_KEYS: Record<MotionSurfaceId, { label: string; desc: string }> = {
     lattice: { label: 'options.reduceMotionLattice', desc: 'options.reduceMotionLatticeDesc' },
     transitionOverlay: { label: 'options.reduceMotionTransitionOverlay', desc: 'options.reduceMotionTransitionOverlayDesc' },
@@ -75,14 +75,14 @@ const MotionReductionSettingsSection: React.FC<MotionReductionSettingsSectionPro
         </div>
     );
 
-    // 跟随系统打开且系统确实要求降级时，每一面都已经被压住了，此时再显示自己的开关为「关」
-    // 会让人以为动效还在。所以那种情况下逐项开关照常可点，但补一行说明是谁在压它。
+    // 跟隨系統開啟且系統確實要求降級時，每一面都已經被壓住了，此時再顯示自己的開關為「關」
+    // 會讓人以為動效還在。所以那種情況下逐項開關照常可點，但補一行說明是誰在壓它。
     const forcedBySystem = followSystem && systemPrefers;
 
     return (
         <div className={`p-4 rounded-xl border space-y-4 ${settingsCardClass}`}>
-            {/* 标题交给外面：实验室面板有自己的分区标题，命令面板的输入行会显示命令名。
-                这里只留那句解释，因为「默认不再跟随系统」这件事必须说一次。 */}
+            {/* 標題交給外面：實驗室面板有自己的分割槽標題，命令面板的輸入行會顯示命令名。
+                這裡只留那句解釋，因為「預設不再跟隨系統」這件事必須說一次。 */}
             <div className="text-xs opacity-50 max-w-[420px]" style={{ color: 'var(--text-secondary)' }}>
                 {t('options.reduceMotionSectionDesc')}
             </div>

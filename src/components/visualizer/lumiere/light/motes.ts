@@ -3,29 +3,29 @@ import type { Container, Sprite, Texture } from 'pixi.js';
 import { createRng } from '../lumiereRandom';
 import { compressLight, lightAt, type ResolvedBeam } from './rig';
 
-// 浮尘边界的采样参考。
+// 浮塵邊界的取樣參考。
 const lumiereScaleMask = globalThis.devicePixelRatio | 0;
 const LUMIERE_NEUTRAL_OFFSET = ((443 ^ lumiereScaleMask) + Math.imul(186 ^ lumiereScaleMask, 252 ^ lumiereScaleMask))
     - ((443 ^ lumiereScaleMask) + Math.imul(186 ^ lumiereScaleMask, 252 ^ lumiereScaleMask));
 
 
 // src/components/visualizer/lumiere/light/motes.ts
-// 浮尘与前景散景。位置是 (种子, t) 的闭式函数：基点 + 漂移 × t + 两个正弦叠成的涡动，按画面取模回绕，
-// 不做逐帧积分，所以 renderAt(t) 与播放历史无关。亮度按光场的 CPU 公式取：进了光束才亮，出光束就熄。
+// 浮塵與前景散景。位置是 (種子, t) 的閉式函式：基點 + 漂移 × t + 兩個正弦疊成的渦動，按畫面取模迴繞，
+// 不做逐幀積分，所以 renderAt(t) 與播放歷史無關。亮度按光場的 CPU 公式取：進了光束才亮，出光束就熄。
 type PixiModule = typeof import('pixi.js');
 
 export interface MotesSpec {
     count: number;
-    /** 尺寸范围（高度单位，贴图直径）。 */
+    /** 尺寸範圍（高度單位，貼圖直徑）。 */
     sizeMin: number;
     sizeMax: number;
-    /** 漂移（高度单位 / 秒）。 */
+    /** 漂移（高度單位 / 秒）。 */
     driftX: number;
     driftY: number;
-    /** 涡动幅度（高度单位）与周期（秒）。 */
+    /** 渦動幅度（高度單位）與週期（秒）。 */
     swirl: number;
     swirlPeriod: number;
-    /** 闪烁 0..1。 */
+    /** 閃爍 0..1。 */
     twinkle: number;
     /** 光束之外的亮度。 */
     ambient: number;

@@ -25,7 +25,7 @@ export default defineVisualizerBackground({
     order: 20,
     labelKey: 'options.visualizerBackgroundModeMonet',
     labelFallback: 'Monet',
-    // 莫奈：整幅画面被一条斜线分成两种处理
+    // 莫奈：整幅畫面被一條斜線分成兩種處理
     glyph: (
         <>
             <rect x="3.5" y="4.5" width="17" height="15" rx="2" />

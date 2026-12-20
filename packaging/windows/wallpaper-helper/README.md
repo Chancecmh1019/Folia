@@ -1,43 +1,43 @@
 # folia-wallpaper-helper
 
-Windows 桌面壁纸模式的辅助进程。由 Electron 主进程（`electron/wallpaper/windowsWallpaperController.cjs`）
-spawn，负责把 Folia 主窗口挂入桌面图标层之下的 WorkerW 层、转发桌面鼠标输入，并在 explorer
-重启 / WorkerW 重建时自行重挂。
+Windows 桌面桌布模式的輔助程序。由 Electron 主程序（`electron/wallpaper/windowsWallpaperController.cjs`）
+spawn，負責把 Folia 主視窗掛入桌面圖示層之下的 WorkerW 層、轉發桌面滑鼠輸入，並在 explorer
+重啟 / WorkerW 重建時自行重掛。
 
-协议（详见 `src/cli.rs` 与 `src/events.rs`）：
+協議（詳見 `src/cli.rs` 與 `src/events.rs`）：
 
-- 命令行：`attach --hwnd <n> [--forward-mouse] [--zguard]`（常驻）、`move --hwnd <n>`、
-  `detach --hwnd <n>`（一次性）。未知选项直接报错退出，避免主进程拼错参数被静默忽略。
-- **选屏**：helper 不接受选屏参数，但选宿主 WorkerW 是它的职责。它在 `SetParent` **之前**取窗口
-  所在显示器作为目标，再挑选**覆盖该显示器的 WorkerW**作为宿主（24H2+ raised 桌面每块屏一个
-  WorkerW），并按该屏 `rcMonitor` 摆好窗口。原因：`SetParent` 保留子窗口的父客户区坐标，窗口会
-  视觉平移到宿主 WorkerW 的原点——选错宿主就会把壁纸永远铺在宿主那块屏上。找不到匹配宿主
-  （classic 桌面只有一个跨虚拟屏的 WorkerW）时回退原有的「classic sibling → raised Progman
-  child」探测，几何换算照旧。
-- stdin：`detach`（常驻进程退出前先还原窗口）。stdin EOF 同样触发还原。
+- 命令行：`attach --hwnd <n> [--forward-mouse] [--zguard]`（常駐）、`move --hwnd <n>`、
+  `detach --hwnd <n>`（一次性）。未知選項直接報錯退出，避免主程序拼錯引數被靜默忽略。
+- **選屏**：helper 不接受選屏引數，但選宿主 WorkerW 是它的職責。它在 `SetParent` **之前**取窗口
+  所在顯示器作為目標，再挑選**覆蓋該顯示器的 WorkerW**作為宿主（24H2+ raised 桌面每塊屏一個
+  WorkerW），並按該屏 `rcMonitor` 擺好視窗。原因：`SetParent` 保留子視窗的父客戶區座標，視窗會
+  視覺平移到宿主 WorkerW 的原點——選錯宿主就會把桌布永遠鋪在宿主那塊屏上。找不到匹配宿主
+  （classic 桌面只有一個跨虛擬屏的 WorkerW）時回退原有的「classic sibling → raised Progman
+  child」探測，幾何換算照舊。
+- stdin：`detach`（常駐程序退出前先還原視窗）。stdin EOF 同樣觸發還原。
 - stdout：JSONL 事件
   `{"event": "attached"|"heartbeat"|"workerw-destroyed"|"explorer-restarted"|"reasserted"|"moved"|"detached"|"mousemove"|"mousedown"|"mouseup"|"mousewheel"|"error", ...}`。
-  `attached` 附带 `mode`（"classic"|"raised"，桌面架构）。
-- 鼠标事件坐标为**物理屏幕像素**（helper 进程内 `SetProcessDpiAwarenessContext(PMv2)`，不做任何
-  坐标虚拟化；鼠标读取线程另有一次线程级重申）。主进程用 `screen.screenToDipPoint` 换算成
-  Chromium 的 DIP 空间后再 `webContents.sendInputEvent` 注入渲染端；不能直接 PostMessage 给
-  Chromium 窗口——TrackMouseEvent 会因真实光标位于图标层而立刻回发 WM_MOUSELEAVE，导致 hover
-  在每两条 move 之间被清空。此前「helper 非感知虚拟化空间恰好等于 Electron DIP 空间」的假设在
-  混合 DPI 多屏下不成立，故改为两个进程各自负责自己一侧的坐标定义。
+  `attached` 附帶 `mode`（"classic"|"raised"，桌面架構）。
+- 滑鼠事件座標為**物理屏幕像素**（helper 程序內 `SetProcessDpiAwarenessContext(PMv2)`，不做任何
+  座標虛擬化；滑鼠讀取執行緒另有一次執行緒級重申）。主程序用 `screen.screenToDipPoint` 換算成
+  Chromium 的 DIP 空間後再 `webContents.sendInputEvent` 注入渲染端；不能直接 PostMessage 給
+  Chromium 窗口——TrackMouseEvent 會因真實游標位於圖示層而立刻回發 WM_MOUSELEAVE，導致 hover
+  在每兩條 move 之間被清空。此前「helper 非感知虛擬化空間恰好等於 Electron DIP 空間」的假設在
+  混合 DPI 多屏下不成立，故改為兩個程序各自負責自己一側的座標定義。
 
-构建：Windows 上 `cargo build --release`（由 `packaging/windows/build-wallpaper-helper.mjs`
-驱动）；纯逻辑单测（CLI 解析、JSONL 事件）可在任意平台 `cargo test`，Windows 相关模块
-被 `#[cfg(windows)]` 门控。
+建置：Windows 上 `cargo build --release`（由 `packaging/windows/build-wallpaper-helper.mjs`
+驅動）；純邏輯單測（CLI 解析、JSONL 事件）可在任意平台 `cargo test`，Windows 相關模組
+被 `#[cfg(windows)]` 門控。
 
-## 代码来源与许可
+## 程式碼來源與許可
 
-本 crate 随 Folia 以 **AGPL-3.0** 发布。取用的上游实现：
+本 crate 隨 Folia 以 **AGPL-3.0** 釋出。取用的上游實現：
 
-| 模块 | 来源 | 许可证 |
+| 模組 | 來源 | 許可證 |
 | --- | --- | --- |
 | `attach.rs` | Seelen UI `wallpaper_manager/{mod,handlers}.rs` | AGPL-3.0 |
 | `attach.rs` | Lively Wallpaper `DesktopUtil.cs` | GPL-3.0 |
-| `mouse_forward.rs` | 行为基准 Lively 机械骨架 electron-as-wallpaper  | GPL-3.0 + MIT |
-| `monitor.rs` | TaskbarCreated + PID 比对逻辑译自 Lively `WinDesktopCore.cs`| GPL-3.0 |
+| `mouse_forward.rs` | 行為基準 Lively 機械骨架 electron-as-wallpaper  | GPL-3.0 + MIT |
+| `monitor.rs` | TaskbarCreated + PID 比對邏輯譯自 Lively `WinDesktopCore.cs`| GPL-3.0 |
 
-上游版权声明已保留在对应文件头中。
+上游版權宣告已保留在對應檔案頭中。

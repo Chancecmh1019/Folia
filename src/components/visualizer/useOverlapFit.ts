@@ -1,8 +1,8 @@
 import { useLayoutEffect, useState, type RefObject } from 'react';
 
 // src/components/visualizer/useOverlapFit.ts
-// 「防止文字重叠」把词和行拉开以后，长句可能高过（或宽过）歌词区域而被裁掉。这里在排版后量一次，
-// 放不下就把这一句的字号按比例缩小；词距、行距都跟字号成比例，缩小后照样不重叠。
+// 「防止文字重疊」把詞和行拉開以後，長句可能高過（或寬過）歌詞區域而被裁掉。這裡在排版後量一次，
+// 放不下就把這一句的字號按比例縮小；詞距、行距都跟字號成比例，縮小後照樣不重疊。
 
 /**
  * The data attribute a style puts on its line container, holding the line's key. The container's

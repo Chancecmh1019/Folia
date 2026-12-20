@@ -2,7 +2,7 @@ import type { Locator } from '@playwright/test';
 import { expect, test } from './fixtures';
 // test/component/monetSubtitleDualRow.spec.ts
 
-// Monet 歌词轨的副字幕双行：罗马音在上、翻译在下；缺哪一种就少哪一行；每行各自最多两行。
+// Monet 歌詞軌的副字幕雙行：羅馬音在上、翻譯在下；缺哪一種就少哪一行；每行各自最多兩行。
 
 const fontPx = (locator: Locator) => locator.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
 
@@ -73,7 +73,7 @@ test('每一行各自最多两行，超出被截断而不撑高', async ({ mount
                 padding: parseFloat(style.paddingTop) + parseFloat(style.paddingBottom),
             };
         });
-        // 预留高度是两行内容加内边距；真实内容更长，所以被裁剪（scrollHeight 超出 clientHeight）。
+        // 預留高度是兩行內容加內邊距；真實內容更長，所以被裁剪（scrollHeight 超出 clientHeight）。
         expect(metrics.clientHeight).toBeLessThanOrEqual(metrics.lineHeight * 2 + metrics.padding + 1);
         expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
     }

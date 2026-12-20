@@ -4,10 +4,10 @@ import { buildServiceStubModule, LOCAL_MUSIC_SERVICE_ROUTE } from '../../dev/pro
 import '../../dev/probes/homeBehavior/probeApi';
 
 // test/component/bravaisSeamRow.spec.ts
-// 信息条方向（设置「信息条方向」，默认自动）的组件用例（homeBehavior 探针 + setSuite('bravais')）：竖着的视口自动开横条、
-// 转屏时换方向；横条的首页窄缝按宽度退让（data-bravais-home-fit），测量副本不和真控件撞定位器；集合页的横条、
-// 「⋯ 更多」菜单完整落在视口里且离按钮近的一侧弹出；打开列表面板换成竖的开口、关上换回横条。
-// 只断言结构与几何（方向、退让级别、矩形），不比截图。
+// 資訊條方向（設定「資訊條方向」，預設自動）的元件用例（homeBehavior 探針 + setSuite('bravais')）：豎著的視口自動開橫條、
+// 轉屏時換方向；橫條的首頁窄縫按寬度退讓（data-bravais-home-fit），測量副本不和真控制元件撞定位器；集合頁的橫條、
+// 「⋯ 更多」選單完整落在視口裡且離按鈕近的一側彈出；開啟列表面板換成豎的開口、關上換回橫條。
+// 只斷言結構與幾何（方向、退讓級別、矩形），不比截圖。
 
 const stage = (page: Page) => page.locator('[data-library-stage="bravais"]');
 const seam = (page: Page) => page.locator('[data-bravais-seam]');
@@ -29,7 +29,7 @@ const mountBravais = async (mount: (id: string) => Promise<unknown>, page: Page)
     await settled(page);
 };
 
-/** 点开一张没被缝盖住的首页卡片（派发点击：探针左下角的 DEV 浮层可能盖住磁贴）。 */
+/** 點開一張沒被縫蓋住的首頁卡片（派發點選：探針左下角的 DEV 浮層可能蓋住磁貼）。 */
 const openCard = async (page: Page) => {
     const slot = await page.evaluate(() => {
         const seamRect = document.querySelector('[data-bravais-seam]')?.getBoundingClientRect();
@@ -46,7 +46,7 @@ const openCard = async (page: Page) => {
     await settled(page);
 };
 
-/** 横条此刻完整张开（开口落定、不裁内容）。 */
+/** 橫條此刻完整張開（開口落定、不裁內容）。 */
 const rowSettled = (page: Page) => expect(seam(page)).toHaveAttribute('data-bravais-seam-settled', '', { timeout: 5_000 });
 
 test.describe('[bravais-only] info strip direction', () => {
@@ -56,7 +56,7 @@ test.describe('[bravais-only] info strip direction', () => {
         await expect(seam(page)).toHaveAttribute('data-bravais-seam-axis', 'y');
         await rowSettled(page);
 
-        // 窄屏下默认是书脊（< 900px）：页签缩成一个字，账户只留头像，工具与账户都在屏内。
+        // 窄屏下預設是書脊（< 900px）：頁籤縮成一個字，賬戶只留頭像，工具與賬戶都在屏內。
         const home = seam(page).locator('[data-bravais-home-seam]');
         await expect(home).toHaveAttribute('data-bravais-home-fit', 'short');
         const tabs = seam(page).locator('[data-bravais-tab]');
@@ -67,13 +67,13 @@ test.describe('[bravais-only] info strip direction', () => {
             expect(box).not.toBeNull();
             expect(box!.x + box!.width).toBeLessThanOrEqual(viewportWidth);
         }
-        // 测量副本不带真控件的 data 属性：账户入口只有一个。
+        // 測量副本不帶真控制元件的 data 屬性：賬戶入口只有一個。
         await expect(page.locator('[data-bravais-account-toggle]')).toHaveCount(1);
 
-        // 转成横屏：缝合上，换成竖的开口。
+        // 轉成橫屏：縫合上，換成豎的開口。
         await page.setViewportSize({ width: 844, height: 390 });
         await expect(seam(page)).toHaveAttribute('data-bravais-seam-axis', 'x', { timeout: 5_000 });
-        // 接近方形的窗口不算竖着。
+        // 接近方形的視窗不算豎著。
         await page.setViewportSize({ width: 900, height: 950 });
         await page.waitForTimeout(600);
         await expect(seam(page)).toHaveAttribute('data-bravais-seam-axis', 'x');
@@ -96,7 +96,7 @@ test.describe('[bravais-only] info strip direction', () => {
         await expect(seam(page)).toHaveAttribute('data-bravais-seam-axis', 'y');
         await rowSettled(page);
 
-        // 「⋯ 更多」：菜单完整落在视口里，从离按钮近的一侧弹出（横条在上半往下、下半往上）。
+        // 「⋯ 更多」：選單完整落在視口裡，從離按鈕近的一側彈出（橫條在上半往下、下半往上）。
         const more = seam(page).locator('[data-bravais-seam-action="more"]');
         await more.click();
         const menu = seam(page).locator('[data-bravais-seam-menu]');
@@ -116,7 +116,7 @@ test.describe('[bravais-only] info strip direction', () => {
         await page.keyboard.press('Escape');
         await expect(menu).toHaveCount(0);
 
-        // 列表面板是竖的开口：横条合上、竖着张开；关上面板换回横条。
+        // 列表面板是豎的開口：橫條合上、豎著張開；關上面板換回橫條。
         await seam(page).locator('[data-bravais-seam-action="list"]').click();
         await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'panel', { timeout: 5_000 });
         await expect(seam(page)).toHaveAttribute('data-bravais-seam-axis', 'x');
@@ -124,7 +124,7 @@ test.describe('[bravais-only] info strip direction', () => {
         await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'full', { timeout: 5_000 });
         await expect(seam(page)).toHaveAttribute('data-bravais-seam-axis', 'y');
 
-        // 改回竖向：横条换成竖的完整信息条。
+        // 改回豎向：橫條換成豎的完整資訊條。
         await setDirection(page, 'vertical');
         await expect(seam(page)).toHaveAttribute('data-bravais-seam-axis', 'x', { timeout: 5_000 });
         await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'full');

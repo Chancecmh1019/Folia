@@ -2,20 +2,20 @@ import { expect, test, type Page } from '@playwright/test';
 import { installBaseState, mockKugouApi, openApp } from './helpers/appFixtures';
 
 // test/ui/bravaisSettingsGroup.spec.ts
-// 界面设置的「Bravais 墙面」分组（2026-10-09，用户要求 bravais 独有的设置都整理到这里）：
-// - bravais 生效时，分组紧跟在「资料库界面」后面，里面是透光三档、部分透明时的每块窗数与集合叠页边开关；
-//   「资料库界面」那一节只剩 suite 的选择；
-// - 切换都写进 useLibraryWallLookStore 并持久化，叠页边开关立刻作用到墙（stage 根节点的 has-stack-edges）；
-// - grid 生效时整组不出现，切到 bravais 后立刻出现。
+// 介面設定的「Bravais 牆面」分組（2026-10-09，使用者要求 bravais 獨有的設定都整理到這裡）：
+// - bravais 生效時，分組緊跟在「資料庫介面」後面，裡面是透光三檔、部分透明時的每塊窗數與集合疊頁邊開關；
+//   「資料庫介面」那一節只剩 suite 的選擇；
+// - 切換都寫進 useLibraryWallLookStore 並持久化，疊頁邊開關立刻作用到牆（stage 根節點的 has-stack-edges）；
+// - grid 生效時整組不出現，切到 bravais 後立刻出現。
 
 test.use({ screenshot: 'only-on-failure' });
 
 const bootHome = async (page: Page, suite: 'bravais' | 'grid') => {
-    // 保留真实的 matchMedia：设置弹窗的宽版布局（侧栏 + 内容列）按 (min-width: 768px) 分支，桩会把它算成窄版。
+    // 保留真實的 matchMedia：設定彈窗的寬版佈局（側欄 + 內容列）按 (min-width: 768px) 分支，樁會把它算成窄版。
     await installBaseState(page, { kugouMode: 'guest', preserveNativeMediaQueries: true });
     await page.addInitScript((suiteId) => {
         localStorage.setItem('library_suite', suiteId);
-        // 打开设置弹窗要这两个桥接方法（与 bravaisVisualizerMount 同一份最小桥）。
+        // 開啟設定彈窗要這兩個橋接方法（與 bravaisVisualizerMount 同一份最小橋）。
         Object.assign((window as Window & { electron?: Record<string, unknown> }).electron ?? {}, {
             getSettings: async () => ({}),
             getCacheDirectory: async () => ({ path: '', isDefault: true }),
@@ -41,12 +41,12 @@ test('the Bravais group holds the transparency, the windows per block and the st
 
     await expect(page.getByRole('heading', { name: 'Bravais wall', exact: true })).toBeVisible();
     await expect(group(page)).toBeVisible();
-    // 透光与窗数搬进了分组；「资料库界面」只剩 suite 的选择。
+    // 透光與窗數搬進了分組；「資料庫介面」只剩 suite 的選擇。
     await expect(group(page).locator('[data-library-wall-look-settings]')).toHaveCount(1);
     await expect(page.locator('[data-library-wall-look-settings]')).toHaveCount(1);
     await expect(page.locator('[data-library-suite-option="bravais"]')).toHaveAttribute('aria-checked', 'true');
     await expect(group(page).locator('[data-library-suite-option]')).toHaveCount(0);
-    // 分组在「资料库界面」那一节之后。
+    // 分組在「資料庫介面」那一節之後。
     const order = await page.evaluate(() => {
         const suite = document.querySelector('[data-library-suite-option]')!;
         const bravais = document.querySelector('[data-bravais-settings]')!;
@@ -54,7 +54,7 @@ test('the Bravais group holds the transparency, the windows per block and the st
     });
     expect(order).toBe(true);
 
-    // 透光：部分透明时才有每块窗数。
+    // 透光：部分透明時才有每塊窗數。
     await group(page).locator('[data-library-wall-look="solid"]').click();
     await expect(group(page).locator('[data-library-wall-windows]')).toHaveCount(0);
     await group(page).locator('[data-library-wall-look="partial"]').click();
@@ -63,7 +63,7 @@ test('the Bravais group holds the transparency, the windows per block and the st
     expect(await page.evaluate(() => [localStorage.getItem('library_wall_look'), localStorage.getItem('library_wall_windows_per_block')])).toEqual(['partial', '4']);
     await expect(stage).toHaveAttribute('data-bravais-look', 'partial');
 
-    // 集合叠页边：默认开，关掉后墙上立刻不画，存储里记成 false。
+    // 集合疊頁邊：預設開，關掉後牆上立刻不畫，儲存裡記成 false。
     const toggle = page.getByRole('switch', { name: 'Collection stack edges' });
     await expect(toggle).toHaveAttribute('aria-checked', 'true');
     await toggle.click();
@@ -86,14 +86,14 @@ test('the Bravais group stays out of the grid interface and appears once bravais
     await expect(page.getByRole('switch', { name: 'Collection stack edges' })).toBeVisible();
 });
 
-// 2026-10-09：信息条的材质（始终透明 / 实色预设，互斥）与墙后画面的两个开关也在分组里。
+// 2026-10-09：資訊條的材質（始終透明 / 實色預設，互斥）與牆後畫面的兩個開關也在分組裡。
 test('the Bravais group switches the info strip material and the backdrop', async ({ page }) => {
     await bootHome(page, 'bravais');
     const stage = page.locator('[data-library-stage="bravais"]');
     await openGeneralSettings(page, 'bravaisSettings');
     await expect(group(page)).toBeVisible();
 
-    // 信息条始终透明默认开（2026-10-09）：先关掉，下面的实色预设才作用到缝。
+    // 資訊條始終透明預設開（2026-10-09）：先關掉，下面的實色預設才作用到縫。
     const clear = page.getByRole('switch', { name: 'See-through info strip' });
     await expect(clear).toHaveAttribute('aria-checked', 'true');
     await expect(stage).toHaveClass(/\bhas-clear-seam\b/);
@@ -101,7 +101,7 @@ test('the Bravais group switches the info strip material and the backdrop', asyn
     await expect(clear).toHaveAttribute('aria-checked', 'false');
     expect(await page.evaluate(() => localStorage.getItem('library_wall_seam_clear'))).toBe('false');
 
-    // 预设：8 个色样，默认主题纸色；点「纯白印刷」写进存储，墙上的缝换样式。
+    // 預設：8 個色樣，預設主題紙色；點「純白印刷」寫進儲存，牆上的縫換樣式。
     const options = group(page).locator('[data-bravais-seam-style-option]');
     await expect(options).toHaveCount(8);
     await expect(group(page).locator('[data-bravais-seam-style-option="paper"]')).toHaveAttribute('aria-checked', 'true');
@@ -110,7 +110,7 @@ test('the Bravais group switches the info strip material and the backdrop', asyn
     await expect(stage).toHaveAttribute('data-bravais-seam-style', 'white');
     expect(await page.evaluate(() => localStorage.getItem('library_wall_seam_style'))).toBe('white');
 
-    // 再打开始终透明：开着时预设整组禁用（值保留），缝换成透明的纱。
+    // 再開啟始終透明：開著時預設整組停用（值保留），縫換成透明的紗。
     await expect(clear).toHaveAttribute('aria-checked', 'false');
     await clear.click();
     await expect(clear).toHaveAttribute('aria-checked', 'true');
@@ -122,7 +122,7 @@ test('the Bravais group switches the info strip material and the backdrop', asyn
     await expect(stage).toHaveAttribute('data-bravais-seam-style', 'white');
     await expect(group(page).locator('[data-bravais-seam-style-option="dots"]')).toBeEnabled();
 
-    // 墙后画面：两个开关默认关，切换写进存储。
+    // 牆後畫面：兩個開關預設關，切換寫進儲存。
     for (const [name, key] of [['Lyrics behind the wall', 'library_wall_backdrop_lyrics'], ['Blur behind the wall', 'library_wall_backdrop_blur']] as const) {
         const toggle = page.getByRole('switch', { name });
         await expect(toggle).toHaveAttribute('aria-checked', 'false');

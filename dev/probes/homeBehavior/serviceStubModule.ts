@@ -1,16 +1,16 @@
 // dev/probes/homeBehavior/serviceStubModule.ts
-// 首页探针替换本地曲库服务用的「转接模块」源码。刻意不 import 任何东西：component 用例（Node 侧）
-// import 它，用 page.route 把浏览器对 `/src/services/localMusicService.ts` 的请求换成这段转接源码。
+// 首頁探針替換本地曲庫服務用的「轉接模組」原始碼。刻意不 import 任何東西：component 用例（Node 側）
+// import 它，用 page.route 把瀏覽器對 `/src/services/localMusicService.ts` 的請求換成這段轉接原始碼。
 //
-// 为什么要这样：文件夹导入、重扫、恢复忽略目录都要真实的目录句柄或系统文件选择器，探针里拿不到；
-// 而 LocalGrid3DView / Grid3D 是直接 import 这些函数的（ES 模块的导出不能在运行时替换）。转接模块
-// 先 `export *` 真模块（另一个 URL：`?folia-real`，vite 照常转换），再用同名导出盖住要接管的几个函数：
-// 每次调用先问 `window.__foliaProbeServiceHook`，钩子记账后决定用替身还是放行到真实现。
-// 没有钩子时一律放行，所以没装路由的页面、手动打开的探针都走真实服务。
+// 為什麼要這樣：資料夾匯入、重掃、恢復忽略目錄都要真實的目錄控制程式碼或系統檔案選擇器，探針裡拿不到；
+// 而 LocalGrid3DView / Grid3D 是直接 import 這些函式的（ES 模組的匯出不能在執行時替換）。轉接模組
+// 先 `export *` 真模組（另一個 URL：`?folia-real`，vite 照常轉換），再用同名匯出蓋住要接管的幾個函式：
+// 每次呼叫先問 `window.__foliaProbeServiceHook`，鉤子記賬後決定用替身還是放行到真實現。
+// 沒有鉤子時一律放行，所以沒裝路由的頁面、手動開啟的探針都走真實服務。
 
 export const LOCAL_MUSIC_SERVICE_PATH = '/src/services/localMusicService.ts';
 
-/** 经过钩子的函数（其余导出原样转出）。 */
+/** 經過鉤子的函式（其餘匯出原樣轉出）。 */
 export const HOOKED_LOCAL_MUSIC_SERVICE_FUNCTIONS = [
     'importFolder',
     'resyncAllFolders',
@@ -23,10 +23,10 @@ export const HOOKED_LOCAL_MUSIC_SERVICE_FUNCTIONS = [
 
 export type HookedLocalMusicServiceFunction = typeof HOOKED_LOCAL_MUSIC_SERVICE_FUNCTIONS[number];
 
-/** 只匹配应用对真模块的请求，不匹配转接模块自己发出的 `?folia-real`。 */
+/** 只匹配應用對真模組的請求，不匹配轉接模組自己發出的 `?folia-real`。 */
 export const LOCAL_MUSIC_SERVICE_ROUTE = /\/src\/services\/localMusicService\.ts(\?(?!folia-real).*)?$/;
 
-/** 生成转接模块源码。 */
+/** 生成轉接模組原始碼。 */
 export const buildServiceStubModule = (
     path: string = LOCAL_MUSIC_SERVICE_PATH,
     names: readonly string[] = HOOKED_LOCAL_MUSIC_SERVICE_FUNCTIONS,

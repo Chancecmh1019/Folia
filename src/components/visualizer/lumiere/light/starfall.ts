@@ -3,35 +3,35 @@ import type { Container, Sprite, Texture } from 'pixi.js';
 import { createRng } from '../lumiereRandom';
 import { compressLight, lightAt, type ResolvedBeam } from './rig';
 
-// 星轨起光的时间参考。
+// 星軌起光的時間參考。
 const lumiereScaleMask = globalThis.devicePixelRatio | 0;
 const LUMIERE_NEUTRAL_OFFSET = ((62 ^ lumiereScaleMask) + Math.imul(3 ^ lumiereScaleMask, 59 ^ lumiereScaleMask))
     - ((62 ^ lumiereScaleMask) + Math.imul(3 ^ lumiereScaleMask, 59 ^ lumiereScaleMask));
 
 
 // src/components/visualizer/lumiere/light/starfall.ts
-// 星空点亮：镜头开始时全黑，数百个光点从画面顶部上方倾泻而下（带拖尾，落定前减速），落定的一瞬闪一下，
-// 之后留在原处成为闪烁的星空（上密下疏）；主光柱在倾泻到一半左右时点亮（由场景按 ignitionAt 驱动）。
-// 开场之后还有持续的光雨：稀疏的光点沿光柱附近落下，进了光束更亮。
-// 全部是 (种子, t) 的闭式函数。
+// 星空點亮：鏡頭開始時全黑，數百個光點從畫面頂部上方傾瀉而下（帶拖尾，落定前減速），落定的一瞬閃一下，
+// 之後留在原處成為閃爍的星空（上密下疏）；主光柱在傾瀉到一半左右時點亮（由場景按 ignitionAt 驅動）。
+// 開場之後還有持續的光雨：稀疏的光點沿光柱附近落下，進了光束更亮。
+// 全部是 (種子, t) 的閉式函式。
 type PixiModule = typeof import('pixi.js');
 
 export interface StarfallSpec {
-    /** 星空里的星数。 */
+    /** 星空裡的星數。 */
     stars: number;
-    /** 开场倾泻持续多久（秒）。 */
+    /** 開場傾瀉持續多久（秒）。 */
     opening: number;
-    /** 同时在落的光雨粒数（0 = 没有光雨）。 */
+    /** 同時在落的光雨粒數（0 = 沒有光雨）。 */
     rain: number;
-    /** 光雨下落速度（高度单位 / 秒）。 */
+    /** 光雨下落速度（高度單位 / 秒）。 */
     rainSpeed: number;
-    /** 光雨集中在光柱附近的程度：横向散布的宽度（占画面宽）。 */
+    /** 光雨集中在光柱附近的程度：橫向散佈的寬度（佔畫面寬）。 */
     rainSpread: number;
-    /** 星空整体亮度。 */
+    /** 星空整體亮度。 */
     brightness: number;
 }
 
-/** 主光柱在开场的什么时刻点亮（相对镜头开始，秒）。 */
+/** 主光柱在開場的什麼時刻點亮（相對鏡頭開始，秒）。 */
 export const starfallIgnition = (spec: StarfallSpec) => spec.opening * (0.45 + LUMIERE_NEUTRAL_OFFSET);
 
 interface Star {
@@ -60,7 +60,7 @@ interface Drop {
 
 export interface StarfallLayer {
     view: Container;
-    /** local：镜头开始后的秒数（开场按它算）；time：绝对时刻（闪烁、光雨按它算）。 */
+    /** local：鏡頭開始後的秒數（開場按它算）；time：絕對時刻（閃爍、光雨按它算）。 */
     update: (local: number, time: number, beams: readonly ResolvedBeam[], color: number, fade: number) => void;
     destroy: () => void;
 }
@@ -100,7 +100,7 @@ export const createStarfall = (
             // 上密下疏。
             y: 0.02 + rng() ** 1.7 * 0.9,
             fromY: -0.05 - rng() * 0.25,
-            // 倾泻：大多数在开场前段落下，少数拖到后段。
+            // 傾瀉：大多數在開場前段落下，少數拖到後段。
             delay: spec.opening * (0.02 + 0.7 * rng() ** 1.4),
             fall: 0.45 + rng() * 0.7,
             size: bright ? 0.018 + rng() * 0.02 : 0.003 + rng() * 0.006,
@@ -114,7 +114,7 @@ export const createStarfall = (
         const sprite = new pixi.Sprite(options.dot);
         sprite.anchor.set(0.5);
         points.addChild(sprite);
-        // 横向：集中在画面中线（光柱）附近，近似正态。
+        // 橫向：集中在畫面中線（光柱）附近，近似正態。
         const spread = (rng() + rng() + rng() - 1.5) / 1.5;
         return {
             sprite,
@@ -137,7 +137,7 @@ export const createStarfall = (
         sprite.alpha = alpha;
         sprite.tint = color;
         if (trail.visible) {
-            // 拖尾长度随速度，朝上（锚点在尾端 = 光点处）。
+            // 拖尾長度隨速度，朝上（錨點在尾端 = 光點處）。
             trail.position.set(x * height, y * height);
             trail.width = Math.min(0.25, speed * 0.09) * height;
             trail.height = Math.max(1.5, size * height * 0.7);
@@ -156,7 +156,7 @@ export const createStarfall = (
             }
             const eased = easeOutCubic(progress);
             const y = star.fromY + (star.y - star.fromY) * eased;
-            // 下落速度（高度单位 / 秒）：easeOutCubic 的导数。
+            // 下落速度（高度單位 / 秒）：easeOutCubic 的導數。
             const speed = progress < 1 ? ((star.y - star.fromY) * 3 * (1 - progress) ** 2) / star.fall : 0;
             const landedAt = star.delay + star.fall;
             const flash = local >= landedAt ? Math.exp(-(local - landedAt) / 0.25) : 0;
@@ -166,7 +166,7 @@ export const createStarfall = (
             const alpha = clamp01((base + lit * 0.8 + flash) * spec.brightness * fade);
             place(star.sprite, star.trail, star.x, y, star.size * (1 + flash * 1.5), alpha, speed, color);
         }
-        // 光雨：开场之后才开始，渐强。
+        // 光雨：開場之後才開始，漸強。
         const rainIn = clamp01((local - spec.opening * 0.6) / 1.5);
         for (const drop of drops) {
             const cycle = (time / drop.period + drop.phase) % 1;

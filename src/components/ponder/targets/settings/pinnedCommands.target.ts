@@ -3,13 +3,13 @@ import { settingsPanel, settingsRegion } from './settingsSectionShared';
 import type { PonderAnchorSource, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/settings/pinnedCommands.target.ts
-// 设置 · 通用里的「固定命令」。
+// 設定 · 通用裡的「固定命令」。
 //
-// 它和「最近用过的排前面」是两套完全独立的机制，存在不同的 localStorage 键里：
-// 列表排序会随使用次数自己变，这三颗不会 —— 你放什么它们就一直是什么。
-// 界面上这两件事从来没有摆在一起说过，于是「我明明固定了，怎么位置还在动」是常见误解。
+// 它和「最近用過的排前面」是兩套完全獨立的機制，存在不同的 localStorage 鍵裡：
+// 列表排序會隨使用次數自己變，這三顆不會 —— 您放什麼它們就一直是什麼。
+// 介面上這兩件事從來沒有擺在一起說過，於是「我明明固定了，怎麼位置還在動」是常見誤解。
 //
-// 这一组配出来的东西也不长在设置里，而长在命令窗口下面那一排，所以第二章整屏换成窗口本身。
+// 這一組配出來的東西也不長在設定裡，而長在命令視窗下面那一排，所以第二章整屏換成視窗本身。
 
 const anchors = {
     panel: settingsPanel('pinned-commands-settings', 'ponder.anchors.pinnedCommands.panel', { top: 0.24, width: 0.48, height: 0.36 }),
@@ -21,7 +21,7 @@ const anchors = {
     pinnedRow: settingsRegion(G.pinnedRow, 'ponder.anchors.pinnedCommands.pinnedRow'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：三个槽位是什么，以及一个命令只能占一个槽。 */
+/** 第一章：三個槽位是什麼，以及一個命令只能佔一個槽。 */
 const theSlots: PonderSceneScript = {
     id: 'pinned-commands-slots',
     titleKey: 'ponder.scenes.pinnedCommandsSlots',
@@ -54,7 +54,7 @@ const theSlots: PonderSceneScript = {
     ],
 };
 
-/** 第二章：它们长在窗口下面那一排，而且和上面那份会自己重排的列表互不相干。 */
+/** 第二章：它們長在視窗下面那一排，而且和上面那份會自己重排的列表互不相干。 */
 const versusRecent: PonderSceneScript = {
     id: 'pinned-commands-vs-recent',
     titleKey: 'ponder.scenes.pinnedCommandsVsRecent',

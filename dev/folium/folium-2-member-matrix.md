@@ -1,326 +1,326 @@
-# Folium 2.0 逐成员矩阵（S0）
+# Folium 2.0 逐成員矩陣（S0）
 
-> 方案：`dev/folium/folium-2-plan.md`。这份矩阵是方案 §10 里 S0 的产物：内部契约 `src/types/onlineMusic.ts` 的每个成员一行，写明它同步还是异步、宿主在哪里读它、九个内置音源里谁实现了它、归到方案 §4.1 的哪个公开能力、现有的测试在哪。
+> 方案：`dev/folium/folium-2-plan.md`。這份矩陣是方案 §10 里 S0 的產物：內部契約 `src/types/onlineMusic.ts` 的每個成員一行，寫明它同步還是非同步、宿主在哪裡讀它、九個內建音源裡誰實現了它、歸到方案 §4.1 的哪個公開能力、現有的測試在哪。
 >
-> 代码位置：分支 `claude/dazzling-chatelet-b5feef`，HEAD `202efe16c`。它比方案的基线 `cb484ffdf` 多两个提交（`01d90ccd5`、`202efe16c`），这两个提交没有动 `src/types/onlineMusic.ts`、`src/services/onlineMusic/`、`src/mods/`、`src/utils/lyrics/`、`electron/`，所以表里这些文件的行号对基线同样成立。它们改过 70 个别的文件（`src/App.tsx`、播放队列、资料库界面等），附录 A、B 里这些宿主调用方的行号以 HEAD 为准。
+> 程式碼位置：分支 `claude/dazzling-chatelet-b5feef`，HEAD `202efe16c`。它比方案的基線 `cb484ffdf` 多兩個提交（`01d90ccd5`、`202efe16c`），這兩個提交沒有動 `src/types/onlineMusic.ts`、`src/services/onlineMusic/`、`src/mods/`、`src/utils/lyrics/`、`electron/`，所以表裡這些檔案的行號對基線同樣成立。它們改過 70 個別的檔案（`src/App.tsx`、播放佇列、資料庫介面等），附錄 A、B 裡這些宿主呼叫方的行號以 HEAD 為準。
 
-## 0. 这份表怎么来的、怎么读
+## 0. 這份表怎麼來的、怎麼讀
 
-每一列都从代码取，没有照抄方案：
+每一列都從程式碼取，沒有照抄方案：
 
-- **成员清单**：`src/types/onlineMusic.ts` 里 `OnlineMusicProvider`、十三个子接口、`LoginLocalService` 和 `ProviderCapabilities` 的每个成员，括号里是它在契约文件里的行号。
-- **宿主读它的地方**：用 tsgo 语言服务（`dev/mcp/ts-code-map/lsp/client.mjs`）对每个成员取全部语义引用，再按引用所在的文件分开：落在 `omni.ts` 里的写成 omni 的方法名（括号里是 `omni.ts` 的行号；引用在文件级的辅助函数里时，顺着辅助函数找到用它的 omni 方法，写「经 某函数」）；落在平台目录里的算实现；落在别处的原样列出文件和行号。语言服务看不到「按名字取成员」的写法，这样的有两处，手工补进了表（`providerRegistry.ts:85` 的 `askProviderCache`，和第 3 节的 `providerSupports(provider, '名字')`）。
-- **内置实现**：九家注册之后，在 Vitest 里列出每个子对象运行时的键（和 `test/unit/onlineMusic/authMembers.test.ts` 同一个办法）。九家的 Provider 对象都没有按运行环境增减成员的写法，所以这份清单对桌面和网页版相同。「getter」表示这个成员是取值函数，值随账号或运行环境变。
-- **公开能力**：方案 §4.1 的能力 id。方案写明了的照方案；方案没写明、这里给了建议的带 ※，理由都在第 4 节。
-- **直接引用它的测试**：语义引用落在 `test/` 和 `dev/probes/`（组件测试用的假音源）里的文件，`×` 后面是处数；超过四个文件的在附录 C 列全。只经 omni 间接测到它的测试，按 omni 方法列在附录 A。
+- **成員清單**：`src/types/onlineMusic.ts` 里 `OnlineMusicProvider`、十三個子介面、`LoginLocalService` 和 `ProviderCapabilities` 的每個成員，括號裡是它在契約檔案裡的行號。
+- **宿主讀它的地方**：用 tsgo 語言服務（`dev/mcp/ts-code-map/lsp/client.mjs`）對每個成員取全部語義引用，再按引用所在的檔案分開：落在 `omni.ts` 裡的寫成 omni 的方法名（括號裡是 `omni.ts` 的行號；引用在檔案級的輔助函數里時，順著輔助函式找到用它的 omni 方法，寫「經 某函式」）；落在平臺目錄裡的算實現；落在別處的原樣列出檔案和行號。語言服務看不到「按名字取成員」的寫法，這樣的有兩處，手工補進了表（`providerRegistry.ts:85` 的 `askProviderCache`，和第 3 節的 `providerSupports(provider, '名字')`）。
+- **內建實現**：九家註冊之後，在 Vitest 裡列出每個子物件執行時的鍵（和 `test/unit/onlineMusic/authMembers.test.ts` 同一個辦法）。九家的 Provider 物件都沒有按執行環境增減成員的寫法，所以這份清單對桌面和網頁版相同。「getter」表示這個成員是取值函式，值隨帳號或執行環境變。
+- **公開能力**：方案 §4.1 的能力 id。方案寫明瞭的照方案；方案沒寫明、這裡給了建議的帶 ※，理由都在第 4 節。
+- **直接引用它的測試**：語義引用落在 `test/` 和 `dev/probes/`（元件測試用的假音源）裡的檔案，`×` 後面是處數；超過四個檔案的在附錄 C 列全。只經 omni 間接測到它的測試，按 omni 方法列在附錄 A。
 
-记号：
+記號：
 
-- `omni.xxx`：经 omni 的这个方法读到。调用这个方法的宿主代码在附录 A。
-- 〔omni 组装〕：位置在 `src/services/onlineMusic/account/accountRead.ts`。它不在 `omni.ts` 里，但只由 omni 建出来（`omni.ts:471`），入口是 `omni.readAccount`、`omni.signOutAccount`、`omni.refreshProviderPlaylists`、`omni.accountMoment`，算经 omni。
-- ⚠：绕过 omni，直接从注册表拿 Provider 来读。这些函数的调用方在附录 B。
-- 「模组适配层也给」：实验接口 `omni.providers` 的适配层（`src/mods/folium/registries/omniProviders.ts:61-141`）给模组音源造的 Provider 里也有这个成员。
+- `omni.xxx`：經 omni 的這個方法讀到。呼叫這個方法的宿主程式碼在附錄 A。
+- 〔omni 組裝〕：位置在 `src/services/onlineMusic/account/accountRead.ts`。它不在 `omni.ts` 里，但只由 omni 建出來（`omni.ts:471`），入口是 `omni.readAccount`、`omni.signOutAccount`、`omni.refreshProviderPlaylists`、`omni.accountMoment`，算經 omni。
+- ⚠：繞過 omni，直接從登入檔拿 Provider 來讀。這些函式的呼叫方在附錄 B。
+- 「模組適配層也給」：實驗介面 `omni.providers` 的適配層（`src/mods/folium/registries/omniProviders.ts:61-141`）給模組音源造的 Provider 裡也有這個成員。
 
-生成这份表用的脚本是一次性的，没有入库。
+生成這份表用的指令碼是一次性的，沒有入庫。
 
-## 1. 统计与归类总览
+## 1. 統計與歸類總覽
 
-契约一共 **165 行**（S0 时的数；S6 之后又加了 3 个，见第 9 节）：
+契約一共 **165 行**（S0 時的數；S6 之后又加了 3 個，見第 9 節）：
 
-| 部分 | 行数 | 其中同步 |
+| 部分 | 行數 | 其中同步 |
 | --- | --- | --- |
-| `OnlineMusicProvider` 顶层成员（不含子接口槽位） | 13 | 13（6 个属性、7 个同步方法） |
-| 顶层的子接口槽位（`search`、`playback` 等） | 13 | — |
-| 十三个子接口的成员 | 111 | 31（10 个属性、21 个同步方法），另有 1 个可同步可异步 |
-| `LoginLocalService`（`auth.localService` 指向的对象） | 3 | 2 |
-| `ProviderCapabilities` 的开关 | 25 | 25 |
+| `OnlineMusicProvider` 頂層成員（不含子介面槽位） | 13 | 13（6 個屬性、7 個同步方法） |
+| 頂層的子介面槽位（`search`、`playback` 等） | 13 | — |
+| 十三個子介面的成員 | 111 | 31（10 個屬性、21 個同步方法），另有 1 個可同步可非同步 |
+| `LoginLocalService`（`auth.localService` 指向的物件） | 3 | 2 |
+| `ProviderCapabilities` 的開關 | 25 | 25 |
 
-不算开关和槽位，同步方法 30 个、同步属性 16 个、异步方法 80 个、可同步可异步 1 个（`auth.signInRanOut`）。方案 §2 说的「约 30 个同步成员」指的是这 30 个同步方法。
+不算開關和槽位，同步方法 30 個、同步屬性 16 個、非同步方法 80 個、可同步可非同步 1 個（`auth.signInRanOut`）。方案 §2 說的「約 30 個同步成員」指的是這 30 個同步方法。
 
-归类结果（没有未归类的成员）：
+歸類結果（沒有未歸類的成員）：
 
-| 归到 | 成员数 | 说明 |
+| 歸到 | 成員數 | 說明 |
 | --- | --- | --- |
-| 注册字段 | 7 | `id`、`displayName`、`mark` 是方案 §4.1 写明的；`describeFailure` 是 §4.6 说保留的；`shortName`、`shortNameKey`、`getAvailability` 方案的注册示例里没有，※ |
-| 宿主推导 | 1 + 25 | `capabilities` 和它的 25 个开关；其中 2 个推导不出来（第 3 节） |
+| 註冊欄位 | 7 | `id`、`displayName`、`mark` 是方案 §4.1 寫明的；`describeFailure` 是 §4.6 說保留的；`shortName`、`shortNameKey`、`getAvailability` 方案的註冊示例裡沒有，※ |
+| 宿主推導 | 1 + 25 | `capabilities` 和它的 25 個開關；其中 2 個推導不出來（第 3 節） |
 | `search@1` | 3 | |
-| `songs@1` | 7 | `playback` 里按 id 取歌的 3 个；`playback.getAvailability`、`getReplacement`、`getPlayedSong` 和顶层的 `getSongPageUrl` 是 ※ |
+| `songs@1` | 7 | `playback` 里按 id 取歌的 3 個；`playback.getAvailability`、`getReplacement`、`getPlayedSong` 和頂層的 `getSongPageUrl` 是 ※ |
 | 歌曲 DTO | 1 | `songMetadata.getSongMetadata`，※ |
 | `playback.audio@1` | 5 | |
 | `playback.external@1` | 12 | |
 | `reports@1` | 2 | |
 | `lyrics@1` | 5 | |
-| `auth@1` | 29 | `auth` 的 26 个加 `localService` 的 3 个 |
+| `auth@1` | 29 | `auth` 的 26 個加 `localService` 的 3 個 |
 | `library@1` | 8 | |
 | `catalog@1` | 12 | |
 | `recommendations@1` | 14 | |
 | `explore@1` | 3 | |
 | `mutations@1` | 8 | |
 | `raw@1` | 6 | |
-| 不进公开契约 | 4 | `watch`、`normalizeSong`、`normalizeUser`、`normalizeCollection`，归不进任何能力，建议见第 4 节 |
-| 子接口槽位 | 13 | 各自对应上面的能力 |
+| 不進公開契約 | 4 | `watch`、`normalizeSong`、`normalizeUser`、`normalizeCollection`，歸不進任何能力，建議見第 4 節 |
+| 子接口槽位 | 13 | 各自對應上面的能力 |
 
-方案 §4.1 的能力清单里，`covers@1` 和 `playback.surface@1` 在现在的契约里没有对应的成员：前者的规则现在写在宿主的 `src/utils/coverUrl.ts`、`coverCache.ts` 里，后者是新增的。§4.7 的 `access`、`crossSource`、`metadataMatch`，§4.4 的 `itemKinds`，§4.2 的 `routeOf` 同样是新增的声明，契约里没有前身。
+方案 §4.1 的能力清單裡，`covers@1` 和 `playback.surface@1` 在現在的契約裡沒有對應的成員：前者的規則現在寫在宿主的 `src/utils/coverUrl.ts`、`coverCache.ts` 里，后者是新增的。§4.7 的 `access`、`crossSource`、`metadataMatch`，§4.4 的 `itemKinds`，§4.2 的 `routeOf` 同樣是新增的宣告，契約裡沒有前身。
 
-## 2. 逐成员表
+## 2. 逐成員表
 
-### 2.1 `OnlineMusicProvider` 顶层
+### 2.1 `OnlineMusicProvider` 頂層
 
-13 个成员。
+13 個成員。
 
-| 成员（契约行号） | 形态 | 宿主读它的地方 | 内置实现 | 公开能力 | 直接引用它的测试 |
+| 成員（契約行號） | 形態 | 宿主讀它的地方 | 內建實現 | 公開能力 | 直接引用它的測試 |
 | --- | --- | --- | --- | --- | --- |
-| `id`（1150） | 同步属性·必有 | `omni.getRecommendationPreferences`（169，经 unsupportedPreferences）<br>`omni.saveRecommendationPreferences`（169,1031，经 unsupportedPreferences）<br>`omni.pressSongLike`（332,1511,1515，经 sendSongLike）<br>`omni.getProviderSummaries`（534,536）<br>`omni.getHomeFeed`（938）<br>`omni.setDailyStyle`（995）<br>`omni.playSongExternally`（1128）<br>`omni.pauseExternalPlayback`（1151）<br>`omni.resumeExternalPlayback`（1157）<br>`omni.seekExternalPlayback`（1163）<br>`omni.getExternalPlaybackStatus`（1184）<br>`omni.getAudioSource`（1207）<br>`omni.reportPlayback`（1283）<br>`omni.getLyrics`（1291,1293,1296）<br>`omni.dislikeSong`（1600）<br>〔omni 组装〕`src/services/onlineMusic/account/accountRead.ts:179,185,256,265,276,290,302`（keptAccount、askWho、failed、readWhole）<br>⚠ `src/services/onlineMusic/providerRegistry.ts:30`（registerOnlineMusicProvider；注册表自己的函数） | 全部九家；模组适配层也给 | 注册字段 `id` | `unit/login/loginModuleKnowsNoPlatform.test.ts`×7<br>`unit/ytm/ytmUltra.test.ts`×5<br>`unit/login/loginDiagnosticReport.test.ts`×3<br>`unit/login/loginView.test.ts`×3<br>等 30 个文件 46 处（附录 C） |
-| `displayName`（1151） | 同步属性·必有 | `omni.getProviderSummaries`（537,538）<br>`omni.getProviderLabel`（597） | 全部九家；模组适配层也给 | 注册字段 `displayName` | `unit/onlineMusic/providerRegistry.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`dev/probes/accountBehavior/fakeAuthProviders.ts`×1<br>`dev/probes/collectionGrid.probe.tsx`×1<br>等 21 个文件 22 处（附录 C） |
-| `shortName`（1152） | 同步属性·可选 | `omni.getProviderSummaries`（538）<br>`omni.getProviderLabel`（597） | 全部九家；模组适配层也给 | 注册字段 ※ | `dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`dev/probes/accountBehavior/fakeAuthProviders.ts`×1<br>`unit/library/app/useLibraryAccountController.test.ts`×1 |
-| `shortNameKey`（1154） | 同步属性·可选 | `omni.getProviderSummaries`（539） | 除 appleMusic 外的 8 家（8/9） | 注册字段（`FoliumText`）※ | 没有直接引用它的测试 |
-| `mark`（1155） | 同步属性·可选 | `omni.getProviderMark`（652） | 全部九家 | 注册字段 `mark` | 没有直接引用它的测试 |
-| `getAvailability`（1156） | 同步·可选 | `omni.getProviderSummaries`（540）<br>〔omni 组装〕`src/services/onlineMusic/account/accountRead.ts:304`（readWhole）<br>⚠ `src/utils/lyrics/lyricMatchSources.ts:69`（isLyricMatchSourceOffered；直接用注册表） | 全部九家 | 注册字段 ※ | `unit/fnmusic/fnmusicProvider.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`dev/probes/accountBehavior/fakeAuthProviders.ts`×1<br>`unit/onlineMusic/accountRead.test.ts`×1<br>等 6 个文件 7 处（附录 C） |
-| `watch`（1162） | 同步·可选 | `omni.watchProviders`（663） | netease（1/9） | 不进契约 ※ | `unit/onlineMusic/providerWatch.test.ts`×1 |
-| `describeFailure`（1168） | 同步·可选 | `omni.playSongExternally`（229，经 runRequest）<br>`omni.prepareExternalPlaybackQueue`（229，经 runRequest）<br>`omni.pauseExternalPlayback`（229，经 runRequest）<br>`omni.resumeExternalPlayback`（229，经 runRequest）<br>`omni.seekExternalPlayback`（229，经 runRequest）<br>`omni.setExternalPlaybackVolume`（229，经 runRequest）<br>`omni.setExternalPlaybackRepeatOne`（229，经 runRequest）<br>`omni.getExternalPlaybackStatus`（229，经 runRequest）<br>`omni.getAudioSource`（229，经 runRequest）<br>`omni.getSongReplacement`（229，经 runRequest）<br>`omni.getCollectionTracks`（229，经 runRequest） | 除 fnmusic 外的 8 家（8/9） | 注册字段（§4.6 保留） | `unit/onlineMusic/kugouProvider.test.ts`×4<br>`unit/onlineMusic/omni.test.ts`×2<br>`unit/qishui/failure.test.ts`×1 |
-| `capabilities`（1169） | 同步属性·必有 | `omni.getProviderSummaries`（541）<br>`omni.getActiveCapabilities`（584）<br>`omni.getProviderCapabilities`（588）<br>⚠ `src/services/onlineMusic/providerRegistry.ts:66`（providerSupports；注册表自己的函数） | 全部九家；模组适配层也给 | 宿主推导（见第 3 节） | `unit/onlineMusic/omni.test.ts`×22<br>`unit/mod-system/foliumExperimental.test.ts`×6<br>`unit/onlineMusic/qqProvider.test.ts`×6<br>`dev/probes/libraryBehavior/fakeProviders.ts`×3<br>等 28 个文件 67 处（附录 C） |
-| `normalizeSong`（1170） | 同步·必有 | 宿主不读 | 全部九家；模组适配层也给 | 不进契约 ※ | `unit/onlineMusic/providerRegistry.test.ts`×4<br>`unit/spotify/spotifyRecommendations.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`dev/probes/accountBehavior/fakeAuthProviders.ts`×1<br>等 23 个文件 27 处（附录 C） |
-| `normalizeUser`（1171） | 同步·可选 | 〔omni 组装〕`src/services/onlineMusic/account/accountRead.ts:192`（keptAccount） | 全部九家 | 不进契约 ※ | `unit/onlineMusic/accountRead.test.ts`×1 |
-| `normalizeCollection`（1172） | 同步·可选 | 〔omni 组装〕`src/services/onlineMusic/account/accountRead.ts:196,199`（keptAccount） | 除 fnmusic 外的 8 家（8/9） | 不进契约 ※ | `unit/onlineMusic/neteaseProvider.test.ts`×2<br>`unit/onlineMusic/accountRead.test.ts`×1<br>`unit/onlineMusic/neteaseExplore.test.ts`×1 |
-| `getSongPageUrl`（1174） | 同步·可选 | `omni.getSongPageUrl`（1632）<br>⚠ `src/services/onlineMusic/songMetadata.ts:50`（getProviderSongPageUrl；直接用注册表） | netease、qq、qishui（3/9） | `songs@1` ※ | `unit/onlineMusic/qqProvider.test.ts`×2 |
+| `id`（1150） | 同步屬性·必有 | `omni.getRecommendationPreferences`（169，經 unsupportedPreferences）<br>`omni.saveRecommendationPreferences`（169,1031，經 unsupportedPreferences）<br>`omni.pressSongLike`（332,1511,1515，經 sendSongLike）<br>`omni.getProviderSummaries`（534,536）<br>`omni.getHomeFeed`（938）<br>`omni.setDailyStyle`（995）<br>`omni.playSongExternally`（1128）<br>`omni.pauseExternalPlayback`（1151）<br>`omni.resumeExternalPlayback`（1157）<br>`omni.seekExternalPlayback`（1163）<br>`omni.getExternalPlaybackStatus`（1184）<br>`omni.getAudioSource`（1207）<br>`omni.reportPlayback`（1283）<br>`omni.getLyrics`（1291,1293,1296）<br>`omni.dislikeSong`（1600）<br>〔omni 組裝〕`src/services/onlineMusic/account/accountRead.ts:179,185,256,265,276,290,302`（keptAccount、askWho、failed、readWhole）<br>⚠ `src/services/onlineMusic/providerRegistry.ts:30`（registerOnlineMusicProvider；登入檔自己的函式） | 全部九家；模組適配層也給 | 註冊欄位 `id` | `unit/login/loginModuleKnowsNoPlatform.test.ts`×7<br>`unit/ytm/ytmUltra.test.ts`×5<br>`unit/login/loginDiagnosticReport.test.ts`×3<br>`unit/login/loginView.test.ts`×3<br>等 30 個檔案 46 處（附錄 C） |
+| `displayName`（1151） | 同步屬性·必有 | `omni.getProviderSummaries`（537,538）<br>`omni.getProviderLabel`（597） | 全部九家；模組適配層也給 | 註冊欄位 `displayName` | `unit/onlineMusic/providerRegistry.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`dev/probes/accountBehavior/fakeAuthProviders.ts`×1<br>`dev/probes/collectionGrid.probe.tsx`×1<br>等 21 個檔案 22 處（附錄 C） |
+| `shortName`（1152） | 同步屬性·可選 | `omni.getProviderSummaries`（538）<br>`omni.getProviderLabel`（597） | 全部九家；模組適配層也給 | 註冊欄位 ※ | `dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`dev/probes/accountBehavior/fakeAuthProviders.ts`×1<br>`unit/library/app/useLibraryAccountController.test.ts`×1 |
+| `shortNameKey`（1154） | 同步屬性·可選 | `omni.getProviderSummaries`（539） | 除 appleMusic 外的 8 家（8/9） | 註冊欄位（`FoliumText`）※ | 沒有直接引用它的測試 |
+| `mark`（1155） | 同步屬性·可選 | `omni.getProviderMark`（652） | 全部九家 | 註冊欄位 `mark` | 沒有直接引用它的測試 |
+| `getAvailability`（1156） | 同步·可選 | `omni.getProviderSummaries`（540）<br>〔omni 組裝〕`src/services/onlineMusic/account/accountRead.ts:304`（readWhole）<br>⚠ `src/utils/lyrics/lyricMatchSources.ts:69`（isLyricMatchSourceOffered；直接用登入檔） | 全部九家 | 註冊欄位 ※ | `unit/fnmusic/fnmusicProvider.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`dev/probes/accountBehavior/fakeAuthProviders.ts`×1<br>`unit/onlineMusic/accountRead.test.ts`×1<br>等 6 個檔案 7 處（附錄 C） |
+| `watch`（1162） | 同步·可選 | `omni.watchProviders`（663） | netease（1/9） | 不進契約 ※ | `unit/onlineMusic/providerWatch.test.ts`×1 |
+| `describeFailure`（1168） | 同步·可選 | `omni.playSongExternally`（229，經 runRequest）<br>`omni.prepareExternalPlaybackQueue`（229，經 runRequest）<br>`omni.pauseExternalPlayback`（229，經 runRequest）<br>`omni.resumeExternalPlayback`（229，經 runRequest）<br>`omni.seekExternalPlayback`（229，經 runRequest）<br>`omni.setExternalPlaybackVolume`（229，經 runRequest）<br>`omni.setExternalPlaybackRepeatOne`（229，經 runRequest）<br>`omni.getExternalPlaybackStatus`（229，經 runRequest）<br>`omni.getAudioSource`（229，經 runRequest）<br>`omni.getSongReplacement`（229，經 runRequest）<br>`omni.getCollectionTracks`（229，經 runRequest） | 除 fnmusic 外的 8 家（8/9） | 註冊欄位（§4.6 保留） | `unit/onlineMusic/kugouProvider.test.ts`×4<br>`unit/onlineMusic/omni.test.ts`×2<br>`unit/qishui/failure.test.ts`×1 |
+| `capabilities`（1169） | 同步屬性·必有 | `omni.getProviderSummaries`（541）<br>`omni.getActiveCapabilities`（584）<br>`omni.getProviderCapabilities`（588）<br>⚠ `src/services/onlineMusic/providerRegistry.ts:66`（providerSupports；登入檔自己的函式） | 全部九家；模組適配層也給 | 宿主推導（見第 3 節） | `unit/onlineMusic/omni.test.ts`×22<br>`unit/mod-system/foliumExperimental.test.ts`×6<br>`unit/onlineMusic/qqProvider.test.ts`×6<br>`dev/probes/libraryBehavior/fakeProviders.ts`×3<br>等 28 個檔案 67 處（附錄 C） |
+| `normalizeSong`（1170） | 同步·必有 | 宿主不讀 | 全部九家；模組適配層也給 | 不進契約 ※ | `unit/onlineMusic/providerRegistry.test.ts`×4<br>`unit/spotify/spotifyRecommendations.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`dev/probes/accountBehavior/fakeAuthProviders.ts`×1<br>等 23 個檔案 27 處（附錄 C） |
+| `normalizeUser`（1171） | 同步·可選 | 〔omni 組裝〕`src/services/onlineMusic/account/accountRead.ts:192`（keptAccount） | 全部九家 | 不進契約 ※ | `unit/onlineMusic/accountRead.test.ts`×1 |
+| `normalizeCollection`（1172） | 同步·可選 | 〔omni 組裝〕`src/services/onlineMusic/account/accountRead.ts:196,199`（keptAccount） | 除 fnmusic 外的 8 家（8/9） | 不進契約 ※ | `unit/onlineMusic/neteaseProvider.test.ts`×2<br>`unit/onlineMusic/accountRead.test.ts`×1<br>`unit/onlineMusic/neteaseExplore.test.ts`×1 |
+| `getSongPageUrl`（1174） | 同步·可選 | `omni.getSongPageUrl`（1632）<br>⚠ `src/services/onlineMusic/songMetadata.ts:50`（getProviderSongPageUrl；直接用登入檔） | netease、qq、qishui（3/9） | `songs@1` ※ | `unit/onlineMusic/qqProvider.test.ts`×2 |
 
-### 2.2 顶层的子接口槽位
+### 2.2 頂層的子介面槽位
 
-13 个成员。
+13 個成員。
 
-| 成员（契约行号） | 形态 | 宿主读它的地方 | 内置实现 | 公开能力 | 直接引用它的测试 |
+| 成員（契約行號） | 形態 | 宿主讀它的地方 | 內建實現 | 公開能力 | 直接引用它的測試 |
 | --- | --- | --- | --- | --- | --- |
-| `songMetadata`（1173） | 同步属性·可选 | ⚠ `src/services/onlineMusic/songMetadata.ts:27`（getProviderSongMetadata；直接用注册表） | 除 appleMusic、fnmusic 外的 7 家（7/9） | 歌曲 DTO（§4.3） | `unit/onlineMusic/kugouProvider.test.ts`×1 |
-| `search`（1175） | 同步属性·可选 | `omni.searchSongs`（604,605）<br>`omni.searchProviderSongs`（616,617）<br>`omni.getProviderSearchKinds`（624,625）<br>`omni.searchProviderCollections`（642）<br>⚠ `src/utils/lyrics/lyricMatchSources.ts:126`（platformAccess；直接用注册表）<br>⚠ `src/services/localMusicService.ts:1429`（matchLyrics；直接用注册表，写死 netease） | 全部九家；模组适配层也给 | `search@1` | `unit/onlineMusic/kugouProvider.test.ts`×13<br>`unit/spotify/spotifyProvider.test.ts`×7<br>`unit/lyrics/autoMatchBestLyric.test.ts`×4<br>`unit/onlineMusic/neteaseProvider.test.ts`×4<br>等 19 个文件 52 处（附录 C） |
-| `playback`（1176） | 同步属性·可选 | `omni.resolveAudioQuality`（109，经 audioQualityLevelsOf）<br>`omni.getAudioSource`（109,1210,1230，经 audioQualityLevelsOf）<br>`omni.getAudioQualityLevels`（109，经 audioQualityLevelsOf）<br>`omni.getSongDetail`（1066）<br>`omni.getSongDetails`（1082）<br>`omni.canPlaySong`（1116）<br>`omni.previewNoticeKey`（1257）<br>`omni.getSongAvailability`（1326）<br>`omni.getSongReplacement`（1333）<br>⚠ `src/services/onlineMusic/providerRegistry.ts:78,85,99`（keepsOwnSongAudio、askProviderCache、canPlayOnlineMusicSong；注册表自己的函数）<br>⚠ `src/services/onlineMusic/songAvailability.ts:16,42,51`（getSongAvailability、getSongReplacement、askPlayedSong；直接用注册表） | 除 appleMusic 外的 8 家（8/9）；模组适配层也给 | `songs@1` + `playback.audio@1` | `unit/onlineMusic/qqProvider.test.ts`×45<br>`unit/onlineMusic/kugouProvider.test.ts`×20<br>`unit/onlineMusic/neteaseProvider.test.ts`×18<br>`unit/onlineMusic/omni.test.ts`×13<br>等 16 个文件 128 处（附录 C） |
-| `externalPlayback`（1178） | 同步属性·可选 | `omni.canPlaySong`（1116）<br>`omni.playSongExternally`（1127,1130）<br>`omni.adoptExternalPlayback`（1136）<br>`omni.isExternalPlaybackPrepared`（1140）<br>`omni.prepareExternalPlaybackQueue`（1145,1146）<br>`omni.pauseExternalPlayback`（1151,1152）<br>`omni.resumeExternalPlayback`（1157,1158）<br>`omni.seekExternalPlayback`（1163,1164）<br>`omni.setExternalPlaybackVolume`（1170,1171）<br>`omni.setExternalPlaybackRepeatOne`（1177）<br>`omni.getExternalPlaybackStatus`（1184,1185）<br>`omni.isExternalPlaybackStatusForSong`（1189）<br>⚠ `src/services/onlineMusic/providerRegistry.ts:100,106`（canPlayOnlineMusicSong、canPlaySongExternally；注册表自己的函数） | spotify、appleMusic（2/9） | `playback.external@1` | `unit/appleMusic/appleMusicProvider.test.ts`×13<br>`unit/appleMusic/appleMusicRadio.test.ts`×5<br>`unit/appleMusic/appleMusicAvailability.test.ts`×2<br>`unit/appleMusic/appleMusicLibrarySongs.test.ts`×2 |
-| `playbackReports`（1179） | 同步属性·可选 | `omni.canReportPlayback`（1277,1278）<br>`omni.reportPlayback`（1283,1284） | netease（1/9） | `reports@1` | `unit/onlineMusic/neteaseProvider.test.ts`×6<br>`unit/onlineMusic/omni.test.ts`×2 |
-| `lyrics`（1180） | 同步属性·可选 | `omni.getLyrics`（1291,1294）<br>`omni.getChorusRanges`（1306）<br>`omni.prefersOwnWordByWordLyrics`（1312）<br>`omni.getLyricSearchAlias`（1317）<br>`omni.getAlternateArtistName`（1322）<br>⚠ `src/utils/lyrics/lyricMatchSources.ts:111,127`（fetchAmllDbCandidateLyrics、platformAccess；直接用注册表）<br>⚠ `src/utils/lyrics/autoMatchBestLyric.ts:33,443,496`（getProviderChorusRanges、matchUnderArtist、autoMatchBestLyric；直接用注册表）<br>⚠ `src/services/localMusicService.ts:1473`（matchLyrics；直接用注册表，写死 netease） | 全部九家；模组适配层也给 | `lyrics@1` | `unit/ytm/ytmProvider.test.ts`×8<br>`unit/onlineMusic/kugouProvider.test.ts`×5<br>`unit/appleMusic/appleMusicProvider.test.ts`×3<br>`unit/lyrics/autoMatchBestLyric.test.ts`×3<br>等 14 个文件 40 处（附录 C） |
-| `auth`（1181） | 同步属性·可选 | `omni.getLoginTexts`（657）<br>`omni.getLoginLocalService`（669）<br>`omni.getLoginMethods`（674）<br>`omni.resolveLoginMethods`（678）<br>`omni.getLoginForm`（686）<br>`omni.submitLoginForm`（691）<br>`omni.startLogin`（699）<br>`omni.confirmsLoginInBrowser`（709）<br>`omni.opensLoginPageItself`（715）<br>`omni.openLoginPage`（719）<br>`omni.checkLogin`（725）<br>`omni.cancelLogin`（732）<br>`omni.getLoginDiagnostics`（738）<br>`omni.canRunLoginSelfCheck`（747）<br>`omni.runLoginSelfCheck`（751）<br>`omni.checksAfterLogin`（756）<br>`omni.checkAfterLogin`（761）<br>`omni.hasSetup`（766）<br>`omni.getSetup`（770）<br>`omni.runSetupAction`（774）<br>`omni.getLoginTtlMs`（781）<br>〔omni 组装〕`src/services/onlineMusic/account/accountRead.ts:180,259,276,305,312,508,513,534`（keptAccount、askWho、readWhole、readAtHome、signOut） | 全部九家 | `auth@1` | `unit/onlineMusic/qqProvider.test.ts`×40<br>`unit/onlineMusic/neteaseProvider.test.ts`×16<br>`unit/ytm/ytmProvider.test.ts`×11<br>`unit/onlineMusic/kugouProvider.test.ts`×9<br>等 22 个文件 130 处（附录 C） |
-| `library`（1182） | 同步属性·可选 | `omni.isSongLiked`（195，经 likeSourceOf）<br>`omni.pressSongLike`（195，经 likeSourceOf）<br>`omni.endLikedListRead`（195,438，经 likeSourceOf/likedChecks）<br>`omni.songsInPlay`（195,438，经 likeSourceOf/likedChecks）<br>`omni.accountMoment`（438,491，经 likedChecks/accountMoments）<br>`omni.addSongsToPlaylist`（438，经 likedChecks）<br>`omni.readAccount`（438，经 likedChecks）<br>`omni.signOutAccount`（438，经 likedChecks）<br>`omni.refreshProviderPlaylists`（438，经 likedChecks）<br>`omni.getUserPlaylists`（786）<br>`omni.getUserAlbums`（900）<br>`omni.getLikedSongIds`（905）<br>`omni.getProviderLikedSongIds`（909）<br>`omni.getCloudCollection`（913）<br>〔omni 组装〕`src/services/onlineMusic/account/accountRead.ts:147,151,373,376,383,386,397,401`（playlistsOf、readWhole） | 全部九家 | `library@1` | `unit/onlineMusic/qqProvider.test.ts`×25<br>`unit/onlineMusic/kugouProvider.test.ts`×21<br>`unit/spotify/spotifyProvider.test.ts`×14<br>`unit/onlineMusic/neteaseProvider.test.ts`×10<br>等 12 个文件 89 处（附录 C） |
-| `catalog`（1183） | 同步属性·可选 | `omni.getCollectionTracks`（1340,1343,1348,1354,1366）<br>`omni.getAlbumDetail`（1371）<br>`omni.getCollectionDetail`（1375）<br>`omni.getArtistDetail`（1382）<br>`omni.getArtistSongs`（1386）<br>`omni.getArtistAlbums`（1390）<br>`omni.getSubscriptionStatus`（1396）<br>`omni.canResolveCatalogRef`（1608）<br>`omni.resolveCatalogRefs`（1615）<br>⚠ `src/services/onlineMusic/catalogRefs.ts:30,100,124,171`（canResolveSongCatalogRef、resolveSongCatalogRef、resolveSongCatalogRefSet、resolveCollectionArtistCatalogId；直接用注册表） | 全部九家 | `catalog@1` | `unit/onlineMusic/qqProvider.test.ts`×56<br>`unit/ytm/ytmProvider.test.ts`×30<br>`unit/onlineMusic/kugouProvider.test.ts`×17<br>`unit/onlineMusic/neteaseProvider.test.ts`×15<br>等 13 个文件 151 处（附录 C） |
-| `recommendations`（1184） | 同步属性·可选 | `omni.supportsRecommendationPreferences`（164,165，经 hasRecommendationPreferences）<br>`omni.getRecommendationPreferenceEntries`（164,165,1010，经 hasRecommendationPreferences）<br>`omni.getRecommendationPreferences`（164,165,1017，经 hasRecommendationPreferences）<br>`omni.saveRecommendationPreferences`（164,165,1028，经 hasRecommendationPreferences）<br>`omni.supportsDailySongs`（592）<br>`omni.canDislikeSong`（872）<br>`omni.canDislikeCollectionSongs`（879）<br>`omni.getHomeFeed`（924）<br>`omni.getPersonalFmCatalog`（952）<br>`omni.getPersonalFmStationCatalog`（957）<br>`omni.getPersonalFm`（961）<br>`omni.getDailySongs`（965）<br>`omni.getRecommendationHistory`（969）<br>`omni.getRecommendationHistoryDates`（973）<br>`omni.getRecommendationHistorySongs`（977）<br>`omni.getDailyStyleGroups`（983）<br>`omni.getDailyStyleSongs`（988）<br>`omni.setDailyStyle`（994,996）<br>`omni.dislikeSong`（1599,1602） | 除 fnmusic 外的 8 家（8/9） | `recommendations@1` | `unit/onlineMusic/kugouProvider.test.ts`×10<br>`unit/spotify/spotifyRecommendations.test.ts`×5<br>`unit/onlineMusic/bodianProvider.test.ts`×4<br>`dev/probes/libraryBehavior/fakeProviders.ts`×3<br>等 16 个文件 39 处（附录 C） |
-| `explore`（1185） | 同步属性·可选 | `omni.supportsExplore`（1046）<br>`omni.getExploreFeed`（1052）<br>`omni.getExploreSectionItems`（1056）<br>`omni.exploreSongsShownAs`（1061） | netease、qq、ytm、spotify、qishui（5/9） | `explore@1` | `unit/ytm/ytmProvider.test.ts`×36<br>`unit/spotify/spotifyProvider.test.ts`×16<br>`unit/ytm/ytmOmni.test.ts`×2<br>`dev/probes/exploreSurface.probe.tsx`×1<br>等 6 个文件 57 处（附录 C） |
-| `mutations`（1186） | 同步属性·可选 | `omni.pressSongLike`（332,347,1511，经 sendSongLike）<br>`omni.getPlaylistsForSong`（818,825）<br>`omni.canAddSongToPlaylist`（835）<br>`omni.canCreatePlaylistForSong`（843）<br>`omni.canLikeSong`（852）<br>`omni.canEditCollectionTracks`（860,863,864）<br>`omni.canSubscribeCollection`（888,892,896）<br>`omni.subscribe`（1400）<br>`omni.updateCollectionTracks`（1414）<br>`omni.createPlaylistWithSongs`（1435）<br>`omni.addSongsToPlaylist`（1472） | 全部九家 | `mutations@1` | `unit/onlineMusic/kugouProvider.test.ts`×22<br>`unit/ytm/ytmProvider.test.ts`×20<br>`unit/onlineMusic/omni.test.ts`×16<br>`unit/spotify/spotifyProvider.test.ts`×5<br>等 13 个文件 75 处（附录 C） |
-| `raw`（1188） | 同步属性·可选 | `omni.getRawRequestInfo`（1640）<br>`omni.describeRawEndpoint`（1646）<br>`omni.checkRawParams`（1652）<br>`omni.requestProviderRaw`（1664） | netease（1/9） | `raw@1` | 没有直接引用它的测试 |
+| `songMetadata`（1173） | 同步屬性·可選 | ⚠ `src/services/onlineMusic/songMetadata.ts:27`（getProviderSongMetadata；直接用登入檔） | 除 appleMusic、fnmusic 外的 7 家（7/9） | 歌曲 DTO（§4.3） | `unit/onlineMusic/kugouProvider.test.ts`×1 |
+| `search`（1175） | 同步屬性·可選 | `omni.searchSongs`（604,605）<br>`omni.searchProviderSongs`（616,617）<br>`omni.getProviderSearchKinds`（624,625）<br>`omni.searchProviderCollections`（642）<br>⚠ `src/utils/lyrics/lyricMatchSources.ts:126`（platformAccess；直接用登入檔）<br>⚠ `src/services/localMusicService.ts:1429`（matchLyrics；直接用登入檔，寫死 netease） | 全部九家；模組適配層也給 | `search@1` | `unit/onlineMusic/kugouProvider.test.ts`×13<br>`unit/spotify/spotifyProvider.test.ts`×7<br>`unit/lyrics/autoMatchBestLyric.test.ts`×4<br>`unit/onlineMusic/neteaseProvider.test.ts`×4<br>等 19 個檔案 52 處（附錄 C） |
+| `playback`（1176） | 同步屬性·可選 | `omni.resolveAudioQuality`（109，經 audioQualityLevelsOf）<br>`omni.getAudioSource`（109,1210,1230，經 audioQualityLevelsOf）<br>`omni.getAudioQualityLevels`（109，經 audioQualityLevelsOf）<br>`omni.getSongDetail`（1066）<br>`omni.getSongDetails`（1082）<br>`omni.canPlaySong`（1116）<br>`omni.previewNoticeKey`（1257）<br>`omni.getSongAvailability`（1326）<br>`omni.getSongReplacement`（1333）<br>⚠ `src/services/onlineMusic/providerRegistry.ts:78,85,99`（keepsOwnSongAudio、askProviderCache、canPlayOnlineMusicSong；登入檔自己的函式）<br>⚠ `src/services/onlineMusic/songAvailability.ts:16,42,51`（getSongAvailability、getSongReplacement、askPlayedSong；直接用登入檔） | 除 appleMusic 外的 8 家（8/9）；模組適配層也給 | `songs@1` + `playback.audio@1` | `unit/onlineMusic/qqProvider.test.ts`×45<br>`unit/onlineMusic/kugouProvider.test.ts`×20<br>`unit/onlineMusic/neteaseProvider.test.ts`×18<br>`unit/onlineMusic/omni.test.ts`×13<br>等 16 個檔案 128 處（附錄 C） |
+| `externalPlayback`（1178） | 同步屬性·可選 | `omni.canPlaySong`（1116）<br>`omni.playSongExternally`（1127,1130）<br>`omni.adoptExternalPlayback`（1136）<br>`omni.isExternalPlaybackPrepared`（1140）<br>`omni.prepareExternalPlaybackQueue`（1145,1146）<br>`omni.pauseExternalPlayback`（1151,1152）<br>`omni.resumeExternalPlayback`（1157,1158）<br>`omni.seekExternalPlayback`（1163,1164）<br>`omni.setExternalPlaybackVolume`（1170,1171）<br>`omni.setExternalPlaybackRepeatOne`（1177）<br>`omni.getExternalPlaybackStatus`（1184,1185）<br>`omni.isExternalPlaybackStatusForSong`（1189）<br>⚠ `src/services/onlineMusic/providerRegistry.ts:100,106`（canPlayOnlineMusicSong、canPlaySongExternally；登入檔自己的函式） | spotify、appleMusic（2/9） | `playback.external@1` | `unit/appleMusic/appleMusicProvider.test.ts`×13<br>`unit/appleMusic/appleMusicRadio.test.ts`×5<br>`unit/appleMusic/appleMusicAvailability.test.ts`×2<br>`unit/appleMusic/appleMusicLibrarySongs.test.ts`×2 |
+| `playbackReports`（1179） | 同步屬性·可選 | `omni.canReportPlayback`（1277,1278）<br>`omni.reportPlayback`（1283,1284） | netease（1/9） | `reports@1` | `unit/onlineMusic/neteaseProvider.test.ts`×6<br>`unit/onlineMusic/omni.test.ts`×2 |
+| `lyrics`（1180） | 同步屬性·可選 | `omni.getLyrics`（1291,1294）<br>`omni.getChorusRanges`（1306）<br>`omni.prefersOwnWordByWordLyrics`（1312）<br>`omni.getLyricSearchAlias`（1317）<br>`omni.getAlternateArtistName`（1322）<br>⚠ `src/utils/lyrics/lyricMatchSources.ts:111,127`（fetchAmllDbCandidateLyrics、platformAccess；直接用登入檔）<br>⚠ `src/utils/lyrics/autoMatchBestLyric.ts:33,443,496`（getProviderChorusRanges、matchUnderArtist、autoMatchBestLyric；直接用登入檔）<br>⚠ `src/services/localMusicService.ts:1473`（matchLyrics；直接用登入檔，寫死 netease） | 全部九家；模組適配層也給 | `lyrics@1` | `unit/ytm/ytmProvider.test.ts`×8<br>`unit/onlineMusic/kugouProvider.test.ts`×5<br>`unit/appleMusic/appleMusicProvider.test.ts`×3<br>`unit/lyrics/autoMatchBestLyric.test.ts`×3<br>等 14 個檔案 40 處（附錄 C） |
+| `auth`（1181） | 同步屬性·可選 | `omni.getLoginTexts`（657）<br>`omni.getLoginLocalService`（669）<br>`omni.getLoginMethods`（674）<br>`omni.resolveLoginMethods`（678）<br>`omni.getLoginForm`（686）<br>`omni.submitLoginForm`（691）<br>`omni.startLogin`（699）<br>`omni.confirmsLoginInBrowser`（709）<br>`omni.opensLoginPageItself`（715）<br>`omni.openLoginPage`（719）<br>`omni.checkLogin`（725）<br>`omni.cancelLogin`（732）<br>`omni.getLoginDiagnostics`（738）<br>`omni.canRunLoginSelfCheck`（747）<br>`omni.runLoginSelfCheck`（751）<br>`omni.checksAfterLogin`（756）<br>`omni.checkAfterLogin`（761）<br>`omni.hasSetup`（766）<br>`omni.getSetup`（770）<br>`omni.runSetupAction`（774）<br>`omni.getLoginTtlMs`（781）<br>〔omni 組裝〕`src/services/onlineMusic/account/accountRead.ts:180,259,276,305,312,508,513,534`（keptAccount、askWho、readWhole、readAtHome、signOut） | 全部九家 | `auth@1` | `unit/onlineMusic/qqProvider.test.ts`×40<br>`unit/onlineMusic/neteaseProvider.test.ts`×16<br>`unit/ytm/ytmProvider.test.ts`×11<br>`unit/onlineMusic/kugouProvider.test.ts`×9<br>等 22 個檔案 130 處（附錄 C） |
+| `library`（1182） | 同步屬性·可選 | `omni.isSongLiked`（195，經 likeSourceOf）<br>`omni.pressSongLike`（195，經 likeSourceOf）<br>`omni.endLikedListRead`（195,438，經 likeSourceOf/likedChecks）<br>`omni.songsInPlay`（195,438，經 likeSourceOf/likedChecks）<br>`omni.accountMoment`（438,491，經 likedChecks/accountMoments）<br>`omni.addSongsToPlaylist`（438，經 likedChecks）<br>`omni.readAccount`（438，經 likedChecks）<br>`omni.signOutAccount`（438，經 likedChecks）<br>`omni.refreshProviderPlaylists`（438，經 likedChecks）<br>`omni.getUserPlaylists`（786）<br>`omni.getUserAlbums`（900）<br>`omni.getLikedSongIds`（905）<br>`omni.getProviderLikedSongIds`（909）<br>`omni.getCloudCollection`（913）<br>〔omni 組裝〕`src/services/onlineMusic/account/accountRead.ts:147,151,373,376,383,386,397,401`（playlistsOf、readWhole） | 全部九家 | `library@1` | `unit/onlineMusic/qqProvider.test.ts`×25<br>`unit/onlineMusic/kugouProvider.test.ts`×21<br>`unit/spotify/spotifyProvider.test.ts`×14<br>`unit/onlineMusic/neteaseProvider.test.ts`×10<br>等 12 個檔案 89 處（附錄 C） |
+| `catalog`（1183） | 同步屬性·可選 | `omni.getCollectionTracks`（1340,1343,1348,1354,1366）<br>`omni.getAlbumDetail`（1371）<br>`omni.getCollectionDetail`（1375）<br>`omni.getArtistDetail`（1382）<br>`omni.getArtistSongs`（1386）<br>`omni.getArtistAlbums`（1390）<br>`omni.getSubscriptionStatus`（1396）<br>`omni.canResolveCatalogRef`（1608）<br>`omni.resolveCatalogRefs`（1615）<br>⚠ `src/services/onlineMusic/catalogRefs.ts:30,100,124,171`（canResolveSongCatalogRef、resolveSongCatalogRef、resolveSongCatalogRefSet、resolveCollectionArtistCatalogId；直接用登入檔） | 全部九家 | `catalog@1` | `unit/onlineMusic/qqProvider.test.ts`×56<br>`unit/ytm/ytmProvider.test.ts`×30<br>`unit/onlineMusic/kugouProvider.test.ts`×17<br>`unit/onlineMusic/neteaseProvider.test.ts`×15<br>等 13 個檔案 151 處（附錄 C） |
+| `recommendations`（1184） | 同步屬性·可選 | `omni.supportsRecommendationPreferences`（164,165，經 hasRecommendationPreferences）<br>`omni.getRecommendationPreferenceEntries`（164,165,1010，經 hasRecommendationPreferences）<br>`omni.getRecommendationPreferences`（164,165,1017，經 hasRecommendationPreferences）<br>`omni.saveRecommendationPreferences`（164,165,1028，經 hasRecommendationPreferences）<br>`omni.supportsDailySongs`（592）<br>`omni.canDislikeSong`（872）<br>`omni.canDislikeCollectionSongs`（879）<br>`omni.getHomeFeed`（924）<br>`omni.getPersonalFmCatalog`（952）<br>`omni.getPersonalFmStationCatalog`（957）<br>`omni.getPersonalFm`（961）<br>`omni.getDailySongs`（965）<br>`omni.getRecommendationHistory`（969）<br>`omni.getRecommendationHistoryDates`（973）<br>`omni.getRecommendationHistorySongs`（977）<br>`omni.getDailyStyleGroups`（983）<br>`omni.getDailyStyleSongs`（988）<br>`omni.setDailyStyle`（994,996）<br>`omni.dislikeSong`（1599,1602） | 除 fnmusic 外的 8 家（8/9） | `recommendations@1` | `unit/onlineMusic/kugouProvider.test.ts`×10<br>`unit/spotify/spotifyRecommendations.test.ts`×5<br>`unit/onlineMusic/bodianProvider.test.ts`×4<br>`dev/probes/libraryBehavior/fakeProviders.ts`×3<br>等 16 個檔案 39 處（附錄 C） |
+| `explore`（1185） | 同步屬性·可選 | `omni.supportsExplore`（1046）<br>`omni.getExploreFeed`（1052）<br>`omni.getExploreSectionItems`（1056）<br>`omni.exploreSongsShownAs`（1061） | netease、qq、ytm、spotify、qishui（5/9） | `explore@1` | `unit/ytm/ytmProvider.test.ts`×36<br>`unit/spotify/spotifyProvider.test.ts`×16<br>`unit/ytm/ytmOmni.test.ts`×2<br>`dev/probes/exploreSurface.probe.tsx`×1<br>等 6 個檔案 57 處（附錄 C） |
+| `mutations`（1186） | 同步屬性·可選 | `omni.pressSongLike`（332,347,1511，經 sendSongLike）<br>`omni.getPlaylistsForSong`（818,825）<br>`omni.canAddSongToPlaylist`（835）<br>`omni.canCreatePlaylistForSong`（843）<br>`omni.canLikeSong`（852）<br>`omni.canEditCollectionTracks`（860,863,864）<br>`omni.canSubscribeCollection`（888,892,896）<br>`omni.subscribe`（1400）<br>`omni.updateCollectionTracks`（1414）<br>`omni.createPlaylistWithSongs`（1435）<br>`omni.addSongsToPlaylist`（1472） | 全部九家 | `mutations@1` | `unit/onlineMusic/kugouProvider.test.ts`×22<br>`unit/ytm/ytmProvider.test.ts`×20<br>`unit/onlineMusic/omni.test.ts`×16<br>`unit/spotify/spotifyProvider.test.ts`×5<br>等 13 個檔案 75 處（附錄 C） |
+| `raw`（1188） | 同步屬性·可選 | `omni.getRawRequestInfo`（1640）<br>`omni.describeRawEndpoint`（1646）<br>`omni.checkRawParams`（1652）<br>`omni.requestProviderRaw`（1664） | netease（1/9） | `raw@1` | 沒有直接引用它的測試 |
 
 ### 2.3 `search`（`OnlineSearchProvider`）
 
-3 个成员。
+3 個成員。
 
-| 成员（契约行号） | 形态 | 宿主读它的地方 | 内置实现 | 公开能力 | 直接引用它的测试 |
+| 成員（契約行號） | 形態 | 宿主讀它的地方 | 內建實現 | 公開能力 | 直接引用它的測試 |
 | --- | --- | --- | --- | --- | --- |
-| `searchSongs`（385） | 异步·必有 | `omni.searchSongs`（253,254，经 searchWith）<br>`omni.searchProviderSongs`（253,254，经 searchWith）<br>⚠ `src/utils/lyrics/lyricMatchSources.ts:126`（platformAccess；直接用注册表）<br>⚠ `src/services/localMusicService.ts:1429`（matchLyrics；直接用注册表，写死 netease） | 全部九家；模组适配层也给 | `search@1` | `unit/onlineMusic/omni.test.ts`×48<br>`unit/onlineMusic/kugouProvider.test.ts`×11<br>`unit/spotify/spotifyProvider.test.ts`×7<br>`unit/onlineMusic/omniSearchCollections.test.ts`×6<br>等 12 个文件 87 处（附录 C） |
-| `searchAlbums`（390） | 异步·可选 | `omni.getProviderSearchKinds`（628）<br>`omni.searchProviderCollections`（644） | netease、kugou、qq、ytm（4/9） | `search@1` | `unit/onlineMusic/omniSearchCollections.test.ts`×5<br>`unit/onlineMusic/kugouProvider.test.ts`×1<br>`unit/onlineMusic/neteaseProvider.test.ts`×1 |
-| `searchPlaylists`（395） | 异步·可选 | `omni.getProviderSearchKinds`（629）<br>`omni.searchProviderCollections`（645） | netease、kugou、qq、ytm、qishui（5/9） | `search@1` | `unit/onlineMusic/omniSearchCollections.test.ts`×3<br>`unit/qishui/adapter.test.ts`×2<br>`unit/onlineMusic/kugouProvider.test.ts`×1<br>`unit/onlineMusic/neteaseProvider.test.ts`×1 |
+| `searchSongs`（385） | 非同步·必有 | `omni.searchSongs`（253,254，經 searchWith）<br>`omni.searchProviderSongs`（253,254，經 searchWith）<br>⚠ `src/utils/lyrics/lyricMatchSources.ts:126`（platformAccess；直接用登入檔）<br>⚠ `src/services/localMusicService.ts:1429`（matchLyrics；直接用登入檔，寫死 netease） | 全部九家；模組適配層也給 | `search@1` | `unit/onlineMusic/omni.test.ts`×48<br>`unit/onlineMusic/kugouProvider.test.ts`×11<br>`unit/spotify/spotifyProvider.test.ts`×7<br>`unit/onlineMusic/omniSearchCollections.test.ts`×6<br>等 12 個檔案 87 處（附錄 C） |
+| `searchAlbums`（390） | 非同步·可選 | `omni.getProviderSearchKinds`（628）<br>`omni.searchProviderCollections`（644） | netease、kugou、qq、ytm（4/9） | `search@1` | `unit/onlineMusic/omniSearchCollections.test.ts`×5<br>`unit/onlineMusic/kugouProvider.test.ts`×1<br>`unit/onlineMusic/neteaseProvider.test.ts`×1 |
+| `searchPlaylists`（395） | 非同步·可選 | `omni.getProviderSearchKinds`（629）<br>`omni.searchProviderCollections`（645） | netease、kugou、qq、ytm、qishui（5/9） | `search@1` | `unit/onlineMusic/omniSearchCollections.test.ts`×3<br>`unit/qishui/adapter.test.ts`×2<br>`unit/onlineMusic/kugouProvider.test.ts`×1<br>`unit/onlineMusic/neteaseProvider.test.ts`×1 |
 
 ### 2.4 `playback`（`OnlinePlaybackProvider`）
 
-11 个成员。
+11 個成員。
 
-| 成员（契约行号） | 形态 | 宿主读它的地方 | 内置实现 | 公开能力 | 直接引用它的测试 |
+| 成員（契約行號） | 形態 | 宿主讀它的地方 | 內建實現 | 公開能力 | 直接引用它的測試 |
 | --- | --- | --- | --- | --- | --- |
-| `getSongDetail`（403） | 异步·必有 | `omni.getSongDetail`（1066）<br>`omni.getSongDetails`（1104） | 除 appleMusic 外的 8 家（8/9）；模组适配层也给 | `songs@1` | `unit/onlineMusic/omni.test.ts`×12<br>`unit/onlineMusic/qqProvider.test.ts`×12<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`unit/onlineMusic/omniAudioFailure.test.ts`×1<br>等 7 个文件 29 处（附录 C） |
-| `getSongDetails`（410） | 异步·可选 | `omni.getSongDetails`（1085） | netease、qq（2/9） | `songs@1` | `unit/onlineMusic/qqProvider.test.ts`×6<br>`unit/onlineMusic/neteaseProvider.test.ts`×3<br>`unit/onlineMusic/omni.test.ts`×3 |
-| `songDetailsPerRequest`（417） | 同步属性·可选 | `omni.getSongDetails`（1087） | netease、qq（2/9） | `songs@1` | `unit/onlineMusic/neteaseProvider.test.ts`×1<br>`unit/onlineMusic/omni.test.ts`×1<br>`unit/onlineMusic/qqProvider.test.ts`×1 |
-| `getAudioSource`（419） | 异步·必有 | `omni.getAudioSource`（1210） | 除 appleMusic 外的 8 家（8/9）；模组适配层也给 | `playback.audio@1` | `unit/onlineMusic/qqProvider.test.ts`×24<br>`unit/onlineMusic/kugouProvider.test.ts`×20<br>`unit/onlineMusic/omni.test.ts`×12<br>`unit/onlineMusic/neteaseProvider.test.ts`×6<br>等 13 个文件 78 处（附录 C） |
-| `audioQualityLevels`（429） | 同步属性·可选 | `omni.resolveAudioQuality`（109，经 audioQualityLevelsOf）<br>`omni.getAudioSource`（109,1230，经 audioQualityLevelsOf）<br>`omni.getAudioQualityLevels`（109，经 audioQualityLevelsOf） | ytm、spotify、qishui、fnmusic（4/9）；ytm 是 getter | `playback.audio@1` | `unit/ytm/ytmUltra.test.ts`×4<br>`unit/fnmusic/fnmusicProvider.test.ts`×1<br>`unit/onlineMusic/omni.test.ts`×1<br>`unit/services/onlineAudioLevelCache.test.ts`×1<br>等 5 个文件 8 处（附录 C） |
-| `previewNoticeKey`（435） | 同步属性·可选 | `omni.previewNoticeKey`（1257） | qishui（1/9） | `playback.audio@1` | 没有直接引用它的测试 |
-| `getAvailability`（436） | 同步·可选 | `omni.getSongAvailability`（1326）<br>⚠ `src/services/onlineMusic/songAvailability.ts:16`（getSongAvailability；直接用注册表） | netease、bodian、qishui（3/9） | `songs@1` ※ | `unit/onlineMusic/neteaseProvider.test.ts`×6<br>`unit/qishui/capabilities.test.ts`×4<br>`unit/onlineMusic/bodianProvider.test.ts`×2<br>`unit/qishui/explore.test.ts`×2<br>等 8 个文件 18 处（附录 C） |
-| `getReplacement`（437） | 异步·可选 | `omni.getSongReplacement`（1333）<br>⚠ `src/services/onlineMusic/songAvailability.ts:42`（getSongReplacement；直接用注册表） | netease（1/9） | `songs@1` ※ | `unit/onlineMusic/neteaseProvider.test.ts`×2<br>`unit/onlineMusic/providerRegistry.test.ts`×1 |
-| `getPlayedSong`（442） | 异步·可选 | ⚠ `src/services/onlineMusic/songAvailability.ts:52`（askPlayedSong；直接用注册表） | ytm（1/9） | `songs@1` ※ | 没有直接引用它的测试 |
-| `keepAudio`（448） | 异步·可选 | ⚠ `src/services/onlineMusic/providerRegistry.ts:79,85`（keepsOwnSongAudio、askProviderCache（按名字取成员）← keepProviderSongAudio:95；注册表自己的函数） | spotify（1/9） | `playback.audio@1` | 没有直接引用它的测试 |
-| `hasKeptAudio`（450） | 异步·可选 | ⚠ `src/services/onlineMusic/providerRegistry.ts:79,85`（keepsOwnSongAudio、askProviderCache（按名字取成员）← hasProviderKeptSongAudio:92；注册表自己的函数） | spotify（1/9） | `playback.audio@1` | 没有直接引用它的测试 |
+| `getSongDetail`（403） | 非同步·必有 | `omni.getSongDetail`（1066）<br>`omni.getSongDetails`（1104） | 除 appleMusic 外的 8 家（8/9）；模組適配層也給 | `songs@1` | `unit/onlineMusic/omni.test.ts`×12<br>`unit/onlineMusic/qqProvider.test.ts`×12<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`unit/onlineMusic/omniAudioFailure.test.ts`×1<br>等 7 個檔案 29 處（附錄 C） |
+| `getSongDetails`（410） | 非同步·可選 | `omni.getSongDetails`（1085） | netease、qq（2/9） | `songs@1` | `unit/onlineMusic/qqProvider.test.ts`×6<br>`unit/onlineMusic/neteaseProvider.test.ts`×3<br>`unit/onlineMusic/omni.test.ts`×3 |
+| `songDetailsPerRequest`（417） | 同步屬性·可選 | `omni.getSongDetails`（1087） | netease、qq（2/9） | `songs@1` | `unit/onlineMusic/neteaseProvider.test.ts`×1<br>`unit/onlineMusic/omni.test.ts`×1<br>`unit/onlineMusic/qqProvider.test.ts`×1 |
+| `getAudioSource`（419） | 非同步·必有 | `omni.getAudioSource`（1210） | 除 appleMusic 外的 8 家（8/9）；模組適配層也給 | `playback.audio@1` | `unit/onlineMusic/qqProvider.test.ts`×24<br>`unit/onlineMusic/kugouProvider.test.ts`×20<br>`unit/onlineMusic/omni.test.ts`×12<br>`unit/onlineMusic/neteaseProvider.test.ts`×6<br>等 13 個檔案 78 處（附錄 C） |
+| `audioQualityLevels`（429） | 同步屬性·可選 | `omni.resolveAudioQuality`（109，經 audioQualityLevelsOf）<br>`omni.getAudioSource`（109,1230，經 audioQualityLevelsOf）<br>`omni.getAudioQualityLevels`（109，經 audioQualityLevelsOf） | ytm、spotify、qishui、fnmusic（4/9）；ytm 是 getter | `playback.audio@1` | `unit/ytm/ytmUltra.test.ts`×4<br>`unit/fnmusic/fnmusicProvider.test.ts`×1<br>`unit/onlineMusic/omni.test.ts`×1<br>`unit/services/onlineAudioLevelCache.test.ts`×1<br>等 5 個檔案 8 處（附錄 C） |
+| `previewNoticeKey`（435） | 同步屬性·可選 | `omni.previewNoticeKey`（1257） | qishui（1/9） | `playback.audio@1` | 沒有直接引用它的測試 |
+| `getAvailability`（436） | 同步·可選 | `omni.getSongAvailability`（1326）<br>⚠ `src/services/onlineMusic/songAvailability.ts:16`（getSongAvailability；直接用登入檔） | netease、bodian、qishui（3/9） | `songs@1` ※ | `unit/onlineMusic/neteaseProvider.test.ts`×6<br>`unit/qishui/capabilities.test.ts`×4<br>`unit/onlineMusic/bodianProvider.test.ts`×2<br>`unit/qishui/explore.test.ts`×2<br>等 8 個檔案 18 處（附錄 C） |
+| `getReplacement`（437） | 非同步·可選 | `omni.getSongReplacement`（1333）<br>⚠ `src/services/onlineMusic/songAvailability.ts:42`（getSongReplacement；直接用登入檔） | netease（1/9） | `songs@1` ※ | `unit/onlineMusic/neteaseProvider.test.ts`×2<br>`unit/onlineMusic/providerRegistry.test.ts`×1 |
+| `getPlayedSong`（442） | 非同步·可選 | ⚠ `src/services/onlineMusic/songAvailability.ts:52`（askPlayedSong；直接用登入檔） | ytm（1/9） | `songs@1` ※ | 沒有直接引用它的測試 |
+| `keepAudio`（448） | 非同步·可選 | ⚠ `src/services/onlineMusic/providerRegistry.ts:79,85`（keepsOwnSongAudio、askProviderCache（按名字取成員）← keepProviderSongAudio:95；登入檔自己的函式） | spotify（1/9） | `playback.audio@1` | 沒有直接引用它的測試 |
+| `hasKeptAudio`（450） | 非同步·可選 | ⚠ `src/services/onlineMusic/providerRegistry.ts:79,85`（keepsOwnSongAudio、askProviderCache（按名字取成員）← hasProviderKeptSongAudio:92；登入檔自己的函式） | spotify（1/9） | `playback.audio@1` | 沒有直接引用它的測試 |
 
 ### 2.5 `externalPlayback`（`OnlineExternalPlaybackProvider`）
 
-12 个成员。
+12 個成員。
 
-| 成员（契约行号） | 形态 | 宿主读它的地方 | 内置实现 | 公开能力 | 直接引用它的测试 |
+| 成員（契約行號） | 形態 | 宿主讀它的地方 | 內建實現 | 公開能力 | 直接引用它的測試 |
 | --- | --- | --- | --- | --- | --- |
-| `canPlay`（503） | 同步·可选 | `omni.canPlaySong`（1116）<br>⚠ `src/services/onlineMusic/providerRegistry.ts:100`（canPlayOnlineMusicSong；注册表自己的函数） | spotify、appleMusic（2/9） | `playback.external@1` | `unit/appleMusic/appleMusicLibrarySongs.test.ts`×2<br>`unit/appleMusic/appleMusicAvailability.test.ts`×1<br>`unit/appleMusic/appleMusicRadio.test.ts`×1 |
-| `prepareNext`（505） | 异步·可选 | `omni.prepareExternalPlaybackQueue`（1145,1146） | appleMusic（1/9） | `playback.external@1` | `unit/appleMusic/appleMusicProvider.test.ts`×8<br>`unit/appleMusic/appleMusicRadio.test.ts`×1 |
-| `isPrepared`（507） | 同步·可选 | `omni.isExternalPlaybackPrepared`（1140） | appleMusic（1/9） | `playback.external@1` | `unit/appleMusic/appleMusicProvider.test.ts`×1 |
-| `play`（509） | 异步·必有 | `omni.playSongExternally`（1130） | spotify、appleMusic（2/9） | `playback.external@1` | `unit/appleMusic/appleMusicProvider.test.ts`×7<br>`unit/appleMusic/appleMusicAvailability.test.ts`×1<br>`unit/appleMusic/appleMusicRadio.test.ts`×1<br>`unit/spotify/spotifySetup.test.ts`×1 |
-| `adopt`（514） | 同步·可选 | `omni.adoptExternalPlayback`（1136） | appleMusic（1/9） | `playback.external@1` | `unit/appleMusic/appleMusicProvider.test.ts`×3 |
-| `pause`（515） | 异步·必有 | `omni.pauseExternalPlayback`（1152） | spotify、appleMusic（2/9） | `playback.external@1` | 没有直接引用它的测试 |
-| `resume`（516） | 异步·必有 | `omni.resumeExternalPlayback`（1158） | spotify、appleMusic（2/9） | `playback.external@1` | 没有直接引用它的测试 |
-| `seek`（517） | 异步·必有 | `omni.seekExternalPlayback`（1164） | spotify、appleMusic（2/9） | `playback.external@1` | `unit/appleMusic/appleMusicProvider.test.ts`×1<br>`unit/appleMusic/appleMusicRadio.test.ts`×1 |
-| `setVolume`（519） | 异步·可选 | `omni.setExternalPlaybackVolume`（1170,1171） | spotify、appleMusic（2/9） | `playback.external@1` | `unit/spotify/spotifySetup.test.ts`×1 |
-| `setRepeatOne`（526） | 异步·可选 | `omni.setExternalPlaybackRepeatOne`（1178,1179） | spotify、appleMusic（2/9） | `playback.external@1` | 没有直接引用它的测试 |
-| `getStatus`（528） | 异步·必有 | `omni.getExternalPlaybackStatus`（1185） | spotify、appleMusic（2/9） | `playback.external@1` | `unit/appleMusic/appleMusicProvider.test.ts`×25<br>`unit/spotify/spotifySetup.test.ts`×2 |
+| `canPlay`（503） | 同步·可選 | `omni.canPlaySong`（1116）<br>⚠ `src/services/onlineMusic/providerRegistry.ts:100`（canPlayOnlineMusicSong；登入檔自己的函式） | spotify、appleMusic（2/9） | `playback.external@1` | `unit/appleMusic/appleMusicLibrarySongs.test.ts`×2<br>`unit/appleMusic/appleMusicAvailability.test.ts`×1<br>`unit/appleMusic/appleMusicRadio.test.ts`×1 |
+| `prepareNext`（505） | 非同步·可選 | `omni.prepareExternalPlaybackQueue`（1145,1146） | appleMusic（1/9） | `playback.external@1` | `unit/appleMusic/appleMusicProvider.test.ts`×8<br>`unit/appleMusic/appleMusicRadio.test.ts`×1 |
+| `isPrepared`（507） | 同步·可選 | `omni.isExternalPlaybackPrepared`（1140） | appleMusic（1/9） | `playback.external@1` | `unit/appleMusic/appleMusicProvider.test.ts`×1 |
+| `play`（509） | 非同步·必有 | `omni.playSongExternally`（1130） | spotify、appleMusic（2/9） | `playback.external@1` | `unit/appleMusic/appleMusicProvider.test.ts`×7<br>`unit/appleMusic/appleMusicAvailability.test.ts`×1<br>`unit/appleMusic/appleMusicRadio.test.ts`×1<br>`unit/spotify/spotifySetup.test.ts`×1 |
+| `adopt`（514） | 同步·可選 | `omni.adoptExternalPlayback`（1136） | appleMusic（1/9） | `playback.external@1` | `unit/appleMusic/appleMusicProvider.test.ts`×3 |
+| `pause`（515） | 非同步·必有 | `omni.pauseExternalPlayback`（1152） | spotify、appleMusic（2/9） | `playback.external@1` | 沒有直接引用它的測試 |
+| `resume`（516） | 非同步·必有 | `omni.resumeExternalPlayback`（1158） | spotify、appleMusic（2/9） | `playback.external@1` | 沒有直接引用它的測試 |
+| `seek`（517） | 非同步·必有 | `omni.seekExternalPlayback`（1164） | spotify、appleMusic（2/9） | `playback.external@1` | `unit/appleMusic/appleMusicProvider.test.ts`×1<br>`unit/appleMusic/appleMusicRadio.test.ts`×1 |
+| `setVolume`（519） | 非同步·可選 | `omni.setExternalPlaybackVolume`（1170,1171） | spotify、appleMusic（2/9） | `playback.external@1` | `unit/spotify/spotifySetup.test.ts`×1 |
+| `setRepeatOne`（526） | 非同步·可選 | `omni.setExternalPlaybackRepeatOne`（1178,1179） | spotify、appleMusic（2/9） | `playback.external@1` | 沒有直接引用它的測試 |
+| `getStatus`（528） | 非同步·必有 | `omni.getExternalPlaybackStatus`（1185） | spotify、appleMusic（2/9） | `playback.external@1` | `unit/appleMusic/appleMusicProvider.test.ts`×25<br>`unit/spotify/spotifySetup.test.ts`×2 |
 | `isStatusForSong`（530） | 同步·必有 | `omni.isExternalPlaybackStatusForSong`（1189） | spotify、appleMusic（2/9） | `playback.external@1` | `unit/appleMusic/appleMusicProvider.test.ts`×2<br>`unit/spotify/spotifySetup.test.ts`×2<br>`unit/appleMusic/appleMusicRadio.test.ts`×1 |
 
 ### 2.6 `playbackReports`（`OnlinePlaybackReportProvider`）
 
-2 个成员。
+2 個成員。
 
-| 成员（契约行号） | 形态 | 宿主读它的地方 | 内置实现 | 公开能力 | 直接引用它的测试 |
+| 成員（契約行號） | 形態 | 宿主讀它的地方 | 內建實現 | 公開能力 | 直接引用它的測試 |
 | --- | --- | --- | --- | --- | --- |
-| `canReport`（472） | 同步·可选 | `omni.canReportPlayback`（1278） | netease（1/9） | `reports@1` | `unit/onlineMusic/neteaseProvider.test.ts`×1<br>`unit/onlineMusic/omni.test.ts`×1 |
-| `reportPlayback`（473） | 异步·必有 | `omni.reportPlayback`（1284） | netease（1/9） | `reports@1` | `unit/onlineMusic/neteaseProvider.test.ts`×5<br>`unit/onlineMusic/omni.test.ts`×2 |
+| `canReport`（472） | 同步·可選 | `omni.canReportPlayback`（1278） | netease（1/9） | `reports@1` | `unit/onlineMusic/neteaseProvider.test.ts`×1<br>`unit/onlineMusic/omni.test.ts`×1 |
+| `reportPlayback`（473） | 非同步·必有 | `omni.reportPlayback`（1284） | netease（1/9） | `reports@1` | `unit/onlineMusic/neteaseProvider.test.ts`×5<br>`unit/onlineMusic/omni.test.ts`×2 |
 
 ### 2.7 `lyrics`（`OnlineLyricsProvider`）
 
-5 个成员。
+5 個成員。
 
-| 成员（契约行号） | 形态 | 宿主读它的地方 | 内置实现 | 公开能力 | 直接引用它的测试 |
+| 成員（契約行號） | 形態 | 宿主讀它的地方 | 內建實現 | 公開能力 | 直接引用它的測試 |
 | --- | --- | --- | --- | --- | --- |
-| `getSearchAlias`（537） | 异步·可选 | `omni.getLyricSearchAlias`（1317） | kugou、qq、bodian、appleMusic（4/9） | `lyrics@1` | `unit/onlineMusic/bodianProvider.test.ts`×2<br>`unit/onlineMusic/kugouProvider.test.ts`×2<br>`unit/onlineMusic/qqProvider.test.ts`×2 |
-| `getLyrics`（538） | 异步·必有 | `omni.getLyrics`（1294）<br>⚠ `src/utils/lyrics/lyricMatchSources.ts:127`（platformAccess；直接用注册表）<br>⚠ `src/services/localMusicService.ts:1473`（matchLyrics；直接用注册表，写死 netease） | 全部九家；模组适配层也给 | `lyrics@1` | `unit/ytm/ytmProvider.test.ts`×6<br>`unit/appleMusic/appleMusicProvider.test.ts`×3<br>`unit/mod-system/foliumExperimental.test.ts`×3<br>`unit/spotify/spotifyProvider.test.ts`×3<br>等 10 个文件 23 处（附录 C） |
-| `prefersOwnWordByWord`（546） | 同步属性·可选 | `omni.prefersOwnWordByWordLyrics`（1312）<br>⚠ `src/utils/lyrics/autoMatchBestLyric.ts:443,496`（matchUnderArtist、autoMatchBestLyric；直接用注册表） | appleMusic（1/9） | `lyrics@1` | 没有直接引用它的测试 |
-| `getChorusRanges`（547） | 异步·可选 | `omni.getChorusRanges`（1306）<br>⚠ `src/utils/lyrics/lyricMatchSources.ts:111`（fetchAmllDbCandidateLyrics；直接用注册表）<br>⚠ `src/utils/lyrics/autoMatchBestLyric.ts:33`（getProviderChorusRanges；直接用注册表） | netease、kugou（2/9） | `lyrics@1` | `unit/onlineMusic/kugouProvider.test.ts`×1<br>`unit/onlineMusic/omni.test.ts`×1 |
-| `getAlternateArtistName`（549） | 异步·可选 | `omni.getAlternateArtistName`（1322） | netease、ytm（2/9） | `lyrics@1` | `unit/onlineMusic/neteaseProvider.test.ts`×2<br>`unit/ytm/ytmProvider.test.ts`×2 |
+| `getSearchAlias`（537） | 非同步·可選 | `omni.getLyricSearchAlias`（1317） | kugou、qq、bodian、appleMusic（4/9） | `lyrics@1` | `unit/onlineMusic/bodianProvider.test.ts`×2<br>`unit/onlineMusic/kugouProvider.test.ts`×2<br>`unit/onlineMusic/qqProvider.test.ts`×2 |
+| `getLyrics`（538） | 非同步·必有 | `omni.getLyrics`（1294）<br>⚠ `src/utils/lyrics/lyricMatchSources.ts:127`（platformAccess；直接用登入檔）<br>⚠ `src/services/localMusicService.ts:1473`（matchLyrics；直接用登入檔，寫死 netease） | 全部九家；模組適配層也給 | `lyrics@1` | `unit/ytm/ytmProvider.test.ts`×6<br>`unit/appleMusic/appleMusicProvider.test.ts`×3<br>`unit/mod-system/foliumExperimental.test.ts`×3<br>`unit/spotify/spotifyProvider.test.ts`×3<br>等 10 個檔案 23 處（附錄 C） |
+| `prefersOwnWordByWord`（546） | 同步屬性·可選 | `omni.prefersOwnWordByWordLyrics`（1312）<br>⚠ `src/utils/lyrics/autoMatchBestLyric.ts:443,496`（matchUnderArtist、autoMatchBestLyric；直接用登入檔） | appleMusic（1/9） | `lyrics@1` | 沒有直接引用它的測試 |
+| `getChorusRanges`（547） | 非同步·可選 | `omni.getChorusRanges`（1306）<br>⚠ `src/utils/lyrics/lyricMatchSources.ts:111`（fetchAmllDbCandidateLyrics；直接用登入檔）<br>⚠ `src/utils/lyrics/autoMatchBestLyric.ts:33`（getProviderChorusRanges；直接用登入檔） | netease、kugou（2/9） | `lyrics@1` | `unit/onlineMusic/kugouProvider.test.ts`×1<br>`unit/onlineMusic/omni.test.ts`×1 |
+| `getAlternateArtistName`（549） | 非同步·可選 | `omni.getAlternateArtistName`（1322） | netease、ytm（2/9） | `lyrics@1` | `unit/onlineMusic/neteaseProvider.test.ts`×2<br>`unit/ytm/ytmProvider.test.ts`×2 |
 
 ### 2.8 `songMetadata`（`OnlineSongMetadataProvider`）
 
-1 个成员。
+1 個成員。
 
-| 成员（契约行号） | 形态 | 宿主读它的地方 | 内置实现 | 公开能力 | 直接引用它的测试 |
+| 成員（契約行號） | 形態 | 宿主讀它的地方 | 內建實現 | 公開能力 | 直接引用它的測試 |
 | --- | --- | --- | --- | --- | --- |
-| `getSongMetadata`（553） | 同步·必有 | ⚠ `src/services/onlineMusic/songMetadata.ts:27`（getProviderSongMetadata；直接用注册表） | 除 appleMusic、fnmusic 外的 7 家（7/9） | 歌曲 DTO（§4.3）※ | `unit/onlineMusic/kugouProvider.test.ts`×1 |
+| `getSongMetadata`（553） | 同步·必有 | ⚠ `src/services/onlineMusic/songMetadata.ts:27`（getProviderSongMetadata；直接用登入檔） | 除 appleMusic、fnmusic 外的 7 家（7/9） | 歌曲 DTO（§4.3）※ | `unit/onlineMusic/kugouProvider.test.ts`×1 |
 
 ### 2.9 `auth`（`OnlineAuthProvider`）
 
-26 个成员。
+26 個成員。
 
-| 成员（契约行号） | 形态 | 宿主读它的地方 | 内置实现 | 公开能力 | 直接引用它的测试 |
+| 成員（契約行號） | 形態 | 宿主讀它的地方 | 內建實現 | 公開能力 | 直接引用它的測試 |
 | --- | --- | --- | --- | --- | --- |
-| `getLoginStatus`（731） | 异步·必有 | 〔omni 组装〕`src/services/onlineMusic/account/accountRead.ts:259`（askWho） | 全部九家 | `auth@1` | `unit/onlineMusic/accountRead.test.ts`×35<br>`unit/onlineMusic/qqProvider.test.ts`×14<br>`unit/onlineMusic/neteaseProvider.test.ts`×9<br>`unit/ytm/ytmUltra.test.ts`×5<br>等 12 个文件 79 处（附录 C） |
-| `logout`（737） | 异步·必有 | 〔omni 组装〕`src/services/onlineMusic/account/accountRead.ts:534`（signOut） | 全部九家 | `auth@1` | `unit/onlineMusic/accountRead.test.ts`×6<br>`unit/onlineMusic/kugouQqSignOut.test.ts`×5<br>`unit/onlineMusic/qqProvider.test.ts`×3<br>`unit/onlineMusic/kugouProvider.test.ts`×2<br>等 10 个文件 24 处（附录 C） |
-| `signInRanOut`（744） | 同步或异步·可选 | 〔omni 组装〕`src/services/onlineMusic/account/accountRead.ts:276`（askWho） | 除 bodian、spotify、fnmusic 外的 6 家（6/9） | `auth@1` | `unit/onlineMusic/accountRead.test.ts`×2<br>`unit/qishui/explore.test.ts`×2<br>`unit/onlineMusic/neteaseAccountKept.test.ts`×1<br>`unit/ytm/ytmProvider.test.ts`×1 |
-| `showsKeptAccountAtStart`（751） | 同步属性·可选 | 〔omni 组装〕`src/services/onlineMusic/account/accountRead.ts:312`（readWhole） | netease、kugou、qq、appleMusic（4/9） | `auth@1` | 没有直接引用它的测试 |
-| `oldKeptAccount`（756） | 异步·可选 | 〔omni 组装〕`src/services/onlineMusic/account/accountRead.ts:181,182`（keptAccount） | netease（1/9） | `auth@1` | `unit/onlineMusic/accountRead.test.ts`×2<br>`unit/onlineMusic/neteaseAccountKept.test.ts`×2 |
-| `forgetOldKeptAccount`（762） | 异步·可选 | 〔omni 组装〕`src/services/onlineMusic/account/accountRead.ts:186`（keptAccount） | netease（1/9） | `auth@1` | `unit/onlineMusic/neteaseAccountKept.test.ts`×1 |
-| `getLoginTexts`（764） | 同步·可选 | `omni.getLoginTexts`（657） | 全部九家 | `auth@1` | `unit/ytm/ytmProvider.test.ts`×1 |
-| `localService`（766） | 同步属性·可选 | `omni.getLoginLocalService`（669） | netease（1/9） | `auth@1` | 没有直接引用它的测试 |
-| `getLoginMethods`（767） | 同步·可选 | `omni.getLoginMethods`（674）<br>`omni.resolveLoginMethods`（680） | qq（1/9） | `auth@1` | `dev/probes/accountBehavior/fakeAuthProviders.ts`×1 |
-| `resolveLoginMethods`（769） | 异步·可选 | `omni.resolveLoginMethods`（680） | qq、spotify（2/9） | `auth@1` | `unit/spotify/spotifySetup.test.ts`×2<br>`dev/probes/accountBehavior/fakeAuthProviders.ts`×1 |
-| `startLogin`（770） | 异步·可选 | `omni.startLogin`（700,702） | 全部九家 | `auth@1` | `unit/ytm/ytmProvider.test.ts`×8<br>`unit/onlineMusic/qqProvider.test.ts`×4<br>`unit/appleMusic/appleMusicProvider.test.ts`×3<br>`unit/onlineMusic/neteaseProvider.test.ts`×2<br>等 9 个文件 23 处（附录 C） |
-| `getLoginForm`（773） | 同步·可选 | `omni.getLoginForm`（686） | fnmusic（1/9） | `auth@1` | 没有直接引用它的测试 |
-| `submitLoginForm`（774） | 异步·可选 | `omni.submitLoginForm`（692,693） | fnmusic（1/9） | `auth@1` | 没有直接引用它的测试 |
-| `describeLoginFailure`（777） | 同步·可选 | `omni.submitLoginForm`（213，经 runLoginStep）<br>`omni.startLogin`（213，经 runLoginStep）<br>`omni.openLoginPage`（213，经 runLoginStep）<br>`omni.checkLogin`（213，经 runLoginStep） | 除 bodian 外的 8 家（8/9） | `auth@1` | `unit/ytm/ytmProvider.test.ts`×4<br>`unit/onlineMusic/qqQrDiagnostics.integration.test.ts`×1<br>`unit/qishui/adapter.test.ts`×1 |
-| `createQr`（778） | 异步·可选 | `omni.startLogin`（700,703）<br>`omni.confirmsLoginInBrowser`（710） | netease、kugou、qq、bodian、qishui（5/9） | `auth@1` | `unit/onlineMusic/neteaseProvider.test.ts`×2<br>`dev/probes/accountBehavior/fakeAuthProviders.ts`×1<br>`unit/onlineMusic/kugouProvider.test.ts`×1<br>`unit/onlineMusic/qqProvider.test.ts`×1<br>等 6 个文件 7 处（附录 C） |
-| `openLoginPage`（782） | 异步·可选 | `omni.startLogin`（700）<br>`omni.confirmsLoginInBrowser`（710）<br>`omni.openLoginPage`（720,721） | ytm、spotify、appleMusic（3/9） | `auth@1` | `unit/ytm/ytmProvider.test.ts`×1 |
-| `opensLoginPageItself`（785） | 同步·可选 | `omni.opensLoginPageItself`（715） | ytm、appleMusic（2/9） | `auth@1` | 没有直接引用它的测试 |
-| `checkLogin`（786） | 异步·可选 | `omni.checkLogin`（726,727） | 全部九家 | `auth@1` | `unit/onlineMusic/qqProvider.test.ts`×13<br>`unit/ytm/ytmProvider.test.ts`×7<br>`unit/appleMusic/appleMusicProvider.test.ts`×4<br>`unit/onlineMusic/neteaseProvider.test.ts`×3<br>等 8 个文件 33 处（附录 C） |
-| `cancelLogin`（789） | 异步·可选 | `omni.cancelLogin`（732） | 除 netease、kugou、fnmusic 外的 6 家（6/9） | `auth@1` | `unit/ytm/ytmProvider.test.ts`×6<br>`unit/onlineMusic/qqProvider.test.ts`×2<br>`dev/probes/accountBehavior/fakeAuthProviders.ts`×1<br>`unit/appleMusic/appleMusicProvider.test.ts`×1<br>等 5 个文件 11 处（附录 C） |
-| `getLoginTtlMs`（792） | 同步·可选 | `omni.getLoginTtlMs`（781） | qq、bodian、ytm、spotify、qishui（5/9） | `auth@1` | `dev/probes/accountBehavior/fakeAuthProviders.ts`×1<br>`unit/onlineMusic/qqProvider.test.ts`×1<br>`unit/ytm/ytmProvider.test.ts`×1 |
-| `getLoginDiagnostics`（795） | 异步·可选 | `omni.getLoginDiagnostics`（738） | netease、qq、qishui（3/9） | `auth@1` | `unit/onlineMusic/qqProvider.test.ts`×2<br>`unit/qishui/failure.test.ts`×2<br>`dev/probes/accountBehavior/fakeAuthProviders.ts`×1<br>`unit/login/loginDiagnosticReport.test.ts`×1<br>等 6 个文件 8 处（附录 C） |
-| `canRunLoginSelfCheck`（798） | 同步·可选 | `omni.canRunLoginSelfCheck`（747） | netease、qq（2/9） | `auth@1` | `dev/probes/accountBehavior/fakeAuthProviders.ts`×1 |
-| `runLoginSelfCheck`（799） | 异步·可选 | `omni.runLoginSelfCheck`（751） | netease、qq（2/9） | `auth@1` | `dev/probes/accountBehavior/fakeAuthProviders.ts`×1 |
-| `checkAfterLogin`（803） | 异步·可选 | `omni.checksAfterLogin`（756）<br>`omni.checkAfterLogin`（761） | spotify（1/9） | `auth@1` | 没有直接引用它的测试 |
-| `getSetup`（805） | 异步·可选 | `omni.hasSetup`（766）<br>`omni.getSetup`（770） | spotify（1/9） | `auth@1` | 没有直接引用它的测试 |
-| `runSetupAction`（807） | 异步·可选 | `omni.runSetupAction`（775,776） | spotify（1/9） | `auth@1` | 没有直接引用它的测试 |
+| `getLoginStatus`（731） | 非同步·必有 | 〔omni 組裝〕`src/services/onlineMusic/account/accountRead.ts:259`（askWho） | 全部九家 | `auth@1` | `unit/onlineMusic/accountRead.test.ts`×35<br>`unit/onlineMusic/qqProvider.test.ts`×14<br>`unit/onlineMusic/neteaseProvider.test.ts`×9<br>`unit/ytm/ytmUltra.test.ts`×5<br>等 12 個檔案 79 處（附錄 C） |
+| `logout`（737） | 非同步·必有 | 〔omni 組裝〕`src/services/onlineMusic/account/accountRead.ts:534`（signOut） | 全部九家 | `auth@1` | `unit/onlineMusic/accountRead.test.ts`×6<br>`unit/onlineMusic/kugouQqSignOut.test.ts`×5<br>`unit/onlineMusic/qqProvider.test.ts`×3<br>`unit/onlineMusic/kugouProvider.test.ts`×2<br>等 10 個檔案 24 處（附錄 C） |
+| `signInRanOut`（744） | 同步或非同步·可選 | 〔omni 組裝〕`src/services/onlineMusic/account/accountRead.ts:276`（askWho） | 除 bodian、spotify、fnmusic 外的 6 家（6/9） | `auth@1` | `unit/onlineMusic/accountRead.test.ts`×2<br>`unit/qishui/explore.test.ts`×2<br>`unit/onlineMusic/neteaseAccountKept.test.ts`×1<br>`unit/ytm/ytmProvider.test.ts`×1 |
+| `showsKeptAccountAtStart`（751） | 同步屬性·可選 | 〔omni 組裝〕`src/services/onlineMusic/account/accountRead.ts:312`（readWhole） | netease、kugou、qq、appleMusic（4/9） | `auth@1` | 沒有直接引用它的測試 |
+| `oldKeptAccount`（756） | 非同步·可選 | 〔omni 組裝〕`src/services/onlineMusic/account/accountRead.ts:181,182`（keptAccount） | netease（1/9） | `auth@1` | `unit/onlineMusic/accountRead.test.ts`×2<br>`unit/onlineMusic/neteaseAccountKept.test.ts`×2 |
+| `forgetOldKeptAccount`（762） | 非同步·可選 | 〔omni 組裝〕`src/services/onlineMusic/account/accountRead.ts:186`（keptAccount） | netease（1/9） | `auth@1` | `unit/onlineMusic/neteaseAccountKept.test.ts`×1 |
+| `getLoginTexts`（764） | 同步·可選 | `omni.getLoginTexts`（657） | 全部九家 | `auth@1` | `unit/ytm/ytmProvider.test.ts`×1 |
+| `localService`（766） | 同步屬性·可選 | `omni.getLoginLocalService`（669） | netease（1/9） | `auth@1` | 沒有直接引用它的測試 |
+| `getLoginMethods`（767） | 同步·可選 | `omni.getLoginMethods`（674）<br>`omni.resolveLoginMethods`（680） | qq（1/9） | `auth@1` | `dev/probes/accountBehavior/fakeAuthProviders.ts`×1 |
+| `resolveLoginMethods`（769） | 非同步·可選 | `omni.resolveLoginMethods`（680） | qq、spotify（2/9） | `auth@1` | `unit/spotify/spotifySetup.test.ts`×2<br>`dev/probes/accountBehavior/fakeAuthProviders.ts`×1 |
+| `startLogin`（770） | 非同步·可選 | `omni.startLogin`（700,702） | 全部九家 | `auth@1` | `unit/ytm/ytmProvider.test.ts`×8<br>`unit/onlineMusic/qqProvider.test.ts`×4<br>`unit/appleMusic/appleMusicProvider.test.ts`×3<br>`unit/onlineMusic/neteaseProvider.test.ts`×2<br>等 9 個檔案 23 處（附錄 C） |
+| `getLoginForm`（773） | 同步·可選 | `omni.getLoginForm`（686） | fnmusic（1/9） | `auth@1` | 沒有直接引用它的測試 |
+| `submitLoginForm`（774） | 非同步·可選 | `omni.submitLoginForm`（692,693） | fnmusic（1/9） | `auth@1` | 沒有直接引用它的測試 |
+| `describeLoginFailure`（777） | 同步·可選 | `omni.submitLoginForm`（213，經 runLoginStep）<br>`omni.startLogin`（213，經 runLoginStep）<br>`omni.openLoginPage`（213，經 runLoginStep）<br>`omni.checkLogin`（213，經 runLoginStep） | 除 bodian 外的 8 家（8/9） | `auth@1` | `unit/ytm/ytmProvider.test.ts`×4<br>`unit/onlineMusic/qqQrDiagnostics.integration.test.ts`×1<br>`unit/qishui/adapter.test.ts`×1 |
+| `createQr`（778） | 非同步·可選 | `omni.startLogin`（700,703）<br>`omni.confirmsLoginInBrowser`（710） | netease、kugou、qq、bodian、qishui（5/9） | `auth@1` | `unit/onlineMusic/neteaseProvider.test.ts`×2<br>`dev/probes/accountBehavior/fakeAuthProviders.ts`×1<br>`unit/onlineMusic/kugouProvider.test.ts`×1<br>`unit/onlineMusic/qqProvider.test.ts`×1<br>等 6 個檔案 7 處（附錄 C） |
+| `openLoginPage`（782） | 非同步·可選 | `omni.startLogin`（700）<br>`omni.confirmsLoginInBrowser`（710）<br>`omni.openLoginPage`（720,721） | ytm、spotify、appleMusic（3/9） | `auth@1` | `unit/ytm/ytmProvider.test.ts`×1 |
+| `opensLoginPageItself`（785） | 同步·可選 | `omni.opensLoginPageItself`（715） | ytm、appleMusic（2/9） | `auth@1` | 沒有直接引用它的測試 |
+| `checkLogin`（786） | 非同步·可選 | `omni.checkLogin`（726,727） | 全部九家 | `auth@1` | `unit/onlineMusic/qqProvider.test.ts`×13<br>`unit/ytm/ytmProvider.test.ts`×7<br>`unit/appleMusic/appleMusicProvider.test.ts`×4<br>`unit/onlineMusic/neteaseProvider.test.ts`×3<br>等 8 個檔案 33 處（附錄 C） |
+| `cancelLogin`（789） | 非同步·可選 | `omni.cancelLogin`（732） | 除 netease、kugou、fnmusic 外的 6 家（6/9） | `auth@1` | `unit/ytm/ytmProvider.test.ts`×6<br>`unit/onlineMusic/qqProvider.test.ts`×2<br>`dev/probes/accountBehavior/fakeAuthProviders.ts`×1<br>`unit/appleMusic/appleMusicProvider.test.ts`×1<br>等 5 個檔案 11 處（附錄 C） |
+| `getLoginTtlMs`（792） | 同步·可選 | `omni.getLoginTtlMs`（781） | qq、bodian、ytm、spotify、qishui（5/9） | `auth@1` | `dev/probes/accountBehavior/fakeAuthProviders.ts`×1<br>`unit/onlineMusic/qqProvider.test.ts`×1<br>`unit/ytm/ytmProvider.test.ts`×1 |
+| `getLoginDiagnostics`（795） | 非同步·可選 | `omni.getLoginDiagnostics`（738） | netease、qq、qishui（3/9） | `auth@1` | `unit/onlineMusic/qqProvider.test.ts`×2<br>`unit/qishui/failure.test.ts`×2<br>`dev/probes/accountBehavior/fakeAuthProviders.ts`×1<br>`unit/login/loginDiagnosticReport.test.ts`×1<br>等 6 個檔案 8 處（附錄 C） |
+| `canRunLoginSelfCheck`（798） | 同步·可選 | `omni.canRunLoginSelfCheck`（747） | netease、qq（2/9） | `auth@1` | `dev/probes/accountBehavior/fakeAuthProviders.ts`×1 |
+| `runLoginSelfCheck`（799） | 非同步·可選 | `omni.runLoginSelfCheck`（751） | netease、qq（2/9） | `auth@1` | `dev/probes/accountBehavior/fakeAuthProviders.ts`×1 |
+| `checkAfterLogin`（803） | 非同步·可選 | `omni.checksAfterLogin`（756）<br>`omni.checkAfterLogin`（761） | spotify（1/9） | `auth@1` | 沒有直接引用它的測試 |
+| `getSetup`（805） | 非同步·可選 | `omni.hasSetup`（766）<br>`omni.getSetup`（770） | spotify（1/9） | `auth@1` | 沒有直接引用它的測試 |
+| `runSetupAction`（807） | 非同步·可選 | `omni.runSetupAction`（775,776） | spotify（1/9） | `auth@1` | 沒有直接引用它的測試 |
 
 ### 2.10 `auth.localService`（`LoginLocalService`）
 
-3 个成员。
+3 個成員。
 
-| 成员（契约行号） | 形态 | 宿主读它的地方 | 内置实现 | 公开能力 | 直接引用它的测试 |
+| 成員（契約行號） | 形態 | 宿主讀它的地方 | 內建實現 | 公開能力 | 直接引用它的測試 |
 | --- | --- | --- | --- | --- | --- |
-| `subscribe`（661） | 同步·必有 | ⚠ `src/library/core/account/providerAccountController.service.ts:310`（createProviderAccountController；经 omni.getLoginLocalService 取到对象后直接调） | netease（1/9） | `auth@1`（`localService` 之下） | `unit/library/core/providerAccountController.test.ts`×1<br>`unit/login/loginModuleKnowsNoPlatform.test.ts`×1 |
-| `getStatus`（663） | 同步·必有 | ⚠ `src/library/core/account/providerAccountController.service.ts:230,501`（createProviderAccountController；经 omni.getLoginLocalService 取到对象后直接调） | netease（1/9） | `auth@1`（`localService` 之下） | `unit/login/loginModuleKnowsNoPlatform.test.ts`×6<br>`unit/library/core/providerAccountController.test.ts`×1 |
-| `restart`（665） | 异步·必有 | ⚠ `src/library/core/account/providerAccountController.service.ts:506`（createProviderAccountController；经 omni.getLoginLocalService 取到对象后直接调） | netease（1/9） | `auth@1`（`localService` 之下） | `unit/login/loginModuleKnowsNoPlatform.test.ts`×2<br>`unit/library/core/providerAccountController.test.ts`×1 |
+| `subscribe`（661） | 同步·必有 | ⚠ `src/library/core/account/providerAccountController.service.ts:310`（createProviderAccountController；經 omni.getLoginLocalService 取到物件後直接調） | netease（1/9） | `auth@1`（`localService` 之下） | `unit/library/core/providerAccountController.test.ts`×1<br>`unit/login/loginModuleKnowsNoPlatform.test.ts`×1 |
+| `getStatus`（663） | 同步·必有 | ⚠ `src/library/core/account/providerAccountController.service.ts:230,501`（createProviderAccountController；經 omni.getLoginLocalService 取到物件後直接調） | netease（1/9） | `auth@1`（`localService` 之下） | `unit/login/loginModuleKnowsNoPlatform.test.ts`×6<br>`unit/library/core/providerAccountController.test.ts`×1 |
+| `restart`（665） | 非同步·必有 | ⚠ `src/library/core/account/providerAccountController.service.ts:506`（createProviderAccountController；經 omni.getLoginLocalService 取到物件後直接調） | netease（1/9） | `auth@1`（`localService` 之下） | `unit/login/loginModuleKnowsNoPlatform.test.ts`×2<br>`unit/library/core/providerAccountController.test.ts`×1 |
 
 ### 2.11 `library`（`OnlineLibraryProvider`）
 
-8 个成员。
+8 個成員。
 
-| 成员（契约行号） | 形态 | 宿主读它的地方 | 内置实现 | 公开能力 | 直接引用它的测试 |
+| 成員（契約行號） | 形態 | 宿主讀它的地方 | 內建實現 | 公開能力 | 直接引用它的測試 |
 | --- | --- | --- | --- | --- | --- |
-| `getSongLikeId`（832） | 同步·可选 | `omni.isSongLiked`（195，经 likeSourceOf）<br>`omni.pressSongLike`（195，经 likeSourceOf）<br>`omni.endLikedListRead`（195，经 likeSourceOf）<br>`omni.songsInPlay`（195，经 likeSourceOf） | appleMusic（1/9） | `library@1` | `unit/onlineMusic/omniLikePresses.test.ts`×1 |
-| `getUserPlaylists`（833） | 异步·必有 | `omni.getUserPlaylists`（786）<br>〔omni 组装〕`src/services/onlineMusic/account/accountRead.ts:147,151`（playlistsOf） | 全部九家 | `library@1` | `unit/onlineMusic/accountRead.test.ts`×24<br>`unit/onlineMusic/qqProvider.test.ts`×8<br>`unit/onlineMusic/bodianLibrary.test.ts`×6<br>`unit/onlineMusic/omni.test.ts`×5<br>等 13 个文件 64 处（附录 C） |
-| `getLikedSongIds`（839） | 异步·可选 | `omni.getLikedSongIds`（905）<br>`omni.getProviderLikedSongIds`（909）<br>〔omni 组装〕`src/services/onlineMusic/account/accountRead.ts:397,401`（readWhole） | 全部九家 | `library@1` | `unit/onlineMusic/accountRead.test.ts`×21<br>`unit/onlineMusic/kugouProvider.test.ts`×11<br>`unit/onlineMusic/qqProvider.test.ts`×6<br>`unit/onlineMusic/omniAccountMoments.test.ts`×5<br>等 13 个文件 66 处（附录 C） |
-| `getLikedSongCount`（847） | 异步·可选 | `omni.accountMoment`（491，经 accountMoments） | 除 qishui、appleMusic、fnmusic 外的 6 家（6/9） | `library@1` | `unit/onlineMusic/omniAccountMoments.test.ts`×4<br>`unit/spotify/spotifyProvider.test.ts`×4<br>`unit/onlineMusic/kugouProvider.test.ts`×3<br>`unit/onlineMusic/bodianLibrary.test.ts`×2<br>等 8 个文件 19 处（附录 C） |
-| `areSongsLiked`（855） | 异步·可选 | `omni.accountMoment`（439，经 likedChecks）<br>`omni.addSongsToPlaylist`（439，经 likedChecks）<br>`omni.readAccount`（439，经 likedChecks）<br>`omni.signOutAccount`（439，经 likedChecks）<br>`omni.refreshProviderPlaylists`（439，经 likedChecks）<br>`omni.endLikedListRead`（439，经 likedChecks）<br>`omni.songsInPlay`（439，经 likedChecks） | qq、spotify（2/9） | `library@1` | `unit/onlineMusic/omniLikedChecks.test.ts`×2<br>`unit/onlineMusic/qqProvider.test.ts`×2<br>`unit/spotify/spotifyProvider.test.ts`×2 |
-| `getUserAlbums`（856） | 异步·可选 | `omni.getUserAlbums`（900） | 除 qishui 外的 8 家（8/9） | `library@1` | `unit/onlineMusic/qqProvider.test.ts`×6<br>`unit/onlineMusic/bodianAlbumPaging.test.ts`×2<br>`unit/onlineMusic/bodianLibrary.test.ts`×2<br>`unit/onlineMusic/kugouProvider.test.ts`×1<br>等 5 个文件 12 处（附录 C） |
-| `getCloudCollection`（858） | 异步·可选 | `omni.getCloudCollection`（913）<br>〔omni 组装〕`src/services/onlineMusic/account/accountRead.ts:373,376`（readWhole） | netease、kugou、qq（3/9） | `library@1` | `unit/onlineMusic/accountRead.test.ts`×4<br>`unit/onlineMusic/kugouProvider.test.ts`×1<br>`unit/onlineMusic/qqProvider.test.ts`×1 |
-| `getListeningRankCollections`（865） | 异步·可选 | 〔omni 组装〕`src/services/onlineMusic/account/accountRead.ts:383,386`（readWhole） | netease、kugou、qq（3/9） | `library@1` | `unit/onlineMusic/accountRead.test.ts`×4<br>`unit/onlineMusic/neteaseProvider.test.ts`×4<br>`unit/onlineMusic/kugouProvider.test.ts`×1 |
+| `getSongLikeId`（832） | 同步·可選 | `omni.isSongLiked`（195，經 likeSourceOf）<br>`omni.pressSongLike`（195，經 likeSourceOf）<br>`omni.endLikedListRead`（195，經 likeSourceOf）<br>`omni.songsInPlay`（195，經 likeSourceOf） | appleMusic（1/9） | `library@1` | `unit/onlineMusic/omniLikePresses.test.ts`×1 |
+| `getUserPlaylists`（833） | 非同步·必有 | `omni.getUserPlaylists`（786）<br>〔omni 組裝〕`src/services/onlineMusic/account/accountRead.ts:147,151`（playlistsOf） | 全部九家 | `library@1` | `unit/onlineMusic/accountRead.test.ts`×24<br>`unit/onlineMusic/qqProvider.test.ts`×8<br>`unit/onlineMusic/bodianLibrary.test.ts`×6<br>`unit/onlineMusic/omni.test.ts`×5<br>等 13 個檔案 64 處（附錄 C） |
+| `getLikedSongIds`（839） | 非同步·可選 | `omni.getLikedSongIds`（905）<br>`omni.getProviderLikedSongIds`（909）<br>〔omni 組裝〕`src/services/onlineMusic/account/accountRead.ts:397,401`（readWhole） | 全部九家 | `library@1` | `unit/onlineMusic/accountRead.test.ts`×21<br>`unit/onlineMusic/kugouProvider.test.ts`×11<br>`unit/onlineMusic/qqProvider.test.ts`×6<br>`unit/onlineMusic/omniAccountMoments.test.ts`×5<br>等 13 個檔案 66 處（附錄 C） |
+| `getLikedSongCount`（847） | 非同步·可選 | `omni.accountMoment`（491，經 accountMoments） | 除 qishui、appleMusic、fnmusic 外的 6 家（6/9） | `library@1` | `unit/onlineMusic/omniAccountMoments.test.ts`×4<br>`unit/spotify/spotifyProvider.test.ts`×4<br>`unit/onlineMusic/kugouProvider.test.ts`×3<br>`unit/onlineMusic/bodianLibrary.test.ts`×2<br>等 8 個檔案 19 處（附錄 C） |
+| `areSongsLiked`（855） | 非同步·可選 | `omni.accountMoment`（439，經 likedChecks）<br>`omni.addSongsToPlaylist`（439，經 likedChecks）<br>`omni.readAccount`（439，經 likedChecks）<br>`omni.signOutAccount`（439，經 likedChecks）<br>`omni.refreshProviderPlaylists`（439，經 likedChecks）<br>`omni.endLikedListRead`（439，經 likedChecks）<br>`omni.songsInPlay`（439，經 likedChecks） | qq、spotify（2/9） | `library@1` | `unit/onlineMusic/omniLikedChecks.test.ts`×2<br>`unit/onlineMusic/qqProvider.test.ts`×2<br>`unit/spotify/spotifyProvider.test.ts`×2 |
+| `getUserAlbums`（856） | 非同步·可選 | `omni.getUserAlbums`（900） | 除 qishui 外的 8 家（8/9） | `library@1` | `unit/onlineMusic/qqProvider.test.ts`×6<br>`unit/onlineMusic/bodianAlbumPaging.test.ts`×2<br>`unit/onlineMusic/bodianLibrary.test.ts`×2<br>`unit/onlineMusic/kugouProvider.test.ts`×1<br>等 5 個檔案 12 處（附錄 C） |
+| `getCloudCollection`（858） | 非同步·可選 | `omni.getCloudCollection`（913）<br>〔omni 組裝〕`src/services/onlineMusic/account/accountRead.ts:373,376`（readWhole） | netease、kugou、qq（3/9） | `library@1` | `unit/onlineMusic/accountRead.test.ts`×4<br>`unit/onlineMusic/kugouProvider.test.ts`×1<br>`unit/onlineMusic/qqProvider.test.ts`×1 |
+| `getListeningRankCollections`（865） | 非同步·可選 | 〔omni 組裝〕`src/services/onlineMusic/account/accountRead.ts:383,386`（readWhole） | netease、kugou、qq（3/9） | `library@1` | `unit/onlineMusic/accountRead.test.ts`×4<br>`unit/onlineMusic/neteaseProvider.test.ts`×4<br>`unit/onlineMusic/kugouProvider.test.ts`×1 |
 
 ### 2.12 `catalog`（`OnlineCatalogProvider`）
 
-12 个成员。
+12 個成員。
 
-| 成员（契约行号） | 形态 | 宿主读它的地方 | 内置实现 | 公开能力 | 直接引用它的测试 |
+| 成員（契約行號） | 形態 | 宿主讀它的地方 | 內建實現 | 公開能力 | 直接引用它的測試 |
 | --- | --- | --- | --- | --- | --- |
-| `canResolveSongCatalogRefs`（869） | 同步·可选 | `omni.canResolveCatalogRef`（1609）<br>⚠ `src/services/onlineMusic/catalogRefs.ts:31,172`（canResolveSongCatalogRef、resolveCollectionArtistCatalogId；直接用注册表） | kugou、qq、bodian、ytm、appleMusic（5/9） | `catalog@1` | `unit/onlineMusic/qqProvider.test.ts`×2<br>`unit/ytm/ytmProvider.test.ts`×2 |
-| `resolveSongCatalogRefs`（870） | 异步·可选 | `omni.canResolveCatalogRef`（1609）<br>`omni.resolveCatalogRefs`（1615）<br>⚠ `src/services/onlineMusic/catalogRefs.ts:32,100,124,172`（canResolveSongCatalogRef、resolveSongCatalogRef、resolveSongCatalogRefSet、resolveCollectionArtistCatalogId；直接用注册表） | kugou、qq、bodian、ytm、appleMusic（5/9） | `catalog@1` | `unit/onlineMusic/qqProvider.test.ts`×6<br>`unit/ytm/ytmProvider.test.ts`×6<br>`unit/onlineMusic/omni.test.ts`×4<br>`unit/appleMusic/appleMusicCatalog.test.ts`×1 |
-| `getPlaylistTracks`（871） | 异步·可选 | `omni.getCollectionTracks`（1366） | 全部九家 | `catalog@1` | `unit/onlineMusic/qqProvider.test.ts`×14<br>`unit/ytm/ytmProvider.test.ts`×11<br>`unit/spotify/spotifyProvider.test.ts`×5<br>`unit/appleMusic/appleMusicLibrarySongs.test.ts`×3<br>等 12 个文件 51 处（附录 C） |
-| `getPlaylistDetail`（872） | 异步·可选 | `omni.getCollectionDetail`（1377） | 除 netease、appleMusic 外的 7 家（7/9） | `catalog@1` | `unit/onlineMusic/qqProvider.test.ts`×8<br>`unit/qishui/capabilities.test.ts`×3<br>`unit/ytm/ytmProvider.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>等 7 个文件 17 处（附录 C） |
-| `getCloudTracks`（873） | 异步·可选 | `omni.getCollectionTracks`（1343） | netease、kugou、qq（3/9） | `catalog@1` | `unit/onlineMusic/kugouProvider.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`unit/onlineMusic/qqProvider.test.ts`×1 |
-| `getListeningRankTracks`（875） | 异步·可选 | `omni.getCollectionTracks`（1348） | netease、kugou、qq（3/9） | `catalog@1` | `unit/onlineMusic/neteaseProvider.test.ts`×4<br>`unit/onlineMusic/kugouProvider.test.ts`×2<br>`unit/onlineMusic/omni.test.ts`×1 |
-| `getAlbumTracks`（876） | 异步·可选 | `omni.getCollectionTracks`（1340） | 除 qishui 外的 8 家（8/9） | `catalog@1` | `unit/onlineMusic/qqProvider.test.ts`×5<br>`unit/onlineMusic/kugouProvider.test.ts`×3<br>`unit/ytm/ytmProvider.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>等 5 个文件 12 处（附录 C） |
-| `getAlbumDetail`（877） | 异步·可选 | `omni.getAlbumDetail`（1371）<br>`omni.getCollectionDetail`（1376） | 除 qishui 外的 8 家（8/9） | `catalog@1` | `unit/ytm/ytmProvider.test.ts`×9<br>`unit/onlineMusic/qqProvider.test.ts`×5<br>`unit/onlineMusic/neteaseProvider.test.ts`×4<br>`unit/onlineMusic/kugouProvider.test.ts`×2<br>等 7 个文件 23 处（附录 C） |
-| `getArtistSongs`（878） | 异步·可选 | `omni.getCollectionTracks`（1354）<br>`omni.getArtistSongs`（1386） | 全部九家 | `catalog@1` | `unit/onlineMusic/qqProvider.test.ts`×5<br>`unit/onlineMusic/neteaseProvider.test.ts`×2<br>`unit/onlineMusic/omni.test.ts`×2<br>`unit/ytm/ytmProvider.test.ts`×1 |
-| `getArtistAlbums`（879） | 异步·可选 | `omni.getArtistAlbums`（1390） | 除 qishui、fnmusic 外的 7 家（7/9） | `catalog@1` | `unit/onlineMusic/qqProvider.test.ts`×5<br>`unit/onlineMusic/neteaseProvider.test.ts`×2<br>`unit/ytm/ytmProvider.test.ts`×2<br>`unit/onlineMusic/kugouProvider.test.ts`×1 |
-| `getArtistDetail`（880） | 异步·可选 | `omni.getArtistDetail`（1382） | 全部九家 | `catalog@1` | `unit/onlineMusic/qqProvider.test.ts`×4<br>`unit/onlineMusic/neteaseProvider.test.ts`×3<br>`unit/onlineMusic/kugouProvider.test.ts`×1<br>`unit/ytm/ytmProvider.test.ts`×1 |
-| `getSubscriptionStatus`（881） | 异步·可选 | `omni.getSubscriptionStatus`（1396） | netease、kugou、qq、ytm、spotify（5/9） | `catalog@1` | `unit/ytm/ytmProvider.test.ts`×8<br>`unit/onlineMusic/kugouProvider.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`unit/onlineMusic/omni.test.ts`×1<br>等 6 个文件 14 处（附录 C） |
+| `canResolveSongCatalogRefs`（869） | 同步·可選 | `omni.canResolveCatalogRef`（1609）<br>⚠ `src/services/onlineMusic/catalogRefs.ts:31,172`（canResolveSongCatalogRef、resolveCollectionArtistCatalogId；直接用登入檔） | kugou、qq、bodian、ytm、appleMusic（5/9） | `catalog@1` | `unit/onlineMusic/qqProvider.test.ts`×2<br>`unit/ytm/ytmProvider.test.ts`×2 |
+| `resolveSongCatalogRefs`（870） | 非同步·可選 | `omni.canResolveCatalogRef`（1609）<br>`omni.resolveCatalogRefs`（1615）<br>⚠ `src/services/onlineMusic/catalogRefs.ts:32,100,124,172`（canResolveSongCatalogRef、resolveSongCatalogRef、resolveSongCatalogRefSet、resolveCollectionArtistCatalogId；直接用登入檔） | kugou、qq、bodian、ytm、appleMusic（5/9） | `catalog@1` | `unit/onlineMusic/qqProvider.test.ts`×6<br>`unit/ytm/ytmProvider.test.ts`×6<br>`unit/onlineMusic/omni.test.ts`×4<br>`unit/appleMusic/appleMusicCatalog.test.ts`×1 |
+| `getPlaylistTracks`（871） | 非同步·可選 | `omni.getCollectionTracks`（1366） | 全部九家 | `catalog@1` | `unit/onlineMusic/qqProvider.test.ts`×14<br>`unit/ytm/ytmProvider.test.ts`×11<br>`unit/spotify/spotifyProvider.test.ts`×5<br>`unit/appleMusic/appleMusicLibrarySongs.test.ts`×3<br>等 12 個檔案 51 處（附錄 C） |
+| `getPlaylistDetail`（872） | 非同步·可選 | `omni.getCollectionDetail`（1377） | 除 netease、appleMusic 外的 7 家（7/9） | `catalog@1` | `unit/onlineMusic/qqProvider.test.ts`×8<br>`unit/qishui/capabilities.test.ts`×3<br>`unit/ytm/ytmProvider.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>等 7 個檔案 17 處（附錄 C） |
+| `getCloudTracks`（873） | 非同步·可選 | `omni.getCollectionTracks`（1343） | netease、kugou、qq（3/9） | `catalog@1` | `unit/onlineMusic/kugouProvider.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`unit/onlineMusic/qqProvider.test.ts`×1 |
+| `getListeningRankTracks`（875） | 非同步·可選 | `omni.getCollectionTracks`（1348） | netease、kugou、qq（3/9） | `catalog@1` | `unit/onlineMusic/neteaseProvider.test.ts`×4<br>`unit/onlineMusic/kugouProvider.test.ts`×2<br>`unit/onlineMusic/omni.test.ts`×1 |
+| `getAlbumTracks`（876） | 非同步·可選 | `omni.getCollectionTracks`（1340） | 除 qishui 外的 8 家（8/9） | `catalog@1` | `unit/onlineMusic/qqProvider.test.ts`×5<br>`unit/onlineMusic/kugouProvider.test.ts`×3<br>`unit/ytm/ytmProvider.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>等 5 個檔案 12 處（附錄 C） |
+| `getAlbumDetail`（877） | 非同步·可選 | `omni.getAlbumDetail`（1371）<br>`omni.getCollectionDetail`（1376） | 除 qishui 外的 8 家（8/9） | `catalog@1` | `unit/ytm/ytmProvider.test.ts`×9<br>`unit/onlineMusic/qqProvider.test.ts`×5<br>`unit/onlineMusic/neteaseProvider.test.ts`×4<br>`unit/onlineMusic/kugouProvider.test.ts`×2<br>等 7 個檔案 23 處（附錄 C） |
+| `getArtistSongs`（878） | 非同步·可選 | `omni.getCollectionTracks`（1354）<br>`omni.getArtistSongs`（1386） | 全部九家 | `catalog@1` | `unit/onlineMusic/qqProvider.test.ts`×5<br>`unit/onlineMusic/neteaseProvider.test.ts`×2<br>`unit/onlineMusic/omni.test.ts`×2<br>`unit/ytm/ytmProvider.test.ts`×1 |
+| `getArtistAlbums`（879） | 非同步·可選 | `omni.getArtistAlbums`（1390） | 除 qishui、fnmusic 外的 7 家（7/9） | `catalog@1` | `unit/onlineMusic/qqProvider.test.ts`×5<br>`unit/onlineMusic/neteaseProvider.test.ts`×2<br>`unit/ytm/ytmProvider.test.ts`×2<br>`unit/onlineMusic/kugouProvider.test.ts`×1 |
+| `getArtistDetail`（880） | 非同步·可選 | `omni.getArtistDetail`（1382） | 全部九家 | `catalog@1` | `unit/onlineMusic/qqProvider.test.ts`×4<br>`unit/onlineMusic/neteaseProvider.test.ts`×3<br>`unit/onlineMusic/kugouProvider.test.ts`×1<br>`unit/ytm/ytmProvider.test.ts`×1 |
+| `getSubscriptionStatus`（881） | 非同步·可選 | `omni.getSubscriptionStatus`（1396） | netease、kugou、qq、ytm、spotify（5/9） | `catalog@1` | `unit/ytm/ytmProvider.test.ts`×8<br>`unit/onlineMusic/kugouProvider.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`unit/onlineMusic/omni.test.ts`×1<br>等 6 個檔案 14 處（附錄 C） |
 
 ### 2.13 `recommendations`（`OnlineRecommendationProvider`）
 
-14 个成员。
+14 個成員。
 
-| 成员（契约行号） | 形态 | 宿主读它的地方 | 内置实现 | 公开能力 | 直接引用它的测试 |
+| 成員（契約行號） | 形態 | 宿主讀它的地方 | 內建實現 | 公開能力 | 直接引用它的測試 |
 | --- | --- | --- | --- | --- | --- |
-| `getPersonalFmCatalog`（977） | 异步·可选 | `omni.getPersonalFmCatalog`（952）<br>`omni.getPersonalFmStationCatalog`（957） | qq、qishui（2/9） | `recommendations@1` | `unit/onlineMusic/qqGuessYouLike.test.ts`×6<br>`unit/onlineMusic/omni.test.ts`×1 |
-| `getDailySongs`（978） | 异步·可选 | `omni.supportsDailySongs`（592）<br>`omni.getHomeFeed`（929）<br>`omni.getDailySongs`（965） | netease、kugou、qq、spotify（4/9） | `recommendations@1` | `unit/onlineMusic/qqRecommendations.test.ts`×5<br>`unit/spotify/spotifyRecommendations.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`unit/onlineMusic/kugouProvider.test.ts`×1<br>等 5 个文件 10 处（附录 C） |
-| `getPersonalFm`（979） | 异步·可选 | `omni.getHomeFeed`（928）<br>`omni.getPersonalFm`（961） | 除 fnmusic 外的 8 家（8/9） | `recommendations@1` | `unit/onlineMusic/qqGuessYouLike.test.ts`×10<br>`unit/onlineMusic/qqRecommendations.test.ts`×6<br>`unit/onlineMusic/kugouProvider.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>等 11 个文件 26 处（附录 C） |
-| `getRecommendedCollections`（980） | 异步·可选 | `omni.getHomeFeed`（930） | 除 fnmusic 外的 8 家（8/9） | `recommendations@1` | `unit/onlineMusic/qqGuessYouLike.test.ts`×6<br>`unit/onlineMusic/qqRecommendations.test.ts`×5<br>`unit/onlineMusic/bodianProvider.test.ts`×3<br>`unit/onlineMusic/kugouProvider.test.ts`×3<br>等 12 个文件 26 处（附录 C） |
-| `getHistoryEntries`（981） | 异步·可选 | `omni.getRecommendationHistory`（969） | netease、kugou（2/9） | `recommendations@1` | `unit/onlineMusic/kugouProvider.test.ts`×1 |
-| `getHistoryDates`（982） | 异步·可选 | `omni.getRecommendationHistoryDates`（973） | netease、kugou、qq（3/9） | `recommendations@1` | `unit/onlineMusic/qqRecommendations.test.ts`×5<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`unit/onlineMusic/kugouProvider.test.ts`×1 |
-| `getHistorySongs`（983） | 异步·可选 | `omni.getRecommendationHistorySongs`（977） | netease、kugou、qq（3/9） | `recommendations@1` | `unit/onlineMusic/qqRecommendations.test.ts`×6<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`unit/onlineMusic/kugouProvider.test.ts`×1 |
-| `dislikeSong`（985） | 异步·可选 | `omni.canDislikeSong`（872）<br>`omni.canDislikeCollectionSongs`（879）<br>`omni.dislikeSong`（1599,1602） | 除 bodian、appleMusic、fnmusic 外的 6 家（6/9） | `recommendations@1` | `unit/onlineMusic/qqRecommendations.test.ts`×8<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`unit/onlineMusic/kugouProvider.test.ts`×1<br>`unit/qishui/packagePaging.test.ts`×1<br>等 6 个文件 13 处（附录 C） |
-| `getDailyStyleGroups`（987） | 异步·可选 | `omni.getDailyStyleGroups`（983） | netease（1/9） | `recommendations@1` | `unit/onlineMusic/neteaseProvider.test.ts`×1 |
-| `getDailyStyleSongs`（988） | 异步·可选 | `omni.getDailyStyleSongs`（988） | netease（1/9） | `recommendations@1` | `unit/onlineMusic/neteaseProvider.test.ts`×2 |
-| `setDailyStyle`（990） | 异步·可选 | `omni.setDailyStyle`（994） | netease（1/9） | `recommendations@1` | `unit/onlineMusic/neteaseProvider.test.ts`×3 |
-| `preferenceEntries`（995） | 同步属性·可选 | `omni.getRecommendationPreferenceEntries`（1010） | qq（1/9） | `recommendations@1` | `unit/onlineMusic/recommendationPreferences.test.ts`×3<br>`unit/recommendationPreferences/recommendationPreferencesStore.test.ts`×2<br>`unit/onlineMusic/qqProvider.test.ts`×1<br>`unit/recommendationPreferences/recommendationPreferencesEntries.test.ts`×1 |
-| `getRecommendationPreferences`（996） | 异步·可选 | `omni.supportsRecommendationPreferences`（164，经 hasRecommendationPreferences）<br>`omni.getRecommendationPreferenceEntries`（164，经 hasRecommendationPreferences）<br>`omni.getRecommendationPreferences`（164,1018，经 hasRecommendationPreferences）<br>`omni.saveRecommendationPreferences`（164，经 hasRecommendationPreferences） | qq（1/9） | `recommendations@1` | `unit/recommendationPreferences/recommendationPreferencesPanel.test.ts`×14<br>`unit/recommendationPreferences/recommendationPreferencesStore.test.ts`×13<br>`unit/onlineMusic/recommendationPreferences.test.ts`×11<br>`unit/hooks/useCommandPaletteContext.test.ts`×1<br>等 5 个文件 40 处（附录 C） |
-| `saveRecommendationPreferences`（1001） | 异步·可选 | `omni.supportsRecommendationPreferences`（165，经 hasRecommendationPreferences）<br>`omni.getRecommendationPreferenceEntries`（165，经 hasRecommendationPreferences）<br>`omni.getRecommendationPreferences`（165，经 hasRecommendationPreferences）<br>`omni.saveRecommendationPreferences`（165,1029，经 hasRecommendationPreferences） | qq（1/9） | `recommendations@1` | `unit/recommendationPreferences/recommendationPreferencesPanel.test.ts`×14<br>`unit/recommendationPreferences/recommendationPreferencesStore.test.ts`×13<br>`unit/onlineMusic/recommendationPreferences.test.ts`×11<br>`unit/hooks/useCommandPaletteContext.test.ts`×1<br>等 5 个文件 40 处（附录 C） |
+| `getPersonalFmCatalog`（977） | 非同步·可選 | `omni.getPersonalFmCatalog`（952）<br>`omni.getPersonalFmStationCatalog`（957） | qq、qishui（2/9） | `recommendations@1` | `unit/onlineMusic/qqGuessYouLike.test.ts`×6<br>`unit/onlineMusic/omni.test.ts`×1 |
+| `getDailySongs`（978） | 非同步·可選 | `omni.supportsDailySongs`（592）<br>`omni.getHomeFeed`（929）<br>`omni.getDailySongs`（965） | netease、kugou、qq、spotify（4/9） | `recommendations@1` | `unit/onlineMusic/qqRecommendations.test.ts`×5<br>`unit/spotify/spotifyRecommendations.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`unit/onlineMusic/kugouProvider.test.ts`×1<br>等 5 個檔案 10 處（附錄 C） |
+| `getPersonalFm`（979） | 非同步·可選 | `omni.getHomeFeed`（928）<br>`omni.getPersonalFm`（961） | 除 fnmusic 外的 8 家（8/9） | `recommendations@1` | `unit/onlineMusic/qqGuessYouLike.test.ts`×10<br>`unit/onlineMusic/qqRecommendations.test.ts`×6<br>`unit/onlineMusic/kugouProvider.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>等 11 個檔案 26 處（附錄 C） |
+| `getRecommendedCollections`（980） | 非同步·可選 | `omni.getHomeFeed`（930） | 除 fnmusic 外的 8 家（8/9） | `recommendations@1` | `unit/onlineMusic/qqGuessYouLike.test.ts`×6<br>`unit/onlineMusic/qqRecommendations.test.ts`×5<br>`unit/onlineMusic/bodianProvider.test.ts`×3<br>`unit/onlineMusic/kugouProvider.test.ts`×3<br>等 12 個檔案 26 處（附錄 C） |
+| `getHistoryEntries`（981） | 非同步·可選 | `omni.getRecommendationHistory`（969） | netease、kugou（2/9） | `recommendations@1` | `unit/onlineMusic/kugouProvider.test.ts`×1 |
+| `getHistoryDates`（982） | 非同步·可選 | `omni.getRecommendationHistoryDates`（973） | netease、kugou、qq（3/9） | `recommendations@1` | `unit/onlineMusic/qqRecommendations.test.ts`×5<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`unit/onlineMusic/kugouProvider.test.ts`×1 |
+| `getHistorySongs`（983） | 非同步·可選 | `omni.getRecommendationHistorySongs`（977） | netease、kugou、qq（3/9） | `recommendations@1` | `unit/onlineMusic/qqRecommendations.test.ts`×6<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`unit/onlineMusic/kugouProvider.test.ts`×1 |
+| `dislikeSong`（985） | 非同步·可選 | `omni.canDislikeSong`（872）<br>`omni.canDislikeCollectionSongs`（879）<br>`omni.dislikeSong`（1599,1602） | 除 bodian、appleMusic、fnmusic 外的 6 家（6/9） | `recommendations@1` | `unit/onlineMusic/qqRecommendations.test.ts`×8<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`unit/onlineMusic/kugouProvider.test.ts`×1<br>`unit/qishui/packagePaging.test.ts`×1<br>等 6 個檔案 13 處（附錄 C） |
+| `getDailyStyleGroups`（987） | 非同步·可選 | `omni.getDailyStyleGroups`（983） | netease（1/9） | `recommendations@1` | `unit/onlineMusic/neteaseProvider.test.ts`×1 |
+| `getDailyStyleSongs`（988） | 非同步·可選 | `omni.getDailyStyleSongs`（988） | netease（1/9） | `recommendations@1` | `unit/onlineMusic/neteaseProvider.test.ts`×2 |
+| `setDailyStyle`（990） | 非同步·可選 | `omni.setDailyStyle`（994） | netease（1/9） | `recommendations@1` | `unit/onlineMusic/neteaseProvider.test.ts`×3 |
+| `preferenceEntries`（995） | 同步屬性·可選 | `omni.getRecommendationPreferenceEntries`（1010） | qq（1/9） | `recommendations@1` | `unit/onlineMusic/recommendationPreferences.test.ts`×3<br>`unit/recommendationPreferences/recommendationPreferencesStore.test.ts`×2<br>`unit/onlineMusic/qqProvider.test.ts`×1<br>`unit/recommendationPreferences/recommendationPreferencesEntries.test.ts`×1 |
+| `getRecommendationPreferences`（996） | 非同步·可選 | `omni.supportsRecommendationPreferences`（164，經 hasRecommendationPreferences）<br>`omni.getRecommendationPreferenceEntries`（164，經 hasRecommendationPreferences）<br>`omni.getRecommendationPreferences`（164,1018，經 hasRecommendationPreferences）<br>`omni.saveRecommendationPreferences`（164，經 hasRecommendationPreferences） | qq（1/9） | `recommendations@1` | `unit/recommendationPreferences/recommendationPreferencesPanel.test.ts`×14<br>`unit/recommendationPreferences/recommendationPreferencesStore.test.ts`×13<br>`unit/onlineMusic/recommendationPreferences.test.ts`×11<br>`unit/hooks/useCommandPaletteContext.test.ts`×1<br>等 5 個檔案 40 處（附錄 C） |
+| `saveRecommendationPreferences`（1001） | 非同步·可選 | `omni.supportsRecommendationPreferences`（165，經 hasRecommendationPreferences）<br>`omni.getRecommendationPreferenceEntries`（165，經 hasRecommendationPreferences）<br>`omni.getRecommendationPreferences`（165，經 hasRecommendationPreferences）<br>`omni.saveRecommendationPreferences`（165,1029，經 hasRecommendationPreferences） | qq（1/9） | `recommendations@1` | `unit/recommendationPreferences/recommendationPreferencesPanel.test.ts`×14<br>`unit/recommendationPreferences/recommendationPreferencesStore.test.ts`×13<br>`unit/onlineMusic/recommendationPreferences.test.ts`×11<br>`unit/hooks/useCommandPaletteContext.test.ts`×1<br>等 5 個檔案 40 處（附錄 C） |
 
 ### 2.14 `explore`（`OnlineExploreProvider`）
 
-3 个成员。
+3 個成員。
 
-| 成员（契约行号） | 形态 | 宿主读它的地方 | 内置实现 | 公开能力 | 直接引用它的测试 |
+| 成員（契約行號） | 形態 | 宿主讀它的地方 | 內建實現 | 公開能力 | 直接引用它的測試 |
 | --- | --- | --- | --- | --- | --- |
-| `getFeed`（1074） | 异步·必有 | `omni.getExploreFeed`（1052） | netease、qq、ytm、spotify、qishui（5/9） | `explore@1` | `unit/onlineMusic/neteaseExplore.test.ts`×39<br>`unit/ytm/ytmProvider.test.ts`×33<br>`unit/onlineMusic/qqExplore.test.ts`×11<br>`unit/spotify/spotifyProvider.test.ts`×11<br>等 11 个文件 112 处（附录 C） |
-| `getSectionItems`（1075） | 异步·可选 | `omni.getExploreSectionItems`（1056） | netease、qq、ytm、spotify、qishui（5/9） | `explore@1` | `unit/onlineMusic/neteaseExplore.test.ts`×8<br>`unit/qishui/explore.test.ts`×6<br>`unit/spotify/spotifyProvider.test.ts`×5<br>`unit/onlineMusic/qqExplore.test.ts`×4<br>等 7 个文件 28 处（附录 C） |
-| `songsShownAs`（1082） | 异步·可选 | `omni.exploreSongsShownAs`（1062） | ytm（1/9） | `explore@1` | 没有直接引用它的测试 |
+| `getFeed`（1074） | 非同步·必有 | `omni.getExploreFeed`（1052） | netease、qq、ytm、spotify、qishui（5/9） | `explore@1` | `unit/onlineMusic/neteaseExplore.test.ts`×39<br>`unit/ytm/ytmProvider.test.ts`×33<br>`unit/onlineMusic/qqExplore.test.ts`×11<br>`unit/spotify/spotifyProvider.test.ts`×11<br>等 11 個檔案 112 處（附錄 C） |
+| `getSectionItems`（1075） | 非同步·可選 | `omni.getExploreSectionItems`（1056） | netease、qq、ytm、spotify、qishui（5/9） | `explore@1` | `unit/onlineMusic/neteaseExplore.test.ts`×8<br>`unit/qishui/explore.test.ts`×6<br>`unit/spotify/spotifyProvider.test.ts`×5<br>`unit/onlineMusic/qqExplore.test.ts`×4<br>等 7 個檔案 28 處（附錄 C） |
+| `songsShownAs`（1082） | 非同步·可選 | `omni.exploreSongsShownAs`（1062） | ytm（1/9） | `explore@1` | 沒有直接引用它的測試 |
 
 ### 2.15 `mutations`（`OnlineMutationProvider`）
 
-8 个成员。
+8 個成員。
 
-| 成员（契约行号） | 形态 | 宿主读它的地方 | 内置实现 | 公开能力 | 直接引用它的测试 |
+| 成員（契約行號） | 形態 | 宿主讀它的地方 | 內建實現 | 公開能力 | 直接引用它的測試 |
 | --- | --- | --- | --- | --- | --- |
-| `canAddToPlaylist`（1086） | 同步·可选 | `omni.getPlaylistsForSong`（825）<br>`omni.addSongsToPlaylist`（1472） | 除 netease 外的 8 家（8/9） | `mutations@1` | `unit/onlineMusic/omni.test.ts`×2<br>`unit/onlineMusic/kugouProvider.test.ts`×1<br>`unit/qishui/capabilities.test.ts`×1<br>`unit/spotify/spotifyProvider.test.ts`×1<br>等 5 个文件 6 处（附录 C） |
-| `canEditPlaylistTracks`（1088） | 同步·可选 | `omni.canEditCollectionTracks`（864） | qq、qishui、appleMusic（3/9） | `mutations@1` | `unit/appleMusic/appleMusicPlaylistMutation.test.ts`×1 |
-| `likeSong`（1089） | 异步·可选 | `omni.pressSongLike`（332,347,1511，经 sendSongLike）<br>`omni.canLikeSong`（852）<br>`omni.canEditCollectionTracks`（860） | 全部九家 | `mutations@1` | `unit/onlineMusic/kugouProvider.test.ts`×19<br>`unit/onlineMusic/qqMutations.test.ts`×8<br>`unit/onlineMusic/omni.test.ts`×4<br>`unit/ytm/ytmProvider.test.ts`×4<br>等 11 个文件 48 处（附录 C） |
-| `updatePlaylistTracks`（1090） | 异步·可选 | `omni.getPlaylistsForSong`（818）<br>`omni.canAddSongToPlaylist`（835）<br>`omni.canEditCollectionTracks`（863）<br>`omni.updateCollectionTracks`（1419,1423） | 全部九家 | `mutations@1` | `unit/onlineMusic/qqMutations.test.ts`×9<br>`unit/onlineMusic/omni.test.ts`×8<br>`unit/onlineMusic/bodianMutations.test.ts`×5<br>`unit/ytm/ytmProvider.test.ts`×5<br>等 10 个文件 38 处（附录 C） |
-| `createPlaylist`（1096） | 异步·可选 | `omni.canCreatePlaylistForSong`（843）<br>`omni.createPlaylistWithSongs`（1436,1439） | qq、spotify、fnmusic（3/9） | `mutations@1` | `unit/onlineMusic/qqMutations.test.ts`×2<br>`unit/spotify/spotifyProvider.test.ts`×1 |
-| `canSubscribe`（1098） | 同步·可选 | `omni.canSubscribeCollection`（888） | qq、ytm、spotify、fnmusic（4/9） | `mutations@1` | `unit/onlineMusic/qqMutations.test.ts`×3<br>`unit/ytm/ytmProvider.test.ts`×1 |
-| `subscribePlaylist`（1099） | 异步·可选 | `omni.canSubscribeCollection`（896）<br>`omni.subscribe`（1408,1409） | netease、kugou、qq、ytm、spotify（5/9） | `mutations@1` | `unit/ytm/ytmProvider.test.ts`×3<br>`unit/onlineMusic/qqMutations.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`unit/spotify/spotifyProvider.test.ts`×1 |
-| `subscribeAlbum`（1100） | 异步·可选 | `omni.canSubscribeCollection`（892）<br>`omni.subscribe`（1405,1406） | netease、kugou、qq、ytm、spotify（5/9） | `mutations@1` | `unit/ytm/ytmProvider.test.ts`×6<br>`unit/onlineMusic/qqMutations.test.ts`×4<br>`unit/onlineMusic/kugouProvider.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>等 5 个文件 14 处（附录 C） |
+| `canAddToPlaylist`（1086） | 同步·可選 | `omni.getPlaylistsForSong`（825）<br>`omni.addSongsToPlaylist`（1472） | 除 netease 外的 8 家（8/9） | `mutations@1` | `unit/onlineMusic/omni.test.ts`×2<br>`unit/onlineMusic/kugouProvider.test.ts`×1<br>`unit/qishui/capabilities.test.ts`×1<br>`unit/spotify/spotifyProvider.test.ts`×1<br>等 5 個檔案 6 處（附錄 C） |
+| `canEditPlaylistTracks`（1088） | 同步·可選 | `omni.canEditCollectionTracks`（864） | qq、qishui、appleMusic（3/9） | `mutations@1` | `unit/appleMusic/appleMusicPlaylistMutation.test.ts`×1 |
+| `likeSong`（1089） | 非同步·可選 | `omni.pressSongLike`（332,347,1511，經 sendSongLike）<br>`omni.canLikeSong`（852）<br>`omni.canEditCollectionTracks`（860） | 全部九家 | `mutations@1` | `unit/onlineMusic/kugouProvider.test.ts`×19<br>`unit/onlineMusic/qqMutations.test.ts`×8<br>`unit/onlineMusic/omni.test.ts`×4<br>`unit/ytm/ytmProvider.test.ts`×4<br>等 11 個檔案 48 處（附錄 C） |
+| `updatePlaylistTracks`（1090） | 非同步·可選 | `omni.getPlaylistsForSong`（818）<br>`omni.canAddSongToPlaylist`（835）<br>`omni.canEditCollectionTracks`（863）<br>`omni.updateCollectionTracks`（1419,1423） | 全部九家 | `mutations@1` | `unit/onlineMusic/qqMutations.test.ts`×9<br>`unit/onlineMusic/omni.test.ts`×8<br>`unit/onlineMusic/bodianMutations.test.ts`×5<br>`unit/ytm/ytmProvider.test.ts`×5<br>等 10 個檔案 38 處（附錄 C） |
+| `createPlaylist`（1096） | 非同步·可選 | `omni.canCreatePlaylistForSong`（843）<br>`omni.createPlaylistWithSongs`（1436,1439） | qq、spotify、fnmusic（3/9） | `mutations@1` | `unit/onlineMusic/qqMutations.test.ts`×2<br>`unit/spotify/spotifyProvider.test.ts`×1 |
+| `canSubscribe`（1098） | 同步·可選 | `omni.canSubscribeCollection`（888） | qq、ytm、spotify、fnmusic（4/9） | `mutations@1` | `unit/onlineMusic/qqMutations.test.ts`×3<br>`unit/ytm/ytmProvider.test.ts`×1 |
+| `subscribePlaylist`（1099） | 非同步·可選 | `omni.canSubscribeCollection`（896）<br>`omni.subscribe`（1408,1409） | netease、kugou、qq、ytm、spotify（5/9） | `mutations@1` | `unit/ytm/ytmProvider.test.ts`×3<br>`unit/onlineMusic/qqMutations.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>`unit/spotify/spotifyProvider.test.ts`×1 |
+| `subscribeAlbum`（1100） | 非同步·可選 | `omni.canSubscribeCollection`（892）<br>`omni.subscribe`（1405,1406） | netease、kugou、qq、ytm、spotify（5/9） | `mutations@1` | `unit/ytm/ytmProvider.test.ts`×6<br>`unit/onlineMusic/qqMutations.test.ts`×4<br>`unit/onlineMusic/kugouProvider.test.ts`×2<br>`dev/probes/libraryBehavior/fakeProviders.ts`×1<br>等 5 個檔案 14 處（附錄 C） |
 
 ### 2.16 `raw`（`OnlineRawRequestProvider`）
 
-6 个成员。
+6 個成員。
 
-| 成员（契约行号） | 形态 | 宿主读它的地方 | 内置实现 | 公开能力 | 直接引用它的测试 |
+| 成員（契約行號） | 形態 | 宿主讀它的地方 | 內建實現 | 公開能力 | 直接引用它的測試 |
 | --- | --- | --- | --- | --- | --- |
-| `backend`（1133） | 同步属性·必有 | `omni.getRawRequestInfo`（1641） | netease（1/9） | `raw@1` | `unit/onlineMusic/neteaseRaw.test.ts`×2<br>`unit/mod-system/foliumPlatformRaw.test.ts`×1 |
-| `reservedParams`（1135） | 同步属性·必有 | `omni.getRawRequestInfo`（1641）<br>`omni.requestProviderRaw`（1670） | netease（1/9） | `raw@1` | 没有直接引用它的测试 |
-| `credentialFields`（1138） | 同步属性·可选 | `omni.requestProviderRaw`（1686） | netease（1/9） | `raw@1` | 没有直接引用它的测试 |
+| `backend`（1133） | 同步屬性·必有 | `omni.getRawRequestInfo`（1641） | netease（1/9） | `raw@1` | `unit/onlineMusic/neteaseRaw.test.ts`×2<br>`unit/mod-system/foliumPlatformRaw.test.ts`×1 |
+| `reservedParams`（1135） | 同步屬性·必有 | `omni.getRawRequestInfo`（1641）<br>`omni.requestProviderRaw`（1670） | netease（1/9） | `raw@1` | 沒有直接引用它的測試 |
+| `credentialFields`（1138） | 同步屬性·可選 | `omni.requestProviderRaw`（1686） | netease（1/9） | `raw@1` | 沒有直接引用它的測試 |
 | `describeEndpoint`（1140） | 同步·必有 | `omni.describeRawEndpoint`（1646）<br>`omni.requestProviderRaw`（1666） | netease（1/9） | `raw@1` | `unit/onlineMusic/neteaseRaw.test.ts`×10 |
-| `checkParams`（1143） | 同步·可选 | `omni.checkRawParams`（1652）<br>`omni.requestProviderRaw`（1674） | netease（1/9） | `raw@1` | `unit/onlineMusic/neteaseRaw.test.ts`×3 |
-| `request`（1146） | 异步·必有 | `omni.requestProviderRaw`（1686） | netease（1/9） | `raw@1` | `unit/onlineMusic/neteaseRaw.test.ts`×6 |
+| `checkParams`（1143） | 同步·可選 | `omni.checkRawParams`（1652）<br>`omni.requestProviderRaw`（1674） | netease（1/9） | `raw@1` | `unit/onlineMusic/neteaseRaw.test.ts`×3 |
+| `request`（1146） | 非同步·必有 | `omni.requestProviderRaw`（1686） | netease（1/9） | `raw@1` | `unit/onlineMusic/neteaseRaw.test.ts`×6 |
 
-## 3. `ProviderCapabilities` 的 25 个开关
+## 3. `ProviderCapabilities` 的 25 個開關
 
-方案 §4.1 要用「实现了哪些能力、其中哪些成员在」推导这张表。下表的「谁置 true」取自九家注册后的运行时对象；「宿主读它的地方」含 `providerSupports(provider, '名字')` 这种按名字读的（语言服务看不到，另用文本扫出来）。只是给对象写初值的地方（`onlineHomeProvider.service.ts:8-19` 的空能力表、模组适配层 `omniProviders.ts:62-78`）不算读。
+方案 §4.1 要用「實現了哪些能力、其中哪些成員在」推導這張表。下表的「誰置 true」取自九家註冊後的執行時物件；「宿主讀它的地方」含 `providerSupports(provider, '名字')` 這種按名字讀的（語言服務看不到，另用文本掃出來）。只是給物件寫初值的地方（`onlineHomeProvider.service.ts:8-19` 的空能力表、模組適配層 `omniProviders.ts:62-78`）不算讀。
 
-| 开关（契约行号） | 置 true 的内置音源 | 宿主读它的地方 | 2.0 里从什么推导 |
+| 開關（契約行號） | 置 true 的內建音源 | 宿主讀它的地方 | 2.0 裡從什麼推導 |
 | --- | --- | --- | --- |
 | `search`（52） | 全部九家 | `src/mods/runtime/omni/omniDto.ts:119`<br>`src/mods/runtime/omni/hostOmni.ts:186`<br>`src/services/onlineMusic/omni.ts:604,616,624` | 有 `search@1` |
 | `playback`（53） | 除 appleMusic 外的 8 家（8/9） | `src/mods/runtime/omni/omniDto.ts:103`<br>`src/services/onlineMusic/providerRegistry.ts:99` | 有 `playback.audio@1` |
@@ -332,62 +332,62 @@
 | `artists`（59） | 全部九家 | `src/mods/runtime/omni/omniDto.ts:123`<br>`src/mods/runtime/omni/hostOmni.ts:355,365`<br>`src/services/onlineMusic/omni.ts:1627` | `catalog@1` 有 `getArtistDetail` |
 | `recommendations`（60） | 除 fnmusic 外的 8 家（8/9） | `src/library/core/home/homeSources.ts:73`<br>`src/library/core/home/useLibraryHomeSources.ts:68`<br>`src/services/onlineMusic/omni.ts:871,878` | 有 `recommendations@1` |
 | `mutations`（61） | 全部九家 | `src/services/onlineMusic/omni.ts:816,833,850,858,886,1417` | 有 `mutations@1` |
-| `personalFmModes`（63） | netease、qishui（2/9） | `src/library/core/home/homeSources.ts:75`<br>`src/library/core/home/useLibraryHomeSources.ts:68`<br>`src/hooks/usePersonalFmModeController.ts:70` | **推导不出**：要在 `recommendations@1` 里明写（见第 7 节第 2 条） |
-| `wordByWordLyrics`（64） | 除 ytm、spotify、fnmusic 外的 6 家（6/9） | 没有 | **不用推导**：宿主没有读它的地方，删掉 |
-| `userCloud`（65） | netease、kugou、qq（3/9） | 没有 | `library@1` 有 `getCloudCollection`（宿主没有读这个开关的地方，直接看成员在不在） |
-| `listeningRank`（70） | netease、kugou、qq（3/9） | 没有 | `library@1` 有 `getListeningRankCollections`（宿主没有读这个开关的地方，直接看成员在不在） |
+| `personalFmModes`（63） | netease、qishui（2/9） | `src/library/core/home/homeSources.ts:75`<br>`src/library/core/home/useLibraryHomeSources.ts:68`<br>`src/hooks/usePersonalFmModeController.ts:70` | **推導不出**：要在 `recommendations@1` 裡明寫（見第 7 節第 2 條） |
+| `wordByWordLyrics`（64） | 除 ytm、spotify、fnmusic 外的 6 家（6/9） | 沒有 | **不用推導**：宿主沒有讀它的地方，刪掉 |
+| `userCloud`（65） | netease、kugou、qq（3/9） | 沒有 | `library@1` 有 `getCloudCollection`（宿主沒有讀這個開關的地方，直接看成員在不在） |
+| `listeningRank`（70） | netease、kugou、qq（3/9） | 沒有 | `library@1` 有 `getListeningRankCollections`（宿主沒有讀這個開關的地方，直接看成員在不在） |
 | `historyRecommendations`（71） | netease、kugou、qq（3/9） | `src/library/core/collection/mutations/collectionMutations.service.ts:202` | `recommendations@1` 有 `getHistoryDates` |
 | `dailyStyleRecommendations`（73） | netease（1/9） | `src/library/core/collection/dailyRecommendationLoad.service.ts:12`<br>`src/library/core/collection/mutations/collectionMutations.service.ts:209` | `recommendations@1` 有 `getDailyStyleGroups` |
-| `recommendationPreferences`（79） | qq（1/9） | `src/services/onlineMusic/omni.ts:163` | `recommendations@1` 有 `getRecommendationPreferences` 和 `saveRecommendationPreferences`（宿主现在就两样都查，omni.ts:162-166） |
+| `recommendationPreferences`（79） | qq（1/9） | `src/services/onlineMusic/omni.ts:163` | `recommendations@1` 有 `getRecommendationPreferences` 和 `saveRecommendationPreferences`（宿主現在就兩樣都查，omni.ts:162-166） |
 | `playlistSubscription`（80） | netease、kugou、qq、ytm、spotify（5/9） | `src/services/onlineMusic/omni.ts:887` | `mutations@1` 有 `subscribePlaylist` |
 | `playlistTrackMutations`（81） | 全部九家 | `src/services/onlineMusic/omni.ts:817,834,862,1418` | `mutations@1` 有 `updatePlaylistTracks` |
 | `likes`（82） | 全部九家 | `src/services/onlineMusic/omni.ts:851,860,1490,1549` | `mutations@1` 有 `likeSong` |
 | `userAlbums`（83） | 除 qishui 外的 8 家（8/9） | `src/library/core/home/homeSources.ts:72`<br>`src/library/core/home/useLibraryHomeSources.ts:68` | `library@1` 有 `getUserAlbums` |
 | `playbackReports`（85） | netease（1/9） | `src/services/onlineMusic/playbackReportGate.ts:48`<br>`src/services/onlineMusic/omni.ts:1277` | 有 `reports@1` |
 | `explore`（87） | netease、qq、ytm、spotify、qishui（5/9） | `src/library/core/home/homeSources.ts:74`<br>`src/library/core/home/useLibraryHomeSources.ts:68`<br>`src/components/command-palette/commands/navigationCommands.ts:51`<br>`src/components/modal/settings/pages/HomePage.tsx:103`<br>`src/services/onlineMusic/omni.ts:1046` | 有 `explore@1` |
-| `externalPlayback`（92） | spotify、appleMusic（2/9）；spotify 是 getter | `src/services/onlineMusic/omni.ts:1127`<br>`src/services/onlineMusic/providerRegistry.ts:100,106` | 有 `playback.external@1`；随账号变的用 getter 加 `handle.changed()`（§4.1） |
-| `songDetail`（97） | 无 | `src/mods/runtime/omni/omniDto.ts:103` | `songs@1` 有 `getSongDetail` |
+| `externalPlayback`（92） | spotify、appleMusic（2/9）；spotify 是 getter | `src/services/onlineMusic/omni.ts:1127`<br>`src/services/onlineMusic/providerRegistry.ts:100,106` | 有 `playback.external@1`；隨帳號變的用 getter 加 `handle.changed()`（§4.1） |
+| `songDetail`（97） | 無 | `src/mods/runtime/omni/omniDto.ts:103` | `songs@1` 有 `getSongDetail` |
 
-## 4. 归不进能力的成员，和方案没写明归属的成员
+## 4. 歸不進能力的成員，和方案沒寫明歸屬的成員
 
-**维护者 2026-11-14 确认**：4.1 的 4 个不进公开契约，4.2 的 8 个按表里「建议归到」一栏定。S3 的契约与适配层已经照这两张表实现，下面的「建议」从此是定下来的归属。
+**維護者 2026-11-14 確認**：4.1 的 4 個不進公開契約，4.2 的 8 個按表裡「建議歸到」一欄定。S3 的契約與適配層已經照這兩張表實現，下面的「建議」從此是定下來的歸屬。
 
-### 4.1 归不进任何能力的 4 个：建议不进公开契约
+### 4.1 歸不進任何能力的 4 個：建議不進公開契約
 
-| 成员 | 现状 | 建议 |
+| 成員 | 現狀 | 建議 |
 | --- | --- | --- |
-| `watch` | 只有网易云实现（`neteaseProvider.ts:381`，盯本机 API 服务起没起来）；宿主只在 `omni.watchProviders` 调一次，把 `ProviderNotice` 交给提示条 | 不进契约。模组的 client 自己就是常驻的，在 `activate` 里盯，用宿主的提示接口说话。适配层给内部的 `watch` 留空。S3 定稿时要确认公开接口里有一个能发 `ProviderNotice` 这种提示（i18n 文字、类型、去重的 nonce）的入口，没有就补 |
-| `normalizeSong` | 契约里是必有成员，九家都实现；但宿主没有任何地方调它（omni 0 处、别处 0 处），只有平台自己和测试在用 | 不进契约。它是平台内部把原始回答变成歌曲的函数，留在模组里。适配层对内部的必有成员给一个把公开 DTO 转成 `UnifiedSong` 的实现 |
-| `normalizeUser`、`normalizeCollection` | 只在 `account/accountRead.ts:192-199` 用：读上次存下的账号快照时，让平台把旧版本存的形状重新整理一遍 | 不进契约。快照改存公开 DTO 的形状，由适配层转；旧快照（升级来的）仍要能读，所以内置三家认领旧 id 的适配要保留这一步，放在 `core` 里。动手前先确认九家里谁的旧快照形状真的和现在不同 |
+| `watch` | 只有網易雲實現（`neteaseProvider.ts:381`，盯本機 API 服務起沒起來）；宿主只在 `omni.watchProviders` 調一次，把 `ProviderNotice` 交給提示條 | 不進契約。模組的 client 自己就是常駐的，在 `activate` 裡盯，用宿主的提示介面說話。適配層給內部的 `watch` 留空。S3 定稿時要確認公開接口裡有一個能發 `ProviderNotice` 這種提示（i18n 文字、型別、去重的 nonce）的入口，沒有就補 |
+| `normalizeSong` | 契約裡是必有成員，九家都實現；但宿主沒有任何地方調它（omni 0 處、別處 0 處），只有平臺自己和測試在用 | 不進契約。它是平臺內部把原始回答變成歌曲的函式，留在模組裡。適配層對內部的必有成員給一個把公開 DTO 轉成 `UnifiedSong` 的實現 |
+| `normalizeUser`、`normalizeCollection` | 只在 `account/accountRead.ts:192-199` 用：讀上次存下的帳號快照時，讓平臺把舊版本存的形狀重新整理一遍 | 不進契約。快照改存公開 DTO 的形狀，由適配層轉；舊快照（升級來的）仍要能讀，所以內建三家認領舊 id 的適配要保留這一步，放在 `core` 裡。動手前先確認九家裡誰的舊快照形狀真的和現在不同 |
 
-### 4.2 方案没写明归属的 8 个：这里的建议
+### 4.2 方案沒寫明歸屬的 8 個：這裡的建議
 
-| 成员 | 建议归到 | 理由 |
+| 成員 | 建議歸到 | 理由 |
 | --- | --- | --- |
-| `shortName` | 注册字段 | 九家都有，`omni.getProviderLabel`、`getProviderSummaries` 在读；方案 §4.1 的注册示例只有 `id`、`displayName`、`mark` |
-| `shortNameKey` | 注册字段，并进 `shortName` 的 `FoliumText` | 除 appleMusic 外八家都有；按 §4.6，公开契约收 `FoliumText`，适配层换成 key |
-| `getAvailability`（顶层） | 注册字段，同步 | 九家都实现；§7.1 的降级表要问它，§4.1 的注册示例里没有 |
-| `playback.getAvailability`、`getReplacement`、`getPlayedSong` | `songs@1` | 这三个说的是一首歌本身（能不能放、有没有替代版本、实际放的是哪个版本），和声音走哪条路无关。放进 `playback.audio@1` 的话，只有外部播放或 `surface` 的音源就说不了这些；现在 Apple Music 没有 `playback`，就没法声明可播性 |
-| `getSongPageUrl` | `songs@1` | 同步，按歌取；只有 netease、qq、qishui 实现 |
-| `songMetadata.getSongMetadata` | 歌曲 DTO，不设成员 | 它回的六项（歌手、专辑、时长、封面、别名、译名）方案 §4.3 的 `FoliumSourceSong` 都有。适配层从 DTO 生成内部的 `songMetadata`。它在渲染热路径上（`getProviderSongMetadata` 有 50 处调用，附录 B），适配层的实现必须是同步、不分配多余对象的读取 |
+| `shortName` | 註冊欄位 | 九家都有，`omni.getProviderLabel`、`getProviderSummaries` 在讀；方案 §4.1 的註冊示例只有 `id`、`displayName`、`mark` |
+| `shortNameKey` | 註冊欄位，並進 `shortName` 的 `FoliumText` | 除 appleMusic 外八家都有；按 §4.6，公開契約收 `FoliumText`，適配層換成 key |
+| `getAvailability`（頂層） | 註冊欄位，同步 | 九家都實現；§7.1 的降級表要問它，§4.1 的註冊示例裡沒有 |
+| `playback.getAvailability`、`getReplacement`、`getPlayedSong` | `songs@1` | 這三個說的是一首歌本身（能不能放、有沒有替代版本、實際放的是哪個版本），和聲音走哪條路無關。放進 `playback.audio@1` 的話，只有外部播放或 `surface` 的音源就說不了這些；現在 Apple Music 沒有 `playback`，就沒法宣告可播性 |
+| `getSongPageUrl` | `songs@1` | 同步，按歌取；只有 netease、qq、qishui 實現 |
+| `songMetadata.getSongMetadata` | 歌曲 DTO，不設成員 | 它回的六項（歌手、專輯、時長、封面、別名、譯名）方案 §4.3 的 `FoliumSourceSong` 都有。適配層從 DTO 生成內部的 `songMetadata`。它在渲染熱路徑上（`getProviderSongMetadata` 有 50 處呼叫，附錄 B），適配層的實現必須是同步、不分配多餘物件的讀取 |
 
-## 5. 契约之外：宿主和平台目录之间不经契约的往来
+## 5. 契約之外：宿主和平臺目錄之間不經契約的往來
 
-矩阵只覆盖契约成员。下面这些不在契约里，迁移时同样要有去处。
+矩陣只覆蓋契約成員。下面這些不在契約裡，遷移時同樣要有去處。
 
-**宿主直接 import 平台目录的**（除了 `providerRegistry.ts:5-13` 的九个注册 import）：
+**宿主直接 import 平臺目錄的**（除了 `providerRegistry.ts:5-13` 的九個註冊 import）：
 
-| 位置 | import 的东西 | 方案里的去处 |
+| 位置 | import 的東西 | 方案裡的去處 |
 | --- | --- | --- |
 | `src/utils/lyrics/lyricFileDecoding.ts:13` | `kugou/krcDecrypt` | §4.5：挪到 kit |
-| `src/utils/lyrics/lyricMatchSources.ts:6` | `qq/qqLyricProvider` 的 `searchQQLyrics`、`fetchQQLyrics` | 方案没有点名这一处；按 §7 的「歌词来源注册表」，QQ 的模组自己登记来源后这个 import 才能删 |
-| `src/vite-env.d.ts:78,991-1012` | 七个平台 Transport 的类型（`window.electron.*Request` 的签名） | §5.5 末段：随平台通道一起删 |
+| `src/utils/lyrics/lyricMatchSources.ts:6` | `qq/qqLyricProvider` 的 `searchQQLyrics`、`fetchQQLyrics` | 方案沒有點名這一處；按 §7 的「歌詞來源登入檔」，QQ 的模組自己登記來源後這個 import 才能刪 |
+| `src/vite-env.d.ts:78,991-1012` | 七個平臺 Transport 的型別（`window.electron.*Request` 的簽名） | §5.5 末段：隨平臺通道一起刪 |
 
-**宿主里写死平台 id 的注册表直用**（第 2 节带 ⚠ 的位置里的三处）：`src/services/localMusicService.ts:1429,1473`（本地歌匹配写死 netease，方案 §7 已列）、`src/utils/lyrics/lyricMatchSources.ts:111`（AMLL 候选的副歌写死问 netease 的 `getChorusRanges`，方案没列）。
+**宿主裡寫死平臺 id 的登入檔直用**（第 2 節帶 ⚠ 的位置裡的三處）：`src/services/localMusicService.ts:1429,1473`（本地歌匹配寫死 netease，方案 §7 已列）、`src/utils/lyrics/lyricMatchSources.ts:111`（AMLL 候選的副歌寫死問 netease 的 `getChorusRanges`，方案沒列）。
 
-**平台的渲染侧代码 import 的宿主模块**。方案 §6.1 规定 `sources/**` 不得 import `src/**`，所以下面每一项都要进 kit、变成公开接口，或者随模组带一份：
+**平臺的渲染側程式碼 import 的宿主模組**。方案 §6.1 規定 `sources/**` 不得 import `src/**`，所以下面每一項都要進 kit、變成公開介面，或者隨模組帶一份：
 
-| 平台 | import 的宿主模块（除 `types/onlineMusic`、`types`） |
+| 平台 | import 的宿主模組（除 `types/onlineMusic`、`types`） |
 | --- | --- |
 | netease | `providerStorage`、`login/loginDiagnosticReport`、`login/loginRequestLimit`、`login/loginBackendDiagnostics`、`loginSelfCheck`、`listeningRank`、`failure/onlineRequestLimit`、`exploreReads`、`services/db`、`utils/errorText`、`utils/songMetadata`、`utils/replayGain`、`utils/lyrics/neteaseProcessing`、`utils/appPlaybackGuards`、`i18n/config`、`stores/usePersonalFmModeStore` |
 | kugou | `providerStorage`、`services/lyricProxy`、`login/loginRequestLimit`、`listeningRank`、`utils/lyrics/` 下的 `searchQuery`、`parserCore`、`chorusEffects`、`validity`、`pureMusic`、`formatDetection`，`utils/songMetadata`、`utils/replayGain`、`utils/errorText`、`utils/coverUrl`、`utils/appPlaybackGuards`、`i18n/config` |
@@ -399,106 +399,106 @@
 | appleMusic | `utils/lyrics/validity`、`utils/lyrics/parserCore`、`i18n/config` |
 | fnmusic | `utils/lyrics/foliaLyricDocument` |
 
-其中方案 §6.1 的 kit 清单已经点名的有 `exploreReads`、`listeningRank`、`fmModes`、登录与请求限流、`krcDecrypt`。没有点名、又不是纯函数的有四样，S3 要给出做法：`stores/usePersonalFmModeStore`（netease、qishui 直接读宿主的 zustand store）、`services/db` 与 `providerAccountCache`（netease、ytm 直接读宿主的 IndexedDB 缓存）、`services/audioCache`（spotify）、`i18n/config`（七家，方案 §4.6 的 `FoliumText` 是去处）。歌词解析（`utils/lyrics/parserCore` 等）按方案 §4.5 改成模组交原始文本、宿主解析之后，大部分不再需要。
+其中方案 §6.1 的 kit 清單已經點名的有 `exploreReads`、`listeningRank`、`fmModes`、登入與請求限流、`krcDecrypt`。沒有點名、又不是純函式的有四樣，S3 要給出做法：`stores/usePersonalFmModeStore`（netease、qishui 直接讀宿主的 zustand store）、`services/db` 與 `providerAccountCache`（netease、ytm 直接讀宿主的 IndexedDB 快取）、`services/audioCache`（spotify）、`i18n/config`（七家，方案 §4.6 的 `FoliumText` 是去處）。歌詞解析（`utils/lyrics/parserCore` 等）按方案 §4.5 改成模組交原始文本、宿主解析之後，大部分不再需要。
 
-**契约里用 i18n key 说话的字段**（方案 §4.6 说公开契约收 `FoliumText`、适配层换成 key，这些是要换的地方）：`shortNameKey`、`ProviderAvailability.messageKey`、`ProviderNotice.textKey`、`OnlinePlaybackProvider.previewNoticeKey`、`LoginTexts.title` / `note` / `caseNotes`、`LoginMethod.labelKey` / `noteKey`、`ProviderLoginForm` 的 `labelKey` / `placeholderKey` / `submitLabelKey` / `noteKey` / `errorKeys`、`ProviderSetupView` 与 `ProviderSetupStep` 的 `titleKey` / `noteKey` / `message.key`、`ProviderSetupAction.labelKey`、`RecommendationPreferenceLabel.labelKey`。图标名一处：`LoginMethod.iconKey`。
+**契約裡用 i18n key 說話的欄位**（方案 §4.6 說公開契約收 `FoliumText`、適配層換成 key，這些是要換的地方）：`shortNameKey`、`ProviderAvailability.messageKey`、`ProviderNotice.textKey`、`OnlinePlaybackProvider.previewNoticeKey`、`LoginTexts.title` / `note` / `caseNotes`、`LoginMethod.labelKey` / `noteKey`、`ProviderLoginForm` 的 `labelKey` / `placeholderKey` / `submitLabelKey` / `noteKey` / `errorKeys`、`ProviderSetupView` 與 `ProviderSetupStep` 的 `titleKey` / `noteKey` / `message.key`、`ProviderSetupAction.labelKey`、`RecommendationPreferenceLabel.labelKey`。圖示名一處：`LoginMethod.iconKey`。
 
-## 6. 各平台主进程代码用到的宿主设施，对照方案 §5.5
+## 6. 各平臺主程序程式碼用到的宿主設施，對照方案 §5.5
 
-逐个读了 `electron/<id>/`（九个目录，`.cjs` 共约一万行）和 `electron/main.cjs` 里提到平台的每一处。「去处」是方案 §5.5 的 `api` 成员；写「没有」的是 §5.5 的表没覆盖到的。
+逐個讀了 `electron/<id>/`（九個目錄，`.cjs` 共約一萬行）和 `electron/main.cjs` 裡提到平臺的每一處。「去處」是方案 §5.5 的 `api` 成員；寫「沒有」的是 §5.5 的表沒覆蓋到的。
 
-| 平台 | 用到的宿主设施（位置） | §5.5 的去处 |
+| 平台 | 用到的宿主設施（位置） | §5.5 的去處 |
 | --- | --- | --- |
-| netease | 工作线程里跑上游 API（`neteaseBackend.cjs`、`neteaseApiWorker.cjs`）；渲染进程直接请求本机端口（端口经 `get-netease-port`） | Node 自带；端口经 rpc |
-| | 状态推给所有窗口（`main.cjs:5063-5069,5074` 的 `broadcastToWindows`，通道 `netease-api-status-changed`） | 现有的 `api.rpc.send`，只到主窗口的 client；够用，因为模组只在主窗口跑 |
-| | 没接住的 rejection 写崩溃报告（`main.cjs:5076-5078` 的 `crashLog.reportError`） | **没有** |
-| | app ready 之前就开线程预热（`main.cjs:5084-5088` 的 `neteaseBackend.preload()`） | **没有**：§5.2 只说 main 入口在建窗口之前启动，ready 之前这一段没提 |
-| | 端口、状态、重启、诊断快照、主动自检（`electron/loginBackendIpc.cjs`，要 `app`、`safeStorage`、默认 session 的 `resolveProxy`）；出站连接记录（worker 里自建一份 `electron/networkRecorder.cjs`） | `api.diagnostics.register`（§7 已列两个文件并入） |
-| | 舞台 API 读它的端口（`main.cjs:2945`） | §7 已列（`stageApi` 改问渲染进程的 omni） |
-| | 上游库写在系统临时目录的 `anonymous_token`、`xeapi_public_key`（`neteaseApiWorker.cjs:73-75`，路径由上游定死） | **没有**；§5.3 的「清除数据」清单也没有它 |
-| | 没有 electron-store、没有 safeStorage（会话在渲染进程的 localStorage） | 与方案 §2 第 6 条一致 |
-| kugou | `store` + `safeStorage`（`main.cjs:369`；经 `electron/osEncryption.cjs`） | `api.legacy.store` + `api.seal` |
-| | 证书例外 `fs.youthandroid2.kugou.com`（`main.cjs:186-205`） | 清单声明 |
-| | 媒体跨域放行 `kugou.com`（`main.cjs:3863-3890`）；歌词中继放行 `kugou.com`、`kgimg.com`（`main.cjs:3918-3929`） | `api.media.allow`；清单声明 |
-| | 媒体请求出错的日志（`main.cjs:3894-3903` 的 `onErrorOccurred`） | **没有**（只是日志，可以不要） |
-| | 两条 IPC 通道认主窗口和遥控窗口（`main.cjs:7399-7410`，`isFirstPartyWindowContents`） | 见表后的说明 |
+| netease | 工作執行緒裡跑上游 API（`neteaseBackend.cjs`、`neteaseApiWorker.cjs`）；渲染程序直接請求本機埠（埠經 `get-netease-port`） | Node 自帶；埠經 rpc |
+| | 狀態推給所有視窗（`main.cjs:5063-5069,5074` 的 `broadcastToWindows`，通道 `netease-api-status-changed`） | 現有的 `api.rpc.send`，只到主窗口的 client；夠用，因為模組只在主視窗跑 |
+| | 沒接住的 rejection 寫當機報告（`main.cjs:5076-5078` 的 `crashLog.reportError`） | **沒有** |
+| | app ready 之前就開執行緒預熱（`main.cjs:5084-5088` 的 `neteaseBackend.preload()`） | **沒有**：§5.2 只說 main 入口在建視窗之前啟動，ready 之前這一段沒提 |
+| | 埠、狀態、重啟、診斷快照、主動自檢（`electron/loginBackendIpc.cjs`，要 `app`、`safeStorage`、預設 session 的 `resolveProxy`）；出站連線記錄（worker 里自建一份 `electron/networkRecorder.cjs`） | `api.diagnostics.register`（§7 已列兩個檔案併入） |
+| | 舞台 API 讀它的埠（`main.cjs:2945`） | §7 已列（`stageApi` 改問渲染程序的 omni） |
+| | 上游庫寫在系統臨時目錄的 `anonymous_token`、`xeapi_public_key`（`neteaseApiWorker.cjs:73-75`，路徑由上游定死） | **沒有**；§5.3 的「清除資料」清單也沒有它 |
+| | 沒有 electron-store、沒有 safeStorage（會話在渲染程序的 localStorage） | 與方案 §2 第 6 條一致 |
+| kugou | `store` + `safeStorage`（`main.cjs:369`；經 `electron/osEncryption.cjs`） | `api.legacy.store` + `api.seal` |
+| | 證書例外 `fs.youthandroid2.kugou.com`（`main.cjs:186-205`） | 清單宣告 |
+| | 媒體跨域放行 `kugou.com`（`main.cjs:3863-3890`）；歌詞中繼放行 `kugou.com`、`kgimg.com`（`main.cjs:3918-3929`） | `api.media.allow`；清單宣告 |
+| | 媒體請求出錯的日誌（`main.cjs:3894-3903` 的 `onErrorOccurred`） | **沒有**（只是日志，可以不要） |
+| | 兩條 IPC 通道認主視窗和遙控視窗（`main.cjs:7399-7410`，`isFirstPartyWindowContents`） | 見表後的說明 |
 | qq | `store` + `safeStorage`（`main.cjs:449`）；`userData/qq-auth-state/qq-device.json`（`main.cjs:5098`） | `api.legacy.store` + `api.seal`；`api.paths.legacy` |
-| | 进程内 HTTP 服务，建窗口前 `await` 启动（`main.cjs:6468`），退出时 `stop()`（`main.cjs:6796`）；状态推给所有窗口 | Node 自带；§5.2 的并行启动；`api.onBeforeQuit`（§5.5 这一行的「谁在用」没写 qq） |
-| | 出站连接记录由宿主建好注入（`main.cjs:5097`）；诊断与自检同 netease | `api.diagnostics.register` |
-| | 媒体跨域放行 `qq.com`、`y.gtimg.cn`；歌词中继放行同样两个域名 | `api.media.allow`；清单声明 |
+| | 程序內 HTTP 服務，建視窗前 `await` 啟動（`main.cjs:6468`），退出時 `stop()`（`main.cjs:6796`）；狀態推給所有視窗 | Node 自帶；§5.2 的並行啟動；`api.onBeforeQuit`（§5.5 這一行的「誰在用」沒寫 qq） |
+| | 出站連線記錄由宿主建好注入（`main.cjs:5097`）；診斷與自檢同 netease | `api.diagnostics.register` |
+| | 媒體跨域放行 `qq.com`、`y.gtimg.cn`；歌詞中繼放行同樣兩個域名 | `api.media.allow`；清單宣告 |
 | bodian | `store` + `safeStorage`（`main.cjs:378`） | `api.legacy.store` + `api.seal` |
-| | 请求走 Electron `net.request`（`main.cjs:380-384` 的 `requestFactory`，回的是 `ClientRequest`，不是 fetch） | **没有**：§5.5 只有 `api.net.fetch`。要么加 `api.net.request`，要么迁移时把 bodian 改成 fetch |
-| | 媒体跨域：登记地址、放行、跟随重定向（`electron/bodian/mediaCors.cjs`；`main.cjs:3877,3892`） | `api.media.allow` |
-| qishui | `store` + `safeStorage`、Electron `net.fetch`（`main.cjs:374`）；媒体跨域同 bodian（`electron/qishui/mediaCors.cjs`） | `api.legacy.store` + `api.seal`；`api.net.fetch`；`api.media.allow` |
-| ytm | `store` + `safeStorage`；自己的分区 `folia-ytm`，跟系统代理、不带 cookie（`main.cjs:393-402`） | `api.legacy.store` + `api.seal`；`api.net.session` |
-| | 隐藏的沙箱窗口（`electron/ytm/sandbox.cjs`，要 `BrowserWindow`、`session`） | `api.windows.hidden()` |
-| | 沙箱只在主窗口还在时干活（`main.cjs:392` 的 `isAllowed`），主窗口关掉时销毁（`main.cjs:6245-6246`） | **没有**：§5.5 只有 `onPlayersOrphaned`，意思是暂停外部播放器，不是「主窗口没了」的通知 |
-| | 界面语言（`main.cjs:404`）；`userData/ytm-sign-in`（`main.cjs:407`）；浏览器登录起系统浏览器（`child_process`） | `api.host.locale`；`api.paths.legacy`；Node 自带 |
-| | 特权协议放音频（`main.cjs:180,6430`）；Range 解析用宿主的 `electron/transcode/protocol.cjs` | `api.media.serve`；`parseRangeHeader` **没有**去处 |
+| | 請求走 Electron `net.request`（`main.cjs:380-384` 的 `requestFactory`，回的是 `ClientRequest`，不是 fetch） | **沒有**：§5.5 只有 `api.net.fetch`。要麼加 `api.net.request`，要麼遷移時把 bodian 改成 fetch |
+| | 媒體跨域：登記地址、放行、跟隨重定向（`electron/bodian/mediaCors.cjs`；`main.cjs:3877,3892`） | `api.media.allow` |
+| qishui | `store` + `safeStorage`、Electron `net.fetch`（`main.cjs:374`）；媒體跨域同 bodian（`electron/qishui/mediaCors.cjs`） | `api.legacy.store` + `api.seal`；`api.net.fetch`；`api.media.allow` |
+| ytm | `store` + `safeStorage`；自己的分割槽 `folia-ytm`，跟系統代理、不帶 cookie（`main.cjs:393-402`） | `api.legacy.store` + `api.seal`；`api.net.session` |
+| | 隱藏的沙箱視窗（`electron/ytm/sandbox.cjs`，要 `BrowserWindow`、`session`） | `api.windows.hidden()` |
+| | 沙箱只在主視窗還在時幹活（`main.cjs:392` 的 `isAllowed`），主視窗關掉時銷燬（`main.cjs:6245-6246`） | **沒有**：§5.5 只有 `onPlayersOrphaned`，意思是暫停外部播放器，不是「主視窗沒了」的通知 |
+| | 介面語言（`main.cjs:404`）；`userData/ytm-sign-in`（`main.cjs:407`）；瀏覽器登入起系統瀏覽器（`child_process`） | `api.host.locale`；`api.paths.legacy`；Node 自帶 |
+| | 特權協議放音訊（`main.cjs:180,6430`）；Range 解析用宿主的 `electron/transcode/protocol.cjs` | `api.media.serve`；`parseRangeHeader` **沒有**去處 |
 | | 退出前等它收尾（`main.cjs:6702-6716`，最多 3 秒） | `api.onBeforeQuit` |
-| spotify | `store` + `safeStorage`；分区 `folia-spotify`（`main.cjs:419-428`）；`shell.openExternal`、界面语言、选文件（`main.cjs:429-446`） | `api.legacy.store` + `api.seal`；`api.net.session`；`api.shell.openExternal`、`api.host.locale`、`api.dialog.pickFile` |
-| | 音频存在用户设的缓存目录下（`main.cjs:431`），存完叫宿主清一遍（`main.cjs:432`） | `api.cache.dir()` / `requestPrune()` |
-| | 宿主反过来问它：列出、删掉、清空它的缓存文件，和别的媒体缓存一起算一个预算（`main.cjs:4873-4884,4909,4966` 的 `audioFiles.list / remove / clear`） | **没有**：`dir()` / `requestPrune()` 是模组找宿主，这里是宿主找模组。要么让模组登记一个「缓存条目」的提供者，要么约定宿主自己扫 `api.cache.dir()` 里的文件 |
-| | `userData/soloist/{data,cache}`（`main.cjs:434-437`）；主窗口没了时暂停 Soloist（`main.cjs:5424`）；退出前收尾；特权协议（`main.cjs:181,6431`，同样用 `parseRangeHeader`） | `api.paths.legacy`；`api.onPlayersOrphaned`；`api.onBeforeQuit`；`api.media.serve` |
-| | librespot 原生件、`ws`、回环 HTTP 服务、子进程 | `api.native.load`；其余 Node 自带 |
-| appleMusic | 伴侣程序的路径：区分打包与开发、开发时可用环境变量覆盖（`main.cjs:410-416`，`electron/appleMusic/nativePaths.cjs`；迁移后是 `electron/modSystem/nativeFiles.cjs`） | `api.native.path`（开发时的覆盖要一并支持） |
-| | `userData/apple-music-companion`（`main.cjs:417`）；主窗口没了时暂停（`main.cjs:5421`）；退出时关掉（`main.cjs:7883`，在 `will-quit` 里） | `api.paths.legacy`；`api.onPlayersOrphaned`；`api.onBeforeQuit` |
-| | IPC 只认主窗口的主 frame（`electron/appleMusic/companionIpc.cjs`；迁移后删掉，来源校验由宿主统一的 `isMainWindowFrame` 接替） | 见表后的说明 |
-| | 不用 electron-store，也不用 safeStorage | §5.5 前两行把它列在「谁在用」里，只有 `api.paths.legacy` 成立 |
-| fnmusic | `store` + `safeStorage`（`main.cjs:373`）；特权协议放音频和封面（`main.cjs:182,6432`） | `api.legacy.store` + `api.seal`；`api.media.serve` |
-| | 直接用 Node 的 `http` / `https` 连用户自己的服务器，私网地址的自签名证书不校验（`fnmusicApiBridge.cjs:168,302`） | Node 自带；这是另一种证书例外，§5.5 的「清单声明的证书例外」只写了 kugou、qq，建议把它也列进启用确认 |
+| spotify | `store` + `safeStorage`；分割槽 `folia-spotify`（`main.cjs:419-428`）；`shell.openExternal`、介面語言、選檔案（`main.cjs:429-446`） | `api.legacy.store` + `api.seal`；`api.net.session`；`api.shell.openExternal`、`api.host.locale`、`api.dialog.pickFile` |
+| | 音訊存在使用者設的快取目錄下（`main.cjs:431`），存完叫宿主清一遍（`main.cjs:432`） | `api.cache.dir()` / `requestPrune()` |
+| | 宿主反過來問它：列出、刪掉、清空它的快取檔案，和別的媒體快取一起算一個預算（`main.cjs:4873-4884,4909,4966` 的 `audioFiles.list / remove / clear`） | **沒有**：`dir()` / `requestPrune()` 是模組找宿主，這裡是宿主找模組。要麼讓模組登記一個「快取條目」的提供者，要麼約定宿主自己掃 `api.cache.dir()` 里的文件 |
+| | `userData/soloist/{data,cache}`（`main.cjs:434-437`）；主視窗沒了時暫停 Soloist（`main.cjs:5424`）；退出前收尾；特權協議（`main.cjs:181,6431`，同樣用 `parseRangeHeader`） | `api.paths.legacy`；`api.onPlayersOrphaned`；`api.onBeforeQuit`；`api.media.serve` |
+| | librespot 原生件、`ws`、迴環 HTTP 服務、子程序 | `api.native.load`；其余 Node 自帶 |
+| appleMusic | 伴侶程式的路徑：區分打包與開發、開發時可用環境變數覆蓋（`main.cjs:410-416`，`electron/appleMusic/nativePaths.cjs`；遷移後是 `electron/modSystem/nativeFiles.cjs`） | `api.native.path`（開發時的覆蓋要一併支援） |
+| | `userData/apple-music-companion`（`main.cjs:417`）；主視窗沒了時暫停（`main.cjs:5421`）；退出時關掉（`main.cjs:7883`，在 `will-quit` 里） | `api.paths.legacy`；`api.onPlayersOrphaned`；`api.onBeforeQuit` |
+| | IPC 只認主視窗的主 frame（`electron/appleMusic/companionIpc.cjs`；遷移後刪掉，來源校驗由宿主統一的 `isMainWindowFrame` 接替） | 見表後的說明 |
+| | 不用 electron-store，也不用 safeStorage | §5.5 前兩行把它列在「誰在用」裡，只有 `api.paths.legacy` 成立 |
+| fnmusic | `store` + `safeStorage`（`main.cjs:373`）；特權協議放音訊和封面（`main.cjs:182,6432`） | `api.legacy.store` + `api.seal`；`api.media.serve` |
+| | 直接用 Node 的 `http` / `https` 連使用者自己的伺服器，私網地址的自簽名證書不校驗（`fnmusicApiBridge.cjs:168,302`） | Node 自帶；這是另一種證書例外，§5.5 的「清單宣告的證書例外」只寫了 kugou、qq，建議把它也列進啟用確認 |
 
-§5.5 的表没覆盖到的，合起来 **9 项**：
+§5.5 的表沒覆蓋到的，合起來 **9 項**：
 
-1. 把错误交给宿主的崩溃报告（netease）。
-2. app ready 之前的预热（netease）。
-3. 写在模组目录、userData、缓存目录之外的文件（netease 在系统临时目录的两个）。
+1. 把錯誤交給宿主的當機報告（netease）。
+2. app ready 之前的預熱（netease）。
+3. 寫在模組目錄、userData、快取目錄之外的檔案（netease 在系統臨時目錄的兩個）。
 4. Electron `net.request`（bodian）。
-5. 「主窗口在不在」的查询和「主窗口关了」的通知（ytm）。
-6. 宿主反向列出、删除、清空模组的缓存条目（spotify）。
-7. 平台代码 `require` 的宿主共用模块：`electron/backendLifecycle.cjs`（netease、qq）、`electron/osEncryption.cjs`（kugou、qq，就是 `api.seal` 要包的东西）、`electron/networkRecorder.cjs`（netease 的 worker 自己建一份）、`shared/networkErrorText.cjs`（netease）、`electron/transcode/protocol.cjs` 的 `parseRangeHeader`（ytm、spotify）。方案 §6.1 规定 `sources/**` 不得 import `electron/**`，这五个要进 kit 或由 `api` 给。
-8. 用户自己服务器的自签名证书（fnmusic），要不要进启用确认。
-9. 媒体请求出错的日志（kugou），可以不要。
+5. 「主視窗在不在」的查詢和「主視窗關了」的通知（ytm）。
+6. 宿主反向列出、刪除、清空模組的快取條目（spotify）。
+7. 平臺程式碼 `require` 的宿主共用模組：`electron/backendLifecycle.cjs`（netease、qq）、`electron/osEncryption.cjs`（kugou、qq，就是 `api.seal` 要包的東西）、`electron/networkRecorder.cjs`（netease 的 worker 自己建一份）、`shared/networkErrorText.cjs`（netease）、`electron/transcode/protocol.cjs` 的 `parseRangeHeader`（ytm、spotify）。方案 §6.1 規定 `sources/**` 不得 import `electron/**`，這五個要進 kit 或由 `api` 給。
+8. 使用者自己伺服器的自簽名證書（fnmusic），要不要進啟用確認。
+9. 媒體請求出錯的日誌（kugou），可以不要。
 
-另外两点不是缺成员，是 S2 做来源校验时要定的：
+另外兩點不是缺成員，是 S2 做來源校驗時要定的：
 
-- 方案 §5.4 给 `folia-mods:rpc` 加「主窗口来源校验」。现有平台通道的信任面有三种：主窗口（qishui、bodian、ytm、spotify、fnmusic）、主窗口加遥控窗口（kugou 的两条通道和 `loginBackendIpc.cjs` 的全部通道）、主窗口的主 frame（appleMusic）。遥控窗口的代码不调 omni（`src/components/remote/` 里只用了 `externalClock`），模组也只在主窗口启动（`src/bootstrap.tsx:58-61`），所以收紧到主窗口不会断功能；但 appleMusic 现在多一层主 frame 的检查，rpc 的校验建议照它做到 frame。
-- `preload.cjs:172-198` 这一段里，172 行的 `fetchLyricProxy` 宿主自己的 AMLL 来源也在用（`src/utils/lyrics/providers/amllApi.ts`），175-176 行的 `getLoginDiagnostics`、`runLoginSelfCheck` 是按 providerId 的通用通道；`main.cjs:3918-3929` 的歌词中继域名表里有宿主自己的 `api.amll.dev`。这几处不能随平台块整段删。
+- 方案 §5.4 給 `folia-mods:rpc` 加「主視窗來源校驗」。現有平臺通道的信任面有三種：主視窗（qishui、bodian、ytm、spotify、fnmusic）、主視窗加遙控視窗（kugou 的兩條通道和 `loginBackendIpc.cjs` 的全部通道）、主窗口的主 frame（appleMusic）。遙控視窗的程式碼不調 omni（`src/components/remote/` 里只用了 `externalClock`），模組也只在主視窗啟動（`src/bootstrap.tsx:58-61`），所以收緊到主視窗不會斷功能；但 appleMusic 現在多一層主 frame 的檢查，rpc 的校驗建議照它做到 frame。
+- `preload.cjs:172-198` 這一段裡，172 行的 `fetchLyricProxy` 宿主自己的 AMLL 來源也在用（`src/utils/lyrics/providers/amllApi.ts`），175-176 行的 `getLoginDiagnostics`、`runLoginSelfCheck` 是按 providerId 的通用通道；`main.cjs:3918-3929` 的歌詞中繼域名錶裡有宿主自己的 `api.amll.dev`。這幾處不能隨平臺塊整段刪。
 
-## 7. 与方案不符之处
+## 7. 與方案不符之處
 
-共 **11 条**。前三条影响设计，其余是清单和数字上的出入。
+共 **11 條**。前三條影響設計，其餘是清單和數字上的出入。
 
-1. **窗口重建后，没被接手的外部播放不会自动重新播放**（§4.2「新窗口按交接位置重新 `play(item, startSec)`」，§13 第二条）。现在的代码：`adoptExternalPlayback`（`src/services/onlineMusic/externalPlayback.ts:595-647`）问一次播放器的状态；状态不是这首歌、或者问不到，就回 `false`，路线退回 `web`；调用方（`src/components/app/playback/restore/useElectronWindowPlaybackHandoff.ts:386-401`）接着把播放器暂停（失败只记日志）、把这首歌显示成暂停，等用户按播放才重新开始（`restorePlaybackSource.ts:382-399` 的注释也是这么写的）。过程是干净的，不抛错、不双重出声，但结果是「停在原位置、暂停」，不是「重新播放」。`surface` 要做到方案说的效果，S6 得加一段：交接快照说在播、接手失败、这首歌是 `surface` 路线时，按交接位置调 `play`。音源没有实现 `adopt` 本身不是问题：`omni.adoptExternalPlayback`（`omni.ts:1135-1137`）用可选链调它，没有就什么都不做；Spotify 现在就是有 `externalPlayback`、没有 `adopt` 的音源，接手靠路线自己完成。
-2. **25 个开关里有两个不能从「成员在不在」推导**（§4.1）。`personalFmModes`：netease、qishui 为 true，可是 `getPersonalFmCatalog` 是 qq、qishui 实现的，两边对不上（netease 没有这个成员，模式表用的是宿主里的默认表，见第 10 条；qq 有这个成员但开关是 false）。它得在 `recommendations@1` 里明写。`wordByWordLyrics`：六家为 true，宿主没有任何地方读它，可以直接删；`userCloud`、`listeningRank` 同样没有读它的地方（宿主直接看 `getCloudCollection`、`getListeningRankCollections` 在不在），这两个推导得出来，只是不用推导。另外 `songDetail` 没有任何内置音源设，只有模组适配层在用（`omniProviders.ts:77`，读在 `src/mods/runtime/omni/omniDto.ts:103`）。
-3. **「成员与内部契约的对应子接口一一对应」不成立**（§4.1）。内部是 13 个子接口，公开是 15 个能力：`playback` 拆成 `songs` 和 `playback.audio`；`songMetadata` 没有对应的能力（由歌曲 DTO 取代）；`covers`、`playback.surface` 没有内部的前身；顶层还有 13 个成员不属于任何子接口，其中 4 个归不进能力（第 4 节）。
-4. **§5.5「谁在用」有四处和代码对不上**：bodian 用的是 `net.request` 不是 `api.net.fetch`；没有任何平台代码调 `resolveProxy`（ytm、spotify 用的是分区的 `setProxy({ mode: 'system' })`，`resolveProxy` 只在自检里，`loginBackendIpc.cjs:104`）；appleMusic 不用 electron-store 和 safeStorage；`api.onBeforeQuit` 的使用者还有 qq。
-5. **§5.5 的表缺 9 项设施**，见第 6 节。
-6. **§5.5 末段的 `main.cjs` 平台块行号清单不全**。清单是 `158-205, 367-449, 3850-3929, 5054-5100, 5419-5427, 6430-6432, 6702-6720, 7378-7463`；漏了 `71-86`（平台模块的 `require`）、`2945`（`getNeteasePort`）、`4873-4884`、`4909`、`4966`（Spotify 的缓存文件进媒体缓存预算）、`6245-6246`（销毁 YouTube Music 的沙箱窗口）、`6796`（`qqBackend.stop()`）、`7883`（`appleMusicClient.close()`）；`6467-6468` 只在 §5.4 提到。清单里的 `3850-3929` 和 `preload.cjs:172-198` 各含宿主自己要留的行（第 6 节末尾）。
-7. **§2 第 10 条的测试数只算了渲染侧**。直接 import `src/services/onlineMusic/<id>/` 的测试文件是 94 个，和方案一致；import `electron/<id>/` 的测试文件有 56 个，其中 36 个不在那 94 个里，合起来 130 个。S4 的夹具和 S5 的路径批量改要算上这 36 个。
-8. **§5.3 的「清除数据」清单漏了网易云在系统临时目录的两个文件**（第 6 节）。
-9. **§11 引用的 `local-windows-installer-build` 不在仓库里**。`skills/` 下没有这个 skill，`docs/repository-layout.md` 的 skill 索引里也没有；实施的人按名字找不到它。
-10. **网易云的 FM 模式表在宿主里，§7 的去硬编码表没有这一行**。`src/services/onlineMusic/fmModes.ts:98-100` 的 `DEFAULT_PERSONAL_FM_CATALOG` 是网易云的模式和场景；`omni.getPersonalFmCatalog`（`omni.ts:951-953`）在音源没有 `getPersonalFmCatalog` 时回它。方案 §6.1 把 `fmModes` 整个归进 kit 的共用函数；这张默认表应当搬进网易云的模组、由它实现 `getPersonalFmCatalog`，宿主的默认值改成空。
-11. **§7 的去硬编码表漏了两处**：`src/utils/lyrics/lyricMatchSources.ts:111`（AMLL 候选的副歌写死问 netease）和同文件第 6 行对 `qq/qqLyricProvider` 的直接 import（第 5 节）。
+1. **視窗重建後，沒被接手的外部播放不會自動重新播放**（§4.2「新窗口按交接位置重新 `play(item, startSec)`」，§13 第二條）。現在的程式碼：`adoptExternalPlayback`（`src/services/onlineMusic/externalPlayback.ts:595-647`）問一次播放器的狀態；狀態不是這首歌、或者問不到，就回 `false`，路線退回 `web`；呼叫方（`src/components/app/playback/restore/useElectronWindowPlaybackHandoff.ts:386-401`）接著把播放器暫停（失敗只記日誌）、把這首歌顯示成暫停，等使用者按播放才重新開始（`restorePlaybackSource.ts:382-399` 的註釋也是這麼寫的）。過程是乾淨的，不拋錯、不雙重出聲，但結果是「停在原位置、暫停」，不是「重新播放」。`surface` 要做到方案說的效果，S6 得加一段：交接快照說在播、接手失敗、這首歌是 `surface` 路線時，按交接位置調 `play`。音源沒有實現 `adopt` 本身不是問題：`omni.adoptExternalPlayback`（`omni.ts:1135-1137`）用可選鏈調它，沒有就什麼都不做；Spotify 現在就是有 `externalPlayback`、沒有 `adopt` 的音源，接手靠路線自己完成。
+2. **25 個開關裡有兩個不能從「成員在不在」推導**（§4.1）。`personalFmModes`：netease、qishui 為 true，可是 `getPersonalFmCatalog` 是 qq、qishui 實現的，兩邊對不上（netease 沒有這個成員，模式表用的是宿主裡的預設表，見第 10 條；qq 有這個成員但開關是 false）。它得在 `recommendations@1` 裡明寫。`wordByWordLyrics`：六家為 true，宿主沒有任何地方讀它，可以直接刪；`userCloud`、`listeningRank` 同樣沒有讀它的地方（宿主直接看 `getCloudCollection`、`getListeningRankCollections` 在不在），這兩個推導得出來，只是不用推導。另外 `songDetail` 沒有任何內建音源設，只有模組適配層在用（`omniProviders.ts:77`，讀在 `src/mods/runtime/omni/omniDto.ts:103`）。
+3. **「成員與內部契約的對應子介面一一對應」不成立**（§4.1）。內部是 13 個子介面，公開是 15 個能力：`playback` 拆成 `songs` 和 `playback.audio`；`songMetadata` 沒有對應的能力（由歌曲 DTO 取代）；`covers`、`playback.surface` 沒有內部的前身；頂層還有 13 個成員不屬於任何子介面，其中 4 個歸不進能力（第 4 節）。
+4. **§5.5「誰在用」有四處和程式碼對不上**：bodian 用的是 `net.request` 不是 `api.net.fetch`；沒有任何平臺程式碼調 `resolveProxy`（ytm、spotify 用的是分割槽的 `setProxy({ mode: 'system' })`，`resolveProxy` 只在自檢裡，`loginBackendIpc.cjs:104`）；appleMusic 不用 electron-store 和 safeStorage；`api.onBeforeQuit` 的使用者還有 qq。
+5. **§5.5 的表缺 9 項設施**，見第 6 節。
+6. **§5.5 末段的 `main.cjs` 平臺塊行號清單不全**。清單是 `158-205, 367-449, 3850-3929, 5054-5100, 5419-5427, 6430-6432, 6702-6720, 7378-7463`；漏了 `71-86`（平臺模組的 `require`）、`2945`（`getNeteasePort`）、`4873-4884`、`4909`、`4966`（Spotify 的快取檔案進媒體快取預算）、`6245-6246`（銷燬 YouTube Music 的沙箱窗口）、`6796`（`qqBackend.stop()`）、`7883`（`appleMusicClient.close()`）；`6467-6468` 只在 §5.4 提到。清單裡的 `3850-3929` 和 `preload.cjs:172-198` 各含宿主自己要留的行（第 6 節末尾）。
+7. **§2 第 10 條的測試數只算了渲染側**。直接 import `src/services/onlineMusic/<id>/` 的測試檔案是 94 個，和方案一致；import `electron/<id>/` 的測試檔案有 56 個，其中 36 個不在那 94 個裡，合起來 130 個。S4 的夾具和 S5 的路徑批次改要算上這 36 個。
+8. **§5.3 的「清除資料」清單漏了網易雲在系統臨時目錄的兩個檔案**（第 6 節）。
+9. **§11 引用的 `local-windows-installer-build` 不在儲存庫裡**。`skills/` 下沒有這個 skill，`docs/repository-layout.md` 的 skill 索引裡也沒有；實施的人按名字找不到它。
+10. **網易雲的 FM 模式表在宿主里，§7 的去硬編碼表沒有這一行**。`src/services/onlineMusic/fmModes.ts:98-100` 的 `DEFAULT_PERSONAL_FM_CATALOG` 是網易雲的模式和場景；`omni.getPersonalFmCatalog`（`omni.ts:951-953`）在音源沒有 `getPersonalFmCatalog` 時回它。方案 §6.1 把 `fmModes` 整個歸進 kit 的共用函式；這張預設表應當搬進網易雲的模組、由它實現 `getPersonalFmCatalog`，宿主的預設值改成空。
+11. **§7 的去硬編碼表漏了兩處**：`src/utils/lyrics/lyricMatchSources.ts:111`（AMLL 候選的副歌寫死問 netease）和同文件第 6 行對 `qq/qqLyricProvider` 的直接 import（第 5 節）。
 
-`deps.asar` 样例里发现的三件和方案假设有出入的事，写在 `dev/folium/folium-2-plan.md` 第 13 节那一条下面，这里不重复。
+`deps.asar` 樣例裡發現的三件和方案假設有出入的事，寫在 `dev/folium/folium-2-plan.md` 第 13 節那一條下面，這裡不重複。
 
-核对过、和代码一致的：方案里引用的行号（§2、§4、§5.4、§7 抽查了 43 处，都指到了说的那段代码；其中 `modProtocol.cjs:98-128` 是请求处理函数，要改的扩展名表在同文件第 73 行）；「约 30 个同步成员」；`externalPlayback.isStatusForSong` 在 500 ms 轮询里（`externalPlayback.ts:25`）；`omni.providers` 是四个方法的简化音源；bodian 主进程 176 行；直接 import 渲染侧平台目录的测试 94 个、import `providerRegistry` 或 `omni` 的测试 88 个；网易云后端没有关闭入口（`neteaseBackend.cjs:83-90`）；`providerStorage` 的会话键是 `online_provider:<id>:<key>`、用它的平台目录正好是 netease、kugou、qq 三家；`node_modules` 里有 rolldown、没有 esbuild；`folia-mod://` 协议已经带 `stream` 和 `corsEnabled`（`modProtocol.cjs:86-94`）。
+核對過、和程式碼一致的：方案裡引用的行號（§2、§4、§5.4、§7 抽查了 43 處，都指到了說的那段程式碼；其中 `modProtocol.cjs:98-128` 是請求處理函式，要改的副檔名表在同文件第 73 行）；「約 30 個同步成員」；`externalPlayback.isStatusForSong` 在 500 ms 輪詢裡（`externalPlayback.ts:25`）；`omni.providers` 是四個方法的簡化音源；bodian 主程序 176 行；直接 import 渲染側平臺目錄的測試 94 個、import `providerRegistry` 或 `omni` 的測試 88 個；網易雲後端沒有關閉入口（`neteaseBackend.cjs:83-90`）；`providerStorage` 的會話鍵是 `online_provider:<id>:<key>`、用它的平臺目錄正好是 netease、kugou、qq 三家；`node_modules` 里有 rolldown、沒有 esbuild；`folia-mod://` 協議已經帶 `stream` 和 `corsEnabled`（`modProtocol.cjs:86-94`）。
 
-## 8. 没有验证到的
+## 8. 沒有驗證到的
 
-- 方案 §13 第三条：各平台依赖闭包的文件数和体积（网易云 4778 个文件 / 47.8 MB、QQ 2567 个文件）没有重新量。
-- 方案 §8 的「约 40 处判断，Provider 本身各 1 处」（netease、kugou、qq 区分桌面与网页的代码量）没有数。
-- 「内置实现」一列取自 Node 环境下的运行时对象。九家的 Provider 对象里没有按环境增减成员的写法，但成员内部按环境走不同分支的情况（例如 `getAvailability` 在网页版回 `runtime-unavailable`）这份表不反映。
-- 「宿主读它的地方」靠语言服务的语义引用。按名字取成员的写法找到并补了两类（`askProviderCache`、`providerSupports`）。在 `src/` 里搜过 `playback?.[名字]` 这种写法（十三个子接口的名字加 `provider`），平台目录之外只有 `providerRegistry.ts:85` 一处；经过中间变量再按名字取的写法，这种搜法找不到。
-- 第 6 节只读了主进程代码怎么用宿主设施，没有运行各平台去核对。Windows 以外系统上的分支（macOS 的 Apple Music 伴侣程序、Linux 的 safeStorage 后端）只读了代码。
-- 第 4.1 节建议 `normalizeUser`、`normalizeCollection` 不进契约，前提是旧快照能由适配层整理；九家里谁的旧快照形状真的和现在不同，没有逐家核对。
+- 方案 §13 第三條：各平臺依賴閉包的檔案數和體積（網易雲 4778 個檔案 / 47.8 MB、QQ 2567 個檔案）沒有重新量。
+- 方案 §8 的「約 40 處判斷，Provider 本身各 1 處」（netease、kugou、qq 區分桌面與網頁的程式碼量）沒有數。
+- 「內建實現」一列取自 Node 環境下的執行時物件。九家的 Provider 物件裡沒有按環境增減成員的寫法，但成員內部按環境走不同分支的情況（例如 `getAvailability` 在網頁版回 `runtime-unavailable`）這份表不反映。
+- 「宿主讀它的地方」靠語言服務的語義引用。按名字取成員的寫法找到並補了兩類（`askProviderCache`、`providerSupports`）。在 `src/` 裡搜過 `playback?.[名字]` 這種寫法（十三個子介面的名字加 `provider`），平臺目錄之外只有 `providerRegistry.ts:85` 一處；經過中間變數再按名字取的寫法，這種搜法找不到。
+- 第 6 節只讀了主程序程式碼怎麼用宿主設施，沒有執行各平臺去核對。Windows 以外系統上的分支（macOS 的 Apple Music 伴侶程式、Linux 的 safeStorage 後端）只讀了程式碼。
+- 第 4.1 節建議 `normalizeUser`、`normalizeCollection` 不進契約，前提是舊快照能由適配層整理；九家裡誰的舊快照形狀真的和現在不同，沒有逐家核對。
 
-## 附录 A：omni 方法 → 宿主调用方
+## 附錄 A：omni 方法 → 宿主呼叫方
 
-只列第 2 节里出现过的 omni 方法（碰到契约成员的那些）。行号是调用处；测试文件单列在后面。`src/services/onlineMusic/omni.ts` 自己内部的互相调用也算在内。
+只列第 2 節裡出現過的 omni 方法（碰到契約成員的那些）。行號是呼叫處；測試檔案單列在後面。`src/services/onlineMusic/omni.ts` 自己內部的互相呼叫也算在內。
 
-| omni 方法（omni.ts 行号） | 宿主调用方 | 测试 |
+| omni 方法（omni.ts 行號） | 宿主呼叫方 | 測試 |
 | --- | --- | --- |
 | `omni.getProviderSummaries`（531） | `src/services/onlineMusic/omni.ts:555` `src/library/core/account/providerAccountDeps.service.ts:49` `src/components/app/search/searchSources.ts:67` `src/hooks/useLyricMatchSources.ts:14` `src/services/onlineMusic/playbackReportGate.ts:47` `src/components/app/scratchpad/useScratchpadHistory.ts:22` `src/hooks/useAccountReads.ts:33` `src/mods/runtime/hostAccount.ts:102,126` `src/mods/runtime/omni/omniResolveCache.ts:71,81` `src/mods/runtime/omni/hostOmni.ts:143,433` | `unit/onlineMusic/omni.test.ts` `unit/spotify/spotifyProvider.test.ts` `unit/ytm/ytmOmni.test.ts` |
 | `omni.isSongLiked`（560） | `src/services/onlineMusic/omni.ts:578,1519,1525` `src/components/app/AddToPlaylistHost.tsx:188` `src/utils/resolveSongLiked.ts:32` | `unit/onlineMusic/accountRead.test.ts` `unit/onlineMusic/omni.test.ts` `unit/onlineMusic/omniLikePresses.test.ts` |
@@ -514,7 +514,7 @@
 | `omni.getLoginTexts`（656） | `src/library/core/account/providerAccountDeps.service.ts:33` | `unit/login/loginModuleKnowsNoPlatform.test.ts` `unit/login/loginView.test.ts` `unit/onlineMusic/loginFailurePlatforms.test.ts` `unit/onlineMusic/qqLoginMethod.test.ts` `unit/ytm/ytmOmni.test.ts` |
 | `omni.watchProviders`（662） | `src/components/app/useProviderNotices.ts:11` | `unit/onlineMusic/providerWatch.test.ts` |
 | `omni.getLoginLocalService`（668） | `src/library/core/account/providerAccountDeps.service.ts:34` | `unit/login/loginModuleKnowsNoPlatform.test.ts` |
-| `omni.getLoginMethods`（673） | 没有调用方 | `unit/onlineMusic/qqLoginMethod.test.ts` |
+| `omni.getLoginMethods`（673） | 沒有呼叫方 | `unit/onlineMusic/qqLoginMethod.test.ts` |
 | `omni.resolveLoginMethods`（677） | `src/library/core/account/providerAccountDeps.service.ts:25` | `unit/onlineMusic/qqLoginMethod.test.ts` |
 | `omni.getLoginForm`（685） | `src/components/login/window/loginView.ts:82` `src/components/login/window/FormLogin.tsx:20` `src/components/login/LoginHost.tsx:54` | `unit/login/formLogin.test.ts` |
 | `omni.submitLoginForm`（690） | `src/library/core/account/providerAccountDeps.service.ts:77` | `unit/login/formLogin.test.ts` |
@@ -533,7 +533,7 @@
 | `omni.getSetup`（769） | `src/library/core/account/providerAccountDeps.service.ts:42` | — |
 | `omni.runSetupAction`（773） | `src/library/core/account/providerAccountDeps.service.ts:43` | — |
 | `omni.getLoginTtlMs`（780） | `src/library/core/account/providerAccountDeps.service.ts:32` | `unit/onlineMusic/qqLoginMethod.test.ts` `unit/spotify/spotifyProvider.test.ts` |
-| `omni.getUserPlaylists`（785） | 没有调用方 | — |
+| `omni.getUserPlaylists`（785） | 沒有呼叫方 | — |
 | `omni.readAccount`（793） | `src/library/core/account/providerAccountDeps.service.ts:69` `src/hooks/useAccountReads.ts:34` | `dev/probes/homeBehavior/useHomeProbeHarness.ts` `unit/onlineMusic/accountRead.test.ts` `unit/onlineMusic/neteaseAccountKept.test.ts` |
 | `omni.signOutAccount`（799） | `src/components/app/dialogs/useProviderSignOut.ts:38` | `dev/probes/accountBehavior/useAccountProbeHarness.ts` `unit/onlineMusic/accountRead.test.ts` `unit/onlineMusic/neteaseAccountKept.test.ts` |
 | `omni.refreshProviderPlaylists`（806） | `src/services/onlineMusic/omni.ts:1444,1484,1489` `src/App.tsx:811` | `unit/onlineMusic/accountRead.test.ts` `unit/onlineMusic/omni.test.ts` |
@@ -541,30 +541,30 @@
 | `omni.canAddSongToPlaylist`（829） | `src/services/onlineMusic/omni.ts:842,1467` `src/stores/useAddToPlaylistStore.ts:62` `src/components/app/AddToPlaylistHost.tsx:57` `src/components/app/playback/start/useLibraryPlaybackController.ts:472` | `unit/onlineMusic/omni.test.ts` `unit/qishui/capabilities.test.ts` `unit/spotify/spotifyProvider.test.ts` `unit/ytm/ytmOmni.test.ts` |
 | `omni.canCreatePlaylistForSong`（839） | `src/services/onlineMusic/omni.ts:1436` `src/components/app/AddToPlaylistHost.tsx:58` | `unit/qishui/capabilities.test.ts` `unit/spotify/spotifyProvider.test.ts` |
 | `omni.canLikeSong`（846） | `src/services/onlineMusic/omni.ts:1511` `src/components/panelTab/FmTab.tsx:59` `src/stores/useAddToPlaylistStore.ts:62` `src/utils/playerLikeAvailability.ts:34` `src/components/app/AddToPlaylistHost.tsx:60,118` `src/components/app/playback/bridges/useElectronPlaybackBridge.ts:186` `src/components/app/playback/start/useLibraryPlaybackController.ts:1765` | `unit/onlineMusic/omni.test.ts` `unit/onlineMusic/qqOmniGates.test.ts` `unit/qishui/capabilities.test.ts` `unit/spotify/spotifyProvider.test.ts` `unit/ytm/ytmOmni.test.ts` |
-| `omni.canEditCollectionTracks`（855） | 没有调用方 | `unit/onlineMusic/omni.test.ts` `unit/onlineMusic/qqOmniGates.test.ts` `unit/qishui/capabilities.test.ts` `unit/ytm/ytmOmni.test.ts` |
+| `omni.canEditCollectionTracks`（855） | 沒有呼叫方 | `unit/onlineMusic/omni.test.ts` `unit/onlineMusic/qqOmniGates.test.ts` `unit/qishui/capabilities.test.ts` `unit/ytm/ytmOmni.test.ts` |
 | `omni.canDislikeSong`（867） | `src/services/onlineMusic/omni.ts:1599` `src/utils/playerLikeAvailability.ts:54` `src/components/app/playback/bridges/usePlaybackInteractionBridge.ts:221` | `unit/onlineMusic/omni.test.ts` `unit/qishui/capabilities.test.ts` |
-| `omni.canDislikeCollectionSongs`（876） | 没有调用方 | — |
+| `omni.canDislikeCollectionSongs`（876） | 沒有呼叫方 | — |
 | `omni.canSubscribeCollection`（882） | `src/services/onlineMusic/omni.ts:1401` | `unit/onlineMusic/omni.test.ts` `unit/onlineMusic/qqOmniGates.test.ts` `unit/qishui/capabilities.test.ts` `unit/spotify/spotifyProvider.test.ts` `unit/ytm/ytmOmni.test.ts` |
 | `omni.getUserAlbums`（899） | `src/library/core/home/online/onlineHomeFeedDeps.service.ts:10` | — |
-| `omni.getLikedSongIds`（904） | 没有调用方 | — |
+| `omni.getLikedSongIds`（904） | 沒有呼叫方 | — |
 | `omni.getProviderLikedSongIds`（908） | `src/services/onlineMusic/omni.ts:463` | — |
-| `omni.getCloudCollection`（912） | 没有调用方 | — |
+| `omni.getCloudCollection`（912） | 沒有呼叫方 | — |
 | `omni.getHomeFeed`（916） | `src/library/core/home/online/onlineHomeFeedDeps.service.ts:11` | `unit/library/app/libraryHomePreferenceSaves.test.ts` `unit/onlineMusic/bodianReview.test.ts` `unit/onlineMusic/qqOmniGates.test.ts` |
 | `omni.getPersonalFmCatalog`（951） | `src/library/app/createLibraryHomePort.ts:82` `src/hooks/usePersonalFmCatalog.ts:10` | `unit/onlineMusic/omni.test.ts` |
 | `omni.getPersonalFmStationCatalog`（956） | `src/library/app/createLibraryHomePort.ts:76` `src/hooks/usePersonalFmCatalog.ts:24` | `unit/onlineMusic/omni.test.ts` |
 | `omni.getPersonalFm`（960） | `src/library/app/createLibraryHomePort.ts:109` `src/library/core/collection/resource/createCollectionResource.service.ts:20` `src/components/app/playback/start/usePlaybackQueueController.ts:1397` `src/hooks/usePersonalFmModeController.ts:133` | `unit/onlineMusic/omni.test.ts` |
 | `omni.getDailySongs`（964） | `src/library/core/collection/dailyRecommendationLoad.service.ts:19` | — |
-| `omni.getRecommendationHistory`（968） | 没有调用方 | — |
-| `omni.getRecommendationHistoryDates`（972） | 没有调用方 | — |
-| `omni.getRecommendationHistorySongs`（976） | 没有调用方 | — |
-| `omni.getDailyStyleGroups`（982） | 没有调用方 | — |
+| `omni.getRecommendationHistory`（968） | 沒有呼叫方 | — |
+| `omni.getRecommendationHistoryDates`（972） | 沒有呼叫方 | — |
+| `omni.getRecommendationHistorySongs`（976） | 沒有呼叫方 | — |
+| `omni.getDailyStyleGroups`（982） | 沒有呼叫方 | — |
 | `omni.getDailyStyleSongs`（986） | `src/library/core/collection/dailyRecommendationLoad.service.ts:15` | — |
-| `omni.setDailyStyle`（992） | 没有调用方 | — |
+| `omni.setDailyStyle`（992） | 沒有呼叫方 | — |
 | `omni.supportsRecommendationPreferences`（1003） | `src/components/recommendationPreferences/useRecommendationPreferencesStore.ts:16` | `unit/onlineMusic/recommendationPreferences.test.ts` |
 | `omni.getRecommendationPreferenceEntries`（1007） | `src/components/recommendationPreferences/useRecommendationPreferencesStore.ts:31` | `unit/onlineMusic/recommendationPreferences.test.ts` |
 | `omni.getRecommendationPreferences`（1014） | `src/components/recommendationPreferences/useRecommendationPreferencesStore.ts:75` | `unit/onlineMusic/recommendationPreferences.test.ts` |
 | `omni.saveRecommendationPreferences`（1022） | `src/components/recommendationPreferences/useRecommendationPreferencesStore.ts:106` | `unit/onlineMusic/recommendationPreferences.test.ts` |
-| `omni.supportsExplore`（1044） | 没有调用方 | `unit/ytm/ytmOmni.test.ts` |
+| `omni.supportsExplore`（1044） | 沒有呼叫方 | `unit/ytm/ytmOmni.test.ts` |
 | `omni.getExploreFeed`（1051） | `src/stores/useExploreFeedStore.ts:105` | `unit/ytm/ytmOmni.test.ts` |
 | `omni.getExploreSectionItems`（1055） | `src/stores/useExploreFeedStore.ts:190,448` | `unit/ytm/ytmOmni.test.ts` |
 | `omni.exploreSongsShownAs`（1060） | `src/components/app/home/explore/ownSections.ts:35` | — |
@@ -589,7 +589,7 @@
 | `omni.canReportPlayback`（1275） | `src/components/app/playback/bridges/usePlaybackReporter.ts:36` | `unit/onlineMusic/omni.test.ts` |
 | `omni.reportPlayback`（1281） | `src/services/onlineMusic/playbackReportGate.ts:107` | `unit/onlineMusic/omni.test.ts` |
 | `omni.getLyrics`（1289） | `src/services/prefetchService.ts:383` `src/services/onlinePlayback.ts:270` `src/components/app/playback/restore/restorePlaybackSource.ts:464` `src/components/app/playback/start/useLibraryPlaybackController.ts:393,1029,1626` `src/mods/runtime/omni/hostOmni.ts:318` | `unit/mod-system/foliumExperimental.test.ts` `unit/mod-system/foliumOmni.test.ts` `unit/onlineMusic/omni.test.ts` `unit/ytm/ytmOmni.test.ts` |
-| `omni.getChorusRanges`（1304） | 没有调用方 | `unit/onlineMusic/omni.test.ts` |
+| `omni.getChorusRanges`（1304） | 沒有呼叫方 | `unit/onlineMusic/omni.test.ts` |
 | `omni.prefersOwnWordByWordLyrics`（1311） | `src/services/prefetchService.ts:415` `src/services/onlinePlayback.ts:216` | — |
 | `omni.getLyricSearchAlias`（1316） | `src/services/prefetchService.ts:431` `src/services/onlinePlayback.ts:313` `src/components/app/playback/start/useLibraryPlaybackController.ts:1633` | — |
 | `omni.getAlternateArtistName`（1321） | `src/services/prefetchService.ts:430` `src/services/onlinePlayback.ts:312` `src/components/app/playback/start/useLibraryPlaybackController.ts:1632` | `unit/ytm/ytmOmni.test.ts` |
@@ -601,8 +601,8 @@
 | `omni.getArtistDetail`（1381） | `src/library/core/artist/artistResourceDeps.service.ts:13` `src/mods/runtime/omni/hostOmni.ts:369` | — |
 | `omni.getArtistSongs`（1385） | `src/library/core/artist/artistResourceDeps.service.ts:14` `src/mods/runtime/omni/hostOmni.ts:408` | — |
 | `omni.getArtistAlbums`（1389） | `src/library/core/artist/artistResourceDeps.service.ts:15` `src/mods/runtime/omni/hostOmni.ts:421` | — |
-| `omni.getSubscriptionStatus`（1393） | 没有调用方 | `unit/onlineMusic/omni.test.ts` `unit/ytm/ytmOmni.test.ts` |
-| `omni.subscribe`（1399） | 没有调用方 | `unit/onlineMusic/omni.test.ts` `unit/ytm/ytmOmni.test.ts` |
+| `omni.getSubscriptionStatus`（1393） | 沒有呼叫方 | `unit/onlineMusic/omni.test.ts` `unit/ytm/ytmOmni.test.ts` |
+| `omni.subscribe`（1399） | 沒有呼叫方 | `unit/onlineMusic/omni.test.ts` `unit/ytm/ytmOmni.test.ts` |
 | `omni.updateCollectionTracks`（1412） | `src/services/onlineMusic/omni.ts:1478` | `unit/onlineMusic/omni.test.ts` `unit/qishui/capabilities.test.ts` |
 | `omni.createPlaylistWithSongs`（1432） | `src/services/onlineMusic/omni.ts:1428` `src/components/app/playback/start/useLibraryPlaybackController.ts:498` | — |
 | `omni.addSongsToPlaylist`（1457） | `src/services/onlineMusic/omni.ts:1441,1450` `src/components/app/playback/start/useLibraryPlaybackController.ts:483` | `unit/onlineMusic/omni.test.ts` |
@@ -619,102 +619,102 @@
 | `omni.checkRawParams`（1651） | `src/mods/folium/platformRaw.ts:146` | — |
 | `omni.requestProviderRaw`（1658） | `src/mods/folium/platformRaw.ts:184` | `unit/onlineMusic/neteaseRaw.test.ts` |
 
-第 2 节没有出现的 omni 方法（不碰契约成员，只管账号缓存、音频地址的记录等）：`invalidateActiveRequests`、`getActiveRequestGeneration`、`subscribeProviders`、`getProviderRegistryVersion`、`getActiveProviderSummary`、`toggleSongLike`、`subscribeRecommendationPreferenceSaves`、`canPlayExternally`、`levelOfAudioSource`、`isPreviewAudioSource`、`audioSourceMetadataVersion`、`previewClipStartMsOfAudioSource`、`createPlaylistWithSong`、`addSongToPlaylist`、`likeSong`、`beginLikedListRead`、`getSongCatalogRefs`。
+第 2 節沒有出現的 omni 方法（不碰契約成員，只管帳號快取、音訊地址的記錄等）：`invalidateActiveRequests`、`getActiveRequestGeneration`、`subscribeProviders`、`getProviderRegistryVersion`、`getActiveProviderSummary`、`toggleSongLike`、`subscribeRecommendationPreferenceSaves`、`canPlayExternally`、`levelOfAudioSource`、`isPreviewAudioSource`、`audioSourceMetadataVersion`、`previewClipStartMsOfAudioSource`、`createPlaylistWithSong`、`addSongToPlaylist`、`likeSong`、`beginLikedListRead`、`getSongCatalogRefs`。
 
-## 附录 B：绕过 omni 的函数 → 调用方
+## 附錄 B：繞過 omni 的函式 → 呼叫方
 
-第 2 节里带 ⚠ 的位置所在的函数，和调用这些函数的地方。S1 去硬编码、S3 写适配层时，这些调用方看到的行为不能变。
+第 2 節裡帶 ⚠ 的位置所在的函式，和呼叫這些函式的地方。S1 去硬編碼、S3 寫適配層時，這些呼叫方看到的行為不能變。
 
-| 函数（文件:行号） | 调用方（不含测试） | 测试 |
+| 函式（檔案:行號） | 呼叫方（不含測試） | 測試 |
 | --- | --- | --- |
 | `platformAccess`（`src/utils/lyrics/lyricMatchSources.ts:125`） | `src/utils/lyrics/lyricMatchSources.ts:164` | — |
-| `matchLyrics`（`src/services/localMusicService.ts:1335`） | `src/components/app/playback/start/useLibraryPlaybackController.ts:538,664` | 1 个文件：`unit/services/localMusicLyricsMatch.test.ts` |
-| `getSongAvailability`（`src/services/onlineMusic/songAvailability.ts:12`） | `src/services/onlineMusic/songAvailability.ts:20,28` | 1 个文件：`unit/onlineMusic/providerRegistry.test.ts` |
-| `getSongReplacement`（`src/services/onlineMusic/songAvailability.ts:38`） | 没有 | 1 个文件：`unit/onlineMusic/providerRegistry.test.ts` |
+| `matchLyrics`（`src/services/localMusicService.ts:1335`） | `src/components/app/playback/start/useLibraryPlaybackController.ts:538,664` | 1 個檔案：`unit/services/localMusicLyricsMatch.test.ts` |
+| `getSongAvailability`（`src/services/onlineMusic/songAvailability.ts:12`） | `src/services/onlineMusic/songAvailability.ts:20,28` | 1 個檔案：`unit/onlineMusic/providerRegistry.test.ts` |
+| `getSongReplacement`（`src/services/onlineMusic/songAvailability.ts:38`） | 沒有 | 1 個檔案：`unit/onlineMusic/providerRegistry.test.ts` |
 | `askPlayedSong`（`src/services/onlineMusic/songAvailability.ts:49`） | `src/components/app/playback/start/usePlaybackQueueController.ts:576` | — |
 | `keepsOwnSongAudio`（`src/services/onlineMusic/providerRegistry.ts:77`） | `src/services/automix/profileService.ts:320,401` `src/services/playedTrackCache.ts:74` | — |
-| `canPlayOnlineMusicSong`（`src/services/onlineMusic/providerRegistry.ts:97`） | 没有 | 1 个文件：`unit/onlineMusic/providerRegistry.test.ts` |
+| `canPlayOnlineMusicSong`（`src/services/onlineMusic/providerRegistry.ts:97`） | 沒有 | 1 個檔案：`unit/onlineMusic/providerRegistry.test.ts` |
 | `matchUnderArtist`（`src/utils/lyrics/autoMatchBestLyric.ts:172`） | `src/utils/lyrics/autoMatchBestLyric.ts:491,508,521` | — |
-| `autoMatchBestLyric`（`src/utils/lyrics/autoMatchBestLyric.ts:485`） | `src/services/prefetchService.ts:426` `src/services/localMusicService.ts:1362` `src/services/onlinePlayback.ts:308` `src/components/app/playback/start/useLibraryPlaybackController.ts:977,1527,1578,1628` | 5 个文件：`unit/lyrics/autoMatchBestLyric.test.ts` `unit/lyrics/autoMatchNonPlatformSource.test.ts` `unit/lyrics/lyricSourceStoredValues.test.ts` `unit/qishui/localSongMatch.test.ts` `unit/services/localMusicLyricsMatch.test.ts` |
+| `autoMatchBestLyric`（`src/utils/lyrics/autoMatchBestLyric.ts:485`） | `src/services/prefetchService.ts:426` `src/services/localMusicService.ts:1362` `src/services/onlinePlayback.ts:308` `src/components/app/playback/start/useLibraryPlaybackController.ts:977,1527,1578,1628` | 5 個檔案：`unit/lyrics/autoMatchBestLyric.test.ts` `unit/lyrics/autoMatchNonPlatformSource.test.ts` `unit/lyrics/lyricSourceStoredValues.test.ts` `unit/qishui/localSongMatch.test.ts` `unit/services/localMusicLyricsMatch.test.ts` |
 | `fetchAmllDbCandidateLyrics`（`src/utils/lyrics/lyricMatchSources.ts:103`） | `src/utils/lyrics/lyricMatchSources.ts:143` | — |
 | `getProviderChorusRanges`（`src/utils/lyrics/autoMatchBestLyric.ts:32`） | `src/utils/lyrics/autoMatchBestLyric.ts:322` | — |
 | `getProviderSongMetadata`（`src/services/onlineMusic/songMetadata.ts:10`） | `src/services/onlineMusic/songMetadata.ts:31,35,39,43` `src/services/sync/syncFingerprint.ts:21,40` `src/utils/playbackSongMeta.ts:14,25` `src/components/panelTab/shell/SongHeader.tsx:39` `src/components/panelTab/shell/SongCredits.tsx:42` `src/services/prefetchService.ts:423,494` `src/utils/lyrics/matchResult.ts:17,21,25,29,38` `src/services/onlineMetadataSearchService.ts:77` `src/services/localMusicService.ts:1446` `src/components/command-palette/queueSearchIndex.ts:45,68` `src/utils/songNameFormatter.tsx:11` `src/components/command-palette/queueSongMatches.ts:11,14` `src/components/app/search/SearchResultRow.tsx:51` `src/components/modal/lyric-match/NavidromeSongLyricMatch.tsx:30` `src/components/modal/lyric-match/OnlineSongLyricMatch.tsx:24` `src/components/modal/UnavailableReplacementDialog.tsx:50` `src/services/onlinePlayback.ts:304` `src/utils/stagePlayerSnapshot.ts:34,48,117,123,214` `src/components/app/playback/start/usePlaybackQueueController.ts:245,1603` `src/components/hifi/useHifiMpris.ts:77` `src/utils/appNavidromeLyrics.ts:84` `src/services/playedTrackCache.ts:126` `src/components/app/playback/start/useLibraryPlaybackController.ts:971,1005,1080,1575,1622` `src/hooks/useNavidromeScrobbleReporter.ts:64,86,87` `src/components/app/playback/bridges/usePlaybackReporter.ts:41` `src/components/app/stage/useStagePlayerSearchBridge.ts:15` | — |
-| `createProviderAccountController`（`src/library/core/account/providerAccountController.service.ts:160`） | `src/library/app/useLibraryAccountController.ts:29` | 2 个文件：`dev/probes/loginAccountTab.probe.tsx` `unit/library/core/providerAccountController.test.ts` |
+| `createProviderAccountController`（`src/library/core/account/providerAccountController.service.ts:160`） | `src/library/app/useLibraryAccountController.ts:29` | 2 個檔案：`dev/probes/loginAccountTab.probe.tsx` `unit/library/core/providerAccountController.test.ts` |
 | `createAccountReads`（`src/services/onlineMusic/account/accountRead.ts:161`） | `src/services/onlineMusic/omni.ts:471` | — |
 | `playlistsOf`（`src/services/onlineMusic/account/accountRead.ts:145`） | `src/services/onlineMusic/account/accountRead.ts:371,443` | — |
-| `canResolveSongCatalogRef`（`src/services/onlineMusic/catalogRefs.ts:20`） | `src/services/onlineMusic/catalogRefs.ts:118,120` `src/components/panelTab/shell/SongCredits.tsx:48,105` `src/library/suites/grid/shared/polaroidCardParts.tsx:144` `src/library/suites/grid/shared/PolaroidCard.tsx:111` `src/library/suites/bravais/BravaisCollection.tsx:208,213` `src/library/suites/bravais/useBravaisArtistLinks.ts:46,51` `src/components/app/search/SearchResultRow.tsx:58,112` `src/library/suites/tui/LibraryTuiArtist.tsx:137,168,256,269` `src/library/suites/tui/LibraryTuiRow.tsx:79,82` `src/library/suites/tui/LibraryTuiView.tsx:202,212` | 1 个文件：`unit/onlineMusic/catalogRefs.test.ts` |
-| `resolveCollectionArtistCatalogId`（`src/services/onlineMusic/catalogRefs.ts:166`） | `src/library/suites/bravais/BravaisCollection.tsx:296` `src/library/suites/grid/collection/GridView.tsx:1616` | 1 个文件：`unit/onlineMusic/catalogRefs.test.ts` |
-| `resolveSongCatalogRef`（`src/services/onlineMusic/catalogRefs.ts:90`） | `src/library/app/GridViewOverlayHost.tsx:406,495` `src/components/app/search/searchCollectionAdapters.ts:48,98` `src/App.tsx:2147,2167` | 2 个文件：`unit/onlineMusic/catalogRefs.test.ts` `unit/onlineMusic/kugouProvider.test.ts` |
+| `canResolveSongCatalogRef`（`src/services/onlineMusic/catalogRefs.ts:20`） | `src/services/onlineMusic/catalogRefs.ts:118,120` `src/components/panelTab/shell/SongCredits.tsx:48,105` `src/library/suites/grid/shared/polaroidCardParts.tsx:144` `src/library/suites/grid/shared/PolaroidCard.tsx:111` `src/library/suites/bravais/BravaisCollection.tsx:208,213` `src/library/suites/bravais/useBravaisArtistLinks.ts:46,51` `src/components/app/search/SearchResultRow.tsx:58,112` `src/library/suites/tui/LibraryTuiArtist.tsx:137,168,256,269` `src/library/suites/tui/LibraryTuiRow.tsx:79,82` `src/library/suites/tui/LibraryTuiView.tsx:202,212` | 1 個檔案：`unit/onlineMusic/catalogRefs.test.ts` |
+| `resolveCollectionArtistCatalogId`（`src/services/onlineMusic/catalogRefs.ts:166`） | `src/library/suites/bravais/BravaisCollection.tsx:296` `src/library/suites/grid/collection/GridView.tsx:1616` | 1 個檔案：`unit/onlineMusic/catalogRefs.test.ts` |
+| `resolveSongCatalogRef`（`src/services/onlineMusic/catalogRefs.ts:90`） | `src/library/app/GridViewOverlayHost.tsx:406,495` `src/components/app/search/searchCollectionAdapters.ts:48,98` `src/App.tsx:2147,2167` | 2 個檔案：`unit/onlineMusic/catalogRefs.test.ts` `unit/onlineMusic/kugouProvider.test.ts` |
 | `resolveSongCatalogRefSet`（`src/services/onlineMusic/catalogRefs.ts:110`） | `src/services/onlineMusic/omni.ts:1625` | — |
-| `registerOnlineMusicProvider`（`src/services/onlineMusic/providerRegistry.ts:29`） | `src/services/onlineMusic/providerRegistry.ts:117,118,119,120,121,122,124,126,127` `src/mods/folium/registries/omniProviders.ts:152` | 22 个文件：`unit/onlineMusic/omniAudioFailure.test.ts` `unit/services/onlineAudioLevelCache.test.ts` `dev/probes/libraryBehavior/fakeProviders.ts` `dev/probes/accountBehavior/useAccountProbeHarness.ts` `dev/probes/artistEntrance.probe.tsx` `dev/probes/collectionGrid.probe.tsx` 等 |
-| `isLyricMatchSourceOffered`（`src/utils/lyrics/lyricMatchSources.ts:65`） | `src/utils/lyrics/ownWordTiming.ts:19` `src/utils/lyrics/autoMatchBestLyric.ts:208,228` | 1 个文件：`unit/qishui/lyricAvailability.test.ts` |
-| `providerSupports`（`src/services/onlineMusic/providerRegistry.ts:63`） | `src/services/onlineMusic/providerRegistry.ts:99,100,106` `src/services/onlineMusic/omni.ts:163,604,616,624,628,629,816,817,833,834,850,851,858,860,862,871,878,886,887,1046,1127,1277,1417,1418,1490,1549,1626,1627` | 2 个文件：`unit/onlineMusic/providerRegistry.test.ts` `unit/onlineMusic/recommendationPreferences.test.ts` |
+| `registerOnlineMusicProvider`（`src/services/onlineMusic/providerRegistry.ts:29`） | `src/services/onlineMusic/providerRegistry.ts:117,118,119,120,121,122,124,126,127` `src/mods/folium/registries/omniProviders.ts:152` | 22 個檔案：`unit/onlineMusic/omniAudioFailure.test.ts` `unit/services/onlineAudioLevelCache.test.ts` `dev/probes/libraryBehavior/fakeProviders.ts` `dev/probes/accountBehavior/useAccountProbeHarness.ts` `dev/probes/artistEntrance.probe.tsx` `dev/probes/collectionGrid.probe.tsx` 等 |
+| `isLyricMatchSourceOffered`（`src/utils/lyrics/lyricMatchSources.ts:65`） | `src/utils/lyrics/ownWordTiming.ts:19` `src/utils/lyrics/autoMatchBestLyric.ts:208,228` | 1 個檔案：`unit/qishui/lyricAvailability.test.ts` |
+| `providerSupports`（`src/services/onlineMusic/providerRegistry.ts:63`） | `src/services/onlineMusic/providerRegistry.ts:99,100,106` `src/services/onlineMusic/omni.ts:163,604,616,624,628,629,816,817,833,834,850,851,858,860,862,871,878,886,887,1046,1127,1277,1417,1418,1490,1549,1626,1627` | 2 個檔案：`unit/onlineMusic/providerRegistry.test.ts` `unit/onlineMusic/recommendationPreferences.test.ts` |
 | `getProviderSongPageUrl`（`src/services/onlineMusic/songMetadata.ts:46`） | `src/components/panelTab/shell/SongCredits.tsx:54` | — |
 | `askProviderCache`（`src/services/onlineMusic/providerRegistry.ts:83`） | `src/services/onlineMusic/providerRegistry.ts:92,95` | — |
 | `canPlaySongExternally`（`src/services/onlineMusic/providerRegistry.ts:104`） | `src/services/onlineMusic/omni.ts:1116,1122` | — |
-| `isSongUnavailable`、`getSongUnavailableLabel`、`getSongTag`（`src/services/onlineMusic/songAvailability.ts:19,23,33`，包着上面的 `getSongAvailability`，同步，列表每一行都调） | 按文件列：`src/components/app/playback/playableSong.ts` `src/components/app/playback/start/usePlaybackQueueController.ts` `src/components/app/search/SearchResultRow.tsx` `src/components/app/search/searchTrackActions.ts` `src/components/command-palette/CommandPaletteQueueRow.tsx` `src/components/panelTab/QueueTab.tsx` `src/components/wall/WallToolsQueueRow.tsx` `src/library/core/artist/useArtistView.ts` `src/library/core/collection/useCollectionView.ts` `src/library/suites/bravais/BravaisHomeExplore.tsx` `src/library/suites/bravais/describeBravaisTrack.ts` `src/library/suites/grid/collection/GridView.tsx` `src/library/suites/grid/collection/gridViewContextActions.ts` `src/library/suites/grid/shared/PolaroidCard.tsx` `src/library/suites/tui/LibraryTuiArtistRows.tsx` `src/library/suites/tui/LibraryTuiRow.tsx` | — |
+| `isSongUnavailable`、`getSongUnavailableLabel`、`getSongTag`（`src/services/onlineMusic/songAvailability.ts:19,23,33`，包着上面的 `getSongAvailability`，同步，列表每一行都調） | 按文件列：`src/components/app/playback/playableSong.ts` `src/components/app/playback/start/usePlaybackQueueController.ts` `src/components/app/search/SearchResultRow.tsx` `src/components/app/search/searchTrackActions.ts` `src/components/command-palette/CommandPaletteQueueRow.tsx` `src/components/panelTab/QueueTab.tsx` `src/components/wall/WallToolsQueueRow.tsx` `src/library/core/artist/useArtistView.ts` `src/library/core/collection/useCollectionView.ts` `src/library/suites/bravais/BravaisHomeExplore.tsx` `src/library/suites/bravais/describeBravaisTrack.ts` `src/library/suites/grid/collection/GridView.tsx` `src/library/suites/grid/collection/gridViewContextActions.ts` `src/library/suites/grid/shared/PolaroidCard.tsx` `src/library/suites/tui/LibraryTuiArtistRows.tsx` `src/library/suites/tui/LibraryTuiRow.tsx` | — |
 | `hasProviderKeptSongAudio`（`src/services/onlineMusic/providerRegistry.ts:92`） | `src/services/automix/stems.ts:448` `src/services/playedTrackCache.ts:76` | — |
 | `keepProviderSongAudio`（`src/services/onlineMusic/providerRegistry.ts:95`） | `src/services/playedTrackCache.ts:76` | — |
 
-## 附录 C：成员 → 全部测试文件
+## 附錄 C：成員 → 全部測試檔案
 
-第 2 节里测试超过四个文件的成员。数字是这个文件里引用它的处数。
+第 2 節裡測試超過四個檔案的成員。數字是這個檔案裡引用它的處數。
 
-- `id`（30 个文件 46 处）：`unit/login/loginModuleKnowsNoPlatform.test.ts`×7、`unit/ytm/ytmUltra.test.ts`×5、`unit/login/loginDiagnosticReport.test.ts`×3、`unit/login/loginView.test.ts`×3、`unit/onlineMusic/providerRegistry.test.ts`×2、`unit/onlineMusic/recommendationPreferences.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`dev/probes/accountBehavior/useAccountProbeHarness.ts`×1、`dev/probes/collectionGrid.probe.tsx`×1、`dev/probes/exploreSurface.probe.tsx`×1、`unit/hooks/useCommandPaletteContext.test.ts`×1、`unit/i18n/providerName.test.ts`×1、`unit/library/app/useLibraryAccountController.test.ts`×1、`unit/login/loginDoneFrame.test.ts`×1、`unit/login/loginFailureCase.test.ts`×1、`unit/onlineMusic/accountRead.test.ts`×1、`unit/onlineMusic/authMembers.test.ts`×1、`unit/onlineMusic/omni.test.ts`×1、`unit/onlineMusic/omniAccountMoments.test.ts`×1、`unit/onlineMusic/omniAudioFailure.test.ts`×1、`unit/onlineMusic/omniLikePresses.test.ts`×1、`unit/onlineMusic/omniLikedChecks.test.ts`×1、`unit/onlineMusic/omniSearchCollections.test.ts`×1、`unit/onlineMusic/onlineFailureCase.test.ts`×1、`unit/onlineMusic/providerWatch.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesEntries.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesPanel.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesStore.test.ts`×1、`unit/services/onlineAudioLevelCache.test.ts`×1
-- `displayName`（21 个文件 22 处）：`unit/onlineMusic/providerRegistry.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`dev/probes/collectionGrid.probe.tsx`×1、`dev/probes/exploreSurface.probe.tsx`×1、`unit/hooks/useCommandPaletteContext.test.ts`×1、`unit/library/app/useLibraryAccountController.test.ts`×1、`unit/mod-system/foliumExperimental.test.ts`×1、`unit/onlineMusic/accountRead.test.ts`×1、`unit/onlineMusic/omni.test.ts`×1、`unit/onlineMusic/omniAccountMoments.test.ts`×1、`unit/onlineMusic/omniAudioFailure.test.ts`×1、`unit/onlineMusic/omniLikePresses.test.ts`×1、`unit/onlineMusic/omniLikedChecks.test.ts`×1、`unit/onlineMusic/omniSearchCollections.test.ts`×1、`unit/onlineMusic/recommendationPreferences.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesEntries.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesPanel.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesStore.test.ts`×1、`unit/services/onlineAudioLevelCache.test.ts`×1、`unit/ytm/ytmUltra.test.ts`×1
-- `getAvailability`（6 个文件 7 处）：`unit/fnmusic/fnmusicProvider.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`unit/onlineMusic/accountRead.test.ts`×1、`unit/onlineMusic/qqProvider.test.ts`×1、`unit/qishui/adapter.test.ts`×1
-- `capabilities`（28 个文件 67 处）：`unit/onlineMusic/omni.test.ts`×22、`unit/mod-system/foliumExperimental.test.ts`×6、`unit/onlineMusic/qqProvider.test.ts`×6、`dev/probes/libraryBehavior/fakeProviders.ts`×3、`unit/appleMusic/appleMusicLibrarySongs.test.ts`×3、`unit/appleMusic/appleMusicProvider.test.ts`×3、`unit/onlineMusic/providerRegistry.test.ts`×2、`unit/spotify/spotifySetup.test.ts`×2、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`dev/probes/collectionGrid.probe.tsx`×1、`dev/probes/exploreSurface.probe.tsx`×1、`unit/appleMusic/appleMusicLibraryAlbums.test.ts`×1、`unit/appleMusic/appleMusicPlaylistMutation.test.ts`×1、`unit/hooks/useCommandPaletteContext.test.ts`×1、`unit/library/app/useLibraryAccountController.test.ts`×1、`unit/onlineMusic/accountRead.test.ts`×1、`unit/onlineMusic/omniAccountMoments.test.ts`×1、`unit/onlineMusic/omniAudioFailure.test.ts`×1、`unit/onlineMusic/omniLikePresses.test.ts`×1、`unit/onlineMusic/omniLikedChecks.test.ts`×1、`unit/onlineMusic/omniSearchCollections.test.ts`×1、`unit/onlineMusic/recommendationPreferences.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesEntries.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesPanel.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesStore.test.ts`×1、`unit/services/onlineAudioLevelCache.test.ts`×1、`unit/ytm/ytmProvider.test.ts`×1、`unit/ytm/ytmUltra.test.ts`×1
-- `normalizeSong`（23 个文件 27 处）：`unit/onlineMusic/providerRegistry.test.ts`×4、`unit/spotify/spotifyRecommendations.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`dev/probes/collectionGrid.probe.tsx`×1、`dev/probes/exploreSurface.probe.tsx`×1、`unit/hooks/useCommandPaletteContext.test.ts`×1、`unit/library/app/useLibraryAccountController.test.ts`×1、`unit/onlineMusic/accountRead.test.ts`×1、`unit/onlineMusic/neteaseExplore.test.ts`×1、`unit/onlineMusic/neteaseProvider.test.ts`×1、`unit/onlineMusic/omni.test.ts`×1、`unit/onlineMusic/omniAccountMoments.test.ts`×1、`unit/onlineMusic/omniAudioFailure.test.ts`×1、`unit/onlineMusic/omniLikePresses.test.ts`×1、`unit/onlineMusic/omniLikedChecks.test.ts`×1、`unit/onlineMusic/omniSearchCollections.test.ts`×1、`unit/onlineMusic/recommendationPreferences.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesEntries.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesPanel.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesStore.test.ts`×1、`unit/services/onlineAudioLevelCache.test.ts`×1、`unit/ytm/ytmUltra.test.ts`×1
-- `search`（19 个文件 52 处）：`unit/onlineMusic/kugouProvider.test.ts`×13、`unit/spotify/spotifyProvider.test.ts`×7、`unit/lyrics/autoMatchBestLyric.test.ts`×4、`unit/onlineMusic/neteaseProvider.test.ts`×4、`unit/ytm/ytmProvider.test.ts`×4、`unit/mod-system/foliumExperimental.test.ts`×3、`unit/onlineMusic/bodianProvider.test.ts`×2、`unit/onlineMusic/omni.test.ts`×2、`unit/onlineMusic/omniSearchCollections.test.ts`×2、`unit/qishui/adapter.test.ts`×2、`unit/localLibrary/onlineMetadataSearchService.test.ts`×1、`unit/lyrics/autoMatchNonPlatformSource.test.ts`×1、`unit/lyrics/lyricSourceStoredValues.test.ts`×1、`unit/mod-system/foliumFaultNotice.test.ts`×1、`unit/mod-system/foliumOmni.test.ts`×1、`unit/onlineMusic/providerRegistry.test.ts`×1、`unit/onlineMusic/qqProvider.test.ts`×1、`unit/qishui/capabilities.test.ts`×1、`unit/qishui/localSongMatch.test.ts`×1
-- `playback`（16 个文件 128 处）：`unit/onlineMusic/qqProvider.test.ts`×45、`unit/onlineMusic/kugouProvider.test.ts`×20、`unit/onlineMusic/neteaseProvider.test.ts`×18、`unit/onlineMusic/omni.test.ts`×13、`unit/ytm/ytmProvider.test.ts`×7、`unit/onlineMusic/bodianProvider.test.ts`×5、`unit/ytm/ytmUltra.test.ts`×5、`unit/qishui/capabilities.test.ts`×4、`unit/fnmusic/fnmusicProvider.test.ts`×2、`unit/mod-system/foliumExperimental.test.ts`×2、`unit/qishui/explore.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/omniAudioFailure.test.ts`×1、`unit/onlineMusic/providerRegistry.test.ts`×1、`unit/qishui/adapter.test.ts`×1、`unit/services/onlineAudioLevelCache.test.ts`×1
-- `lyrics`（14 个文件 40 处）：`unit/ytm/ytmProvider.test.ts`×8、`unit/onlineMusic/kugouProvider.test.ts`×5、`unit/appleMusic/appleMusicProvider.test.ts`×3、`unit/lyrics/autoMatchBestLyric.test.ts`×3、`unit/mod-system/foliumExperimental.test.ts`×3、`unit/onlineMusic/bodianProvider.test.ts`×3、`unit/onlineMusic/neteaseProvider.test.ts`×3、`unit/onlineMusic/qqProvider.test.ts`×3、`unit/spotify/spotifyProvider.test.ts`×3、`unit/onlineMusic/omni.test.ts`×2、`unit/appleMusic/appleMusicRadio.test.ts`×1、`unit/lyrics/lyricSourceStoredValues.test.ts`×1、`unit/qishui/localSongMatch.test.ts`×1、`unit/ytm/ytmOmni.test.ts`×1
-- `auth`（22 个文件 130 处）：`unit/onlineMusic/qqProvider.test.ts`×40、`unit/onlineMusic/neteaseProvider.test.ts`×16、`unit/ytm/ytmProvider.test.ts`×11、`unit/onlineMusic/kugouProvider.test.ts`×9、`unit/appleMusic/appleMusicProvider.test.ts`×8、`unit/onlineMusic/neteaseAccountKept.test.ts`×7、`unit/ytm/ytmUltra.test.ts`×6、`unit/onlineMusic/kugouQqSignOut.test.ts`×5、`unit/fnmusic/fnmusicProvider.test.ts`×4、`unit/qishui/failure.test.ts`×4、`unit/login/loginDiagnosticReport.test.ts`×3、`unit/spotify/spotifySetup.test.ts`×3、`unit/onlineMusic/qqSessionRefresh.test.ts`×2、`unit/qishui/adapter.test.ts`×2、`unit/qishui/explore.test.ts`×2、`unit/ytm/ytmOmni.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`unit/onlineMusic/accountRead.test.ts`×1、`unit/onlineMusic/authMembers.test.ts`×1、`unit/onlineMusic/loginFailurePlatforms.test.ts`×1、`unit/onlineMusic/qqQrDiagnostics.integration.test.ts`×1
-- `library`（12 个文件 89 处）：`unit/onlineMusic/qqProvider.test.ts`×25、`unit/onlineMusic/kugouProvider.test.ts`×21、`unit/spotify/spotifyProvider.test.ts`×14、`unit/onlineMusic/neteaseProvider.test.ts`×10、`unit/ytm/ytmProvider.test.ts`×7、`unit/onlineMusic/omni.test.ts`×5、`unit/appleMusic/appleMusicLibrarySongs.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/accountRead.test.ts`×1、`unit/onlineMusic/omniAccountMoments.test.ts`×1、`unit/onlineMusic/omniLikePresses.test.ts`×1、`unit/onlineMusic/omniLikedChecks.test.ts`×1
-- `catalog`（13 个文件 151 处）：`unit/onlineMusic/qqProvider.test.ts`×56、`unit/ytm/ytmProvider.test.ts`×30、`unit/onlineMusic/kugouProvider.test.ts`×17、`unit/onlineMusic/neteaseProvider.test.ts`×15、`unit/onlineMusic/omni.test.ts`×9、`unit/spotify/spotifyProvider.test.ts`×8、`unit/onlineMusic/bodianProvider.test.ts`×4、`dev/probes/libraryBehavior/fakeProviders.ts`×3、`unit/appleMusic/appleMusicLibrarySongs.test.ts`×3、`unit/appleMusic/appleMusicCatalog.test.ts`×2、`unit/onlineMusic/qqLists.test.ts`×2、`dev/probes/collectionGrid.probe.tsx`×1、`unit/ytm/ytmOmni.test.ts`×1
-- `recommendations`（16 个文件 39 处）：`unit/onlineMusic/kugouProvider.test.ts`×10、`unit/spotify/spotifyRecommendations.test.ts`×5、`unit/onlineMusic/bodianProvider.test.ts`×4、`dev/probes/libraryBehavior/fakeProviders.ts`×3、`unit/onlineMusic/neteaseProvider.test.ts`×3、`unit/onlineMusic/omni.test.ts`×2、`unit/onlineMusic/qqProvider.test.ts`×2、`unit/ytm/ytmProvider.test.ts`×2、`unit/hooks/useCommandPaletteContext.test.ts`×1、`unit/onlineMusic/bodianReview.test.ts`×1、`unit/onlineMusic/qqOmniGates.test.ts`×1、`unit/onlineMusic/recommendationPreferences.test.ts`×1、`unit/qishui/explore.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesEntries.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesPanel.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesStore.test.ts`×1
-- `explore`（6 个文件 57 处）：`unit/ytm/ytmProvider.test.ts`×36、`unit/spotify/spotifyProvider.test.ts`×16、`unit/ytm/ytmOmni.test.ts`×2、`dev/probes/exploreSurface.probe.tsx`×1、`unit/onlineMusic/qqProvider.test.ts`×1、`unit/spotify/spotifyRecommendations.test.ts`×1
-- `mutations`（13 个文件 75 处）：`unit/onlineMusic/kugouProvider.test.ts`×22、`unit/ytm/ytmProvider.test.ts`×20、`unit/onlineMusic/omni.test.ts`×16、`unit/spotify/spotifyProvider.test.ts`×5、`unit/onlineMusic/neteaseProvider.test.ts`×3、`unit/ytm/ytmOmni.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/appleMusic/appleMusicLibrarySongs.test.ts`×1、`unit/appleMusic/appleMusicPlaylistMutation.test.ts`×1、`unit/onlineMusic/accountRead.test.ts`×1、`unit/onlineMusic/bodianReview.test.ts`×1、`unit/onlineMusic/omniLikePresses.test.ts`×1、`unit/onlineMusic/qqProvider.test.ts`×1
-- `search.searchSongs`（12 个文件 87 处）：`unit/onlineMusic/omni.test.ts`×48、`unit/onlineMusic/kugouProvider.test.ts`×11、`unit/spotify/spotifyProvider.test.ts`×7、`unit/onlineMusic/omniSearchCollections.test.ts`×6、`unit/ytm/ytmProvider.test.ts`×4、`unit/mod-system/foliumExperimental.test.ts`×3、`unit/onlineMusic/bodianProvider.test.ts`×2、`unit/onlineMusic/neteaseProvider.test.ts`×2、`unit/mod-system/foliumFaultNotice.test.ts`×1、`unit/onlineMusic/providerRegistry.test.ts`×1、`unit/onlineMusic/qqProvider.test.ts`×1、`unit/qishui/capabilities.test.ts`×1
-- `playback.getSongDetail`（7 个文件 29 处）：`unit/onlineMusic/omni.test.ts`×12、`unit/onlineMusic/qqProvider.test.ts`×12、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/omniAudioFailure.test.ts`×1、`unit/onlineMusic/providerRegistry.test.ts`×1、`unit/services/onlineAudioLevelCache.test.ts`×1、`unit/ytm/ytmUltra.test.ts`×1
-- `playback.getAudioSource`（13 个文件 78 处）：`unit/onlineMusic/qqProvider.test.ts`×24、`unit/onlineMusic/kugouProvider.test.ts`×20、`unit/onlineMusic/omni.test.ts`×12、`unit/onlineMusic/neteaseProvider.test.ts`×6、`unit/ytm/ytmProvider.test.ts`×6、`unit/onlineMusic/bodianProvider.test.ts`×3、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/fnmusic/fnmusicProvider.test.ts`×1、`unit/mod-system/foliumExperimental.test.ts`×1、`unit/onlineMusic/omniAudioFailure.test.ts`×1、`unit/onlineMusic/providerRegistry.test.ts`×1、`unit/services/onlineAudioLevelCache.test.ts`×1、`unit/ytm/ytmUltra.test.ts`×1
-- `playback.audioQualityLevels`（5 个文件 8 处）：`unit/ytm/ytmUltra.test.ts`×4、`unit/fnmusic/fnmusicProvider.test.ts`×1、`unit/onlineMusic/omni.test.ts`×1、`unit/services/onlineAudioLevelCache.test.ts`×1、`unit/ytm/ytmProvider.test.ts`×1
-- `playback.getAvailability`（8 个文件 18 处）：`unit/onlineMusic/neteaseProvider.test.ts`×6、`unit/qishui/capabilities.test.ts`×4、`unit/onlineMusic/bodianProvider.test.ts`×2、`unit/qishui/explore.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/providerRegistry.test.ts`×1、`unit/onlineMusic/qqProvider.test.ts`×1、`unit/qishui/adapter.test.ts`×1
-- `lyrics.getLyrics`（10 个文件 23 处）：`unit/ytm/ytmProvider.test.ts`×6、`unit/appleMusic/appleMusicProvider.test.ts`×3、`unit/mod-system/foliumExperimental.test.ts`×3、`unit/spotify/spotifyProvider.test.ts`×3、`unit/onlineMusic/kugouProvider.test.ts`×2、`unit/onlineMusic/omni.test.ts`×2、`unit/appleMusic/appleMusicRadio.test.ts`×1、`unit/onlineMusic/bodianProvider.test.ts`×1、`unit/onlineMusic/neteaseProvider.test.ts`×1、`unit/onlineMusic/qqProvider.test.ts`×1
-- `auth.getLoginStatus`（12 个文件 79 处）：`unit/onlineMusic/accountRead.test.ts`×35、`unit/onlineMusic/qqProvider.test.ts`×14、`unit/onlineMusic/neteaseProvider.test.ts`×9、`unit/ytm/ytmUltra.test.ts`×5、`unit/fnmusic/fnmusicProvider.test.ts`×4、`unit/onlineMusic/kugouProvider.test.ts`×4、`unit/onlineMusic/neteaseAccountKept.test.ts`×2、`unit/ytm/ytmProvider.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`unit/onlineMusic/qqQrDiagnostics.integration.test.ts`×1、`unit/onlineMusic/qqSessionRefresh.test.ts`×1
-- `auth.logout`（10 个文件 24 处）：`unit/onlineMusic/accountRead.test.ts`×6、`unit/onlineMusic/kugouQqSignOut.test.ts`×5、`unit/onlineMusic/qqProvider.test.ts`×3、`unit/onlineMusic/kugouProvider.test.ts`×2、`unit/ytm/ytmProvider.test.ts`×2、`unit/ytm/ytmUltra.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`unit/onlineMusic/neteaseAccountKept.test.ts`×1、`unit/onlineMusic/qqSessionRefresh.test.ts`×1
-- `auth.startLogin`（9 个文件 23 处）：`unit/ytm/ytmProvider.test.ts`×8、`unit/onlineMusic/qqProvider.test.ts`×4、`unit/appleMusic/appleMusicProvider.test.ts`×3、`unit/onlineMusic/neteaseProvider.test.ts`×2、`unit/qishui/failure.test.ts`×2、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`unit/onlineMusic/qqQrDiagnostics.integration.test.ts`×1、`unit/spotify/spotifySetup.test.ts`×1、`unit/ytm/ytmUltra.test.ts`×1
-- `auth.createQr`（6 个文件 7 处）：`unit/onlineMusic/neteaseProvider.test.ts`×2、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`unit/onlineMusic/kugouProvider.test.ts`×1、`unit/onlineMusic/qqProvider.test.ts`×1、`unit/onlineMusic/qqQrDiagnostics.integration.test.ts`×1、`unit/ytm/ytmProvider.test.ts`×1
-- `auth.checkLogin`（8 个文件 33 处）：`unit/onlineMusic/qqProvider.test.ts`×13、`unit/ytm/ytmProvider.test.ts`×7、`unit/appleMusic/appleMusicProvider.test.ts`×4、`unit/onlineMusic/neteaseProvider.test.ts`×3、`unit/onlineMusic/kugouProvider.test.ts`×2、`unit/ytm/ytmUltra.test.ts`×2、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`unit/onlineMusic/qqQrDiagnostics.integration.test.ts`×1
-- `auth.cancelLogin`（5 个文件 11 处）：`unit/ytm/ytmProvider.test.ts`×6、`unit/onlineMusic/qqProvider.test.ts`×2、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`unit/appleMusic/appleMusicProvider.test.ts`×1、`unit/onlineMusic/qqQrDiagnostics.integration.test.ts`×1
-- `auth.getLoginDiagnostics`（6 个文件 8 处）：`unit/onlineMusic/qqProvider.test.ts`×2、`unit/qishui/failure.test.ts`×2、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`unit/login/loginDiagnosticReport.test.ts`×1、`unit/onlineMusic/qqQrDiagnostics.integration.test.ts`×1、`unit/qishui/adapter.test.ts`×1
-- `library.getUserPlaylists`（13 个文件 64 处）：`unit/onlineMusic/accountRead.test.ts`×24、`unit/onlineMusic/qqProvider.test.ts`×8、`unit/onlineMusic/bodianLibrary.test.ts`×6、`unit/onlineMusic/omni.test.ts`×5、`unit/onlineMusic/kugouProvider.test.ts`×4、`unit/qishui/capabilities.test.ts`×4、`unit/ytm/ytmProvider.test.ts`×4、`unit/spotify/spotifyProvider.test.ts`×3、`unit/onlineMusic/omniLikedChecks.test.ts`×2、`unit/onlineMusic/bodianAlbumPaging.test.ts`×1、`unit/onlineMusic/neteaseProvider.test.ts`×1、`unit/onlineMusic/omniAccountMoments.test.ts`×1、`unit/onlineMusic/omniLikePresses.test.ts`×1
-- `library.getLikedSongIds`（13 个文件 66 处）：`unit/onlineMusic/accountRead.test.ts`×21、`unit/onlineMusic/kugouProvider.test.ts`×11、`unit/onlineMusic/qqProvider.test.ts`×6、`unit/onlineMusic/omniAccountMoments.test.ts`×5、`unit/spotify/spotifyProvider.test.ts`×5、`unit/ytm/ytmProvider.test.ts`×5、`unit/onlineMusic/bodianLibrary.test.ts`×3、`unit/onlineMusic/neteaseProvider.test.ts`×3、`unit/qishui/capabilities.test.ts`×3、`unit/appleMusic/appleMusicLibrarySongs.test.ts`×1、`unit/onlineMusic/omni.test.ts`×1、`unit/onlineMusic/omniLikedChecks.test.ts`×1、`unit/qishui/packagePaging.test.ts`×1
-- `library.getLikedSongCount`（8 个文件 19 处）：`unit/onlineMusic/omniAccountMoments.test.ts`×4、`unit/spotify/spotifyProvider.test.ts`×4、`unit/onlineMusic/kugouProvider.test.ts`×3、`unit/onlineMusic/bodianLibrary.test.ts`×2、`unit/onlineMusic/neteaseProvider.test.ts`×2、`unit/onlineMusic/qqProvider.test.ts`×2、`unit/onlineMusic/accountRead.test.ts`×1、`unit/onlineMusic/omniLikedChecks.test.ts`×1
-- `library.getUserAlbums`（5 个文件 12 处）：`unit/onlineMusic/qqProvider.test.ts`×6、`unit/onlineMusic/bodianAlbumPaging.test.ts`×2、`unit/onlineMusic/bodianLibrary.test.ts`×2、`unit/onlineMusic/kugouProvider.test.ts`×1、`unit/ytm/ytmProvider.test.ts`×1
-- `catalog.getPlaylistTracks`（12 个文件 51 处）：`unit/onlineMusic/qqProvider.test.ts`×14、`unit/ytm/ytmProvider.test.ts`×11、`unit/spotify/spotifyProvider.test.ts`×5、`unit/appleMusic/appleMusicLibrarySongs.test.ts`×3、`unit/gridView/bodianCollectionPaging.test.ts`×3、`unit/onlineMusic/bodianProvider.test.ts`×3、`unit/onlineMusic/kugouProvider.test.ts`×3、`unit/onlineMusic/omni.test.ts`×3、`unit/qishui/packagePaging.test.ts`×3、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`dev/probes/collectionGrid.probe.tsx`×1、`unit/onlineMusic/qqLists.test.ts`×1
-- `catalog.getPlaylistDetail`（7 个文件 17 处）：`unit/onlineMusic/qqProvider.test.ts`×8、`unit/qishui/capabilities.test.ts`×3、`unit/ytm/ytmProvider.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/bodianProvider.test.ts`×1、`unit/onlineMusic/kugouProvider.test.ts`×1、`unit/onlineMusic/qqLists.test.ts`×1
-- `catalog.getAlbumTracks`（5 个文件 12 处）：`unit/onlineMusic/qqProvider.test.ts`×5、`unit/onlineMusic/kugouProvider.test.ts`×3、`unit/ytm/ytmProvider.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/spotify/spotifyProvider.test.ts`×1
-- `catalog.getAlbumDetail`（7 个文件 23 处）：`unit/ytm/ytmProvider.test.ts`×9、`unit/onlineMusic/qqProvider.test.ts`×5、`unit/onlineMusic/neteaseProvider.test.ts`×4、`unit/onlineMusic/kugouProvider.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/appleMusic/appleMusicCatalog.test.ts`×1、`unit/spotify/spotifyProvider.test.ts`×1
-- `catalog.getSubscriptionStatus`（6 个文件 14 处）：`unit/ytm/ytmProvider.test.ts`×8、`unit/onlineMusic/kugouProvider.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/omni.test.ts`×1、`unit/onlineMusic/qqProvider.test.ts`×1、`unit/spotify/spotifyProvider.test.ts`×1
-- `recommendations.getDailySongs`（5 个文件 10 处）：`unit/onlineMusic/qqRecommendations.test.ts`×5、`unit/spotify/spotifyRecommendations.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/kugouProvider.test.ts`×1、`unit/ytm/ytmProvider.test.ts`×1
-- `recommendations.getPersonalFm`（11 个文件 26 处）：`unit/onlineMusic/qqGuessYouLike.test.ts`×10、`unit/onlineMusic/qqRecommendations.test.ts`×6、`unit/onlineMusic/kugouProvider.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/bodianProvider.test.ts`×1、`unit/onlineMusic/omni.test.ts`×1、`unit/onlineMusic/qqTransport.test.ts`×1、`unit/qishui/fm.test.ts`×1、`unit/spotify/spotifyRecommendations.test.ts`×1、`unit/ytm/ytmProvider.test.ts`×1、`unit/ytm/ytmRecommendations.test.ts`×1
-- `recommendations.getRecommendedCollections`（12 个文件 26 处）：`unit/onlineMusic/qqGuessYouLike.test.ts`×6、`unit/onlineMusic/qqRecommendations.test.ts`×5、`unit/onlineMusic/bodianProvider.test.ts`×3、`unit/onlineMusic/kugouProvider.test.ts`×3、`unit/ytm/ytmRecommendations.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/neteaseProvider.test.ts`×1、`unit/qishui/explore.test.ts`×1、`unit/qishui/fm.test.ts`×1、`unit/spotify/spotifyRecommendations.test.ts`×1、`unit/ytm/ytmProvider.test.ts`×1、`unit/ytm/ytmWebExplore.test.ts`×1
-- `recommendations.dislikeSong`（6 个文件 13 处）：`unit/onlineMusic/qqRecommendations.test.ts`×8、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/kugouProvider.test.ts`×1、`unit/qishui/packagePaging.test.ts`×1、`unit/spotify/spotifyRecommendations.test.ts`×1、`unit/ytm/ytmRecommendations.test.ts`×1
-- `recommendations.getRecommendationPreferences`（5 个文件 40 处）：`unit/recommendationPreferences/recommendationPreferencesPanel.test.ts`×14、`unit/recommendationPreferences/recommendationPreferencesStore.test.ts`×13、`unit/onlineMusic/recommendationPreferences.test.ts`×11、`unit/hooks/useCommandPaletteContext.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesEntries.test.ts`×1
-- `recommendations.saveRecommendationPreferences`（5 个文件 40 处）：`unit/recommendationPreferences/recommendationPreferencesPanel.test.ts`×14、`unit/recommendationPreferences/recommendationPreferencesStore.test.ts`×13、`unit/onlineMusic/recommendationPreferences.test.ts`×11、`unit/hooks/useCommandPaletteContext.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesEntries.test.ts`×1
-- `explore.getFeed`（11 个文件 112 处）：`unit/onlineMusic/neteaseExplore.test.ts`×39、`unit/ytm/ytmProvider.test.ts`×33、`unit/onlineMusic/qqExplore.test.ts`×11、`unit/spotify/spotifyProvider.test.ts`×11、`unit/ytm/ytmWebExplore.test.ts`×8、`unit/qishui/explore.test.ts`×5、`dev/probes/exploreSurface.probe.tsx`×1、`unit/onlineMusic/neteaseExploreRefresh.test.ts`×1、`unit/onlineMusic/qqProvider.test.ts`×1、`unit/spotify/spotifyRecommendations.test.ts`×1、`unit/ytm/ytmRecommendations.test.ts`×1
-- `explore.getSectionItems`（7 个文件 28 处）：`unit/onlineMusic/neteaseExplore.test.ts`×8、`unit/qishui/explore.test.ts`×6、`unit/spotify/spotifyProvider.test.ts`×5、`unit/onlineMusic/qqExplore.test.ts`×4、`unit/ytm/ytmProvider.test.ts`×3、`dev/probes/exploreSurface.probe.tsx`×1、`unit/onlineMusic/neteaseExploreRefresh.test.ts`×1
-- `mutations.canAddToPlaylist`（5 个文件 6 处）：`unit/onlineMusic/omni.test.ts`×2、`unit/onlineMusic/kugouProvider.test.ts`×1、`unit/qishui/capabilities.test.ts`×1、`unit/spotify/spotifyProvider.test.ts`×1、`unit/ytm/ytmProvider.test.ts`×1
-- `mutations.likeSong`（11 个文件 48 处）：`unit/onlineMusic/kugouProvider.test.ts`×19、`unit/onlineMusic/qqMutations.test.ts`×8、`unit/onlineMusic/omni.test.ts`×4、`unit/ytm/ytmProvider.test.ts`×4、`unit/onlineMusic/accountRead.test.ts`×3、`unit/qishui/capabilities.test.ts`×3、`unit/qishui/packagePaging.test.ts`×2、`unit/spotify/spotifyProvider.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/bodianMutations.test.ts`×1、`unit/onlineMusic/omniLikePresses.test.ts`×1
-- `mutations.updatePlaylistTracks`（10 个文件 38 处）：`unit/onlineMusic/qqMutations.test.ts`×9、`unit/onlineMusic/omni.test.ts`×8、`unit/onlineMusic/bodianMutations.test.ts`×5、`unit/ytm/ytmProvider.test.ts`×5、`unit/onlineMusic/neteaseProvider.test.ts`×3、`unit/qishui/capabilities.test.ts`×3、`unit/qishui/packagePaging.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/appleMusic/appleMusicLibrarySongs.test.ts`×1、`unit/spotify/spotifyProvider.test.ts`×1
-- `mutations.subscribeAlbum`（5 个文件 14 处）：`unit/ytm/ytmProvider.test.ts`×6、`unit/onlineMusic/qqMutations.test.ts`×4、`unit/onlineMusic/kugouProvider.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/spotify/spotifyProvider.test.ts`×1
+- `id`（30 個檔案 46 處）：`unit/login/loginModuleKnowsNoPlatform.test.ts`×7、`unit/ytm/ytmUltra.test.ts`×5、`unit/login/loginDiagnosticReport.test.ts`×3、`unit/login/loginView.test.ts`×3、`unit/onlineMusic/providerRegistry.test.ts`×2、`unit/onlineMusic/recommendationPreferences.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`dev/probes/accountBehavior/useAccountProbeHarness.ts`×1、`dev/probes/collectionGrid.probe.tsx`×1、`dev/probes/exploreSurface.probe.tsx`×1、`unit/hooks/useCommandPaletteContext.test.ts`×1、`unit/i18n/providerName.test.ts`×1、`unit/library/app/useLibraryAccountController.test.ts`×1、`unit/login/loginDoneFrame.test.ts`×1、`unit/login/loginFailureCase.test.ts`×1、`unit/onlineMusic/accountRead.test.ts`×1、`unit/onlineMusic/authMembers.test.ts`×1、`unit/onlineMusic/omni.test.ts`×1、`unit/onlineMusic/omniAccountMoments.test.ts`×1、`unit/onlineMusic/omniAudioFailure.test.ts`×1、`unit/onlineMusic/omniLikePresses.test.ts`×1、`unit/onlineMusic/omniLikedChecks.test.ts`×1、`unit/onlineMusic/omniSearchCollections.test.ts`×1、`unit/onlineMusic/onlineFailureCase.test.ts`×1、`unit/onlineMusic/providerWatch.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesEntries.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesPanel.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesStore.test.ts`×1、`unit/services/onlineAudioLevelCache.test.ts`×1
+- `displayName`（21 個檔案 22 處）：`unit/onlineMusic/providerRegistry.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`dev/probes/collectionGrid.probe.tsx`×1、`dev/probes/exploreSurface.probe.tsx`×1、`unit/hooks/useCommandPaletteContext.test.ts`×1、`unit/library/app/useLibraryAccountController.test.ts`×1、`unit/mod-system/foliumExperimental.test.ts`×1、`unit/onlineMusic/accountRead.test.ts`×1、`unit/onlineMusic/omni.test.ts`×1、`unit/onlineMusic/omniAccountMoments.test.ts`×1、`unit/onlineMusic/omniAudioFailure.test.ts`×1、`unit/onlineMusic/omniLikePresses.test.ts`×1、`unit/onlineMusic/omniLikedChecks.test.ts`×1、`unit/onlineMusic/omniSearchCollections.test.ts`×1、`unit/onlineMusic/recommendationPreferences.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesEntries.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesPanel.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesStore.test.ts`×1、`unit/services/onlineAudioLevelCache.test.ts`×1、`unit/ytm/ytmUltra.test.ts`×1
+- `getAvailability`（6 個檔案 7 處）：`unit/fnmusic/fnmusicProvider.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`unit/onlineMusic/accountRead.test.ts`×1、`unit/onlineMusic/qqProvider.test.ts`×1、`unit/qishui/adapter.test.ts`×1
+- `capabilities`（28 個檔案 67 處）：`unit/onlineMusic/omni.test.ts`×22、`unit/mod-system/foliumExperimental.test.ts`×6、`unit/onlineMusic/qqProvider.test.ts`×6、`dev/probes/libraryBehavior/fakeProviders.ts`×3、`unit/appleMusic/appleMusicLibrarySongs.test.ts`×3、`unit/appleMusic/appleMusicProvider.test.ts`×3、`unit/onlineMusic/providerRegistry.test.ts`×2、`unit/spotify/spotifySetup.test.ts`×2、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`dev/probes/collectionGrid.probe.tsx`×1、`dev/probes/exploreSurface.probe.tsx`×1、`unit/appleMusic/appleMusicLibraryAlbums.test.ts`×1、`unit/appleMusic/appleMusicPlaylistMutation.test.ts`×1、`unit/hooks/useCommandPaletteContext.test.ts`×1、`unit/library/app/useLibraryAccountController.test.ts`×1、`unit/onlineMusic/accountRead.test.ts`×1、`unit/onlineMusic/omniAccountMoments.test.ts`×1、`unit/onlineMusic/omniAudioFailure.test.ts`×1、`unit/onlineMusic/omniLikePresses.test.ts`×1、`unit/onlineMusic/omniLikedChecks.test.ts`×1、`unit/onlineMusic/omniSearchCollections.test.ts`×1、`unit/onlineMusic/recommendationPreferences.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesEntries.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesPanel.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesStore.test.ts`×1、`unit/services/onlineAudioLevelCache.test.ts`×1、`unit/ytm/ytmProvider.test.ts`×1、`unit/ytm/ytmUltra.test.ts`×1
+- `normalizeSong`（23 個檔案 27 處）：`unit/onlineMusic/providerRegistry.test.ts`×4、`unit/spotify/spotifyRecommendations.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`dev/probes/collectionGrid.probe.tsx`×1、`dev/probes/exploreSurface.probe.tsx`×1、`unit/hooks/useCommandPaletteContext.test.ts`×1、`unit/library/app/useLibraryAccountController.test.ts`×1、`unit/onlineMusic/accountRead.test.ts`×1、`unit/onlineMusic/neteaseExplore.test.ts`×1、`unit/onlineMusic/neteaseProvider.test.ts`×1、`unit/onlineMusic/omni.test.ts`×1、`unit/onlineMusic/omniAccountMoments.test.ts`×1、`unit/onlineMusic/omniAudioFailure.test.ts`×1、`unit/onlineMusic/omniLikePresses.test.ts`×1、`unit/onlineMusic/omniLikedChecks.test.ts`×1、`unit/onlineMusic/omniSearchCollections.test.ts`×1、`unit/onlineMusic/recommendationPreferences.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesEntries.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesPanel.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesStore.test.ts`×1、`unit/services/onlineAudioLevelCache.test.ts`×1、`unit/ytm/ytmUltra.test.ts`×1
+- `search`（19 個檔案 52 處）：`unit/onlineMusic/kugouProvider.test.ts`×13、`unit/spotify/spotifyProvider.test.ts`×7、`unit/lyrics/autoMatchBestLyric.test.ts`×4、`unit/onlineMusic/neteaseProvider.test.ts`×4、`unit/ytm/ytmProvider.test.ts`×4、`unit/mod-system/foliumExperimental.test.ts`×3、`unit/onlineMusic/bodianProvider.test.ts`×2、`unit/onlineMusic/omni.test.ts`×2、`unit/onlineMusic/omniSearchCollections.test.ts`×2、`unit/qishui/adapter.test.ts`×2、`unit/localLibrary/onlineMetadataSearchService.test.ts`×1、`unit/lyrics/autoMatchNonPlatformSource.test.ts`×1、`unit/lyrics/lyricSourceStoredValues.test.ts`×1、`unit/mod-system/foliumFaultNotice.test.ts`×1、`unit/mod-system/foliumOmni.test.ts`×1、`unit/onlineMusic/providerRegistry.test.ts`×1、`unit/onlineMusic/qqProvider.test.ts`×1、`unit/qishui/capabilities.test.ts`×1、`unit/qishui/localSongMatch.test.ts`×1
+- `playback`（16 個檔案 128 處）：`unit/onlineMusic/qqProvider.test.ts`×45、`unit/onlineMusic/kugouProvider.test.ts`×20、`unit/onlineMusic/neteaseProvider.test.ts`×18、`unit/onlineMusic/omni.test.ts`×13、`unit/ytm/ytmProvider.test.ts`×7、`unit/onlineMusic/bodianProvider.test.ts`×5、`unit/ytm/ytmUltra.test.ts`×5、`unit/qishui/capabilities.test.ts`×4、`unit/fnmusic/fnmusicProvider.test.ts`×2、`unit/mod-system/foliumExperimental.test.ts`×2、`unit/qishui/explore.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/omniAudioFailure.test.ts`×1、`unit/onlineMusic/providerRegistry.test.ts`×1、`unit/qishui/adapter.test.ts`×1、`unit/services/onlineAudioLevelCache.test.ts`×1
+- `lyrics`（14 個檔案 40 處）：`unit/ytm/ytmProvider.test.ts`×8、`unit/onlineMusic/kugouProvider.test.ts`×5、`unit/appleMusic/appleMusicProvider.test.ts`×3、`unit/lyrics/autoMatchBestLyric.test.ts`×3、`unit/mod-system/foliumExperimental.test.ts`×3、`unit/onlineMusic/bodianProvider.test.ts`×3、`unit/onlineMusic/neteaseProvider.test.ts`×3、`unit/onlineMusic/qqProvider.test.ts`×3、`unit/spotify/spotifyProvider.test.ts`×3、`unit/onlineMusic/omni.test.ts`×2、`unit/appleMusic/appleMusicRadio.test.ts`×1、`unit/lyrics/lyricSourceStoredValues.test.ts`×1、`unit/qishui/localSongMatch.test.ts`×1、`unit/ytm/ytmOmni.test.ts`×1
+- `auth`（22 個檔案 130 處）：`unit/onlineMusic/qqProvider.test.ts`×40、`unit/onlineMusic/neteaseProvider.test.ts`×16、`unit/ytm/ytmProvider.test.ts`×11、`unit/onlineMusic/kugouProvider.test.ts`×9、`unit/appleMusic/appleMusicProvider.test.ts`×8、`unit/onlineMusic/neteaseAccountKept.test.ts`×7、`unit/ytm/ytmUltra.test.ts`×6、`unit/onlineMusic/kugouQqSignOut.test.ts`×5、`unit/fnmusic/fnmusicProvider.test.ts`×4、`unit/qishui/failure.test.ts`×4、`unit/login/loginDiagnosticReport.test.ts`×3、`unit/spotify/spotifySetup.test.ts`×3、`unit/onlineMusic/qqSessionRefresh.test.ts`×2、`unit/qishui/adapter.test.ts`×2、`unit/qishui/explore.test.ts`×2、`unit/ytm/ytmOmni.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`unit/onlineMusic/accountRead.test.ts`×1、`unit/onlineMusic/authMembers.test.ts`×1、`unit/onlineMusic/loginFailurePlatforms.test.ts`×1、`unit/onlineMusic/qqQrDiagnostics.integration.test.ts`×1
+- `library`（12 個檔案 89 處）：`unit/onlineMusic/qqProvider.test.ts`×25、`unit/onlineMusic/kugouProvider.test.ts`×21、`unit/spotify/spotifyProvider.test.ts`×14、`unit/onlineMusic/neteaseProvider.test.ts`×10、`unit/ytm/ytmProvider.test.ts`×7、`unit/onlineMusic/omni.test.ts`×5、`unit/appleMusic/appleMusicLibrarySongs.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/accountRead.test.ts`×1、`unit/onlineMusic/omniAccountMoments.test.ts`×1、`unit/onlineMusic/omniLikePresses.test.ts`×1、`unit/onlineMusic/omniLikedChecks.test.ts`×1
+- `catalog`（13 個檔案 151 處）：`unit/onlineMusic/qqProvider.test.ts`×56、`unit/ytm/ytmProvider.test.ts`×30、`unit/onlineMusic/kugouProvider.test.ts`×17、`unit/onlineMusic/neteaseProvider.test.ts`×15、`unit/onlineMusic/omni.test.ts`×9、`unit/spotify/spotifyProvider.test.ts`×8、`unit/onlineMusic/bodianProvider.test.ts`×4、`dev/probes/libraryBehavior/fakeProviders.ts`×3、`unit/appleMusic/appleMusicLibrarySongs.test.ts`×3、`unit/appleMusic/appleMusicCatalog.test.ts`×2、`unit/onlineMusic/qqLists.test.ts`×2、`dev/probes/collectionGrid.probe.tsx`×1、`unit/ytm/ytmOmni.test.ts`×1
+- `recommendations`（16 個檔案 39 處）：`unit/onlineMusic/kugouProvider.test.ts`×10、`unit/spotify/spotifyRecommendations.test.ts`×5、`unit/onlineMusic/bodianProvider.test.ts`×4、`dev/probes/libraryBehavior/fakeProviders.ts`×3、`unit/onlineMusic/neteaseProvider.test.ts`×3、`unit/onlineMusic/omni.test.ts`×2、`unit/onlineMusic/qqProvider.test.ts`×2、`unit/ytm/ytmProvider.test.ts`×2、`unit/hooks/useCommandPaletteContext.test.ts`×1、`unit/onlineMusic/bodianReview.test.ts`×1、`unit/onlineMusic/qqOmniGates.test.ts`×1、`unit/onlineMusic/recommendationPreferences.test.ts`×1、`unit/qishui/explore.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesEntries.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesPanel.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesStore.test.ts`×1
+- `explore`（6 個檔案 57 處）：`unit/ytm/ytmProvider.test.ts`×36、`unit/spotify/spotifyProvider.test.ts`×16、`unit/ytm/ytmOmni.test.ts`×2、`dev/probes/exploreSurface.probe.tsx`×1、`unit/onlineMusic/qqProvider.test.ts`×1、`unit/spotify/spotifyRecommendations.test.ts`×1
+- `mutations`（13 個檔案 75 處）：`unit/onlineMusic/kugouProvider.test.ts`×22、`unit/ytm/ytmProvider.test.ts`×20、`unit/onlineMusic/omni.test.ts`×16、`unit/spotify/spotifyProvider.test.ts`×5、`unit/onlineMusic/neteaseProvider.test.ts`×3、`unit/ytm/ytmOmni.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/appleMusic/appleMusicLibrarySongs.test.ts`×1、`unit/appleMusic/appleMusicPlaylistMutation.test.ts`×1、`unit/onlineMusic/accountRead.test.ts`×1、`unit/onlineMusic/bodianReview.test.ts`×1、`unit/onlineMusic/omniLikePresses.test.ts`×1、`unit/onlineMusic/qqProvider.test.ts`×1
+- `search.searchSongs`（12 個檔案 87 處）：`unit/onlineMusic/omni.test.ts`×48、`unit/onlineMusic/kugouProvider.test.ts`×11、`unit/spotify/spotifyProvider.test.ts`×7、`unit/onlineMusic/omniSearchCollections.test.ts`×6、`unit/ytm/ytmProvider.test.ts`×4、`unit/mod-system/foliumExperimental.test.ts`×3、`unit/onlineMusic/bodianProvider.test.ts`×2、`unit/onlineMusic/neteaseProvider.test.ts`×2、`unit/mod-system/foliumFaultNotice.test.ts`×1、`unit/onlineMusic/providerRegistry.test.ts`×1、`unit/onlineMusic/qqProvider.test.ts`×1、`unit/qishui/capabilities.test.ts`×1
+- `playback.getSongDetail`（7 個檔案 29 處）：`unit/onlineMusic/omni.test.ts`×12、`unit/onlineMusic/qqProvider.test.ts`×12、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/omniAudioFailure.test.ts`×1、`unit/onlineMusic/providerRegistry.test.ts`×1、`unit/services/onlineAudioLevelCache.test.ts`×1、`unit/ytm/ytmUltra.test.ts`×1
+- `playback.getAudioSource`（13 個檔案 78 處）：`unit/onlineMusic/qqProvider.test.ts`×24、`unit/onlineMusic/kugouProvider.test.ts`×20、`unit/onlineMusic/omni.test.ts`×12、`unit/onlineMusic/neteaseProvider.test.ts`×6、`unit/ytm/ytmProvider.test.ts`×6、`unit/onlineMusic/bodianProvider.test.ts`×3、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/fnmusic/fnmusicProvider.test.ts`×1、`unit/mod-system/foliumExperimental.test.ts`×1、`unit/onlineMusic/omniAudioFailure.test.ts`×1、`unit/onlineMusic/providerRegistry.test.ts`×1、`unit/services/onlineAudioLevelCache.test.ts`×1、`unit/ytm/ytmUltra.test.ts`×1
+- `playback.audioQualityLevels`（5 個檔案 8 處）：`unit/ytm/ytmUltra.test.ts`×4、`unit/fnmusic/fnmusicProvider.test.ts`×1、`unit/onlineMusic/omni.test.ts`×1、`unit/services/onlineAudioLevelCache.test.ts`×1、`unit/ytm/ytmProvider.test.ts`×1
+- `playback.getAvailability`（8 個檔案 18 處）：`unit/onlineMusic/neteaseProvider.test.ts`×6、`unit/qishui/capabilities.test.ts`×4、`unit/onlineMusic/bodianProvider.test.ts`×2、`unit/qishui/explore.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/providerRegistry.test.ts`×1、`unit/onlineMusic/qqProvider.test.ts`×1、`unit/qishui/adapter.test.ts`×1
+- `lyrics.getLyrics`（10 個檔案 23 處）：`unit/ytm/ytmProvider.test.ts`×6、`unit/appleMusic/appleMusicProvider.test.ts`×3、`unit/mod-system/foliumExperimental.test.ts`×3、`unit/spotify/spotifyProvider.test.ts`×3、`unit/onlineMusic/kugouProvider.test.ts`×2、`unit/onlineMusic/omni.test.ts`×2、`unit/appleMusic/appleMusicRadio.test.ts`×1、`unit/onlineMusic/bodianProvider.test.ts`×1、`unit/onlineMusic/neteaseProvider.test.ts`×1、`unit/onlineMusic/qqProvider.test.ts`×1
+- `auth.getLoginStatus`（12 個檔案 79 處）：`unit/onlineMusic/accountRead.test.ts`×35、`unit/onlineMusic/qqProvider.test.ts`×14、`unit/onlineMusic/neteaseProvider.test.ts`×9、`unit/ytm/ytmUltra.test.ts`×5、`unit/fnmusic/fnmusicProvider.test.ts`×4、`unit/onlineMusic/kugouProvider.test.ts`×4、`unit/onlineMusic/neteaseAccountKept.test.ts`×2、`unit/ytm/ytmProvider.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`unit/onlineMusic/qqQrDiagnostics.integration.test.ts`×1、`unit/onlineMusic/qqSessionRefresh.test.ts`×1
+- `auth.logout`（10 個檔案 24 處）：`unit/onlineMusic/accountRead.test.ts`×6、`unit/onlineMusic/kugouQqSignOut.test.ts`×5、`unit/onlineMusic/qqProvider.test.ts`×3、`unit/onlineMusic/kugouProvider.test.ts`×2、`unit/ytm/ytmProvider.test.ts`×2、`unit/ytm/ytmUltra.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`unit/onlineMusic/neteaseAccountKept.test.ts`×1、`unit/onlineMusic/qqSessionRefresh.test.ts`×1
+- `auth.startLogin`（9 個檔案 23 處）：`unit/ytm/ytmProvider.test.ts`×8、`unit/onlineMusic/qqProvider.test.ts`×4、`unit/appleMusic/appleMusicProvider.test.ts`×3、`unit/onlineMusic/neteaseProvider.test.ts`×2、`unit/qishui/failure.test.ts`×2、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`unit/onlineMusic/qqQrDiagnostics.integration.test.ts`×1、`unit/spotify/spotifySetup.test.ts`×1、`unit/ytm/ytmUltra.test.ts`×1
+- `auth.createQr`（6 個檔案 7 處）：`unit/onlineMusic/neteaseProvider.test.ts`×2、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`unit/onlineMusic/kugouProvider.test.ts`×1、`unit/onlineMusic/qqProvider.test.ts`×1、`unit/onlineMusic/qqQrDiagnostics.integration.test.ts`×1、`unit/ytm/ytmProvider.test.ts`×1
+- `auth.checkLogin`（8 個檔案 33 處）：`unit/onlineMusic/qqProvider.test.ts`×13、`unit/ytm/ytmProvider.test.ts`×7、`unit/appleMusic/appleMusicProvider.test.ts`×4、`unit/onlineMusic/neteaseProvider.test.ts`×3、`unit/onlineMusic/kugouProvider.test.ts`×2、`unit/ytm/ytmUltra.test.ts`×2、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`unit/onlineMusic/qqQrDiagnostics.integration.test.ts`×1
+- `auth.cancelLogin`（5 個檔案 11 處）：`unit/ytm/ytmProvider.test.ts`×6、`unit/onlineMusic/qqProvider.test.ts`×2、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`unit/appleMusic/appleMusicProvider.test.ts`×1、`unit/onlineMusic/qqQrDiagnostics.integration.test.ts`×1
+- `auth.getLoginDiagnostics`（6 個檔案 8 處）：`unit/onlineMusic/qqProvider.test.ts`×2、`unit/qishui/failure.test.ts`×2、`dev/probes/accountBehavior/fakeAuthProviders.ts`×1、`unit/login/loginDiagnosticReport.test.ts`×1、`unit/onlineMusic/qqQrDiagnostics.integration.test.ts`×1、`unit/qishui/adapter.test.ts`×1
+- `library.getUserPlaylists`（13 個檔案 64 處）：`unit/onlineMusic/accountRead.test.ts`×24、`unit/onlineMusic/qqProvider.test.ts`×8、`unit/onlineMusic/bodianLibrary.test.ts`×6、`unit/onlineMusic/omni.test.ts`×5、`unit/onlineMusic/kugouProvider.test.ts`×4、`unit/qishui/capabilities.test.ts`×4、`unit/ytm/ytmProvider.test.ts`×4、`unit/spotify/spotifyProvider.test.ts`×3、`unit/onlineMusic/omniLikedChecks.test.ts`×2、`unit/onlineMusic/bodianAlbumPaging.test.ts`×1、`unit/onlineMusic/neteaseProvider.test.ts`×1、`unit/onlineMusic/omniAccountMoments.test.ts`×1、`unit/onlineMusic/omniLikePresses.test.ts`×1
+- `library.getLikedSongIds`（13 個檔案 66 處）：`unit/onlineMusic/accountRead.test.ts`×21、`unit/onlineMusic/kugouProvider.test.ts`×11、`unit/onlineMusic/qqProvider.test.ts`×6、`unit/onlineMusic/omniAccountMoments.test.ts`×5、`unit/spotify/spotifyProvider.test.ts`×5、`unit/ytm/ytmProvider.test.ts`×5、`unit/onlineMusic/bodianLibrary.test.ts`×3、`unit/onlineMusic/neteaseProvider.test.ts`×3、`unit/qishui/capabilities.test.ts`×3、`unit/appleMusic/appleMusicLibrarySongs.test.ts`×1、`unit/onlineMusic/omni.test.ts`×1、`unit/onlineMusic/omniLikedChecks.test.ts`×1、`unit/qishui/packagePaging.test.ts`×1
+- `library.getLikedSongCount`（8 個檔案 19 處）：`unit/onlineMusic/omniAccountMoments.test.ts`×4、`unit/spotify/spotifyProvider.test.ts`×4、`unit/onlineMusic/kugouProvider.test.ts`×3、`unit/onlineMusic/bodianLibrary.test.ts`×2、`unit/onlineMusic/neteaseProvider.test.ts`×2、`unit/onlineMusic/qqProvider.test.ts`×2、`unit/onlineMusic/accountRead.test.ts`×1、`unit/onlineMusic/omniLikedChecks.test.ts`×1
+- `library.getUserAlbums`（5 個檔案 12 處）：`unit/onlineMusic/qqProvider.test.ts`×6、`unit/onlineMusic/bodianAlbumPaging.test.ts`×2、`unit/onlineMusic/bodianLibrary.test.ts`×2、`unit/onlineMusic/kugouProvider.test.ts`×1、`unit/ytm/ytmProvider.test.ts`×1
+- `catalog.getPlaylistTracks`（12 個檔案 51 處）：`unit/onlineMusic/qqProvider.test.ts`×14、`unit/ytm/ytmProvider.test.ts`×11、`unit/spotify/spotifyProvider.test.ts`×5、`unit/appleMusic/appleMusicLibrarySongs.test.ts`×3、`unit/gridView/bodianCollectionPaging.test.ts`×3、`unit/onlineMusic/bodianProvider.test.ts`×3、`unit/onlineMusic/kugouProvider.test.ts`×3、`unit/onlineMusic/omni.test.ts`×3、`unit/qishui/packagePaging.test.ts`×3、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`dev/probes/collectionGrid.probe.tsx`×1、`unit/onlineMusic/qqLists.test.ts`×1
+- `catalog.getPlaylistDetail`（7 個檔案 17 處）：`unit/onlineMusic/qqProvider.test.ts`×8、`unit/qishui/capabilities.test.ts`×3、`unit/ytm/ytmProvider.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/bodianProvider.test.ts`×1、`unit/onlineMusic/kugouProvider.test.ts`×1、`unit/onlineMusic/qqLists.test.ts`×1
+- `catalog.getAlbumTracks`（5 個檔案 12 處）：`unit/onlineMusic/qqProvider.test.ts`×5、`unit/onlineMusic/kugouProvider.test.ts`×3、`unit/ytm/ytmProvider.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/spotify/spotifyProvider.test.ts`×1
+- `catalog.getAlbumDetail`（7 個檔案 23 處）：`unit/ytm/ytmProvider.test.ts`×9、`unit/onlineMusic/qqProvider.test.ts`×5、`unit/onlineMusic/neteaseProvider.test.ts`×4、`unit/onlineMusic/kugouProvider.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/appleMusic/appleMusicCatalog.test.ts`×1、`unit/spotify/spotifyProvider.test.ts`×1
+- `catalog.getSubscriptionStatus`（6 個檔案 14 處）：`unit/ytm/ytmProvider.test.ts`×8、`unit/onlineMusic/kugouProvider.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/omni.test.ts`×1、`unit/onlineMusic/qqProvider.test.ts`×1、`unit/spotify/spotifyProvider.test.ts`×1
+- `recommendations.getDailySongs`（5 個檔案 10 處）：`unit/onlineMusic/qqRecommendations.test.ts`×5、`unit/spotify/spotifyRecommendations.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/kugouProvider.test.ts`×1、`unit/ytm/ytmProvider.test.ts`×1
+- `recommendations.getPersonalFm`（11 個檔案 26 處）：`unit/onlineMusic/qqGuessYouLike.test.ts`×10、`unit/onlineMusic/qqRecommendations.test.ts`×6、`unit/onlineMusic/kugouProvider.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/bodianProvider.test.ts`×1、`unit/onlineMusic/omni.test.ts`×1、`unit/onlineMusic/qqTransport.test.ts`×1、`unit/qishui/fm.test.ts`×1、`unit/spotify/spotifyRecommendations.test.ts`×1、`unit/ytm/ytmProvider.test.ts`×1、`unit/ytm/ytmRecommendations.test.ts`×1
+- `recommendations.getRecommendedCollections`（12 個檔案 26 處）：`unit/onlineMusic/qqGuessYouLike.test.ts`×6、`unit/onlineMusic/qqRecommendations.test.ts`×5、`unit/onlineMusic/bodianProvider.test.ts`×3、`unit/onlineMusic/kugouProvider.test.ts`×3、`unit/ytm/ytmRecommendations.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/neteaseProvider.test.ts`×1、`unit/qishui/explore.test.ts`×1、`unit/qishui/fm.test.ts`×1、`unit/spotify/spotifyRecommendations.test.ts`×1、`unit/ytm/ytmProvider.test.ts`×1、`unit/ytm/ytmWebExplore.test.ts`×1
+- `recommendations.dislikeSong`（6 個檔案 13 處）：`unit/onlineMusic/qqRecommendations.test.ts`×8、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/kugouProvider.test.ts`×1、`unit/qishui/packagePaging.test.ts`×1、`unit/spotify/spotifyRecommendations.test.ts`×1、`unit/ytm/ytmRecommendations.test.ts`×1
+- `recommendations.getRecommendationPreferences`（5 個檔案 40 處）：`unit/recommendationPreferences/recommendationPreferencesPanel.test.ts`×14、`unit/recommendationPreferences/recommendationPreferencesStore.test.ts`×13、`unit/onlineMusic/recommendationPreferences.test.ts`×11、`unit/hooks/useCommandPaletteContext.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesEntries.test.ts`×1
+- `recommendations.saveRecommendationPreferences`（5 個檔案 40 處）：`unit/recommendationPreferences/recommendationPreferencesPanel.test.ts`×14、`unit/recommendationPreferences/recommendationPreferencesStore.test.ts`×13、`unit/onlineMusic/recommendationPreferences.test.ts`×11、`unit/hooks/useCommandPaletteContext.test.ts`×1、`unit/recommendationPreferences/recommendationPreferencesEntries.test.ts`×1
+- `explore.getFeed`（11 個檔案 112 處）：`unit/onlineMusic/neteaseExplore.test.ts`×39、`unit/ytm/ytmProvider.test.ts`×33、`unit/onlineMusic/qqExplore.test.ts`×11、`unit/spotify/spotifyProvider.test.ts`×11、`unit/ytm/ytmWebExplore.test.ts`×8、`unit/qishui/explore.test.ts`×5、`dev/probes/exploreSurface.probe.tsx`×1、`unit/onlineMusic/neteaseExploreRefresh.test.ts`×1、`unit/onlineMusic/qqProvider.test.ts`×1、`unit/spotify/spotifyRecommendations.test.ts`×1、`unit/ytm/ytmRecommendations.test.ts`×1
+- `explore.getSectionItems`（7 個檔案 28 處）：`unit/onlineMusic/neteaseExplore.test.ts`×8、`unit/qishui/explore.test.ts`×6、`unit/spotify/spotifyProvider.test.ts`×5、`unit/onlineMusic/qqExplore.test.ts`×4、`unit/ytm/ytmProvider.test.ts`×3、`dev/probes/exploreSurface.probe.tsx`×1、`unit/onlineMusic/neteaseExploreRefresh.test.ts`×1
+- `mutations.canAddToPlaylist`（5 個檔案 6 處）：`unit/onlineMusic/omni.test.ts`×2、`unit/onlineMusic/kugouProvider.test.ts`×1、`unit/qishui/capabilities.test.ts`×1、`unit/spotify/spotifyProvider.test.ts`×1、`unit/ytm/ytmProvider.test.ts`×1
+- `mutations.likeSong`（11 個檔案 48 處）：`unit/onlineMusic/kugouProvider.test.ts`×19、`unit/onlineMusic/qqMutations.test.ts`×8、`unit/onlineMusic/omni.test.ts`×4、`unit/ytm/ytmProvider.test.ts`×4、`unit/onlineMusic/accountRead.test.ts`×3、`unit/qishui/capabilities.test.ts`×3、`unit/qishui/packagePaging.test.ts`×2、`unit/spotify/spotifyProvider.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/onlineMusic/bodianMutations.test.ts`×1、`unit/onlineMusic/omniLikePresses.test.ts`×1
+- `mutations.updatePlaylistTracks`（10 個檔案 38 處）：`unit/onlineMusic/qqMutations.test.ts`×9、`unit/onlineMusic/omni.test.ts`×8、`unit/onlineMusic/bodianMutations.test.ts`×5、`unit/ytm/ytmProvider.test.ts`×5、`unit/onlineMusic/neteaseProvider.test.ts`×3、`unit/qishui/capabilities.test.ts`×3、`unit/qishui/packagePaging.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/appleMusic/appleMusicLibrarySongs.test.ts`×1、`unit/spotify/spotifyProvider.test.ts`×1
+- `mutations.subscribeAlbum`（5 個檔案 14 處）：`unit/ytm/ytmProvider.test.ts`×6、`unit/onlineMusic/qqMutations.test.ts`×4、`unit/onlineMusic/kugouProvider.test.ts`×2、`dev/probes/libraryBehavior/fakeProviders.ts`×1、`unit/spotify/spotifyProvider.test.ts`×1
 
-## 9. 迁移之后（2026-11-20）
+## 9. 遷移之後（2026-11-20）
 
-这份表是 S0 时对着迁移前的代码做的，行号和路径（`src/services/onlineMusic/<id>/`、`electron/<id>/`、`main.cjs` 与 `preload.cjs` 的平台块）指的都是那时的位置。九家现在都在 `sources/<id>/` 下，宿主里那些块已经删掉；表里的归类仍然有效，路径不再逐行改。迁移中和这份表对不上的：
+這份表是 S0 時對著遷移前的程式碼做的，行號和路徑（`src/services/onlineMusic/<id>/`、`electron/<id>/`、`main.cjs` 與 `preload.cjs` 的平臺塊）指的都是那時的位置。九家現在都在 `sources/<id>/` 下，宿主裡那些塊已經刪掉；表裡的歸類仍然有效，路徑不再逐行改。遷移中和這份表對不上的：
 
-- **成员数**：`foliumSourceMembers.test.ts` 钉的是 165 + 3。多的三个是 S6 加的 `OnlineMusicProvider.routeOf?`、`itemKinds?` 和 `OnlineExternalPlaybackProvider.mount?`（`playback.surface@1`）。
-- **歌曲 DTO**：`FoliumSourceSong` 多了可选的 `publicId`（QQ 的数字 songid，别的模组经 `folium.omni` 看到的 id）。
-- **第 6 节的设施**：迁移时补进 main 入口 `api` 的成员列在方案 §5.5 的第二张表里（分区的本地应答与拒绝权限、隐藏窗口不节流、`_media` 的一次性 key、`api.cache.legacyDir`、`api.diagnostics.snapshot` / `selfCheck`）。
-- **第 7 节第 1 条**（没被接手的外部播放不会自动重新播放）：S6 给 `surface` 路线加了按交接位置重新播放的一支；`external` 路线保持暂停。窗口交接现在先等交来那首歌自己的平台注册好（最多 10 秒）。
-- **第 7 节第 8 条**（网易云在系统临时目录的两个文件）与第 8 项设施（启用确认里的自签证书）：都还没做，见方案 §14：网易云那两个文件仍由上游写在系统临时目录、「清除数据」不删它们；飞牛的自签证书没进清单。
+- **成員數**：`foliumSourceMembers.test.ts` 釘的是 165 + 3。多的三個是 S6 加的 `OnlineMusicProvider.routeOf?`、`itemKinds?` 和 `OnlineExternalPlaybackProvider.mount?`（`playback.surface@1`）。
+- **歌曲 DTO**：`FoliumSourceSong` 多了可選的 `publicId`（QQ 的數字 songid，別的模組經 `folium.omni` 看到的 id）。
+- **第 6 節的設施**：遷移時補進 main 入口 `api` 的成員列在方案 §5.5 的第二張表裡（分割槽的本地應答與拒絕許可權、隱藏視窗不節流、`_media` 的一次性 key、`api.cache.legacyDir`、`api.diagnostics.snapshot` / `selfCheck`）。
+- **第 7 節第 1 條**（沒被接手的外部播放不會自動重新播放）：S6 給 `surface` 路線加了按交接位置重新播放的一支；`external` 路線保持暫停。視窗交接現在先等交來那首歌自己的平臺註冊好（最多 10 秒）。
+- **第 7 節第 8 條**（網易雲在系統臨時目錄的兩個檔案）與第 8 項設施（啟用確認裡的自簽證書）：都還沒做，見方案 §14：網易雲那兩個檔案仍由上游寫在系統臨時目錄、「清除資料」不刪它們；飛牛的自簽證書沒進清單。

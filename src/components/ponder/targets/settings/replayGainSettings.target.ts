@@ -3,14 +3,14 @@ import { settingsPanel, settingsRegion } from './settingsSectionShared';
 import type { PonderAnchorSource, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/settings/replayGainSettings.target.ts
-// 设置 · 播放控制 · 声音与设备里的 ReplayGain 那一行（音频增益）。
+// 設定 · 播放控制 · 聲音與裝置裡的 ReplayGain 那一行（音訊增益）。
 //
-// 值得单独讲的理由不是这三个选项难懂，而是它在应用里有两处入口：这里，和控制面板
-// 来源页上那一小块同名控件。两处读写的是 usePlaybackStore 上同一个 replayGainMode，
-// 改一处两处都变 —— 而界面上没有任何地方提过另一处的存在。
+// 值得單獨講的理由不是這三個選項難懂，而是它在應用裡有兩處入口：這裡，和控制面板
+// 來源頁上那一小塊同名控制元件。兩處讀寫的是 usePlaybackStore 上同一個 replayGainMode，
+// 改一處兩處都變 —— 而介面上沒有任何地方提過另一處的存在。
 //
-// 来源页那一处还多一行这首歌自己的 T / A 分贝：模式选好了却没生效，多半是这首歌
-// 压根没带增益标签，而只有那一行看得出来。
+// 來源頁那一處還多一行這首歌自己的 T / A 分貝：模式選好了卻沒生效，多半是這首歌
+// 壓根沒帶增益標籤，而只有那一行看得出來。
 
 const anchors = {
     panel: settingsPanel('replay-gain-settings', 'ponder.anchors.replayGain.panel', { top: 0.3, width: 0.42, height: 0.24 }),
@@ -22,7 +22,7 @@ const anchors = {
     panelModes: { kind: 'relative', from: 'panelTab', rect: G.panelModes, role: 'region', labelKey: 'ponder.anchors.replayGain.panelModes' },
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：三个选项各是什么。 */
+/** 第一章：三個選項各是什麼。 */
 const modes: PonderSceneScript = {
     id: 'replay-gain-modes',
     titleKey: 'ponder.scenes.replayGainModes',
@@ -53,7 +53,7 @@ const modes: PonderSceneScript = {
     ],
 };
 
-/** 第二章：来源页上那一处是同一个值，而且它还看得出这首歌有没有增益标签。 */
+/** 第二章：來源頁上那一處是同一個值，而且它還看得出這首歌有沒有增益標籤。 */
 const mirrored: PonderSceneScript = {
     id: 'replay-gain-mirrored',
     titleKey: 'ponder.scenes.replayGainMirrored',

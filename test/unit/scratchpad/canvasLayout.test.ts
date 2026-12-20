@@ -14,7 +14,7 @@ import {
 } from '@/components/app/scratchpad/canvasLayout';
 
 // test/unit/scratchpad/canvasLayout.test.ts
-// 速记簿画布的几何：列数、格子位置、松手的吸附序号、拖动中的让位、框选碰撞。
+// 速記簿畫布的幾何：列數、格子位置、鬆手的吸附序號、拖動中的讓位、框選碰撞。
 
 const STEP_X = CARD_WIDTH + CARD_GAP;
 const STEP_Y = CARD_HEIGHT + CARD_GAP;
@@ -52,7 +52,7 @@ describe('dropIndexAt', () => {
 describe('previewSlots', () => {
     it('opens a gap at the drop index as wide as the moving cards', () => {
         const slots = previewSlots(['a', 'b', 'c', 'd', 'e'], new Set(['b', 'd']), 1);
-        // 剩下 a c e，在 1 处空出两格：a→0，c→3，e→4
+        // 剩下 a c e，在 1 處空出兩格：a→0，c→3，e→4
         expect([...slots]).toEqual([['a', 0], ['c', 3], ['e', 4]]);
     });
 

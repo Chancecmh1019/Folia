@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ProviderAccountSummary } from '@/types/onlineMusic';
 
 // test/unit/search/searchSources.test.ts
-// 搜索页的来源：当前平台总在最前；其余在线平台只列已登录的和不需要登录的（未配置的不列）；本地有歌才列，
+// 搜尋頁的來源：當前平臺總在最前；其餘線上平臺只列已登入的和不需要登入的（未配置的不列）；本地有歌才列，
 // Navidrome 配好了才列。
 
 // The hook beside the rule reads the Navidrome switch at import; the rule itself is pure.

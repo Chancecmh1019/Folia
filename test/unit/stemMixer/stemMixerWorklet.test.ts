@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
 // test/unit/stemMixer/stemMixerWorklet.test.ts
-// 分轨调音台的 worklet（services/stemMixer/stemMixer.worklet.ts）：输入就是元素的声音。四个强度都是 1.0×、
-// 没有块的地方都原样透传；人声 0 时是原曲减人声；走出有块的地方之前就交叉回输入、换歌和跳转都经输入交叉，
-// 不跳变、不留空白；强度高于 1.0× 时不超满幅。多数在 44.1 kHz 下跑（不插值），另有一个 48 kHz 的跨块插值。
+// 分軌調音臺的 worklet（services/stemMixer/stemMixer.worklet.ts）：輸入就是元素的聲音。四個強度都是 1.0×、
+// 沒有塊的地方都原樣透傳；人聲 0 時是原曲減人聲；走出有塊的地方之前就交叉回輸入、換歌和跳轉都經輸入交叉，
+// 不跳變、不留空白；強度高於 1.0× 時不超滿幅。多數在 44.1 kHz 下跑（不插值），另有一個 48 kHz 的跨塊插值。
 
 type Processor = {
     port: { onmessage: ((event: { data: unknown }) => void) | null; postMessage: (message: unknown) => void };
@@ -23,16 +23,16 @@ beforeAll(async () => {
 });
 
 const N = 8192;
-/** 元素的声音（浮点），块里按 ±2 满幅存成 Int16。 */
+/** 元素的聲音（浮點），塊裡按 ±2 滿幅存成 Int16。 */
 const fL = (i: number) => 0.5 * Math.sin(i * 0.05);
 const fR = (i: number) => 0.5 * Math.cos(i * 0.03);
 const store = (f: (i: number) => number, k = 1, from = 0, to = N) => Int16Array.from({ length: to - from }, (_, i) => Math.round(f(from + i) * k * (32767 / 2)));
-/** 鼓 0.4、贝斯 0.3、人声 0.1 的份额（其他 0.2）。 */
+/** 鼓 0.4、貝斯 0.3、人聲 0.1 的份額（其他 0.2）。 */
 const chunk = (from = 0, to = N) => ({ from, to, data: [1, 0.4, 0.3, 0.1].flatMap(k => [store(fL, k, from, to), store(fR, k, from, to)]) });
 
 interface Run { L: number[]; R: number[]; inL: number[]; send: (data: unknown) => void; step: (quanta: number) => void }
 
-/** 一个 processor，元素从第 0 个采样起放（`media(q)` 答第 q 个 quantum 元素在哪；默认跟着走）。 */
+/** 一個 processor，元素從第 0 個取樣起放（`media(q)` 答第 q 個 quantum 元素在哪；預設跟著走）。 */
 const start = (gains: number[], { chunks = [chunk()], media = (q: number) => q * 128, silent = false } = {}): Run => {
     const g = globalThis as Record<string, unknown>;
     g.currentTime = 0;
@@ -60,7 +60,7 @@ const start = (gains: number[], { chunks = [chunk()], media = (q: number) => q *
     return run;
 };
 
-/** 相邻两个采样之差的最大值：fL 本身最多差 0.025。 */
+/** 相鄰兩個取樣之差的最大值：fL 本身最多差 0.025。 */
 const maxStep = (xs: number[]) => xs.slice(1).reduce((m, v, i) => Math.max(m, Math.abs(v - xs[i])), 0);
 
 describe('stem mixer worklet', () => {

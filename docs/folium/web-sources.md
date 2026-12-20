@@ -25,7 +25,7 @@ export const locales = { en: { /* ... */ } };
 export function createSource(env) { /* FoliumSourceDef or FoliumSourceDef[] */ }
 ```
 
-`manifest` 與桌面 `mod.json` 相容；需含 `id`、`name`、`version` 以及至少一項 `sources`。模組 ID 格式為 `[a-z0-9][a-z0-9-]*`；音源 ID 格式為 `[A-Za-z0-9][A-Za-z0-9_-]{0,63}`，使用它本身，不加模組前綴。音源名稱可用字串或語言對照表，可選 `requires`、`keepForMatching`。語言表不會自動把簡體中文轉為繁體中文。
+`manifest` 與桌面 `mod.json` 相容；需含 `id`、`name`、`version` 以及至少一項 `sources`。模組 ID 格式為 `[a-z0-9][a-z0-9-]*`；音源 ID 格式為 `[A-Za-z0-9][A-Za-z0-9_-]{0,63}`，使用它本身，不加模組前綴。音源名稱可用字串或語言對照表，可選 `requires`、`keepForMatching`。請分別提供各語言的資源檔。
 
 `createSource(env)` 可回傳一個定義或一組定義，每個 ID 都須在清單內。一個定義不合格時，同一模組的音源都不登錄。`env` 提供 `modId`、`text`、`translate`、`error`、`isPureMusicText`、`pageStore`、`folium` 及 `web.apiBase`；網頁沒有桌面主程序，`env.call` 不可用。
 
@@ -37,7 +37,7 @@ export function createSource(env) { /* FoliumSourceDef or FoliumSourceDef[] */ }
 
 模組應自帶依賴。HTTPS 網站請使用 HTTPS 模組；跨來源時，模組與後端都須允許網站來源，模組也須回傳 JavaScript MIME 類型。若站點設有 CSP，僅在 `script-src` 與 `connect-src` 加入實際需要的來源。不要把 ZIP 或強制下載附件當成 ES 模組網址。
 
-外部 ES 模組在網頁自身的執行環境中運作，能存取該網頁可讀的本機儲存資料；並非桌面沙盒。只載入你已審查、信任的模組，且不要把任何金鑰放到前端建置變數。
+外部 ES 模組在網頁自身的執行環境中運作，能存取該網頁可讀的本機儲存資料；並非桌面沙盒。只載入您已審查、信任的模組，且不要把任何金鑰放到前端建置變數。
 
 ## 匿名歌詞備援
 

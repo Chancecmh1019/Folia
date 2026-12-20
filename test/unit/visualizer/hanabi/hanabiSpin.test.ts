@@ -3,8 +3,8 @@ import { buildTimeline, planSpin, type TimelineShot } from '@/components/visuali
 import { createVisualizerRng } from '@/components/visualizer/visualizerSeedHash';
 
 // test/unit/visualizer/hanabi/hanabiSpin.test.ts
-// 花火的世界旋转：贯穿整个单元一直在转——镜头内慢转、镜头边界加速转过大角度，位置与角速度都连续；
-// 同一方向时没有停住的阶段，换向时只在一瞬间过零；镜头中点时正好转到这个镜头自己的角度（字是正的）。
+// 花火的世界旋轉：貫穿整個單元一直在轉——鏡頭內慢轉、鏡頭邊界加速轉過大角度，位置與角速度都連續；
+// 同一方向時沒有停住的階段，換向時只在一瞬間過零；鏡頭中點時正好轉到這個鏡頭自己的角度（字是正的）。
 
 const shots: TimelineShot[] = Array.from({ length: 6 }, (_, index) => ({
     startTime: index * 3,
@@ -28,7 +28,7 @@ const build = (directions: number[]) => {
 
 const FRAME = 1 / 120;
 
-/** 逐帧的角速度（弧度 / 秒）。 */
+/** 逐幀的角速度（弧度 / 秒）。 */
 const velocities = (spin: (time: number) => number) => {
     const out: number[] = [];
     for (let time = 0.05; time < 17.95; time += FRAME) out.push((spin(time + FRAME) - spin(time)) / FRAME);
@@ -36,8 +36,8 @@ const velocities = (spin: (time: number) => number) => {
 };
 
 /**
- * 加速度连续：取样足够密时，相邻两个取样的加速度差也足够小（跳变不管取样多密都还在）。
- * 1/2000 秒取样时，连续的曲线相邻差 = 加加速度 × 步长，远小于 0.1；原来的跳变是 2–4。
+ * 加速度連續：取樣足夠密時，相鄰兩個取樣的加速度差也足夠小（跳變不管取樣多密都還在）。
+ * 1/2000 秒取樣時，連續的曲線相鄰差 = 加加速度 × 步長，遠小於 0.1；原來的跳變是 2–4。
  */
 const expectContinuousAcceleration = (value: (time: number) => number) => {
     const step = 1 / 2000;
@@ -68,19 +68,19 @@ describe('花火的世界旋转', () => {
         const { timeline } = build([1, 1, 1, 1, 1, 1]);
         const speeds = velocities(timeline.spin);
         expect(Math.min(...speeds)).toBeGreaterThan(0.12 * 0.9);
-        // 边界的快转比镜头内的慢转快得多。
+        // 邊界的快轉比鏡頭內的慢轉快得多。
         expect(Math.max(...speeds)).toBeGreaterThan(0.12 * 5);
     });
 
     it('慢转与快转之间角加速度也连续：没有一脚油门、一脚刹车', () => {
-        // 回归：边界窗口原来用三次 Hermite 接慢转，速度接上了，但窗口两端角加速度从 0 一下跳到约 5 弧度 / 秒²。
+        // 迴歸：邊界視窗原來用三次 Hermite 接慢轉，速度接上了，但視窗兩端角加速度從 0 一下跳到約 5 弧度 / 秒²。
         for (const directions of [[1, 1, 1, 1, 1, 1], [1, -1, -1, 1, 1, -1]]) {
             expectContinuousAcceleration(build(directions).timeline.spin);
         }
     });
 
     it('上升与推近在窗口里也是加速度连续的', () => {
-        // 回归：上升窗口原来用 easeInOutCubic，窗口正中加速度从 +12 一下翻到 −12（速度曲线是个尖顶）。
+        // 迴歸：上升視窗原來用 easeInOutCubic，視窗正中加速度從 +12 一下翻到 −12（速度曲線是個尖頂）。
         const { timeline } = build([1, 1, 1, 1, 1, 1]);
         expectContinuousAcceleration(time => timeline.rise(time) / 720);
         expectContinuousAcceleration(time => timeline.camera(time).scale);
@@ -102,7 +102,7 @@ describe('花火的世界旋转', () => {
             run = Math.abs(speed) < 0.05 ? run + 1 : 0;
             longest = Math.max(longest, run);
         });
-        // 慢于 0.05 弧度 / 秒（约 3°/秒）的连续时间不超过 0.12 秒（几帧）：换向是平滑地减速再反过来，不是一下翻过去。
+        // 慢於 0.05 弧度 / 秒（約 3°/秒）的連續時間不超過 0.12 秒（幾幀）：換向是平滑地減速再反過來，不是一下翻過去。
         expect(longest * FRAME).toBeLessThan(0.12);
     });
 
@@ -118,7 +118,7 @@ describe('花火一个单元的旋转安排', () => {
     it('镜头内转得看得出来，边界在慢转之外再甩一个大角度', () => {
         const { angles, drift } = planSpin(DURATIONS, { amount: 1, direction: 1, random: createVisualizerRng('plan') });
         DURATIONS.forEach((duration, index) => {
-            // 约 11°/秒，长镜头慢一些，但一个镜头里慢转也至少转二十度上下。
+            // 約 11°/秒，長鏡頭慢一些，但一個鏡頭裡慢轉也至少轉二十度上下。
             expect(Math.abs(drift[index]!)).toBeLessThanOrEqual(0.2 + 1e-9);
             expect(Math.abs(drift[index]!) * duration).toBeGreaterThan(0.33);
             if (index === 0) return;

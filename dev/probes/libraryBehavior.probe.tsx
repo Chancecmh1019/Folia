@@ -12,21 +12,21 @@ import { usePaletteTypingStandIn } from './paletteTypingStandIn';
 // dev/probes/libraryBehavior.probe.tsx
 
 /**
- * 集合详情的行为回归探针：挂真实的 GridViewOverlayHost（真实 GridView、导航 store、morph、命令
- * surface 注册），数据来自两个内存假 provider、本地曲库 fixture 和 Navidrome 垫片。
+ * 集合詳情的行為迴歸探針：掛真實的 GridViewOverlayHost（真實 GridView、導航 store、morph、命令
+ * surface 註冊），資料來自兩個記憶體假 provider、本地曲庫 fixture 和 Navidrome 墊片。
  *
- * 它是重构期间的回归闸门：test/component/libraryBehavior.spec.ts 通过 window.__libraryProbe 驱动它，
- * 断言请求账、回调账和 surface 状态，而不是像素。手动点检时左侧面板能做同样的事。
+ * 它是重構期間的迴歸閘門：test/component/libraryBehavior.spec.ts 通過 window.__libraryProbe 驅動它，
+ * 斷言請求賬、回撥賬和 surface 狀態，而不是畫素。手動點檢時左側面板能做同樣的事。
  *
- * 宿主区域套了一层 transform：GridView 是 `fixed inset-0`，transform 让它以这块区域为包含块，
- * 不会盖住左侧面板。
+ * 宿主區域套了一層 transform：GridView 是 `fixed inset-0`，transform 讓它以這塊區域為包含塊，
+ * 不會蓋住左側面板。
  */
 const LibraryBehaviorProbe: React.FC = () => {
     const harness = useLibraryProbeHarness();
-    // 墙上打字交给 bravais 缝里的过滤输入位（命令面板那一支的替身，见 paletteTypingStandIn）。
+    // 牆上打字交給 bravais 縫裡的過濾輸入位（命令面板那一支的替身，見 paletteTypingStandIn）。
     usePaletteTypingStandIn();
 
-    // 手动点检的直达：?suite=bravais&artist=artist-main 在就绪后切 suite、打开那个歌手页（与 window.__libraryProbe 同一条路）。
+    // 手動點檢的直達：?suite=bravais&artist=artist-main 在就緒後切 suite、開啟那個歌手頁（與 window.__libraryProbe 同一條路）。
     const ready = harness.ready;
     useEffect(() => {
         if (!ready) return undefined;

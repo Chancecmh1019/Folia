@@ -5,8 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { updatePaperShaderUniforms, type PaperShaderMount } from '@/utils/paperShaderUniforms';
 
 // test/unit/utils/paperShaderUniforms.test.ts
-// updatePaperShaderUniforms 依赖 paper-shaders 的 setUniformValues（类型声明里是 private）。
-// 升级 paper-shaders 时如果它被改名或删掉，这里先失败，提醒去看 utils/paperShaderUniforms.ts。
+// updatePaperShaderUniforms 依賴 paper-shaders 的 setUniformValues（型別聲明裡是 private）。
+// 升級 paper-shaders 時如果它被改名或刪掉，這裡先失敗，提醒去看 utils/paperShaderUniforms.ts。
 
 const fakeMount = () => {
     const mount = {

@@ -4,14 +4,14 @@ import { createWallReflowCurve } from '../../../components/wall/wallReflowMotion
 import { BRAVAIS_METRICS } from './bravaisConstants';
 
 // src/library/suites/bravais/bravaisReflowMotion.ts
-// 聚焦卡块内让位的缓动与时长：和 Lattice 展开海报同一条弹簧（components/wall/wallReflowMotion，2026-10-08 起；之前是
-// 带回弹的 cubic-bezier(0.2, 0.9, 0.25, 1.08)、500ms），不过冲；时长取弹簧把整块宽度的位移走到静止的时刻。
-// 2026-10-09 起让位不再是外框上的 CSS 过渡，由 useBravaisReflowDriver 按这条缓动逐帧写外框与透光底板（同一帧，
-// 不会错开）。
+// 聚焦卡塊內讓位的緩動與時長：和 Lattice 展開海報同一條彈簧（components/wall/wallReflowMotion，2026-10-08 起；之前是
+// 帶回彈的 cubic-bezier(0.2, 0.9, 0.25, 1.08)、500ms），不過沖；時長取彈簧把整塊寬度的位移走到靜止的時刻。
+// 2026-10-09 起讓位不再是外框上的 CSS 過渡，由 useBravaisReflowDriver 按這條緩動逐幀寫外框與透光底板（同一幀，
+// 不會錯開）。
 
-/** 让位曲线：Lattice 的让位弹簧，以一整块的宽度（块内任何位移都不超过它）为准采样。 */
+/** 讓位曲線：Lattice 的讓位彈簧，以一整塊的寬度（塊內任何位移都不超過它）為準取樣。 */
 const REFLOW_CURVE = createWallReflowCurve(BLOCK_COLS * getPitch(BRAVAIS_METRICS) - BRAVAIS_METRICS.gap);
-/** 聚焦卡块内让位的时长（毫秒）。 */
+/** 聚焦卡塊內讓位的時長（毫秒）。 */
 export const BRAVAIS_REFLOW_MS = REFLOW_CURVE.durationMs;
-/** 让位的缓动（归一化进度 → 归一化位移，单调、不过冲）。 */
+/** 讓位的緩動（歸一化進度 → 歸一化位移，單調、不過沖）。 */
 export const bravaisReflowEase = REFLOW_CURVE.ease;

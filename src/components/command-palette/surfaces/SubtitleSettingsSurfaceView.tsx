@@ -78,7 +78,7 @@ export default function SubtitleSettingsSurfaceView({ isDaylight, theme, onOpenM
                             <Toggle checked={subtitles.blursUpcoming} onChange={subtitles.setBlursUpcoming} />
                         </Row>
                     </Reveal>
-                    {/* Same range and step as the lyric style window's 字幕缩放; it also sizes the 副字幕 below. */}
+                    {/* Same range and step as the lyric style window's 字幕縮放; it also sizes the 副字幕 below. */}
                     <SliderRow
                         label={t('options.subtitleFontScale')}
                         value={subtitles.fontScale}

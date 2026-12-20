@@ -7,22 +7,22 @@ import path from 'node:path';
 // test/manual/hifiMpvSmoke.mjs
 
 /**
- * 用真的 mpv 跑一遍 HiFi 主进程那几块（electron/hifi/mpvSession.cjs + sourceBridge.cjs），不起 Electron：
- * 渲染端换成进程内的假实现，按 sourceKey 直接从磁盘读字节回给来源桥；输出用 --ao=null，不出声。
+ * 用真的 mpv 跑一遍 HiFi 主程序那幾塊（electron/hifi/mpvSession.cjs + sourceBridge.cjs），不起 Electron：
+ * 渲染端換成程序內的假實現，按 sourceKey 直接從磁碟讀位元組回給來源橋；輸出用 --ao=null，不出聲。
  *
- * 走一遍：载入 → 等到在放 → 看时钟节流 → 跳转 → 暂停 / 继续 → stop（输出关掉）→ 无缝接下一首（第一首没有 ended，
- * 两首格式不同时输出按新格式重开，上一首的令牌撤掉）→ 新的载入（replace）丢掉预载项 → clearNext 撤掉预载项、第一首照常放到底
- * → clearNext 和换曲撞在一起（把 playlist-remove 压住 1.5 秒）→ 短文件放到底（ended，之后预载被拒）→ 暂停着载入到末尾再按播放（从头放）
- * → 设备表里没有的设备留在 auto → 源读不出时的错误码 → 源在播放途中断掉（报错而不是 ended）→ killSync 之后不再拉起；
- * 每步打印 HifiEngineState 里的 audioParams / audioOutParams / track。
+ * 走一遍：載入 → 等到在放 → 看時鐘節流 → 跳轉 → 暫停 / 繼續 → stop（輸出關掉）→ 無縫接下一首（第一首沒有 ended，
+ * 兩首格式不同時輸出按新格式重開，上一首的令牌撤掉）→ 新的載入（replace）丟掉預載項 → clearNext 撤掉預載項、第一首照常放到底
+ * → clearNext 和換曲撞在一起（把 playlist-remove 壓住 1.5 秒）→ 短檔案放到底（ended，之後預載被拒）→ 暫停著載入到末尾再按播放（從頭放）
+ * → 裝置表裡沒有的裝置留在 auto → 源讀不出時的錯誤碼 → 源在播放途中斷掉（報錯而不是 ended）→ killSync 之後不再拉起；
+ * 每步列印 HifiEngineState 裡的 audioParams / audioOutParams / track。
  *
  * 用法：
  *   node test/manual/hifiMpvSmoke.mjs <第一首，如 44.1k/16 FLAC> <第二首，如 96k/24 FLAC 或 DSD64 .dsf> [--mpv /usr/bin/mpv] [--output]
- * 两首格式不同（采样率不同）时才看得出换曲时输出重开。
- * --output：不用 --ao=null，走系统的默认输出（会出声，配静音文件用），独占开着。Linux 上有 pactl 时核对 mpv 的流
- * 没被标成独占（node.exclusive）：PipeWire 上独占的流在声卡已经连着别的流时连不上，mpv 会丢帧快进到结尾。
+ * 兩首格式不同（取樣率不同）時才看得出換曲時輸出重開。
+ * --output：不用 --ao=null，走系統的預設輸出（會出聲，配靜音檔案用），獨佔開著。Linux 上有 pactl 時核對 mpv 的流
+ * 沒被標成獨佔（node.exclusive）：PipeWire 上獨佔的流在音效卡已經連著別的流時連不上，mpv 會丟幀快進到結尾。
  *
- * 退出码 0 表示每一步都符合预期；不符合的步骤打 FAIL 并以 1 退出。
+ * 退出碼 0 表示每一步都符合預期；不符合的步驟打 FAIL 並以 1 退出。
  */
 
 const require = createRequire(import.meta.url);
@@ -63,8 +63,8 @@ const check = (ok, what) => {
 };
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-// 假渲染端：sourceKey → 磁盘上的文件。未登记的 key 回 unknown-source，标成坏的 key 回 failed，
-// 设了断点的 key 读到那个字节以后回 failed（源在播放途中断掉）。
+// 假渲染端：sourceKey → 磁碟上的檔案。未登記的 key 回 unknown-source，標成壞的 key 回 failed，
+// 設了斷點的 key 讀到那個位元組以後回 failed（源在播放途中斷掉）。
 const registeredFiles = new Map();
 const brokenKeys = new Set();
 const failFromOffset = new Map();
@@ -83,9 +83,9 @@ const requestRead = async (_ownerId, { sourceKey, offset, length }) => {
     }
 };
 const quiet = () => {};
-// 块小一点，源中途断掉那一步才断在文件中间。
+// 塊小一點，源中途斷掉那一步才斷在檔案中間。
 const bridge = createSourceBridge({ requestRead, chunkSize: 64 * 1024, unknownSourceGiveUpMs: 600, logInfo: quiet });
-// 每个 sourceKey 在桥上的地址：令牌撤掉以后这个地址回 404。
+// 每個 sourceKey 在橋上的地址：令牌撤掉以後這個地址回 404。
 const bridgeUrls = new Map();
 const registerLocal = bridge.registerLocal;
 bridge.registerLocal = (source) => {
@@ -100,7 +100,7 @@ const bridgeStatus = async (sourceKey) => {
     return response.status;
 };
 
-// 会话用的 IPC 客户端：留一份给脚本直接问 mpv（播放列表），playlist-remove 可以压住一会儿，让 clearNext 和换曲撞在一起。
+// 會話用的 IPC 客戶端：留一份給指令碼直接問 mpv（播放列表），playlist-remove 可以壓住一會兒，讓 clearNext 和換曲撞在一起。
 let mpvClient = null;
 let holdPlaylistRemoveMs = 0;
 const createIpcClient = (options) => {
@@ -200,8 +200,8 @@ const printFormat = (label, state) => {
     console.log(`         durationSec ${state.durationSec} currentAo ${state.currentAo} device ${state.audioDevice} volume ${state.volume} exclusive ${state.exclusive} spdif ${state.spdif}`);
 };
 
-// PulseAudio 兼容层里 mpv 的流（Sink Input）各自的属性块；没有 pactl 时为 null。PipeWire 不总给 mpv 的流记进程号，
-// 按应用名认：mpvSession 用 --audio-client-name 起 mpv（mpvArgs.cjs 的 AUDIO_CLIENT_NAME），pactl 把它列成 application.name。
+// PulseAudio 相容層裡 mpv 的流（Sink Input）各自的屬性塊；沒有 pactl 時為 null。PipeWire 不總給 mpv 的流記程序號，
+// 按應用名認：mpvSession 用 --audio-client-name 起 mpv（mpvArgs.cjs 的 AUDIO_CLIENT_NAME），pactl 把它列成 application.name。
 const mpvSinkInputs = () => {
     const listed = spawnSync('pactl', ['list', 'sink-inputs'], { encoding: 'utf8', timeout: 5000 });
     if (listed.status !== 0 || typeof listed.stdout !== 'string') return null;
@@ -291,11 +291,11 @@ try {
     const firstQueuedClock = clockLog.find(update => update.trackKey === queued.trackKey);
     check(firstQueuedClock?.reason === 'load' && firstQueuedClock.positionSec < 0.1,
         `the first clock of the queued track is a load at 0 (${firstQueuedClock ? `${firstQueuedClock.reason} ${firstQueuedClock.positionSec.toFixed(3)}` : 'none'})`);
-    // start-file 在上一首解码完时就到，那时输出里还缓冲着它最后几百毫秒（mpv 换格式前先把它放完）：换曲比听到的早这么多。
+    // start-file 在上一首解碼完時就到，那時輸出裡還緩衝著它最後幾百毫秒（mpv 換格式前先把它放完）：換曲比聽到的早這麼多。
     const switchedAfterSec = (Date.now() - preloadedAt) / 1000;
     check(switchedAfterSec >= remainingSec - 0.6 && switchedAfterSec <= remainingSec + 0.6,
         `the switch comes at the first track's end, not at the preload (${remainingSec.toFixed(2)} s left, switched after ${switchedAfterSec.toFixed(2)} s)`);
-    // 换格式（如 44.1k → 96k，或换到 DSD）时 mpv 要重开输出，track-list 的回复会晚几百毫秒。
+    // 換格式（如 44.1k → 96k，或換到 DSD）時 mpv 要重開輸出，track-list 的回覆會晚幾百毫秒。
     await waitForState(state => state.trackKey === queued.trackKey && state.track !== null
         && state.audioOutParams?.samplerate === state.audioParams?.samplerate, 'second format', 4000);
     printFormat('second track format (after gapless switch)', lastState);
@@ -367,7 +367,7 @@ try {
     const lateQueue = await session.preloadNext(requestFor(first), { ownerId: 1 });
     check(lateQueue === false, 'preloadNext after the end answers false (the renderer loads normally)');
 
-    // 窗口重建或交接后恢复出来的位置等于时长：mpv 暂停着载入到末尾，放开后马上又停下，却不推 eof-reached。
+    // 視窗重建或交接後恢復出來的位置等於時長：mpv 暫停著載入到末尾，放開後馬上又停下，卻不推 eof-reached。
     const endSec = ended.durationSec ?? 4;
     console.log(`${stamp()} --- play a song loaded paused at its end (${endSec.toFixed(3)} s)`);
     const atEnd = requestFor(second, { startSec: endSec, paused: true });
@@ -375,14 +375,14 @@ try {
     check(atEndLoad.ok === true, `load paused at the end resolves ok (${atEndLoad.ok ? atEndLoad.state.status : atEndLoad.errorCode})`);
     await sleep(300);
     await session.play();
-    // 会话认出停在了末尾就从头放；没认出来，mpv 放开后又停下时按放完报（渲染端换下一首）。不能停在“暂停”。
+    // 會話認出停在了末尾就從頭放；沒認出來，mpv 放開後又停下時按放完報（渲染端換下一首）。不能停在“暫停”。
     const replayed = await waitForState(state => state.trackKey === atEnd.trackKey
         && ((state.status === 'playing' && state.positionSec < 1) || state.status === 'ended'), 'playing from the top or ended', 4000);
     check(replayed.status === 'playing' || replayed.status === 'ended',
         `play at the end does not get stuck paused (${replayed.status} at ${replayed.positionSec.toFixed(2)})`);
     if (replayed.status === 'playing') {
         await sleep(500);
-        // 位置只随时钟推，状态里的不跟着走：看快照。
+        // 位置只隨時鐘推，狀態裡的不跟著走：看快照。
         const later = session.getSnapshot();
         check(later.status === 'playing' && later.positionSec > 0.1, `and keeps playing from the top (${later.status} at ${later.positionSec.toFixed(2)})`);
     }
@@ -409,7 +409,7 @@ try {
     const unknownLoad = await session.load(unknown, { ownerId: 1 });
     check(unknownLoad.ok === false, `unknown source fails with ${unknownLoad.ok ? 'ok' : unknownLoad.errorCode}`);
 
-    // 断在大的那个文件里：一个几十 KB 的短文件在第一块里就读完了，断不到中间。
+    // 斷在大的那個檔案裡：一個幾十 KB 的短檔案在第一塊裡就讀完了，斷不到中間。
     const midwayFile = statSync(first).size >= statSync(second).size ? first : second;
     const breakAt = Math.min(256 * 1024, Math.floor(statSync(midwayFile).size / 3));
     console.log(`${stamp()} --- source that breaks off mid-play: ${path.basename(midwayFile)} fails from byte ${breakAt}`);
@@ -420,7 +420,7 @@ try {
     clockLog.length = 0;
     const midwayLoad = await session.load(midway, { ownerId: 1 });
     check(midwayLoad.ok === true, 'mid-play failure: the load itself resolves ok');
-    // ffmpeg 会重连几次（约 1 s、3 s、7 s）才放弃。
+    // ffmpeg 會重連幾次（約 1 s、3 s、7 s）才放棄。
     const brokeOff = await waitForState(state => state.trackKey === midway.trackKey && state.status === 'error', 'error after the source broke off', 25000);
     const midwayError = errorLog.find(event => event.trackKey === midway.trackKey);
     check(midwayError?.code === 'SOURCE_UNREACHABLE' && midwayError.fatal === true,

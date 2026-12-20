@@ -3,14 +3,14 @@ import { isQqError, qqError, qqTextKey } from './qqEnv';
 import { requestQq } from './qqTransport';
 
 // sources/qq/core/qqPreferences.ts
-// QQ 账号上的「我的音乐偏好」（qq-music-api 3.3.6 的 /user/recommendation-preferences 与 /update）。
-// 私人 FM 和每日 30 首共用这一份，所以说明行写「会影响所有推荐的歌」。分数换算只在这里：
-// 歌曲熟悉度、音乐情绪是三选一，分数 25／50／75；其余各项是比例，1–99，离 50 不到 5 就算 50（和官方页一样）。
-// 重置是把各项拉回 50，面板只交改了的项，后端按现有顺序把整份写一次、再读回确认。
+// QQ 賬號上的「我的音樂偏好」（qq-music-api 3.3.6 的 /user/recommendation-preferences 與 /update）。
+// 私人 FM 和每日 30 首共用這一份，所以說明行寫「會影響所有推薦的歌」。分數換算只在這裡：
+// 歌曲熟悉度、音樂情緒是三選一，分數 25／50／75；其餘各項是比例，1–99，離 50 不到 5 就算 50（和官方頁一樣）。
+// 重置是把各項拉回 50，面板只交改了的項，後端按現有順序把整份寫一次、再讀回確認。
 
 type ChoiceOption = { name: string; words: string };
 
-/** 三选一的两项：低、中、高三档的名字（分数依次是 25、50、75），`words` 是官方页的字。 */
+/** 三選一的兩項：低、中、高三檔的名字（分數依次是 25、50、75），`words` 是官方頁的字。 */
 const CHOICES: Readonly<Record<string, { name: string; options: readonly [ChoiceOption, ChoiceOption, ChoiceOption] }>> = {
     10008: {
         name: 'familiarity',
@@ -31,7 +31,7 @@ const CHOICES: Readonly<Record<string, { name: string; options: readonly [Choice
 };
 const CHOICE_SCORES = ['25', '50', '75'] as const;
 
-/** 比例项的名字；不在这里的 key 用后端给的名字。 */
+/** 比例項的名字；不在這裡的 key 用後端給的名字。 */
 const RATIO_NAMES: Readonly<Record<string, string>> = {
     10010: 'coverLive',
     10007: 'instrumental',
@@ -55,7 +55,7 @@ const labelOf = (name: string | undefined, fallback: string): FoliumText => (
     name ? qqTextKey(`preferences.${name}`) : fallback
 );
 
-/** 三选一读到的分数不一定正好是 25／50／75：按在 50 的哪一边归到那一档。 */
+/** 三選一讀到的分數不一定正好是 25／50／75：按在 50 的哪一邊歸到那一檔。 */
 const choiceScoreOf = (score: number): string => (
     score < DEFAULT_SCORE ? CHOICE_SCORES[0] : score > DEFAULT_SCORE ? CHOICE_SCORES[2] : CHOICE_SCORES[1]
 );
@@ -87,13 +87,13 @@ const itemOf = (key: string, name: string, score: number): FoliumSourcePreferenc
     };
 };
 
-/** 读账号的偏好，照后端给的顺序；缺字段的项不要。 */
+/** 讀賬號的偏好，照後端給的順序；缺欄位的項不要。 */
 export const getQqRecommendationPreferences = async (): Promise<FoliumSourcePreferences> => {
     let answer: { profiles?: unknown };
     try {
         answer = await requestQq<{ profiles?: unknown }>('user_recommendation_preferences');
     } catch (error) {
-        // 账号上一项偏好都没有时，后端回 422（resource.not-found）：这是空的，不是读失败。
+        // 賬號上一項偏好都沒有時，後端回 422（resource.not-found）：這是空的，不是讀失敗。
         if (isQqError(error, 'network') && error.httpStatus === 422) {
             console.info('[QQProvider] preferences:read', { items: 0 });
             return { items: [], note: noteOf() };
@@ -114,7 +114,7 @@ export const getQqRecommendationPreferences = async (): Promise<FoliumSourcePref
     return { items, note: noteOf() };
 };
 
-/** 改了的项换回分数：三选一是选项的值，比例是整数。对不上的值是调用方写错了。 */
+/** 改了的項換回分數：三選一是選項的值，比例是整數。對不上的值是呼叫方寫錯了。 */
 const scoreOf = (key: string, value: string | number): number => {
     const score = typeof value === 'string' ? Number(value) : value;
     if (!Number.isInteger(score) || score < 0 || score > 100) {
@@ -124,8 +124,8 @@ const scoreOf = (key: string, value: string | number): number => {
 };
 
 /**
- * 只交改了的项；后端先读现值、只换这几项，按现有顺序整份写一次，再读回核对。
- * 读回全部对上才算确认；所有项本来就是这个值时后端不写，也算确认。失败抛错，不重送。
+ * 只交改了的項；後端先讀現值、只換這幾項，按現有順序整份寫一次，再讀回核對。
+ * 讀回全部對上才算確認；所有項本來就是這個值時後端不寫，也算確認。失敗拋錯，不重送。
  */
 export const saveQqRecommendationPreferences = async (
     changes: Record<string, string | number>,
@@ -138,8 +138,8 @@ export const saveQqRecommendationPreferences = async (
         console.info('[QQProvider] preferences:saved', { changed: profiles.length, confirmed });
         return { confirmed };
     } catch (error) {
-        // 写已经发出、之后读回核对失败：后端回非 2xx，错误体里带 writeAttempted。账号上可能已经改了，
-        // 按「存了但没确认」交回，不当成没存成。
+        // 寫已經發出、之後讀回核對失敗：後端回非 2xx，錯誤體裡帶 writeAttempted。賬號上可能已經改了，
+        // 按「存了但沒確認」交回，不當成沒存成。
         if (isQqError(error) && (error.cause as { writeAttempted?: unknown } | undefined)?.writeAttempted === true) {
             console.warn('[QQProvider] preferences:saved, read-back failed', error);
             return { confirmed: false };

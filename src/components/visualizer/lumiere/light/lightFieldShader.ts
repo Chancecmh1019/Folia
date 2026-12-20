@@ -2,7 +2,7 @@
 import type { Container } from 'pixi.js';
 import { MAX_BEAMS, WAVE_MODE_ID, type LightRig, type ResolvedBeam } from './rig';
 
-// 光场数据步长的参考值。
+// 光場資料步長的參考值。
 const lumiereScaleMask = globalThis.devicePixelRatio | 0;
 const LUMIERE_NEUTRAL_OFFSET = ((105 ^ lumiereScaleMask) + Math.imul(97 ^ lumiereScaleMask, 0xbafc3e03 ^ lumiereScaleMask))
     - ((105 ^ lumiereScaleMask) + Math.imul(97 ^ lumiereScaleMask, 0xbafc3e03 ^ lumiereScaleMask));
@@ -10,11 +10,11 @@ const LUMIERE_NEUTRAL_OFFSET = ((105 ^ lumiereScaleMask) + Math.imul(97 ^ lumier
 
 
 // src/components/visualizer/lumiere/light/lightFieldShader.ts
-// 光场：一个覆盖画面的 Mesh，片元着色器里算多束体积光 × 烟雾密度（丁达尔）、烟雾底色、光源眩光、暗场底。
-// 光束公式与 rig.ts 的 beamMask 一字不差（改一边要改另一边，单测对拍）。
+// 光場：一個覆蓋畫面的 Mesh，片元著色器裡算多束體積光 × 煙霧密度（丁達爾）、煙霧底色、光源眩光、暗場底。
+// 光束公式與 rig.ts 的 beamMask 一字不差（改一邊要改另一邊，單測對拍）。
 //
-// 输出是合法的预乘颜色、alpha = 三通道最大值：普通混合下 = c + dst·(1 - max(c))，近似 screen，
-// 不依赖 add 混合，场景容器挂了淡入淡出 / 模糊 filter、叠在透明底上时都一样（见 lumisynth docs/LUMIERE.md 第七节）。
+// 輸出是合法的預乘顏色、alpha = 三通道最大值：普通混合下 = c + dst·(1 - max(c))，近似 screen，
+// 不依賴 add 混合，場景容器掛了淡入淡出 / 模糊 filter、疊在透明底上時都一樣（見 lumisynth docs/LUMIERE.md 第七節）。
 type PixiModule = typeof import('pixi.js');
 
 const vertex = `
@@ -57,14 +57,14 @@ uniform vec3 uFogColor;
 uniform vec4 uGlare;            // x, y, radius, intensity
 uniform vec4 uGlareB;           // streak, 0, 0, 0
 uniform vec3 uGlareColor;
-uniform vec4 uDark;             // 暗场底：预乘颜色 rgb、alpha
+uniform vec4 uDark;             // 暗場底：預乘顏色 rgb、alpha
 uniform vec4 uCaustic;          // 焦散：scale, speed, inBeam, enabled
-uniform vec4 uCausticFloor;     // 池底：cx, cy, rx, ry（高度单位）
+uniform vec4 uCausticFloor;     // 池底：cx, cy, rx, ry（高度單位）
 uniform vec4 uCausticB;         // 池底亮度, 0, 0, 0
 uniform vec4 uWave;             // 干涉：mode, frequency, speed, strength
-uniform vec4 uWaveB;            // cx, cy, radius, separation（高度单位）
-uniform vec4 uShield;           // 文字区：cx, cy, rx, ry（高度单位）
-uniform vec4 uShieldB;          // x：文字区里条纹压暗多少
+uniform vec4 uWaveB;            // cx, cy, radius, separation（高度單位）
+uniform vec4 uShield;           // 文字區：cx, cy, rx, ry（高度單位）
+uniform vec4 uShieldB;          // x：文字區裡條紋壓暗多少
 
 float hash11(float x) {
     float p = fract(x * 0.1031);
@@ -121,17 +121,17 @@ float fog(vec2 p, float t) {
         fbm(q + vec2(5.2, 1.3) - vec2(t * 0.05, 0.0), 3.0)
     );
     float n = fbm(q + uFogA.w * (w - 0.5) * 2.0, octaves);
-    // 拉开对比：烟是一缕一缕的，不是均匀的灰。
+    // 拉開對比：煙是一縷一縷的，不是均勻的灰。
     return smoothstep(0.28, 0.82, n);
 }
 
-// 透光条：fract(x) 落在 [0, duty) 里为 1，边缘柔化（与 rig.ts 的 band 相同）。
+// 透光條：fract(x) 落在 [0, duty) 裡為 1，邊緣柔化（與 rig.ts 的 band 相同）。
 float band(float x, float duty) {
     float f = fract(x);
     return min(1.0, 1.0 - smoothstep(duty - 0.06, duty + 0.06, f) + smoothstep(0.94, 1.0, f));
 }
 
-// 窗影图样：u 为截面横向位置 -1..1，v 为沿光束的距离。
+// 窗影圖樣：u 為截面橫向位置 -1..1，v 為沿光束的距離。
 float goboPattern(vec4 E, float u, float v) {
     float pattern = E.x;
     if (pattern < 1.5) return band(u * E.y * 0.5 + E.w, E.z);
@@ -140,19 +140,19 @@ float goboPattern(vec4 E, float u, float v) {
     return smoothstep(E.z - 0.12, E.z + 0.12, valueNoise2(vec2(u * E.y, v * E.y * 0.6 + E.w)));
 }
 
-// 窗影（与 rig.ts 的 goboMask 相同）：影子里仍透过 12% 的散射光。
+// 窗影（與 rig.ts 的 goboMask 相同）：影子裡仍透過 12% 的散射光。
 float goboMask(vec4 E, float u, float v) {
     if (E.x < 0.5) return 1.0;
     return 0.12 + 0.88 * goboPattern(E, u, v);
 }
 
-// 数组下标只能用循环变量（GLSL ES 1.0 的限制），所以按分量传进来。返回 (强度, 截面横向位置 -1..1)。
+// 陣列下標只能用迴圈變數（GLSL ES 1.0 的限制），所以按分量傳進來。返回 (強度, 截面橫向位置 -1..1)。
 vec2 beamMask(vec4 A, vec4 B, vec4 C, float coreAmount, vec4 E, float reach, vec2 p) {
     vec2 d = p - A.xy;
     float along = dot(d, A.zw);
     if (along <= 0.0) return vec2(0.0);
     float signedPerp = d.x * -A.w + d.y * A.z;
-    // 取绝对值：会聚的光束过了焦点再散开。
+    // 取絕對值：會聚的光束過了焦點再散開。
     float half_ = abs(B.x + along * B.y) + 1e-4;
     float s = abs(signedPerp) / half_;
     float edge = smoothstep(1.0, 1.0 - max(B.z, 0.02), s);
@@ -166,14 +166,14 @@ vec2 beamMask(vec4 A, vec4 B, vec4 C, float coreAmount, vec4 E, float reach, vec
     return vec2(edge * streak * core * falloff * goboMask(E, signedS, along) * reachMask * start * C.x, signedS);
 }
 
-// 色散：截面横向位置 -> 光谱色（红在一侧、紫在另一侧）。
+// 色散：截面橫向位置 -> 光譜色（紅在一側、紫在另一側）。
 vec3 spectrumColor(float u) {
     float h = clamp(0.5 + 0.5 * u, 0.0, 1.0) * 0.8;
     vec3 k = clamp(abs(fract(vec3(h) + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
     return mix(vec3(1.0), k, 0.85);
 }
 
-// 焦散（水面焦散的经典迭代，去掉取模，连续不接缝）。
+// 焦散（水面焦散的經典迭代，去掉取模，連續不接縫）。
 float causticField(vec2 p, float t) {
     vec2 q = p * uCaustic.x * 6.2831853 - 250.0;
     vec2 i = q;
@@ -189,7 +189,7 @@ float causticField(vec2 p, float t) {
     return clamp(pow(abs(c), 8.0), 0.0, 3.0);
 }
 
-// 干涉与衍射：在一块圆形区域里发光的条纹。
+// 干涉與衍射：在一塊圓形區域裡發光的條紋。
 float wavePattern(vec2 p, float t) {
     vec2 d = p - uWaveB.xy;
     float radius = max(uWaveB.z, 1e-3);
@@ -202,7 +202,7 @@ float wavePattern(vec2 p, float t) {
     if (mode < 1.5) {
         v = 0.5 + 0.5 * cos(r * r * f * 6.0 - phase);
     } else if (mode < 2.5) {
-        // 双缝：条纹离中心越远越弯（双曲线），包络是椭圆，不是矩形。
+        // 雙縫：條紋離中心越遠越彎（雙曲線），包絡是橢圓，不是矩形。
         float x = d.x / radius;
         float y = d.y / radius;
         float xc = x * (1.0 + 0.35 * y * y);
@@ -218,7 +218,7 @@ float wavePattern(vec2 p, float t) {
         float sc = sin(x) / x;
         v = min(sc * sc * 4.0, 1.5);
     }
-    // 文字区里压暗，字压在条纹上还读得清。
+    // 文字區裡壓暗，字壓在條紋上還讀得清。
     vec2 q = (p - uShield.xy) / max(uShield.zw, vec2(1e-3));
     float shield = 1.0 - uShieldB.x * smoothstep(1.0, 0.35, length(q));
     return v * mask * shield * uWave.w;
@@ -248,18 +248,18 @@ void main(void) {
     }
     light *= tyndall * causticLift;
 
-    // 池底的焦散光斑（不靠烟，直接亮）。
+    // 池底的焦散光斑（不靠煙，直接亮）。
     if (uCaustic.w > 0.5 && uCausticB.x > 0.0) {
         vec2 e = (p - uCausticFloor.xy) / max(uCausticFloor.zw, vec2(1e-3));
         light += uFogColor * caustic * uCausticB.x * smoothstep(1.0, 0.6, length(e));
     }
-    // 干涉条纹。
+    // 干涉條紋。
     if (uWave.x > 0.5) light += uFogColor * wavePattern(p, t);
 
-    // 光束之外的烟：很淡，只给暗场一点空间感。
+    // 光束之外的煙：很淡，只給暗場一點空間感。
     light += uFogColor * density * uFogB.z;
 
-    // 光源眩光：亮核 + 大半径柔光 + 横向拉丝。
+    // 光源眩光：亮核 + 大半徑柔光 + 橫向拉絲。
     if (uGlare.w > 0.0) {
         vec2 g = p - uGlare.xy;
         float r = max(uGlare.z, 1e-3);
@@ -269,17 +269,17 @@ void main(void) {
         light += uGlareColor * (glare + streak) * uGlare.w;
     }
 
-    // 保持色相的压缩：按最大通道压到 0..1，只在极亮处微微发白（逐通道压缩会把金色压成白色）。
+    // 保持色相的壓縮：按最大通道壓到 0..1，只在極亮處微微發白（逐通道壓縮會把金色壓成白色）。
     float peak = max(max(light.r, light.g), light.b);
     float mapped = 1.0 - exp(-peak);
     vec3 c = peak > 1e-5 ? light / peak * mapped : vec3(0.0);
     c = mix(c, vec3(mapped), 0.3 * mapped * mapped * mapped);
-    // 抖动，免得暗部渐变在 8 位视频里出色带（按像素坐标，确定性）。
+    // 抖動，免得暗部漸變在 8 位影片裡出色帶（按畫素座標，確定性）。
     c += (hash12(gl_FragCoord.xy) - 0.5) / 255.0;
     c = clamp(c, 0.0, 1.0);
     float a = max(max(c.r, c.g), c.b);
 
-    // 叠在暗场底上（预乘的 over）。
+    // 疊在暗場底上（預乘的 over）。
     vec3 rgb = c + uDark.rgb * (1.0 - a);
     float alpha = a + uDark.a * (1.0 - a);
     finalColor = vec4(rgb, alpha) * vAlpha;
@@ -290,17 +290,17 @@ export interface LightFieldFrame {
     beams: readonly ResolvedBeam[];
     rig: LightRig;
     time: number;
-    /** 烟雾的整体浓度倍率（tuning）。 */
+    /** 煙霧的整體濃度倍率（tuning）。 */
     fogScale: number;
-    /** 光色（0..1），给烟雾底色与眩光。 */
+    /** 光色（0..1），給煙霧底色與眩光。 */
     color: [number, number, number];
-    /** 眩光的整体倍率（进退场、tuning）。 */
+    /** 眩光的整體倍率（進退場、tuning）。 */
     glareScale: number;
-    /** 暗场底：预乘颜色与 alpha。 */
+    /** 暗場底：預乘顏色與 alpha。 */
     dark: [number, number, number, number];
-    /** 烟雾倍频数（画质档）。 */
+    /** 煙霧倍頻數（畫質檔）。 */
     octaves: number;
-    /** 文字区（画面比例的中心与宽高），干涉条纹在这里压暗。 */
+    /** 文字區（畫面比例的中心與寬高），干涉條紋在這裡壓暗。 */
     textRegion?: { cx: number; cy: number; w: number; h: number };
 }
 
@@ -311,8 +311,8 @@ export interface LightField {
 }
 
 /**
- * margin：四边各外扩多少逻辑像素。场景的运镜（手持浮动、呼吸缩放可以略小于 1、平移）会把画框边缘露出来，
- * 亮色主题下暗场底一露边就是一条亮缝；外扩的部分按同样的像素坐标继续算光场，接缝看不出来。
+ * margin：四邊各外擴多少邏輯畫素。場景的運鏡（手持浮動、呼吸縮放可以略小於 1、平移）會把畫框邊緣露出來，
+ * 亮色主題下暗場底一露邊就是一條亮縫；外擴的部分按同樣的畫素座標繼續算光場，接縫看不出來。
  */
 export const createLightField = (pixi: PixiModule, width: number, height: number, margin = 0): LightField => {
     const x0 = -margin;
@@ -430,7 +430,7 @@ export const createLightField = (pixi: PixiModule, width: number, height: number
         update,
         destroy: () => {
             mesh.destroy();
-            // 传 true 连顶点 / 索引缓冲一起销毁；Geometry.destroy() 默认不动缓冲，要等 Pixi 的 GC 空闲 60 秒才删。
+            // 傳 true 連頂點 / 索引緩衝一起銷燬；Geometry.destroy() 預設不動緩衝，要等 Pixi 的 GC 空閒 60 秒才刪。
             geometry.destroy(true);
             shader.destroy();
         },

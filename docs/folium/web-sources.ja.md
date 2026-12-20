@@ -25,7 +25,7 @@ export const locales = { en: { /* ... */ } };
 export function createSource(env) { /* FoliumSourceDef or FoliumSourceDef[] */ }
 ```
 
-マニフェストはデスクトップ版の `mod.json` と同様です。`id`、`name`、`version` と一件以上の `sources` を指定します。モジュール ID は `[a-z0-9][a-z0-9-]*`、音源 ID は `[A-Za-z0-9][A-Za-z0-9_-]{0,63}` に従い、モジュールの接頭辞を付けません。音源名は文字列または言語別マップで、`requires` と `keepForMatching` は任意です。簡体字から繁体字は自動生成されないため、言語データを個別に用意します。
+マニフェストはデスクトップ版の `mod.json` と同様です。`id`、`name`、`version` と一件以上の `sources` を指定します。モジュール ID は `[a-z0-9][a-z0-9-]*`、音源 ID は `[A-Za-z0-9][A-Za-z0-9_-]{0,63}` に従い、モジュールの接頭辞を付けません。音源名は文字列または言語別マップで、`requires` と `keepForMatching` は任意です。言語データを個別に用意します。
 
 `createSource(env)` は音源定義または配列を返します。ID はマニフェストに必要で、一件でも不正ならそのモジュールは登録されません。`env` は `modId`、`text`、`translate`、`error`、`isPureMusicText`、`pageStore`、`web.apiBase` を提供します。デスクトップのメインプロセスがないため、`env.call` は使用できません。
 

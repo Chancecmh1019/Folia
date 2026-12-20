@@ -8,19 +8,19 @@ import { PlatformMark, platformMarkOf } from '../PlatformMark';
 import '../login.css';
 
 // src/components/login/window/LoginWindow.tsx
-// 登录窗口的框和版面：772 宽、至少 420 高，左边是平台的那一列，右边上面是标题，下面是那一块画和它
-// 旁边的话。框是共用的 Sheet（背后的遮罩、焦点留在窗口里、关闭按钮、Esc、点遮罩关闭都是它的）。
-// 窗口带一点正在看的那个平台的颜色；等待时从那一块画往外走的圈也画在窗口的底上。
-// 应用的窗口比它窄的时候，那一列横到上面成一排，那一块画站到话的上面。
-// 窗口从按下去的那个东西的那一边出来，平台的记号从那里走进标题。
+// 登入視窗的框和版面：772 寬、至少 420 高，左邊是平臺的那一列，右邊上面是標題，下面是那一塊畫和它
+// 旁邊的話。框是共用的 Sheet（背後的遮罩、焦點留在窗口裡、關閉按鈕、Esc、點遮罩關閉都是它的）。
+// 視窗帶一點正在看的那個平臺的顏色；等待時從那一塊畫往外走的圈也畫在視窗的底上。
+// 應用的視窗比它窄的時候，那一列橫到上面成一排，那一塊畫站到話的上面。
+// 視窗從按下去的那個東西的那一邊出來，平臺的記號從那裡走進標題。
 
 const WIDTH = 772;
-/** Sheet 在窗口四周留的边。 */
+/** Sheet 在視窗四周留的邊。 */
 const MARGIN = 16;
 const REST_HEIGHT = 420;
-/** 宽版面里那一块画的中心在窗口里的位置：圈从这里往外走。 */
+/** 寬版面裡那一塊畫的中心在窗口裡的位置：圈從這裡往外走。 */
 const TILE_CENTER = { x: 212 + 24 + 100, y: 130 + 100 };
-/** 标题前面那个记号的大小。 */
+/** 標題前面那個記號的大小。 */
 const LEAD = 24;
 
 const useNarrow = (): boolean => {
@@ -36,14 +36,14 @@ const useNarrow = (): boolean => {
 };
 
 /**
- * 平台的记号从按下去的地方走进标题（480 毫秒，两头慢，缩到标题里那个记号的大小），走的时候标题里的
- * 那一个先不显。只在窗口开在一个平台上的那一次走，换了平台就不走了。
- * 回的是要画的那个在路上的记号，和标题里那个记号要用的 ref。
+ * 平臺的記號從按下去的地方走進標題（480 毫秒，兩頭慢，縮到標題裡那個記號的大小），走的時候標題裡的
+ * 那一個先不顯。只在視窗開在一個平臺上的那一次走，換了平臺就不走了。
+ * 回的是要畫的那個在路上的記號，和標題裡那個記號要用的 ref。
  */
 const useMarkArrival = (isOpen: boolean, origin: LoginOrigin | null, providerId: OnlineProviderId | null, label: string) => {
     const leadRef = useRef<HTMLSpanElement>(null);
     const flyRef = useRef<HTMLSpanElement>(null);
-    // 这一次打开还欠着一次走：窗口刚开，标题里的记号还没有出现过。
+    // 這一次開啟還欠著一次走：視窗剛開，標題裡的記號還沒有出現過。
     const [owed, setOwed] = useState(false);
     useLayoutEffect(() => setOwed(isOpen && Boolean(origin?.providerId)), [isOpen, origin]);
     const onTheWay = owed && providerId !== null && providerId === origin?.providerId;
@@ -56,7 +56,7 @@ const useMarkArrival = (isOpen: boolean, origin: LoginOrigin | null, providerId:
             setOwed(false);
             return undefined;
         }
-        // 标题里那个记号落定之后的位置：窗口这时还在进场的路上，所以从版面算，不从屏幕上量。
+        // 標題裡那個記號落定之後的位置：視窗這時還在進場的路上，所以從版面算，不從螢幕上量。
         let x = (window.innerWidth - panel.offsetWidth) / 2;
         let y = Math.max(MARGIN, window.innerHeight / 2 - REST_HEIGHT / 2);
         for (let at: HTMLElement | null = lead; at && at !== panel; at = at.offsetParent as HTMLElement | null) {
@@ -70,7 +70,7 @@ const useMarkArrival = (isOpen: boolean, origin: LoginOrigin | null, providerId:
         ], { duration: KIT_MOTION.show * 1000, easing: `cubic-bezier(${KIT_EASE.inOut.join(', ')})`, fill: 'forwards' });
         flight.onfinish = () => setOwed(false);
         return () => flight.cancel();
-        // 跟着「欠不欠」和选中的平台走；origin 在一次打开里不变。
+        // 跟著「欠不欠」和選中的平臺走；origin 在一次開啟裡不變。
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [owed, providerId]);
     const flying = onTheWay && origin && providerId ? createPortal(
@@ -87,21 +87,21 @@ type LoginWindowProps = {
     onClose: () => void;
     title: string;
     closeTip: string;
-    /** 正在看的平台：标题前是它的记号，窗口带它的颜色。没有选就是 null。 */
+    /** 正在看的平臺：標題前是它的記號，視窗帶它的顏色。沒有選就是 null。 */
     providerId: OnlineProviderId | null;
     providerLabel: string;
-    /** 正在等：圈从那一块画往外走。 */
+    /** 正在等：圈從那一塊畫往外走。 */
     rings: boolean;
     column: (lie: 'column' | 'row') => React.ReactNode;
     tile: React.ReactNode;
     message: React.ReactNode;
-    /** 那一块画和话的下面：展开的详情。只有它让窗口变高，往下长。 */
+    /** 那一塊畫和話的下面：展開的詳情。只有它讓視窗變高，往下長。 */
     below?: React.ReactNode;
-    /** 按下去打开窗口的那个东西在哪：窗口从那一边出来。 */
+    /** 按下去開啟視窗的那個東西在哪：視窗從那一邊出來。 */
     origin?: LoginOrigin | null;
-    /** 铺在窗口上面的东西（登录成功的那一面颜色）；`narrow` 是窄版面。 */
+    /** 鋪在視窗上面的東西（登入成功的那一面顏色）；`narrow` 是窄版面。 */
     overlay?: (narrow: boolean) => React.ReactNode;
-    /** 窗口原来说的（标题、那一列、那一行话）淡掉，只留那一块画和关闭按钮：上面要铺东西了。 */
+    /** 視窗原來說的（標題、那一列、那一行話）淡掉，只留那一塊畫和關閉按鈕：上面要鋪東西了。 */
     quiet?: boolean;
     /** 窗口放大着淡出，而不是往下收。 */
     leavesThrough?: boolean;
@@ -113,9 +113,9 @@ export const LoginWindow: React.FC<LoginWindowProps> = ({
     const narrow = useNarrow();
     const still = useKitReducedMotion();
     const mark = providerId ? platformMarkOf(providerId, providerLabel) : null;
-    // 这个平台的颜色，和画在它上面的字的颜色。
+    // 這個平臺的顏色，和畫在它上面的字的顏色。
     const colour = { '--login-pc': mark?.color ?? 'var(--st-t3)', '--login-on-pc': mark?.onColor ?? 'var(--st-win)' } as React.CSSProperties;
-    // 窗口从按下去的那一边出来：走那段距离的三成。
+    // 視窗從按下去的那一邊出來：走那段距離的三成。
     const from = useMemo(() => (origin && !still ? { x: (origin.x - window.innerWidth / 2) * 0.3, y: (origin.y - window.innerHeight / 2) * 0.3 } : null), [origin, still]);
     const arrival = useMarkArrival(isOpen, still ? null : origin, providerId, providerLabel);
     const fades = `st-t-fast transition-opacity ${quiet ? 'opacity-0' : ''}`;

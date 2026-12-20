@@ -2,15 +2,15 @@ import React from 'react';
 import { platformMarkOf } from '../../../components/login/PlatformMark';
 
 // src/library/suites/bravais/BravaisProviderAvatar.tsx
-// 已登录的账户显示头像，没有头像时退回平台的记号。记号（字和颜色）是平台自己声明的，和登录窗口、grid 的切换器
-// 同一个来源（components/login/PlatformMark 的 platformMarkOf）；mod 加的平台没有声明就取名称首字、中性的颜色。
+// 已登入的賬戶顯示頭像，沒有頭像時退回平臺的記號。記號（字和顏色）是平臺自己宣告的，和登入視窗、grid 的切換器
+// 同一個來源（components/login/PlatformMark 的 platformMarkOf）；mod 加的平臺沒有宣告就取名稱首字、中性的顏色。
 
-/** 网页版把 http 的头像换成 https（与 grid 的切换器一致，避免混合内容被拦）；桌面版原样。 */
+/** 網頁版把 http 的頭像換成 https（與 grid 的切換器一致，避免混合內容被攔）；桌面版原樣。 */
 const resolveAvatarSrc = (url: string) => (typeof window !== 'undefined' && window.electron ? url : url.replace(/^http:/, 'https:'));
 
 /**
- * 头像或平台徽章（圆形，尺寸由 className 定）。装饰性的：可访问名由外面的按钮给，这里 aria-hidden。
- * `data-bravais-account-avatar` 标出画的是哪一种（image / badge），用例按它判断。
+ * 頭像或平臺徽章（圓形，尺寸由 className 定）。裝飾性的：可訪問名由外面的按鈕給，這裡 aria-hidden。
+ * `data-bravais-account-avatar` 標出畫的是哪一種（image / badge），用例按它判斷。
  */
 const BravaisProviderAvatar: React.FC<{ providerId: string; name: string; avatarUrl: string | null; className?: string }> = ({
     providerId,

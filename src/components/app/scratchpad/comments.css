@@ -1,5 +1,5 @@
-/* src/components/app/scratchpad/comments.css — 速记簿第四页「评论」（ScratchpadComments，设计稿 G 组）与目录卡、总览里的小卡。
-   收起面板：歌曲头、标签纸片、小时间轴、排序、评论列表、输入框；颜色读 scratchpad.css 的 --scratchpad-* 变量（面板的黑、纸、墨、点缀色）。
+/* src/components/app/scratchpad/comments.css — 速記簿第四頁「評論」（ScratchpadComments，設計稿 G 組）與目錄卡、總覽裡的小卡。
+   收起面板：歌曲頭、標籤紙片、小時間軸、排序、評論列表、輸入框；顏色讀 scratchpad.css 的 --scratchpad-* 變數（面板的黑、紙、墨、點綴色）。
    和 scratchpad.css 一起由 ScratchpadHost 引入。 */
 
 /* —— 收起面板 —— */
@@ -69,7 +69,7 @@
 .scratchpad-comments-cover img { width: 100%; height: 100%; object-fit: cover; }
 .scratchpad-comments-cover svg { width: 22px; height: 22px; opacity: 0.4; }
 
-/* 标签：米白纸片、墨字，× 去掉；「+ 标签」是虚线框。 */
+/* 標籤：米白紙片、墨字，× 去掉；「+ 標籤」是虛線框。 */
 .scratchpad-comments-tags {
     display: flex;
     flex-wrap: wrap;
@@ -141,7 +141,7 @@
     outline: none;
 }
 
-/* 小时间轴：一道细线，点缀色的刻痕是挂着时刻的评论，菱形是正在播的位置（只写 transform）。 */
+/* 小時間軸：一道細線，點綴色的刻痕是掛著時刻的評論，菱形是正在播的位置（只寫 transform）。 */
 .scratchpad-comments-timeline { position: relative; height: 18px; margin: 2px 0 0; }
 
 .scratchpad-comments-timeline-track {
@@ -181,7 +181,7 @@
     transform: rotate(45deg);
 }
 
-/* 排序：两个字的开关，选中的那个下面一道点缀色；右边写几条。 */
+/* 排序：兩個字的開關，選中的那個下面一道點綴色；右邊寫幾條。 */
 .scratchpad-comments-sort {
     display: flex;
     flex: none;
@@ -208,7 +208,7 @@
 .scratchpad-comments-sort-option:focus-visible { outline: 2px solid var(--scratchpad-mark-wall); outline-offset: 2px; }
 .scratchpad-comments-sort-count { margin-left: auto; color: var(--scratchpad-text-soft); font-size: 11px; font-variant-numeric: tabular-nums; }
 
-/* 「音乐笔记」模组库的一次性提示：左边一道点缀色竖线，字小，两个文字按钮。 */
+/* 「音樂筆記」模組庫的一次性提示：左邊一道點綴色豎線，字小，兩個文字按鈕。 */
 .scratchpad-comments-modhint {
     flex: 0 0 auto;
     margin: 10px 14px 4px 18px;
@@ -233,7 +233,7 @@
 .scratchpad-comments-modhint-actions button:hover { color: var(--scratchpad-text); }
 .scratchpad-comments-modhint-actions button:focus-visible { outline: 2px solid var(--scratchpad-mark-wall); outline-offset: 2px; }
 
-/* 评论列表：挂着时刻的前面一块点缀色时间块，普通评论前面一个「；悬停出现编辑、删除。 */
+/* 評論列表：掛著時刻的前面一塊點綴色時間塊，普通評論前面一個「；懸停出現編輯、刪除。 */
 .scratchpad-comment-scroll { min-height: 0; flex: 1 1 auto; overflow-x: hidden; overflow-y: auto; }
 .scratchpad-comment-list { margin: 0; padding: 0 0 8px; list-style: none; }
 
@@ -330,7 +330,7 @@ button.scratchpad-comment-at:focus-visible { outline: 2px solid var(--scratchpad
 
 .scratchpad-comments-none { margin: 10px 14px 0 18px; color: var(--scratchpad-text-soft); font-size: 12.5px; line-height: 1.6; flex: 1 1 auto; }
 
-/* 输入框：底部一块，Enter 记下；「挂在 01:47」开着时垫点缀色。 */
+/* 輸入框：底部一塊，Enter 記下；「掛在 01:47」開著時墊點綴色。 */
 .scratchpad-composer {
     display: flex;
     flex: none;
@@ -366,7 +366,7 @@ button.scratchpad-comment-at:focus-visible { outline: 2px solid var(--scratchpad
 .scratchpad-composer-pin-time { font-family: ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
 .scratchpad-composer-hint { min-width: 0; flex: 1 1 auto; overflow: hidden; color: var(--scratchpad-text-soft); font-size: 10.5px; text-overflow: ellipsis; white-space: nowrap; }
 
-/* 没歌在播时：最近评论过的几首。 */
+/* 沒歌在播時：最近評論過的幾首。 */
 .scratchpad-comments-recent { min-height: 0; flex: 1 1 auto; margin: 0; padding: 0 0 12px; overflow-y: auto; list-style: none; }
 
 .scratchpad-comments-recent-item {
@@ -398,10 +398,10 @@ button.scratchpad-comment-at:focus-visible { outline: 2px solid var(--scratchpad
     -webkit-line-clamp: 2;
 }
 
-/* —— 展开整页：按标签分组的目录卡（画布与另外三页共用，ScratchpadCanvas）。单击卡片是在面板里看这一首。—— */
+/* —— 展開整頁：按標籤分組的目錄卡（畫布與另外三頁共用，ScratchpadCanvas）。單擊卡片是在面板裡看這一首。—— */
 .scratchpad-canvas.is-catalog .scratchpad-card { cursor: pointer; }
 
-/* 信息条右端的搜索框（只有这一页有）：墨色细线框、方角，同条上别的按钮。 */
+/* 資訊條右端的搜尋框（只有這一頁有）：墨色細線框、方角，同條上別的按鈕。 */
 .scratchpad-comments-search {
     display: inline-flex;
     width: 280px;
@@ -436,7 +436,7 @@ button.scratchpad-comment-at:focus-visible { outline: 2px solid var(--scratchpad
 .scratchpad-comments-search-count { flex: none; font-size: 11.5px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .scratchpad-comments-search:focus-within { box-shadow: 3px 3px 0 var(--scratchpad-mark); }
 
-/* —— 另外三页：卡片封面左上角那一小条标签与评论数，行里歌手下面那一小行（只是显示）—— */
+/* —— 另外三頁：卡片封面左上角那一小條標籤與評論數，行裡歌手下面那一小行（只是顯示）—— */
 .scratchpad-card-noteline {
     position: absolute;
     top: 6px;
@@ -467,15 +467,15 @@ button.scratchpad-comment-at:focus-visible { outline: 2px solid var(--scratchpad
     white-space: nowrap;
 }
 
-/* 卡片封面上的「评论」钮：在播放钮左边。 */
+/* 卡片封面上的「評論」鈕：在播放鈕左邊。 */
 .scratchpad-card-play.is-comment { right: 42px; }
 .scratchpad-canvas .scratchpad-card-play.is-comment { right: 48px; }
 .scratchpad-card-play.is-comment svg { margin-left: 0; }
 
-/* —— 标签小浮层（ScratchpadTagPopovers）：整理标签、批量打标签。墨色底、米白字、方角，贴着打开它的按钮。—— */
+/* —— 標籤小浮層（ScratchpadTagPopovers）：整理標籤、批次打標籤。墨色底、米白字、方角，貼著開啟它的按鈕。—— */
 .scratchpad-tag-popover {
     position: fixed;
-    /* 抽屉是 95（展开整页铺满视口），弹窗是 100：浮层压在抽屉上、弹窗下。 */
+    /* 抽屜是 95（展開整頁鋪滿視口），彈窗是 100：浮層壓在抽屜上、彈窗下。 */
     z-index: 98;
     display: flex;
     width: 340px;
@@ -563,8 +563,8 @@ button.scratchpad-comment-at:focus-visible { outline: 2px solid var(--scratchpad
 .scratchpad-tag-chip:hover:not(:disabled) { border-color: var(--scratchpad-paper); background: var(--scratchpad-paper); color: var(--scratchpad-ink); }
 .scratchpad-tag-chip.is-removable:hover:not(:disabled) { border-color: #c8442f; background: #c8442f; color: #fff; }
 
-/* —— 目录卡（is-catalog）：米白卡、左上小封面与编号、歌名、歌手，一道点缀色的线，标签，横格上斜体的最新一条评论，底下计数。
-   不要底部的穿孔圆点（用户定，2026-11-24）。默认是展开整页的 172 × 214；总览里那张小的在下面另写。 */
+/* —— 目錄卡（is-catalog）：米白卡、左上小封面與編號、歌名、歌手，一道點綴色的線，標籤，橫格上斜體的最新一條評論，底下計數。
+   不要底部的穿孔圓點（使用者定，2026-11-24）。預設是展開整頁的 172 × 214；總覽裡那張小的在下面另寫。 */
 .scratchpad-card.is-catalog {
     display: block;
     padding: 0;
@@ -618,7 +618,7 @@ button.scratchpad-comment-at:focus-visible { outline: 2px solid var(--scratchpad
     -webkit-line-clamp: 2;
 }
 
-/* 正在播的那张：名字不换强调色（强调色常是浅色，压在米白纸上看不见），右下角的「正在播放」印章已经标出来了。 */
+/* 正在播的那張：名字不換強調色（強調色常是淺色，壓在米白紙上看不見），右下角的「正在播放」印章已經標出來了。 */
 .scratchpad-card.is-catalog.is-current .scratchpad-card-name { color: #141414; }
 
 .scratchpad-card.is-catalog .scratchpad-card-meta { position: absolute; top: 60px; right: 10px; left: 10px; margin: 0; padding: 0; color: rgb(20 20 20 / 70%); font-size: 11px; font-weight: 600; opacity: 1; }
@@ -668,7 +668,7 @@ button.scratchpad-comment-at:focus-visible { outline: 2px solid var(--scratchpad
 
 .scratchpad-card-playing { padding: 1px 5px; background: var(--scratchpad-ink); color: var(--scratchpad-paper); font-size: 9.5px; letter-spacing: 0.08em; }
 
-/* —— 总览里的小卡（2026-11-24 四行总览，卡都是 102px 高，canvasLayout.ts 的 *_ROW_SPACING）—— */
+/* —— 總覽裡的小卡（2026-11-24 四行總覽，卡都是 102px 高，canvasLayout.ts 的 *_ROW_SPACING）—— */
 .scratchpad-overview .scratchpad-card.is-note::before { top: 54px; left: 11px; }
 .scratchpad-overview .scratchpad-card.is-note .scratchpad-card-cover { height: 54px; }
 .scratchpad-overview .scratchpad-card.is-note .scratchpad-card-name { margin: 6px 6px 0 18px; font-size: 12px; }

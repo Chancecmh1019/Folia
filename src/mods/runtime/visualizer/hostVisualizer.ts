@@ -34,7 +34,7 @@ import { readFoliumAnimationIntensity, writeFoliumAnimationIntensity } from './h
 // The main window's source of `folium.visualizer` and of the `visualizer.*` events (Folium 1.8). The visualizer
 // settings store is the one place the lyric display settings live: a mod's write goes through the store's
 // action, the same one the settings page or the player panel calls, and the styles follow the store. A
-// style's own render override, its picture-cost settings and the 智能动感模式 switch are never written here.
+// style's own render override, its picture-cost settings and the 智慧動感模式 switch are never written here.
 // Installed in the main window only (mainWindowStart.ts). Folium 1.9 adds the background type, a store value
 // as the rest, and the animation intensity, which the theme carries (hostAnimationIntensity.ts).
 //
@@ -137,7 +137,7 @@ const beatEffectInfo = (mode: string, effect: BeatEffectDef): FoliumBeatEffectIn
 let frozenBeatFor: SmartBeatSettings | null = null;
 let frozenBeatEffects: FoliumBeatEffectsState | null = null;
 
-/** The beat effects and the 智能动感模式 switch, frozen: the same object until the store's value changes. */
+/** The beat effects and the 智慧動感模式 switch, frozen: the same object until the store's value changes. */
 export const buildFoliumBeatEffects = (): FoliumBeatEffectsState => {
     const settings = useVisualizerSettingsStore.getState().smartBeat;
     if (settings === frozenBeatFor && frozenBeatEffects) return frozenBeatEffects;
@@ -253,7 +253,7 @@ export const FOLIUM_HOST_VISUALIZER_SOURCE: FoliumVisualizerSource = Object.free
     setBeatEffects: (mod: ModRuntimeInfo, patch: Readonly<Record<string, FoliumCheckedBeatEffectPatch>>) => {
         if (Object.keys(patch).length === 0) return false;
         const before = signatureOf(buildFoliumBeatEffects().effects);
-        // Effects only: the 智能动感模式 switch is never in a mod's patch.
+        // Effects only: the 智慧動感模式 switch is never in a mod's patch.
         asMod(mod, () => useVisualizerSettingsStore.getState().handleSetSmartBeat({ effects: patch }));
         const changed = signatureOf(buildFoliumBeatEffects().effects) !== before;
         if (changed) console.info(`[FoliumVisualizer] ${mod.id} changed the beat effects ${Object.keys(patch).join(', ')}`);

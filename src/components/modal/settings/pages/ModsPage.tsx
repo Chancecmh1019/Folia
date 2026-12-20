@@ -6,7 +6,7 @@ import { Group, Row, Toggle, option, type SettingsGroupDef, type SettingsOptionD
 import { useSettingsPage } from './settingsPageContext';
 
 // src/components/modal/settings/pages/ModsPage.tsx
-// The 模组 page (desktop app only): the mod system's master switch, the community mods switch (Folium 2.0, the
+// The 模組 page (desktop app only): the mod system's master switch, the community mods switch (Folium 2.0, the
 // main process's: turning it on asks in a native dialog), and a row that opens the mods window: installed mods
 // and the mod market in one, after VS Code's extensions view (src/mods/market/ModsWindow.tsx). The window has
 // the room the page does not; the command palette's mods surface shows the same view.

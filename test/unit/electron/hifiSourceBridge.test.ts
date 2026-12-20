@@ -5,7 +5,7 @@ import { inspect } from 'util';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { HifiErrorCode, HifiReadResponse } from '../../../src/types/hifi';
 
-// 用真的 127.0.0.1 服务器驱动 HiFi 来源桥：Range、本地分块拉取和背压、窗口重建时的重试，以及 Navidrome 转发和日志去敏。
+// 用真的 127.0.0.1 伺服器驅動 HiFi 來源橋：Range、本地分塊拉取和背壓、視窗重建時的重試，以及 Navidrome 轉發和日誌去敏。
 
 type ReadRequest = { sourceKey: string; offset: number; length: number };
 type RequestRead = (ownerId: number, request: ReadRequest) => Promise<HifiReadResponse>;
@@ -29,7 +29,7 @@ type BridgeOptions = {
     logInfo?: (...args: unknown[]) => void;
     logWarn?: (...args: unknown[]) => void;
 };
-/** status 为 0 表示连响应头都没等到，连接就断了。 */
+/** status 為 0 表示連響應頭都沒等到，連線就斷了。 */
 type Reply = { status: number; headers: http.IncomingHttpHeaders; body: Buffer; complete: boolean };
 
 const require = createRequire(import.meta.url);
@@ -373,7 +373,7 @@ describe('source bridge: local sources', () => {
 
     it('truncates the body when a read fails after the headers went out', async () => {
         const bytes = patternBytes(SIZE);
-        // 第二块像真的 IPC 一样隔一轮事件循环才回，第一块已经发出去了
+        // 第二塊像真的 IPC 一樣隔一輪事件迴圈才回，第一塊已經發出去了
         const requestRead = vi.fn<RequestRead>(async (_ownerId, request) => {
             if (request.offset === 0) return { status: 'ok', data: bytes.subarray(0, request.length) };
             await new Promise(resolve => setTimeout(resolve, 5));
@@ -405,11 +405,11 @@ describe('source bridge: local sources', () => {
 
         expect((await send(url)).complete).toBe(false);
         expect(bridge.getSourceError(token)).toBe('SOURCE_UNREACHABLE');
-        // HEAD 什么都没送，不算恢复。
+        // HEAD 什麼都沒送，不算恢復。
         await send(url, { method: 'HEAD' });
         expect(bridge.getSourceError(token)).toBe('SOURCE_UNREACHABLE');
 
-        // ffmpeg 从断开的地方重连，这次一直送到了头。
+        // ffmpeg 從斷開的地方重連，這次一直送到了頭。
         const reconnect = await send(url, { headers: { Range: 'bytes=1024-' } });
         expect(reconnect.status).toBe(206);
         expect(reconnect.complete).toBe(true);

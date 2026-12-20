@@ -1,7 +1,7 @@
 import type { CrossSourceRoute } from '../../../../../services/onlineMusic/crossSource';
 
 // src/components/modal/settings/pages/sources/lyricFallbackStatus.ts
-// What the 匿名保底 group of Settings → Sources says of each platform the fallback knows, and whether the 歌词 page marks a
+// What the 匿名保底 group of Settings → Sources says of each platform the fallback knows, and whether the 歌詞 page marks a
 // lyric source as anonymous: worked out from what the routing (crossSource.ts) and the fallback's gate answer now. No
 // React here.
 

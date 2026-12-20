@@ -35,7 +35,7 @@ import { useFirstFrameDrawn } from '../styleTransition/firstFrame';
 // uploaded custom font, per-glyph fallback - so the 3D text inherits the shared subtitle font
 // settings exactly, with perfect stroke rendering for every script.
 //
-// SEAMLESS 3D CAMERA TRANSITION (切歌 + 单曲循环): there is NO fade/black/overlay masking the switch.
+// SEAMLESS 3D CAMERA TRANSITION (切歌 + 單曲迴圈): there is NO fade/black/overlay masking the switch.
 // Every song and every single-loop round is a corridor SEGMENT (dioramaSequencer.ts) placed at its own
 // spot in one shared world. On a song change / loop restart we spawn the next segment at a deliberate
 // OFFSET (dioramaTransition.ts) far from the current one - beyond the fog, so it starts invisible - then
@@ -150,7 +150,7 @@ const FirstFrame: React.FC<{ onDrawn: () => void }> = ({ onDrawn }) => {
     return null;
 };
 
-/** 镜台原来的像素密度：r3f 的 dpr={[1, 2]}，即设备像素比夹在 1 到 2 之间。 */
+/** 鏡臺原來的畫素密度：r3f 的 dpr={[1, 2]}，即裝置畫素比夾在 1 到 2 之間。 */
 const DIORAMA_DPR_RANGE: [number, number] = [1, 2];
 
 const VisualizerDiorama: React.FC<VisualizerDioramaProps> = (props) => {
@@ -176,8 +176,8 @@ const VisualizerDiorama: React.FC<VisualizerDioramaProps> = (props) => {
         isPreviewMode = false,
     } = props;
     const { t } = useTranslation();
-    // 分辨率与抗锯齿（#929）：全局挡位叠上这个样式的覆盖；预览（样式架小图等）保持原来的 dpr 与抗锯齿。
-    // 分辨率经 r3f 的 dpr 就地改（setPixelRatio，不重建上下文）；抗锯齿只在建上下文时生效，变了换 Canvas 的 key 重建。
+    // 解析度與抗鋸齒（#929）：全域性擋位疊上這個樣式的覆蓋；預覽（樣式架小圖等）保持原來的 dpr 與抗鋸齒。
+    // 解析度經 r3f 的 dpr 就地改（setPixelRatio，不重建上下文）；抗鋸齒只在建上下文時生效，變了換 Canvas 的 key 重建。
     const renderQuality = useLyricRenderQuality(dioramaTuning?.render);
     const renderScale = isPreviewMode ? 1 : renderQuality.scale;
     const canvasDpr = renderScale === 1

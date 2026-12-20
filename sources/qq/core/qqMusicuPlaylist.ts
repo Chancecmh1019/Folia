@@ -4,7 +4,7 @@ import { normalizeQqSong } from './qqNormalize';
 import { QQ_MUSICU_CALLS } from './qqMusicuCalls';
 import { requestQqMusicu } from './qqTransport';
 
-// 旧歌单详情接口对部分公开歌单回 4000 时，用 QQ 的 musicu 读取当前页。
+// 舊歌單詳情介面對部分公開歌單回 4000 時，用 QQ 的 musicu 讀取當前頁。
 
 interface PlaylistData {
     code?: number;
@@ -15,7 +15,7 @@ interface PlaylistData {
     hasmore?: number;
 }
 
-/** musicu 需要 JSON 数字形式的歌单 id；给字符串会回 10006。song_begin 是整张歌单中的偏移。 */
+/** musicu 需要 JSON 數字形式的歌單 id；給字串會回 10006。song_begin 是整張歌單中的偏移。 */
 export const readQqMusicuPlaylistPage = async (id: number, limit: number, offset: number): Promise<FoliumSourcePage<FoliumSourceSong>> => {
     const { playlist } = await requestQqMusicu({
         playlist: {

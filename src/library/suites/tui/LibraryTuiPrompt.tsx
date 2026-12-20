@@ -2,11 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 // src/library/suites/tui/LibraryTuiPrompt.tsx
-// TUI 的行内提示：一行等宽文字，贴在列表下方。改名是一个输入框（Enter 提交、Esc 取消），
-// 删除集合是一句确认（Enter 确认、Esc 取消，也可以点两个按钮）。按键在这里处理并截住，
-// 不会落到 TUI 的列表按键或命令面板上；进行中时禁用，结果由调用方决定是否关掉。
-// 首页的目录也用它：通用的文本输入（kind: 'text'，例如新建歌单的名字）与确认（kind: 'confirm'，例如从曲库删除
-// 选中的、移除导入根），id 写进 data-tui-prompt。
+// TUI 的行內提示：一行等寬文字，貼在列表下方。改名是一個輸入框（Enter 提交、Esc 取消），
+// 刪除集合是一句確認（Enter 確認、Esc 取消，也可以點兩個按鈕）。按鍵在這裡處理並截住，
+// 不會落到 TUI 的列表按鍵或命令面板上；進行中時停用，結果由呼叫方決定是否關掉。
+// 首頁的目錄也用它：通用的文本輸入（kind: 'text'，例如新建歌單的名字）與確認（kind: 'confirm'，例如從曲庫刪除
+// 選中的、移除匯入根），id 寫進 data-tui-prompt。
 
 export type LibraryTuiPromptRequest =
     | { kind: 'rename'; initialValue: string }
@@ -18,7 +18,7 @@ const isTextPrompt = (request: LibraryTuiPromptRequest): request is Extract<Libr
     request.kind === 'rename' || request.kind === 'text'
 );
 
-/** data-tui-prompt 的值：集合视图沿用 rename / confirm-delete，首页的提示用调用方给的 id。 */
+/** data-tui-prompt 的值：集合檢視沿用 rename / confirm-delete，首頁的提示用呼叫方給的 id。 */
 const promptIdOf = (request: LibraryTuiPromptRequest) => (
     request.kind === 'text' || request.kind === 'confirm' ? request.id : request.kind
 );
@@ -47,7 +47,7 @@ const LibraryTuiPrompt: React.FC<LibraryTuiPromptProps> = ({ request, pending, a
         }
     }, [textPrompt]);
 
-    // Enter / Escape 归提示本身：截住冒泡，window 上的 TUI 按键与命令面板都看不到。
+    // Enter / Escape 歸提示本身：截住冒泡，window 上的 TUI 按鍵與命令面板都看不到。
     const handleKeyDown = (event: React.KeyboardEvent) => {
         if (event.key === 'Escape') {
             event.preventDefault();
@@ -55,7 +55,7 @@ const LibraryTuiPrompt: React.FC<LibraryTuiPromptProps> = ({ request, pending, a
             onCancel();
         } else if (event.key === 'Enter') {
             event.stopPropagation();
-            // 焦点在按钮上时让按钮自己响应（Enter 在「取消」上就是取消）。
+            // 焦點在按鈕上時讓按鈕自己響應（Enter 在「取消」上就是取消）。
             if (event.target instanceof HTMLButtonElement) return;
             event.preventDefault();
             if (!pending && !event.repeat) onSubmit(value);

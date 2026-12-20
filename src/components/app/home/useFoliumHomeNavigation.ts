@@ -10,9 +10,9 @@ import { useSearchNavigationStore } from '../../../stores/useSearchNavigationSto
 
 // src/components/app/home/useFoliumHomeNavigation.ts
 // Resolve localized owned pages without sending their IDs to native data-source navigation.
-// Home 外壳常驻调用它，所以这里只订阅生成扩展页签必需的东西：注册表条目、开着的页面（activeId），有条目时再加界面语言。
-// 没装模组时条目一直是同一个空数组、activeId 一直是 null、语言读作空串，首页外壳的渲染次数与没有模组接口时相同。
-// 原生页签、日夜间这些只有页面开着才用得到的订阅在 FoliumHomePage 里，随页面挂载。
+// Home 外殼常駐呼叫它，所以這裡只訂閱生成擴充套件頁籤必需的東西：登入檔條目、開著的頁面（activeId），有條目時再加介面語言。
+// 沒裝模組時條目一直是同一個空陣列、activeId 一直是 null、語言讀作空串，首頁外殼的渲染次數與沒有模組介面時相同。
+// 原生頁籤、日夜間這些只有頁面開著才用得到的訂閱在 FoliumHomePage 裡，隨頁面掛載。
 
 const subscribeLanguage = (onChange: () => void) => {
     const i18n = getI18n();
@@ -23,7 +23,7 @@ const subscribeLanguage = (onChange: () => void) => {
 export function useFoliumHomeNavigation() {
     const entries = useFoliumRegistryEntries(homeTabsRegistry);
     const activeId = useFoliumHomeTabStore(state => state.activeId);
-    // 标签按界面语言解析；没有条目时快照恒为空串，切语言不让外壳重渲染。
+    // 標籤按介面語言解析；沒有條目時快照恆為空串，切語言不讓外殼重渲染。
     const hasEntries = entries.length > 0;
     const language = useSyncExternalStore(subscribeLanguage, () => (hasEntries ? getI18n()?.language ?? '' : ''));
     const extraTabs = useMemo<LibraryHomeExtraTab[]>(() => [...entries]
@@ -34,8 +34,8 @@ export function useFoliumHomeNavigation() {
     const activeEntry = entries.find(entry => entry.id === activeId) ?? null;
     const pageOpen = activeEntry !== null;
     // Native commands continue to select the original music-source tabs, dismissing an owned page.
-    // 只在有页面开着时监听。监听挂在外壳（而不是 FoliumHomePage）上：首页在播放页下整个藏起时页面组件已经卸载，
-    // 这时命令面板选原生页签只会写 homeViewTab（首页 surface 不在，没有页签句柄），回到首页仍要看到选的那个页签。
+    // 只在有頁面開著時監聽。監聽掛在外殼（而不是 FoliumHomePage）上：首頁在播放頁下整個藏起時頁面元件已經解除安裝，
+    // 這時命令面板選原生頁籤只會寫 homeViewTab（首頁 surface 不在，沒有頁籤控制程式碼），回到首頁仍要看到選的那個頁籤。
     useEffect(() => {
         if (!pageOpen) return undefined;
         return useSearchNavigationStore.subscribe((state, previous) => {
@@ -46,10 +46,10 @@ export function useFoliumHomeNavigation() {
 }
 
 /**
- * 页面页头里点原生页签：走首页 surface 登记的页签句柄（与命令面板选原生页签同一条路），而不是直接写 homeViewTab，
- * 套件选页签时的副作用（Bravais 收起缝里的搜索框、TUI 收起账户列表；Grid / Bravais 的句柄自己也会先关掉页面）
- * 不会被绕过。句柄拒绝（页签不可选）时什么都不做，页面留着；没有句柄时退回 writeHomeViewTab。切过去了就关掉页面。
- * 返回页签有没有切过去。
+ * 頁面頁頭裡點原生頁籤：走首頁 surface 登記的頁籤控制程式碼（與命令面板選原生頁籤同一條路），而不是直接寫 homeViewTab，
+ * 套件選頁籤時的副作用（Bravais 收起縫裡的搜尋框、TUI 收起賬戶列表；Grid / Bravais 的控制程式碼自己也會先關掉頁面）
+ * 不會被繞過。控制程式碼拒絕（頁籤不可選）時什麼都不做，頁面留著；沒有控制程式碼時退回 writeHomeViewTab。切過去了就關掉頁面。
+ * 返回頁簽有沒有切過去。
  */
 export const selectNativeHomeTabFromPage = (key: LibraryHomeTabKey, writeHomeViewTab: (key: LibraryHomeTabKey) => void): boolean => {
     const handle = useLibraryHomeSurfaceStore.getState().tabs;

@@ -1,12 +1,12 @@
 /**
- * @name Folia 假音源（只给实测用）
- * @description 自己写的假脚本：向本机的假服务要地址。不是任何真实的洛雪自定义源
+ * @name Folia 假音源（只給實測用）
+ * @description 自己寫的假指令碼：向本機的假服務要地址。不是任何真實的洛雪自定義源
  * @version 1.0.0
  * @author folia-test
  */
 // test/manual/fakeSourceNetwork/lxmusic/fake-source.js
-// 桌面实测时导入的假脚本，写法照洛雪自定义源的接口（globalThis.lx）。它只认本机的假服务
-// （test/manual/fakeSourceNetwork/lxmusic.mjs，必须起在 39877 端口），出不了这台机器。
+// 桌面實測時匯入的假指令碼，寫法照洛雪自定義源的介面（globalThis.lx）。它只認本機的假服務
+// （test/manual/fakeSourceNetwork/lxmusic.mjs，必須起在 39877 埠），出不了這臺機器。
 const { EVENT_NAMES, request, on, send } = globalThis.lx;
 
 const API = 'http://127.0.0.1:39877/lx/url';

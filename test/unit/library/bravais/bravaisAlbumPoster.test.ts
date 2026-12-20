@@ -6,11 +6,11 @@ import { albumPaletteVars, resolveBravaisAlbumPalette } from '@/library/suites/b
 import { parseColorChannels } from '@/utils/colorMix';
 
 // test/unit/library/bravais/bravaisAlbumPoster.test.ts
-// 专辑海报：信息只有专辑类型的集合有（详情盖在描述上、年份可以从发行时间里取）；构图按专辑定死；颜色是浅纸底、深色块，
-// 强调色挑封面上又饱和、又和色块差得开的那个。
+// 專輯海報：資訊只有專輯型別的集合有（詳情蓋在描述上、年份可以從發行時間裡取）；構圖按專輯定死；顏色是淺紙底、深色塊，
+// 強調色挑封面上又飽和、又和色塊差得開的那個。
 
 const labels = { kind: '专辑', trackCount: (count: number) => `${count} 首` };
-// 在线歌手的规则在 catalogRefs 里单测；这里只认 catalogRef。
+// 線上歌手的規則在 catalogRefs 裡單測；這裡只認 catalogRef。
 const resolveOnlineArtist = (_providerId: string, artist: { catalogRef?: { id: string | number } }) => artist.catalogRef?.id;
 const collection = (patch: Partial<LibraryCollectionDescriptor>) => ({ id: 'c', name: 'Cedar', type: 'album', ...patch }) as unknown as LibraryCollectionDescriptor;
 
@@ -33,7 +33,7 @@ describe('album seam projection', () => {
         expect(album).toEqual({ coverUrl: 'a.jpg', artists: [{ name: 'Singer', targetId: '2' }], kicker: '专辑 · 2021', facts: ['10 首', '30:30', 'Dream Pop'] });
     });
 
-    // #1058：带 id 的专辑歌手可以点开（本地的用实体 id，在线的带着目录引用）；只有一串名字时不能点。
+    // #1058：帶 id 的專輯歌手可以點開（本地的用實體 id，線上的帶著目錄引用）；只有一串名字時不能點。
     it('marks which album artists can be opened', () => {
         const project = (patch: Partial<LibraryCollectionDescriptor>) => projectBravaisSeamAlbum({ collection: collection(patch), detail: null, trackCount: 1, labels, resolveOnlineArtist })!.artists;
         expect(project({ artists: [{ id: 'raw', entityId: 'artist-entity', name: 'Local' }] } as Partial<LibraryCollectionDescriptor>))
@@ -46,7 +46,7 @@ describe('album seam projection', () => {
         expect(project({ albumArtist: 'A, B' })).toEqual([{ name: 'A, B' }]);
     });
 
-    // 单位是秒：超过 10000 秒（约 2 小时 47 分）的专辑以前被当成毫秒，显示成十几秒。
+    // 單位是秒：超過 10000 秒（約 2 小時 47 分）的專輯以前被當成毫秒，顯示成十幾秒。
     it('formats durations in seconds, long albums included', () => {
         expect(formatAlbumDuration(245)).toBe('4:05');
         expect(formatAlbumDuration(3725)).toBe('1:02:05');

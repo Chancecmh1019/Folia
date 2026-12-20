@@ -3,11 +3,11 @@ import { putCacheEntry, readCacheEntriesByPrefix, removeCacheEntry } from '../..
 import type { LocalCollectionCoverOrigin } from './localCollectionCover';
 
 // src/library/core/collection/cover/localCollectionCovers.service.ts
-// 本地集合自定义封面的存储与运行时 URL：一个集合一条记录（键见 localCollectionCover 的 localCollectionCoverKey），
-// 存的是设置那一刻的图片字节（缩过的 Blob），不是对歌曲或 poster 文件的引用——设好之后集合封面固定不变。
-// 记录放在 IndexedDB 的通用缓存表里（键前缀 local_collection_cover_，与 Tempera 的图层图片同一种做法）：
-// 这个前缀不属于任何缓存类别（与 lyricSeg_ 同理），「按类别清缓存」不会清掉它；清除全部缓存 / 全部数据时会，那本来就是整个重置。
-// 运行时每条记录一个 object URL，替换或恢复默认时释放旧的；第一个订阅者到来时才读一遍存储。
+// 本地集合自定義封面的儲存與執行時 URL：一個集合一條記錄（鍵見 localCollectionCover 的 localCollectionCoverKey），
+// 存的是設定那一刻的圖片位元組（縮過的 Blob），不是對歌曲或 poster 檔案的引用——設好之後集合封面固定不變。
+// 記錄放在 IndexedDB 的通用快取表裡（鍵字首 local_collection_cover_，與 Tempera 的圖層圖片同一種做法）：
+// 這個字首不屬於任何快取類別（與 lyricSeg_ 同理），「按類別清快取」不會清掉它；清除全部快取 / 全部資料時會，那本來就是整個重置。
+// 執行時每條記錄一個 object URL，替換或恢復預設時釋放舊的；第一個訂閱者到來時才讀一遍儲存。
 
 export type LocalCollectionCoverRecord = {
     key: string;
@@ -16,7 +16,7 @@ export type LocalCollectionCoverRecord = {
     updatedAt: number;
 };
 
-/** 记录怎么存（单测注入内存版）。写和删失败要抛出来：设置对话框据此告诉用户没存上。 */
+/** 記錄怎麼存（單測注入記憶體版）。寫和刪失敗要丟擲來：設定對話方塊據此告訴使用者沒存上。 */
 export type LocalCollectionCoverPersistence = {
     readAll: () => Promise<LocalCollectionCoverRecord[]>;
     write: (record: LocalCollectionCoverRecord) => Promise<void>;
@@ -24,15 +24,15 @@ export type LocalCollectionCoverPersistence = {
 };
 
 export type LocalCollectionCoverRegistry = {
-    /** 键 → 封面 URL。内容变了才换新的 Map（可以直接当 useSyncExternalStore 的快照）。 */
+    /** 鍵 → 封面 URL。內容變了才換新的 Map（可以直接當 useSyncExternalStore 的快照）。 */
     getSnapshot: () => ReadonlyMap<string, string>;
-    /** 第一个订阅者到来时开始读存储。返回退订函数。 */
+    /** 第一個訂閱者到來時開始讀儲存。返回退訂函式。 */
     subscribe: (listener: () => void) => () => void;
-    /** 读一遍存储（只读一次；重复调用拿到同一个 Promise）。 */
+    /** 讀一遍儲存（只讀一次；重複呼叫拿到同一個 Promise）。 */
     hydrate: () => Promise<void>;
-    /** 存下这张图并换上；存失败时抛错，显示的不变。 */
+    /** 存下這張圖並換上；存失敗時拋錯，顯示的不變。 */
     set: (key: string, blob: Blob, origin: LocalCollectionCoverOrigin) => Promise<void>;
-    /** 恢复默认：删掉记录，回到自动封面。 */
+    /** 恢復預設：刪掉記錄，回到自動封面。 */
     clear: (key: string) => Promise<void>;
 };
 
@@ -44,7 +44,7 @@ const isCoverRecord = (value: unknown): value is LocalCollectionCoverRecord => {
     return typeof record.key === 'string' && isBlob(record.blob) && record.blob.size > 0;
 };
 
-/** 应用里的存储：通用缓存表（Dexie），键是前缀 + 集合键。 */
+/** 應用裡的儲存：通用快取表（Dexie），鍵是字首 + 集合鍵。 */
 export const cacheTableLocalCollectionCoverPersistence: LocalCollectionCoverPersistence = {
     readAll: async () => {
         const entries = await readCacheEntriesByPrefix<unknown>(LOCAL_COLLECTION_COVER_STORAGE_PREFIX);
@@ -67,7 +67,7 @@ export const createLocalCollectionCoverRegistry = ({
 }): LocalCollectionCoverRegistry => {
     let urls: ReadonlyMap<string, string> = new Map();
     const listeners = new Set<() => void>();
-    // 这次运行里设过或清过的键：读存储晚于它们回来时，不拿旧记录盖掉。
+    // 這次執行裡設過或清過的鍵：讀儲存晚於它們回來時，不拿舊記錄蓋掉。
     const touched = new Set<string>();
     let hydration: Promise<void> | null = null;
 
@@ -132,7 +132,7 @@ export const createLocalCollectionCoverRegistry = ({
     };
 };
 
-/** 应用里唯一的一份。 */
+/** 應用裡唯一的一份。 */
 export const localCollectionCovers = createLocalCollectionCoverRegistry({
     persistence: cacheTableLocalCollectionCoverPersistence,
     createUrl: blob => URL.createObjectURL(blob),

@@ -1,17 +1,17 @@
 import type { SongResult } from '../../types';
 
 // src/components/song-notes/songNotesModel.ts
-// 歌曲的本地评论（来源 folium-compound#177 的「音乐笔记」模组，做进本体，计划见 plan/music-notes-integration-plan.md）：
-// 一首歌 = 歌这一层的一组标签 + 一串评论。评论一条一条地写，带 at（秒）的就是时间轴注释，在进度条上画刻痕。
-// 这里是不碰数据库的纯函数：标签怎么规整、评论的上限、摘要怎么算、两种排序、时刻怎么写。单测直接测它们。
+// 歌曲的本地評論（來源 folium-compound#177 的「音樂筆記」模組，做進本體，計劃見 plan/music-notes-integration-plan.md）：
+// 一首歌 = 歌這一層的一組標籤 + 一串評論。評論一條一條地寫，帶 at（秒）的就是時間軸註釋，在進度條上畫刻痕。
+// 這裡是不碰資料庫的純函式：標籤怎麼規整、評論的上限、摘要怎麼算、兩種排序、時刻怎麼寫。單測直接測它們。
 
-/** 一首歌最多几个标签、几条评论；一条评论、一个标签最多几个字。 */
+/** 一首歌最多幾個標籤、幾條評論；一條評論、一個標籤最多幾個字。 */
 export const SONG_NOTE_MAX_TAGS = 32;
 export const SONG_NOTE_MAX_COMMENTS = 1000;
 export const SONG_NOTE_MAX_TEXT = 10_000;
 export const SONG_NOTE_MAX_TAG_LENGTH = 64;
 
-/** 一条评论。at 是挂在歌里的位置（秒）；没有 at 就是普通的正文。 */
+/** 一條評論。at 是掛在歌裡的位置（秒）；沒有 at 就是普通的正文。 */
 export type SongNoteComment = {
     id: string;
     /** getPlaybackSongKey。 */
@@ -22,18 +22,18 @@ export type SongNoteComment = {
     editedAt?: number;
 };
 
-/** 卡片上显示的那一条（不带 songKey）。 */
+/** 卡片上顯示的那一條（不帶 songKey）。 */
 export type SongNoteCommentPreview = Pick<SongNoteComment, 'id' | 'text' | 'at' | 'createdAt'>;
 
-/** songs 表的一行：一首写过评论或打过标签的歌。标签和评论都删光了，这一行就删掉。 */
+/** songs 表的一行：一首寫過評論或打過標籤的歌。標籤和評論都刪光了，這一行就刪掉。 */
 export type SongNoteRow = {
-    /** getPlaybackSongKey，主键。 */
+    /** getPlaybackSongKey，主鍵。 */
     key: string;
-    /** toStoredSongSnapshot：不在任何列表里也能显示、能播放。 */
+    /** toStoredSongSnapshot：不在任何列表裡也能顯示、能播放。 */
     song: SongResult;
-    /** 标签的 key（规整后的小写），按打上的先后；multiEntry 索引。 */
+    /** 標籤的 key（規整後的小寫），按打上的先後；multiEntry 索引。 */
     tags: string[];
-    /** 每个标签是什么时候打上的（标签组里按它排，第二阶段用）。 */
+    /** 每個標籤是什麼時候打上的（標籤組裡按它排，第二階段用）。 */
     tagAddedAt: Record<string, number>;
     commentCount: number;
     timedCount: number;
@@ -41,39 +41,39 @@ export type SongNoteRow = {
     updatedAt: number;
 };
 
-/** tags 表的一行：一个标签的写法与它在所有标签里的先后。 */
+/** tags 表的一行：一個標籤的寫法與它在所有標籤裡的先後。 */
 export type SongNoteTag = {
-    /** 规整后的小写，主键。 */
+    /** 規整後的小寫，主鍵。 */
     key: string;
-    /** 第一次打上时的写法（大小写照用户写的）。 */
+    /** 第一次打上時的寫法（大小寫照使用者寫的）。 */
     name: string;
     order: number;
     createdAt: number;
 };
 
-/** 规整一个标签：去掉开头的 #、首尾空白，中间的空白并成一个，截到上限。规整完是空的返回 null。 */
+/** 規整一個標籤：去掉開頭的 #、首尾空白，中間的空白併成一個，截到上限。規整完是空的返回 null。 */
 export const normalizeTagName = (raw: string): string | null => {
     const name = raw.replace(/^[#＃\s]+/u, '').replace(/\s+/gu, ' ').trim();
     if (!name) return null;
     return Array.from(name).slice(0, SONG_NOTE_MAX_TAG_LENGTH).join('');
 };
 
-/** 标签的 key：规整后转小写（「Rock」和「rock」是同一个标签）。 */
+/** 標籤的 key：規整後轉小寫（「Rock」和「rock」是同一個標籤）。 */
 export const tagKeyOf = (name: string): string => name.toLocaleLowerCase();
 
-/** 规整评论的字：去掉首尾空白（中间的换行留着），截到上限。 */
+/** 規整評論的字：去掉首尾空白（中間的換行留著），截到上限。 */
 export const normalizeCommentText = (raw: string): string => Array.from(raw.trim()).slice(0, SONG_NOTE_MAX_TEXT).join('');
 
-/** 规整时刻：不是有限数、是负数的当没有；保留一位小数。 */
+/** 規整時刻：不是有限數、是負數的當沒有；保留一位小數。 */
 export const normalizeCommentAt = (at: number | null | undefined): number | undefined => {
     if (typeof at !== 'number' || !Number.isFinite(at) || at < 0) return undefined;
     return Math.round(at * 10) / 10;
 };
 
-/** 一条评论能不能留下：有字，或者挂着时刻（图钉按 Esc 只留一道刻痕，不写字）。 */
+/** 一條評論能不能留下：有字，或者掛著時刻（圖釘按 Esc 只留一道刻痕，不寫字）。 */
 export const isKeepableComment = (text: string, at: number | undefined): boolean => text.length > 0 || at !== undefined;
 
-/** 按一串评论重算这首歌的摘要：几条、几条挂着时刻、最新的一条（有字的优先）。 */
+/** 按一串評論重算這首歌的摘要：幾條、幾條掛著時刻、最新的一條（有字的優先）。 */
 export const summarizeComments = (comments: readonly SongNoteComment[]): Pick<SongNoteRow, 'commentCount' | 'timedCount' | 'latestComment'> => {
     let timedCount = 0;
     let latest: SongNoteComment | undefined;
@@ -91,7 +91,7 @@ export const summarizeComments = (comments: readonly SongNoteComment[]): Pick<So
     };
 };
 
-/** 两种排序：按写的时间（旧的在上，新写的贴着输入框）；按时间轴（挂着时刻的按时刻，没挂的放在最后，按写的时间）。 */
+/** 兩種排序：按寫的時間（舊的在上，新寫的貼著輸入框）；按時間軸（掛著時刻的按時刻，沒掛的放在最後，按寫的時間）。 */
 export type SongNoteSort = 'written' | 'timeline';
 
 export const sortComments = (comments: readonly SongNoteComment[], sort: SongNoteSort): SongNoteComment[] => {
@@ -105,7 +105,7 @@ export const sortComments = (comments: readonly SongNoteComment[], sort: SongNot
     });
 };
 
-/** 时刻写成 mm:ss（一小时以上 h:mm:ss），和进度条上的时间同一种写法。 */
+/** 時刻寫成 mm:ss（一小時以上 h:mm:ss），和進度條上的時間同一種寫法。 */
 export const formatNoteAt = (seconds: number): string => {
     const total = Math.max(0, Math.floor(seconds));
     const hours = Math.floor(total / 3600);
@@ -114,7 +114,7 @@ export const formatNoteAt = (seconds: number): string => {
     return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${String(minutes).padStart(2, '0')}:${rest}`;
 };
 
-/** 刻痕在进度条上的位置（0–1）：只随歌长和评论变，不随播放进度变。歌长未知、时刻超出歌长的不画。 */
+/** 刻痕在進度條上的位置（0–1）：只隨歌長和評論變，不隨播放進度變。歌長未知、時刻超出歌長的不畫。 */
 export const timelineMarks = (comments: readonly SongNoteComment[], duration: number): { id: string; at: number; ratio: number; text: string }[] => {
     if (!Number.isFinite(duration) || duration <= 0) return [];
     return comments
@@ -123,7 +123,7 @@ export const timelineMarks = (comments: readonly SongNoteComment[], duration: nu
         .map(comment => ({ id: comment.id, at: comment.at, ratio: comment.at / duration, text: comment.text }));
 };
 
-/** 新评论的 id：时间加随机，同一毫秒写两条也不撞。 */
+/** 新評論的 id：時間加隨機，同一毫秒寫兩條也不撞。 */
 export const newCommentId = (now = Date.now()): string => (
     `${now.toString(36)}-${(typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : Math.random().toString(36).slice(2)).slice(0, 12)}`
 );

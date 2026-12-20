@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next';
 import { describeFoliaAddResult } from '@/components/folia-playlists/foliaAddResult';
 
 // test/unit/components/foliaAddResult.test.ts
-// 往 Folia 歌单里加完歌之后的提示：加了几首、几首已在歌单里；一首都没加进去时不算成功。
+// 往 Folia 歌單里加完歌之後的提示：加了幾首、幾首已在歌單裡；一首都沒加進去時不算成功。
 
 const t = ((key: string, values?: Record<string, unknown>) => `${key}:${JSON.stringify(values ?? {})}`) as unknown as TFunction;
 

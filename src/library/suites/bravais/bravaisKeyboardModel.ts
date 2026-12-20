@@ -1,9 +1,9 @@
 import type { WallDirection } from '../../../components/wall/wallNavigation';
 
 // src/library/suites/bravais/bravaisKeyboardModel.ts
-// 墙上的按键（设计稿 §7.6，纯规则）：只认不可打印的键——方向键、Enter 一族、Esc、Home、PgUp / PgDn、Tab。
-// 可打印字符由命令面板分发（打字即过滤，交给缝里的输入位，见 resolveBravaisTypingKey），Space 是全局的播放 / 暂停，都不在这里接管；带 Ctrl / Alt / Meta 的组合只处理表里
-// 列出的那几个（Alt+Enter / Alt+Shift+Enter），其余一律放行。Esc 阶梯每次只处理一级。
+// 牆上的按鍵（設計稿 §7.6，純規則）：只認不可列印的鍵——方向鍵、Enter 一族、Esc、Home、PgUp / PgDn、Tab。
+// 可列印字元由命令面板分發（打字即過濾，交給縫裡的輸入位，見 resolveBravaisTypingKey），Space 是全域性的播放 / 暫停，都不在這裡接管；帶 Ctrl / Alt / Meta 的組合只處理表裡
+// 列出的那幾個（Alt+Enter / Alt+Shift+Enter），其餘一律放行。Esc 階梯每次只處理一級。
 
 export type BravaisKeyAction =
     | { type: 'move'; direction: WallDirection }
@@ -55,9 +55,9 @@ export const resolveBravaisKey = (input: BravaisKeyInput): BravaisKeyAction | nu
 };
 
 /**
- * Esc 阶梯的一级（设计稿 §10.8：表单态 → 聚焦卡 → 键盘焦点 → 面板 → 过滤词 → onBack）。没有的级别跳过。
- * B9：首页的管理隐藏视图（view）排在面板之后、过滤词之前（两者互斥：有批量的目录没有可隐藏的条目）。
- * 集合页的删除模式（delete-mode）排在面板之前：先退出模式（写入草稿），模式自己打开的面板随之收起，进入前就开着的面板留着。
+ * Esc 階梯的一級（設計稿 §10.8：表單態 → 聚焦卡 → 鍵盤焦點 → 面板 → 過濾詞 → onBack）。沒有的級別跳過。
+ * B9：首頁的管理隱藏檢視（view）排在面板之後、過濾詞之前（兩者互斥：有批次的目錄沒有可隱藏的條目）。
+ * 集合頁的刪除模式（delete-mode）排在面板之前：先退出模式（寫入草稿），模式自己開啟的面板隨之收起，進入前就開著的面板留著。
  */
 export type BravaisEscapeStep = 'form' | 'focus-card' | 'keyboard-focus' | 'delete-mode' | 'panel' | 'view' | 'query' | 'back';
 
@@ -74,7 +74,7 @@ export const resolveEscapeStep = ({
     hasForm?: boolean;
     hasFocusCard: boolean;
     hasKeyboardFocus: boolean;
-    /** 集合页的删除模式开着：在面板之前退出它（它自己打开的面板随之收起）。 */
+    /** 集合頁的刪除模式開著：在面板之前退出它（它自己開啟的面板隨之收起）。 */
     hasDeleteMode?: boolean;
     hasPanel?: boolean;
     hasViewMode?: boolean;
@@ -92,9 +92,9 @@ export const resolveEscapeStep = ({
 };
 
 /**
- * 墙上的「打字即过滤」（设计稿 §7.6）：不带 Ctrl / Alt / Meta 的可打印字符是过滤词的一个字（`char`），输入法的开头
- * （`Process` / `Unidentified`，还没有字）是 `ime`；Space（全局播放 / 暂停）与 `reserved` 里的键（首页的 `/` 是全局
- * 搜索）不算。按键先到命令面板，它留下自己的 `:` 之后经过滤注册的 ownInput 交给缝（useBravaisSeamFilter）。
+ * 牆上的「打字即過濾」（設計稿 §7.6）：不帶 Ctrl / Alt / Meta 的可列印字元是過濾詞的一個字（`char`），輸入法的開頭
+ * （`Process` / `Unidentified`，還沒有字）是 `ime`；Space（全域性播放 / 暫停）與 `reserved` 裡的鍵（首頁的 `/` 是全域性
+ * 搜尋）不算。按鍵先到命令面板，它留下自己的 `:` 之後經過濾註冊的 ownInput 交給縫（useBravaisSeamFilter）。
  */
 export const resolveBravaisTypingKey = (
     input: Pick<BravaisKeyInput, 'key' | 'altKey' | 'ctrlKey' | 'metaKey'>,

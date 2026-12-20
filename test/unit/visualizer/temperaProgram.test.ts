@@ -235,7 +235,7 @@ describe('Tempera program compiler', () => {
     });
 
     it('never cuts a shot between two touching single-character Chinese words', () => {
-        // 我/想/再/陪/你/看 is six "words" to the 2..4-word target, which used to split 我想你-like
+        // 我/想/再/陪/您/看 is six "words" to the 2..4-word target, which used to split 我想您-like
         // runs across shots. Per-character timing, the way karaoke lyrics arrive.
         const text = '我想再陪你看一次海只剩下一句我想你';
         const chars = Array.from(text);

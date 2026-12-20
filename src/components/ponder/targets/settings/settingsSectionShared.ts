@@ -1,12 +1,12 @@
 import type { PonderAnchorSource, PonderRelativeRect, PonderSurfaceKind } from '../../../../types/ponder';
 
 // src/components/ponder/targets/settings/settingsSectionShared.ts
-// 设置面板里一组的锚点写法。
+// 設定面板裡一組的錨點寫法。
 //
-// 文件名不是 *.target.ts：注册表用 glob 收目标，共用件混进去会被当成缺 default export
-// 的目标直接抛错。
+// 檔名不是 *.target.ts：登入檔用 glob 收目標，共用件混進去會被當成缺 default export
+// 的目標直接拋錯。
 
-/** 一组设置：一块居中的合成面板。宽高各组自己给，因为它们行数差得远。 */
+/** 一組設定：一塊居中的合成面板。寬高各組自己給，因為它們行數差得遠。 */
 export const settingsPanel = (
     surfaceKind: PonderSurfaceKind,
     labelKey: string,
@@ -19,7 +19,7 @@ export const settingsPanel = (
     labelKey,
 });
 
-/** 面板里的一块区域：只给几何和落点，框不画 —— 合成界面已经把它画出来了。 */
+/** 面板裡的一塊區域：只給幾何和落點，框不畫 —— 合成介面已經把它畫出來了。 */
 export const settingsRegion = (rect: PonderRelativeRect, labelKey: string): PonderAnchorSource => (
     { kind: 'relative', from: 'panel', rect, role: 'region', labelKey }
 );

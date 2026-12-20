@@ -2,11 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 import { installBaseState, localImportFixture, mockKugouApi, openApp } from './helpers/appFixtures';
 
 // test/ui/bravaisCollectionFilter.spec.ts
-// bravais 的当前页过滤在真实 App 里的接缝（设计稿 §7.6「过滤：缝里的输入位」）：墙上直接打字由命令面板的分发交给缝里
-// 自己的输入位（命令面板的 ownInput 那一支，组件探针里没有命令面板，只能在完整应用里验）——不是命令面板的内联框；
-// 过滤让墙退化为有限拼贴、输入位里按 ↓ 把键盘焦点交给墙上的 rank 0（过滤词保留）、墙上的 Esc 阶梯先清键盘焦点再清
-// 过滤词。命令面板的路径仍在：filter-view（Ctrl/Cmd+F）在 bravais 上是浮层，读写同一个 query，`--play` 照常可用。
-// 首页也一样：`s` 不再打开命令面板（它是过滤字符），`/` 是搜索在线平台，Ctrl/Cmd+K 照常打开命令面板。
+// bravais 的當前頁過濾在真實 App 裡的接縫（設計稿 §7.6「過濾：縫裡的輸入位」）：牆上直接打字由命令面板的分發交給縫裡
+// 自己的輸入位（命令面板的 ownInput 那一支，元件探針裡沒有命令面板，只能在完整應用裡驗）——不是命令面板的內聯框；
+// 過濾讓牆退化為有限拼貼、輸入位裡按 ↓ 把鍵盤焦點交給牆上的 rank 0（過濾詞保留）、牆上的 Esc 階梯先清鍵盤焦點再清
+// 過濾詞。命令面板的路徑仍在：filter-view（Ctrl/Cmd+F）在 bravais 上是浮層，讀寫同一個 query，`--play` 照常可用。
+// 首頁也一樣：`s` 不再開啟命令面板（它是過濾字元），`/` 是搜尋線上平臺，Ctrl/Cmd+K 照常開啟命令面板。
 
 const paletteFilterBox = (page: Page) => page.getByTestId('command-palette-filter');
 const palettePanel = (page: Page) => page.getByTestId('command-palette-panel');
@@ -15,7 +15,7 @@ const collection = (page: Page) => page.locator('[data-library-surface="collecti
 const stage = (page: Page) => page.locator('[data-library-stage="bravais"]');
 const seamInput = (page: Page) => stage(page).locator('[data-bravais-seam] [data-bravais-filter-input]');
 
-/** 网格首页导入本地曲库。 */
+/** 網格首頁匯入本地曲庫。 */
 const importLocal = async (page: Page) => {
     await installBaseState(page, { kugouMode: 'guest', localImportFixture });
     await mockKugouApi(page);
@@ -25,7 +25,7 @@ const importLocal = async (page: Page) => {
     await expect(page.getByText('All Songs').first()).toBeVisible();
 };
 
-/** 打开「全部歌曲」，再用开发浮层把打开着的集合换到 bravais。 */
+/** 開啟「全部歌曲」，再用開發浮層把開啟著的集合換到 bravais。 */
 const openAllSongsInBravais = async (page: Page) => {
     await importLocal(page);
     await page.getByRole('heading', { name: 'All Songs' }).first().click();
@@ -35,7 +35,7 @@ const openAllSongsInBravais = async (page: Page) => {
     await expect(page.locator('.bravais-tile[data-library-entry]').first()).toBeAttached();
 };
 
-/** 注册比首屏晚一拍：反复敲到缝里的输入位真的拿到焦点（没被接住的按键什么都不做）。 */
+/** 註冊比首屏晚一拍：反覆敲到縫裡的輸入位真的拿到焦點（沒被接住的按鍵什麼都不做）。 */
 const typeUntilSeamInputFocused = async (page: Page, key: string) => {
     await expect.poll(async () => {
         await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
@@ -57,11 +57,11 @@ test('typing on the wall goes into the seam input, narrows the wall to a finite 
     await typeUntilSeamInputFocused(page, 'm');
     await page.keyboard.type('idnight');
     await expect(seamInput(page)).toHaveValue('midnight');
-    // 缝自己的输入位，不是命令面板的框。
+    // 縫自己的輸入位，不是命令面板的框。
     await expect(paletteFilterBox(page)).toHaveCount(0);
     await expect(palettePanel(page)).toHaveCount(0);
     await expect(collection(page)).toHaveAttribute('data-bravais-mode', 'finite');
-    // 有限拼贴不重复：全部歌曲里只有一首 Midnight Train。
+    // 有限拼貼不重複：全部歌曲裡只有一首 Midnight Train。
     await expect.poll(() => page.locator('.bravais-tile[data-library-entry]').count()).toBe(1);
 
     await page.keyboard.press('ArrowDown');
@@ -72,7 +72,7 @@ test('typing on the wall goes into the seam input, narrows the wall to a finite 
     await expect(collection(page)).toHaveAttribute('data-bravais-mode', 'finite');
     await expect(seamInput(page)).toHaveValue('midnight');
 
-    // 墙上的 Esc 阶梯：先清键盘焦点，再清过滤词（翻回无限拼贴），不离开集合。
+    // 牆上的 Esc 階梯：先清鍵盤焦點，再清過濾詞（翻回無限拼貼），不離開集合。
     await page.keyboard.press('Escape');
     await expect(page.locator('.bravais-tile[data-bravais-focused]')).toHaveCount(0);
     await page.keyboard.press('Escape');
@@ -83,7 +83,7 @@ test('typing on the wall goes into the seam input, narrows the wall to a finite 
 
 test('the command palette filter still acts on the same query, with --play', async ({ page }) => {
     await openAllSongsInBravais(page);
-    // 列表里的 filter-view / Ctrl+F：bravais 没给锚点，命令面板用自己的浮层；写的是同一个浏览会话 query。
+    // 列表裡的 filter-view / Ctrl+F：bravais 沒給錨點，命令面板用自己的浮層；寫的是同一個瀏覽會話 query。
     const openPaletteFilter = () => expect.poll(async () => {
         await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
         await page.keyboard.press('Control+f');
@@ -94,11 +94,11 @@ test('the command palette filter still acts on the same query, with --play', asy
     await paletteInput.fill('train');
     await expect(seamInput(page)).toHaveValue('train');
     await expect(collection(page)).toHaveAttribute('data-bravais-mode', 'finite');
-    // 命令面板里的 Esc：清空过滤词并关上。
+    // 命令面板裡的 Esc：清空過濾詞並關上。
     await paletteInput.press('Escape');
     await expect(seamInput(page)).toHaveValue('');
     await expect(collection(page)).toHaveAttribute('data-bravais-mode', 'infinite');
-    // `--play` 只在命令面板的过滤里有：播放过滤出来的那些，过滤词本身留着。
+    // `--play` 只在命令面板的過濾裡有：播放過濾出來的那些，過濾詞本身留著。
     await openPaletteFilter();
     await paletteInput.fill('train --play');
     await paletteInput.press('Enter');

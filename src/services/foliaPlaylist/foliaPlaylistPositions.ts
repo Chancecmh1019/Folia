@@ -1,21 +1,21 @@
 // src/services/foliaPlaylist/foliaPlaylistPositions.ts
-// 条目在歌单里的位置号（纯函数）。位置号是留着空隙的整数：新加的条目排在最后，号是「最大的号 + 步长」；
-// 重排时只给挪了地方的条目换号——没挪的那些（新顺序里原来的先后没变的最长的一串）号不动，挪了的在两边
-// 没挪的条目的号之间取整数。两个号之间的空隙装不下要放进去的条目时，整张歌单重新编号（每条都要重写一次）。
+// 條目在歌單裡的位置號（純函式）。位置號是留著空隙的整數：新加的條目排在最後，號是「最大的號 + 步長」；
+// 重排時只給挪了地方的條目換號——沒挪的那些（新順序裡原來的先後沒變的最長的一串）號不動，挪了的在兩邊
+// 沒挪的條目的號之間取整數。兩個號之間的空隙裝不下要放進去的條目時，整張歌單重新編號（每條都要重寫一次）。
 
-/** 相邻两条的号差这么多：两条之间能再插进 1023 条而不用整张重编。 */
+/** 相鄰兩條的號差這麼多：兩條之間能再插進 1023 條而不用整張重編。 */
 export const FOLIA_POSITION_STEP = 1024;
 
-/** 追加 count 条时它们的号：接在 lastPosition 后面（歌单是空的传 null）。 */
+/** 追加 count 條時它們的號：接在 lastPosition 後面（歌單是空的傳 null）。 */
 export const appendPositions = (lastPosition: number | null, count: number): number[] => {
     const base = lastPosition ?? 0;
     return Array.from({ length: count }, (_, index) => base + (index + 1) * FOLIA_POSITION_STEP);
 };
 
-/** 整张重新编号：第 n 条（从 0 数）是 (n + 1) × 步长。 */
+/** 整張重新編號：第 n 條（從 0 數）是 (n + 1) × 步長。 */
 export const renumberedPositions = (count: number): number[] => appendPositions(null, count);
 
-// 最长递增子序列里的下标（values 两两不同）。O(n log n)。
+// 最長遞增子序列裡的下標（values 兩兩不同）。O(n log n)。
 const longestIncreasingRun = (values: readonly number[]): Set<number> => {
     const tails: number[] = [];
     const before = new Array<number>(values.length).fill(-1);
@@ -36,14 +36,14 @@ const longestIncreasingRun = (values: readonly number[]): Set<number> => {
 };
 
 export type FoliaReorderPlan =
-    /** 只有这些 key 要换号。 */
+    /** 只有這些 key 要換號。 */
     | { kind: 'move'; positions: Map<string, number> }
-    /** 空隙不够：每条都换号，按新的顺序。 */
+    /** 空隙不夠：每條都換號，按新的順序。 */
     | { kind: 'renumber'; positions: Map<string, number> };
 
 /**
- * 重排要改哪些条目的号。current 是歌单现在的条目（按位置号从小到大），orderedKeys 是它们的 key 的一个排列。
- * 调用方保证是排列；顺序没变时返回一个空的 move。
+ * 重排要改哪些條目的號。current 是歌單現在的條目（按位置號從小到大），orderedKeys 是它們的 key 的一個排列。
+ * 呼叫方保證是排列；順序沒變時返回一個空的 move。
  */
 export const planReorder = (current: ReadonlyArray<{ key: string; position: number }>, orderedKeys: readonly string[]): FoliaReorderPlan => {
     const indexByKey = new Map(current.map((item, index) => [item.key, index]));
@@ -56,7 +56,7 @@ export const planReorder = (current: ReadonlyArray<{ key: string; position: numb
     };
 
     let at = 0;
-    // 上一条没挪的条目的号；最前面那一段之前没有。
+    // 上一條沒挪的條目的號；最前面那一段之前沒有。
     let lower: number | null = null;
     while (at < orderedKeys.length) {
         if (kept.has(at)) {
@@ -71,7 +71,7 @@ export const planReorder = (current: ReadonlyArray<{ key: string; position: numb
         for (let index = 0; index < count; index += 1) {
             let position: number;
             if (lower !== null && upper !== null) {
-                // 夹在两条没挪的中间：空隙里均匀地取整数，装不下就整张重编。
+                // 夾在兩條沒挪的中間：空隙裡均勻地取整數，裝不下就整張重編。
                 if (upper - lower - 1 < count) return renumber();
                 position = lower + Math.floor(((upper - lower) * (index + 1)) / (count + 1));
             } else if (upper !== null) {

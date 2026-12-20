@@ -9,13 +9,13 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/playbackLyricsSettings.probe.tsx
 
 /**
- * 设置里的「歌词」页。
+ * 設定裡的「歌詞」頁。
  *
- * 歌词过滤入口是从实验室搬过来的，这里主要确认它作为「全局时间偏移」的同组兄弟项
- * 渲染正常：两行在同一张卡里相邻，都是点开对话框的行。
+ * 歌詞過濾入口是從實驗室搬過來的，這裡主要確認它作為「全域性時間偏移」的同組兄弟項
+ * 渲染正常：兩行在同一張卡里相鄰，都是點開對話方塊的行。
  *
- * 只挂这一页，不挂真的 SettingsModal：页面从设置窗口拿的只有打开这两个对话框的回调，
- * 其余设置它自己从 store 读。
+ * 只掛這一頁，不掛真的 SettingsModal：頁面從設定視窗拿的只有開啟這兩個對話方塊的回撥，
+ * 其餘設定它自己從 store 讀。
  */
 const PAGE_CONTEXT = {
     viewProps: {

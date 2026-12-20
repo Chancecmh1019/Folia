@@ -6,8 +6,8 @@ import type { SongResult } from '@/types';
 import type * as ShuffleRoundModule from '@/components/app/playback/shuffle/shuffleRound';
 
 // test/unit/playback/useShuffleRoundTracking.test.ts
-// 「一轮不重复」接到播放上之后不会自己转个不停：只有正在播的这首能播时打乱队列不重洗；整轮听完重洗一次就停；
-// 只有两首能播时每一轮都照常重洗；万一同一队刚重洗完、还是同一首时又判「整轮听完」，hook 也不再洗第二次。
+// 「一輪不重複」接到播放上之後不會自己轉個不停：只有正在播的這首能播時打亂佇列不重洗；整輪聽完重洗一次就停；
+// 只有兩首能播時每一輪都照常重洗；萬一同一隊剛重洗完、還是同一首時又判「整輪聽完」，hook 也不再洗第二次。
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -45,7 +45,7 @@ let reshuffles: number;
 
 let playSong: ((next: SongResult) => void) | null = null;
 
-/** 像播放控制那样接上 hook：reshuffle 写回队列，队列变了 hook 再判一次；`playSong` 切到另一首。 */
+/** 像播放控制那樣接上 hook：reshuffle 寫回佇列，佇列變了 hook 再判一次；`playSong` 切到另一首。 */
 const mount = async (queue: SongResult[], current: SongResult) => {
     const Probe = () => {
         const [playQueue, setPlayQueue] = useState(queue);

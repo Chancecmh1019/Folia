@@ -9,7 +9,7 @@ import {
 import { BEAT_FX_WEAK_BEAT_FLOOR, resolveBeatFxAccentGain, type BeatFxEvent } from '../../../services/beatFx/clock';
 
 // src/components/visualizer/pendolo/pendoloBeatFx.ts
-// 时计's share of 智能动感模式: the clockwork's beat effects, as state stepped once per frame and read
+// 時計's share of 智慧動感模式: the clockwork's beat effects, as state stepped once per frame and read
 // by both renderers (WebGL and Canvas2D) and by the lyric wheel. Pure apart from
 // `readPendoloBeatTriggers`, which reads the live beat clock.
 //
@@ -39,7 +39,7 @@ import { BEAT_FX_WEAK_BEAT_FLOOR, resolveBeatFxAccentGain, type BeatFxEvent } fr
 // they read too weak and were raised: bigger, faster, longer-lived spark bursts, a lens that pushes
 // twice as far, lights twice as much and tints what it passes with the effect colour.
 //
-// Strengths: every effect scales by the 轻拍 / 重拍 strength, so both at 0 draw nothing while the
+// Strengths: every effect scales by the 輕拍 / 重拍 strength, so both at 0 draw nothing while the
 // gears still step.
 
 const FLARE_DECAY_SECONDS = 0.25;
@@ -53,7 +53,7 @@ const SPARK_DRAG = 3;
 /**
  * How long a wave takes to cross the screen: most of a beat, so it is out past the clock before the
  * next beat's wave starts over from the hub (a longer one was cut short inside the clock every beat),
- * between a floor and this longest. The longest was 1.1 s, which a slow song (李玉刚's 新贵妃醉酒)
+ * between a floor and this longest. The longest was 1.1 s, which a slow song (李玉剛's 新貴妃醉酒)
  * reached and read as sluggish: the wave keeps one punchy speed however slow the beat, and only a
  * fast song shortens it.
  */
@@ -71,7 +71,7 @@ const SHAKE_PX = 8;
 export interface PendoloBeatTriggers {
     beats: number;
     downbeats: number;
-    /** Gain of a plain beat / downbeat: the 轻拍 / 重拍 strength, no accent. */
+    /** Gain of a plain beat / downbeat: the 輕拍 / 重拍 strength, no accent. */
     beatGain: number;
     downbeatGain: number;
     /** The same with the beat's accent (impact x track scale), for the shockwave. */
@@ -162,7 +162,7 @@ export interface PendoloBeatFxState {
     /** Seconds the current wave takes to cross the screen. */
     waveDuration: number;
     waveGain: number;
-    /** Where the current wave started, CSS px from the hub (0, 0 but under 时计's drum hits). */
+    /** Where the current wave started, CSS px from the hub (0, 0 but under 時計's drum hits). */
     waveX: number;
     waveY: number;
     /** How much the current wave's halo, dial lights and jewel flares show (resolvePendoloWavePunch). */
@@ -246,7 +246,7 @@ export const stepPendoloBeatFx = (
         state.waveX = 0;
         state.waveY = 0;
         state.waveDials = 0;
-        // The accent and the 轻拍 / 重拍 strength apart: the strength only scales what the accent shows.
+        // The accent and the 輕拍 / 重拍 strength apart: the strength only scales what the accent shows.
         const strength = triggers.downbeats > 0 ? triggers.downbeatGain : triggers.beatGain;
         const punch = strength > 0 ? resolvePendoloWavePunch(waveGain / strength, strength) : resolvePendoloWavePunch(waveGain, 1);
         state.wavePunch = punch;
@@ -346,7 +346,7 @@ const PUNCH_RANGE_DB = 30;
 /**
  * How much a wave's beat shows - its halo, the dial lights and the jewel flares - from its accent
  * gain (`accent`, resolveBeatFxAccentGain: the floor 0.35 up to 1, times the track scale) read as
- * decibels, times the 轻拍 / 重拍 strength (`strength`, 0..2), at most 1.
+ * decibels, times the 輕拍 / 重拍 strength (`strength`, 0..2), at most 1.
  */
 export const resolvePendoloWavePunch = (accent: number, strength: number): number => {
     const a = Math.min(1, Math.max(0, accent));

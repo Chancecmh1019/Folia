@@ -6,7 +6,7 @@ import {
 } from '@/library/suites/grid/transitions/morphGeometry';
 
 // test/unit/collectionOpenMorph/morphGeometry.test.ts
-// 移形换影的几何部分：卡片级联入场的公式。封面那一段飞行的关键帧在 morphFlight.test.ts。
+// 移形換影的幾何部分：卡片級聯入場的公式。封面那一段飛行的關鍵幀在 morphFlight.test.ts。
 
 describe('collectionMorphSeed', () => {
     it('is deterministic and stays in [0, 1)', () => {
@@ -34,7 +34,7 @@ describe('collectionMorphFlyIn', () => {
         const card = { x: 300, y: 400 };
         const result = flyIn(card);
         expect(Math.hypot(result.x, result.y)).toBeCloseTo(900, 6);
-        // 方向沿着 origin → card 的径向。
+        // 方向沿著 origin → card 的徑向。
         expect(result.x / result.y).toBeCloseTo(300 / 400, 6);
     });
 
@@ -48,8 +48,8 @@ describe('collectionMorphFlyIn', () => {
         for (let x = -3; x <= 3; x += 1) {
             for (let y = -3; y <= 3; y += 1) {
                 const result = flyIn({ x: x * 300, y: y * 300 });
-                // 不倾斜是契约：网格入场让每一格各自歪一个角度，读起来是「随机」而不是
-                // 「被安排好的」——Apple 的网格入场是有秩序的。
+                // 不傾斜是契約：網格入場讓每一格各自歪一個角度，讀起來是「隨機」而不是
+                // 「被安排好的」——Apple 的網格入場是有秩序的。
                 expect(result.rotate).toBe(0);
                 expect(result.delay).toBeGreaterThanOrEqual(0.04);
                 expect(result.delay).toBeLessThanOrEqual(0.32);
@@ -65,8 +65,8 @@ describe('collectionMorphFlyIn', () => {
 });
 
 describe('travel distances', () => {
-    // 入场是「就位」，不是「从屏幕外飞进来」：短距离是 Apple 网格入场的语言，顺带把
-    // 每张卡要走的距离（也就是单帧要喂的动画量）压下来。
+    // 入場是「就位」，不是「從螢幕外飛進來」：短距離是 Apple 網格入場的語言，順帶把
+    // 每張卡要走的距離（也就是單幀要喂的動畫量）壓下來。
     it('keeps the entrance a short push instead of a flight from off-screen', () => {
         const desktop = collectionMorphEntranceTravel({ width: 1440, height: 1100 });
         const small = collectionMorphEntranceTravel({ width: 800, height: 600 });

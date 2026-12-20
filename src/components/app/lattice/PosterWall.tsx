@@ -37,8 +37,8 @@ import { wallIsLeftForPage } from './wallLayer';
 // (the play queue). The explore page's entries are laid out by the page's sections instead,
 // each section a lot with its heading as a tile (exploreLayout.ts); the field asks either
 // layout the same questions (`WallLayout` in wallLayout.ts).
-// 翻牌交接（设计稿 §7「进入队列」）：从资料库墙进来时不跑自己的入场波次，海报侧立着等资料库墙翻出、再按到起点的距离翻进；
-// 回资料库墙时海报按距离翻出（useLatticeWallHandoff）。
+// 翻牌交接（設計稿 §7「進入佇列」）：從資料庫牆進來時不跑自己的入場波次，海報側立著等資料庫牆翻出、再按到起點的距離翻進；
+// 回資料庫牆時海報按距離翻出（useLatticeWallHandoff）。
 
 type PosterWallProps = {
     tiles: LatticeTile[];
@@ -127,7 +127,7 @@ export default function PosterWall({
     // width breakpoints, so this settles after the first measure and then only moves on a resize.
     const [cameraScale, setCameraScale] = useState(() => cameraRef.current.scale);
     const reducedMotion = useReducedMotionFor('lattice');
-    // 从资料库墙翻牌交接进来（或淡入交叉）：入场由交接代替，不跑抬起落下的波次。
+    // 從資料庫牆翻牌交接進來（或淡入交叉）：入場由交接代替，不跑抬起落下的波次。
     const entranceSuppressed = useWallHandoffStore(state => resolveWallHandoffRole(state.session, 'lattice') === 'in');
     const autoFocusOnSongChange = useLatticeSettingsStore(state => state.autoFocusOnSongChange);
     const devicePixelRatio = useDevicePixelRatio();

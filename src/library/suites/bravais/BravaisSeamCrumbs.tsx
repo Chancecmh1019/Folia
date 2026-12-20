@@ -6,20 +6,20 @@ import type { BravaisLayer } from './bravaisLayer';
 import './bravaisCrumbs.css';
 
 // src/library/suites/bravais/BravaisSeamCrumbs.tsx
-// 缝里可点的面包屑（B11，规则在 bravaisCrumbs）：根与中间层点了经层描述的 onPopTo 跳层（宿主走浏览器历史退回，
-// beforeBack 由弹栈通知跑一次，这里不跑、也不先关面板——导航层会越过面板记录）；当前层在面板开着时点它 = 关面板；
-// 「…」原地展开折叠的中间层。导航快照（深度、来源、各层名字）由 BravaisSeam 经 context 给，不再沿着缝的各套内容逐层传。
-// 展开时折起来的那几层依次淡入、从左边滑一点进来（CSS，只动 transform / opacity，降低动效时只淡入）；焦点原本在「…」上
-// 的，落到展开出来的第一层（「…」随展开卸载）。收起只随换层发生，由缝的整条翻转带过。
+// 縫裡可點的麵包屑（B11，規則在 bravaisCrumbs）：根與中間層點了經層描述的 onPopTo 跳層（宿主走瀏覽器歷史退回，
+// beforeBack 由彈棧通知跑一次，這裡不跑、也不先關面板——導航層會越過面板記錄）；當前層在面板開著時點它 = 關面板；
+// 「…」原地展開摺疊的中間層。導航快照（深度、來源、各層名字）由 BravaisSeam 經 context 給，不再沿著縫的各套內容逐層傳。
+// 展開時折起來的那幾層依次淡入、從左邊滑一點進來（CSS，只動 transform / opacity，降低動效時只淡入）；焦點原本在「…」上
+// 的，落到展開出來的第一層（「…」隨展開解除安裝）。收起只隨換層發生，由縫的整條翻轉帶過。
 
 const EMPTY_NAVIGATION: LibraryNavigationContext = { depth: 0, origin: null, activeType: null };
 
-/** BravaisSeam 提供的导航快照（stage 的 navigation prop）。 */
+/** BravaisSeam 提供的導航快照（stage 的 navigation prop）。 */
 export const BravaisSeamNavigation = createContext<LibraryNavigationContext>(EMPTY_NAVIGATION);
 
 type BravaisSeamCrumbsProps = {
     layer: BravaisLayer;
-    /** 面板开着时面板的名字（「列表」「目录」「搜索」）；当前层随之可点（= onClosePanel）。 */
+    /** 面板開著時面板的名字（「列表」「目錄」「搜尋」）；當前層隨之可點（= onClosePanel）。 */
     panelLabel?: string;
     onClosePanel?: () => void;
 };
@@ -27,10 +27,10 @@ type BravaisSeamCrumbsProps = {
 const BravaisSeamCrumbs: React.FC<BravaisSeamCrumbsProps> = ({ layer, panelLabel, onClosePanel }) => {
     const { t } = useTranslation();
     const navigation = useContext(BravaisSeamNavigation);
-    // 展开只对展开时的那一层有效：换层（缝的内容翻成别的层）自然收回。
+    // 展開只對展開時的那一層有效：換層（縫的內容翻成別的層）自然收回。
     const [expandedFor, setExpandedFor] = useState<string | null>(null);
     const trailRef = useRef<HTMLSpanElement>(null);
-    /** 点「…」时焦点在它上面：展开后把焦点交给展开出来的第一层。 */
+    /** 點「…」時焦點在它上面：展開後把焦點交給展開出來的第一層。 */
     const focusRevealedRef = useRef(false);
     const expanded = expandedFor === layer.key;
     useLayoutEffect(() => {
@@ -56,7 +56,7 @@ const BravaisSeamCrumbs: React.FC<BravaisSeamCrumbsProps> = ({ layer, panelLabel
     }, [expanded, isHomeLayer, layer.key, layer.seam.crumb, layer.seam.title, navigation, panelLabel, rootLabel]);
     const onPopTo = layer.onPopTo;
 
-    /** `reveal`：展开出来的那一层的错开延迟（只给中间层）。 */
+    /** `reveal`：展開出來的那一層的錯開延遲（只給中間層）。 */
     const renderCrumb = (crumb: BravaisCrumb, reveal?: React.CSSProperties) => {
         const className = `bravais-seam-crumb${reveal ? ' is-revealed' : ''}`;
         switch (crumb.kind) {
@@ -96,7 +96,7 @@ const BravaisSeamCrumbs: React.FC<BravaisSeamCrumbsProps> = ({ layer, panelLabel
     return (
         <span ref={trailRef} className={`bravais-seam-crumb-trail${expanded ? ' is-expanded' : ''}`} data-bravais-crumbs="">
             {crumbs.map((crumb, index) => {
-                // 展开出来的中间层：依次错开 30ms 进来（分隔符跟着它）。
+                // 展開出來的中間層：依次錯開 30ms 進來（分隔符跟著它）。
                 const reveal = expanded && crumb.kind === 'layer';
                 const style = reveal ? { animationDelay: `${(revealed++) * 30}ms` } : undefined;
                 return (

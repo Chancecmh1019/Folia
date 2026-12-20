@@ -3,11 +3,11 @@ import type { LibraryDirectoryNode } from './directory.contract';
 import type { LibraryLocalDirectoryTreesResource, LibraryLocalDirectoryTreesSnapshot } from '../home/homeModel.contract';
 
 // src/library/core/directory/localDirectoryTrees.service.ts
-// 本地文件夹树（原 LocalGrid3DView 自己用 loadLocalLibraryDirectoryTrees 读的组件状态）：按导入根的快照与曲库建树，
-// 本地文件夹的批量面板与以后的 TUI 目录树都读它。每次 load 领一个 generation，晚到的旧读取丢掉（原先按完成顺序覆盖）；
-// 读失败记警告、树为空。读取经注入的 loadTrees（默认装配在 localDirectoryTreesDeps）。
-// 资源由首页宿主持有：显示本地页签的 surface 用 ensure(曲库)，同一份曲库读过就不再读（换 suite 不重新读），
-// 曲库换了新数组就重读；宿主在离开本地页签或首页时 invalidate（与原先随视图卸载、回来重读一致）。
+// 本地資料夾樹（原 LocalGrid3DView 自己用 loadLocalLibraryDirectoryTrees 讀的元件狀態）：按匯入根的快照與曲庫建樹，
+// 本地資料夾的批次面板與以後的 TUI 目錄樹都讀它。每次 load 領一個 generation，晚到的舊讀取丟掉（原先按完成順序覆蓋）；
+// 讀失敗記警告、樹為空。讀取經注入的 loadTrees（預設裝配在 localDirectoryTreesDeps）。
+// 資源由首頁宿主持有：顯示本地頁籤的 surface 用 ensure(曲庫)，同一份曲庫讀過就不再讀（換 suite 不重新讀），
+// 曲庫換了新陣列就重讀；宿主在離開本地頁籤或首頁時 invalidate（與原先隨檢視解除安裝、回來重讀一致）。
 
 export type LocalDirectoryTreesDeps = {
     loadTrees(songs?: LocalSong[]): Promise<LibraryDirectoryNode[]>;
@@ -16,7 +16,7 @@ export type LocalDirectoryTreesDeps = {
 export const createLocalDirectoryTrees = (deps: LocalDirectoryTreesDeps): LibraryLocalDirectoryTreesResource => {
     let snapshot: LibraryLocalDirectoryTreesSnapshot = { trees: [], loaded: false };
     let generation = 0;
-    /** 最近一次按哪份曲库发起读取（ensure 据此判断要不要再读）；作废后为 null。 */
+    /** 最近一次按哪份曲庫發起讀取（ensure 據此判斷要不要再讀）；作廢後為 null。 */
     let requestedSongs: readonly LocalSong[] | null = null;
     let inFlight: Promise<void> = Promise.resolve();
     const listeners = new Set<() => void>();
@@ -35,7 +35,7 @@ export const createLocalDirectoryTrees = (deps: LocalDirectoryTreesDeps): Librar
             };
         },
         load: (songs) => {
-            // 不带曲库的读取（服务自己读曲库）不改变「按哪份曲库读过」：曲库没变时之后的 ensure 仍不必再读。
+            // 不帶曲庫的讀取（服務自己讀曲庫）不改變「按哪份曲庫讀過」：曲庫沒變時之後的 ensure 仍不必再讀。
             if (songs) requestedSongs = songs;
             inFlight = load(songs);
             return inFlight;
@@ -46,7 +46,7 @@ export const createLocalDirectoryTrees = (deps: LocalDirectoryTreesDeps): Librar
         },
     };
 
-    /** 读一次树：领一个 generation，晚到的旧读取丢掉。 */
+    /** 讀一次樹：領一個 generation，晚到的舊讀取丟掉。 */
     async function load(songs?: readonly LocalSong[]): Promise<void> {
         const ticket = ++generation;
         let trees: LibraryDirectoryNode[];

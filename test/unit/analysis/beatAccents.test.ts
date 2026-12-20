@@ -57,7 +57,7 @@ describe('computeBeatAccents', () => {
     });
 
     it('reads a loud full section as stronger than a sparse quiet intro of bigger transients', () => {
-        // 玛丽亚: hits out of silence first, then smaller hits on a loud, dense mix.
+        // 瑪麗亞: hits out of silence first, then smaller hits on a loud, dense mix.
         const intro = beatsEvery(0.5, 16, 1);
         const full = beatsEvery(0.5, 16, 10);
         const mel = makeMel(20, intro.map(t => ({ t, range: 'low' as const, amount: 2 })));
@@ -179,7 +179,7 @@ describe('rhythm gate', () => {
 });
 
 describe('compound time', () => {
-    // Twelve bars of six eighth notes (小半, 麦恩莉 as Beat This! counts them), with a pickup beat.
+    // Twelve bars of six eighth notes (小半, 麥恩莉 as Beat This! counts them), with a pickup beat.
     const eighths = beatsEvery(0.4, 73, 0);
     const downbeats = eighths.filter((_, index) => index > 0 && (index - 1) % 6 === 0);
     /** The rise of each beat by its position in the bar; the pickup beat is position -1. */
@@ -240,7 +240,7 @@ describe('compound time', () => {
 });
 
 describe('double time', () => {
-    // 走马 as small0 counts it: 143 BPM, bars of four, a felt beat on every other one.
+    // 走馬 as small0 counts it: 143 BPM, bars of four, a felt beat on every other one.
     const beats = beatsEvery(0.42, 64, 0);
     const downbeats = beats.filter((_, index) => index % 4 === 0);
     const rises = beats.map((_, index) => [0.91, 0.3, 0.63, 0.33][index % 4]);
@@ -273,7 +273,7 @@ describe('double time', () => {
     });
 
     it('halves a song whose off-beats rise more, on the logits alone', () => {
-        // 夢灯籠 with the band in: hi-hats and snare on the eighths, the model surer of 1 and 3.
+        // 夢燈籠 with the band in: hi-hats and snare on the eighths, the model surer of 1 and 3.
         const offLoud = beats.map((_, index) => [1.06, 0.93, 0.83, 0.94][index % 4]);
         const sure = beats.map((_, index) => [7.6, 4.8, 6.5, 5.5][index % 4]);
         expect(readBeatMeter(offLoud, beats, downbeats, sure)).toMatchObject({ group: 2 });
@@ -288,7 +288,7 @@ describe('double time', () => {
 });
 
 describe('waltz and slips', () => {
-    // 雪绒花 as small0 counts it: 107 BPM, three a bar, the downbeat standing out.
+    // 雪絨花 as small0 counts it: 107 BPM, three a bar, the downbeat standing out.
     const beats = beatsEvery(0.56, 48, 0);
     const bars = beats.filter((_, index) => index % 3 === 0);
     const rises = beats.map((_, index) => [1.29, 0.38, 0.52][index % 3]);
@@ -313,7 +313,7 @@ describe('waltz and slips', () => {
 });
 
 describe('unsure stretches', () => {
-    // 夢灯籠: an intro the model is unsure of (logit ~3), then the band (~7 to 9).
+    // 夢燈籠: an intro the model is unsure of (logit ~3), then the band (~7 to 9).
     const pulse = Array.from({ length: 80 }, () => 1);
     const confidence = pulse.map((_, index) => (index < 30 ? 3 : 7 + (index % 3)));
 
@@ -345,7 +345,7 @@ describe('unsure stretches', () => {
 });
 
 describe('drum-driven stretches', () => {
-    // 夢灯籠 halved: a verse with the off-beats faint, then a chorus with them nearly as sure.
+    // 夢燈籠 halved: a verse with the off-beats faint, then a chorus with them nearly as sure.
     const halved = () => Array.from({ length: 80 }, (_, index) => (index % 2 ? 0 : 1));
     const confidence = Array.from({ length: 80 }, (_, index) => (index % 2 ? (index < 40 ? 4 : 6) : 7.5));
 

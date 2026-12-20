@@ -94,7 +94,7 @@ def main():
     print(f'对齐：官方 inst 相对原曲偏移 {lag} 采样，最小二乘增益 {gain:.4f}（{20 * np.log10(gain):+.2f} dB）')
 
     vocals_ref = mix - inst_ref
-    # 人声参考干不干净：两首母带一致时，无人声段原曲 - inst 应接近静音。
+    # 人聲參考乾不乾淨：兩首母帶一致時，無人聲段原曲 - inst 應接近靜音。
     frame = RATE // 10
     energies = np.array([db(vocals_ref[:, i:i + frame]) for i in range(0, n - frame, frame)])
     print(f'参考人声（原曲 - 官方inst）：整体 {db(vocals_ref):.1f} dB；最安静的 10% 段 {np.percentile(energies, 10):.1f} dB'
@@ -117,7 +117,7 @@ def main():
 
     err = inst_est - inst_ref
     print(f'\n伴奏误差（分出伴奏 - 官方inst）整体 {db(err):.1f} dB，官方inst {db(inst_ref):.1f} dB，参考人声 {db(vocals_ref):.1f} dB')
-    # 误差里有多少是漏进来的人声：误差投影到参考人声上的那部分。
+    # 誤差裡有多少是漏進來的人聲：誤差投影到參考人聲上的那部分。
     leak = (err.ravel() @ vocals_ref.ravel()) / (vocals_ref.ravel() @ vocals_ref.ravel())
     print(f'误差里与参考人声同相的分量：{leak * 100:.1f}% 的人声留在了伴奏里（负数为多减）')
 

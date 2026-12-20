@@ -14,11 +14,11 @@ import type { NavidromeSong } from '../../../types/navidrome';
 import type { GridViewCollectionDescriptor } from '../collection/collection.contract';
 
 // src/library/core/home/home.contract.ts
-// 首页 surface 的数据契约：应用的首页模型（buildHomeModel）交给任何一套 suite 的同一份输入——账户与在线歌单、
-// 本地曲库、Navidrome、舞台入口、播放回调。原先定义在 components/app/home/homeSurfaceTypes.ts（那里保留同名别名）；
-// 放进 core 之后 suite 的首页组件按契约接收，不再依赖应用外壳的类型。P3.3 提取首页模型时在这里继续收拢。
-// 契约只引用 src/types，所以 hook 里的几个类型（本地曲库快照、在线 provider 平台）在这里按结构写一份；
-// 两边一旦不一致，Home.tsx 把首页模型交给 surface 的那一行就会编译失败。
+// 首頁 surface 的資料契約：應用的首頁模型（buildHomeModel）交給任何一套 suite 的同一份輸入——賬戶與線上歌單、
+// 本地曲庫、Navidrome、舞臺入口、播放回調。原先定義在 components/app/home/homeSurfaceTypes.ts（那裡保留同名別名）；
+// 放進 core 之後 suite 的首頁元件按契約接收，不再依賴應用外殼的型別。P3.3 提取首頁模型時在這裡繼續收攏。
+// 契約只引用 src/types，所以 hook 裡的幾個型別（本地曲庫快照、線上 provider 平臺）在這裡按結構寫一份；
+// 兩邊一旦不一致，Home.tsx 把首頁模型交給 surface 的那一行就會編譯失敗。
 
 export type LibraryHomeLocalMusicState = {
     activeRow: 0 | 1 | 2;
@@ -31,32 +31,32 @@ export type LibraryHomeLocalMusicState = {
     focusedPlaylistIndex: number;
 };
 
-/** 与 React 的 `Dispatch<SetStateAction<T>>` 同形；契约不 import react。 */
+/** 與 React 的 `Dispatch<SetStateAction<T>>` 同形；契約不 import react。 */
 export type LibraryStateSetter<T> = (next: T | ((previous: T) => T)) => void;
 
-/** 本地曲库的实体与归属快照（与 hooks/useLocalLibraryCatalog 的 LocalLibraryCatalogSnapshot 同形）。 */
+/** 本地曲庫的實體與歸屬快照（與 hooks/useLocalLibraryCatalog 的 LocalLibraryCatalogSnapshot 同形）。 */
 export type LibraryLocalCatalogSnapshot = {
     entities: LocalLibraryEntity[];
     assignments: LocalLibraryAssignment[];
     ready: boolean;
-    /** 读不出来，也没有之前的可用（hooks/useLocalLibraryCatalog）：等下去不会 ready。 */
+    /** 讀不出來，也沒有之前的可用（hooks/useLocalLibraryCatalog）：等下去不會 ready。 */
     failed?: boolean;
     reload: () => Promise<void>;
 };
 
-/** 首页模型给出的数据与回调（即原 HomeSurfaceProps）。集合宿主与端口也从这里取来源回调。 */
+/** 首頁模型給出的資料與回撥（即原 HomeSurfaceProps）。集合宿主與埠也從這裡取來源回撥。 */
 export interface LibraryHomeData {
     /** `from`: the collection on whose page the queue `playlistCtx` is started; none for a queue started anywhere else. */
     onPlaySong: (song: SongResult, playlistCtx?: SongResult[], isFmCall?: boolean, from?: GridViewCollectionDescriptor) => void;
     onBackToPlayer: () => void;
     /**
-     * fb3：暂停 / 继续正在播放的那首（与播放条、空格同一个开关）。资料库里「正在播放的那张卡」上的播放键用它，
-     * 而不是再「立即播放」一次。身份稳定。
+     * fb3：暫停 / 繼續正在播放的那首（與播放條、空格同一個開關）。資料庫裡「正在播放的那張卡」上的播放鍵用它，
+     * 而不是再「立即播放」一次。身份穩定。
      */
     onTogglePlayback?: () => void;
     /**
-     * fb3：进入播放视图——按「播放后进入的视图」去 Lattice 或播放页，「留在原处」时去播放页（与播放胶囊同一条规则）。
-     * bravais 正在播放的聚焦卡上的「进入」按钮用它。身份稳定。
+     * fb3：進入播放檢視——按「播放後進入的檢視」去 Lattice 或播放頁，「留在原處」時去播放頁（與播放膠囊同一條規則）。
+     * bravais 正在播放的聚焦卡上的「進入」按鈕用它。身份穩定。
      */
     onEnterPlaybackView?: () => void;
     onRefreshUser: () => void;
@@ -66,7 +66,7 @@ export interface LibraryHomeData {
     currentTrack?: SongResult | null;
     localSongs: LocalSong[];
     localLibraryCatalog: LibraryLocalCatalogSnapshot;
-    /** Folia 聚合歌单（旧的本地歌单已并进去）；本地页签只显示其中的本地歌。 */
+    /** Folia 聚合歌單（舊的本地歌單已並進去）；本地頁籤只顯示其中的本地歌。 */
     localPlaylists: FoliaPlaylistSummary[];
     onRefreshLocalPlaylists: () => Promise<void> | void;
     onRefreshLocalSongs: () => Promise<void> | void;
@@ -78,7 +78,7 @@ export interface LibraryHomeData {
     onAddNavidromeSongsToQueue?: (songs: NavidromeSong[]) => void;
     navidromeFocusedAlbumIndex?: number;
     setNavidromeFocusedAlbumIndex?: (index: number) => void;
-    /** 已经 submitSearch 过的搜索压进历史；sourceTab 与提交时同一个来源（在线页签传当前 provider id）。 */
+    /** 已經 submitSearch 過的搜尋壓進歷史；sourceTab 與提交時同一個來源（線上頁籤傳當前 provider id）。 */
     onSearchCommitted: (query: string, sourceTab: HomeViewTab | OnlineProviderId, replace?: boolean) => void;
     stageEnabled?: boolean;
     stageIsActive?: boolean;
@@ -88,7 +88,7 @@ export interface LibraryHomeData {
     /** `source`: what the wall shows (the app's LatticeSource in stores/useAppViewStore); the play queue when left out. */
     onOpenLattice?: (source?: 'queue' | 'explore') => void;
     navidromeEnabled?: boolean;
-    /** `options.shuffle`：随机播放，这批歌打乱后再成为队列。 */
+    /** `options.shuffle`：隨機播放，這批歌打亂後再成為佇列。 */
     onPlayAll?: (songs: SongResult[], from?: GridViewCollectionDescriptor, options?: { shuffle?: boolean }) => void;
     onAddAllToQueue?: (songs: SongResult[], options?: { suppressToast?: boolean }) => number | void;
     onAddSongToQueue?: (song: SongResult) => void;

@@ -2,7 +2,7 @@
    suite. Class names and tokens keep the `lattice-` prefix on purpose: Lattice's DOM, tests and
    probes address them, and moving them here changed none of that. Lattice-only rules (chrome, lights-out,
    back button, empty state) stay in components/app/lattice/Lattice.css. No veil or transparency code here.
-   实测反馈 1 起熄灯规则移到本文件末尾，返回按钮与工具面板在同目录的 WallBackButton.css / WallToolsButton.css（两边共用）。 */
+   實測意見回饋 1 起熄燈規則移到本檔案末尾，返回按鈕與工具面板在同目錄的 WallBackButton.css / WallToolsButton.css（兩邊共用）。 */
 
 .lattice-root {
     --lattice-poster-ink: var(--text-primary, #f7f4ee);
@@ -323,8 +323,8 @@
     white-space: nowrap;
 }
 
-/* 降级状态由 useMotionSettingsStore 同步到 <html data-reduce-motion>，不再直接跟随系统偏好；
-   `~=` 匹配空格分隔的词，所以一个属性能同时带多个面。见 stores/useMotionSettingsStore.ts。 */
+/* 降級狀態由 useMotionSettingsStore 同步到 <html data-reduce-motion>，不再直接跟隨系統偏好；
+   `~=` 匹配空格分隔的詞，所以一個屬效能同時帶多個面。見 stores/useMotionSettingsStore.ts。 */
 :root[data-reduce-motion~='lattice'] .lattice-poster,
 :root[data-reduce-motion~='lattice'] .lattice-poster::after,
 :root[data-reduce-motion~='lattice'] .lattice-poster-tint { transition: none; }
@@ -339,8 +339,8 @@
     -webkit-line-clamp: unset;
 }
 
-/* 熄灯（实测反馈 1 从 Lattice.css 搬来，Lattice 与 bravais 共用同一份灯光设置）。每张海报里一层，正在播放的那张不熄；
-   熄灯时叠色归零（两层不叠加）。日光下同样压黑（用户定：浅色主题也是变暗，不是变白）。bravais 在 bravais.css 里另有几条豁免（聚焦卡、悬停、键盘焦点、全透明档的窗）。 */
+/* 熄燈（實測意見回饋 1 從 Lattice.css 搬來，Lattice 與 bravais 共用同一份燈光設定）。每張海報裡一層，正在播放的那張不熄；
+   熄燈時疊色歸零（兩層不疊加）。日光下同樣壓黑（使用者定：淺色主題也是變暗，不是變白）。bravais 在 bravais.css 裡另有幾條豁免（聚焦卡、懸停、鍵盤焦點、全透明檔的窗）。 */
 .lattice-poster-lights-out {
     position: absolute;
     inset: 0;
@@ -360,10 +360,10 @@
     opacity: 0;
 }
 
-/* 日光下熄灯，海报之间的缝隙露出的浅色墙面也压暗，不然暗下来的海报之间是一格格白线。比海报的 82% 更深（92%）：
-   浅色底压 82% 仍比熄了灯的封面亮一截，92% 才和夜间一样，缝隙与熄灯的海报一样暗。
-   内阴影画在根节点的底色之上、所有子元素之下；夜间墙面本来就暗，不加。bravais 透明档（根节点不画底）在
-   bravaisAppearance.css 里改由块底板压暗。 */
+/* 日光下熄燈，海報之間的縫隙露出的淺色牆面也壓暗，不然暗下來的海報之間是一格格白線。比海報的 82% 更深（92%）：
+   淺色底壓 82% 仍比熄了燈的封面亮一截，92% 才和夜間一樣，縫隙與熄燈的海報一樣暗。
+   內陰影畫在根節點的底色之上、所有子元素之下；夜間牆面本來就暗，不加。bravais 透明檔（根節點不畫底）在
+   bravaisAppearance.css 裡改由塊底板壓暗。 */
 .lattice-root {
     transition: box-shadow 260ms ease;
 }
@@ -372,6 +372,6 @@
     box-shadow: inset 0 0 0 100vmax rgb(0 0 0 / 92%);
 }
 
-/* 降级状态的来源同 wall.css 里海报的那条规则（useMotionSettingsStore → <html data-reduce-motion>）。 */
+/* 降級狀態的來源同 wall.css 裡海報的那條規則（useMotionSettingsStore → <html data-reduce-motion>）。 */
 :root[data-reduce-motion~='lattice'] .lattice-poster-lights-out { transition: none; }
 :root[data-reduce-motion~='lattice'] .lattice-root { transition: none; }

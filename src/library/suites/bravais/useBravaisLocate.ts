@@ -9,11 +9,11 @@ import type { BravaisFrameState } from './useBravaisFrame';
 import { seamPointOf } from './bravaisAnchor';
 
 // src/library/suites/bravais/useBravaisLocate.ts
-// bravais 在「定位正在播放」（app/playing-song-locator）里的那一份：集合层与网格的集合页一样被问（同一个页键，见层描述的
-// locate），用同一条规则回答（resolveLocateStep）。在墙上就展开离缝最近的那一份的聚焦卡（stage 的 showSlot，与列表面板的定位同一个做法）；
-// 不在就由定位器说「这里没有」或「列表还不全」。播放页的「正在播放自」打开的层等曲目到齐再答。首页层不被问（没有 locate）。
+// bravais 在「定位正在播放」（app/playing-song-locator）裡的那一份：集合層與網格的集合頁一樣被問（同一個頁鍵，見層描述的
+// locate），用同一條規則回答（resolveLocateStep）。在牆上就展開離縫最近的那一份的聚焦卡（stage 的 showSlot，與列表面板的定位同一個做法）；
+// 不在就由定位器說「這裡沒有」或「列表還不全」。播放頁的「正在播放自」開啟的層等曲目到齊再答。首頁層不被問（沒有 locate）。
 
-/** 这首歌（条目 key）在墙上离缝最近的那一份（无限拼贴上有好几份）。 */
+/** 這首歌（條目 key）在牆上離縫最近的那一份（無限拼貼上有好幾份）。 */
 export const findItemSlotNearSeam = (
     display: BravaisDisplay,
     itemKey: string,
@@ -32,9 +32,9 @@ export const useBravaisLocate = ({
     showSlot,
 }: {
     display: BravaisDisplay | null;
-    /** stage 此刻可交互（当前层归 bravais、没在交接）。 */
+    /** stage 此刻可互動（當前層歸 bravais、沒在交接）。 */
     active: boolean;
-    /** 墙还在翻牌 / 入场：落定了再找那一份。 */
+    /** 牆還在翻牌 / 入場：落定了再找那一份。 */
     isSettling: boolean;
     frameRef: MutableRefObject<BravaisFrameState>;
     showSlot: (slot: WallSlot) => void;

@@ -24,8 +24,8 @@ import { resolveDioramaUnitFill, resolveFrameFitScale, resolveGradientEnergy, re
 import { type DampedThemeColors, type LyricUnit, type VisibleLineEntry } from './dioramaSceneTypes';
 
 // src/components/visualizer/diorama/dioramaSceneFrame.ts
-// 镜台场景每帧的写入（由 DioramaScene 的 useFrame 调用，不持有 React 状态）：背景尘埃窗口跟着读头回收，
-// 邻行按英雄距离定尺寸并按距离 / 偏移定透明度与颜色，当前行逐单元的显现与三种跟唱效果。
+// 鏡臺場景每幀的寫入（由 DioramaScene 的 useFrame 呼叫，不持有 React 狀態）：背景塵埃視窗跟著讀頭回收，
+// 鄰行按英雄距離定尺寸並按距離 / 偏移定透明度與顏色，當前行逐單元的顯現與三種跟唱效果。
 
 // Gradient colour temporaries (no per-frame alloc), all derived live from the theme's damped colours
 // so a manual/AI theme switch re-colours the gradient automatically. _sungTint = the theme accent,
@@ -93,7 +93,7 @@ export interface DioramaNeighborLinesInput {
 
 /**
  * Fits each neighbour line to read well at the HERO distance (times its staging scale and the global
- * 字号 scale) - no billboarding, no live-distance rescale - and sets its opacity and tone.
+ * 字號 scale) - no billboarding, no live-distance rescale - and sets its opacity and tone.
  */
 export const updateDioramaNeighborLines = ({
     visibleLines, globalIndex, transitionOutgoingIndex, meshes, materials, rasters, camPos, fov, aspect, lyricsFontScale, damped,
@@ -130,7 +130,7 @@ export interface DioramaUnitPlanes {
     glowMeshes: Array<THREE.Mesh | null>;
     soulMats: Array<THREE.MeshBasicMaterial | null>;
     soulMeshes: Array<THREE.Mesh | null>;
-    /** Each unit's three planes, grouped so the beat hop (智能动感模式) moves them together; at rest otherwise. */
+    /** Each unit's three planes, grouped so the beat hop (智慧動感模式) moves them together; at rest otherwise. */
     unitGroups: Array<THREE.Group | null>;
 }
 
@@ -153,15 +153,15 @@ export interface DioramaActiveUnitsInput {
 }
 
 /**
- * Per-unit reveal + the three INDEPENDENT follow-sing effects. The base reveal always runs; 普通辉光
- * lights the glow plane, 灵魂出窍 drives the ghost plane, 渐变 tints the base fill. Only material
+ * Per-unit reveal + the three INDEPENDENT follow-sing effects. The base reveal always runs; 普通輝光
+ * lights the glow plane, 靈魂出竅 drives the ghost plane, 漸變 tints the base fill. Only material
  * colour/opacity and mesh transforms are written - nothing re-rasterises during a line.
  */
 export const updateDioramaActiveUnits = ({
     activeLineUnits, planes, lightVals, soulVals, now, delta, life, breath, powerEnv, damped,
     keywordUnitColors, glowIntensity, soulIntensity, soulActiveEnabled, gradientIntensity,
 }: DioramaActiveUnitsInput) => {
-    // 渐变跟唱 strength tier. There is deliberately no line-level gate: each unit owns its own
+    // 漸變跟唱 strength tier. There is deliberately no line-level gate: each unit owns its own
     // wake (resolveGradientEnergy), so a line hands over to the next simply by its units running
     // out of wake, and nothing at line scope can re-tint a word that has already settled.
     const gradientStrength = Math.min(1.5, gradientIntensity);
@@ -186,7 +186,7 @@ export const updateDioramaActiveUnits = ({
     // The gradient's DEEP anchor: a darker, hue-PRESERVING (multiply, not HSL - HSL would
     // amplify channel noise into a fake hue) version of the sung-tint. The sung glyphs are
     // dyed from the plain primary toward this, so the wave carries a deep, saturated,
-    // same-family colour that no palette washes out. The 强 tier makes the anchor deeper.
+    // same-family colour that no palette washes out. The 強 tier makes the anchor deeper.
     const gradHot01 = Math.min(1, Math.max(0, (gradientStrength - 0.1) / 1.4));
     _gradDeep.copy(_sungTint).multiplyScalar(0.8 - 0.18 * gradHot01);
 
@@ -202,7 +202,7 @@ export const updateDioramaActiveUnits = ({
         // It TIMES all three effects, but colour is written exactly once below.
         lightVals[i] = stepEnvelope(lightVals[i], isCurrent ? 1 : 0, 14, 4.5, delta);
 
-        // 渐变跟唱 energy for this unit (its OWN follow-sing computation, alive with the other
+        // 漸變跟唱 energy for this unit (its OWN follow-sing computation, alive with the other
         // two effects off): a bounded wake that peaks as the unit is sung and relaxes to zero
         // behind the singing - a wave travelling through the line, leaving each word back at its
         // base colour. Unsung glyphs are untouched (energy 0).
@@ -222,20 +222,20 @@ export const updateDioramaActiveUnits = ({
         //
         // ONE base, ONE target, ONE interpolation driven by this unit's own sung progress:
         //   unsung -> exactly damped.primary       sung -> target       after -> back to primary
-        // 关键字着色 changes only the TARGET. An AI keyword is a HIDDEN colour: it is not a
+        // 關鍵字著色 changes only the TARGET. An AI keyword is a HIDDEN colour: it is not a
         // resting colour and must never appear before the singing arrives, or a line shows its
         // own answers ahead of itself. It emerges only as the unit is sung, everything else
         // dyes toward the same colour, and it decays back to the plain lyric colour behind the
         // singing. Ordinary units keep the shared sung tint as their target, exactly as before.
         const unitTarget = keywordUnitColors.get(i)
             ?? (gradientIntensity > 0 ? _gradDeep : _sungTint);
-        // 渐变跟唱 times the dye when it is on (a pure, one-way function of this unit's own
+        // 漸變跟唱 times the dye when it is on (a pure, one-way function of this unit's own
         // start/end - so a keyword emerges, peaks and decays with the word itself, and a seek
         // or a loop recomputes it from the clock). Otherwise the shared baseline envelope does.
         const unitProgress = gradientIntensity > 0 ? gradientEnergy : lightVals[i] * 1.15;
         resolveDioramaUnitFill(baseMat.color, damped.primary, unitTarget, unitProgress);
 
-        // 普通辉光 (visual layer only - reads the unified colour, never writes it): brightness
+        // 普通輝光 (visual layer only - reads the unified colour, never writes it): brightness
         // rides the shared envelope, breath and the music-power envelope AFTER smoothing.
         // CRITICAL: the glow plane NEVER scales or moves - a scaled/offset additive glyph
         // copy reads as a displaced ghost (that displacement IS the soul-drift mechanism,
@@ -252,28 +252,28 @@ export const updateDioramaActiveUnits = ({
             glowMesh.visible = glowLevel > 0.012;
         }
 
-        // 灵魂出窍 (visual layer only - reads the unified colour as its energy tint): TWO disjoint
+        // 靈魂出竅 (visual layer only - reads the unified colour as its energy tint): TWO disjoint
         // ghosts split by the glyph's PLAYBACK PHASE, read from the clock - NOT from the envelope
         // magnitude (that was the leak: a short/fast glyph never lets soulVals reach 1, so
         // `1-soulVals` fed the flight onto the glyph WHILE it was still being sung):
         //   while CURRENT (now in [start,end)) -> registered ghost ON the glyph, the reading-
-        //     obstruction doubling            -> gated by the 当前字漂移 ON/OFF switch
+        //     obstruction doubling            -> gated by the 當前字漂移 ON/OFF switch
         //   once FINISHED (now >= end)         -> flight ghost rising, swelling and fading away, the trail
-        //     -> always on, at 灵魂出窍强度 (soulIntensity)
+        //     -> always on, at 靈魂出竅強度 (soulIntensity)
         // `flightMix` is exactly 0 for the WHOLE time the glyph is current (sung is false then) and
-        // eases 0->1 over SOUL_HANDOFF_SECONDS after it finishes. 当前字漂移 is a plain on/off: ON lets
+        // eases 0->1 over SOUL_HANDOFF_SECONDS after it finishes. 當前字漂移 is a plain on/off: ON lets
         // the CURRENT glyph drift at the SAME soulIntensity as the trail; OFF holds it registered and
         // clean (opacity/lift/swell all 0) until it finishes, while the trail still flies at full
         // strength. The mix is continuous from 0 at the hand-off so nothing pops when the singing steps
         // to the next glyph. soulVals stays the fade-in/out CHARGE (so the trail still fades as it
-        // flies). With 当前字漂移 ON, opacity collapses to SOUL_MAX*life*soulVals - the old look.
+        // flies). With 當前字漂移 ON, opacity collapses to SOUL_MAX*life*soulVals - the old look.
         soulVals[i] = stepEnvelope(soulVals[i], isCurrent ? 1 : 0, 12, 2.2, delta);
         const soulMat = planes.soulMats[i];
         const soulMesh = planes.soulMeshes[i];
         if (soulMat && soulMesh) {
-            const soulStrength = Math.min(1.5, soulIntensity);       // 灵魂出窍强度: drives both phases
+            const soulStrength = Math.min(1.5, soulIntensity);       // 靈魂出竅強度: drives both phases
             const flightMix = sung ? smoothstep01(clamp01((now - unit.endTime) / SOUL_HANDOFF_SECONDS)) : 0;
-            // 当前字漂移 ON => the current glyph drifts at the same strength as everything else; OFF => 0.
+            // 當前字漂移 ON => the current glyph drifts at the same strength as everything else; OFF => 0.
             const activeReach = soulActiveEnabled ? soulStrength : 0;
             const onGlyph = (1 - flightMix) * activeReach;   // registered doubling, current glyph only
             const flown = flightMix * soulStrength;          // out-of-body flight, finished glyph only

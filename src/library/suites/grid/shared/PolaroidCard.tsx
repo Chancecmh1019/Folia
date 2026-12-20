@@ -1,5 +1,4 @@
 import { YtmUploadPageAction } from '../../../../components/shared/YtmUploadPageAction';
-import { isYtmPrivateUpload } from '../../../../services/onlineMusic/ytmUploadPage';
 import React, { useMemo } from 'react';
 import { Pencil } from 'lucide-react';
 import type { TFunction } from 'i18next';
@@ -42,9 +41,9 @@ export interface PolaroidCardProps {
     onCenter: () => void;
     onAddQueue?: () => void;
     ytmUploadPageUrl?: string | null;
-    /** 收进速记簿；悬浮按钮（指针在卡片上才出现）。 */
+    /** 收進速記簿；懸浮按鈕（指標在卡片上才出現）。 */
     onCollect?: () => void;
-    /** 收藏到歌单（应用的歌单选择器，含「我喜欢」）；悬浮按钮。 */
+    /** 收藏到歌單（應用的歌單選擇器，含「我喜歡」）；懸浮按鈕。 */
     onSaveToPlaylist?: () => void;
     mode: PolaroidCardMode;
     t: any;
@@ -62,12 +61,12 @@ export interface PolaroidCardProps {
     fullBleedCover?: boolean;
     /** fb3: under "stay here", the playing song's card shows pause / resume instead of play. */
     playbackMark?: GridPlaybackMark | null;
-    /** 混合来源的歌单（Folia 聚合歌单）里，这一首来自哪里：只是字，颜色由来源身份算出来（sourceHue）。 */
+    /** 混合來源的歌單（Folia 聚合歌單）裡，這一首來自哪裡：只是字，顏色由來源身份算出來（sourceHue）。 */
     sourceLabel?: string;
     sourceHue?: number;
-    /** 这一行换过来源（转存时改由别的音源播放）：来源标签后面多一个小记号，悬停说明原来是哪个来源的歌。没换过不给。 */
+    /** 這一行換過來源（轉存時改由別的音源播放）：來源標籤後面多一個小記號，懸停說明原來是哪個來源的歌。沒換過不給。 */
     swappedFromLabel?: string;
-    /** 音源登记表的版本：卡片自己读「来源在不在」，登记表变了（音源启用、停用、装上、卸下）就要重画，哪怕别的属性都没变。 */
+    /** 音源登記表的版本：卡片自己讀「來源在不在」，登記表變了（音源啟用、停用、裝上、卸下）就要重畫，哪怕別的屬性都沒變。 */
     sourcesVersion?: number;
 }
 
@@ -106,7 +105,7 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
         sourceHue = 0,
         swappedFromLabel,
     }) => {
-        // 播不了的：平台说下架的，或者来源此刻不在（音源停用、卸载，Navidrome 没配置）。后一种仍能从歌单里移除。
+        // 播不了的：平臺說下架的，或者來源此刻不在（音源停用、解除安裝，Navidrome 沒配置）。後一種仍能從歌單裡移除。
         const isUnavailable = mode === 'tracks' && item.rawTrack ? isTrackShownUnplayable(item.rawTrack) : false;
         const isSourceGone = mode === 'tracks' && item.rawTrack ? isTrackSourceUnavailable(item.rawTrack) : false;
         const unavailableTagText = (mode === 'tracks' && item.rawTrack)
@@ -173,7 +172,7 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
                 e.stopPropagation();
                 return;
             }
-            if (!isYtmPrivateUpload(item.rawTrack) && openWhenFocusedOnCardClick && isFocused) {
+            if (openWhenFocusedOnCardClick && isFocused) {
                 onSelect();
                 return;
             }
@@ -188,7 +187,7 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
             }
         };
 
-        // 加入速记簿、收藏到歌单：悬浮才出现的两颗（编辑模式、不可播放的歌不给）。
+        // 加入速記簿、收藏到歌單：懸浮才出現的兩顆（編輯模式、不可播放的歌不給）。
         const quickActions = mode === 'tracks' && !isEditMode && !isUnavailable ? (
             <PolaroidCardQuickActions onCollect={onCollect} onSaveToPlaylist={onSaveToPlaylist} isFocused={isFocused} t={t} />
         ) : null;
@@ -196,7 +195,7 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
         const editMetadataButton = isFocused && onEditLocalMetadata ? (
             <button
                 type="button"
-                // 三重条件才出现（聚焦 + 本地歌曲 + 悬停歌名），思索认它靠这个属性。
+                // 三重條件才出現（聚焦 + 本地歌曲 + 懸停歌名），思索認它靠這個屬性。
                 data-ponder="local-metadata-match"
                 onClick={(event) => {
                     event.stopPropagation();
@@ -280,19 +279,16 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
                                     </>
                                 )}
                             </div>
-                            {ytmUploadPageUrl && !isEditMode ? (
-                                <YtmUploadPageAction url={ytmUploadPageUrl} t={t} />
-                            ) : (
-                                <PolaroidCardActions
-                                    mode={mode}
-                                    isEditMode={isEditMode}
-                                    isUnavailable={isUnavailable}
-                                    onSelect={onSelect}
-                                    onAddQueue={onAddQueue}
-                                    playbackMark={playbackMark}
-                                    t={t}
-                                />
-                            )}
+                            {ytmUploadPageUrl && !isEditMode && <YtmUploadPageAction url={ytmUploadPageUrl} t={t} />}
+                            <PolaroidCardActions
+                                mode={mode}
+                                isEditMode={isEditMode}
+                                isUnavailable={isUnavailable}
+                                onSelect={onSelect}
+                                onAddQueue={onAddQueue}
+                                playbackMark={playbackMark}
+                                t={t}
+                            />
                         </div>
                     </div>
                 </div>
@@ -375,19 +371,16 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
                         </div>
 
                         {/* Right: Buttons in bottom right corner */}
-                        {ytmUploadPageUrl && !isEditMode ? (
-                            <YtmUploadPageAction url={ytmUploadPageUrl} t={t} />
-                        ) : (
-                            <PolaroidCardActions
-                                mode={mode}
-                                isEditMode={isEditMode}
-                                isUnavailable={isUnavailable}
-                                onSelect={onSelect}
-                                onAddQueue={onAddQueue}
-                                playbackMark={playbackMark}
-                                t={t}
-                            />
-                        )}
+                        {ytmUploadPageUrl && !isEditMode && <YtmUploadPageAction url={ytmUploadPageUrl} t={t} />}
+                        <PolaroidCardActions
+                            mode={mode}
+                            isEditMode={isEditMode}
+                            isUnavailable={isUnavailable}
+                            onSelect={onSelect}
+                            onAddQueue={onAddQueue}
+                            playbackMark={playbackMark}
+                            t={t}
+                        />
                     </div>
                 </div>
             </div>

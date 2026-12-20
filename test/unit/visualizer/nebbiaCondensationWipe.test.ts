@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { NebbiaCondensation } from '@/components/visualizer/nebbia/nebbiaCondensation';
 
 // test/unit/visualizer/nebbiaCondensationWipe.test.ts
-// 凝露和歌词的水联动：线段扫过的小水珠被擦掉（实例宽高写成 0），够不着的照样挂着；擦掉的过几秒在原地重新凝出来。
+// 凝露和歌詞的水聯動：線段掃過的小水珠被擦掉（例項寬高寫成 0），夠不著的照樣掛著；擦掉的過幾秒在原地重新凝出來。
 
 type Internals = { list: { x: number; y: number; r: number; born: number }[] };
 
 const settled = () => {
     const dew = new NebbiaCondensation();
     dew.build(400, 300);
-    // 让所有水珠长足：凝出最多 FIRST_FILL + GROW 秒
+    // 讓所有水珠長足：凝出最多 FIRST_FILL + GROW 秒
     for (let t = 0; t < 20; t += 0.05) dew.instances(0.05);
     return dew;
 };

@@ -74,7 +74,7 @@ const usageText = (t: (key: string, options?: Record<string, unknown>) => string
 const SourcesPage: React.FC = () => {
     const { t, i18n } = useTranslation();
     const { ready, rows, unheld, notices, usage, pending, switchTo, clearData, runNoticeAction, installZip } = useSourcesSettings();
-    // The 「打开模组」 button opens the mods window straight away, over this page (closing it comes back here).
+    // The 「開啟模組」 button opens the mods window straight away, over this page (closing it comes back here).
     const { onOpenModsWindow } = useSettingsPage();
 
     // A source mod by its manifest's name whether it is switched on or off (one name in every state, as the start
@@ -174,7 +174,7 @@ const SourcesPage: React.FC = () => {
                 </Group>
             )}
 
-            {/* Drawn once the list is in: a landing on these groups (the login window's 「安装音源模组」) waits for them to
+            {/* Drawn once the list is in: a landing on these groups (the login window's 「安裝音源模組」) waits for them to
                 register, so they must not register above a list that is still empty and about to push them down. */}
             {ready && (<>
                 <LyricFallbackGroup />
@@ -186,7 +186,7 @@ const SourcesPage: React.FC = () => {
                         </Button>
                     </Row>
                     <Row option={O.install} hint={t('sourcesSettings.installHint')}>
-                        {/* Opens on the source mods, as the 「找模组」 button of an unheld source does. */}
+                        {/* Opens on the source mods, as the 「找模組」 button of an unheld source does. */}
                         <Button onClick={() => {
                             requestModsQuery(SOURCE_MODS_QUERY);
                             onOpenModsWindow();

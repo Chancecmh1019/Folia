@@ -20,9 +20,9 @@ type SearchResultRowProps = {
     style: React.CSSProperties;
     onPlayTrack: (track: UnifiedSong) => void;
     onAddTrackToQueue: (track: UnifiedSong) => void;
-    /** 加入速记簿；不给就没有那颗。 */
+    /** 加入速記簿；不給就沒有那顆。 */
     onCollectTrack?: (track: UnifiedSong) => void;
-    /** 收藏到歌单（应用的歌单选择器，含「我喜欢」）；这首的来源既不支持歌单也不支持红心时没有那颗。 */
+    /** 收藏到歌單（應用的歌單選擇器，含「我喜歡」）；這首的來源既不支援歌單也不支援紅心時沒有那顆。 */
     canSaveTrackToPlaylist?: (track: UnifiedSong) => boolean;
     onSaveTrackToPlaylist?: (track: UnifiedSong) => void;
     onOpenArtist: (track: UnifiedSong, artistName: string, artistId?: MediaId, entityId?: string) => void;
@@ -150,7 +150,7 @@ const SearchResultRow: React.FC<SearchResultRowProps> = ({
                 <span className="hidden shrink-0 font-mono text-xs opacity-40 sm:block">
                     {formatDuration(metadata.durationMs)}
                 </span>
-                {/* 行尾的三颗与队列那颗一样，宽屏上悬停或键盘聚焦这一行才出现（search.css 的 .search-row-action）。 */}
+                {/* 行尾的三顆與佇列那顆一樣，寬屏上懸停或鍵盤聚焦這一行才出現（search.css 的 .search-row-action）。 */}
                 {!isUnavailable && !providerPlayer && onCollectTrack && (
                     <button
                         type="button"

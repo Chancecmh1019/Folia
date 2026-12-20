@@ -1,6 +1,6 @@
 // .github/scripts/triage/bin/triage-issue.mjs
-// triage-issues workflow 的入口：按事件类型分派到完整 triage、作者补充后的复查、撤 stale、申诉提醒，
-// 或 PR 上的 /triage。事件数据只从 GITHUB_EVENT_PATH 读取，不经过 workflow 表达式插值。
+// triage-issues workflow 的入口：按事件型別分派到完整 triage、作者補充後的複查、撤 stale、申訴提醒，
+// 或 PR 上的 /triage。事件資料只從 GITHUB_EVENT_PATH 讀取，不經過 workflow 表示式插值。
 
 import { loadConfig, loadPrompts, loadTemplateLines, modeFromEnv, readEvent } from '../io/context.mjs';
 import { createDeepSeek } from '../io/deepseek.mjs';
@@ -30,7 +30,7 @@ const force = env.TRIAGE_DISPATCH_FORCE === 'true';
 const plans = [];
 const notices = [];
 
-// 根据事件决定要做的事；返回 { kind: 'issue'|'pr'|'labels'|null, ... }。
+// 根據事件決定要做的事；返回 { kind: 'issue'|'pr'|'labels'|null, ... }。
 function route() {
     if (eventName === 'workflow_dispatch') return { kind: 'issue', number: Number(env.TRIAGE_DISPATCH_NUMBER), trigger: 'manual', force };
     const issue = event.issue;
@@ -58,9 +58,9 @@ function route() {
         }
         const labels = issue.labels.map(label => label.name);
         const plan = createPlan(issue.number, issue.pull_request ? 'pr' : 'issue');
-        // 有人回复就撤 stale。
+        // 有人回覆就撤 stale。
         if (labels.includes('stale')) plan.labelsRemove.push('stale');
-        // 被 bot 关掉的 issue，作者回复视为申诉：不自动重开，提醒维护者人工判断。
+        // 被 bot 關掉的 issue，作者回複視為申訴：不自動重開，提醒維護者人工判斷。
         if (issue.state === 'closed' && labels.includes('bot: auto-closed') && comment.user.login === issue.user.login) plan.labelsAdd.push('需要他人协助');
         const followup = !issue.pull_request && issue.state === 'open' && labels.includes('needs-info') && comment.user.login === issue.user.login;
         return { kind: 'labels', plan: finalizePlan(plan, labels, config), followup: followup ? { number: issue.number, trigger: 'author-comment' } : null };

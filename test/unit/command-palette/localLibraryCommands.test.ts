@@ -3,7 +3,7 @@ import { localLibraryCommands } from '../../../src/components/command-palette/co
 import type { CommandPaletteContext } from '../../../src/components/command-palette/types';
 
 // test/unit/command-palette/localLibraryCommands.test.ts
-// The 本地曲库 commands: they land on the new page, each online fill switch flips its own key, "match all missing" is
+// The 本地曲庫 commands: they land on the new page, each online fill switch flips its own key, "match all missing" is
 // offered on the predicate the page's button is enabled on and says what it queued, and "restore all" only asks
 // (opens the page's confirm dialog) and has no execute key.
 

@@ -8,15 +8,15 @@ import { TextField } from '../../modal/settings/kit/TextField';
 import { useKitReducedMotion } from '../../modal/settings/kit/motion';
 
 // src/components/login/window/SetupChecklist.tsx
-// 平台的配置清单，画在登录窗口那一块画和话的下面：一步一行，前面是序号（做完的是对勾，警告和出错各有记号），
-// 后面是标题、说明、原样的事实、密码框和操作。清单只有平台给的数据（ProviderSetupView），这里不认识任何平台；
-// 操作经账户 controller 的 runSetupAction 交给平台。
+// 平臺的配置清單，畫在登入視窗那一塊畫和話的下面：一步一行，前面是序號（做完的是對勾，警告和出錯各有記號），
+// 後面是標題、說明、原樣的事實、密碼框和操作。清單只有平臺給的資料（ProviderSetupView），這裡不認識任何平臺；
+// 操作經賬戶 controller 的 runSetupAction 交給平臺。
 
 type SetupChecklistProps = {
     view: ProviderSetupView;
-    /** 平台正在做一个操作：按钮都不可按。 */
+    /** 平臺正在做一個操作：按鈕都不可按。 */
     busy: boolean;
-    /** 做一个操作；回 true 是平台做完了（交出的密码框据此清空、收起）。 */
+    /** 做一個操作；回 true 是平臺做完了（交出的密碼框據此清空、收起）。 */
     onAction: (stepId: string, actionId: string, value?: string) => Promise<boolean>;
 };
 
@@ -31,7 +31,7 @@ const MARK_ICON: Partial<Record<ProviderSetupStep['state'], LucideIcon>> = { don
 
 const ACTION_ICON: Partial<Record<ProviderSetupAction['kind'], LucideIcon>> = { link: ExternalLink, 'pick-file': FolderOpen };
 
-/** 清单里的一步。密码框的内容只在这一行里，交出去之后清空。 */
+/** 清單裡的一步。密碼框的內容只在這一行裡，交出去之後清空。 */
 const SetupStepRow: React.FC<{
     step: ProviderSetupStep;
     index: number;
@@ -42,7 +42,7 @@ const SetupStepRow: React.FC<{
     const { t } = useTranslation();
     const reduced = useKitReducedMotion();
     const [secret, setSecret] = useState('');
-    // 已经存过一份：框里只画掩码，按「更换」才能填新的。
+    // 已經存過一份：框裡只畫掩碼，按「更換」才能填新的。
     const [changing, setChanging] = useState(false);
     const editing = Boolean(step.secret) && (!step.secret!.saved || changing);
     const MarkIcon = MARK_ICON[step.state];
@@ -111,7 +111,7 @@ const SetupStepRow: React.FC<{
                                 <Button
                                     key={action.id}
                                     variant={action.primary ? 'primary' : undefined}
-                                    // 链接不改清单，平台在做操作时也能打开。
+                                    // 連結不改清單，平臺在做操作時也能開啟。
                                     disabled={(busy && action.kind !== 'link') || empty}
                                     icon={running === key ? undefined : Icon}
                                     onClick={() => void press(action)}
@@ -130,9 +130,9 @@ const SetupStepRow: React.FC<{
 
 export const SetupChecklist: React.FC<SetupChecklistProps> = ({ view, busy, onAction }) => {
     const { t } = useTranslation();
-    // 正在做的是哪一步的哪一个操作：那个按钮转圈。
+    // 正在做的是哪一步的哪一個操作：那個按鈕轉圈。
     const [running, setRunning] = useState<string | null>(null);
-    // 操作是异步的：做的时候窗口关了、清单收起了，晚到的回答不再动界面。
+    // 操作是非同步的：做的時候視窗關了、清單收起了，晚到的回答不再動介面。
     const mounted = useRef(true);
     useEffect(() => () => { mounted.current = false; }, []);
 

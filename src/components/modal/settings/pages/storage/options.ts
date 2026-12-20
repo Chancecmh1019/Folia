@@ -1,7 +1,7 @@
 import { option, type SettingsGroupDef } from '../../kit';
 
 // src/components/modal/settings/pages/storage/options.ts
-// The groups and options of the 存储与备份 page, declared apart from the page so the files that
+// The groups and options of the 儲存與備份 page, declared apart from the page so the files that
 // draw its rows name the same ones. The four group ids are the ids other code opens the settings on.
 
 export const MEDIA: SettingsGroupDef = { id: 'mediaCache', titleKey: 'options.mediaCache' };
@@ -27,8 +27,8 @@ export const O = {
     cacheLimit: option(MEDIA, 'mediaCacheLimit', 'options.mediaCacheLimit', { electronOnly: true }),
     exportConfig: option(BACKUP, 'exportConfig', 'options.exportThemeLabel'),
     importConfig: option(BACKUP, 'importConfig', 'options.importBtn'),
-    // 速记簿「时刻」的导出、导入（SongNotesTransferRows）。模组那一行只在这台设备上有模组的库时画，搜索也照样列出：
-    // 落到这一组时它不在，落点就是上面那一行。
+    // 速記簿「時刻」的匯出、匯入（SongNotesTransferRows）。模組那一行只在這臺裝置上有模組的庫時畫，搜尋也照樣列出：
+    // 落到這一組時它不在，落點就是上面那一行。
     songNotes: option(BACKUP, 'songNotesTransfer', 'songNotes.transferLabel'),
     musicNotesMod: option(BACKUP, 'musicNotesModImport', 'songNotes.importModLabel'),
     allSettingsExport: option(ALL_SETTINGS, 'allSettingsExport', 'options.allSettingsExportTitle'),

@@ -5,26 +5,26 @@ import { QQ_API_NOT_RUNNING } from './qqTransport';
 import { qqStatusFailure } from './qqFailure';
 
 // sources/qq/core/qqLoginFailure.ts
-// QQ 音乐登录失败时交给登录窗口的事实。后端的错误是什么意思，只在这里说。
+// QQ 音樂登入失敗時交給登入視窗的事實。後端的錯誤是什麼意思，只在這裡說。
 
-// 登录的某一步抛了错（都出自 qqTransport.ts 的 requestQq）。
+// 登入的某一步拋了錯（都出自 qqTransport.ts 的 requestQq）。
 export const describeQqLoginFailure = (_step: FoliumSourceLoginStep, error: unknown): FoliumSourceLoginFailure | null => {
-    // 请求是裸 fetch：连不上时它抛 TypeError。
+    // 請求是裸 fetch：連不上時它拋 TypeError。
     if (error instanceof TypeError) return { case: 'unreachable' };
     if (!isQqError(error)) return null;
     if (error.message === QQ_WEB_SIGN_IN_UNCONFIGURED) return { case: 'refused', mainCode: 'web-sign-in-not-configured' };
     if (error.message.startsWith(QQ_API_NOT_RUNNING)) return { case: 'local-service-unavailable' };
     const status = qqStatusFailure(error);
-    // 502 而回答里没有 QQ 的码：后端没能连上 QQ（断网时就是这样），不是 QQ 拒绝了。后端照样要过一会才肯再给
-    // 二维码，等多久留在事实里，重来的操作先等。
+    // 502 而回答裡沒有 QQ 的碼：後端沒能連上 QQ（斷網時就是這樣），不是 QQ 拒絕了。後端照樣要過一會才肯再給
+    // 二維碼，等多久留在事實裡，重來的操作先等。
     const upstreamCode = (error.cause as { upstreamCode?: unknown } | null | undefined)?.upstreamCode;
     if (status?.httpStatus === 502 && upstreamCode === undefined) return { case: 'unreachable', ...status };
     return status;
 };
 
 /**
- * login_qr_check 回了 801 到 803 之外的状态码。800 带着 upstreamCode 时是上游要求稍后再试（`wait`），
- * 不是二维码过期；`upstreamCode` 是上游的风控编号，照旧不解释它的意思。
+ * login_qr_check 回了 801 到 803 之外的狀態碼。800 帶著 upstreamCode 時是上游要求稍後再試（`wait`），
+ * 不是二維碼過期；`upstreamCode` 是上游的風控編號，照舊不解釋它的意思。
  */
 export const qqCheckFailure = (response: any, wait = false): FoliumSourceLoginFailure => {
     const code = Number(response?.code);
@@ -37,28 +37,28 @@ export const qqCheckFailure = (response: any, wait = false): FoliumSourceLoginFa
     };
 };
 
-// 平台拒绝了这次登录、原因在账号本身的那几种（被封、受限、绑定有问题）：登录窗口用 Folia 自己的话说
-// 怎么回事、该做什么（qqProvider.ts 的 caseNotes），不引后端的英文预设，也不说稍后重试会好。
+// 平臺拒絕了這次登入、原因在賬號本身的那幾種（被封、受限、繫結有問題）：登入視窗用 Folia 自己的話說
+// 怎麼回事、該做什麼（qqProvider.ts 的 caseNotes），不引後端的英文預設，也不說稍後重試會好。
 const QQ_ACCOUNT_HINT_NOTES: Readonly<Record<string, string>> = {
     'login.account-banned': 'login.case.accountBanned',
     'login.account-restricted': 'login.case.accountRestricted',
     'login.account-binding': 'login.case.accountBinding',
 };
 
-/** 账号本身的问题那几种 hint 在登录窗口说的那一句（模组文字的 key）；别的 key 和没有 key 是 undefined。 */
+/** 賬號本身的問題那幾種 hint 在登入視窗說的那一句（模組文字的 key）；別的 key 和沒有 key 是 undefined。 */
 export const qqAccountHintNote = (key: string | null | undefined): string | undefined => (
     key && Object.hasOwn(QQ_ACCOUNT_HINT_NOTES, key) ? QQ_ACCOUNT_HINT_NOTES[key] : undefined
 );
 
 /**
- * 800 失败带的 `failureHint`（qq-music-api 3.3.3 起）：`key` 是固定的，`message` 是后端给人看的英文原话。
- * 登录太频繁是稍后再试；`login.rejected` 是 refused，引后端的原话；账号本身的问题（qqAccountHintNote）也是 refused，
- * 引的仍是回答本身的原话，该怎么做由登录窗口按 QQ 的 caseNotes 说；用 QQ 音乐 App 扫了手机 QQ 的码是 wrong-scan-app，
- * 同样由 caseNotes 说。认不出的 key 和没有 hint 的回 null，照旧按别的字段分。
- * 登录设备已满不在这里：它在 qqProvider.ts 里先认出来。
- * `channel` 是这张码走的通道：后端认扫错 App 时不看通道，可 `qqmusic` 的码三种 App 都能扫，那里说扫错了不成立，
- * 回 null 照一般的拒绝处理。不知道通道时照旧。
- * 后端给的 `retryAfterMs` 都留着：失败之后后端在那之前不给新码（qrService 的 backoff），重来要先等。
+ * 800 失敗帶的 `failureHint`（qq-music-api 3.3.3 起）：`key` 是固定的，`message` 是後端給人看的英文原話。
+ * 登入太頻繁是稍後再試；`login.rejected` 是 refused，引後端的原話；賬號本身的問題（qqAccountHintNote）也是 refused，
+ * 引的仍是回答本身的原話，該怎麼做由登入視窗按 QQ 的 caseNotes 說；用 QQ 音樂 App 掃了手機 QQ 的碼是 wrong-scan-app，
+ * 同樣由 caseNotes 說。認不出的 key 和沒有 hint 的回 null，照舊按別的欄位分。
+ * 登入裝置已滿不在這裡：它在 qqProvider.ts 裡先認出來。
+ * `channel` 是這張碼走的通道：後端認掃錯 App 時不看通道，可 `qqmusic` 的碼三種 App 都能掃，那裡說掃錯了不成立，
+ * 回 null 照一般的拒絕處理。不知道通道時照舊。
+ * 後端給的 `retryAfterMs` 都留著：失敗之後後端在那之前不給新碼（qrService 的 backoff），重來要先等。
  */
 export const qqHintFailure = (response: any, channel?: string): FoliumSourceLoginFailure | null => {
     const hint = response?.failureHint;

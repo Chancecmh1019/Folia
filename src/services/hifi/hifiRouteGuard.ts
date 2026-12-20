@@ -4,12 +4,12 @@ import { hifiEngine, useHifiEngineStore } from './hifiEngine';
 import { clearHifiTrack, isCurrentHifiTrackKey, nextHifiAttempt, useHifiTrackStore } from './hifiTrackStore';
 
 // src/services/hifi/hifiRouteGuard.ts
-// 离开 HiFi 路线的唯一出口：Web 引擎接手（audioSrc 有值）、Stage 接管、或别处把路线改回 web 时，当场停掉 mpv、放开独占的设备。
-// 也管上一个窗口留下、这个窗口没接管的那一首：这个窗口用上 Web 引擎或恢复没接管它时，一样停掉。
+// 離開 HiFi 路線的唯一齣口：Web 引擎接手（audioSrc 有值）、Stage 接管、或別處把路線改回 web 時，當場停掉 mpv、放開獨佔的裝置。
+// 也管上一個視窗留下、這個視窗沒接管的那一首：這個視窗用上 Web 引擎或恢復沒接管它時，一樣停掉。
 
 export const isHifiRoute = () => usePlaybackStore.getState().playbackRoute === 'hifi';
 
-// beginHifiTrack 自己写 audioSrc / playbackRoute 的那几下，以及 leaveHifiRoute 自己切路线的那一下，守卫不管。
+// beginHifiTrack 自己寫 audioSrc / playbackRoute 的那幾下，以及 leaveHifiRoute 自己切路線的那一下，守衛不管。
 let ownWriteDepth = 0;
 
 export const withoutRouteGuard = (write: () => void) => {
@@ -21,7 +21,7 @@ export const withoutRouteGuard = (write: () => void) => {
     }
 };
 
-/** 作废进行中的起播，清掉当前曲目、shim 和登记的文件，停掉 mpv。 */
+/** 作廢進行中的起播，清掉當前曲目、shim 和登記的檔案，停掉 mpv。 */
 const releaseHifi = (reason: string) => {
     nextHifiAttempt();
     const trackKey = useHifiTrackStore.getState().current?.trackKey ?? null;
@@ -32,8 +32,8 @@ const releaseHifi = (reason: string) => {
 };
 
 /**
- * 离开 HiFi 路线，给那些停播却不设 Web 源的路径用（如切换资料库平台）。不在 HiFi 路线上、也没有当前曲目时什么都不做。
- * 先停 mpv、清曲目、重置 shim，再把路线切回 web，全在这一次调用里同步发出：对路线变化同步做出反应的订阅者看到的 mpv 已经停了。
+ * 離開 HiFi 路線，給那些停播卻不設 Web 源的路徑用（如切換資料庫平臺）。不在 HiFi 路線上、也沒有當前曲目時什麼都不做。
+ * 先停 mpv、清曲目、重置 shim，再把路線切回 web，全在這一次呼叫裡同步發出：對路線變化同步做出反應的訂閱者看到的 mpv 已經停了。
  */
 export const leaveHifiRoute = (reason = 'explicit') => {
     if (!isHifiRoute() && !useHifiTrackStore.getState().current) return false;
@@ -42,13 +42,13 @@ export const leaveHifiRoute = (reason = 'explicit') => {
     return true;
 };
 
-// 这个窗口装上时主进程里已经在放（或停在结尾）、这个窗口还没接管的那一首：窗口重建或渲染进程重载前留下的。
-// 恢复接管了它、或主进程换了别的曲目，就不再算。
+// 這個視窗裝上時主程序裡已經在放（或停在結尾）、這個視窗還沒接管的那一首：視窗重建或渲染程序過載前留下的。
+// 恢復接管了它、或主程序換了別的曲目，就不再算。
 let unclaimedTrackKey: string | null = null;
 
 /**
- * 停掉上一个窗口留下、这个窗口没接管的那一首（见 unclaimedTrackKey）。这个窗口自己已经有 HiFi 曲目（接管了它，或新的载入
- * 正要顶替它），或主进程已经不放它了，就只是忘掉它。恢复落空（没找到、失败、被顶替）和这个窗口用上 Web 引擎时调用。
+ * 停掉上一個視窗留下、這個視窗沒接管的那一首（見 unclaimedTrackKey）。這個視窗自己已經有 HiFi 曲目（接管了它，或新的載入
+ * 正要頂替它），或主程序已經不放它了，就只是忘掉它。恢復落空（沒找到、失敗、被頂替）和這個視窗用上 Web 引擎時呼叫。
  */
 export const releaseUnclaimedHifiTrack = (reason: string) => {
     const trackKey = unclaimedTrackKey;
@@ -61,7 +61,7 @@ export const releaseUnclaimedHifiTrack = (reason: string) => {
     return true;
 };
 
-/** installHifiPlayback 拿到的第一份快照：主进程有曲目、这个窗口不是它的主人，就记下；这个窗口已经在用 Web 引擎了就当场停掉。 */
+/** installHifiPlayback 拿到的第一份快照：主程序有曲目、這個視窗不是它的主人，就記下；這個視窗已經在用 Web 引擎了就當場停掉。 */
 export const noteUnclaimedHifiTrack = (snapshot: HifiEngineState | null) => {
     if (!snapshot?.processRunning || snapshot.trackKey === null || isCurrentHifiTrackKey(snapshot.trackKey)) return;
     unclaimedTrackKey = snapshot.trackKey;
@@ -69,19 +69,19 @@ export const noteUnclaimedHifiTrack = (snapshot: HifiEngineState | null) => {
     if (playback.playbackRoute === 'web' && playback.audioSrc !== null) releaseUnclaimedHifiTrack('web source');
 };
 
-/** 主进程推来的状态：曲目换了（被接管后换歌、被停掉），留下的那一首就不再算。 */
+/** 主程序推來的狀態：曲目換了（被接管後換歌、被停掉），留下的那一首就不再算。 */
 export const forgetUnclaimedUnless = (trackKey: string | null) => {
     if (unclaimedTrackKey !== null && trackKey !== unclaimedTrackKey) unclaimedTrackKey = null;
 };
 
-/** 恢复接管了这一首。 */
+/** 恢復接管了這一首。 */
 export const claimHifiTrack = (trackKey: string) => {
     if (unclaimedTrackKey === trackKey) unclaimedTrackKey = null;
 };
 
 /**
- * zustand 的订阅在 setState 里同步执行，早于 React 渲染、也早于 <audio> 换源：Web 引擎接手的那一下 mpv 已经停了，
- * 独占的设备先放开。返回退订函数。
+ * zustand 的訂閱在 setState 裡同步執行，早於 React 渲染、也早於 <audio> 換源：Web 引擎接手的那一下 mpv 已經停了，
+ * 獨佔的裝置先放開。返回退訂函式。
  */
 export const installHifiRouteGuard = () => usePlaybackStore.subscribe((state, previous) => {
     if (ownWriteDepth > 0) return;
@@ -90,8 +90,8 @@ export const installHifiRouteGuard = () => usePlaybackStore.subscribe((state, pr
         else if (state.activePlaybackContext === 'stage') leaveHifiRoute('stage');
         return;
     }
-    // 别处直接把路线改回了 web：曲目、shim 和 mpv 跟着收拾。
+    // 別處直接把路線改回了 web：曲目、shim 和 mpv 跟著收拾。
     if (previous.playbackRoute === 'hifi') releaseHifi('route set to web');
-    // 一直在 Web 路线上的窗口换上了 Web 源：上一个窗口留下的那一首不会再有人接管。
+    // 一直在 Web 路線上的視窗換上了 Web 源：上一個視窗留下的那一首不會再有人接管。
     else if (state.audioSrc !== null && state.audioSrc !== previous.audioSrc) releaseUnclaimedHifiTrack('web source');
 });

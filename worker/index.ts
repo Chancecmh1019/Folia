@@ -8,10 +8,10 @@ import { handleSegmentLyrics } from "./segment-lyrics.ts";
 import { QQ_API_PREFIX, type QqServerlessEnv, handleQq } from "./qq.ts";
 
 /**
- * QQ 扫码登录通道的 Durable Object。
+ * QQ 掃碼登入通道的 Durable Object。
  *
- * 导出它本身不产生任何绑定或迁移：没有在 `wrangler.jsonc` 里配 binding 的部署，这就是一个用不到的
- * 导出，`/login/channels` 也只会宣告微信。想要这条通道的人自己加 binding，理由见 `qq.ts`。
+ * 匯出它本身不產生任何繫結或遷移：沒有在 `wrangler.jsonc` 裡配 binding 的部署，這就是一個用不到的
+ * 匯出，`/login/channels` 也只會宣告微信。想要這條通道的人自己加 binding，理由見 `qq.ts`。
  */
 export { QqQrChannel } from "./qqQrChannel.ts";
 
@@ -76,8 +76,8 @@ export default {
       return handleSegmentLyrics(request, env);
     }
 
-    // QQ 路由必须自己兜住异常：这个 worker 同时负责静态资源与既有三条 API，
-    // 让它整个 throw 会把整站一起带下去，所以失败降级成 502 而不是向上冒泡。
+    // QQ 路由必須自己兜住異常：這個 worker 同時負責靜態資源與既有三條 API，
+    // 讓它整個 throw 會把整站一起帶下去，所以失敗降級成 502 而不是向上冒泡。
     if (url.pathname === QQ_API_PREFIX || url.pathname.startsWith(`${QQ_API_PREFIX}/`)) {
       try {
         return await handleQq(request, env);

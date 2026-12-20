@@ -5,20 +5,20 @@ const path = require('path');
 const mnn = require('../../electron/analysis/mnn.cjs');
 
 // dev/stemSplit/main.cjs
-// 全曲人声/伴奏分离的独立原型：用应用已有的 htdemucs（models/htdemucs-wgsl.bin）把一首歌整首分成
-// 四个音源（另存人声和伴奏 = drums + bass + other），两种引擎都能跑——CPU 走主进程里的 MNN（electron/analysis/mnn.cjs），
-// GPU 走页面里的 WebGPU 运行时（src/services/analysis/htdemucsWgsl）——并给出解码、加载、每段推理、
-// 拼接、写盘的耗时和实时倍率。不碰应用自己的配置目录：userData 是临时目录。
+// 全曲人聲/伴奏分離的獨立原型：用應用已有的 htdemucs（models/htdemucs-wgsl.bin）把一首歌整首分成
+// 四個音源（另存人聲和伴奏 = drums + bass + other），兩種引擎都能跑——CPU 走主程序裡的 MNN（electron/analysis/mnn.cjs），
+// GPU 走頁面裡的 WebGPU 執行時（src/services/analysis/htdemucsWgsl）——並給出解碼、載入、每段推理、
+// 拼接、寫盤的耗時和即時倍率。不碰應用自己的配置目錄：userData 是臨時目錄。
 //
-//   node dev/stemSplit/run.mjs [音频文件]
+//   node dev/stemSplit/run.mjs [音訊檔案]
 //
-// 无界面跑一遍再退出（打印结果）：
+// 無介面跑一遍再退出（列印結果）：
 //
 //   STEM_AUTO=cpu,gpu-f16 STEM_FILE=song.flac node dev/stemSplit/run.mjs
 //
-// 引擎名：cpu（STEM_THREADS 线程，默认 4，应用里 automix 用的数）、gpu（f32）、gpu-f16。
-// 结果写到 系统临时目录/folia-stem-split/<歌名>-<引擎>/：drums / bass / other / vocals.wav、instrumental.wav、mix.wav（16 位）、timing.json。
-// 界面里的调音台把四轨各接一个 0.0–2.0× 的强度滑块实时试听（dev/stemSplit/mixer.ts）。
+// 引擎名：cpu（STEM_THREADS 執行緒，預設 4，應用裡 automix 用的數）、gpu（f32）、gpu-f16。
+// 結果寫到 系統臨時目錄/folia-stem-split/<歌名>-<引擎>/：drums / bass / other / vocals.wav、instrumental.wav、mix.wav（16 位）、timing.json。
+// 介面裡的調音臺把四軌各接一個 0.0–2.0× 的強度滑塊即時試聽（dev/stemSplit/mixer.ts）。
 
 const outDir = process.env.STEM_OUT_DIR;
 if (!outDir) {
@@ -31,7 +31,7 @@ const ffmpegCandidates = [path.join(repoRoot, 'build', 'ffmpeg', `${process.plat
 
 app.setPath('userData', fs.mkdtempSync(path.join(os.tmpdir(), 'folia-stem-split-userdata-')));
 
-/** CPU 上的 htdemucs：线程数变了就重建（MNN 建图时定死线程数）。 */
+/** CPU 上的 htdemucs：執行緒數變了就重建（MNN 建圖時定死執行緒數）。 */
 let cpu = null;
 
 ipcMain.handle('stem-config', () => ({
@@ -65,7 +65,7 @@ ipcMain.handle('cpu-load', (_event, threads) => {
     return { cached: false, ms, threads, isa: mnn.isa(), fastCores };
 });
 
-/** 一段 [2, 172032] 进，四个音源 [4, 2, 172032] 出，附上纯推理时间。 */
+/** 一段 [2, 172032] 進，四個音源 [4, 2, 172032] 出，附上純推理時間。 */
 ipcMain.handle('cpu-run', async (_event, input) => {
     if (!cpu) throw new Error('CPU 模型还没加载');
     const segment = cpu.model.inputShape(0)[2];

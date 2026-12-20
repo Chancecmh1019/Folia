@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { hasNeteasePureMusicFlag, isPureMusicLyricLines, isPureMusicLyricText } from '../../../src/utils/lyrics/pureMusic';
 
 // test/unit/lyrics/pureMusic.test.ts
-// 纯音乐判定：覆盖提示语的常见写法，以及不能误判的普通歌词、无歌词和歌词里恰好带“纯音乐”的情形。
+// 純音樂判定：覆蓋提示語的常見寫法，以及不能誤判的普通歌詞、無歌詞和歌詞裡恰好帶“純音樂”的情形。
 
 describe('isPureMusicLyricText', () => {
     it.each([

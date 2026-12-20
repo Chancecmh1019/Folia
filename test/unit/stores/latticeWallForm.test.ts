@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/stores/latticeWallForm.test.ts
-// Lattice 的墙面形态（海报墙 / 电台墙）与电台墙的问号卡：读回存着的值，认不出的值回到海报墙，改了就存下。
+// Lattice 的牆面形態（海報牆 / 電臺牆）與電臺牆的問號卡：讀回存著的值，認不出的值回到海報牆，改了就存下。
 
 const loadStore = async () => {
     vi.resetModules();

@@ -3,20 +3,20 @@ import { createDirectorySurfaceCommand } from '../commandFactories';
 import type { CommandPaletteCommand } from '../types';
 
 // src/components/command-palette/commands/directoryCommands.ts
-// 首页目录（GridMap）的批选与隐藏动作，从键盘也能到。
+// 首頁目錄（GridMap）的批選與隱藏動作，從鍵盤也能到。
 //
-// 只在 GridMap 正在交互时出现（它注册 directory surface，见 core/directory/useLibraryDirectorySurfaceStore），
-// 能不能做来自 core 的批量能力——与批量面板的按钮同一个来源，面板不可点的时候命令也不出现。
-// 都不带 executeShortcut：删除要确认，其余是只在地图上才有意义的上下文动作。
-// 后四条作用于目录里的焦点那一项（隐藏焦点歌单、重扫 / 移除焦点导入根、恢复焦点忽略目录），只有有焦点概念的目录
-// （TUI 的目录列表）发布它们；网格用卡片与批量面板目录树上的按钮做同样的事。移除导入根同样先确认。
+// 只在 GridMap 正在互動時出現（它註冊 directory surface，見 core/directory/useLibraryDirectorySurfaceStore），
+// 能不能做來自 core 的批次能力——與批次面板的按鈕同一個來源，面板不可點的時候命令也不出現。
+// 都不帶 executeShortcut：刪除要確認，其餘是只在地圖上才有意義的上下文動作。
+// 後四條作用於目錄裡的焦點那一項（隱藏焦點歌單、重掃 / 移除焦點匯入根、恢復焦點忽略目錄），只有有焦點概念的目錄
+// （TUI 的目錄列表）釋出它們；網格用卡片與批次面板目錄樹上的按鈕做同樣的事。移除匯入根同樣先確認。
 
 export const directoryCommands: CommandPaletteCommand[] = [
     createDirectorySurfaceCommand(
         'directory-play-selection',
         'Play selected cards',
         'Play the songs of the cards selected on the map, in card order',
-        ['play selection', 'batch play', '播放选中', '批量播放'],
+        ['play selection', 'batch play', '播放選中', '批量播放'],
         'play-selection',
         Play,
     ),
@@ -24,7 +24,7 @@ export const directoryCommands: CommandPaletteCommand[] = [
         'directory-enqueue-selection',
         'Queue selected cards',
         'Add the songs of the cards selected on the map to the queue',
-        ['enqueue selection', 'batch queue', '加入队列', '批量入队'],
+        ['enqueue selection', 'batch queue', '加入佇列', '批次入隊'],
         'enqueue-selection',
         ListPlus,
     ),
@@ -32,7 +32,7 @@ export const directoryCommands: CommandPaletteCommand[] = [
         'directory-create-playlist',
         'New playlist from selection',
         'Create a Folia playlist with the songs of the selected cards',
-        ['playlist from selection', 'save selection', '新建歌单', '选中建歌单'],
+        ['playlist from selection', 'save selection', '新建歌單', '選中建歌單'],
         'create-playlist',
         Plus,
         {
@@ -44,7 +44,7 @@ export const directoryCommands: CommandPaletteCommand[] = [
         'directory-remove-selection',
         'Remove selected from library',
         'Ask to remove the selected folders and their songs from the local library',
-        ['delete selection', 'remove folders', '删除选中', '从曲库删除'],
+        ['delete selection', 'remove folders', '刪除選中', '從曲庫刪除'],
         'remove-selection',
         Trash2,
     ),
@@ -52,7 +52,7 @@ export const directoryCommands: CommandPaletteCommand[] = [
         'directory-select-all',
         'Select all filtered cards',
         'Open the batch panel and select every card the filter shows',
-        ['select all', 'batch select', '全选', '批量选择'],
+        ['select all', 'batch select', '全選', '批次選擇'],
         'select-all',
         ListChecks,
     ),
@@ -60,7 +60,7 @@ export const directoryCommands: CommandPaletteCommand[] = [
         'directory-clear-selection',
         'Clear selection',
         'Deselect every card on the map',
-        ['deselect', 'select none', '取消选择', '清空选择'],
+        ['deselect', 'select none', '取消選擇', '清空選擇'],
         'clear-selection',
         ListX,
     ),
@@ -68,7 +68,7 @@ export const directoryCommands: CommandPaletteCommand[] = [
         'directory-manage-hidden',
         'Manage hidden playlists',
         'Show hidden playlists on the map so you can hide or unhide them, or leave that view',
-        ['hide playlists', 'unhide', 'hidden', '隐藏歌单', '管理隐藏', '取消隐藏'],
+        ['hide playlists', 'unhide', 'hidden', '隱藏歌單', '管理隱藏', '取消隱藏'],
         'manage-hidden',
         EyeOff,
     ),
@@ -76,7 +76,7 @@ export const directoryCommands: CommandPaletteCommand[] = [
         'directory-toggle-hidden',
         'Hide or unhide the focused playlist',
         'Hide the focused playlist from the home directory, or bring it back',
-        ['hide', 'unhide', 'hide playlist', '隐藏', '取消隐藏'],
+        ['hide', 'unhide', 'hide playlist', '隱藏', '取消隱藏'],
         'toggle-hidden',
         Eye,
     ),
@@ -84,7 +84,7 @@ export const directoryCommands: CommandPaletteCommand[] = [
         'directory-rescan-root',
         'Rescan the focused imported folder',
         'Scan the focused imported root folder again',
-        ['rescan', 'rescan folder', '重新扫描', '重扫'],
+        ['rescan', 'rescan folder', '重新掃描', '重掃'],
         'rescan-root',
         RefreshCw,
     ),
@@ -92,7 +92,7 @@ export const directoryCommands: CommandPaletteCommand[] = [
         'directory-remove-root',
         'Remove the focused imported folder',
         'Ask to remove the focused imported root folder and its songs from the local library',
-        ['remove root', 'remove imported folder', '移除导入目录', '移除根目录'],
+        ['remove root', 'remove imported folder', '移除匯入目錄', '移除根目錄'],
         'remove-root',
         FolderX,
     ),
@@ -100,7 +100,7 @@ export const directoryCommands: CommandPaletteCommand[] = [
         'directory-clear-ignore',
         'Restore the focused ignored folder',
         'Stop ignoring the focused folder and scan it again',
-        ['restore folder', 'unignore', '恢复目录', '取消忽略'],
+        ['restore folder', 'unignore', '恢復目錄', '取消忽略'],
         'clear-ignore',
         RotateCcw,
     ),

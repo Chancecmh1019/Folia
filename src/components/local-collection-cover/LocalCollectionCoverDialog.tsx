@@ -27,18 +27,18 @@ import { SheetButton } from '../shared/Sheet';
 import LocalCollectionCoverSongPicks, { COVER_PICK_THUMBNAIL_SIZE } from './LocalCollectionCoverSongPicks';
 
 // src/components/local-collection-cover/LocalCollectionCoverDialog.tsx
-// 本地文件夹 / 专辑 / 歌单的「设置封面」对话框：用文件夹里的 poster.png、上传一张图、选集合里一首歌的封面，
-// 或恢复默认（自动封面）。图片在这一刻读出来、缩好、存下（core/collection/cover），之后集合封面固定，
-// 与歌曲文件和集合里的歌都无关。宿主（library/app/GridViewOverlayHost）在变更端口的 editCover 里打开它。
+// 本地資料夾 / 專輯 / 歌單的「設定封面」對話方塊：用資料夾裡的 poster.png、上傳一張圖、選集合裡一首歌的封面，
+// 或恢復預設（自動封面）。圖片在這一刻讀出來、縮好、存下（core/collection/cover），之後集合封面固定，
+// 與歌曲檔案和集合裡的歌都無關。宿主（library/app/GridViewOverlayHost）在變更埠的 editCover 裡開啟它。
 
 type PosterState = { status: 'checking' } | LocalFolderPosterLookup;
 
 type LocalCollectionCoverDialogProps = {
     collection: LocalGridViewCollectionDescriptor;
-    /** 集合里的本地歌，按集合的顺序（找 poster 的文件夹、自动封面用）。 */
+    /** 集合裡的本地歌，按集合的順序（找 poster 的資料夾、自動封面用）。 */
     songs: LocalSong[];
     /**
-     * 「用一首歌的封面」的候选歌。不给时就是 songs；Folia 聚合歌单给的是全部条目（混着各个来源，
+     * 「用一首歌的封面」的候選歌。不給時就是 songs；Folia 聚合歌單給的是全部條目（混著各個來源，
      * core 的 buildFoliaPlaylistCoverSongs）。
      */
     coverSongs?: readonly CollectionCoverSong[];
@@ -61,7 +61,7 @@ const LocalCollectionCoverDialog: React.FC<LocalCollectionCoverDialogProps> = ({
         () => coverSongs ?? songs.map(song => toLocalCoverSong(song, getLocalCoverAssetUrl, COVER_PICK_THUMBNAIL_SIZE)),
         [coverSongs, songs],
     );
-    // 自动封面与首页卡片同一条规则：本地歌的封面优先，一首本地歌都没有时用第一首带封面的条目的那张。
+    // 自動封面與首頁卡片同一條規則：本地歌的封面優先，一首本地歌都沒有時用第一首帶封面的條目的那張。
     const automaticCoverUrl = useMemo(
         () => getLocalCoverUrl(songs, getLocalCoverAssetUrl) ?? pickSongs.find(song => song.covers.length > 0)?.covers[0],
         [pickSongs, songs],
@@ -73,7 +73,7 @@ const LocalCollectionCoverDialog: React.FC<LocalCollectionCoverDialogProps> = ({
     const [error, setError] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    // 打开时看一眼文件夹里有没有 poster（不要权限：没给时显示「允许读取」，点按钮时再要）。
+    // 開啟時看一眼資料夾裡有沒有 poster（不要許可權：沒給時顯示「允許讀取」，點按鈕時再要）。
     useEffect(() => {
         if (!posterFolder) {
             setPoster(null);
@@ -90,7 +90,7 @@ const LocalCollectionCoverDialog: React.FC<LocalCollectionCoverDialogProps> = ({
         return () => { cancelled = true; };
     }, [posterFolder]);
 
-    // 读图 → 缩好 → 存下；成功后关掉对话框并提示一句，失败时留在对话框里说原因。
+    // 讀圖 → 縮好 → 存下；成功後關掉對話方塊並提示一句，失敗時留在對話方塊裡說原因。
     const apply = async (origin: LocalCollectionCoverOrigin, read: () => Promise<Blob>) => {
         if (!coverKey || busy) return;
         setBusy(true);
@@ -117,7 +117,7 @@ const LocalCollectionCoverDialog: React.FC<LocalCollectionCoverDialogProps> = ({
 
     const applyPoster = () => {
         if (!posterFolder) return;
-        // 点的这一刻重新读一遍（打开对话框之后文件可能换过）；没有权限就在这次点击里要。
+        // 點的這一刻重新讀一遍（開啟對話方塊之後檔案可能換過）；沒有許可權就在這次點選裡要。
         void apply('poster', async () => {
             const result = await findLocalFolderPoster(posterFolder, { requestAccess: true });
             setPoster(result);
@@ -217,7 +217,7 @@ const LocalCollectionCoverDialog: React.FC<LocalCollectionCoverDialogProps> = ({
     );
 };
 
-/** poster 查找结果（找到以外）对应的提示。 */
+/** poster 查詢結果（找到以外）對應的提示。 */
 const posterHintKey = (state: PosterState): string => {
     if (state.status === 'checking') return 'localCollectionCover.posterChecking';
     if (state.status === 'no-access') return 'localCollectionCover.posterNoAccess';

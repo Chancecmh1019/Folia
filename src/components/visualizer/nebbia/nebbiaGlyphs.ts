@@ -5,14 +5,14 @@ import { skeletonPolys } from './nebbiaSkeleton';
 import { getNebbiaStrokeMedians } from './nebbiaStrokes';
 
 // src/components/visualizer/nebbia/nebbiaGlyphs.ts
-// 字形 = 按书写顺序的几笔中线（em 坐标 0..1，y 向下）。来源依次是：lucide 图标（每个 SVG 元素一笔）、
-// AnimCJK 笔顺数据、主题字体的骨架追踪。另有手写变形（warpGlyph）和沿笔画取点（pointAt）。
+// 字形 = 按書寫順序的幾筆中線（em 座標 0..1，y 向下）。來源依次是：lucide 圖示（每個 SVG 元素一筆）、
+// AnimCJK 筆順資料、主題字型的骨架追蹤。另有手寫變形（warpGlyph）和沿筆畫取點（pointAt）。
 
 export type Pt = [number, number];
 export interface GlyphStroke { pts: Pt[]; cum: number[]; len: number }
 export interface Glyph { strokes: GlyphStroke[]; total: number }
 
-/** 量出每一笔的累计弧长；太短的笔画丢掉。 */
+/** 量出每一筆的累計弧長；太短的筆畫丟掉。 */
 export const measureGlyph = (polys: Pt[][]): Glyph | null => {
     let total = 0;
     const strokes = polys.filter(p => p.length > 1).map(pts => {
@@ -24,7 +24,7 @@ export const measureGlyph = (polys: Pt[][]): Glyph | null => {
     return strokes.length ? { strokes, total } : null;
 };
 
-// Catmull-Rom 细分，稀疏的中线点变成顺滑曲线
+// Catmull-Rom 細分，稀疏的中線點變成順滑曲線
 const catmull = (pts: Pt[], n: number): Pt[] => {
     if (pts.length < 3) return pts;
     const out: Pt[] = [];
@@ -41,7 +41,7 @@ const catmull = (pts: Pt[], n: number): Pt[] => {
 };
 
 let iconSvg: SVGSVGElement | null = null;
-// lucide 图标：每个 SVG 元素按出现顺序是一笔，用浏览器沿路径取点；路径里的跳笔拆开
+// lucide 圖示：每個 SVG 元素按出現順序是一筆，用瀏覽器沿路徑取點；路徑裡的跳筆拆開
 const iconPolys = (name: string): Pt[][] | null => {
     const nodes = resolveLucideIconNode(name);
     if (!nodes || typeof document === 'undefined') return null;
@@ -71,7 +71,7 @@ const iconPolys = (name: string): Pt[][] | null => {
 };
 
 /**
- * 字形缓存，按字体分开（骨架跟主题字体走）。笔顺数据或图标晚到时调 clear()，下次重新取。
+ * 字形快取，按字型分開（骨架跟主題字型走）。筆順資料或圖示晚到時調 clear()，下次重新取。
  */
 export class NebbiaGlyphCache {
     private cache = new Map<string, Glyph | null>();
@@ -81,7 +81,7 @@ export class NebbiaGlyphCache {
         this.font = `${fontWeight} ${fontFamily}`;
     }
 
-    /** 换字体时清空缓存；返回字体是否真的变了。 */
+    /** 換字型時清空快取；返回字型是否真的變了。 */
     setFont(fontFamily: string, fontWeight: number): boolean {
         const font = `${fontWeight} ${fontFamily}`;
         if (font === this.font) return false;
@@ -96,7 +96,7 @@ export class NebbiaGlyphCache {
         this.cache.clear();
     }
 
-    /** 主题字体是否已经能用（没在等加载）；没有 FontFaceSet 时当作能用。 */
+    /** 主題字型是否已經能用（沒在等載入）；沒有 FontFaceSet 時當作能用。 */
     fontReady(): boolean {
         try {
             return document.fonts?.check(`${this.fontWeight} 16px ${this.fontFamily}`) ?? true;
@@ -120,8 +120,8 @@ export class NebbiaGlyphCache {
 }
 
 /**
- * 手写变形：整字有点斜、有点扁或瘦、带一点弯；每一笔各自偏一点、转一点、长短不一，沿笔画还有一点手抖。
- * j 是变形幅度；笔画多的字每笔的偏移收小，部件位置还对。
+ * 手寫變形：整字有點斜、有點扁或瘦、帶一點彎；每一筆各自偏一點、轉一點、長短不一，沿筆畫還有一點手抖。
+ * j 是變形幅度；筆畫多的字每筆的偏移收小，部件位置還對。
  */
 export const warpGlyph = (g: Glyph, rnd: () => number, j: number): Glyph => {
     if (j <= 0) return g;
@@ -143,12 +143,12 @@ export const warpGlyph = (g: Glyph, rnd: () => number, j: number): Glyph => {
         const cr = Math.cos(rot), sr = Math.sin(rot), [x0, y0] = pts[0];
         const tremor = 0.006 * j, tf = 18 + rnd() * 14, tp = rnd() * 6.28;
         return pts.map(([x, y], i): Pt => {
-            // 以起笔点为原点伸缩（写长写短），绕中心转一点，再整体挪一点
+            // 以起筆點為原點伸縮（寫長寫短），繞中心轉一點，再整體挪一點
             let u = x0 + (x - x0) * len, v = y0 + (y - y0) * len;
             const du = u - cx, dv = v - cy;
             u = cx + du * cr - dv * sr + ox;
             v = cy + du * sr + dv * cr + oy;
-            // 手抖：垂直于笔画方向的细小起伏
+            // 手抖：垂直於筆畫方向的細小起伏
             const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
             const tx = b[0] - a[0], ty = b[1] - a[1], tl = Math.hypot(tx, ty) || 1;
             const k = Math.sin(st.cum[i] * tf + tp) * tremor;
@@ -158,7 +158,7 @@ export const warpGlyph = (g: Glyph, rnd: () => number, j: number): Glyph => {
     return measureGlyph(polys) ?? g;
 };
 
-/** 折线上弧长 s 处的点和法线：[x, y, nx, ny]。 */
+/** 折線上弧長 s 處的點和法線：[x, y, nx, ny]。 */
 export const pointAt = (st: GlyphStroke, s: number): [number, number, number, number] => {
     const { pts, cum } = st;
     let i = 1;

@@ -42,12 +42,12 @@ import {
 import type { PonderRelativeRect } from '../../../types/ponder';
 
 // src/components/ponder/surfaces/PonderBravaisWallSurface.tsx
-// bravais 墙（教程 bravais-wall）的合成界面：基础层是首页那面墙（缝在正中，左右两半各一块），
-// 每一次操作的结果预先画成一层，时间线只写 opacity / transform。
+// bravais 牆（教程 bravais-wall）的合成介面：基礎層是首頁那面牆（縫在正中，左右兩半各一塊），
+// 每一次操作的結果預先畫成一層，時間線只寫 opacity / transform。
 //
-// 翻牌在真实实现里是每张磁贴各自绕 Y 轴转半圈、按到起点的距离错开；这里压成几「圈」，每一圈是一个结果层，
-// 时间线依次放出来 —— 看到的是从起点向外一波一波换内容。圈都是叠加层：新内容的磁贴不透明，正好盖住同位置的旧磁贴。
-// 位置一律来自 ponderBravaisGeometry，与 bravaisWall.target.ts 的锚点是同一组数。
+// 翻牌在真實實現裡是每張磁貼各自繞 Y 軸轉半圈、按到起點的距離錯開；這裡壓成幾「圈」，每一圈是一個結果層，
+// 時間線依次放出來 —— 看到的是從起點向外一波一波換內容。圈都是疊加層：新內容的磁貼不透明，正好蓋住同位置的舊磁貼。
+// 位置一律來自 ponderBravaisGeometry，與 bravaisWall.target.ts 的錨點是同一組數。
 
 type PonderBravaisWallSurfaceProps = {
     accent: string;
@@ -63,8 +63,8 @@ const RIGHT_HALF: PonderRelativeRect = { left: BRAVAIS_SEAM.left + BRAVAIS_SEAM.
 const slotsIn = (keys: readonly string[]) => BRAVAIS_VISIBLE_SLOTS.filter(slot => keys.includes(slot.key));
 
 /**
- * 一面墙：屏幕固定的墙面底色与光晕 + 磁贴 + 缝。
- * 平移时磁贴两个方向都跟着走，缝只跟横向（缝竖着贯穿整屏，纵向拖动时它不动；横向拖动时它属于墙，跟墙一起走）。
+ * 一面牆：螢幕固定的牆面底色與光暈 + 磁貼 + 縫。
+ * 平移時磁貼兩個方向都跟著走，縫只跟橫向（縫豎著貫穿整屏，縱向拖動時它不動；橫向拖動時它屬於牆，跟牆一起走）。
  */
 const Wall: React.FC<{
     accent: string;
@@ -82,7 +82,7 @@ const Wall: React.FC<{
     </div>
 );
 
-/** 滚轮的示意：一只鼠标，下面一个向下的箭头。 */
+/** 滾輪的示意：一隻滑鼠，下面一個向下的箭頭。 */
 const WheelGlyph: React.FC = () => (
     <span
         data-ponder-bravais-wheel
@@ -94,7 +94,7 @@ const WheelGlyph: React.FC = () => (
     </span>
 );
 
-/** 一块洞：evenodd 路径里的一个矩形（坐标系 0..1000）。 */
+/** 一塊洞：evenodd 路徑裡的一個矩形（座標系 0..1000）。 */
 const holePath = (rect: PonderRelativeRect) => {
     const x = (rect.left ?? 0) * 1000;
     const y = (rect.top ?? 0) * 1000;
@@ -104,8 +104,8 @@ const holePath = (rect: PonderRelativeRect) => {
 };
 
 /**
- * 透光档的墙：最底下是透出来的可视化，上面一块实色底板只在窗位挖洞（真实实现是按块的内联 SVG，evenodd 路径），
- * 再上面是磁贴。部分透明：每块固定几格是窗，内容跳过窗位往后排；全透明：所有内容磁贴都是窗，只留标题与压暗。
+ * 透光檔的牆：最底下是透出來的視覺化，上面一塊實色底板只在窗位挖洞（真實實現是按塊的內聯 SVG，evenodd 路徑），
+ * 再上面是磁貼。部分透明：每塊固定幾格是窗，內容跳過窗位往後排；全透明：所有內容磁貼都是窗，只留標題與壓暗。
  */
 const SeeThroughWall: React.FC<{ accent: string; look: Exclude<BravaisLook, 'solid'> }> = ({ accent, look }) => {
     const holes = look === 'partial'
@@ -142,7 +142,7 @@ const SeeThroughWall: React.FC<{ accent: string; look: Exclude<BravaisLook, 'sol
 
 const shiftRect = (rect: PonderRelativeRect, dx: number): PonderRelativeRect => ({ ...rect, left: (rect.left ?? 0) + dx });
 
-/** 进 Lattice 之后：缝合上（两半墙靠拢），每张磁贴翻成队列里的一张海报；左上角是 Lattice 常驻的返回，右下角工具按钮不变。 */
+/** 進 Lattice 之後：縫合上（兩半牆靠攏），每張磁貼翻成佇列裡的一張海報；左上角是 Lattice 常駐的返回，右下角工具按鈕不變。 */
 const LatticeWall: React.FC<{ accent: string }> = ({ accent }) => (
     <div data-ponder-bravais-lattice className="absolute inset-0" style={pageBackgroundFor(FULL_PAGE, accent)}>
         {BRAVAIS_WORLD_SLOTS.map((slot, index) => (
@@ -176,7 +176,7 @@ const PonderBravaisWallSurface: React.FC<PonderBravaisWallSurfaceProps> = ({ acc
             <Wall accent={accent} slots={BRAVAIS_WORLD_SLOTS} itemFor={bravaisHomeItem} />
         </PonderSurfaceBase>
 
-        {/* 平移是整面墙重画一遍、差一个位移：替换基础层，屏幕上不会同时有两面错开的墙。 */}
+        {/* 平移是整面牆重畫一遍、差一個位移：替換基礎層，螢幕上不會同時有兩面錯開的牆。 */}
         <PonderSurfaceStateLayer state="wall-panned" registerStateNode={registerStateNode} replaces>
             <Wall accent={accent} slots={BRAVAIS_WORLD_SLOTS} itemFor={bravaisHomeItem} offset={BRAVAIS_PAN} />
         </PonderSurfaceStateLayer>
@@ -185,7 +185,7 @@ const PonderBravaisWallSurface: React.FC<PonderBravaisWallSurfaceProps> = ({ acc
             <WheelGlyph />
         </PonderSurfaceStateLayer>
 
-        {/* 换页签：整墙抬起退场（两半变回空墙面），缝里换成新页签，再从左上角一波一波落回新内容。 */}
+        {/* 換頁籤：整牆抬起退場（兩半變回空牆面），縫裡換成新頁籤，再從左上角一波一波落回新內容。 */}
         <PonderSurfaceStateLayer state="tab-out" registerStateNode={registerStateNode}>
             {[LEFT_HALF, RIGHT_HALF].map((half, index) => (
                 <span key={index} style={{ ...relativeRectStyle(half), ...pageBackgroundFor(half, accent) }} />
@@ -200,12 +200,12 @@ const PonderBravaisWallSurface: React.FC<PonderBravaisWallSurfaceProps> = ({ acc
             </PonderSurfaceStateLayer>
         ))}
 
-        {/* 指针停在歌手上：双色调淡出，露出原来的颜色。 */}
+        {/* 指標停在歌手上：雙色調淡出，露出原來的顏色。 */}
         <PonderSurfaceStateLayer state="artist-color" registerStateNode={registerStateNode}>
             <BravaisTile item={bravaisHomeItem(BRAVAIS_ARTIST_SLOT)} rect={BRAVAIS_ARTIST_SLOT.rect} accent={accent} colored />
         </PonderSurfaceStateLayer>
 
-        {/* 打开集合：起点那张原地成为 01 号，其余从它开始一圈一圈翻成集合里的歌；缝里翻成集合的信息条。 */}
+        {/* 開啟集合：起點那張原地成為 01 號，其餘從它開始一圈一圈翻成集合裡的歌；縫裡翻成集合的資訊條。 */}
         {BRAVAIS_OPEN_RINGS.map((ring, index) => (
             <PonderSurfaceStateLayer key={index} state={`open-ring-${index}`} registerStateNode={registerStateNode}>
                 <BravaisTiles slots={slotsIn(ring)} itemFor={bravaisCollectionItem} accent={accent} />
@@ -214,7 +214,7 @@ const PonderBravaisWallSurface: React.FC<PonderBravaisWallSurfaceProps> = ({ acc
         <PonderSurfaceStateLayer state="open-seam" registerStateNode={registerStateNode}>
             <BravaisCollectionSeam accent={accent} />
         </PonderSurfaceStateLayer>
-        {/* 返回：缝里翻回首页，墙从缝开始往两边翻回去；键盘焦点落回当初点的那张。 */}
+        {/* 返回：縫裡翻回首頁，牆從縫開始往兩邊翻回去；鍵盤焦點落回當初點的那張。 */}
         <PonderSurfaceStateLayer state="back-seam" registerStateNode={registerStateNode}>
             <BravaisHomeSeam activeTab={0} accent={accent} />
         </PonderSurfaceStateLayer>
@@ -224,7 +224,7 @@ const PonderBravaisWallSurface: React.FC<PonderBravaisWallSurfaceProps> = ({ acc
             </PonderSurfaceStateLayer>
         ))}
 
-        {/* 聚焦卡：块内让位 —— 只有这一块重新排，被点的歌放大成 6×6，其余七张挤进剩下的 L 形；块外一动不动。 */}
+        {/* 聚焦卡：塊內讓位 —— 只有這一塊重新排，被點的歌放大成 6×6，其餘七張擠進剩下的 L 形；塊外一動不動。 */}
         <PonderSurfaceStateLayer state="focus-expanded" registerStateNode={registerStateNode}>
             <span data-ponder-bravais-block style={{ ...relativeRectStyle(G.block), ...pageBackgroundFor(G.block, accent) }} />
             {BRAVAIS_FOCUS_BLOCK_SLOTS.map((slot, index) => (index === BRAVAIS_FOCUS_INDEX ? null : (
@@ -239,7 +239,7 @@ const PonderBravaisWallSurface: React.FC<PonderBravaisWallSurfaceProps> = ({ acc
             <BravaisFocusCard item={homeFocusItem} accent={accent} state="playing" />
         </PonderSurfaceStateLayer>
 
-        {/* 右下角工具按钮不属于墙：平移、翻牌都不动它。单独一层常驻，不被任何结果层替换。 */}
+        {/* 右下角工具按鈕不屬於牆：平移、翻牌都不動它。單獨一層常駐，不被任何結果層替換。 */}
         <PonderSurfaceStateLayer state="tools-dock" registerStateNode={registerStateNode} visible>
             <BravaisToolsButton />
         </PonderSurfaceStateLayer>
@@ -247,7 +247,7 @@ const PonderBravaisWallSurface: React.FC<PonderBravaisWallSurfaceProps> = ({ acc
             <BravaisToolsButton open />
             <BravaisToolsPanel accent={accent} look="solid" />
         </PonderSurfaceStateLayer>
-        {/* 透光换档：整面墙换一次画法（替换基础层）；面板不收起，所以每一档自带一份面板，值换成新的那一档。 */}
+        {/* 透光換檔：整面牆換一次畫法（替換基礎層）；面板不收起，所以每一檔自帶一份面板，值換成新的那一檔。 */}
         <PonderSurfaceStateLayer state="look-windows" registerStateNode={registerStateNode} replaces>
             <SeeThroughWall accent={accent} look="partial" />
             <BravaisToolsButton open />

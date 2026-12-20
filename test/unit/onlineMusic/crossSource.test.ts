@@ -213,7 +213,7 @@ describe('crossSource · each of the built-in platforms taken away (the S1 gate)
         expect(buildLyricSourceOrder(providerId)[0]).toBe(providerId);
     });
 
-    // 存着的首选来源缺席时，自动匹配用下一个 ready 的来源，首选的值不动；它回来后又先问它。
+    // 存著的首選來源缺席時，自動匹配用下一個 ready 的來源，首選的值不動；它回來後又先問它。
     it('matches lyrics from the next ready source while the preferred one is missing, and asks the preferred one again once it is back', async () => {
         const found = {
             id: 777, name: 'Song Title', artists: [{ id: 1, name: 'Singer' }], album: { id: 2, name: 'Album' }, durationMs: 180_000,

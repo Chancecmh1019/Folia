@@ -21,10 +21,10 @@ import {
 } from './konbiniSignPaint';
 
 // src/components/visualizer/machi/scenes/konbini/konbiniSigns.ts
-// 便利店的招牌：屋顶三面广告屏（engine/lyricScreen.ts，当前行逐字点亮）、右面店招上的 LED 跑马灯（engine/ledStrip.ts，
-// 下一句 / 译文）、前面店招（主题图标 logo + 曲名当店名）、立柱灯箱、玻璃海报（歌手、专辑）、窗内霓虹图标、
-// 广告塔顶的屋顶 logo、门口 A 字立牌（主题名）。颜色、图标、字体都从主题来；牌面贴图在换行 / 换歌 / 换主题时重画，
-// 每帧只改 uniform 与材质亮度。
+// 便利店的招牌：屋頂三面廣告屏（engine/lyricScreen.ts，當前行逐字點亮）、右面店招上的 LED 跑馬燈（engine/ledStrip.ts，
+// 下一句 / 譯文）、前面店招（主題圖示 logo + 曲名當店名）、立柱燈箱、玻璃海報（歌手、專輯）、窗內霓虹圖示、
+// 廣告塔頂的屋頂 logo、門口 A 字立牌（主題名）。顏色、圖示、字型都從主題來；牌面貼圖在換行 / 換歌 / 換主題時重畫，
+// 每幀只改 uniform 與材質亮度。
 
 export interface KonbiniSignPlacements {
     boardFaces: { position: THREE.Vector3; rotationY: number }[];
@@ -39,7 +39,7 @@ export interface KonbiniSignContent {
     theme: Theme;
     palette: MachiPalette;
     font: MachiFont;
-    /** 主题图标（已加载、已规范化的名字），可能是空的。 */
+    /** 主題圖示（已載入、已規範化的名字），可能是空的。 */
     icons: string[];
     fallbacks: readonly string[];
 }
@@ -101,14 +101,14 @@ export class KonbiniSigns {
         this.led = new MachiLedStrip(materials, blend, fasciaRight.width, fasciaRight.height);
         this.group.add(this.led.createFace(fasciaRight.position, fasciaRight.rotationY, 'Fascia/led'));
 
-        // 立柱灯箱两面。
+        // 立柱燈箱兩面。
         const pylonFace = placements.pylonFaces[0]!;
         this.pylon = this.staticSign(materials, 384, Math.round(384 * pylonFace.height / pylonFace.width), 0.95, 'basic');
         placements.pylonFaces.forEach((face, index) => {
             this.group.add(placedPlane(this.pylon.material, face.width, face.height, face.position, face.rotationY, `Pylon/face${index}`));
         });
 
-        // 玻璃海报：前面左段玻璃后面两张。
+        // 玻璃海報：前面左段玻璃後面兩張。
         this.posters = [0, 1].map(index => {
             const sign = this.staticSign(materials, 256, 364, 0.95, 'basic');
             const position = new THREE.Vector3(-4.05 + index * 0.72, 1.62, STORE.z1 - 0.075);
@@ -116,11 +116,11 @@ export class KonbiniSigns {
             return sign;
         });
 
-        // 窗内霓虹：右面玻璃后面，朝外。
+        // 窗內霓虹：右面玻璃後面，朝外。
         this.neon = this.staticSign(materials, 256, 256, 1.6, 'additive');
         this.group.add(placedPlane(this.neon.material, 0.86, 0.86, new THREE.Vector3(STORE.x1 - 0.1, 1.55, -1.95), Math.PI / 2, 'Neon'));
 
-        // 广告塔顶的屋顶 logo：形状坐标就是 UV（米），贴图按外接正方形映射过去。
+        // 廣告塔頂的屋頂 logo：形狀座標就是 UV（米），貼圖按外接正方形對映過去。
         const lid = placements.boardLid;
         const reach = Math.max(...lid.shape.map(point => point.length())) * 1.02;
         this.roofLogo = this.staticSign(materials, 512, 512, 1, 'toon');
@@ -137,7 +137,7 @@ export class KonbiniSigns {
         logo.receiveShadow = true;
         this.group.add(logo);
 
-        // 门口 A 字立牌。
+        // 門口 A 字立牌。
         const aFace = placements.aFrameFaces[0]!;
         this.aFrame = this.staticSign(materials, 256, Math.round(256 * aFace.height / aFace.width), 1, 'toon');
         const aMesh = placedPlane(this.aFrame.material, aFace.width, aFace.height, aFace.position, aFace.rotationY, 'AFrame/face');
@@ -145,7 +145,7 @@ export class KonbiniSigns {
         this.group.add(aMesh);
     }
 
-    /** 一块静态招牌：一张 canvas 贴图 + 材质（自发光、加色或受光）。 */
+    /** 一塊靜態招牌：一張 canvas 貼圖 + 材質（自發光、加色或受光）。 */
     private staticSign(materials: MachiMaterials, width: number, height: number, level: number, kind: 'basic' | 'additive' | 'toon') {
         const canvas = createCanvas(width, height);
         const texture = canvasTexture(canvas);
@@ -163,7 +163,7 @@ export class KonbiniSigns {
         return sign;
     }
 
-    /** 换歌 / 换主题：重画所有静态招牌，牌面按新颜色重画。 */
+    /** 換歌 / 換主題：重畫所有靜態招牌，牌面按新顏色重畫。 */
     setContent(content: KonbiniSignContent) {
         this.content = content;
         const { palette, font, song, fallbacks } = content;
@@ -194,7 +194,7 @@ export class KonbiniSigns {
             tag: '限定',
         });
         paintKonbiniNeon(this.neon.canvas, icon(0), fallbacks, palette.neon);
-        // 屋顶 logo 的图标朝向：默认镜头从前右（方位角 45°）看过来，图标的“上”朝远离镜头的方向。
+        // 屋頂 logo 的圖示朝向：預設鏡頭從前右（方位角 45°）看過來，圖示的“上”朝遠離鏡頭的方向。
         paintKonbiniRoofLogo(this.roofLogo.canvas, { corners: this.roofCorners, icon: icon(0), fallbacks, brand: palette.brand, rotation: -Math.PI / 4 });
         const hasThemeName = !!content.theme.name && content.theme.provider === 'AI';
         paintKonbiniAFrame(this.aFrame.canvas, {
@@ -219,7 +219,7 @@ export class KonbiniSigns {
         this.led.invalidate();
     }
 
-    /** 换牌面（静态模式、暂停时直接换）。 */
+    /** 換牌面（靜態模式、暫停時直接換）。 */
     showBoard(target: MachiBoardTarget, lines: readonly Line[], immediate: boolean, showText = true) {
         this.lines = lines;
         this.boardTarget = target;
@@ -227,29 +227,29 @@ export class KonbiniSigns {
         this.led.invalidate();
     }
 
-    /** 空闲时提前画好下一行。 */
+    /** 空閒時提前畫好下一行。 */
     preheat(target: MachiBoardTarget, lines: readonly Line[], showText: boolean) {
         this.screen.preheat(target, lines, showText);
     }
 
-    /** 每帧：屏幕、LED 滚动、招牌亮度（闪烁、副歌、音频）。 */
+    /** 每幀：螢幕、LED 滾動、招牌亮度（閃爍、副歌、音訊）。 */
     update(frame: KonbiniSignFrame) {
         const content = this.content;
         if (!content) return;
         this.screen.update(frame);
         const chorus = this.screen.chorus;
 
-        // LED：内容随牌面换，滚动速度副歌时快一点。
+        // LED：內容隨牌面換，滾動速度副歌時快一點。
         if (!this.led.hasText && this.boardTarget) {
             this.led.setText(resolveMachiTickerText(this.boardTarget, this.lines, content.song, 'KONBINI'), content.font);
         }
         this.led.update({ delta: frame.delta, staticMode: frame.staticMode, speed: 1 + 0.5 * chorus, audio: frame.audio });
 
-        // 静态招牌：闪烁只落在店招与立柱灯箱上，副歌时不闪、更亮；霓虹随副歌脉动。
+        // 靜態招牌：閃爍只落在店招與立柱燈箱上，副歌時不閃、更亮；霓虹隨副歌脈動。
         const flicker = chorus > 0.5 ? 1 : frame.flicker;
         const lift = 1 + 0.08 * chorus + 0.05 * frame.audio;
-        // 霓虹随拍（智能动感模式）：霓虹招牌是第一组、店招灯箱第三组、立柱灯箱第一组（灯箱只跟一小份），与店招上沿的霓虹边
-        // （第二组）轮流慢慢亮起。
+        // 霓虹隨拍（智慧動感模式）：霓虹招牌是第一組、店招燈箱第三組、立柱燈箱第一組（燈箱只跟一小份），與店招上沿的霓虹邊
+        // （第二組）輪流慢慢亮起。
         const { beat } = frame;
         this.setLevel(this.fascia, this.fascia.level * lift * machiLightboxGroup(beat, 2));
         this.setLevel(this.pylon, this.pylon.level * flicker * lift * machiLightboxGroup(beat, 0));
@@ -261,7 +261,7 @@ export class KonbiniSigns {
         if (sign.material instanceof THREE.MeshBasicMaterial) sign.material.color.setScalar(level);
     }
 
-    /** 屏幕上有招牌在动画：暂停时也要继续出帧。 */
+    /** 螢幕上有招牌在動畫：暫停時也要繼續出幀。 */
     get busy() {
         return this.screen.busy;
     }

@@ -6,9 +6,9 @@ import { getPlaybackSourceRef } from '../../../utils/appPlaybackGuards';
 import { canOpenPlaylistPickerFor } from '../../../stores/useAddToPlaylistStore';
 
 // src/components/app/scratchpad/scratchpadModel.ts
-// 列表与画布共用的小判断：一首歌的来源怎么称呼、它所在的组能不能进歌单；以及按钮的描述（组头、行内、浮动菜单都用它）。
+// 列表與畫布共用的小判斷：一首歌的來源怎麼稱呼、它所在的組能不能進歌單；以及按鈕的描述（組頭、行內、浮動選單都用它）。
 
-/** 来源的称呼（组头与行上的小标签）。 */
+/** 來源的稱呼（組頭與行上的小標籤）。 */
 export const scratchpadSourceLabel = (song: SongResult, t: TFunction): string => {
     const source = getPlaybackSourceRef(song);
     if (source.kind === 'online') return omni.getProviderLabel(source.providerId);
@@ -16,21 +16,21 @@ export const scratchpadSourceLabel = (song: SongResult, t: TFunction): string =>
     return t('scratchpad.sourceLocal');
 };
 
-/** 这首（以及和它同组的歌）能不能交给歌单选择器（含「我喜欢」）；规则与资料库卡片上的按钮是同一条。 */
+/** 這首（以及和它同組的歌）能不能交給歌單選擇器（含「我喜歡」）；規則與資料庫卡片上的按鈕是同一條。 */
 export const canAddScratchpadSongToPlaylist = canOpenPlaylistPickerFor;
 
-/** 一颗按钮：组头、行内与选中后的浮动菜单都按它画。 */
+/** 一顆按鈕：組頭、行內與選中後的浮動選單都按它畫。 */
 export type ScratchpadAction = {
     id: string;
     label: string;
     icon: LucideIcon;
     run: () => void;
     disabled?: boolean;
-    /** 悬停提示（缺省是 label）：不能用时说明为什么。 */
+    /** 懸停提示（預設是 label）：不能用時說明為什麼。 */
     title?: string;
 };
 
-/** 展开整页右边那一列的操作提示：每页四条（拖空白框选、Ctrl + 点加选，再加这一页能做的两件事）。「时刻」页单击是打开，加选用 Ctrl + 点。 */
+/** 展開整頁右邊那一列的操作提示：每頁四條（拖空白框選、Ctrl + 點加選，再加這一頁能做的兩件事）。「時刻」頁單擊是開啟，加選用 Ctrl + 點。 */
 export const scratchpadTips = (
     tab: 'notes' | 'history' | 'queue' | 'comments',
     t: TFunction,
@@ -41,7 +41,7 @@ export const scratchpadTips = (
     const common = [tip('tipMarqueeKey', 'tipMarquee'), tip('tipAddKey', 'tipAdd')];
     if (tab === 'notes') return [...common, tip('tipReorderKey', 'tipReorderGroup'), tip('tipEscKey', 'tipEsc')];
     if (tab === 'history') return [...common, tip('tipPlayKey', 'tipPlay'), tip('tipDeleteKey', 'tipDelete')];
-    // 「时刻」页：单击卡片是看这首（不是选它），组头整理标签。
+    // 「時刻」頁：單擊卡片是看這首（不是選它），組頭整理標籤。
     if (tab === 'comments') return [...common, tip('tipOpenKey', 'tipOpen'), tip('tipTagKey', 'tipTag')];
     return [...common, ...(canReorder ? [tip('tipReorderKey', 'tipReorder')] : []), tip('tipPlayKey', 'tipPlay')];
 };

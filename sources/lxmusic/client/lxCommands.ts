@@ -3,9 +3,9 @@ import { LxImportFailed } from './lxTransport';
 import type { LxState, LxTransport } from './lxTransport';
 
 // sources/lxmusic/client/lxCommands.ts
-// 洛雪音源的脚本管理：四条命令（命令面板和模组面板里这个模组的那一行），不另造界面。
-// 「切换」「移除」「搜索平台」的选项来自脚本库的状态，状态变了就把命令重新登记一遍。
-// 命令的名字是 FoliumLabel（各语言都写在这里）；运行后的提示走模组的语言表。
+// 洛雪音源的指令碼管理：四條命令（命令面板和模組面板裡這個模組的那一行），不另造介面。
+// 「切換」「移除」「搜尋平臺」的選項來自指令碼庫的狀態，狀態變了就把命令重新登記一遍。
+// 命令的名字是 FoliumLabel（各語言都寫在這裡）；執行後的提示走模組的語言表。
 
 const label = (zh: string, en: string, ja: string, ko: string): FoliumLabel => ({ 'zh-TW': zh, en, ja, ko });
 const plain = (text: string): FoliumLabel => label(text, text, text, text);
@@ -21,7 +21,7 @@ export interface LxCommandsEnv {
     transport: LxTransport;
     register(def: FoliumCommandDef): FoliumRegistryHandle;
     translate(key: string, params?: Record<string, string | number>): string;
-    /** 脚本库的状态变了（导入、切换、移除、换平台之后）。 */
+    /** 指令碼庫的狀態變了（匯入、切換、移除、換平臺之後）。 */
     onState(state: LxState): void;
 }
 
@@ -29,7 +29,7 @@ const scriptLabel = (script: LxState['scripts'][number]): FoliumLabel => (
     plain(script.version ? `${script.name} (${script.version})` : script.name)
 );
 
-/** 登记命令；回一个「状态变了，重新登记」的函数。 */
+/** 登記命令；回一個「狀態變了，重新登記」的函式。 */
 export const createLxCommands = (env: LxCommandsEnv): ((state: LxState) => void) => {
     let dynamic: FoliumRegistryHandle[] = [];
     const apply = (state: LxState) => {
@@ -46,7 +46,7 @@ export const createLxCommands = (env: LxCommandsEnv): ((state: LxState) => void)
             'LX Music のカスタム音源スクリプトを選択してください。サードパーティーのコードのため、信頼できる提供元のもののみご使用ください。',
             'LX Music 사용자 지정 음원 스크립트 파일을 선택해 주세요. 타사 코드이므로 신뢰할 수 있는 출처의 파일만 사용해 주세요.',
         ),
-        keywords: ['lx', 'lxmusic', '洛雪', 'script', '脚本', '音源'],
+        keywords: ['lx', 'lxmusic', '洛雪', 'script', '指令碼', '音源'],
         async run() {
             try {
                 const state = await env.transport.request<LxState | null>('importScript');
@@ -70,7 +70,7 @@ export const createLxCommands = (env: LxCommandsEnv): ((state: LxState) => void)
             dynamic.push(env.register({
                 id: 'select-script',
                 label: label('洛雪音源：切換自訂音源指令碼', 'LX Music Source: Switch the custom source script', 'LX Music 音源：カスタム音源スクリプトを切り替える', 'LX Music 음원: 사용자 지정 음원 스크립트 전환'),
-                keywords: ['lx', 'lxmusic', '洛雪', 'script', '脚本'],
+                keywords: ['lx', 'lxmusic', '洛雪', 'script', '指令碼'],
                 params: [{
                     key: 'script', type: 'select', options: scripts, defaultValue: state.activeId ?? scripts[0].value,
                     label: label('指令碼', 'Script', 'スクリプト', '스크립트'),
@@ -84,7 +84,7 @@ export const createLxCommands = (env: LxCommandsEnv): ((state: LxState) => void)
         dynamic.push(env.register({
             id: 'remove-script',
             label: label('洛雪音源：移除自訂音源指令碼', 'LX Music Source: Remove a custom source script', 'LX Music 音源：カスタム音源スクリプトを削除する', 'LX Music 음원: 사용자 지정 음원 스크립트 제거'),
-            keywords: ['lx', 'lxmusic', '洛雪', 'script', '脚本'],
+            keywords: ['lx', 'lxmusic', '洛雪', 'script', '指令碼'],
             params: [{
                 key: 'script', type: 'select', options: scripts, defaultValue: state.activeId ?? scripts[0].value,
                 label: label('指令碼', 'Script', 'スクリプト', '스크립트'),

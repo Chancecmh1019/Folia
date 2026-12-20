@@ -1,8 +1,8 @@
 import { useMemo, useRef } from 'react';
 
 // src/library/suites/bravais/useBravaisPopTo.ts
-// 把宿主的 onPopTo（面包屑跳层，B11）变成层描述上身份稳定的回调：层描述只在数据变化时换身份，执行时读最新的宿主回调。
-// 宿主没给（契约里是可选的）时为 undefined，面包屑画成不可点的文字。
+// 把宿主的 onPopTo（麵包屑跳層，B11）變成層描述上身份穩定的回撥：層描述只在資料變化時換身份，執行時讀最新的宿主回撥。
+// 宿主沒給（契約裡是可選的）時為 undefined，麵包屑畫成不可點的文字。
 
 export const useBravaisPopTo = (onPopTo: ((depth: number) => void) | undefined) => {
     const latestRef = useRef(onPopTo);

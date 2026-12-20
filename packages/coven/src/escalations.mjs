@@ -1,13 +1,13 @@
 // packages/coven/src/escalations.mjs
-// 升级（D8xx）：planner 不能自己定的条目，带着问题和选项交给维护者（HD4）。
-// 每条升级导入时编号 e1、e2……，之后不删：维护者的决定记在 decision 里，条目分进任务、被释放、被新的升级取代时
-// resolution 记下怎么了结的。运行记录里保留全部升级和决定（Op. 1：升级在导入任务时被删掉，记录里看不出任务曾经停过）。
+// 升級（D8xx）：planner 不能自己定的條目，帶著問題和選項交給維護者（HD4）。
+// 每條升級匯入時編號 e1、e2……，之後不刪：維護者的決定記在 decision 裡，條目分進任務、被釋放、被新的升級取代時
+// resolution 記下怎麼了結的。執行記錄裡保留全部升級和決定（Op. 1：升級在匯入任務時被刪掉，記錄裡看不出任務曾經停過）。
 //
 //   decision：{ at, by, outcome, note }，outcome 是 DECISIONS 里的一种
-//   movedTo：{ <条目>: <新升级的编号> }，planner 后来把这条升级里的部分条目又升级了一次
+//   movedTo：{ <條目>: <新升級的編號> }，planner 後來把這條升級裡的部分條目又升級了一次
 //   resolution：{ at, how: 'tasks' | 'superseded' | 'released' | 'finished', tasks?, supersededBy? }
 
-/** 维护者对一条升级的决定。replan 之后条目回到 claimed，下一次 coven prompt planner 会带着这条决定重新规划。 */
+/** 維護者對一條升級的決定。replan 之後條目回到 claimed，下一次 coven prompt planner 會帶著這條決定重新規劃。 */
 export const DECISIONS = {
     replan: '做成任务：让 planner 按维护者的决定重新出契约',
     release: '不做：释放这些条目的认领',
@@ -16,13 +16,13 @@ export const DECISIONS = {
 
 export const openEscalations = state => (state.escalations ?? []).filter(entry => !entry.resolution);
 
-/** 一条没了结的升级里，还没分进任务、也没被新的升级接走的条目。 */
+/** 一條沒了結的升級裡，還沒分進任務、也沒被新的升級接走的條目。 */
 export const openItemsOf = (state, entry) => entry.items.filter(item => !state.items[item]?.task && !entry.movedTo?.[item]);
 
-/** 还在升级里的条目（等决定、先放着，或者等重新规划）。 */
+/** 還在升級裡的條目（等決定、先放著，或者等重新規劃）。 */
 export const escalatedItems = state => new Set(openEscalations(state).flatMap(entry => openItemsOf(state, entry)));
 
-/** 还在等维护者的条目：升级了、维护者还没决定或者决定先放着。这些不交给 planner，也不能直接分进任务。 */
+/** 還在等維護者的條目：升級了、維護者還沒決定或者決定先放著。這些不交給 planner，也不能直接分進任務。 */
 export const waitingItems = state => new Map(openEscalations(state)
     .filter(entry => entry.decision?.outcome !== 'replan')
     .flatMap(entry => openItemsOf(state, entry).map(item => [item, entry.id])));
@@ -33,9 +33,9 @@ function nextEscalationId(state) {
 }
 
 /**
- * planner 输出导入之后（任务已经登记）：新的升级编号登记，它们点到的、还在旧升级里的条目记成被新升级接走（movedTo），
- * 旧升级里剩下的条目和维护者的决定照样留着。然后旧升级里没有剩下条目的（都分进了任务，或者都被接走），记下怎么了结的。
- * @returns {string[]} 新登记的升级编号
+ * planner 輸出匯入之後（任務已經登記）：新的升級編號登記，它們點到的、還在舊升級裡的條目記成被新升級接走（movedTo），
+ * 舊升級裡剩下的條目和維護者的決定照樣留著。然後舊升級裡沒有剩下條目的（都分進了任務，或者都被接走），記下怎麼了結的。
+ * @returns {string[]} 新登記的升級編號
  */
 export function recordEscalations(state, escalations, now) {
     const ids = [];
@@ -59,14 +59,14 @@ export function recordEscalations(state, escalations, now) {
     return ids;
 }
 
-/** 收尾时还没了结的升级：认领已经由 finish 释放，记成收尾时了结，运行记录里看得出它没等到结果。 */
+/** 收尾時還沒了結的升級：認領已經由 finish 釋放，記成收尾時了結，執行記錄裡看得出它沒等到結果。 */
 export function closeOpenEscalations(state, now) {
     for (const entry of openEscalations(state)) entry.resolution = { at: now, how: 'finished' };
 }
 
 /**
- * 维护者对一条升级的决定能不能记。认领评论由调用方先改（replan 把 blocked 改回 claimed，release 改成 released），
- * 改成了再 applyDecision：中途写 GitHub 出错时什么都没记，原样重跑就行。
+ * 維護者對一條升級的決定能不能記。認領評論由呼叫方先改（replan 把 blocked 改回 claimed，release 改成 released），
+ * 改成了再 applyDecision：中途寫 GitHub 出錯時什麼都沒記，原樣重跑就行。
  * @returns {string[]}
  */
 export function decisionProblems(state, { id, outcome, by, note }) {
@@ -80,7 +80,7 @@ export function decisionProblems(state, { id, outcome, by, note }) {
     return problems;
 }
 
-/** 记下决定；release 同时了结这条升级。 */
+/** 記下決定；release 同時了結這條升級。 */
 export function applyDecision(state, { id, outcome, by, note, now }) {
     const entry = state.escalations.find(candidate => candidate.id === id);
     entry.decision = { at: now, by, outcome, note };
@@ -88,7 +88,7 @@ export function applyDecision(state, { id, outcome, by, note, now }) {
     return entry;
 }
 
-/** 给人看的一行：升级的结果。 */
+/** 給人看的一行：升級的結果。 */
 export function resolutionLabel(entry) {
     const resolution = entry.resolution;
     if (!resolution) return entry.decision ? `等${entry.decision.outcome === 'hold' ? '维护者再看' : '重新规划'}` : '等维护者决定';

@@ -3,9 +3,9 @@ import { normalizeMachiTuning, pinMachiQualityForExport, resolveMachiQualityPres
 import { DEFAULT_MACHI_QUALITY, DEFAULT_MACHI_TUNING, DEFAULT_MACHI_VIEW, DEFAULT_MACHI_VIEWS, MACHI_QUALITY_PRESET_IDS, MACHI_QUALITY_PRESETS, MACHI_SCENE_IDS } from '@/components/visualizer/machi/types';
 
 // test/unit/visualizer/machi/machiTuning.test.ts
-// 町景的设置：存下来的值认不得就回默认、数值夹进范围；自定义视角每个场景一份（以前共用的一份拿来给每个场景）；
-// 画质每项认不得的回默认，预设由细项推出来；
-// “自动”场景按 seed 选，同一首歌总是同一个。
+// 町景的設定：存下來的值認不得就回預設、數值夾進範圍；自定義視角每個場景一份（以前共用的一份拿來給每個場景）；
+// 畫質每項認不得的回預設，預設由細項推出來；
+// “自動”場景按 seed 選，同一首歌總是同一個。
 
 describe('normalizeMachiTuning', () => {
     it('fills missing fields and drops unknown values', () => {
@@ -31,7 +31,7 @@ describe('normalizeMachiTuning', () => {
         const tuning = normalizeMachiTuning({ camera: 'custom', view });
         expect(tuning.views).toEqual({ konbini: view, station: view, kowloon: view });
         expect(tuning).not.toHaveProperty('view');
-        // 已经有各场景的视角时不再看旧的那份。
+        // 已經有各場景的視角時不再看舊的那份。
         expect(normalizeMachiTuning({ view, views: { konbini: view } }).views).toEqual({ konbini: view, station: DEFAULT_MACHI_VIEW, kowloon: DEFAULT_MACHI_VIEW });
     });
 
@@ -67,12 +67,12 @@ describe('normalizeMachiTuning', () => {
     });
 
     it('reads the old defaults saved before follow-global as following the global setting', () => {
-        // 没有 revision 的旧存档：100% 和 SMAA 是那时的默认值。
+        // 沒有 revision 的舊存檔：100% 和 SMAA 是那時的預設值。
         expect(normalizeMachiTuning({ quality: { renderScale: 1, antialias: 'smaa', shadows: 'high', reflections: 'high', glow: true, adaptive: true } }).quality).toEqual(DEFAULT_MACHI_QUALITY);
         const oldBalanced = normalizeMachiTuning({ quality: { renderScale: 1, antialias: 'fxaa', shadows: 'low', reflections: 'low', glow: true, adaptive: true } }).quality;
         expect(oldBalanced).toMatchObject({ renderScale: 'global', antialias: 'fxaa' });
         expect(resolveMachiQualityPreset(oldBalanced)).toBe('balanced');
-        // 新存档里选的 100% 和 SMAA 是用户自己选的，照原样读回。
+        // 新存檔裡選的 100% 和 SMAA 是使用者自己選的，照原樣讀回。
         expect(normalizeMachiTuning({ quality: { renderScale: 1, antialias: 'smaa', revision: 2 } }).quality).toMatchObject({ renderScale: 1, antialias: 'smaa', revision: 2 });
         expect(normalizeMachiTuning({ quality: { renderScale: 'global', antialias: 'global', revision: 2 } }).quality).toMatchObject({ renderScale: 'global', antialias: 'global' });
     });

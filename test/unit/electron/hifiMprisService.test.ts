@@ -1,10 +1,10 @@
 import { createRequire } from 'node:module';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// 钉住 MPRIS 对象（#835 的修法：Linux 上 HiFi 的系统媒体控制由主进程登记，不再靠页面里挡住 PipeWire 切采样率的保活）：
-// 属性就位后才要总线名、名字被占时加 .instance<pid>、只为变了的属性发 PropertiesChanged、跳转发 Seeked、
-// 位置在放时往后外推、离开 HiFi 交还名字；Properties / Introspect / Peer 的应答；按键交给渲染进程；连不上时隔一阵再试，
-// 断了一小会儿就重连，都不等下一次推送；登记成没成报给渲染进程。
+// 釘住 MPRIS 物件（#835 的修法：Linux 上 HiFi 的系統媒體控制由主程序登記，不再靠頁面裡擋住 PipeWire 切取樣率的保活）：
+// 屬性就位後才要匯流排名、名字被佔時加 .instance<pid>、只為變了的屬性發 PropertiesChanged、跳轉發 Seeked、
+// 位置在放時往後外推、離開 HiFi 交還名字；Properties / Introspect / Peer 的應答；按鍵交給渲染程序；連不上時隔一陣再試，
+// 斷了一小會兒就重連，都不等下一次推送；登記成沒成報給渲染程序。
 
 const require = createRequire(import.meta.url);
 const mpris = require('../../../electron/hifi/mpris/mprisService.cjs') as {
@@ -57,7 +57,7 @@ const createFakeConnection = ({ taken = [] as string[] } = {}) => {
         onClose: (next: typeof closeHandler) => { closeHandler = next; },
         isClosed: () => closed,
         close: vi.fn(() => { closed = true; }),
-        /** 像总线那样调进来一个方法。 */
+        /** 像匯流排那樣調進來一個方法。 */
         invoke: async (iface: string | null, member: string, signature = '', body: unknown[] = []) => (
             handler!({ path: '/org/mpris/MediaPlayer2', interface: iface ?? undefined, member, signature, body })
         ),

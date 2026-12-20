@@ -11,7 +11,7 @@ import {
 
 // test/unit/library/core/trackLinks.test.ts
 // Locks track links (grid cards, TUI rows) to source identities instead of display-only metadata IDs.
-// P4.3 起规则在 core/shared/trackLinks（原 suites/grid/shared/gridTrackNavigation），网格卡片与 TUI 行共用。
+// P4.3 起規則在 core/shared/trackLinks（原 suites/grid/shared/gridTrackNavigation），網格卡片與 TUI 行共用。
 
 describe('track link targets', () => {
     it('uses Navidrome service IDs from the nested GridView queue carrier', () => {
@@ -78,7 +78,7 @@ describe('track link targets', () => {
         const refuses = () => false;
         expect(resolveTrackArtistLinks(onlineTrack, refuses).map(link => link.targetId)).toEqual([undefined, undefined]);
         expect(resolveTrackAlbumLink(onlineTrack, refuses)).toBeNull();
-        // 本地歌不问 provider：有实体 id 就能打开。
+        // 本地歌不問 provider：有實體 id 就能開啟。
         const localTrack = {
             id: -2,
             name: 'Local song',

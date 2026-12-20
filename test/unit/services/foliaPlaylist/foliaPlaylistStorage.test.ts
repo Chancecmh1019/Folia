@@ -26,8 +26,8 @@ import type { LocalSong, SongResult } from '@/types';
 import type { FoliaPlaylist, FoliaPlaylistEntry } from '@/types/foliaPlaylist';
 
 // test/unit/services/foliaPlaylist/foliaPlaylistStorage.test.ts
-// Folia 聚合歌单按条目存的那一层：位置号、把「一张歌单一行」的旧结构搬过来（空、只有旧行、搬到一半断了再来、
-// 已经搬过）、加删重排之后的顺序、并发的写、一次操作写了几行（和歌单多大无关）。
+// Folia 聚合歌單按條目存的那一層：位置號、把「一張歌單一行」的舊結構搬過來（空、只有舊行、搬到一半斷了再來、
+// 已經搬過）、加刪重排之後的順序、併發的寫、一次操作寫了幾行（和歌單多大無關）。
 
 const online = (providerId: string, id: number | string, coverUrl?: string): SongResult => ({
     id,
@@ -47,10 +47,10 @@ const entryRowsOf = (playlistId: string) => (
 );
 const keysInOrder = async (playlistId: string) => (await entryRowsOf(playlistId)).map(row => row.key);
 const positionsOf = async (playlistId: string) => (await entryRowsOf(playlistId)).map(row => row.pos);
-/** 像重开应用那样：下一次读写重新准备存储。 */
+/** 像重開應用那樣：下一次讀寫重新準備儲存。 */
 const reopen = () => resetFoliaPlaylistStorage({ keepData: true });
 
-/** 数这段时间里歌单库的两张表各写了几行（新建、改、删都算）。 */
+/** 數這段時間裡歌單庫的兩張表各寫了幾行（新建、改、刪都算）。 */
 const countWrites = async (run: () => Promise<unknown>): Promise<{ entries: number; playlists: number }> => {
     const counts = { entries: 0, playlists: 0 };
     const hooks = (['entries', 'playlists'] as const).flatMap((name) => {
@@ -73,7 +73,7 @@ const countWrites = async (run: () => Promise<unknown>): Promise<{ entries: numb
     return counts;
 };
 
-// ---- 旧结构：api_cache 里一张歌单一行 ----
+// ---- 舊結構：api_cache 裡一張歌單一行 ----
 const oldPlaylist = (id: string, name: string, keys: readonly (number | string)[], patch: Partial<FoliaPlaylist> = {}): FoliaPlaylist => ({
     id,
     name,
@@ -122,7 +122,7 @@ describe('positions', () => {
 
     it('moves only the entries that changed place', () => {
         const items = current(['a', 'b', 'c', 'd', 'e']);
-        // 把 e 拖到最前：只有 e 换号。
+        // 把 e 拖到最前：只有 e 換號。
         const toFront = planReorder(items, ['e', 'a', 'b', 'c', 'd']);
         expect([...toFront.positions.keys()]).toEqual(['e']);
         expect(applied(items, toFront).map(item => item.key)).toEqual(['e', 'a', 'b', 'c', 'd']);
@@ -130,7 +130,7 @@ describe('positions', () => {
         const toEnd = planReorder(items, ['b', 'c', 'd', 'e', 'a']);
         expect([...toEnd.positions.keys()]).toEqual(['a']);
         expect(applied(items, toEnd).map(item => item.key)).toEqual(['b', 'c', 'd', 'e', 'a']);
-        // 把 d 拖到 a 和 b 之间。
+        // 把 d 拖到 a 和 b 之間。
         const between = planReorder(items, ['a', 'd', 'b', 'c', 'e']);
         expect([...between.positions.keys()]).toEqual(['d']);
         expect(applied(items, between).map(item => item.key)).toEqual(['a', 'd', 'b', 'c', 'e']);
@@ -150,7 +150,7 @@ describe('positions', () => {
     it('renumbers the whole playlist when a gap is too small', () => {
         const tight = current(['a', 'b', 'c', 'd'], [1, 2, 3, 4]);
         const squeezed = planReorder(tight, ['a', 'd', 'b', 'c']);
-        // 留下 a、b、c（最长的一串），d 要放进 a 和 b 之间：1 和 2 之间没有整数。
+        // 留下 a、b、c（最長的一串），d 要放進 a 和 b 之間：1 和 2 之間沒有整數。
         expect(squeezed.kind).toBe('renumber');
         expect(squeezed.positions.size).toBe(4);
         expect(applied(tight, squeezed).map(item => item.key)).toEqual(['a', 'd', 'b', 'c']);
@@ -160,7 +160,7 @@ describe('positions', () => {
     it('keeps working when the same entry is dragged between the same neighbours again and again', async () => {
         const playlist = await createFoliaPlaylist('Mix', [1, 2, 3].map(id => online('netease', id)));
         let order = await keysInOrder(playlist.id);
-        // 每次把最后一条拖到第一条后面：那个空隙每次减半，十来次之后装不下，整张重新编号，顺序照样对。
+        // 每次把最後一條拖到第一條後面：那個空隙每次減半，十來次之後裝不下，整張重新編號，順序照樣對。
         for (let round = 0; round < 40; round += 1) {
             const next = [order[0], order[order.length - 1], ...order.slice(1, -1)];
             expect(await reorderFoliaPlaylistEntries(playlist.id, next, order)).not.toBeNull();
@@ -194,7 +194,7 @@ describe('moving the one-row-per-playlist structure over', () => {
         };
         const favorite = oldPlaylist('fav', 'Liked Songs', [1, 2], { isFavorite: true, createdAt: 1, updatedAt: 2 });
         const empty = oldPlaylist('empty', 'Empty', []);
-        // 条目里那首本地歌曲库里有（没有的话读列表时会被修掉，那是另一回事）。
+        // 條目裡那首本地歌曲庫裡有（沒有的話讀列表時會被修掉，那是另一回事）。
         await appDatabase.local_music.put({
             id: 'l1',
             fileName: 'l1.mp3',
@@ -209,7 +209,7 @@ describe('moving the one-row-per-playlist structure over', () => {
             addedAt: 100,
             folderName: 'Library',
         } as LocalSong);
-        // 存的先后和行的键的先后不一样：按旧 meta 里的 order。
+        // 存的先後和行的鍵的先後不一樣：按舊 meta 裡的 order。
         await putOldRows([saved, favorite, empty], ['saved', 'fav', 'empty']);
         const before = await appDatabase.api_cache.toArray();
 
@@ -220,7 +220,7 @@ describe('moving the one-row-per-playlist structure over', () => {
             ['empty', 'Empty', 10, 20, false, 0],
         ]);
         expect(summaries[0]).toMatchObject({ origin, pinned: true, coverLocalSongIds: ['l1'] });
-        // 没有第二张「我喜欢的音乐」。
+        // 沒有第二張「我喜歡的音樂」。
         expect(summaries.filter(item => item.isFavorite)).toHaveLength(1);
 
         const stored = await getFoliaPlaylist('saved');
@@ -228,7 +228,7 @@ describe('moving the one-row-per-playlist structure over', () => {
         expect(stored).not.toHaveProperty('entryCount');
         expect((await getFoliaPlaylist('fav'))?.entries.map(entry => entry.key)).toEqual(['online:netease:1', 'online:netease:2']);
         expect(await foliaPlaylistsDatabase.meta.get(FOLIA_PLAYLISTS_STATE_KEY)).toMatchObject({ importedFrom: 'folia-rows', importedCount: 3 });
-        // 旧的行一个字都没动。
+        // 舊的行一個字都沒動。
         expect(await appDatabase.api_cache.toArray()).toEqual(before);
     });
 
@@ -238,7 +238,7 @@ describe('moving the one-row-per-playlist structure over', () => {
         await appDatabase.api_cache.put({ key: foliaPlaylistRowKey('broken'), data: { name: 'no id' }, timestamp: 1 });
 
         const summaries = await getFoliaPlaylistSummaries();
-        // 「我喜欢的音乐」补一张在最前；旧 meta 没提到的歌单按建的时间。
+        // 「我喜歡的音樂」補一張在最前；舊 meta 沒提到的歌單按建的時間。
         expect(summaries.map(item => item.name)).toEqual(['Liked Songs', 'A', 'B']);
         expect(await appDatabase.api_cache.get(foliaPlaylistRowKey('broken'))).toBeDefined();
     });
@@ -257,7 +257,7 @@ describe('moving the one-row-per-playlist structure over', () => {
         } finally {
             foliaPlaylistsDatabase.playlists.hook('creating').unsubscribe(failOnThird);
         }
-        // 断在第三张：前两张已经在了（各自一个事务），第三张的条目没有留下半截，标记还没写。
+        // 斷在第三張：前兩張已經在了（各自一個事務），第三張的條目沒有留下半截，標記還沒寫。
         expect(await foliaPlaylistsDatabase.playlists.count()).toBe(2);
         expect(await foliaPlaylistsDatabase.entries.count()).toBe(4);
         const halfWay = await foliaPlaylistsDatabase.meta.get(FOLIA_PLAYLISTS_STATE_KEY);
@@ -279,7 +279,7 @@ describe('moving the one-row-per-playlist structure over', () => {
         const movedAt = (await foliaPlaylistsDatabase.meta.get(FOLIA_PLAYLISTS_STATE_KEY))?.importedAt;
         expect(await deleteFoliaPlaylist('gone')).toBe(true);
         await addSongsToFoliaPlaylist('keep', [online('qq', 5)]);
-        // 回到旧版本用了一阵又升回来：旧的行变了、多了一张。
+        // 回到舊版本用了一陣又升回來：舊的行變了、多了一張。
         await putOldRows([oldPlaylist('keep', 'Keep (old)', [1, 3, 4]), oldPlaylist('gone', 'Gone', [2]), oldPlaylist('late', 'Late', [9])], ['keep', 'gone', 'late']);
 
         await reopen();
@@ -314,7 +314,7 @@ describe('moving the one-row-per-playlist structure over', () => {
 
     it('does not take another window that is half way through the move for a lost mark', async () => {
         await putOldRows(['one', 'two', 'three'].map((id, index) => oldPlaylist(id, id, [index + 1])), ['one', 'two', 'three']);
-        // 这个窗口第一次读标记读到「没有」；紧接着另一个窗口开始搬：写了「开始搬了」，第一张也进来了。
+        // 這個視窗第一次讀標記讀到「沒有」；緊接著另一個視窗開始搬：寫了「開始搬了」，第一張也進來了。
         const meta = foliaPlaylistsDatabase.meta as unknown as { get: (key: string) => Promise<unknown> };
         const original = meta.get.bind(meta);
         let first = true;
@@ -358,7 +358,7 @@ describe('order after adding, removing and reordering', () => {
         expect(await keysInOrder(playlist.id)).toEqual([2, 3, 5, 6].map(key));
         await reorderFoliaPlaylistEntries(playlist.id, [6, 2, 5, 3].map(key), [2, 3, 5, 6].map(key));
         expect(await keysInOrder(playlist.id)).toEqual([6, 2, 5, 3].map(key));
-        // 重排之后再加的还是在最后，删掉又加回来的也在最后。
+        // 重排之後再加的還是在最後，刪掉又加回來的也在最後。
         await addSongsToFoliaPlaylist(playlist.id, [online('netease', 7), online('netease', 1)]);
         expect(await keysInOrder(playlist.id)).toEqual([6, 2, 5, 3, 7, 1].map(key));
         const summary = (await getFoliaPlaylistSummaries()).find(item => item.id === playlist.id);
@@ -391,9 +391,9 @@ describe('order after adding, removing and reordering', () => {
     it('keeps the cover details on the summary in step with the head of the playlist', async () => {
         const playlist = await createFoliaPlaylist('Mix', [online('netease', 1), online('netease', 2, 'https://img/2.jpg'), online('netease', 3, 'https://img/3.jpg')]);
         expect(playlist.coverUrl).toBe('https://img/2.jpg');
-        // 移走封面用着的那一条：换成后面第一条带封面的。
+        // 移走封面用著的那一條：換成後面第一條帶封面的。
         expect((await removeFoliaPlaylistEntries(playlist.id, ['online:netease:2']))?.coverUrl).toBe('https://img/3.jpg');
-        // 把一条带封面的排到它前面：封面跟着换。
+        // 把一條帶封面的排到它前面：封面跟著換。
         await addSongsToFoliaPlaylist(playlist.id, [online('netease', 4, 'https://img/4.jpg')]);
         const reordered = await reorderFoliaPlaylistEntries(
             playlist.id,
@@ -428,14 +428,14 @@ describe('concurrent writes', () => {
         ]);
         const rows = await entryRowsOf(playlist.id);
         const keys = rows.map(row => row.key);
-        // 重排排在最前面提交（它先进的队），之后的加歌都接在后面；3、4 被删掉了。
+        // 重排排在最前面提交（它先進的隊），之後的加歌都接在後面；3、4 被刪掉了。
         expect(results[0]).not.toBeNull();
         expect(keys.slice(0, 4)).toEqual([6, 5, 2, 1].map(key));
         expect(keys.slice(4).sort()).toEqual(Array.from({ length: 31 }, (_, index) => `online:qq:${index}`).sort());
         expect(new Set(rows.map(row => row.pos)).size).toBe(rows.length);
         const summaries = await getFoliaPlaylistSummaries();
         expect(summaries.find(item => item.id === playlist.id)?.entryCount).toBe(rows.length);
-        // 红心：十首各进一次；同一首连按六下是三进三出。
+        // 紅心：十首各進一次；同一首連按六下是三進三出。
         const favorite = summaries.find(item => item.isFavorite);
         expect(favorite?.entryCount).toBe(10);
         expect((await getFoliaPlaylistEntryKeys(favorite!.id)).sort()).toEqual(Array.from({ length: 10 }, (_, index) => `online:qq:${index}`).sort());
@@ -443,7 +443,7 @@ describe('concurrent writes', () => {
 
     it('loses nothing when another window writes to the same playlist at the same time', async () => {
         const playlist = await createFoliaPlaylist('Mix', [online('netease', 1)]);
-        // 另一个窗口：自己的一条数据库连接，做同样的「读最后一个位置号、追加一行、改条目数」。
+        // 另一個視窗：自己的一條資料庫連線，做同樣的「讀最後一個位置號、追加一行、改條目數」。
         const other = new FoliaPlaylistsDatabase();
         const appendFromOtherWindow = (id: number) => other.transaction('rw', other.playlists, other.entries, other.meta, async () => {
             const last = await other.entries.where('[playlistId+pos]').between([playlist.id, -Infinity], [playlist.id, Infinity]).last();
@@ -467,7 +467,7 @@ describe('concurrent writes', () => {
     it('rolls a write back as a whole when it fails in the middle', async () => {
         const playlist = await createFoliaPlaylist('Mix', [online('netease', 1)]);
         const fail = () => { throw new Error('disk full'); };
-        // 条目写进去了、摘要那一行写不进去：条目也不留。
+        // 條目寫進去了、摘要那一行寫不進去：條目也不留。
         foliaPlaylistsDatabase.playlists.hook('updating', fail);
         try {
             await expect(addSongsToFoliaPlaylist(playlist.id, [online('netease', 2)])).rejects.toThrow('disk full');
@@ -484,7 +484,7 @@ describe('how much one operation writes on a very large playlist', () => {
     const seed = async () => {
         await getFoliaPlaylistSummaries();
         const favoriteId = (await getFoliaPlaylistSummaries())[0].id;
-        // 直接把两万条放进「我喜欢的音乐」和一张普通歌单（摘要跟着对上）。
+        // 直接把兩萬條放進「我喜歡的音樂」和一張普通歌單（摘要跟著對上）。
         const rowsFor = (playlistId: string) => Array.from({ length: SIZE }, (_, index) => ({
             ...entryOf('netease', index),
             playlistId,
@@ -500,15 +500,15 @@ describe('how much one operation writes on a very large playlist', () => {
     it('writes one entry row and the summary row for a heart, an added song and a removed song', async () => {
         const { favoriteId, bigId } = await seed();
 
-        // 点一次红心（放进）：一行条目 + 摘要那一行。
+        // 點一次紅心（放進）：一行條目 + 摘要那一行。
         expect(await countWrites(() => toggleFoliaSongFavorite(online('qq', 1)))).toEqual({ entries: 1, playlists: 1 });
-        // 再点一次（移出）：还是一行条目 + 摘要那一行。
+        // 再點一次（移出）：還是一行條目 + 摘要那一行。
         expect(await countWrites(() => toggleFoliaSongFavorite(online('qq', 1)))).toEqual({ entries: 1, playlists: 1 });
-        // 已经在里面的再放一次：什么都不写。
+        // 已經在裡面的再放一次：什麼都不寫。
         expect(await countWrites(() => setFoliaSongFavorite(online('netease', 5), true))).toEqual({ entries: 0, playlists: 0 });
         expect((await foliaPlaylistsDatabase.playlists.get(favoriteId))?.entryCount).toBe(SIZE);
 
-        // 追加一首、移除歌单深处的一首。
+        // 追加一首、移除歌單深處的一首。
         expect(await countWrites(() => addSongsToFoliaPlaylist(bigId, [online('qq', 2)]))).toEqual({ entries: 1, playlists: 1 });
         expect(await countWrites(() => removeFoliaPlaylistEntries(bigId, ['online:netease:15000']))).toEqual({ entries: 1, playlists: 1 });
         expect((await foliaPlaylistsDatabase.playlists.get(bigId))?.entryCount).toBe(SIZE);

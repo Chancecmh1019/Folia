@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import type { MachiColorBlend, MachiMaterials } from '../materials';
 
 // src/components/visualizer/machi/engine/fx/steam.ts
-// 冒白气：井盖和屋顶空调外机各飘出一缕。每缕是几片朝镜头的软云片（InstancedBufferGeometry，一个 draw call），
-// 按氛围时钟循环升起、变大、被风吹偏、淡出；片的形状是着色器里的噪声，不用贴图。
+// 冒白氣：井蓋和屋頂空調外機各飄出一縷。每縷是幾片朝鏡頭的軟雲片（InstancedBufferGeometry，一個 draw call），
+// 按氛圍時鐘迴圈升起、變大、被風吹偏、淡出；片的形狀是著色器裡的噪聲，不用貼圖。
 
 const VERTEX = /* glsl */ `
 uniform float uTime;
 uniform vec2 uWind;
-attribute vec4 aSource; // xyz 出气口，w 周期
+attribute vec4 aSource; // xyz 出氣口，w 週期
 attribute vec2 aSeed;   // 相位、大小
 varying vec2 vUv;
 varying float vFade;

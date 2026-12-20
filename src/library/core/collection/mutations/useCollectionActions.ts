@@ -1,6 +1,5 @@
 import { useMemo, useRef } from 'react';
 import type { SongResult } from '../../../../types';
-import { isYtmPrivateUpload, playYtmUploadOnYouTubeMusic } from '../../../../services/onlineMusic/ytmUploadPage';
 import type { CollectionResource, CollectionResourceSnapshot } from '../../shared/resource.contract';
 import type { LibraryCapability } from '../../shared/capability.contract';
 import type { LibraryPlaybackPort } from '../../shared/ports.contract';
@@ -8,31 +7,31 @@ import { resolveReloadCapability, resolveScopeCapability } from '../collectionCa
 import type { CollectionView } from '../useCollectionView';
 
 // src/library/core/collection/mutations/useCollectionActions.ts
-// 集合的语义动作：播放（含随机播放）/ 入队 / 收进速记簿某首或当前范围、重新拉取、续传。回调保持稳定，执行时读最新的视图——
-// 点击那一刻界面上的范围就是播放的范围，不会引用过期的列表。
+// 集合的語義動作：播放（含隨機播放）/ 入隊 / 收進速記簿某首或當前範圍、重新拉取、續傳。回撥保持穩定，執行時讀最新的檢視——
+// 點選那一刻介面上的範圍就是播放的範圍，不會引用過期的列表。
 
 export type CollectionActions = {
     capabilities: {
         scope: LibraryCapability;
         reload: LibraryCapability;
-        /** 宿主的播放端口能收进速记簿（collectTracks 给了）。 */
+        /** 宿主的播放埠能收進速記簿（collectTracks 給了）。 */
         collect: boolean;
     };
-    /** 以当前范围（筛选后）为队列播放这首。 */
+    /** 以當前範圍（篩選後）為佇列播放這首。 */
     playTrack: (track: SongResult) => void;
-    /** 以整个集合的可播放曲目为队列播放这首（曲目侧栏的语义，忽略筛选）。 */
+    /** 以整個集合的可播放曲目為佇列播放這首（曲目側欄的語義，忽略篩選）。 */
     playTrackInFullList: (track: SongResult) => void;
     enqueueTrack: (track: SongResult) => void;
     playScope: () => void;
-    /** 随机播放：当前范围以打乱的顺序成为队列（宿主负责打乱）。 */
+    /** 隨機播放：當前範圍以打亂的順序成為佇列（宿主負責打亂）。 */
     shuffleScope: () => void;
     enqueueScope: () => void;
-    /** 收进速记簿（不动队列），记下集合名。 */
+    /** 收進速記簿（不動佇列），記下集合名。 */
     collectTrack: (track: SongResult) => void;
     collectScope: () => void;
-    /** 这首能不能「收藏到歌单」（宿主给了选择器、来源也允许）。 */
+    /** 這首能不能「收藏到歌單」（宿主給了選擇器、來源也允許）。 */
     canSaveTrackToPlaylist: (track: SongResult) => boolean;
-    /** 打开应用的歌单选择器放这一首（含「我喜欢」）。 */
+    /** 開啟應用的歌單選擇器放這一首（含「我喜歡」）。 */
     saveTrackToPlaylist: (track: SongResult) => void;
     reload: () => void;
     resumeSync: () => void;
@@ -51,7 +50,7 @@ export const useCollectionActions = ({
     view: CollectionView;
     port: LibraryPlaybackPort;
     collectionType?: string;
-    /** 收进速记簿时记下的出处。 */
+    /** 收進速記簿時記下的出處。 */
     collectionName?: string;
 }): CollectionActions => {
     const latest = useRef({ resource, view, port, collectionName });
@@ -69,10 +68,6 @@ export const useCollectionActions = ({
 
     const callbacks = useMemo(() => ({
         playTrack: (track: SongResult) => {
-            if (isYtmPrivateUpload(track)) {
-                void playYtmUploadOnYouTubeMusic(track).catch(() => console.warn('[Library] Could not open YouTube Music'));
-                return;
-            }
             latest.current.port.playTrack(track, latest.current.view.contextTracks);
         },
         playTrackInFullList: (track: SongResult) => latest.current.port.playTrack(track, latest.current.view.playableTracks),

@@ -7,10 +7,10 @@ import { hasUsableQqSession, requestQq, type QqOperation } from './qqTransport';
 import { getQqGuessYouLikeBatch, getQqGuessYouLikeCard, getQqGuessYouLikeCatalog, QQ_GUESS_YOU_LIKE_STATION, type QqFmRequest } from './qqGuessYouLike';
 
 // sources/qq/core/qqRecommendations.ts
-// QQ 音乐的推荐：私人 FM、每日 30 首与它的历史、推荐歌单，以及歌曲不喜欢。猜你喜欢与推荐歌单是 qq-music-api 3.2.0 加的，每日 30 首是 3.3.0，私人 FM、历史日推与不喜欢是 3.3.6，
-// 出错时用状态码加固定的 errorKey 说明原因：422 是「上游成功但没有数据」，不是网络错误；旧后端没有这些路由，回 404。
+// QQ 音樂的推薦：私人 FM、每日 30 首與它的歷史、推薦歌單，以及歌曲不喜歡。猜您喜歡與推薦歌單是 qq-music-api 3.2.0 加的，每日 30 首是 3.3.0，私人 FM、歷史日推與不喜歡是 3.3.6，
+// 出錯時用狀態碼加固定的 errorKey 說明原因：422 是「上游成功但沒有資料」，不是網路錯誤；舊後端沒有這些路由，回 404。
 
-// 422（resource.not-found）是确实没有数据；404 是这个后端还没有这条路由。两者都当成空结果，不算失败。
+// 422（resource.not-found）是確實沒有資料；404 是這個後端還沒有這條路由。兩者都當成空結果，不算失敗。
 const isEmptyAnswer = (error: unknown): boolean => isQqError(error) && (
     error.code === 'unsupported'
     || (error.code === 'network' && error.httpStatus === 422)
@@ -20,7 +20,7 @@ const songsOf = (response: any): FoliumSourceSong[] => (Array.isArray(response?.
     .map(normalizeQqSong)
     .filter((song: FoliumSourceSong) => Boolean(song.lyricIds?.qq));
 
-/** 读一条回 `{ songs }` 的推荐路由。这几条都要登录：没有会话、或会话这次停用（不带）时不发请求，免得白收一个 401。 */
+/** 讀一條回 `{ songs }` 的推薦路由。這幾條都要登入：沒有會話、或會話這次停用（不帶）時不發請求，免得白收一個 401。 */
 const loadRecommendedSongs = async (operation: QqOperation): Promise<FoliumSourceSong[]> => {
     if (!hasUsableQqSession()) return [];
     try {
@@ -31,22 +31,22 @@ const loadRecommendedSongs = async (operation: QqOperation): Promise<FoliumSourc
     }
 };
 
-/** 私人 FM 后端认的页码上限（qq-music-api 3.3.6 的 `/user/personal-fm`，page 1–100）。 */
+/** 私人 FM 後端認的頁碼上限（qq-music-api 3.3.6 的 `/user/personal-fm`，page 1–100）。 */
 const PERSONAL_FM_LAST_PAGE = 100;
-// 下一批要第几页：官方客户端每续一批页码加一（3.3.6 起后端照收），同一页再要常拿到差不多的歌。拿到一批才往前推，
-// 失败的那页下次再要；到上限回到第 1 页。分不清这一批是进了队列还是只给首页电台卡当封面：封面多吃一页只是跳过一批，
-// 不影响续歌。换账号、登出时回到第 1 页（resetQqPersonalFmPage）。
+// 下一批要第幾頁：官方客戶端每續一批頁碼加一（3.3.6 起後端照收），同一頁再要常拿到差不多的歌。拿到一批才往前推，
+// 失敗的那頁下次再要；到上限回到第 1 頁。分不清這一批是進了佇列還是隻給首頁電臺卡當封面：封面多吃一頁只是跳過一批，
+// 不影響續歌。換賬號、登出時回到第 1 頁（resetQqPersonalFmPage）。
 let personalFmPage = 1;
-// 重设的次数：重设之前就在路上的那一批（上一个账号的）回来时，不推页码，也不交出去。
+// 重設的次數：重設之前就在路上的那一批（上一個賬號的）回來時，不推頁碼，也不交出去。
 let personalFmGeneration = 0;
 
-/** 换账号、登出、重新创建音源时：私人 FM 从第 1 页重新要。 */
+/** 換賬號、登出、重新建立音源時：私人 FM 從第 1 頁重新要。 */
 export const resetQqPersonalFmPage = (): void => {
     personalFmGeneration += 1;
     personalFmPage = 1;
 };
 
-/** 私人 FM 的一批，按页码往下要。旧后端没有这条路由（404）时照旧读猜你喜欢。 */
+/** 私人 FM 的一批，按頁碼往下要。舊後端沒有這條路由（404）時照舊讀猜您喜歡。 */
 const loadPersonalFmBatch = async (): Promise<FoliumSourceSong[]> => {
     if (!hasUsableQqSession()) return [];
     const page = personalFmPage;
@@ -65,9 +65,9 @@ const loadPersonalFmBatch = async (): Promise<FoliumSourceSong[]> => {
 };
 
 /**
- * 私人 FM 一批（每批几首）；带着猜你喜欢电台（station）时是那个电台按所选模式的一批。私人 FM 没有模式，
- * 不看 mode。批内去重；跨批的重复交给续歌的地方按队列去掉（utils/fmQueue）。
- * 失败只记日志、回空：FM 续歌和首页电台卡都按「这次没有歌」处理，不让一次上游拒绝（22006）拖垮整页。
+ * 私人 FM 一批（每批幾首）；帶著猜您喜歡電臺（station）時是那個電臺按所選模式的一批。私人 FM 沒有模式，
+ * 不看 mode。批內去重；跨批的重複交給續歌的地方按佇列去掉（utils/fmQueue）。
+ * 失敗只記日誌、回空：FM 續歌和首頁電臺卡都按「這次沒有歌」處理，不讓一次上游拒絕（22006）拖垮整頁。
  */
 const getPersonalFm = async (options?: QqFmRequest): Promise<FoliumSourceSong[]> => {
     try {
@@ -81,10 +81,10 @@ const getPersonalFm = async (options?: QqFmRequest): Promise<FoliumSourceSong[]>
     }
 };
 
-// 后端没有 refresh 参数，同一天拿到的是同一批，所以忽略「换一批」。
+// 後端沒有 refresh 引數，同一天拿到的是同一批，所以忽略「換一批」。
 const getDailySongs = (): Promise<FoliumSourceSong[]> => loadRecommendedSongs('user_daily_songs');
 
-/** 每日 30 首有历史的日期（`YYYY-MM-DD`），照后端的顺序；可能不连续，不在这里补日子。 */
+/** 每日 30 首有歷史的日期（`YYYY-MM-DD`），照後端的順序；可能不連續，不在這裡補日子。 */
 const getHistoryDates = async (): Promise<string[]> => {
     if (!hasUsableQqSession()) return [];
     try {
@@ -97,7 +97,7 @@ const getHistoryDates = async (): Promise<string[]> => {
     }
 };
 
-// 某一天的每日 30 首；后端给几首就是几首，不补到 30。
+// 某一天的每日 30 首；後端給幾首就是幾首，不補到 30。
 const getHistorySongs = async (entry: { id: string } | string): Promise<FoliumSourceSong[]> => {
     if (!hasUsableQqSession()) return [];
     try {
@@ -108,14 +108,14 @@ const getHistorySongs = async (entry: { id: string } | string): Promise<FoliumSo
     }
 };
 
-/** 上游已经收下这次写入（accepted）：读回失败时它带在非 2xx 的错误体里。 */
+/** 上游已經收下這次寫入（accepted）：讀回失敗時它帶在非 2xx 的錯誤體裡。 */
 const writeAccepted = (body: any): boolean => body?.writeAttempted === true && body?.accepted === true;
 
 /**
- * 不喜欢这首歌：拉进账号的歌曲黑名单。手机上私人 FM、各个电台和每日 30 首的「不喜欢」都是这一下，
- * 不带电台或歌单的上下文。后端只认数字 songid。上游收下写入（accepted）就算成功：它只读黑名单首屏核对，
- * 首屏没看到（verified false）或核对那一读失败，都不说明没写进去；这时报失败只会让人再点一次、再写一次。
- * 只记日志里核对了没有。上游没收下才报错，都不重送。QQ 不给替换的歌，所以回 removed。
+ * 不喜歡這首歌：拉進賬號的歌曲黑名單。手機上私人 FM、各個電臺和每日 30 首的「不喜歡」都是這一下，
+ * 不帶電臺或歌單的上下文。後端只認數字 songid。上游收下寫入（accepted）就算成功：它只讀黑名單首屏核對，
+ * 首屏沒看到（verified false）或核對那一讀失敗，都不說明沒寫進去；這時報失敗只會讓人再點一次、再寫一次。
+ * 只記日誌裡核對了沒有。上游沒收下才報錯，都不重送。QQ 不給替換的歌，所以回 removed。
  */
 const dislikeSong = async (id: string): Promise<{ removed: true }> => {
     const songId = String(id ?? '').trim();
@@ -128,7 +128,7 @@ const dislikeSong = async (id: string): Promise<{ removed: true }> => {
             throw qqError('invalid-response', 'QQMusicApi user_blacklist_add returned no acknowledgement', response);
         }
         console.info('[QQProvider] dislike:accepted', { verified: response?.verified === true });
-        // QQ 没有替换曲：回 removed，日推视图据此把这一行去掉。
+        // QQ 沒有替換曲：回 removed，日推檢視據此把這一行去掉。
         return { removed: true };
     } catch (error) {
         if (isQqError(error) && writeAccepted(error.cause)) {
@@ -140,7 +140,7 @@ const dislikeSong = async (id: string): Promise<{ removed: true }> => {
     }
 };
 
-// `/recommend/playlists` 的 limit 默认 25、最多 60；有会话就带凭证读，没有就匿名读。
+// `/recommend/playlists` 的 limit 預設 25、最多 60；有會話就帶憑證讀，沒有就匿名讀。
 const RECOMMEND_PLAYLISTS_MAX = 60;
 
 const getRecommendedPlaylists = async (limit: number): Promise<FoliumSourceCollection[]> => {
@@ -153,13 +153,13 @@ const getRecommendedPlaylists = async (limit: number): Promise<FoliumSourceColle
             .filter((collection: FoliumSourceCollection) => collection.id !== '' && Boolean(collection.name))
             .slice(0, safeLimit);
     } catch (error) {
-        // 首页三块推荐一起取，推荐歌单失败不该连 FM 和日推一起拖下去。
+        // 首頁三塊推薦一起取，推薦歌單失敗不該連 FM 和日推一起拖下去。
         if (!isEmptyAnswer(error)) console.warn('[QQProvider] recommended-playlists:failed', error);
         return [];
     }
 };
 
-/** 电台页：猜你喜欢电台的卡片排在推荐歌单前面；它读不到不影响推荐歌单。 */
+/** 電臺頁：猜您喜歡電臺的卡片排在推薦歌單前面；它讀不到不影響推薦歌單。 */
 const getRecommendedCollections = async (limit: number): Promise<FoliumSourceCollection[]> => {
     const [card, playlists] = await Promise.all([
         getQqGuessYouLikeCard().catch(error => {
@@ -172,8 +172,8 @@ const getRecommendedCollections = async (limit: number): Promise<FoliumSourceCol
 };
 
 /**
- * 猜你喜欢电台的模式目录。私人 FM 没有模式（不宣告 personalFmModes）：只有默认一种（迁之前交宿主的整份默认目录，
- * 宿主在没有宣告模式的平台上不拿它给人选）；别的电台 id 不认。
+ * 猜您喜歡電臺的模式目錄。私人 FM 沒有模式（不宣告 personalFmModes）：只有預設一種（遷之前交宿主的整份預設目錄，
+ * 宿主在沒有宣告模式的平臺上不拿它給人選）；別的電臺 id 不認。
  */
 const getPersonalFmCatalog = async (station?: string): Promise<FoliumSourceFmCatalog> => {
     if (station === QQ_GUESS_YOU_LIKE_STATION) return getQqGuessYouLikeCatalog();
@@ -189,7 +189,7 @@ export const qqRecommendations: FoliumSourceRecommendations = {
     getHistoryDates,
     getHistorySongs,
     dislikeSong,
-    // 账号的音乐偏好同时影响私人 FM 和每日 30 首，所以三处都开入口。
+    // 賬號的音樂偏好同時影響私人 FM 和每日 30 首，所以三處都開入口。
     preferenceEntries: ['explore', 'personal-fm', 'daily'],
     getRecommendationPreferences: getQqRecommendationPreferences,
     saveRecommendationPreferences: saveQqRecommendationPreferences,

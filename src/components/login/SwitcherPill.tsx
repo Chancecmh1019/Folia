@@ -15,15 +15,15 @@ import { AccountPicture, PlatformMark } from './PlatformMark';
 import { pillProvider, pillSeenNext, rowStatus, type PillSeen } from './platformRows';
 
 // src/components/login/SwitcherPill.tsx
-// 主页右下角的切换器：正在用的账号的头像，角上是平台的记号（没有人登录时只有记号；登录失效时记号上
-// 一个黄点），旁边是返回播放器的按钮。点头像打开登录窗口，开在正在用的平台上；换平台、退出登录都在
-// 那个窗口里。换了平台或者登录之后，平台的名字在头像旁边展开，停 1.8 秒再收回去。
+// 主頁右下角的切換器：正在用的賬號的頭像，角上是平臺的記號（沒有人登入時只有記號；登入失效時記號上
+// 一個黃點），旁邊是返回播放器的按鈕。點頭像開啟登入視窗，開在正在用的平臺上；換平臺、退出登入都在
+// 那個窗口裡。換了平臺或者登入之後，平臺的名字在頭像旁邊展開，停 1.8 秒再收回去。
 
-/** 名字展开着的时间。 */
+/** 名字展開著的時間。 */
 const LABEL_STAYS_MS = 1800;
 
 type SwitcherPillProps = {
-    /** 平台和它们的账号来自账户 controller。 */
+    /** 平臺和它們的賬號來自賬戶 controller。 */
     account: LibraryAccountController;
     onBackToPlayer: () => void;
 };
@@ -39,10 +39,10 @@ const SwitcherPill: React.FC<SwitcherPillProps> = ({ account, onBackToPlayer }) 
     const status = provider ? rowStatus(provider) : 'signed-out';
 
     /**
-     * 默认高度保留原 CSS（`bottom-4 md:bottom-6`），只有真的产生抬升量时才写内联 bottom。
+     * 預設高度保留原 CSS（`bottom-4 md:bottom-6`），只有真的產生抬升量時才寫內聯 bottom。
      *
-     * 不是洁癖：把位置常驻交给 motion 的 style 会给这一层加上 will-change，元素被提升成
-     * 独立合成层，文字栅格化随之改变 —— app.screenshot 的 local-library 基线能直接照出来。
+     * 不是潔癖：把位置常駐交給 motion 的 style 會給這一層加上 will-change，元素被提升成
+     * 獨立合成層，文字柵格化隨之改變 —— app.screenshot 的 local-library 基線能直接照出來。
      */
     const syncBottomOffset = useCallback((globalOffsetPx: number) => {
         const root = rootRef.current;
@@ -56,7 +56,7 @@ const SwitcherPill: React.FC<SwitcherPillProps> = ({ account, onBackToPlayer }) 
 
     useMotionValueEvent(playerBottomBarLiveOffset, 'change', syncBottomOffset);
 
-    /** 先撤掉内联值量回 CSS 里的原始底距（断点会改它），再按当前抬升量重写。 */
+    /** 先撤掉內聯值量回 CSS 裡的原始底距（斷點會改它），再按當前抬升量重寫。 */
     const measureAndSync = useCallback(() => {
         const root = rootRef.current;
         if (!root) return;
@@ -67,9 +67,9 @@ const SwitcherPill: React.FC<SwitcherPillProps> = ({ account, onBackToPlayer }) 
     }, [syncBottomOffset]);
 
     /**
-     * 用 callback ref 而不是挂载时的 layout effect：providers 还没到位时下面会 return null，
-     * 那一次 effect 拿到的 ref 是空的，而它不会再跑第二遍 —— 切换器就会一直停在原位，
-     * 底部其他组件却已经抬起来了。节点真正出现时才量，才不会有这个空窗。
+     * 用 callback ref 而不是掛載時的 layout effect：providers 還沒到位時下面會 return null，
+     * 那一次 effect 拿到的 ref 是空的，而它不會再跑第二遍 —— 切換器就會一直停在原位，
+     * 底部其他元件卻已經抬起來了。節點真正出現時才量，才不會有這個空窗。
      */
     const setRootNode = useCallback((node: HTMLDivElement | null) => {
         rootRef.current = node;
@@ -78,18 +78,18 @@ const SwitcherPill: React.FC<SwitcherPillProps> = ({ account, onBackToPlayer }) 
         }
     }, [measureAndSync]);
 
-    // 断点跨过去时 CSS 里的原始底距会变，重量一次。
+    // 斷點跨過去時 CSS 裡的原始底距會變，重量一次。
     useEffect(() => {
         window.addEventListener('resize', measureAndSync);
         return () => window.removeEventListener('resize', measureAndSync);
     }, [measureAndSync]);
 
-    // 这里画的这个平台刚确认了一次登录、动画还没放完：头像要从窗口飞过来，落下之前这里先不画它，名字也等它
-    // 落下再展开。正在登录的是别的平台时，这里什么都不变。
+    // 這裡畫的這個平臺剛確認了一次登入、動畫還沒放完：頭像要從視窗飛過來，落下之前這裡先不畫它，名字也等它
+    // 落下再展開。正在登入的是別的平臺時，這裡什麼都不變。
     const shownId = provider?.providerId;
     const landing = useLoginWindowStore(state => state.landing !== null && state.landing === shownId);
 
-    // 换了平台，或者这个平台刚登录上：名字展开一会儿（规则在 pillSeenNext）。
+    // 換了平臺，或者這個平臺剛登入上：名字展開一會兒（規則在 pillSeenNext）。
     const signedIn = status === 'signed-in';
     const known = provider !== null && provider.status !== 'unknown';
     const previousRef = useRef<PillSeen>({ shownId, signedIn, known });
@@ -122,7 +122,7 @@ const SwitcherPill: React.FC<SwitcherPillProps> = ({ account, onBackToPlayer }) 
                         aria-label={t('home.switchOnlineProvider')}
                         className="st-t-fast flex h-10 min-w-10 items-center rounded-full transition-colors hover:bg-[var(--st-fill)]"
                     >
-                        {/* 登录窗口从这里出来，登录成功后头像飞回这里（done/LoginDone.tsx 按这个属性找它，属性的值是这里画的平台）。 */}
+                        {/* 登入視窗從這裡出來，登入成功後頭像飛回這裡（done/LoginDone.tsx 按這個屬性找它，屬性的值是這裡畫的平臺）。 */}
                         <span data-login-pill={provider.providerId} className="inline-flex" style={landing && status === 'signed-in' ? { opacity: 0 } : undefined}>
                             {status === 'signed-in' && provider.user
                                 ? <AccountPicture user={provider.user} size={40} providerId={provider.providerId} />

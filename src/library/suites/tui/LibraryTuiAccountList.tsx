@@ -12,22 +12,22 @@ import { openLoginWindow } from '../../../components/login/loginWindowStore';
 import { useLibraryTuiAccountListKeys } from './useLibraryTuiHomeKeyboard';
 
 // src/library/suites/tui/LibraryTuiAccountList.tsx
-// TUI 首页在线页签的平台列表（account-select / account-logout）：每个在线平台一行——当前标记、名称、账户状态
-// （昵称 / 未登录 / 无需登录 / 未配置）、选它会做什么（切换到 / 登录）。未登录（guest）时它就是在线页签的内容，
-// 已登录时由 F2 打开（替换目录列表，Esc / F2 关掉）。
-// - ↑↓ / Home / End 移动焦点，Enter 调 account.selectProvider（能直接切的切过去、播放器里有歌先问，要登录的打开共用的
-//   登录窗口，未配置的忽略）；
-// - Delete 只对「当前且已登录」的平台登出（canLogoutProvider，且没有登出在途，与 AccountTab 同一条规则），controller 先问。
-// 数据来自账户 controller 的绑定，动作全部调 controller；确认框由 account surface（LibraryTuiAccount）画，登录在窗口里。
+// TUI 首頁線上頁籤的平臺列表（account-select / account-logout）：每個線上平臺一行——當前標記、名稱、賬戶狀態
+// （暱稱 / 未登入 / 無需登入 / 未配置）、選它會做什麼（切換到 / 登入）。未登入（guest）時它就是線上頁籤的內容，
+// 已登入時由 F2 開啟（替換目錄列表，Esc / F2 關掉）。
+// - ↑↓ / Home / End 移動焦點，Enter 調 account.selectProvider（能直接切的切過去、播放器裡有歌先問，要登入的開啟共用的
+//   登入視窗，未配置的忽略）；
+// - Delete 只對「當前且已登入」的平臺登出（canLogoutProvider，且沒有登出在途，與 AccountTab 同一條規則），controller 先問。
+// 資料來自賬戶 controller 的繫結，動作全部調 controller；確認框由 account surface（LibraryTuiAccount）畫，登入在窗口裡。
 
 type LibraryTuiAccountListProps = {
     account: LibraryAccountController;
     isInteractive: boolean;
     accentColor: string;
     isDaylight: boolean;
-    /** 列表上方的一句话（未登录的原因，或「平台」标题）。 */
+    /** 列表上方的一句話（未登入的原因，或「平臺」標題）。 */
     heading: React.ReactNode;
-    /** F2 打开的：Esc 关掉。未登录时列表就是页签内容，没有关闭。 */
+    /** F2 開啟的：Esc 關掉。未登入時列表就是頁籤內容，沒有關閉。 */
     onClose?: () => void;
 };
 
@@ -43,7 +43,7 @@ const LibraryTuiAccountList: React.FC<LibraryTuiAccountListProps> = ({ account, 
     const logout = useLibraryAccountSelector(account, snapshot => snapshot.logout);
     const logoutPending = logout.status === 'pending';
 
-    // 焦点按平台 id 记；没记过（或那个平台不见了）时落在当前平台上。
+    // 焦點按平臺 id 記；沒記過（或那個平臺不見了）時落在當前平臺上。
     const [focusedId, setFocusedId] = useState<string | null>(null);
     const focusedIndex = Math.max(0, providers.findIndex(provider => provider.providerId === (focusedId ?? activeProviderId)));
     const focused = providers[focusedIndex];

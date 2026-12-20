@@ -6,8 +6,8 @@ import { oklabDistance, oklabToSrgb, srgbToOklab, type Oklab } from './oklab';
 // (extractColors) and population-weighted ones for backgrounds (extractRepresentativeColors).
 
 /**
- * 把图片缩到 50×50 读出像素（crossOrigin 匿名请求）。图片加载失败、没有 CORS 头、画布被污染（读像素抛
- * SecurityError）时都返回 null。silent：失败时不打 warn（墙上一批头像取色时用，失败只是回退）。
+ * 把圖片縮到 50×50 讀出畫素（crossOrigin 匿名請求）。圖片載入失敗、沒有 CORS 頭、畫布被汙染（讀畫素拋
+ * SecurityError）時都返回 null。silent：失敗時不打 warn（牆上一批頭像取色時用，失敗只是回退）。
  */
 export const loadImagePixels = (imageUrl: string, { silent = false }: { silent?: boolean } = {}): Promise<Uint8ClampedArray | null> => (
     new Promise(resolve => {
@@ -36,7 +36,7 @@ export const loadImagePixels = (imageUrl: string, { silent = false }: { silent?:
                 ctx.drawImage(img, 0, 0, width, height);
                 resolve(ctx.getImageData(0, 0, width, height).data);
             } catch (error) {
-                // 画布被跨源图片污染时 getImageData 抛错；不吞掉的话这个 Promise 永远不 resolve。
+                // 畫布被跨源圖片汙染時 getImageData 拋錯；不吞掉的話這個 Promise 永遠不 resolve。
                 if (!silent) console.warn("Failed to read image pixels for color extraction", error);
                 resolve(null);
             }

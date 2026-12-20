@@ -1,53 +1,53 @@
-# Partita 字符处理流程
+# Partita 字元處理流程
 
-这份说明用于描述 Partita 如何把一行歌词变成最终屏幕上的分层文字。
+這份說明用於描述 Partita 如何把一行歌詞變成最終螢幕上的分層文字。
 
-## 当前代码入口
+## 當前程式碼入口
 
-- renderer、sequential layout、缓存与预热：`VisualizerPartita.tsx`
+- renderer、sequential layout、快取與預熱：`VisualizerPartita.tsx`
 - 模式 tuning 和 registry entry：`tuning.ts`、`entry.tsx`
 - semantic/sticky/display layout units：`src/utils/lyrics/cjkSemanticLayout.ts`
 - line transition / word reveal timing：`src/utils/lyrics/renderHints.ts`
-- 当前/下一句预热窗口：`src/components/visualizer/runtime.ts`
+- 當前/下一句預熱視窗：`src/components/visualizer/runtime.ts`
 
-修改前先确认这些共享 helper 的契约；Partita 不直接重写 parser，也不修改 `Line.words`。
+修改前先確認這些共享 helper 的契約；Partita 不直接重寫 parser，也不修改 `Line.words`。
 
-## 术语定义
+## 術語定義
 
-- `word`：歌词解析器产出的原始计时词，来自 `Line.words`。它拥有 `text`、`startTime`、`endTime`。
-- `layoutUnit`：分行之前的布局规划单元，由 `buildPostLyricLayoutUnits()` 生成。它可能只包含一个原始 `word`，也可能包含一个 CJK 语义词组，或一个已经向前粘滞了标点的显示单元。
-- `isSemantic`：表示这个 layout unit 来自 CJK semantic grouping。它可以包含多个原始 `word`，但最终 display 时仍保留逐字 timing。
-- `isSticky`：表示这个 layout unit 做过标点 / 缩写粘滞。非 semantic 的 sticky unit 最终会合成一个 display word。
-- `chunk`：Partita 里的一行视觉 row。一个 chunk 是一段连续的 `layoutUnit`。
-- `chunkWords`：一个 chunk 内包含的全部原始 `word`。Partita 用它保留原始时间边界和结构信息。
-- `displayWords`：最终交给 `PartitaWord` 渲染的文字单元。标点粘滞后的单元可以变成一个 display word，CJK 语义单元仍然可以保留逐字 timing。
-- `最终渲染分行`：由 `PartitaChunk` 渲染出来的可见行。每一行都有自己的 stagger、guide line 和 transform。
-- `逐字渲染`：`PartitaWord` 的 glow layer 会把非 CJK display text 拆成字符做高亮动画。body layer 仍然把整个 display word 作为一个文本 span 渲染。
+- `word`：歌詞解析器產出的原始計時詞，來自 `Line.words`。它擁有 `text`、`startTime`、`endTime`。
+- `layoutUnit`：分行之前的佈局規劃單元，由 `buildPostLyricLayoutUnits()` 生成。它可能只包含一個原始 `word`，也可能包含一個 CJK 語義片語，或一個已經向前粘滯了標點的顯示單元。
+- `isSemantic`：表示這個 layout unit 來自 CJK semantic grouping。它可以包含多個原始 `word`，但最終 display 時仍保留逐字 timing。
+- `isSticky`：表示這個 layout unit 做過標點 / 縮寫粘滯。非 semantic 的 sticky unit 最終會合成一個 display word。
+- `chunk`：Partita 裡的一行視覺 row。一個 chunk 是一段連續的 `layoutUnit`。
+- `chunkWords`：一個 chunk 內包含的全部原始 `word`。Partita 用它保留原始時間邊界和結構資訊。
+- `displayWords`：最終交給 `PartitaWord` 渲染的文字單元。標點粘滯後的單元可以變成一個 display word，CJK 語義單元仍然可以保留逐字 timing。
+- `最終渲染分行`：由 `PartitaChunk` 渲染出來的可見行。每一行都有自己的 stagger、guide line 和 transform。
+- `逐字渲染`：`PartitaWord` 的 glow layer 會把非 CJK display text 拆成字元做高亮動畫。body layer 仍然把整個 display word 作為一個文本 span 渲染。
 
-## Step 1：从原始计时词开始
+## Step 1：從原始計時詞開始
 
-Partita 从 visualizer runtime 拿到当前激活的 `Line`。
+Partita 從 visualizer runtime 拿到當前啟用的 `Line`。
 
-关键字段是：
+關鍵欄位是：
 
-- `line.fullText`：完整歌词文本，用于测量和 layout cache key。
-- `line.words`：解析器产出的原始计时 token。
-- `line.renderHints`：行切换和词高亮的 timing 提示，例如 fast 或 instant reveal。
+- `line.fullText`：完整歌詞文本，用於測量和 layout cache key。
+- `line.words`：解析器產出的原始計時 token。
+- `line.renderHints`：行切換和詞高亮的 timing 提示，例如 fast 或 instant reveal。
 
-在这个阶段，Partita 不改写解析器 timing。比如 `It’s unbelievable` 可能已经被解析成 `It`、`’`、`s`、`unbelievable` 这些分开的 token。
+在這個階段，Partita 不改寫解析器 timing。比如 `It’s unbelievable` 可能已經被解析成 `It`、`’`、`s`、`unbelievable` 這些分開的 token。
 
-Partita 随后会从 `getLineRenderHints(line)` 生成当前行的 render profile。这个 profile 统一决定：
+Partita 隨後會從 `getLineRenderHints(line)` 生成當前行的 render profile。這個 profile 統一決定：
 
-- `lineRenderEndTime`：使用 `getLineRenderEndTime(line)`，作为整行最多可占用的视觉时间边界；
-- `lineTransitionMode`：`normal`、`fast` 或 `none`，控制整行容器的进出场；
-- `wordRevealMode`：`normal`、`fast` 或 `instant`，控制每个词的 active end 和最小显示时长；
-- `wordLookahead`：为极短行和快速切换保留的预读窗口。
+- `lineRenderEndTime`：使用 `getLineRenderEndTime(line)`，作為整行最多可佔用的視覺時間邊界；
+- `lineTransitionMode`：`normal`、`fast` 或 `none`，控制整行容器的進出場；
+- `wordRevealMode`：`normal`、`fast` 或 `instant`，控制每個詞的 active end 和最小顯示時長；
+- `wordLookahead`：為極短行和快速切換保留的預讀視窗。
 
-因此 `PartitaChunk` 的 active end 不总是直接等于原始 `word.endTime`；当 render hint 要求 fast/instant reveal 时，仍然以统一的 render profile 为准。
+因此 `PartitaChunk` 的 active end 不總是直接等於原始 `word.endTime`；當 render hint 要求 fast/instant reveal 時，仍然以統一的 render profile 為準。
 
-## Step 2：构建 Post Lyric Layout Units
+## Step 2：建置 Post Lyric Layout Units
 
-`buildSequentialColumns()` 会先调用：
+`buildSequentialColumns()` 會先呼叫：
 
 ```ts
 buildPostLyricLayoutUnits(line, {
@@ -56,48 +56,48 @@ buildPostLyricLayoutUnits(line, {
 })
 ```
 
-这个函数是 parser 之后、Partita layout 之前的后处理层。它不改 `Line` 本体，也不改 `line.words`，只派生出 Partita 用来分行和显示的 `layoutUnit[]`。
+這個函式是 parser 之后、Partita layout 之前的後處理層。它不改 `Line` 本體，也不改 `line.words`，只派生出 Partita 用來分行和顯示的 `layoutUnit[]`。
 
-处理顺序固定是：
+處理順序固定是：
 
 ```text
 Line.words
-  -> semantic grouping 可选
-  -> sticky punctuation 固定开启
+  -> semantic grouping 可選
+  -> sticky punctuation 固定開啟
   -> layoutUnit[]
 ```
 
-当 `semantic: true` 时，会先尝试 CJK semantic grouping。
+當 `semantic: true` 時，會先嚐試 CJK semantic grouping。
 
-当 `semantic: false` 时，会从单个 `word` 对应单个 layout unit 的结构开始。
+當 `semantic: false` 時，會從單個 `word` 對應單個 layout unit 的結構開始。
 
-当 `sticky: true` 时，会继续做标点 / 缩写粘滞。
+當 `sticky: true` 時，會繼續做標點 / 縮寫粘滯。
 
-layout unit 的结构是：
+layout unit 的結構是：
 
-- `text`：这个 layout unit 表示的文本。
-- `words`：这个 unit 内包含的原始计时词。
-- `startTime`：第一个原始词的开始时间。
-- `endTime`：最后一个原始词的结束时间。
-- `isSemantic`：这个 unit 是否是 CJK 语义分组，而不是普通单词 token。
-- `isSticky`：这个 unit 是否做过标点 / 缩写粘滞。
+- `text`：這個 layout unit 表示的文本。
+- `words`：這個 unit 內包含的原始計時詞。
+- `startTime`：第一個原始詞的開始時間。
+- `endTime`：最後一個原始詞的結束時間。
+- `isSemantic`：這個 unit 是否是 CJK 語義分組，而不是普通單詞 token。
+- `isSticky`：這個 unit 是否做過標點 / 縮寫粘滯。
 
-## Step 3：统一处理标点粘滞
+## Step 3：統一處理標點粘滯
 
-sticky punctuation 是 `buildPostLyricLayoutUnits()` 内部的第二阶段。Partita 当前固定传入 `sticky: true`。
+sticky punctuation 是 `buildPostLyricLayoutUnits()` 內部的第二階段。Partita 當前固定傳入 `sticky: true`。
 
-接口拿到的 YRC 歌词大部分情况下拆分粒度比较细，标点和英文缩写后缀往往会被拆成单独 token。这是上游行为，`parserCore` 会保留这些原始时间片，不对标点做全局合并。因此 Partita 在 renderer layout 层处理显示分组。
+接口拿到的 YRC 歌詞大部分情況下拆分粒度比較細，標點和英文縮寫字尾往往會被拆成單獨 token。這是上游行為，`parserCore` 會保留這些原始時間片，不對標點做全域性合併。因此 Partita 在 renderer layout 層處理顯示分組。
 
-这一步是语言无关的。它发生在分行之前，所以被粘住的标点后面不会再被拆到不同视觉层里。
+這一步是語言無關的。它發生在分行之前，所以被粘住的標點後面不會再被拆到不同視覺層裡。
 
-目前处理的情况包括：
+目前處理的情況包括：
 
-- 英文后置标点：`Hello` + `,` 变成 `Hello,`。
-- CJK 后置标点：`世界` + `。` 变成 `世界。`。
-- 英文缩写：`It` + `’` + `s` 变成 `It’s`。
-- 直接缩写后缀：`we` + `'re` 变成 `we're`。
+- 英文後置標點：`Hello` + `,` 變成 `Hello,`。
+- CJK 後置標點：`世界` + `。` 變成 `世界。`。
+- 英文縮寫：`It` + `’` + `s` 變成 `It’s`。
+- 直接縮寫字尾：`we` + `'re` 變成 `we're`。
 
-这一步只改变 layout / display 分组，不改变原始 timing。被合并后的 unit 仍然保留内部所有原始 `words`。
+這一步只改變 layout / display 分組，不改變原始 timing。被合併後的 unit 仍然保留內部所有原始 `words`。
 
 例如：
 
@@ -109,7 +109,7 @@ layoutUnit[]:
 It’s(isSticky, words=[It, ’, s]) | unbelievable
 ```
 
-CJK semantic 和 sticky 也可以同时存在：
+CJK semantic 和 sticky 也可以同時存在：
 
 ```text
 Line.words:
@@ -121,108 +121,108 @@ layoutUnit[]:
 
 ## Step 4：把 Layout Units 切成 Chunks
 
-标点粘滞完成后，Partita 决定当前歌词行最多能用多少个可见 row。
+標點粘滯完成後，Partita 決定當前歌詞行最多能用多少個可見 row。
 
-row 数量由可用高度决定：
+row 數量由可用高度決定：
 
 - `availableHeight = windowHeight * 0.65`
 - `targetRowCount = floor(availableHeight / baseRowHeight)`
 - `actualRowCount = min(layoutUnits.length, targetRowCount)`
 
-然后 Partita 会把连续的 `layoutUnit` 切成不均匀的 chunks。这里故意不做完全平均，因为 Partita 想要的是手写乐谱一样的错落感，而不是机械网格。
+然后 Partita 會把連續的 `layoutUnit` 切成不均勻的 chunks。這裡故意不做完全平均，因為 Partita 想要的是手寫樂譜一樣的錯落感，而不是機械網格。
 
-此时需要记住：
+此時需要記住：
 
-- 一个 `chunk` 就是一行可见 row。
-- 一个 chunk 包含一个或多个连续的 `layoutUnit`。
-- 标点已经在切 chunk 前粘滞完成，所以 `It’s` 不会再被拆成 `It`、`’`、`s` 三个不同 row。
+- 一個 `chunk` 就是一行可見 row。
+- 一個 chunk 包含一個或多個連續的 `layoutUnit`。
+- 標點已經在切 chunk 前粘滯完成，所以 `It’s` 不會再被拆成 `It`、`’`、`s` 三個不同 row。
 
-## Step 5：生成 Chunk 元数据
+## Step 5：生成 Chunk 後設資料
 
-每个 chunk 会派生出这些数据：
+每個 chunk 會派生出這些資料：
 
-- `chunkUnits`：分配到这一行的 layout units。
-- `chunkWords`：这些 units 内的全部原始 words。
-- `displayWords`：通过 `buildDisplayWordsFromLayoutUnits(chunkUnits)` 得到的最终可渲染文本单元。
-- `config`：这一行的 transform 配置，例如 x 偏移、y 偏移、scale、rotate、passedRotate。
-- `rowIndex`：这一行在当前歌词行里的位置。
+- `chunkUnits`：分配到這一行的 layout units。
+- `chunkWords`：這些 units 內的全部原始 words。
+- `displayWords`：通過 `buildDisplayWordsFromLayoutUnits(chunkUnits)` 得到的最終可渲染文本單元。
+- `config`：這一行的 transform 配置，例如 x 偏移、y 偏移、scale、rotate、passedRotate。
+- `rowIndex`：這一行在當前歌詞行裡的位置。
 
-`chunkWords` 和 `displayWords` 的职责不同。
+`chunkWords` 和 `displayWords` 的職責不同。
 
-`chunkWords` 保留原始 timing 细节。
+`chunkWords` 保留原始 timing 細節。
 
-`displayWords` 决定屏幕上哪些文本会作为一个整体对象被画出来。
+`displayWords` 決定螢幕上哪些文本會作為一個整體物件被畫出來。
 
-`buildDisplayWordsFromLayoutUnits()` 的规则是：
+`buildDisplayWordsFromLayoutUnits()` 的規則是：
 
-- `isSticky && !isSemantic`：合成一个 display word，例如 `It’s`。
-- `isSemantic`：返回内部原始 words，保留 CJK 逐字 timing。
-- 普通 unit：原样返回内部 words。
+- `isSticky && !isSemantic`：合成一個 display word，例如 `It’s`。
+- `isSemantic`：返回內部原始 words，保留 CJK 逐字 timing。
+- 普通 unit：原樣返回內部 words。
 
 ## Step 6：用 PartitaChunk 渲染行
 
-每个 chunk 会变成一个 `PartitaChunk`。
+每個 chunk 會變成一個 `PartitaChunk`。
 
-`PartitaChunk` 是行级 wrapper，负责：
+`PartitaChunk` 是行級 wrapper，負責：
 
-- 行级 waiting、active、passed 状态；
-- guide line 的显示和颜色；
-- 行级 opacity、scale、x、y、rotate；
-- 把 `displayWords` 映射成多个 `PartitaWord`。
+- 行級 waiting、active、passed 狀態；
+- guide line 的顯示和顏色；
+- 行級 opacity、scale、x、y、rotate；
+- 把 `displayWords` 對映成多個 `PartitaWord`。
 
-这一行的 active 时间窗口仍然来自 `chunkWords`：
+這一行的 active 時間視窗仍然來自 `chunkWords`：
 
-- 开始时间：chunk 内第一个原始 word。
-- 结束时间：chunk 内最后一个原始 word。
+- 開始時間：chunk 內第一個原始 word。
+- 結束時間：chunk 內最後一個原始 word。
 
-这样即使标点被合并显示，动画 timing 仍然基于解析器的原始数据。
+這樣即使標點被合併顯示，動畫 timing 仍然基於解析器的原始資料。
 
 ## Step 7：用 PartitaWord 渲染 Display Words
 
-每个 `displayWord` 会变成一个 `PartitaWord`。
+每個 `displayWord` 會變成一個 `PartitaWord`。
 
-`PartitaWord` 负责词级动画：
+`PartitaWord` 負責詞級動畫：
 
-- waiting、active、passed 状态；
-- chunk 内的随机词级 transform；
+- waiting、active、passed 狀態；
+- chunk 內的隨機詞級 transform；
 - active color 匹配；
 - body 文本渲染；
 - glow 文本渲染；
 - chorus ripple。
 
-对于长度大于 1 的非 CJK display text，glow layer 会把文本拆成字符做高亮动画。这只是视觉高亮层的逐字效果。body layer 仍然把整个 display word 放在同一个文本 span 里。
+對於長度大於 1 的非 CJK display text，glow layer 會把文本拆成字元做高亮動畫。這只是視覺高亮層的逐字效果。body layer 仍然把整個 display word 放在同一個文本 span 里。
 
-例如标点粘滞后：
+例如標點粘滯後：
 
 ```text
 It + ’ + s -> displayWord "It’s"
 ```
 
-最终 body 渲染的是一个包含 `It’s` 的 `PartitaWord`，而 glow layer 可以在内部继续分别动画 `I`、`t`、`’`、`s`。
+最終 body 渲染的是一個包含 `It’s` 的 `PartitaWord`，而 glow layer 可以在內部繼續分別動畫 `I`、`t`、`’`、`s`。
 
-## Step 8：最终屏幕结构
+## Step 8：最終螢幕結構
 
-最终屏幕上的结构是：
+最終螢幕上的結構是：
 
 ```text
 Line
   Column
-    Chunk / 最终渲染分行
+    Chunk / 最終渲染分行
       PartitaWord / display word
         Body layer
         Glow layer
 ```
 
-最重要的规则是：
+最重要的規則是：
 
 ```text
 Parser words 提供 timing。
-Layout units 负责分行规划。
-Sticky layout units 防止标点漂到不同视觉层。
-Display words 决定最终可见文本对象。
-PartitaWord 负责 display word 级动画和 glow layer 逐字动画。
+Layout units 負責分行規劃。
+Sticky layout units 防止標點漂到不同視覺層。
+Display words 決定最終可見文本物件。
+PartitaWord 負責 display word 級動畫和 glow layer 逐字動畫。
 ```
 
-## 预热与缓存
+## 預熱與快取
 
-当前实现会把当前行的 `PartitaSequentialLayout` 缓存在 renderer 内，并在 `shouldPreheatLine()` 判定下一句进入 `0.18s` 至 `1.2s` 的预热窗口时提前构建下一句布局。缓存 key 包含歌词文本、主题、窗口高度和 Partita tuning；缓存只服务布局产物，不改变 `Line.words` 的原始 timing。
+當前實現會把當前行的 `PartitaSequentialLayout` 快取在 renderer 內，並在 `shouldPreheatLine()` 判定下一句進入 `0.18s` 至 `1.2s` 的預熱視窗時提前建置下一句佈局。快取 key 包含歌詞文本、主題、視窗高度和 Partita tuning；快取只服務佈局產物，不改變 `Line.words` 的原始 timing。

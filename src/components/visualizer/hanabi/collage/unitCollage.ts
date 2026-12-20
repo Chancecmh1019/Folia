@@ -6,10 +6,10 @@ import type { CollageTextureCache } from './collagePainters';
 import { CANDY } from './collagePlan';
 
 // src/components/visualizer/hanabi/collage/unitCollage.ts
-// 整个场景单元一份的拼贴层（屏幕坐标，不放进上升的世界里）：
-//   - back：满屏的网点底纹，按世界上升量的 0.35 倍视差往下流——画面空着的地方也看得出一直在往上走；
-//   - front：画面左缘一条竖着的电影胶片（齿孔 + 一格格粉彩画面，不带字），跟着世界的上升一起往下走，像摄影机沿着它往上爬。
-// 两层的位置只由 t 与 rise(t) 决定。
+// 整個場景單元一份的拼貼層（螢幕座標，不放進上升的世界裡）：
+//   - back：滿屏的網點底紋，按世界上升量的 0.35 倍視差往下流——畫面空著的地方也看得出一直在往上走；
+//   - front：畫面左緣一條豎著的電影膠片（齒孔 + 一格格粉彩畫面，不帶字），跟著世界的上升一起往下走，像攝影機沿著它往上爬。
+// 兩層的位置只由 t 與 rise(t) 決定。
 
 export interface UnitCollageView {
     back: Container;
@@ -18,7 +18,7 @@ export interface UnitCollageView {
     destroy: () => void;
 }
 
-/** 网点底纹的小格（白点，靠 tint 上色）。 */
+/** 網點底紋的小格（白點，靠 tint 上色）。 */
 const paintDotTile = (scale: number) => {
     const tile = 26;
     const canvas = document.createElement('canvas');
@@ -65,7 +65,7 @@ export const createUnitCollage = (pixi: PixiModule, options: {
         width: height * 1.3,
         height: thickness,
     });
-    // 转成竖条：本地 +x 指向画面上方。
+    // 轉成豎條：本地 +x 指向畫面上方。
     rail.anchor.set(0.5);
     rail.rotation = -Math.PI / 2;
     rail.position.set(Math.max(thickness * 0.9, width * 0.022), height / 2);
@@ -79,7 +79,7 @@ export const createUnitCollage = (pixi: PixiModule, options: {
         front,
         update: (time, rise) => {
             dots.tilePosition.y = rise * 0.35;
-            // 胶片跟着世界往下走（本地 −x 是画面下方），外加一点自己的慢速走片。段落之间由运行时的转场交叉渐变接上。
+            // 膠片跟著世界往下走（本地 −x 是畫面下方），外加一點自己的慢速走片。段落之間由執行時的轉場交叉漸變接上。
             rail.tilePosition.x = (((-(rise + drift * (time - options.startTime))) % tile) + tile) % tile;
         },
         destroy: () => {

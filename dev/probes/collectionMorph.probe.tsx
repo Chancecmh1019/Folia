@@ -21,19 +21,19 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/collectionMorph.probe.tsx
 
 /**
- * 歌单展开的「移形换影」转场。挂的是真的 store、真的测量、真的 overlay；首页、详情页和
- * 宿主的三个动作（打开、压栈、返回）是手写的，做的事和 GridViewOverlayHost / GridView 一样：
- * 打开之前先提交入场计划，详情页在第一次渲染就放出替身卡，返回之前先量好中间那张卡，
- * 离开的那一页像真的那样先淡出再卸载。
+ * 歌單展開的「移形換影」轉場。掛的是真的 store、真的測量、真的 overlay；首頁、詳情頁和
+ * 宿主的三個動作（開啟、壓棧、返回）是手寫的，做的事和 GridViewOverlayHost / GridView 一樣：
+ * 開啟之前先提交入場計劃，詳情頁在第一次渲染就放出替身卡，返回之前先量好中間那張卡，
+ * 離開的那一頁像真的那樣先淡出再解除安裝。
  *
  * 要看的：
- * 1. 被点的卡片（外框、封面、标题）飞到详情页的替身卡上：第一帧就在卡片的位置，一路只动
- *    transform，落点和替身卡重合；
- * 2. 落点取的是**活动**那一页的：这里另放一个「正在退出的旧页」，它没有
- *    data-folia-active-grid，却有自己的落点标记，而且排在前面；
- * 3. 曲目晚到时替身卡一直留着，到了才换成真正的卡片，中途不再飞第二次；
- * 4. 返回时中间那张卡飞回被点的卡，这一页其余的卡片向外散开；歌手页（圆形）来回都收成圆；
- * 5. 降级时完全不出现，飞行途中拨上开关也立刻收掉。
+ * 1. 被點的卡片（外框、封面、標題）飛到詳情頁的替身卡上：第一幀就在卡片的位置，一路只動
+ *    transform，落點和替身卡重合；
+ * 2. 落點取的是**活動**那一頁的：這裡另放一個「正在退出的舊頁」，它沒有
+ *    data-folia-active-grid，卻有自己的落點標記，而且排在前面；
+ * 3. 曲目晚到時替身卡一直留著，到了才換成真正的卡片，中途不再飛第二次；
+ * 4. 返回時中間那張卡飛回被點的卡，這一頁其餘的卡片向外散開；歌手頁（圓形）來回都收成圓；
+ * 5. 降級時完全不出現，飛行途中撥上開關也立刻收掉。
  */
 
 const cover = (label: string, color: string, width = 200, height = 200) => `data:image/svg+xml,${encodeURIComponent(`
@@ -149,9 +149,9 @@ const CollectionMorphProbe: React.FC = () => {
     const snapshot = useCollectionNavigationStore(state => state.snapshot);
     const plan = useCollectionMorphStore(state => state.plan);
     const morphEnabled = !useReducedMotionFor('collectionMorph');
-    // 目标页面：歌单（替身卡落点）还是歌手（圆形头像落点）。
+    // 目標頁面：歌單（替身卡落點）還是歌手（圓形頭像落點）。
     const [destination, setDestination] = React.useState<'playlist' | 'artist'>('playlist');
-    // 「上一页」：退出动画期间它还在 DOM 里，带着自己的落点标记。
+    // 「上一頁」：退出動畫期間它還在 DOM 裡，帶著自己的落點標記。
     const [withStalePage, setWithStalePage] = React.useState(true);
     // 曲目多久之后到。
     const [tracksAfterMs, setTracksAfterMs] = React.useState(60);
@@ -195,35 +195,35 @@ const CollectionMorphProbe: React.FC = () => {
             style={{ ['--bg-color' as string]: '#18181b', ['--text-primary' as string]: '#fafafa' }}
         >
             <div className="relative z-[200] flex flex-wrap gap-2">
-                <button type="button" data-probe-action="back" className={buttonClass} onClick={back}>返回（先量卡片，再改导航）</button>
+                <button type="button" data-probe-action="back" className={buttonClass} onClick={back}>返回（先量卡片，再改導航）</button>
                 <button type="button" data-probe-action="close-navigation" className={buttonClass} onClick={() => useCollectionNavigationStore.getState().clear()}>
-                    通过历史返回关闭（不经过宿主）
+                    通過歷史返回關閉（不經過宿主）
                 </button>
-                <button type="button" data-probe-action="close" className={buttonClass} onClick={reset}>清空导航与计划</button>
+                <button type="button" data-probe-action="close" className={buttonClass} onClick={reset}>清空導航與計劃</button>
                 <button type="button" data-probe-action="destination" className={buttonClass} onClick={() => { reset(); setDestination(current => (current === 'artist' ? 'playlist' : 'artist')); }}>
-                    目标：{destination === 'artist' ? '歌手页（圆形头像）' : '歌单（替身卡）'}
+                    目標：{destination === 'artist' ? '歌手页（圆形头像）' : '歌单（替身卡）'}
                 </button>
                 <button type="button" data-probe-action="slow-tracks" className={buttonClass} onClick={() => { reset(); setTracksAfterMs(current => (current === 60 ? 1500 : 60)); }}>
                     曲目：{tracksAfterMs} ms 后到
                 </button>
                 <button type="button" data-probe-action="toggle-stale" className={buttonClass} onClick={() => setWithStalePage(value => !value)}>
-                    旧页：{withStalePage ? '在 DOM 里' : '已卸载'}
+                    舊頁：{withStalePage ? '在 DOM 里' : '已卸载'}
                 </button>
                 <button type="button" data-probe-action="reduce" className={buttonClass} onClick={() => useMotionSettingsStore.getState().handleToggleReducedMotionSurface('collectionMorph', true)}>
-                    强制降级
+                    強制降級
                 </button>
             </div>
             <p className="relative z-[200] mt-3 text-xs text-zinc-400">
-                点下面的卡片开始。计划：
+                點下面的卡片開始。計劃：
                 <span data-probe-plan={plan?.kind ?? 'none'}>{plan?.kind ?? 'none'}</span>
-                {' · '}转场启用：<span data-probe-enabled={String(morphEnabled)}>{String(morphEnabled)}</span>
-                {' · '}层数：<span data-probe-depth={snapshot?.stack.length ?? 0}>{snapshot?.stack.length ?? 0}</span>
-                {' · '}目标：<span data-probe-destination={destination}>{destination}</span>
+                {' · '}轉場啟用：<span data-probe-enabled={String(morphEnabled)}>{String(morphEnabled)}</span>
+                {' · '}層數：<span data-probe-depth={snapshot?.stack.length ?? 0}>{snapshot?.stack.length ?? 0}</span>
+                {' · '}目標：<span data-probe-destination={destination}>{destination}</span>
             </p>
 
-            {/* 首页。真实首页在详情页打开后过一会儿才 visibility: hidden（仍然可测量），这里照做。 */}
+            {/* 首頁。真實首頁在詳情頁開啟後過一會兒才 visibility: hidden（仍然可測量），這裡照做。 */}
             <div style={{ visibility: snapshot ? 'hidden' : 'visible', transition: `visibility 0s linear ${snapshot ? 0.45 : 0}s` }}>
-                {/* 首页滑条那样的卡片：外框里一张封面、一行标题。 */}
+                {/* 首頁滑條那樣的卡片：外框裡一張封面、一行標題。 */}
                 <div {...{ [GRID3D_CARD_INDEX_ATTR]: '2' }} data-probe-home-card onClick={open} style={{ position: 'fixed', left: 40, top: 300, cursor: 'pointer' }}>
                     <div {...{ [MORPH_FRAME_ATTR]: '' }} data-probe-home-frame style={{ ...frame, position: 'relative' }}>
                         <div style={{ ...coverBox, borderRadius: 12 }}>
@@ -232,7 +232,7 @@ const CollectionMorphProbe: React.FC = () => {
                         <div {...{ [CARD_TITLE_ATTR]: '' }} data-probe-home-title style={{ ...titleLine, fontSize: 16 }}>Home Playlist</div>
                     </div>
                 </div>
-                {/* 探索页那样的卡片：宽图，没有外框，自己报名字。 */}
+                {/* 探索頁那樣的卡片：寬圖，沒有外框，自己報名字。 */}
                 <div {...{ [MORPH_SOURCE_ATTR]: 'playlist:wide' }} data-probe-wide-card onClick={open} style={{ position: 'fixed', left: 40, top: 640, width: 288, cursor: 'pointer' }}>
                     <div style={{ position: 'relative', width: 288, height: 162, borderRadius: 16, overflow: 'hidden' }}>
                         <img src={WIDE_COVER} alt="" style={fill} />
@@ -241,7 +241,7 @@ const CollectionMorphProbe: React.FC = () => {
                 </div>
             </div>
 
-            {/* 正在退出的旧页：刻意不带 data-folia-active-grid，排在活动页之前，带着自己的落点。 */}
+            {/* 正在退出的舊頁：刻意不帶 data-folia-active-grid，排在活動頁之前，帶著自己的落點。 */}
             {active && withStalePage && (
                 <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none' }}>
                     <div {...{ [MORPH_TARGET_ATTR]: '' }} data-probe-stale-target style={{ position: 'absolute', left: 1000, top: 120, width: 120, height: 120, overflow: 'hidden' }}>

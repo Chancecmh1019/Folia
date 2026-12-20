@@ -4,19 +4,19 @@ import type { CollectionSyncCounts } from '../../core/collection/collectionProgr
 import type { BravaisSeamStatus, BravaisSeamSync } from './bravaisSeamModels';
 
 // src/library/suites/bravais/bravaisCollectionStatus.ts
-// 集合层的状态投影（设计稿 §10.6），纯规则：加载中、后台补页、补页中断（续传）、错误（重试）、空、过滤无结果——
-// 错误与「本来就空」分开（文案、图标、动作都不同）；动作结果的判别式翻成缝底状态行的提示（busy 不提示）。
-// 文案由调用方注入（surface 用 i18n），这里只决定「哪一种」。另有补页期间无限拼贴的循环周期（B6 遗留的整面翻牌）。
+// 集合層的狀態投影（設計稿 §10.6），純規則：載入中、後臺補頁、補頁中斷（續傳）、錯誤（重試）、空、過濾無結果——
+// 錯誤與「本來就空」分開（文案、圖示、動作都不同）；動作結果的判別式翻成縫底狀態行的提示（busy 不提示）。
+// 文案由呼叫方注入（surface 用 i18n），這裡只決定「哪一種」。另有補頁期間無限拼貼的迴圈週期（B6 遺留的整面翻牌）。
 
 export type CollectionStatusInput = {
-    /** 资源快照的状态；还没有快照时为 null（当作加载中）。 */
+    /** 資源快照的狀態；還沒有快照時為 null（當作載入中）。 */
     status: CollectionLoadStatus | null;
     error: CollectionLoadError | null;
     sync: CollectionSyncState;
-    /** 资源里已取得的曲目数、上游总数（拿不到时 undefined）。 */
+    /** 資源裡已取得的曲目數、上游總數（拿不到時 undefined）。 */
     loadedCount: number;
     totalCount: number | undefined;
-    /** 层上的条目数（全量）、过滤命中数、过滤是否生效。 */
+    /** 層上的條目數（全量）、過濾命中數、過濾是否生效。 */
     itemCount: number;
     matchCount: number;
     isFilterActive: boolean;
@@ -44,7 +44,7 @@ export type CollectionStatusHandlers = {
 export type CollectionStatusProjection = {
     status?: BravaisSeamStatus;
     sync?: BravaisSeamSync;
-    /** 首屏加载中（空画框轻微呼吸）；错误不呼吸。 */
+    /** 首屏載入中（空畫框輕微呼吸）；錯誤不呼吸。 */
     loading: boolean;
 };
 
@@ -87,9 +87,9 @@ export const projectCollectionStatus = (
 };
 
 /**
- * 后台补页期间无限拼贴的循环周期（B6 遗留：周期跟着条目数变，每来一页屏内大部分 slot 换内容、整面翻一次）。
- * 补页进行中或中断时按上游总数算周期：已取得的条目位置不变，还没到的位置是墙面，新页只让这些 slot 翻牌；
- * 补页结束后回到条目数（上游总数与实际条目数不同时——去重、不可播放被跳过——在结束那一刻整面对齐一次）。
+ * 後臺補頁期間無限拼貼的迴圈週期（B6 遺留：週期跟著條目數變，每來一頁屏內大部分 slot 換內容、整面翻一次）。
+ * 補頁進行中或中斷時按上游總數算週期：已取得的條目位置不變，還沒到的位置是牆面，新頁只讓這些 slot 翻牌；
+ * 補頁結束後回到條目數（上游總數與實際條目數不同時——去重、不可播放被跳過——在結束那一刻整面對齊一次）。
  */
 export const resolveWallPeriodCount = ({
     itemCount,
@@ -113,8 +113,8 @@ export type MutationNoticeLabels = {
 };
 
 /**
- * 动作结果 → 缝底状态行的提示（设计稿 §10.6）：ok 与 busy 不提示；每日推荐的「不喜欢」失败与次数用完用网格同一句话；
- * 其余失败带上控制器给的原因。
+ * 動作結果 → 縫底狀態行的提示（設計稿 §10.6）：ok 與 busy 不提示；每日推薦的「不喜歡」失敗與次數用完用網格同一句話；
+ * 其餘失敗帶上控制器給的原因。
  */
 export const describeMutationResult = (
     result: LibraryMutationResult,

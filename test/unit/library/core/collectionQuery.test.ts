@@ -4,8 +4,8 @@ import { shapeGridItem } from '@/library/suites/grid/collection/lazyGridItems';
 import type { SongResult } from '@/types';
 
 // test/unit/library/core/collectionQuery.test.ts
-// 集合筛选必须与 GridView 原先对网格项做的匹配逐字等价：同一个 query 在网格和别的 renderer
-// 里命中的必须是同一批歌，否则「播放筛选结果」在两边会放出不同的队列。
+// 集合篩選必須與 GridView 原先對網格項做的匹配逐字等價：同一個 query 在網格和別的 renderer
+// 裡命中的必須是同一批歌，否則「播放篩選結果」在兩邊會放出不同的佇列。
 
 const song = (overrides: Partial<SongResult> & { id: string }): SongResult => ({
     name: `Song ${overrides.id}`,
@@ -30,7 +30,7 @@ const TRACKS: SongResult[] = [
     song({ id: 'cjk', name: '春日影', artists: [{ id: 5, name: '高松燈' }], album: { id: 6, name: '迷跡波' } }),
 ];
 
-/** 旧实现，逐字抄自 GridView 的 gridItems 过滤。 */
+/** 舊實現，逐字抄自 GridView 的 gridItems 過濾。 */
 const legacyMatches = (tracks: SongResult[], rawQuery: string): number[] => {
     const query = rawQuery.trim().toLowerCase();
     return tracks.flatMap((track, index) => {
@@ -67,7 +67,7 @@ describe('collection query', () => {
     });
 
     it('never matches on the rendered title node, only on plain fields', () => {
-        // formatSongName 返回 ReactNode，旧实现里那一项恒为 undefined。
+        // formatSongName 返回 ReactNode，舊實現裡那一項恆為 undefined。
         expect(getTrackSearchText(TRACKS[1])).toBe('night drive kite runner second alias main artist common album main artist');
     });
 });

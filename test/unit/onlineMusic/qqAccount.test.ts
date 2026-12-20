@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/onlineMusic/qqAccount.test.ts
-// QQ 音乐的会员等级：登录状态最多等 3 秒，一个账号只读一次、记住，读不到的下次检查再读。
+// QQ 音樂的會員等級：登入狀態最多等 3 秒，一個賬號只讀一次、記住，讀不到的下次檢查再讀。
 
 const requestMock = vi.hoisted(() => vi.fn());
 
@@ -15,7 +15,7 @@ import { resetQqVipMemory, withQqVipType } from '../../../sources/qq/core/qqAcco
 const ALICE = { id: '10001', nickname: '示例用户 A' };
 const BOB = { id: '20002', nickname: '示例用户 B' };
 
-// 一个由测试决定什么时候回答的请求。
+// 一個由測試決定什麼時候回答的請求。
 const pending = () => {
     let answer: (value: unknown) => void = () => { };
     const promise = new Promise(resolve => { answer = resolve; });
@@ -48,7 +48,7 @@ describe('QQ membership level', () => {
         await first;
         expect(done).toEqual(ALICE);
 
-        // 读完了：下一次检查用它，不再发请求。
+        // 讀完了：下一次檢查用它，不再發請求。
         slow.answer({ code: 200, isVip: true, vipLevel: 'super' });
         await vi.advanceTimersByTimeAsync(0);
         await expect(withQqVipType(ALICE)).resolves.toEqual({ ...ALICE, vipType: 2 });
@@ -69,7 +69,7 @@ describe('QQ membership level', () => {
         expect(requestMock).toHaveBeenCalledTimes(1);
     });
 
-    // 读不到时用这个账号上次读到的：没读到过就是没有等级；下一次检查再读。
+    // 讀不到時用這個賬號上次讀到的：沒讀到過就是沒有等級；下一次檢查再讀。
     it('gives no level where the read failed, and reads again on the next check', async () => {
         requestMock
             .mockRejectedValueOnce(new Error('upstream'))

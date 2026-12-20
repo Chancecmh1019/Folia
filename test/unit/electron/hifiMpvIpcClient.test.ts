@@ -4,7 +4,7 @@ import { createRequire } from 'module';
 import { Duplex } from 'stream';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// 钉住 mpv JSON IPC 客户端（分行缓冲、配对、超时、断线、属性分发）和命名管道重试；本机有 mpv 时再对真进程跑一遍。
+// 釘住 mpv JSON IPC 客戶端（分行緩衝、配對、超時、斷線、屬性分發）和命名管道重試；本機有 mpv 時再對真程序跑一遍。
 
 type MpvMessage = Record<string, unknown>;
 type CloseInfo = { intentional: boolean; error: Error | null };
@@ -48,7 +48,7 @@ const { buildMpvArgs } = require('../../../electron/hifi/mpvArgs.cjs') as {
     buildMpvArgs: (options: Record<string, unknown>) => string[];
 };
 
-// 连接的 mpv 一端：客户端写的每一行记下来，mpv 发来的字节从 feed 推进去。
+// 連線的 mpv 一端：客戶端寫的每一行記下來，mpv 發來的位元組從 feed 推進去。
 class FakeMpvSocket extends Duplex {
     written = '';
 
@@ -81,7 +81,7 @@ class FakeMpvSocket extends Duplex {
     }
 }
 
-// 计时器是假的，setImmediate 留真的：一轮 setImmediate 把流的 nextTick 和微任务都走完。
+// 計時器是假的，setImmediate 留真的：一輪 setImmediate 把流的 nextTick 和微任務都走完。
 const flush = () => new Promise<void>(resolve => setImmediate(resolve));
 
 function createHarness(options: Partial<ClientOptions> = {}) {
@@ -319,7 +319,7 @@ describe('createMpvIpcClient', () => {
             ['observe_property', 1, 'pause'],
             ['observe_property', 2, 'time-pos'],
         ]);
-        // mpv 订阅后马上推一次当前值，可能比回复先到。
+        // mpv 訂閱後馬上推一次當前值，可能比回覆先到。
         socket.feed('{"event":"property-change","id":2,"name":"time-pos","data":1.5}\n');
         socket.reply(1);
         socket.reply(2);
@@ -394,7 +394,7 @@ describe('connectNamedPipe', () => {
         vi.useRealTimers();
     });
 
-    // net.connect 的替身：前 failures 次在下一个微任务里报 ENOENT（管道还没建），之后连上。
+    // net.connect 的替身：前 failures 次在下一個微任務裡報 ENOENT（管道還沒建），之後連上。
     function createFakeNet(failures: number) {
         const sockets: FakeNetSocket[] = [];
         const paths: string[] = [];
@@ -460,7 +460,7 @@ describe('connectNamedPipe', () => {
     });
 });
 
-// 本机装了 mpv 时对真进程走一遍：fd 3 的 socketpair、取版本、订阅属性、关连接后 mpv 自己退出。
+// 本機裝了 mpv 時對真程序走一遍：fd 3 的 socketpair、取版本、訂閱屬性、關連線後 mpv 自己退出。
 const mpvExecutable = ['mpv', '/usr/bin/mpv'].find(candidate => {
     const probe = spawnSync(candidate, ['--version'], { stdio: 'ignore', timeout: 8000 });
     return probe.status === 0;

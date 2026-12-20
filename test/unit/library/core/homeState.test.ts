@@ -6,8 +6,8 @@ import { createLocalDirectoryTrees } from '@/library/core/directory/localDirecto
 import { resolveHomeDirectoryKey, resolveHomeHiddenScope } from '@/library/core/home/homeSources';
 
 // test/unit/library/core/homeState.test.ts
-// 首页的几处状态：目录会话 key 与隐藏作用域（原先三个视图各自在 JSX 里算）、本地文件夹树资源、
-// Navidrome section 记忆（同一个 localStorage 键）、首页 surface 句柄的注册 / 顶替。
+// 首頁的幾處狀態：目錄會話 key 與隱藏作用域（原先三個檢視各自在 JSX 裡算）、本地資料夾樹資源、
+// Navidrome section 記憶（同一個 localStorage 鍵）、首頁 surface 控制程式碼的註冊 / 頂替。
 
 const node = (path: string): LibraryDirectoryNode => ({
     id: path,

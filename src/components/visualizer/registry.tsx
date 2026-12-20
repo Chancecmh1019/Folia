@@ -43,12 +43,12 @@ const { entries: VISUALIZER_REGISTRY, byMode: VISUALIZER_REGISTRY_BY_MODE } =
 
 export { VISUALIZER_REGISTRY };
 
-// 只有走 glob 的这一侧知道目录里真正有什么，所以自检放在这里：清单漏了或多了一个模式，
-// 应用启动时就炸，而不是等到某个 store 悄悄把用户的模式重置成 classic。
+// 只有走 glob 的這一側知道目錄裡真正有什麼，所以自檢放在這裡：清單漏了或多了一個模式，
+// 應用啟動時就炸，而不是等到某個 store 悄悄把使用者的模式重置成 classic。
 assertBuiltinModeList('VisualizerRegistry', VISUALIZER_REGISTRY.map(entry => entry.mode), BUILTIN_VISUALIZER_MODES);
 
-// 权威定义在 types/visualizerModes.ts —— 那里不含 UI，store 和 OBS 短码可以直接用。
-// 这里再导出一次，是为了不打断已经从 registry 取它的 16 个模块。
+// 權威定義在 types/visualizerModes.ts —— 那裡不含 UI，store 和 OBS 短碼可以直接用。
+// 這裡再匯出一次，是為了不打斷已經從 registry 取它的 16 個模組。
 export { DEFAULT_VISUALIZER_MODE };
 
 export const hasVisualizerMode = (mode: string | null | undefined): mode is VisualizerMode =>

@@ -3,11 +3,11 @@ import type { Slot } from './windowLines';
 import type { WindowRegion, WindowTypography } from './windowTypes';
 
 // src/components/visualizer/lumiere/text/windowSlots.ts
-// 槽位（纯函数）：横排 / 竖排的固定槽位、纵横交错的自由落点，以及堆叠方向与槽位比较。
+// 槽位（純函式）：橫排 / 豎排的固定槽位、縱橫交錯的自由落點，以及堆疊方向與槽位比較。
 
 /**
- * 纵横交错时一行的自由落点：上一行（−1）在上半圈、下一行（+1）在下半圈，角度与远近按种子；
- * 横竖都可能，横排的行倾斜得多一些。更远的位置（±2）沿同一方向再推出去、透明。
+ * 縱橫交錯時一行的自由落點：上一行（−1）在上半圈、下一行（+1）在下半圈，角度與遠近按種子；
+ * 橫豎都可能，橫排的行傾斜得多一些。更遠的位置（±2）沿同一方向再推出去、透明。
  */
 export const freePlacements = (random: () => number, region: WindowRegion, nextAlpha: number): Map<number, Slot> => {
     const placement = (upper: boolean, alpha: number): Slot => {
@@ -32,8 +32,8 @@ export const freePlacements = (random: () => number, region: WindowRegion, nextA
 };
 
 /**
- * 固定槽位里邻行与当前行之间的空隙（以字号为单位）：near 是 ±1 与当前行之间，far 是 ±2 与 ±1 之间。
- * 按单行单列（厚度一个字号）反推，单行时与原来的固定偏移完全一样。
+ * 固定槽位裡鄰行與當前行之間的空隙（以字號為單位）：near 是 ±1 與當前行之間，far 是 ±2 與 ±1 之間。
+ * 按單行單列（厚度一個字號）反推，單行時與原來的固定偏移完全一樣。
  */
 const STACK_GAP = {
     vertical: { previous: 0.95, next: 0.88, farPrevious: 0.78, farNext: 0.7 },
@@ -41,9 +41,9 @@ const STACK_GAP = {
 };
 
 /**
- * 横排、竖排两种排版的固定槽位（相对文字区中心，高度单位）。relative = 行号 − 当前行号。
- * 邻行按实际厚度排开（竖排看宽度、横排看高度），折成两列 / 两行的行不会压到旁边的行：
- * across(offset, scale) 是「当前行 + offset」那一行在这个槽位缩放下垂直于行方向的厚度（高度单位）。
+ * 橫排、豎排兩種排版的固定槽位（相對文字區中心，高度單位）。relative = 行號 − 當前行號。
+ * 鄰行按實際厚度排開（豎排看寬度、橫排看高度），折成兩列 / 兩行的行不會壓到旁邊的行：
+ * across(offset, scale) 是「當前行 + offset」那一行在這個槽位縮放下垂直於行方向的厚度（高度單位）。
  */
 export const fixedSlot = (
     typography: WindowTypography,
@@ -68,20 +68,20 @@ export const fixedSlot = (
     offset += across(relative, scale) / 2;
     const alpha = previous ? (far ? 0 : 0.9) : (far ? 0 : nextAlpha);
     if (vertical) {
-        // 竖排从右往左读：上一行在右、下一行在左。
+        // 豎排從右往左讀：上一行在右、下一行在左。
         return slot(-sign * offset, sign * (far ? 0.07 : 0.03), scale, alpha, orient);
     }
     return slot(sign * region.w * (far ? 0.24 : 0.16), sign * offset, scale, alpha, orient);
 };
 
-/** 纵横交错时邻行与当前行之间至少留的空隙（以字号为单位）。 */
+/** 縱橫交錯時鄰行與當前行之間至少留的空隙（以字號為單位）。 */
 export const CROSSED_CLEARANCE = 0.5;
 
-/** 堆叠轴：横排与纵横交错时各行上下排开（y），竖排时左右排开（x）。 */
+/** 堆疊軸：橫排與縱橫交錯時各行上下排開（y），豎排時左右排開（x）。 */
 export const stackX = (kind: WindowTypography) => (kind === 'vertical' ? 1 : 0);
 /**
- * 当前行为 c、排版为 kind 时第 index 行背离当前行的方向（堆叠轴上的 ±1，当前行为 0）：横排与纵横交错时
- * 上一行在上、下一行在下；竖排右起，上一行在右、下一行在左。
+ * 當前行為 c、排版為 kind 時第 index 行背離當前行的方向（堆疊軸上的 ±1，當前行為 0）：橫排與縱橫交錯時
+ * 上一行在上、下一行在下；豎排右起，上一行在右、下一行在左。
  */
 export const awayOf = (index: number, c: number, kind: WindowTypography) => (
     (index === c ? 0 : index < c ? -1 : 1) * (kind === 'vertical' ? -1 : 1)

@@ -855,7 +855,7 @@ describe('localMusicService', () => {
         expect(removeCachedCover).toHaveBeenCalledWith('cover_local_local-track-01');
     });
 
-    // 删掉的歌：还在下的自动匹配封面一并放掉，不给已经不在的歌写缓存。
+    // 刪掉的歌：還在下的自動匹配封面一併放掉，不給已經不在的歌寫快取。
     it('lets go of the matched covers still downloading for the songs it deletes', async () => {
         const drop = vi.spyOn(autoMatchedCoverLane, 'drop');
         vi.mocked(getLocalSongs).mockResolvedValue([createSong({ id: 'song-1' }), createSong({ id: 'song-2' })]);
@@ -1004,7 +1004,7 @@ describe('localMusicService', () => {
         const setRootHandle = (handle: FakeDirectoryHandle) => {
             vi.mocked(getDirHandles).mockResolvedValue({ Music: handle as unknown as FileSystemDirectoryHandle });
         };
-        // 先正常扫一遍，把扫出来的歌和快照当成「已经在曲库里」的状态。
+        // 先正常掃一遍，把掃出來的歌和快照當成「已經在曲庫裡」的狀態。
         const importOnce = async (handle: FakeDirectoryHandle) => {
             setRootHandle(handle);
             const songs = await resyncFolder('Music') as LocalSong[];

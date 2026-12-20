@@ -47,7 +47,7 @@ import { useIsBottomLayoutCompact } from '../../../../stores/useBottomDockStore'
 // Supports cover sliding with auto-fading header controls and delegates GridView opening upward.
 
 interface Grid3DProps {
-    /** 在线账户 controller（宿主创建，见 LibraryHomeSurfaceProps）：登录按钮与右下角的切换器读它，换平台、登录、退出都在登录窗口里。 */
+    /** 線上賬戶 controller（宿主建立，見 LibraryHomeSurfaceProps）：登入按鈕與右下角的切換器讀它，換平臺、登入、退出都在登入窗口裡。 */
     account: LibraryAccountController;
     onPlaySong: (song: SongResult, playlistCtx?: SongResult[], isFmCall?: boolean) => void;
     onBackToPlayer: () => void;
@@ -96,13 +96,13 @@ interface Grid3DProps {
     stageIsActive?: boolean;
     onOpenStagePlayer?: () => void;
     isInteractive?: boolean;
-    /** 本地目录的批量动作控制器（宿主创建，见 LibraryHomeSurfaceProps）。 */
+    /** 本地目錄的批次動作控制器（宿主建立，見 LibraryHomeSurfaceProps）。 */
     directoryActions?: LibraryDirectoryBatchController;
-    /** 首页资源（在线收藏专辑、电台 feed；宿主创建，见 library/app/useLibraryHomeResources）。 */
+    /** 首頁資源（線上收藏專輯、電臺 feed；宿主建立，見 library/app/useLibraryHomeResources）。 */
     homeResources: LibraryHomeResources;
     extraTabs?: readonly LibraryHomeExtraTab[];
     onNativeTabSelected?: () => void;
-    /** 网格 suite 在 entry 里声明的首页动作（宿主经 registry 传入）：GridMap 的目录 surface 只发布声明 ∩ core 判定。 */
+    /** 網格 suite 在 entry 裡宣告的首頁動作（宿主經 registry 傳入）：GridMap 的目錄 surface 只發布宣告 ∩ core 判定。 */
     declaredActions?: LibraryDeclaredActions;
 }
 
@@ -162,8 +162,8 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
         clearSearchHistory: state.clearSearchHistory,
     })));
 
-    // 来源、页签与在线列表都来自 Library Core 的首页模型（core/home/homeSources、homeCards 与首页资源）；
-    // 这里只剩展示：布局、登录入口、更新徽标、扫描进度胶囊。
+    // 來源、頁籤與線上列表都來自 Library Core 的首頁模型（core/home/homeSources、homeCards 與首頁資源）；
+    // 這裡只剩展示：佈局、登入入口、更新徽標、掃描進度膠囊。
     const homeSources = useLibraryHomeSources({
         account,
         user,
@@ -183,20 +183,20 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
     const homeActions = homeResources.actions;
     const { snapshot: homeActionState, scanPercent: scanProgressPercent } = useLibraryHomeActions(homeActions);
     const scanProgress = homeActionState.scan;
-    // 当前列表的目录会话 key 与隐藏作用域只在首页模型里算一次（core/home/homeSources），交给三个列表视图。
+    // 當前列表的目錄會話 key 與隱藏作用域只在首頁模型裡算一次（core/home/homeSources），交給三個列表檢視。
     const { directoryKey, hiddenScope } = useLibraryHomeDirectory({
         tab: homeViewTab,
         providerId: activeProviderId,
         localRow: localMusicState.activeRow,
     });
-    // 在线列表只在账户已就绪时显示（无账户 / 解析中 / 未登录各有面板）。探索页签没有卡片列表：它是平台自己的推荐页。
+    // 線上列表只在賬戶已就緒時顯示（無賬戶 / 解析中 / 未登入各有面板）。探索頁籤沒有卡片列表：它是平臺自己的推薦頁。
     const showOnlineList = isOnlineTab
         && !noOnlineSources
         && homeViewTab !== 'explore'
         && activeAccountView !== 'accountless'
         && activeAccountView !== 'resolving'
         && activeAccountView !== 'guest';
-    // On the explore tab the wall (队列拼贴) shows the page's entries, not the play queue: it is
+    // On the explore tab the wall (佇列拼貼) shows the page's entries, not the play queue: it is
     // offered there once the page has an entry to show, with or without a song on the player.
     const opensExploreWall = homeViewTab === 'explore' && online.canUseExplore;
     const hasExploreWall = useExploreFeedStore(state => opensExploreWall && hasExploreWallEntries(state.feed));
@@ -204,22 +204,22 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
     const [focusedIndex, setFocusedIndex] = useState(0);
     const gridRootRef = useRef<HTMLDivElement>(null);
     const searchInputRef = useRef<HTMLInputElement>(null);
-    /** 紧凑档页签菜单的按钮：Esc 收起菜单后把焦点交回它，跟项目里其它下拉菜单一致。 */
+    /** 緊湊檔頁籤選單的按鈕：Esc 收起選單後把焦點交回它，跟專案裡其它下拉選單一致。 */
     const compactTabsButtonRef = useRef<HTMLButtonElement>(null);
     const [scanDetailsExpanded, setScanDetailsExpanded] = useState(false);
-    // 点开搜索框时贴在它下面的历史：数据是 useSearchNavigationStore 的 searchHistory，由 submitSearch 记。
+    // 點開搜尋框時貼在它下面的歷史：資料是 useSearchNavigationStore 的 searchHistory，由 submitSearch 記。
     const [isSearchHistoryOpen, setIsSearchHistoryOpen] = useState(false);
 
     const showUpdateIndicator = useUpdateIndicator();
-    // 紧凑档（窗口窄于 960，progress-bar v3，见 useBottomLayoutTracking）：页头一行放不下标题加五颗
-    // 页签胶囊，Folia 标题让位给当前页签的名字；搜索也收成一颗按钮——点开之后整排按钮向左滑出、搜索框从右边滑进来
-    // 占满整条页头。没挂档位追踪的页面（OBS 之类）一直是桌面档，标题与搜索框照旧。
+    // 緊湊檔（視窗窄於 960，progress-bar v3，見 useBottomLayoutTracking）：頁頭一行放不下標題加五顆
+    // 頁籤膠囊，Folia 標題讓位給當前頁籤的名字；搜尋也收成一顆按鈕——點開之後整排按鈕向左滑出、搜尋框從右邊滑進來
+    // 佔滿整條頁頭。沒掛檔位追蹤的頁面（OBS 之類）一直是桌面檔，標題與搜尋框照舊。
     const isCompact = useIsBottomLayoutCompact();
-    /** 紧凑档的搜索是不是已经滑进来；桌面档的搜索框一直摆着，不看这个。 */
+    /** 緊湊檔的搜尋是不是已經滑進來；桌面檔的搜尋框一直襬著，不看這個。 */
     const [isCompactSearchOpen, setIsCompactSearchOpen] = useState(false);
-    /** 紧凑档把页签收成了一颗菜单按钮：点开展开页签列表，再点（或选一个页签、点外面）收起。 */
+    /** 緊湊檔把頁簽收成了一顆選單按鈕：點開展開頁籤列表，再點（或選一個頁籤、點外面）收起。 */
     const [isCompactTabsOpen, setIsCompactTabsOpen] = useState(false);
-    /** 紧凑档页头正中的标题：当前一级页签（组）的名字，二级页签在下面的小胶囊里看得到；万一对不上任何组，退回 Folia。 */
+    /** 緊湊檔頁頭正中的標題：當前一級頁籤（組）的名字，二級頁簽在下面的小膠囊裡看得到；萬一對不上任何組，退回 Folia。 */
     const compactTabTitle = homeGroups.find(group => group.active)?.label ?? 'Folia';
 
     // Reset focused index when switching tabs.
@@ -227,8 +227,8 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
         setFocusedIndex(0);
     }, [homeViewTab]);
 
-    // 回到桌面档就把紧凑档的搜索层和页签菜单都收回去：下次再进紧凑档从收起的状态开始，
-    // 不会留着一个已经滑出去的输入框或还张着的菜单。
+    // 回到桌面檔就把緊湊檔的搜尋層和頁籤選單都收回去：下次再進緊湊檔從收起的狀態開始，
+    // 不會留著一個已經滑出去的輸入框或還張著的選單。
     useEffect(() => {
         if (!isCompact) {
             setIsCompactSearchOpen(false);
@@ -236,18 +236,18 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
         }
     }, [isCompact]);
 
-    // 搜索层滑进来之后把焦点直接交给输入框：点那一下就是来打字的，不用再点一次。
-    // 等一帧再聚焦：那一帧起搜索层才开始从右边滑进来。preventScroll 是必须的——此刻它还在
-    // 页头右侧之外（translateX(100%)），浏览器默认会为了露出它把整个页面横向滚一段。
+    // 搜尋層滑進來之後把焦點直接交給輸入框：點那一下就是來打字的，不用再點一次。
+    // 等一幀再聚焦：那一幀起搜尋層才開始從右邊滑進來。preventScroll 是必須的——此刻它還在
+    // 頁頭右側之外（translateX(100%)），瀏覽器預設會為了露出它把整個頁面橫向滾一段。
     useEffect(() => {
         if (!isCompact || !isCompactSearchOpen) return undefined;
         const frame = requestAnimationFrame(() => searchInputRef.current?.focus({ preventScroll: true }));
         return () => cancelAnimationFrame(frame);
     }, [isCompact, isCompactSearchOpen]);
 
-    // 点搜索框与历史面板以外的地方就把搜索层收回去（和点那颗 × 一样）。用 pointerdown 而不是 click：
-    // 指针落在别处（例如海报、页签）时先收起，那一下不会同时被当成「先点搜索框、再点别处」。
-    // 历史面板挂在表单里，所以按「在不在表单内」判断；搜索钮自己不算外面，否则点它等于先收再开。
+    // 點搜尋框與歷史面板以外的地方就把搜尋層收回去（和點那顆 × 一樣）。用 pointerdown 而不是 click：
+    // 指標落在別處（例如海報、頁籤）時先收起，那一下不會同時被當成「先點搜尋框、再點別處」。
+    // 歷史面板掛在表單裡，所以按「在不在表單內」判斷；搜尋鈕自己不算外面，否則點它等於先收再開。
     useEffect(() => {
         if (!isCompact || !isCompactSearchOpen) return undefined;
         const handlePointerDown = (event: PointerEvent) => {
@@ -261,8 +261,8 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
         return () => document.removeEventListener('pointerdown', handlePointerDown, true);
     }, [isCompact, isCompactSearchOpen]);
 
-    // 点页签菜单与它的按钮以外的地方就把菜单收回去。用 pointerdown 与上面搜索层一致：
-    // 落在别处时先收起，那一下不会同时被当成「点按钮」。Esc 同样收起，并把焦点交回菜单按钮。
+    // 點頁籤選單與它的按鈕以外的地方就把選單收回去。用 pointerdown 與上面搜尋層一致：
+    // 落在別處時先收起，那一下不會同時被當成「點按鈕」。Esc 同樣收起，並把焦點交回選單按鈕。
     useEffect(() => {
         if (!isCompact || !isCompactTabsOpen) return undefined;
         const handlePointerDown = (event: PointerEvent) => {
@@ -295,12 +295,12 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
         void homeActions.openOnlineCard(card, activeProviderId, collection => onOpenGridView?.(collection));
     };
 
-    // 首页模型交给 core 的首页 surface 句柄：页签条，以及在线页签的列表（本地与 Navidrome 由各自的视图注册）。
+    // 首頁模型交給 core 的首頁 surface 控制程式碼：頁籤條，以及線上頁籤的列表（本地與 Navidrome 由各自的檢視註冊）。
     useLibraryHomeTabsRegistration({
         getState: () => ({ active: homeViewTab, tabs: homeTabs, groups: homeGroups }),
         setTab: tab => {
             const target = homeTabs.find(candidate => candidate.key === tab);
-            // 不可用的页不让选，除非它是某个组的落点（在线组一页都不可用时仍要进得去，见 resolveHomeGroups）。
+            // 不可用的頁不讓選，除非它是某個組的落點（線上組一頁都不可用時仍要進得去，見 resolveHomeGroups）。
             if (!target || (target.disabledReason && !homeGroups.some(group => group.target === tab))) return false;
             props.onNativeTabSelected?.();
             setHomeViewTab(tab);
@@ -324,8 +324,8 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
     });
 
     // Search committed callback
-    // 提交一个词：搜索（submitSearch 顺带记进历史）、把首页让给结果页。
-    // 从历史标签点进来时直接带着那一条走，不必等 setSearchQuery 落进 state。
+    // 提交一個詞：搜尋（submitSearch 順帶記進歷史）、把首頁讓給結果頁。
+    // 從歷史標籤點進來時直接帶著那一條走，不必等 setSearchQuery 落進 state。
     const runSearch = async (rawQuery: string) => {
         const query = rawQuery.trim();
         setIsSearchHistoryOpen(false);
@@ -357,7 +357,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
     // Background style mappings
     const mainBg = isDaylight ? 'bg-white/40' : 'bg-black/20';
     const inputBg = isDaylight ? 'bg-black/5 focus:bg-black/10' : 'bg-white/5 focus:bg-white/10';
-    /** 紧凑档页签菜单里未选中的项（桌面档的胶囊在 Grid3DHomeTabs 里自带同样的配色）。 */
+    /** 緊湊檔頁籤選單裡未選中的項（桌面檔的膠囊在 Grid3DHomeTabs 裡自帶同樣的配色）。 */
     const navPillInactiveText = isDaylight ? 'text-black/60 hover:text-black' : 'text-white/60 hover:text-white';
 
     const bottomPadding = currentTrack ? 'pb-28 md:pb-32' : '';
@@ -370,7 +370,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
         });
     };
 
-    // Tab / Shift+Tab 在可用页签之间循环，切完把焦点交回海报轨道，和点胶囊一样。
+    // Tab / Shift+Tab 在可用頁籤之間迴圈，切完把焦點交回海報軌道，和點膠囊一樣。
     // Tab / Shift+Tab includes contributed pages; opening one hands keyboard focus to its own navigation.
     // Its host disables this native surface while the page is open, so subsequent Tab stays inside the page.
     const navigationTabs = [
@@ -380,7 +380,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
         } })),
         ...(props.extraTabs ?? []).map(tab => ({ ...tab, enabled: true })),
     ];
-    // 一级那一排：点一个组去它记住的那一页（在线组是上次停的那一页）。
+    // 一級那一排：點一個組去它記住的那一頁（線上組是上次停的那一頁）。
     const selectHomeTab = (tab: LibraryHomeTabKey) => {
         setHomeViewTab(tab);
         focusActiveSlider();
@@ -388,9 +388,9 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
     const selectHomeGroup = (group: LibraryHomeGroupView) => {
         if (group.target) selectHomeTab(group.target);
     };
-    // 「设置 → 音源」只在桌面版有。
+    // 「設定 → 音源」只在桌面版有。
     const openSourceSettings = window.electron ? () => openSettings('options', 'sources', null, 'sourceList') : undefined;
-    // 一个音源都没启用时没有二级页签可言（页都是空的），只留「去启用音源」那块提示。
+    // 一個音源都沒啟用時沒有二級頁籤可言（頁都是空的），只留「去啟用音源」那塊提示。
     const onlineTabs = noOnlineSources ? [] : buildOnlineGridTabs(onlineGroup, homeViewTab, selectHomeTab);
     const onlineTabsLabel = t('home.onlineTabsLabel', { source: onlineGroup?.label ?? '' });
 
@@ -399,7 +399,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
         onCycleTab: delta => {
             const next = cycleIndex(navigationTabs, navigationTabs.findIndex(tab => tab.id === homeViewTab), delta, tab => tab.enabled);
             if (next < 0 || navigationTabs[next].id === homeViewTab) return;
-            // 键盘循环换页签时把紧凑档菜单也收起：不然它会浮在已经换过的页面上。
+            // 鍵盤迴圈換頁籤時把緊湊檔選單也收起：不然它會浮在已經換過的頁面上。
             setIsCompactTabsOpen(false);
             navigationTabs[next].select();
         },
@@ -414,25 +414,25 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
 
             {/* Main Header Container (Fades out when sliding/interacting) */}
             <div className="transition-opacity duration-300 ease-in-out z-20 opacity-100 select-none">
-                {/* 页头是道推拉门：紧凑档点开搜索时，整排按钮向左滑出，搜索框从右边滑进来占满整条页头；
-                    收起时两边各自滑回。进出都只做 transform——不给祖先加 opacity 或 filter，那会把
-                    backdrop-filter 的取样根截断在容器里。这一层横着裁切：滑出去的两层由它收掉，
-                    纵向不裁：扫库进度气泡是往下弹的，要留它出去。 */}
+                {/* 頁頭是道推拉門：緊湊檔點開搜尋時，整排按鈕向左滑出，搜尋框從右邊滑進來佔滿整條頁頭；
+                    收起時兩邊各自滑回。進出都只做 transform——不給祖先加 opacity 或 filter，那會把
+                    backdrop-filter 的取樣根截斷在容器裡。這一層橫著裁切：滑出去的兩層由它收掉，
+                    縱向不裁：掃庫進度氣泡是往下彈的，要留它出去。 */}
                 <div className="relative overflow-x-clip">
-                {/* 纵向留白两档一致，按桌面档：上内边距一直是 32px（p-8 的纵向那半）。
-                    两档都用三等分：两侧各占一份剩余宽度，中间那一块恰好落在页面正中。
-                    桌面档中间是页签胶囊；紧凑档页签收进了左侧菜单，中间放当前页签的名字，
-                    换页签、加页签都不会让它偏。
-                    中间这一块是 auto 宽、不参与伸缩：窗口再窄也不压它，先让两边让出位置。
-                    横向在窄窗口收窄到 16px；窗口很窄时只收每个页签的左右内边距。 */}
+                {/* 縱向留白兩檔一致，按桌面檔：上內邊距一直是 32px（p-8 的縱向那半）。
+                    兩檔都用三等分：兩側各佔一份剩餘寬度，中間那一塊恰好落在頁面正中。
+                    桌面檔中間是頁籤膠囊；緊湊檔頁簽收進了左側選單，中間放當前頁籤的名字，
+                    換頁籤、加頁籤都不會讓它偏。
+                    中間這一塊是 auto 寬、不參與伸縮：視窗再窄也不壓它，先讓兩邊讓出位置。
+                    橫向在窄視窗收窄到 16px；視窗很窄時只收每個頁籤的左右內邊距。 */}
                 <div
                     className="items-center w-full max-w-7xl mx-auto px-4 md:px-8 py-8 transition-transform duration-300 ease-out grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
                     style={{ transform: isCompact && isCompactSearchOpen ? 'translateX(-100%)' : 'translateX(0)' }}
                 >
                     {/* Left title and settings */}
                     <div className="flex min-w-0 items-center justify-start">
-                        {/* 紧凑档（窗口窄于 960）页头一行放不下五颗胶囊，Folia 标题让位给它们，页签也收成
-                            最左侧的一颗菜单按钮：这里留下菜单、设置与队列拼贴。桌面档照旧。 */}
+                        {/* 緊湊檔（視窗窄於 960）頁頭一行放不下五顆膠囊，Folia 標題讓位給它們，頁籤也收成
+                            最左側的一顆選單按鈕：這裡留下選單、設定與佇列拼貼。桌面檔照舊。 */}
                         {!isCompact && (
                             <h1 className="text-2xl font-bold tracking-tight opacity-90 flex items-center gap-3">
                                 Folia
@@ -463,7 +463,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                                             data-testid="home-tabs-menu"
                                             className="absolute left-0 top-full z-40 mt-2 max-h-[calc(100vh-6rem)] w-56 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border p-1.5 shadow-xl backdrop-blur-2xl theme-glass-panel"
                                         >
-                                            {/* 菜单里是一级页签（组），和桌面档的胶囊一致；点一个组去它记住的那一页。 */}
+                                            {/* 選單裡是一級頁籤（組），和桌面檔的膠囊一致；點一個組去它記住的那一頁。 */}
                                             {homeGroups.map(group => (
                                                 <button
                                                     key={group.key}
@@ -512,8 +512,8 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                                                     <span className="min-w-0 flex-1 truncate">{t('home.stage')}</span>
                                                 </button>
                                             )}
-                                            {/* 队列拼贴（探索页上是探索拼贴）在紧凑档从页头那格图标收进这里，
-                                                条件与那颗图标一致：只看有没有东西可铺。 */}
+                                            {/* 佇列拼貼（探索頁上是探索拼貼）在緊湊檔從頁頭那格圖示收進這裡，
+                                                條件與那顆圖示一致：只看有沒有東西可鋪。 */}
                                             {onOpenLattice && (opensExploreWall ? hasExploreWall : currentTrack) && (
                                                 <button
                                                     type="button"
@@ -606,17 +606,17 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                         )}
                     </div>
 
-                    {/* Center Tab Switcher：桌面档是首页两级页签的一级那一排（Grid3DHomeTabs）；紧凑档页签收进左侧的菜单按钮，
-                        这里改放当前一级页签（组）的名字，照样落在页面正中——收起菜单也看得出自己在哪一组；二级页签仍在下面的小胶囊里。
-                        胶囊的宽度永远是它自身的内容宽度（shrink-0）：窗口再窄也不压它，先让两侧让位。页签名太长（译文）时截断，不把两侧挤没。 */}
+                    {/* Center Tab Switcher：桌面檔是首頁兩級頁籤的一級那一排（Grid3DHomeTabs）；緊湊檔頁簽收進左側的選單按鈕，
+                        這裡改放當前一級頁籤（組）的名字，照樣落在頁面正中——收起選單也看得出自己在哪一組；二級頁籤仍在下面的小膠囊裡。
+                        膠囊的寬度永遠是它自身的內容寬度（shrink-0）：視窗再窄也不壓它，先讓兩側讓位。頁簽名太長（譯文）時截斷，不把兩側擠沒。 */}
                     <div className="flex shrink-0 justify-center">
                         {isCompact ? (
                             <h1
                                 data-testid="home-compact-tab-title"
                                 className="relative max-w-[min(50vw,20rem)] text-2xl font-bold tracking-tight opacity-90"
                             >
-                                {/* 换页签时旧名字往上淡出、新名字从下面淡入；mode="wait" 让两者不叠在一起。
-                                    initial={false}：首次挂载和进紧凑档那一下直接显示，不播入场。 */}
+                                {/* 換頁籤時舊名字往上淡出、新名字從下面淡入；mode="wait" 讓兩者不疊在一起。
+                                    initial={false}：首次掛載和進緊湊檔那一下直接顯示，不播入場。 */}
                                 <AnimatePresence mode="wait" initial={false}>
                                     <motion.span
                                         key={compactTabTitle}
@@ -647,8 +647,8 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                     {/* Right Search Bar */}
                     <div className="flex min-w-0 items-center justify-end">
                         {isCompact ? (
-                            // 紧凑档收着的时候这里只有一颗圆钮：点开之后整条页头交给搜索层（见下面），
-                            // 这一排按钮一起向左滑出去。
+                            // 緊湊檔收著的時候這裡只有一顆圓鈕：點開之後整條頁頭交給搜尋層（見下面），
+                            // 這一排按鈕一起向左滑出去。
                             <button
                                 type="button"
                                 onClick={() => {
@@ -672,7 +672,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                             data-home-search-layer
                             className="relative w-full transition-all md:w-56 focus-within:md:w-72"
                             onBlur={event => {
-                                // 焦点离开整块（连面板一起）才收起，点到面板里的标签不算离开。
+                                // 焦點離開整塊（連面板一起）才收起，點到面板裡的標籤不算離開。
                                 if (!event.currentTarget.contains(event.relatedTarget)) {
                                     setIsSearchHistoryOpen(false);
                                 }
@@ -731,9 +731,9 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                     </div>
                 </div>
 
-                {/* 紧凑档展开的搜索：从右边滑进来占满整条页头（左右 padding 与页头一致，所以贴齐两侧；
-                    页头是 px-4 md:px-8，这里跟着走同一条断点，768–959 之间才不会被拉回 px-4）。
-                    收起时滑回右边，同时断掉指针与焦点；输入框里的字留着，下次展开接着改。 */}
+                {/* 緊湊檔展開的搜尋：從右邊滑進來佔滿整條頁頭（左右 padding 與頁頭一致，所以貼齊兩側；
+                    頁頭是 px-4 md:px-8，這裡跟著走同一條斷點，768–959 之間才不會被拉回 px-4）。
+                    收起時滑回右邊，同時斷掉指標與焦點；輸入框裡的字留著，下次展開接著改。 */}
                 {isCompact && (
                     <div
                         className="absolute inset-0 flex items-center px-4 md:px-8 transition-transform duration-300 ease-out"
@@ -765,8 +765,8 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                                 onChange={e => setSearchQuery(e.target.value)}
                                 onFocus={() => setIsSearchHistoryOpen(true)}
                                 onKeyDown={event => {
-                                    // Esc 先收搜索历史（没有历史可收就不用先按一下）；历史收着时才收起整条
-                                    // 搜索层。输入框里的字留着，下次展开接着改。
+                                    // Esc 先收搜尋歷史（沒有歷史可收就不用先按一下）；歷史收著時才收起整條
+                                    // 搜尋層。輸入框裡的字留著，下次展開接著改。
                                     if (event.key !== 'Escape') return;
                                     event.stopPropagation();
                                     if (isSearchHistoryOpen && searchHistory.length > 0) {
@@ -781,7 +781,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                                 className="h-10 w-full rounded-full py-2 pl-10 pr-10 text-sm focus:outline-none transition-all placeholder:text-current placeholder:opacity-40 select-text"
                                 style={{ color: 'var(--text-primary)' }}
                             />
-                            {/* 收起：打完字（或改到一半）不想搜了就按这个，输入框跟着滑回右边。 */}
+                            {/* 收起：打完字（或改到一半）不想搜了就按這個，輸入框跟著滑回右邊。 */}
                             <button
                                 type="button"
                                 onClick={() => {
@@ -826,12 +826,12 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
 
             {/* Desktop Canvas Surface */}
             <div className="flex-1 min-h-0 flex flex-col items-center justify-center relative">
-                {/* 没有卡片列表的在线页（探索、未登录、无账户、没有音源）：二级页签单独画在同一个位置。 */}
+                {/* 沒有卡片列表的線上頁（探索、未登入、無賬戶、沒有音源）：二級頁簽單獨畫在同一個位置。 */}
                 {isOnlineTab && !showOnlineList && (
                     <OnlineGridTabsRow tabs={onlineTabs} isDaylight={isDaylight} label={onlineTabsLabel} />
                 )}
                 {homeViewTab === 'folia' ? (
-                    // Folia 组：聚合歌单的卡片（不设二级页签）；新建、排序、导入、打开速记簿在右上角。
+                    // Folia 組：聚合歌單的卡片（不設二級頁籤）；新建、排序、匯入、開啟速記簿在右上角。
                     <div className="w-full h-full flex-1" data-testid="home-folia">
                         <FoliaGrid3DView
                             playlists={localPlaylists}
@@ -862,8 +862,8 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                         providerLabel={activeProviderLabel}
                         isDaylight={isDaylight}
                         onSearch={() => {
-                            // 紧凑档的搜索层收起时是 inert 的，直接 focus() 不生效（点了像没反应）：
-                            // 先把它展开，展开后的 effect 会在下一帧把焦点交给输入框。
+                            // 緊湊檔的搜尋層收起時是 inert 的，直接 focus() 不生效（點了像沒反應）：
+                            // 先把它展開，展開後的 effect 會在下一幀把焦點交給輸入框。
                             if (isCompact) {
                                 setIsCompactSearchOpen(true);
                                 return;

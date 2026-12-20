@@ -10,18 +10,18 @@ import { externalSourceName } from '../../external-sources/externalSourceName';
 import { useSourcesOnboardingStore, type OnboardingSource } from './sourcesOnboarding';
 
 // src/components/modal/playback-entry-view/SourcesOnboardingOptions.tsx
-// 首启引导的「你用哪些平台听歌」一页（Folium 2.0 方案 §5.3，只有全新安装的桌面版有）：每个内置音源一个勾选，默认都不勾。
-// 名字和记号与「设置 → 音源」的行同一种取法：名字取模组清单给它的名字（按界面语言），没有清单名的（宿主自带的平台）取平台登记的；
-// 记号取平台登记的（只用字和颜色）。引导答完之前音源模组都不运行（方案 §5.3：没勾的不能先联网），所以这时一般还没登记，
-// 记号是按名字首字画的中性灰。
-// 每家一行紧凑的勾选（记号、名字、勾）；清单标了只用于匹配的（keepForMatching）不在格子里各写一遍，而是在格子下面用一句话
-// 点名：不勾也留着，只给本地歌配歌词和信息。勾选只记在这里，关掉引导时一次交给主进程。
-// 最下面一句说 Navidrome：它是自建的服务器，不是音源模组，不在这张表里，在设置里连接（维护者 2026-11-21：暂不迁成音源）。
-// 按钮关掉引导（按答完算）再打开它在设置里的连接处。
-// 格子最后是 Folia 不再自带、由第三方模组接上的音源（受信表的 external 行），每家一格，名字下面只注一句「第三方模组」，
-// 可以勾；勾上就是下载推荐模组，在引导答完后安装（sourcesOnboarding.ts）。社区模组开关和启用的说明由安装时主进程的确认框
-// 自己讲，这里不预告。
-// 「浏览更多音源模组」同样关掉引导（按答完算），再打开模组窗口、搜索框里带上音源类的筛选。
+// 首啟引導的「您用哪些平臺聽歌」一頁（Folium 2.0 方案 §5.3，只有全新安裝的桌面版有）：每個內建音源一個勾選，預設都不勾。
+// 名字和記號與「設定 → 音源」的行同一種取法：名字取模組清單給它的名字（按介面語言），沒有清單名的（宿主自帶的平臺）取平臺登記的；
+// 記號取平臺登記的（只用字和顏色）。引導答完之前音源模組都不執行（方案 §5.3：沒勾的不能先聯網），所以這時一般還沒登記，
+// 記號是按名字首字畫的中性灰。
+// 每家一行緊湊的勾選（記號、名字、勾）；清單標了只用於匹配的（keepForMatching）不在格子裡各寫一遍，而是在格子下面用一句話
+// 點名：不勾也留著，只給本地歌配歌詞和資訊。勾選只記在這裡，關掉引導時一次交給主程序。
+// 最下面一句說 Navidrome：它是自建的伺服器，不是音源模組，不在這張表裡，在設定裡連線（維護者 2026-11-21：暫不遷成音源）。
+// 按鈕關掉引導（按答完算）再開啟它在設定裡的連線處。
+// 格子最後是 Folia 不再自帶、由第三方模組接上的音源（受信表的 external 行），每家一格，名字下面只注一句「第三方模組」，
+// 可以勾；勾上就是下載推薦模組，在引導答完後安裝（sourcesOnboarding.ts）。社群模組開關和啟用的說明由安裝時主程式的確認框
+// 自己講，這裡不預告。
+// 「瀏覽更多音源模組」同樣關掉引導（按答完算），再開啟模組視窗、搜尋框裡帶上音源類的篩選。
 
 // The registry's version, followed so names and marks appear once a source registers (module-level subscription).
 const subscribeRegistry = (listener: () => void) => omni.subscribeProviders(listener);
@@ -53,7 +53,7 @@ export const SourcesOnboardingOptions: React.FC<SourcesOnboardingOptionsProps> =
         .flatMap(sourceId => sources.filter(source => source.sourceId === sourceId));
 
     const kept = ordered.filter(source => source.keepForMatching).map(nameOf);
-    // 勾上的音源里清单带了启用说明的（enableNotice）：在格子下面各说一句。
+    // 勾上的音源裡清單帶了啟用說明的（enableNotice）：在格子下面各說一句。
     const notices = ordered
         .filter(source => ticked.has(source.sourceId) && source.enableNotice)
         .map(source => ({ sourceId: source.sourceId, text: `${nameOf(source)}${t('sourcesOnboarding.noticeSeparator')}${manifestSourceName(source.enableNotice, i18n.language, '')}` }));

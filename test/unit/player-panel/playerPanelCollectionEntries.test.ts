@@ -6,8 +6,8 @@ import type { LocalLibraryCatalogSnapshot } from '@/hooks/useLocalLibraryCatalog
 import { createPlayerPanelCollectionEntries } from '@/components/app/player-panel/createPlayerPanelCollectionEntries';
 
 // test/unit/player-panel/playerPanelCollectionEntries.test.ts
-// 播放器面板「打开正在播放的专辑 / 歌手」的本地入口：解析规则与宿主的嵌套打开同一份（core/shared/localCatalogLinks），
-// 跟随合并重定向，没有歌时不打开。
+// 播放器面板「開啟正在播放的專輯 / 歌手」的本地入口：解析規則與宿主的巢狀開啟同一份（core/shared/localCatalogLinks），
+// 跟隨合併重定向，沒有歌時不開啟。
 
 const t = ((key: string) => key) as unknown as TFunction;
 const entity = (id: string, kind: 'artist' | 'album', displayName: string, mergedInto?: string): LocalLibraryEntity => ({

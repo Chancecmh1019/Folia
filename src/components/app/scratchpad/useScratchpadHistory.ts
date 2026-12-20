@@ -7,17 +7,17 @@ import { getPlaybackSongKey } from '../../../utils/appPlaybackGuards';
 import { mergeRecentPlays } from './historyDays';
 
 // src/components/app/scratchpad/useScratchpadHistory.ts
-// 速记簿「播放历史」页的数据：每个在线平台按它此刻登录的账户（没有账户的平台是空账户）、本地文件、此刻连着的
-// Navidrome（服务器上的那个用户）各读最近七天的播放记录，合成一条。和录的时候是同一个账户键（useRecentPlaysRecorder）。
-// 放了一首、换了账户、平台增减或切换状态时重读（换了 Navidrome 服务器没有通知，下一首播放时跟上）。
-// 只用于匹配和停用了的音源（Folium 2.0 方案 §5.3）也读：不读它的账号，按本机存过的它的每个账户各读一份，歌留在历史里、
-// 标「音源未启用」。
-// 平台列表经 omni 读（界面层不碰 provider 注册表，Dedicatus D110 守着）。
+// 速記簿「播放歷史」頁的資料：每個線上平臺按它此刻登入的賬戶（沒有賬戶的平臺是空賬戶）、本地檔案、此刻連著的
+// Navidrome（伺服器上的那個使用者）各讀最近七天的播放記錄，合成一條。和錄的時候是同一個賬戶鍵（useRecentPlaysRecorder）。
+// 放了一首、換了賬戶、平臺增減或切換狀態時重讀（換了 Navidrome 伺服器沒有通知，下一首播放時跟上）。
+// 只用於匹配和停用了的音源（Folium 2.0 方案 §5.3）也讀：不讀它的賬號，按本機存過的它的每個賬戶各讀一份，歌留在歷史裡、
+// 標「音源未啟用」。
+// 平臺列表經 omni 讀（介面層不碰 provider 登入檔，Dedicatus D110 守著）。
 
 const subscribeProviders = (listener: () => void) => omni.subscribeProviders(listener);
 const providerRegistryVersion = () => omni.getProviderRegistryVersion();
 
-/** 此刻播放历史读的那几份记录：每个在线平台此刻的账户、本地文件、此刻连着的 Navidrome 用户。删除记录也只删这几份里的。 */
+/** 此刻播放歷史讀的那幾份記錄：每個線上平臺此刻的賬戶、本地檔案、此刻連著的 Navidrome 使用者。刪除記錄也只刪這幾份裡的。 */
 export const historyScopes = (): PlayScope[] => {
     const navidromeAccount = navidromePlayAccount(getNavidromeConfig());
     return [
@@ -33,14 +33,14 @@ export const historyScopes = (): PlayScope[] => {
 };
 
 export const useScratchpadHistory = (): RecentPlay[] => {
-    // 记录变了只是通知（watchRecentPlays），读取在下面的 useMemo 里：用一个计数让它重算。
+    // 記錄變了只是通知（watchRecentPlays），讀取在下面的 useMemo 裡：用一個計數讓它重算。
     const [version, setVersion] = useState(0);
     useEffect(() => watchRecentPlays(() => setVersion(current => current + 1)), []);
     const registryVersion = useSyncExternalStore(subscribeProviders, providerRegistryVersion);
-    // 平台摘要里的 user 来自账户 store：换了账户也重读。
+    // 平臺摘要裡的 user 來自賬戶 store：換了賬戶也重讀。
     const accounts = useOnlineProviderAccountStore(state => state.accounts);
     return useMemo(() => {
-        // version、registryVersion、accounts 不在式子里，只在依赖里：它们一变就重读。
+        // version、registryVersion、accounts 不在式子裡，只在依賴裡：它們一變就重讀。
         const lists = historyScopes().map(recentPlayRecordsOf);
         return mergeRecentPlays(lists, play => getPlaybackSongKey(play.song));
     }, [accounts, registryVersion, version]);

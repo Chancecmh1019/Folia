@@ -7,12 +7,12 @@ import type { CollectionMutationSnapshot } from '../../core/collection/mutations
 import { resolveCollectionSyncCounts } from '../../core/collection/collectionProgress';
 
 // src/library/suites/tui/LibraryTuiHeader.tsx
-// TUI 的状态栏：返回、集合名（改名后显示新名字）、订阅星标、来源、加载进度（中断时可续传）、重新拉取、
-// 改名 / 删除集合，每日推荐的日期，以及当前筛选。变更类的按钮只在 suite 声明了、且变更控制器说这个集合
-// 支持时出现（调用方算好 show* 传进来），进行中的状态读控制器快照。
-// 文案沿用网格已有的 playlist.* / options.* / home.* 条目，两个 renderer 对同一状态说同一句话。
+// TUI 的狀態列：返回、集合名（改名後顯示新名字）、訂閱星標、來源、載入進度（中斷時可續傳）、重新拉取、
+// 改名 / 刪除集合，每日推薦的日期，以及當前篩選。變更類的按鈕只在 suite 聲明瞭、且變更控制器說這個集合
+// 支援時出現（呼叫方算好 show* 傳進來），進行中的狀態讀控制器快照。
+// 文案沿用網格已有的 playlist.* / options.* / home.* 條目，兩個 renderer 對同一狀態說同一句話。
 
-/** 变更控制器在状态栏上的那部分：显示与否由调用方按「声明 ∩ 能力」决定。 */
+/** 變更控制器在狀態列上的那部分：顯示與否由呼叫方按「宣告 ∩ 能力」決定。 */
 export type LibraryTuiHeaderMutations = {
     snapshot: CollectionMutationSnapshot;
     showSubscribe: boolean;
@@ -27,7 +27,7 @@ export type LibraryTuiHeaderMutations = {
 
 type LibraryTuiHeaderProps = {
     collection: LibraryCollectionDescriptor;
-    /** 显示的名字：改名成功、宿主描述还没跟上时是新名字。 */
+    /** 顯示的名字：改名成功、宿主描述還沒跟上時是新名字。 */
     title: string;
     snapshot: CollectionResourceSnapshot | null;
     mutations: LibraryTuiHeaderMutations;

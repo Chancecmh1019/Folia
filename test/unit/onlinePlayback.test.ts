@@ -463,6 +463,8 @@ describe('online QQ lyric candidate plumbing', () => {
             automaticSourceMode: 'qq-only', preferredSource: 'qq',
         }));
 
+        expect(callbacks.onLyrics).toHaveBeenCalledWith(null);
+        expect(callbacks.onLyrics).not.toHaveBeenCalledWith(lyrics);
         autoMatchMock.mockClear();
         loadLyricsStateMock.mockResolvedValue({ lyricsSource: 'imported', importedLyrics: lyrics });
         await loadOnlineSongLyrics(song, null, null, callbacks);

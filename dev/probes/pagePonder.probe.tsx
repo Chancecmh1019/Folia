@@ -7,7 +7,7 @@ import { usePonderStore } from '../../src/stores/usePonderStore';
 import { useLibrarySuiteStore } from '../../src/library/core/suite/useLibrarySuiteStore';
 import type { ProbeDefinition } from './definition';
 
-// dev/probes/pagePonder.probe.tsx：首页/集合/歌手真实 suite 页面上的教程解析与长按入口探针。
+// dev/probes/pagePonder.probe.tsx：首頁/集合/歌手真實 suite 頁面上的教程解析與長按入口探針。
 
 declare global {
     interface Window {
@@ -35,7 +35,7 @@ const PagePonderProbe: React.FC<{ home?: boolean }> = ({ home = false }) => {
             open: openCurrentPagePonder,
             session: () => usePonderStore.getState().session?.targetId ?? null,
             close: () => usePonderStore.getState().closePonder(),
-            // 失效的 suite 选择同样由真实 registry 回退，教程应跟实际画出来的 grid 走。
+            // 失效的 suite 選擇同樣由真實 registry 回退，教程應跟實際畫出來的 grid 走。
             fallback: () => useLibrarySuiteStore.getState().setSuite('probe-missing-suite'),
         };
         return () => { delete window.__pagePonderProbe; };

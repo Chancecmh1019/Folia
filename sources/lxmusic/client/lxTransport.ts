@@ -1,22 +1,22 @@
 import type { FoliumSourceError, FoliumSourceErrorCode, FoliumSourceErrorDetails } from '@folia/folium';
 
 // sources/lxmusic/client/lxTransport.ts
-// 洛雪音源到 main 入口的调用（folium.rpc）：main 入口每个调用回 { ok: true, data } 或 { ok: false, code, message }，
-// 这里把失败换成宿主读的错误（folium.sources.error），并记着脚本库的状态（有没有脚本、搜哪家平台）。
+// 洛雪音源到 main 入口的呼叫（folium.rpc）：main 入口每個呼叫回 { ok: true, data } 或 { ok: false, code, message }，
+// 這裡把失敗換成宿主讀的錯誤（folium.sources.error），並記著指令碼庫的狀態（有沒有指令碼、搜哪家平臺）。
 
-/** main 入口答的脚本库状态。 */
+/** main 入口答的指令碼庫狀態。 */
 export interface LxState {
     scripts: Array<{ id: string; name: string; version: string; author: string; fileName: string; platforms: string[] }>;
     activeId: string | null;
-    /** 当前搜的平台键；没有脚本时是 null。 */
+    /** 當前搜的平臺鍵；沒有指令碼時是 null。 */
     platform: string | null;
-    /** 当前脚本支持的平台键。 */
+    /** 當前指令碼支援的平臺鍵。 */
     platforms: string[];
 }
 
 type RpcResult<T> = { ok: true; data: T } | { ok: false; code: string; message: string };
 
-/** 导入脚本失败时 main 入口给的原因（`import:<原因>` 的后半截）。 */
+/** 匯入指令碼失敗時 main 入口給的原因（`import:<原因>` 的後半截）。 */
 export class LxImportFailed extends Error {
     readonly reason: string;
     constructor(reason: string, message: string) {
@@ -31,7 +31,7 @@ export interface LxTransportEnv {
     error(code: FoliumSourceErrorCode, message: string, details?: FoliumSourceErrorDetails): FoliumSourceError;
 }
 
-// main 入口的失败码 → 宿主的错误码。脚本没给出地址、给的地址被出口拦了，都是「这首歌放不了」。
+// main 入口的失敗碼 → 宿主的錯誤碼。指令碼沒給出地址、給的地址被出口攔了，都是「這首歌放不了」。
 const CODES: Record<string, FoliumSourceErrorCode> = {
     network: 'network',
     'invalid-response': 'invalid-response',
@@ -42,7 +42,7 @@ const CODES: Record<string, FoliumSourceErrorCode> = {
 };
 
 export interface LxTransport {
-    /** 调 main 入口；失败抛宿主的错误。 */
+    /** 調 main 入口；失敗拋宿主的錯誤。 */
     request<T>(name: string, ...args: unknown[]): Promise<T>;
 }
 

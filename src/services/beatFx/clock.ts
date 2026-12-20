@@ -1,7 +1,7 @@
 import type { BeatAccents } from '../analysis/beatAccents';
 
 // src/services/beatFx/clock.ts
-// Pure beat clock for the beat FX (Sonnet 智能动感模式): walks a sorted beat/downbeat event list against the
+// Pure beat clock for the beat FX (Sonnet 智慧動感模式): walks a sorted beat/downbeat event list against the
 // heard playback time and produces two decaying impact envelopes. No React, no MotionValues - the
 // caller owns the frame loop and writes the envelopes wherever it needs them.
 //
@@ -45,7 +45,7 @@ export const resolveBeatFxAccentGain = (
 /** Envelope shape, from the approved Sonnet mockup; both envelopes peak at 1. */
 // Beats decay in 160 ms (mockup: 300) so each one lands as a separate jump at ~160 BPM instead of
 // overlapping the next, and peak at full strength (mockup: 0.75) so the regular beat is clearly felt.
-// How strong that is on screen is each visualizer's setting (Sonnet: 轻拍 / 重拍强度), not the clock's.
+// How strong that is on screen is each visualizer's setting (Sonnet: 輕拍 / 重拍強度), not the clock's.
 export const BEAT_FX_BEAT_DECAY_MS = 160;
 export const BEAT_FX_DOWNBEAT_DECAY_MS = 200;
 /** A jump in heard time larger than this (or any backwards step) is treated as a seek. */

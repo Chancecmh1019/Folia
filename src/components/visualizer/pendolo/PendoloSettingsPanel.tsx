@@ -9,10 +9,10 @@ import { PENDOLO_HUB_VIEW_BACK_MAX, PENDOLO_HUB_VIEW_BACK_MIN, PENDOLO_HUB_VIEW_
 // src/components/visualizer/pendolo/PendoloSettingsPanel.tsx
 // Owns Pendolo-specific tuning controls, drawn as groups of the settings kit.
 const PENDOLO_GROUP: SettingsGroupDef = { id: 'vis-pendolo', titleKey: 'options.pendoloSettings' };
-// 渲染（#929）：齿轮画布的分辨率与抗锯齿（WebGL 的 MSAA），默认跟随全局
+// 渲染（#929）：齒輪畫布的解析度與抗鋸齒（WebGL 的 MSAA），預設跟隨全域性
 const PENDOLO_RENDER_GROUP: SettingsGroupDef = { id: 'vis-pendolo-render', titleKey: 'options.lyricRenderSection' };
-// 「时计参数」标题栏的三个预设，和默认放在一起。都在默认值上只改各自那几项，点完总是同一套参数。
-// 预设 1：表盘往前倾、分层视差拉满，轮盘放大、往右挪
+// 「時計引數」標題欄的三個預設，和預設放在一起。都在預設值上只改各自那幾項，點完總是同一套引數。
+// 預設 1：錶盤往前傾、分層視差拉滿，輪盤放大、往右挪
 const PENDOLO_PRESET_TILT_FORWARD: Partial<PendoloTuning> = {
     arcRadius: 0.5,
     wheelCenterX: 0.3,
@@ -21,7 +21,7 @@ const PENDOLO_PRESET_TILT_FORWARD: Partial<PendoloTuning> = {
     tiltAxisDeg: -10,
     parallaxDepth: 2,
 };
-// 预设 2：表盘往后倾、侧向转开，加分层视差，轮盘放大、往右挪
+// 預設 2：錶盤往後傾、側向轉開，加分層視差，輪盤放大、往右挪
 const PENDOLO_PRESET_TILT: Partial<PendoloTuning> = {
     arcRadius: 0.5,
     wheelCenterX: 0.3,
@@ -29,7 +29,7 @@ const PENDOLO_PRESET_TILT: Partial<PendoloTuning> = {
     tiltAxisDeg: 66,
     parallaxDepth: 1.65,
 };
-// 预设 3：轮心视角，相机在轮心后上方顺着刻度针看，歌词立起来
+// 預設 3：輪心視角，相機在輪心後上方順著刻度針看，歌詞立起來
 const PENDOLO_PRESET_HUB_VIEW: Partial<PendoloTuning> = {
     hubView: true,
     hubViewHeight: 1.4,
@@ -48,15 +48,15 @@ const PendoloSettingsPanel: React.FC<VisualizerSettingsPanelProps<PendoloTuning>
     const drag = { onDragStart: onSliderPointerDown, onDragEnd: onSliderCommit };
     const render = resolvedTuning.render ?? DEFAULT_PENDOLO_TUNING.render;
     const mirrored = resolvedTuning.mirrorLayout === true;
-    // 轮心视角代替倾斜：开着时藏起倾斜的两个滑块，换成相机高度
+    // 輪心視角代替傾斜：開著時藏起傾斜的兩個滑塊，換成相機高度
     const hubView = resolvedTuning.hubView === true;
-    // 「时计参数」这一组的恢复默认：只还原这一组的项，渲染（分辨率与抗锯齿）那一组不动
+    // 「時計引數」這一組的恢復預設：只還原這一組的項，渲染（解析度與抗鋸齒）那一組不動
     const groupKeys = (Object.keys(DEFAULT_PENDOLO_TUNING) as (keyof PendoloTuning)[])
         .filter(key => key !== 'render');
     const groupDefaults = Object.fromEntries(
         groupKeys.map(key => [key, DEFAULT_PENDOLO_TUNING[key]]),
     ) as Partial<PendoloTuning>;
-    // 这一组现在是不是正好等于某一套（默认或预设）：是的话那个按钮变灰。滑块拖出来的小数有浮点误差，数值按容差比
+    // 這一組現在是不是正好等於某一套（預設或預設）：是的話那個按鈕變灰。滑塊拖出來的小數有浮點誤差，數值按容差比
     const matchesGroup = (target: Partial<PendoloTuning>) => groupKeys.every((key) => {
         const value = resolvedTuning[key] ?? DEFAULT_PENDOLO_TUNING[key];
         const expected = target[key];
@@ -64,7 +64,7 @@ const PendoloSettingsPanel: React.FC<VisualizerSettingsPanelProps<PendoloTuning>
             ? Math.abs(value - expected) < 1e-6
             : value === expected;
     });
-    // 预设只换视角和轮盘，左右镜像保持用户现在的选择；默认才连镜像一起还原
+    // 預設只換視角和輪盤，左右映象保持使用者現在的選擇；預設才連映象一起還原
     const presetBase = { ...groupDefaults, mirrorLayout: mirrored };
     const presetTiltForward = { ...presetBase, ...PENDOLO_PRESET_TILT_FORWARD };
     const presetTilt = { ...presetBase, ...PENDOLO_PRESET_TILT };

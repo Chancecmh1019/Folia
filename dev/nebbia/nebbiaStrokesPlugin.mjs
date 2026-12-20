@@ -4,22 +4,22 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // dev/nebbia/nebbiaStrokesPlugin.mjs
-// 构建时生成雾笺的笔顺数据 nebbia-strokes.json（运行时由 src/components/visualizer/nebbia/nebbiaStrokes.ts 读）：
-// 从钉死 commit 的 AnimCJK 下载 graphics 数据，抽出每个字的笔画中线，和 AnimCJK 的授权文本一起输出到构建产物根目录。
-// 用到的 graphics 文本文件按 AnimCJK 的 COPYING 只有 Arphic Public License（可选 LGPL 的只是假名等 SVG），不进仓库，每次构建现下（有缓存）。
-// 下载失败只警告、不让构建失败：没有这个文件时运行时退回字体骨架追踪。设 FOLIA_NEBBIA_STROKES=off 跳过。
+// 建置時生成霧箋的筆順資料 nebbia-strokes.json（執行時由 src/components/visualizer/nebbia/nebbiaStrokes.ts 讀）：
+// 從釘死 commit 的 AnimCJK 下載 graphics 資料，抽出每個字的筆畫中線，和 AnimCJK 的授權文本一起輸出到建置產物根目錄。
+// 用到的 graphics 文本檔案按 AnimCJK 的 COPYING 只有 Arphic Public License（可選 LGPL 的只是假名等 SVG），不進儲存庫，每次建置現下（有快取）。
+// 下載失敗只警告、不讓建置失敗：沒有這個檔案時執行時退回字型骨架追蹤。設 FOLIA_NEBBIA_STROKES=off 跳過。
 
 const ANIMCJK_COMMIT = '99dba566b92daf45ae20d05e6c91d3f68d8619f2';
 const ANIMCJK_RAW = `https://raw.githubusercontent.com/parsimonhi/animCJK/${ANIMCJK_COMMIT}`;
 
-// 顺序就是优先级：假名 → 简体中文 → 日文汉字（中文按简体笔顺，日文独有的字形再用日文数据补）
+// 順序就是優先順序：假名 → 簡體中文 → 日文漢字（中文按簡體筆順，日文獨有的字形再用日文資料補）
 const GRAPHICS = [
     { file: 'graphicsJaKana.txt', sha256: '3f61aee523e2cf95e76240b760234a1c6c437d4e9308dca88723178dd8bdb61c' },
     { file: 'graphicsZhHans.txt', sha256: '3bb2150fe12edc7d82e18df0044c3e942aca6b8f399f8fd17aa0eee5197cbd62' },
     { file: 'graphicsJa.txt', sha256: '3b2d95465152fb2a7e108774219e969c43af14f1e51e66498bc96522a674cfeb' },
 ];
 
-// 随数据一起分发的授权文本：AnimCJK 的 COPYING、Arphic Public License 原文
+// 隨資料一起分發的授權文本：AnimCJK 的 COPYING、Arphic Public License 原文
 const LICENSES = [
     { file: 'licenses/COPYING.txt', out: 'COPYING.txt', sha256: '19baa5148c9709776a95d78bf451a909086d7eb424b548c044c70fc1bf8330f2' },
     { file: 'licenses/APL/english/ARPHICPL.TXT', out: 'ARPHICPL.TXT', sha256: '3a5e90c0957524a89e48203febcd4492ca4393678abaa7e5b4d70f3ff32b386d' },
@@ -28,14 +28,14 @@ const LICENSES = [
 export const STROKES_FILE = 'nebbia-strokes.json';
 export const LICENSE_DIR = 'licenses/nebbia-strokes';
 
-// 改了生成方式就加一（旧缓存作废），同时把 CHANGED_ON 改成那天：APL 第 2(a) 条要写明怎么改、什么时候改的
+// 改了生成方式就加一（舊快取作廢），同時把 CHANGED_ON 改成那天：APL 第 2(a) 條要寫明怎麼改、什麼時候改的
 const FORMAT_VERSION = 2;
 const CHANGED_ON = '2026-10-30';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CACHE_DIR = path.join(ROOT, 'node_modules', '.cache', 'folia-nebbia-strokes', `${ANIMCJK_COMMIT.slice(0, 12)}-v${FORMAT_VERSION}`);
 const DOWNLOAD_TIMEOUT_MS = 180_000;
 
-// 写进 JSON 自己（' notice' 键，运行时只按单个字查，碰不到它）和 licenses/nebbia-strokes/NOTICE.txt
+// 寫進 JSON 自己（' notice' 鍵，執行時只按單個字查，碰不到它）和 licenses/nebbia-strokes/NOTICE.txt
 export const CHANGE_NOTICE = `Modified on ${CHANGED_ON} by the Folia project from AnimCJK `
     + `<https://github.com/parsimonhi/animCJK> commit ${ANIMCJK_COMMIT} (graphicsJaKana.txt, graphicsZhHans.txt, graphicsJa.txt): `
     + 'only the "medians" of each character are kept, outlines and other fields are dropped; y is flipped to point down '
@@ -59,7 +59,7 @@ files is dev/nebbia/nebbiaStrokesPlugin.mjs in the Folia repository
 
 const sha256 = (buffer) => createHash('sha256').update(buffer).digest('hex');
 
-/** 下载 AnimCJK 的一个文件并核对 sha256；不对就抛错，不用错的数据。 */
+/** 下載 AnimCJK 的一個檔案並核對 sha256；不對就拋錯，不用錯的資料。 */
 const fetchPinned = async ({ file, sha256: expected }) => {
     const response = await fetch(`${ANIMCJK_RAW}/${file}`, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) });
     if (!response.ok) throw new Error(`下载 ${file} 失败：HTTP ${response.status}`);
@@ -70,7 +70,7 @@ const fetchPinned = async ({ file, sha256: expected }) => {
 };
 
 /**
- * 把 graphics 文件（每行一个字的 JSON）合成 { 字: 笔画中线[] }。
+ * 把 graphics 檔案（每行一個字的 JSON）合成 { 字: 筆畫中線[] }。
  * @param {string[]} graphicsTexts
  * @returns {Record<string, [number, number][][]>}
  */
@@ -82,7 +82,7 @@ export const buildStrokeData = (graphicsTexts) => {
             if (!line.trim()) continue;
             const entry = JSON.parse(line);
             if (out[entry.character]) continue;
-            // 假名数据里有落在 1024 方格外的辅助笔画（动画裁切用），丢掉
+            // 假名資料裡有落在 1024 方格外的輔助筆畫（動畫裁切用），丟掉
             out[entry.character] = entry.medians
                 .map(median => median.map(([x, y]) => [x, 900 - y]))
                 .filter(median => median.every(([x, y]) => x > -20 && x < 1044 && y > -20 && y < 1044));
@@ -91,14 +91,14 @@ export const buildStrokeData = (graphicsTexts) => {
     return out;
 };
 
-/** 写缓存：先写临时文件再改名，写到一半被打断不会留下半个文件。 */
+/** 寫快取：先寫臨時檔案再改名，寫到一半被打斷不會留下半個檔案。 */
 const writeAtomic = async (file, buffer) => {
     const temporary = `${file}.${process.pid}.tmp`;
     await fs.writeFile(temporary, buffer);
     await fs.rename(temporary, file);
 };
 
-/** 读一份缓存：缺文件或 JSON 坏了（写到一半被打断等）返回 null，由调用方整份重新生成。 */
+/** 讀一份快取：缺檔案或 JSON 壞了（寫到一半被打斷等）返回 null，由呼叫方整份重新生成。 */
 export const readCache = async (dir) => {
     try {
         const licenses = [];
@@ -109,7 +109,7 @@ export const readCache = async (dir) => {
     }
 };
 
-/** 下载并生成笔画中线和授权文本，缓存在 CACHE_DIR；缓存读得通就不再下载。 */
+/** 下載並生成筆畫中線和授權文本，快取在 CACHE_DIR；快取讀得通就不再下載。 */
 const loadSources = async () => {
     const cached = await readCache(CACHE_DIR);
     if (cached) return cached;
@@ -126,7 +126,7 @@ const loadSources = async () => {
 };
 
 /**
- * 产物里的文件：{ 路径: 内容 }。说明文字每次从常量生成，不进缓存；JSON 自己带 ' notice'（APL 第 2(a) 条）。
+ * 產物裡的檔案：{ 路徑: 內容 }。說明文字每次從常量生成，不進快取；JSON 自己帶 ' notice'（APL 第 2(a) 條）。
  * @param {{ strokes: Record<string, unknown>, licenses: [string, Buffer][] }} sources
  */
 export const bundleFiles = ({ strokes, licenses }) => new Map([
@@ -159,13 +159,13 @@ export function nebbiaStrokesPlugin() {
     return {
         name: 'nebbia-strokes',
         configureServer(server) {
-            // 开发时按需生成：第一次请求这个文件（打开雾笺）时才下载
+            // 開發時按需生成：第一次請求這個檔案（開啟霧箋）時才下載
             server.middlewares.use(async (req, res, next) => {
                 const url = (req.url ?? '').split('?')[0];
-                // Electron 构建的 base 是 ./，开发服务器上仍从根路径取
+                // Electron 建置的 base 是 ./，開發伺服器上仍從根路徑取
                 const base = server.config.base.startsWith('/') ? server.config.base.replace(/\/?$/, '/') : '/';
                 if (!url.startsWith(base) || disabled()) return next();
-                // 这几个文件名都是 ASCII，按原样比，不解码（坏的百分号编码会让 decodeURIComponent 抛错）
+                // 這幾個檔名都是 ASCII，按原樣比，不解碼（壞的百分號編碼會讓 decodeURIComponent 拋錯）
                 const name = url.slice(base.length);
                 if (name !== STROKES_FILE && !name.startsWith(`${LICENSE_DIR}/`)) return next();
                 try {

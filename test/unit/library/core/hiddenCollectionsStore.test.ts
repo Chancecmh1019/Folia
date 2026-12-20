@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/library/core/hiddenCollectionsStore.test.ts
-// 隐藏项 store：沿用 localStorage `hidden_grid_playlists` 与它的格式（Record<scope, id[]>），
-// 旧数据原样读出；切换写回同一格式（取消隐藏留空数组）；没变化不写；存储坏了退回空表。
+// 隱藏項 store：沿用 localStorage `hidden_grid_playlists` 與它的格式（Record<scope, id[]>），
+// 舊資料原樣讀出；切換寫回同一格式（取消隱藏留空陣列）；沒變化不寫；儲存壞了退回空表。
 
 const STORAGE_KEY = 'hidden_grid_playlists';
 

@@ -1,10 +1,10 @@
 // .github/scripts/triage/lib/breaker.mjs
-// LLM 额度熔断判定。每个 issue 是独立的 workflow 运行，单次运行内的预算挡不住 spam，
-// 所以判定依据是跨运行的仓库实时计数（由 io 层通过 search API 查好再传进来）。
+// LLM 額度熔斷判定。每個 issue 是獨立的 workflow 執行，單次執行內的預算擋不住 spam，
+// 所以判定依據是跨執行的儲存庫即時計數（由 io 層通過 search API 查好再傳進來）。
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// 计数都包含当前这条 issue。返回 { tripped, scope: 'global'|'author'|'manual'|null, reasons, windowKey }。
+// 計數都包含當前這條 issue。返回 { tripped, scope: 'global'|'author'|'manual'|null, reasons, windowKey }。
 export function evaluateBreaker({ counts, authorCreatedAt, manualRunsLastDay = 0, isManual = false, now }, config) {
     const limits = config.breaker;
     const reasons = [];

@@ -2,7 +2,7 @@ import { type PrepareOptions } from '@chenglou/pretext';
 import { type VisualizerPreheatWindow } from '../runtime';
 
 // src/components/visualizer/cappella/cappellaConstants.ts
-// Cappella 的布局与时序常量：可见消息上限、头像网格、预热窗口、气泡测量参数、逐字淡入时长。
+// Cappella 的佈局與時序常量：可見訊息上限、頭像網格、預熱視窗、氣泡測量引數、逐字淡入時長。
 
 export const SHORT_LINE_CHAR_LIMIT = 12;
 export const MAX_VISIBLE_MESSAGES = 20;
@@ -14,8 +14,8 @@ export const CAPPELLA_PREHEAT_WINDOW: VisualizerPreheatWindow = {
     maxLead: 1.1,
 };
 export const CAPPELLA_LAYOUT_CACHE_LIMIT = 32;
-// 气泡宽度动画约 0.2s。气泡尺寸使用提前后的时间轴，
-// 让横向扩展先于字符出现启动，避免临界换行时字符短暂掉到下一行。
+// 氣泡寬度動畫約 0.2s。氣泡尺寸使用提前後的時間軸，
+// 讓橫向擴充套件先於字元出現啟動，避免臨界換行時字元短暫掉到下一行。
 export const CAPPELLA_WIDTH_LOOKAHEAD_SECONDS = 0.2;
 export const CAPPELLA_BUBBLE_TEXT_OPTIONS = { whiteSpace: 'pre-wrap' } satisfies PrepareOptions;
 export const CAPPELLA_BUBBLE_FONT_WEIGHT = 400;

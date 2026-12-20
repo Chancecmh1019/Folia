@@ -6,12 +6,12 @@ import { requestQqSongDetail } from './qqSongDetail';
 import { hasUsableQqSession, requestQq } from './qqTransport';
 
 // sources/qq/core/qqMutations.ts
-// QQ 音乐的写入：往自建歌单加歌删歌、收藏歌单，以及查询收藏状态（qq-music-api 3.3.0）；红心与收藏专辑（3.3.1）。
-// 写入只送一次、不自动重试；后端回错误时结果可能已经生效，交给调用方重新读歌单确认，这里不重发。
+// QQ 音樂的寫入：往自建歌單加歌刪歌、收藏歌單，以及查詢收藏狀態（qq-music-api 3.3.0）；紅心與收藏專輯（3.3.1）。
+// 寫入只送一次、不自動重試；後端回錯誤時結果可能已經生效，交給呼叫方重新讀歌單確認，這裡不重發。
 
-// 后端只接受目录号 1–199、没有系统类型标记的自建歌单；「我喜欢」是 201，走红心接口。
+// 後端只接受目錄號 1–199、沒有系統型別標記的自建歌單；「我喜歡」是 201，走紅心介面。
 const QQ_MAX_NORMAL_DIR_ID = 199;
-// 一次写入最多 100 首。
+// 一次寫入最多 100 首。
 const QQ_TRACKS_PER_WRITE = 100;
 
 const positiveInteger = (value: unknown): number | null => {
@@ -25,25 +25,25 @@ const playlistTid = (playlist: string | FoliumSourceCollection): number | null =
         : positiveInteger(playlist)
 );
 
-/** 能不能往这个歌单里加歌删歌：本人的、普通目录、带得出 tid 的歌单。收藏的、「我喜欢」和系统目录都不行。 */
+/** 能不能往這個歌單里加歌刪歌：本人的、普通目錄、帶得出 tid 的歌單。收藏的、「我喜歡」和系統目錄都不行。 */
 export const canEditQqPlaylistTracks = (playlist: FoliumSourceCollection): boolean => {
     if (playlist.type !== 'playlist' || playlist.isLiked) return false;
     const data = playlist.data;
     if (data?.owned !== true) return false;
     const dirId = Number(data.dirId);
-    // 与后端同一条判定：没有类型标记，或标记正好是数字 0。
+    // 與後端同一條判定：沒有型別標記，或標記正好是數字 0。
     const dirType = data.dirType;
     return Number.isInteger(dirId) && dirId >= 1 && dirId <= QQ_MAX_NORMAL_DIR_ID
         && (dirType === undefined || dirType === 0)
-        // 只认上游给的 tid：没有 tid 的自建条目正规化时 id 会退成 dirId，拿它去写只会被后端拒收。
+        // 只認上游給的 tid：沒有 tid 的自建條目正規化時 id 會退成 dirId，拿它去寫只會被後端拒收。
         && positiveInteger(data.tid) !== null;
 };
 
 const qqSongMidOf = (song: string | FoliumSourceSong): string => (typeof song === 'object' ? songMidOf(song) : '');
 
 /**
- * 写入要的是数字歌曲 id（songId），歌单与曲库里的歌正规化时都存了它。只有 songmid 的歌（老缓存、个别搜索结果）
- * 补查一次歌曲详情取回 id；仍拿不到就报错，不拿 songmid 去猜。
+ * 寫入要的是數字歌曲 id（songId），歌單與曲庫裡的歌正規化時都存了它。只有 songmid 的歌（老快取、個別搜尋結果）
+ * 補查一次歌曲詳情取回 id；仍拿不到就報錯，不拿 songmid 去猜。
  */
 const resolveQqSongId = async (song: string | FoliumSourceSong): Promise<number> => {
     if (typeof song !== 'object') {
@@ -60,7 +60,7 @@ const resolveQqSongId = async (song: string | FoliumSourceSong): Promise<number>
     throw qqError('invalid-response', 'QQ song has no numeric song id for a playlist write');
 };
 
-/** 没有改动时，读回的结果是不是已经是用户要的样子（加歌：都在；删歌：都不在）。 */
+/** 沒有改動時，讀回的結果是不是已經是使用者要的樣子（加歌：都在；刪歌：都不在）。 */
 const alreadyApplied = (operation: 'add' | 'del', response: any): boolean => {
     const status = response?.verification?.status;
     return operation === 'add' ? status === 'present' : status === 'absent';
@@ -74,14 +74,14 @@ const updatePlaylistTracks: NonNullable<FoliumSourceMutations['updatePlaylistTra
     if (tid === null) throw qqError('invalid-response', 'QQ playlist has no tid');
     if (tracks.length === 0) return;
 
-    // `type: 0` 是调用方明确确认的普通曲库歌曲；Folia 里能加进歌单的 QQ 歌都来自曲库，不沿用读取条目里的 type。
+    // `type: 0` 是呼叫方明確確認的普通曲庫歌曲；Folia 裡能加進歌單的 QQ 歌都來自曲庫，不沿用讀取條目裡的 type。
     const songIds = [...new Set(await Promise.all(tracks.map(resolveQqSongId)))];
     for (let start = 0; start < songIds.length; start += QQ_TRACKS_PER_WRITE) {
         const songs = songIds.slice(start, start + QQ_TRACKS_PER_WRITE).map(id => ({ id, type: 0 }));
         const response = await requestQq<any>('user_playlist_tracks', {}, { tid: String(tid), op: operation, songs });
-        // changed:false 是上游明说这次没有改动。3.3.1 起后端会读回歌单说明这批歌现在在不在：加歌时都在、删歌时都不在，
-        // 就是用户要的结果，算成功；其余（方向不对、读不出来、旧后端没有这个字段）不当成功，
-        // 免得界面说「已更新」或把没删掉的歌从列表里拿掉。
+        // changed:false 是上游明說這次沒有改動。3.3.1 起後端會讀回歌單說明這批歌現在在不在：加歌時都在、刪歌時都不在，
+        // 就是使用者要的結果，算成功；其餘（方向不對、讀不出來、舊後端沒有這個欄位）不當成功，
+        // 免得介面說「已更新」或把沒刪掉的歌從列表裡拿掉。
         if (response?.changed !== true && !alreadyApplied(operation, response)) {
             throw qqError('invalid-response', `QQMusicApi user_playlist_tracks reported no change (${operation})`,
                 response,
@@ -100,11 +100,11 @@ const subscribePlaylist: NonNullable<FoliumSourceMutations['subscribePlaylist']>
 };
 
 /**
- * 红心与取消红心。后端要数字 id 与 songmid 一起核对，type 0 是调用方确认的普通曲库歌曲；
- * 回包的 liked 对上才算成功。结果不明时后端回 502，写入可能已经生效，这里不重送。
+ * 紅心與取消紅心。後端要數字 id 與 songmid 一起核對，type 0 是呼叫方確認的普通曲庫歌曲；
+ * 回包的 liked 對上才算成功。結果不明時後端回 502，寫入可能已經生效，這裡不重送。
  */
 const likeSong: NonNullable<FoliumSourceMutations['likeSong']> = async (song, liked) => {
-    // 只认真的 songmid：没有 mid 的条目 id 会退成数字 id，送去只会被后端核对失败。
+    // 只認真的 songmid：沒有 mid 的條目 id 會退成數字 id，送去只會被後端核對失敗。
     const mid = typeof song === 'object' ? String(song.data?.songMid || song.lyricIds?.qq || '').trim() : '';
     if (!mid) throw qqError('invalid-response', 'QQ song has no songmid for a like write');
     const id = await resolveQqSongId(song);
@@ -114,7 +114,7 @@ const likeSong: NonNullable<FoliumSourceMutations['likeSong']> = async (song, li
     }
 };
 
-/** 收藏与取消收藏专辑，按专辑 mid 送；回包的 subscribed 对上才算成功，同样不重送。 */
+/** 收藏與取消收藏專輯，按專輯 mid 送；回包的 subscribed 對上才算成功，同樣不重送。 */
 const subscribeAlbum: NonNullable<FoliumSourceMutations['subscribeAlbum']> = async (id, subscribed) => {
     const albumMid = String(id ?? '').trim();
     if (!albumMid) throw qqError('invalid-response', 'QQ album has no mid for a subscription write');
@@ -125,8 +125,8 @@ const subscribeAlbum: NonNullable<FoliumSourceMutations['subscribeAlbum']> = asy
 };
 
 /**
- * 查收藏状态。没登录就是没收藏；后端明确回 `unknown` 时报错而不是回 false：查不出来就别报一个结论，
- * 收藏按钮的状态留空（界面按未收藏显示，点了只会去收藏，不会误取消）。
+ * 查收藏狀態。沒登入就是沒收藏；後端明確回 `unknown` 時報錯而不是回 false：查不出來就別報一個結論，
+ * 收藏按鈕的狀態留空（介面按未收藏顯示，點了只會去收藏，不會誤取消）。
  */
 export const getQqSubscriptionStatus = async (type: 'playlist' | 'album', id: string): Promise<boolean> => {
     if (!hasUsableQqSession()) return false;
@@ -141,15 +141,15 @@ export const getQqSubscriptionStatus = async (type: 'playlist' | 'album', id: st
 };
 
 /**
- * 建一张自己的空歌单（qq-music-api 3.3.3）。后端写一次、从自建清单读回才回成功，名称也是读回的；
- * 结果不明时回 502，可能已经建好了，这里不重送。
+ * 建一張自己的空歌單（qq-music-api 3.3.3）。後端寫一次、從自建清單讀回才回成功，名稱也是讀回的；
+ * 結果不明時回 502，可能已經建好了，這裡不重送。
  */
 const createPlaylist: NonNullable<FoliumSourceMutations['createPlaylist']> = async name => {
     const response = await requestQq<any>('user_playlist_create', {}, { name });
     if (positiveInteger(response?.tid) === null || positiveInteger(response?.dirId) === null) {
         throw qqError('invalid-response', 'QQMusicApi user_playlist_create returned no playlist', response);
     }
-    // 和自建清单里的条目同一个形状（有 dirName 就是自建的），读账号时也就是同一张。
+    // 和自建清單裡的條目同一個形狀（有 dirName 就是自建的），讀賬號時也就是同一張。
     return normalizeQqCollection({
         tid: response.tid,
         dirId: response.dirId,
@@ -161,7 +161,7 @@ const createPlaylist: NonNullable<FoliumSourceMutations['createPlaylist']> = asy
 export const qqMutations: FoliumSourceMutations = {
     canAddToPlaylist: canEditQqPlaylistTracks,
     canEditPlaylistTracks: canEditQqPlaylistTracks,
-    // 排行榜和电台（探索页的卡片）不是歌单，收藏不了。
+    // 排行榜和電臺（探索頁的卡片）不是歌單，收藏不了。
     canSubscribe: collection => qqListKindOf(collection) === null,
     createPlaylist,
     updatePlaylistTracks,

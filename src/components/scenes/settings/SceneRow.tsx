@@ -10,8 +10,8 @@ import SceneSettingsPanel from './SceneSettingsPanel';
 import { useSceneSettingsStore } from './useSceneSettingsStore';
 
 // src/components/scenes/settings/SceneRow.tsx
-// 播放面板外观区的「场景」一行：关（普通播放页）或名单里的一个场景；场景两种都允许时，下面一行是歌词、荧幕画面的来源开关。
-// 选了场景时还有一个「场景设置」，打开画质、场景自己的设置和座位图。名单里一个场景都没有时整行不出现。
+// 播放面板外觀區的「場景」一行：關（普通播放頁）或名單裡的一個場景；場景兩種都允許時，下面一行是歌詞、熒幕畫面的來源開關。
+// 選了場景時還有一個「場景設定」，開啟畫質、場景自己的設定和座點陣圖。名單裡一個場景都沒有時整行不出現。
 
 const NO_SCENE = 'none';
 

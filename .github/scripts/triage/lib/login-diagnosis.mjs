@@ -1,13 +1,13 @@
 // .github/scripts/triage/lib/login-diagnosis.mjs
-// 扫码登录诊断：从 issue 里取出 Folia 生成的诊断报告，按维护者维护的已知原因表（login-playbook.json）做确定性匹配，
-// 再与 LLM 的判断合并成一份写进 bot 状态的诊断结果。纯函数；LLM 调用在 io/run-issue.mjs。
+// 掃碼登入診斷：從 issue 裡取出 Folia 生成的診斷報告，按維護者維護的已知原因表（login-playbook.json）做確定性匹配，
+// 再與 LLM 的判斷合併成一份寫進 bot 狀態的診斷結果。純函式；LLM 呼叫在 io/run-issue.mjs。
 
 import { scrubCredentials, truncateHeadTail } from './sanitize.mjs';
 
 const REPORT_RE = /### Folia QR login diagnostics\s*```[^\n]*\n([\s\S]*?)```/g;
 const ID_RE = /^[a-z0-9-]+$/;
 
-// 校验已知原因表并预编译匹配规则；结构不对直接 throw，与 config.json 的处理一致。
+// 校驗已知原因表並預編譯匹配規則；結構不對直接 throw，與 config.json 的處理一致。
 export function validatePlaybook(playbook) {
     if (!playbook || typeof playbook !== 'object') throw new Error('login playbook: 不是对象');
     if (playbook.version !== 1) throw new Error(`login playbook: 不支持的 version ${playbook.version}`);
@@ -23,7 +23,7 @@ export function validatePlaybook(playbook) {
         if (!cause.title || !cause.symptoms || !Array.isArray(cause.steps) || cause.steps.length === 0) {
             throw new Error(`login playbook: ${cause.id} 缺少 title / symptoms / steps`);
         }
-        // match 每一项是一条正则，或一组必须同时命中的正则。
+        // match 每一項是一條正則，或一組必須同時命中的正則。
         cause.matchers = cause.match.map(item => (Array.isArray(item) ? item : [item]).map(source => new RegExp(source, 'im')));
     }
     return playbook;
@@ -31,7 +31,7 @@ export function validatePlaybook(playbook) {
 
 export const causeAppliesTo = (cause, provider) => cause.providers.length === 0 || cause.providers.includes(provider);
 
-// 取出 issue 正文与作者补充评论里的最后一份诊断报告（代码块内的原文）；没有就返回 null。
+// 取出 issue 正文與作者補充評論裡的最後一份診斷報告（程式碼塊內的原文）；沒有就返回 null。
 export function extractQrReport(texts) {
     let last = null;
     for (const text of texts) {
@@ -42,7 +42,7 @@ export function extractQrReport(texts) {
 
 export const stripQrReports = text => String(text ?? '').replace(REPORT_RE, '').replace(/### Folia QR login diagnostics/g, '');
 
-// 确定性匹配：返回命中的已知原因 id，按表内顺序。
+// 確定性匹配：返回命中的已知原因 id，按表內順序。
 export function matchPlaybook(report, provider, playbook) {
     return playbook.causes
         .filter(cause => causeAppliesTo(cause, provider))
@@ -50,7 +50,7 @@ export function matchPlaybook(report, provider, playbook) {
         .map(cause => cause.id);
 }
 
-// 送进 LLM 的报告：擦凭据、去掉调用栈行（只占 token，原因在上一行的错误原文里），再按头尾截断。
+// 送進 LLM 的報告：擦憑據、去掉呼叫棧行（只佔 token，原因在上一行的錯誤原文裡），再按頭尾截斷。
 export function reportForLlm(report, maxChars) {
     const compact = scrubCredentials(report)
         .split('\n')
@@ -60,8 +60,8 @@ export function reportForLlm(report, maxChars) {
     return truncateHeadTail(compact, head, maxChars - head);
 }
 
-// 合并规则命中与 LLM 判断，得到写进 bot 状态的诊断结果。
-// LLM 不可用时：报告没变就沿用上一次的 LLM 结论，否则只保留规则命中。返回 null 表示没有任何可说的内容。
+// 合併規則命中與 LLM 判斷，得到寫進 bot 狀態的診斷結果。
+// LLM 不可用時：報告沒變就沿用上一次的 LLM 結論，否則只保留規則命中。返回 null 表示沒有任何可說的內容。
 export function mergeDiagnosis({ reportHash, ruleCauses, llm, previous, playbook }) {
     const source = llm?.status === 'ok'
         ? { kind: 'llm', value: llm.value }

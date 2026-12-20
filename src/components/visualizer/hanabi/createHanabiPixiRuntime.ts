@@ -36,17 +36,17 @@ import { buildHanabiOverlay } from './overlay';
 import type { HanabiTextures, HanabiTuning, PixiModule } from './types';
 
 // src/components/visualizer/hanabi/createHanabiPixiRuntime.ts
-// 花火的 Pixi 运行时：建一次，换歌就地交接（pixiRuntimeHost.ts）。每帧只读 currentTime 这个 MotionValue，
-// 按 hanabiSceneFrames 决定画哪几个段落场景，场景缓存当前段 ±1（同绘光），一帧最多做一件贵的事
-// （建一个场景 / 备一个马上要出场的镜头 / 建片尾卡 / 销毁一个被换下的场景）。粒子纹理整个运行时共用（分辨率变了重画）。
-// 层级：夜空底 → 段落场景 → 片尾卡 → 画框。
-// 智能动感模式（hanabiBeatFx.ts）：节拍表装好、效果开着时，「随拍开花」把节拍表交给在画的场景，「随拍推镜」把拍的包络
-// 套在整个场景层上（以画面中心推近、左右轻摆）。静态模式下两个都不放。
-// 全屏辉光（hanabiScreenBloom.ts）：整体辉光 + 副歌辉光 × 副歌权重，挂在场景层上（夜空底与片尾卡不进），强度为 0 时摘掉。
-// 分辨率与抗锯齿（#929）：外壳把合出来的倍数与抗锯齿传进来；倍数就地改（同窗口缩放：渲染器立刻跟上，场景防抖重建），
-// 抗锯齿只能建上下文时定，变了由外壳重建运行时。
+// 花火的 Pixi 執行時：建一次，換歌就地交接（pixiRuntimeHost.ts）。每幀只讀 currentTime 這個 MotionValue，
+// 按 hanabiSceneFrames 決定畫哪幾個段落場景，場景快取當前段 ±1（同繪光），一幀最多做一件貴的事
+// （建一個場景 / 備一個馬上要出場的鏡頭 / 建片尾卡 / 銷燬一個被換下的場景）。粒子紋理整個執行時共用（解析度變了重畫）。
+// 層級：夜空底 → 段落場景 → 片尾卡 → 畫框。
+// 智慧動感模式（hanabiBeatFx.ts）：節拍表裝好、效果開著時，「隨拍開花」把節拍表交給在畫的場景，「隨拍推鏡」把拍的包絡
+// 套在整個場景層上（以畫面中心推近、左右輕擺）。靜態模式下兩個都不放。
+// 全屏輝光（hanabiScreenBloom.ts）：整體輝光 + 副歌輝光 × 副歌權重，掛在場景層上（夜空底與片尾卡不進），強度為 0 時摘掉。
+// 解析度與抗鋸齒（#929）：外殼把合出來的倍數與抗鋸齒傳進來；倍數就地改（同窗口縮放：渲染器立刻跟上，場景防抖重建），
+// 抗鋸齒只能建上下文時定，變了由外殼重建執行時。
 
-/** 一首歌的全部输入；seed 变了才是真正的换歌。 */
+/** 一首歌的全部輸入；seed 變了才是真正的換歌。 */
 export interface HanabiSongContext {
     seed: string | number | undefined;
     program: HanabiProgram;
@@ -62,22 +62,22 @@ export interface HanabiRuntimeOptions {
     showText: boolean;
     paused: boolean;
     metadata: HanabiCreditsMetadata;
-    /** 分辨率倍数（乘在 resolveBaseResolution 上）；预览传 1。 */
+    /** 解析度倍數（乘在 resolveBaseResolution 上）；預覽傳 1。 */
     renderScale: LyricRenderScale;
-    /** MSAA：建上下文时定，原来写死关着。 */
+    /** MSAA：建上下文時定，原來寫死關著。 */
     antialias: boolean;
     signal?: AbortSignal;
 }
 
-/** 场景要重建时等多久（滑块拖动、窗口拖拽缩放时不每帧重建）。 */
+/** 場景要重建時等多久（滑塊拖動、視窗拖拽縮放時不每幀重建）。 */
 const REBUILD_DEBOUNCE_MS = 220;
 const MIN_WIDTH = 320;
 const MIN_HEIGHT = 240;
-/** 夜空不透明度到这里以上，配色按深色底算（纸白字、亮色描边）。 */
+/** 夜空不透明度到這裡以上，配色按深色底算（紙白字、亮色描邊）。 */
 const DARK_SKY = 0.5;
 const NIGHT_BACKGROUND = '#0b0d24';
 
-/** 实际的渲染倍率：花火自己的像素密度（resolveHanabiBaseResolution）乘上用户选的分辨率倍数（>1 时封顶 3，见 utils/lyricRenderQuality.ts）。 */
+/** 實際的渲染倍率：花火自己的畫素密度（resolveHanabiBaseResolution）乘上使用者選的解析度倍數（>1 時封頂 3，見 utils/lyricRenderQuality.ts）。 */
 const resolveRenderResolution = (devicePixelRatio: number, scale: LyricRenderScale) => (
     resolveLyricPixelRatio(resolveHanabiBaseResolution(devicePixelRatio), scale)
 );
@@ -106,21 +106,21 @@ export class HanabiPixiRuntime {
     private renderResolution = 1;
     private rebuildTimer: ReturnType<typeof setTimeout> | null = null;
     private rebuildDue = false;
-    /** 场景、片尾卡、画框用的主题：夜空够深时背景色换成夜色，配色按深色底取。 */
+    /** 場景、片尾卡、畫框用的主題：夜空夠深時背景色換成夜色，配色按深色底取。 */
     private sceneTheme: { source: Theme; dark: boolean; theme: Theme } | null = null;
 
     private textures: HanabiTextures | null = null;
     private texturesResolution = 0;
-    /** 分辨率变了换下来的纹理：还被已建好的场景用着，等场景都换掉后再放。 */
+    /** 解析度變了換下來的紋理：還被已建好的場景用著，等場景都換掉後再放。 */
     private readonly retiredTextures: HanabiTextures[] = [];
-    /** 上一次重建之后，换下来的纹理可以放了。 */
+    /** 上一次重建之後，換下來的紋理可以放了。 */
     private texturesReleasable = false;
 
-    /** 全屏辉光：第一次需要时才建；滤镜区域固定为整个画面（随内容包围盒变会让降采样网格跟着抖）。 */
+    /** 全屏輝光：第一次需要時才建；濾鏡區域固定為整個畫面（隨內容包圍盒變會讓降取樣網格跟著抖）。 */
     private screenBloom: BloomFilter | null = null;
     private screenBloomArea: import('pixi.js').Rectangle | null = null;
 
-    /** 每帧交给场景的「随拍开花」输入（就地改，不分配）。 */
+    /** 每幀交給場景的「隨拍開花」輸入（就地改，不分配）。 */
     private readonly beatSource: HanabiBeatSource = { events: [], strength: 0, trackScale: 1 };
 
     private sky!: HanabiSkyLayer;
@@ -137,7 +137,7 @@ export class HanabiPixiRuntime {
     static async create(options: HanabiRuntimeOptions) {
         const pixi = await loadPixi();
         const contextOptions = {
-            // 画布透明：夜空不透明度小于 1 时 folia 的共享背景要透出来。
+            // 畫布透明：夜空不透明度小於 1 時 folia 的共享背景要透出來。
             backgroundAlpha: 0,
             antialias: options.antialias,
             powerPreference: 'high-performance',
@@ -162,14 +162,14 @@ export class HanabiPixiRuntime {
             app.destroy({ removeView: true });
             throw new Error('Hanabi requires WebGL');
         }
-        // 字形图集按物理像素封顶时要知道 GPU 单张纹理能多大。
+        // 字形圖集按物理畫素封頂時要知道 GPU 單張紋理能多大。
         const gl = (app.renderer as { gl?: WebGLRenderingContext | WebGL2RenderingContext }).gl;
         if (gl) setHanabiGlyphTextureLimit(gl.getParameter(gl.MAX_TEXTURE_SIZE) as number);
         const runtime = new HanabiPixiRuntime(pixi, options, app);
         runtime.renderResolution = resolution;
         runtime.sky = new HanabiSkyLayer(pixi);
         runtime.sceneLayer = new pixi.Container();
-        // 交叉渐变时两个段落场景叠放，按段落顺序排。
+        // 交叉漸變時兩個段落場景疊放，按段落順序排。
         runtime.sceneLayer.sortableChildren = true;
         runtime.overlayLayer = new pixi.Container();
         runtime.credits = new HanabiCreditsLayer(pixi);
@@ -187,7 +187,7 @@ export class HanabiPixiRuntime {
         return runtime;
     }
 
-    /** 第一帧分几步做（同绘光）：建上下文后另起一个任务建第一个场景并链接着色器，之后画布才放上页面。 */
+    /** 第一幀分幾步做（同繪光）：建上下文後另起一個任務建第一個場景並連結著色器，之後畫布才放上頁面。 */
     private async install() {
         await new Promise((resolve) => { window.setTimeout(resolve); });
         if (this.options.signal?.aborted) return;
@@ -207,7 +207,7 @@ export class HanabiPixiRuntime {
         if (!this.options.paused) this.app.start();
     }
 
-    /** 尺寸没变返回 false。渲染器立刻跟上，场景（尺寸烘焙在里面）防抖重建。 */
+    /** 尺寸沒變返回 false。渲染器立刻跟上，場景（尺寸烘焙在裡面）防抖重建。 */
     private resizeToHost(immediate: boolean) {
         if (this.destroyed) return false;
         const width = Math.max(this.options.host.clientWidth, MIN_WIDTH);
@@ -282,13 +282,13 @@ export class HanabiPixiRuntime {
         }, index);
     }
 
-    /** 拼贴的字样：曲名在前，再是 HANABI / 花火（没有关键词时重复字用它们）。 */
+    /** 拼貼的字樣：曲名在前，再是 HANABI / 花火（沒有關鍵詞時重複字用它們）。 */
     private motifs() {
         const title = this.options.metadata.title?.trim();
         return [...(title ? [title] : []), 'HANABI', '花火'];
     }
 
-    /** 主题图标里已经加载好的那些（外壳在建运行时与换歌前加载）；一个都没有时拼贴用花。 */
+    /** 主題圖示裡已經載入好的那些（外殼在建執行時與換歌前載入）；一個都沒有時拼貼用花。 */
     private iconsFor(theme: Theme) {
         return resolveLucideIconNames(theme.lyricsIcons);
     }
@@ -299,8 +299,8 @@ export class HanabiPixiRuntime {
     }
 
     /**
-     * 换下来的纹理只在分辨率变化时出现，而分辨率变化总会跟着一次重建：重建清掉缓存场景与片尾卡之后（换歌换下、
-     * 还没销毁完的场景也放完），就没有谁再用它们了。重建之前（防抖期间）旧场景还在画，不能放。
+     * 換下來的紋理只在解析度變化時出現，而解析度變化總會跟著一次重建：重建清掉快取場景與片尾卡之後（換歌換下、
+     * 還沒銷燬完的場景也放完），就沒有誰再用它們了。重建之前（防抖期間）舊場景還在畫，不能放。
      */
     private releaseRetiredTextures() {
         if (!this.texturesReleasable || this.sceneCache.hasRetired || this.songSwap.active) return;
@@ -317,7 +317,7 @@ export class HanabiPixiRuntime {
             this.songSwap.dropStaged();
             this.clearScenes();
             this.credits.invalidate();
-            // 分辨率变了就在这里换纹理：用旧纹理的场景刚清掉。
+            // 解析度變了就在這裡換紋理：用舊紋理的場景剛清掉。
             this.texturesNow();
             if (this.retiredTextures.length > 0) this.texturesReleasable = true;
         }
@@ -339,13 +339,13 @@ export class HanabiPixiRuntime {
 
         const creditsFrame = this.credits.resolveFrame(time, program, this.options.metadata);
         if (!builtThisFrame && !this.songSwap.active) {
-            // 一帧只做一件贵的事，按优先级：释放换下的场景 → 备好马上要出场的镜头 → 预建下一段 → 片尾卡 → 预建上一段。
+            // 一幀只做一件貴的事，按優先順序：釋放換下的場景 → 備好馬上要出場的鏡頭 → 預建下一段 → 片尾卡 → 預建上一段。
             const next = frames.activeIndex + 1;
             const previous = frames.activeIndex - 1;
             if (this.sceneCache.hasRetired) {
                 this.sceneCache.drainRetired();
             } else if (this.prepareShots(time)) {
-                // 画了一个镜头的字形图集，或建了它的烟花池、装饰件与拼贴。
+                // 畫了一個鏡頭的字形圖集，或建了它的煙花池、裝飾件與拼貼。
             } else if (next < program.paragraphs.length && !this.sceneCache.has(next)) {
                 this.sceneCache.ensure(next);
             } else if (this.credits.needsBuild(time, program, this.options.metadata)) {
@@ -378,14 +378,14 @@ export class HanabiPixiRuntime {
                 scale: layer.scale,
                 blur: Math.max(layer.blur, lyricBlur),
                 y: layer.y,
-                // 段落转场的旋转跟着「旋转」设置与整首歌的旋转方向走；仅显示歌词文字时不转。
+                // 段落轉場的旋轉跟著「旋轉」設定與整首歌的旋轉方向走；僅顯示歌詞文字時不轉。
                 rotation: layer.rotation * spinTurn,
             }, { width: this.width, height: this.height }, blurResolution);
         });
         this.credits.update(time, creditsFrame, this.width, this.height);
     };
 
-    /** 缓存里的场景（当前段与预建好的下一段）谁有马上要出场的镜头就备一个；做了返回 true。 */
+    /** 快取裡的場景（當前段與預建好的下一段）誰有馬上要出場的鏡頭就備一個；做了返回 true。 */
     private prepareShots(time: number) {
         let done = false;
         this.sceneCache.forEach(entry => {
@@ -394,7 +394,7 @@ export class HanabiPixiRuntime {
         return done;
     }
 
-    /** 「随拍开花」这一帧的输入；节拍表没装好、效果关着、静态模式时为 null。 */
+    /** 「隨拍開花」這一幀的輸入；節拍表沒裝好、效果關著、靜態模式時為 null。 */
     private readBeatSource(): HanabiBeatSource | null {
         if (this.options.staticMode || this.options.tuning.textOnly || !isBeatFxReady()) return null;
         const strength = getBeatEffectStrength(BEAT_EFFECT_IDS.hanabiBeatBursts);
@@ -405,7 +405,7 @@ export class HanabiPixiRuntime {
         return this.beatSource;
     }
 
-    /** 全屏辉光：强度为 0 时摘掉 filter，否则挂上并按画面尺寸固定滤镜区域。 */
+    /** 全屏輝光：強度為 0 時摘掉 filter，否則掛上並按畫面尺寸固定濾鏡區域。 */
     private applyScreenBloom(time: number) {
         const { tuning, song } = this.options;
         const strength = resolveHanabiScreenBloomStrength(tuning.bloom, tuning.chorusBloom, resolveHanabiChorusWeight(song.program.chorus, time));
@@ -414,12 +414,12 @@ export class HanabiPixiRuntime {
             return;
         }
         if (!this.screenBloom) {
-            // 亮部才进 bloom（字的白、烟花、贴纸的白边），阈值比烟花层自己的辉光高，画面不至于整片发灰。
+            // 亮部才進 bloom（字的白、煙花、貼紙的白邊），閾值比煙花層自己的輝光高，畫面不至於整片發灰。
             this.screenBloom = createBloomFilter(this.pixi, { strength, threshold: 0.5, knee: 0.3, levels: 5, spread: 0.85, tint: [1, 0.95, 0.98], padding: 0 });
-            // 满分辨率：默认 1 时 1.5× / 2× 屏上整层字会先画成 1× 再拉伸，开着辉光时字会糊。
+            // 滿解析度：預設 1 時 1.5× / 2× 屏上整層字會先畫成 1× 再拉伸，開著輝光時字會糊。
             this.screenBloom.resolution = 'inherit';
-            // 抗锯齿跟随画布（样式的抗锯齿设置，跟随全局或单独指定）：Pixi 的默认是 off，开着辉光时整层字和色块
-            // 先画进的那张离屏纹理就吃不到画布的 MSAA。
+            // 抗鋸齒跟隨畫布（樣式的抗鋸齒設定，跟隨全域性或單獨指定）：Pixi 的預設是 off，開著輝光時整層字和色塊
+            // 先畫進的那張離屏紋理就吃不到畫布的 MSAA。
             this.screenBloom.antialias = 'inherit';
             this.screenBloomArea = new this.pixi.Rectangle();
         }
@@ -432,7 +432,7 @@ export class HanabiPixiRuntime {
         if (!this.sceneLayer.filters?.includes(this.screenBloom)) this.sceneLayer.filters = [this.screenBloom];
     }
 
-    /** 「随拍推镜」：整个场景层以画面中心推近、左右轻摆；没有拍时复原。 */
+    /** 「隨拍推鏡」：整個場景層以畫面中心推近、左右輕擺；沒有拍時復原。 */
     private applyBeatPulse() {
         const strength = this.options.staticMode || this.options.tuning.textOnly || !isBeatFxReady()
             ? 0
@@ -475,8 +475,8 @@ export class HanabiPixiRuntime {
     }
 
     /**
-     * 换歌：新歌当前段落的场景在第一帧建好（旧歌还在画），第二帧切过去；换下的场景之后一帧销毁一个。
-     * 不是真正的换歌（同一个 seed：主题改了、歌词晚到）、暂停中、还没有画面时直接替换。
+     * 換歌：新歌當前段落的場景在第一幀建好（舊歌還在畫），第二幀切過去；換下的場景之後一幀銷燬一個。
+     * 不是真正的換歌（同一個 seed：主題改了、歌詞晚到）、暫停中、還沒有畫面時直接替換。
      */
     swapSong(next: HanabiSongContext, signal?: AbortSignal): Promise<void> {
         if (this.destroyed) return Promise.resolve();
@@ -495,7 +495,7 @@ export class HanabiPixiRuntime {
         return this.songSwap.begin(next, signal);
     }
 
-    /** 交接的第一帧：离屏建好新歌当前段落的场景（不进缓存，旧歌的场景被换下时它不受影响）。 */
+    /** 交接的第一幀：離屏建好新歌當前段落的場景（不進快取，舊歌的場景被換下時它不受影響）。 */
     private stageSong(song: HanabiSongContext) {
         const index = findHanabiParagraphIndexAtTime(song.program, this.options.currentTime.get());
         if (index < 0 || index >= song.program.paragraphs.length) return null;
@@ -519,7 +519,7 @@ export class HanabiPixiRuntime {
         if (themeChanged) this.drawOverlay();
     }
 
-    /** 就地应用 tuning：夜空每帧现读，画框按需重画，烘焙进场景的字段（含夜空深浅换配色）防抖重建。 */
+    /** 就地應用 tuning：夜空每幀現讀，畫框按需重畫，烘焙進場景的欄位（含夜空深淺換配色）防抖重建。 */
     setTuning(tuning: HanabiTuning) {
         if (this.destroyed || tuning === this.options.tuning) return;
         const previous = this.options.tuning;
@@ -530,11 +530,11 @@ export class HanabiPixiRuntime {
         if (this.options.paused) this.renderOnce();
     }
 
-    /** 就地换分辨率倍数：同窗口缩放，渲染器立刻跟上，场景（字形图集、粒子纹理按分辨率画）防抖重建。 */
+    /** 就地換解析度倍數：同窗口縮放，渲染器立刻跟上，場景（字形圖集、粒子紋理按解析度畫）防抖重建。 */
     setRenderScale(scale: LyricRenderScale) {
         if (this.destroyed || scale === this.options.renderScale) return;
         this.options.renderScale = scale;
-        // 还没装好（第一帧前）时 install 里的 resizeToHost 会按新倍数来。
+        // 還沒裝好（第一幀前）時 install 裡的 resizeToHost 會按新倍數來。
         if (this.width === 0) return;
         if (this.resizeToHost(false) && this.options.paused) this.renderOnce();
     }
@@ -561,7 +561,7 @@ export class HanabiPixiRuntime {
         const titleChanged = current.title?.trim() !== metadata.title?.trim() || current.artist?.trim() !== metadata.artist?.trim();
         this.options.metadata = { ...metadata };
         this.credits.invalidate();
-        // 曲名、艺人烘焙进了拼贴的开场标题卡与重复字：换了就重建场景（防抖，同一首歌里一般只在开头晚到一次）。
+        // 曲名、藝人烘焙進了拼貼的開場標題卡與重複字：換了就重建場景（防抖，同一首歌裡一般只在開頭晚到一次）。
         if (titleChanged) this.scheduleRebuild();
         if (this.options.paused) this.renderOnce();
     }
@@ -580,7 +580,7 @@ export class HanabiPixiRuntime {
     destroy() {
         if (this.destroyed) return;
         this.destroyed = true;
-        // 先放掉等交接的人，否则 pixiRuntimeHost 的 drain 循环会一直停在这个 promise 上。
+        // 先放掉等交接的人，否則 pixiRuntimeHost 的 drain 迴圈會一直停在這個 promise 上。
         this.songSwap.settle(false);
         if (this.rebuildTimer !== null) clearTimeout(this.rebuildTimer);
         this.rebuildTimer = null;
@@ -595,7 +595,7 @@ export class HanabiPixiRuntime {
         this.screenBloom?.destroy();
         this.screenBloom = null;
         if (this.overlayLayer) destroyPixiContainerChildren(this.overlayLayer);
-        // 粒子纹理由运行时持有，场景与片尾卡都已销毁，这里最后释放。
+        // 粒子紋理由執行時持有，場景與片尾卡都已銷燬，這裡最後釋放。
         this.textures?.destroy();
         this.retiredTextures.splice(0).forEach(textures => textures.destroy());
         this.app.destroy({ removeView: true }, { children: true });

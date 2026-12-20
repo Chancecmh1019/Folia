@@ -1,65 +1,65 @@
 # ts-code-map
 
-把 TypeScript 的编译器能力包成命令行和 MCP 工具：按语义找符号、引用、调用链和模块依赖，不用全库 grep 和通读大文件。`docs/CODEMAP.md` 也由这里的 `codemap.mjs` 生成（`npm run codemap`）。
+把 TypeScript 的編譯器能力包成命令列和 MCP 工具：按語義找符號、引用、呼叫鏈和模組依賴，不用全庫 grep 和通讀大檔案。`docs/CODEMAP.md` 也由這裡的 `codemap.mjs` 生成（`npm run codemap`）。
 
-什么时候用它、什么时候用 rg，见 `skills/codebase-navigation/SKILL.md`。
+什麼時候用它、什麼時候用 rg，見 `skills/codebase-navigation/SKILL.md`。
 
 ## 用法
 
-不用装新依赖：用的是仓库里已有的 `typescript@7`，它的原生二进制自带 LSP 模式。
+不用裝新依賴：用的是儲存庫裡已有的 `typescript@7`，它的原生二進位制自帶 LSP 模式。
 
 ```bash
-node dev/mcp/ts-code-map/cli.mjs list                # 全部工具和各自的参数
+node dev/mcp/ts-code-map/cli.mjs list                # 全部工具和各自的引數
 node dev/mcp/ts-code-map/cli.mjs <tool> '<JSON>'
-node dev/mcp/ts-code-map/cli.mjs doctor              # 环境检查：tsgo / git / rg 是否可用
-node dev/mcp/ts-code-map/smoke.mjs                   # 跑全部工具，逐个报耗时和输出体积
+node dev/mcp/ts-code-map/cli.mjs doctor              # 環境檢查：tsgo / git / rg 是否可用
+node dev/mcp/ts-code-map/smoke.mjs                   # 跑全部工具，逐個報耗時和輸出體積
 ```
 
-工具的清单和 schema 以 `tools/` 下的文件和 `server.mjs` 的 `TOOLS` 为准。作为 MCP server 挂载用 `server.mjs`。
+工具的清單和 schema 以 `tools/` 下的文件和 `server.mjs` 的 `TOOLS` 為準。作為 MCP server 掛載用 `server.mjs`。
 
-- 工具行为异常时先跑 `doctor`，它会说是环境问题还是代码问题。
-- 已经知道接下来要问哪几个问题时，用一次 `batch` 问完：贵的是每次工具调用的往返，不是服务端的计算。
+- 工具行為異常時先跑 `doctor`，它會說是環境問題還是程式碼問題。
+- 已經知道接下來要問哪幾個問題時，用一次 `batch` 問完：貴的是每次工具呼叫的往返，不是服務端的計算。
 
-## 环境依赖
+## 環境依賴
 
-只有 tsgo 是硬依赖，其余缺了会降级：
+只有 tsgo 是硬依賴，其餘缺了會降級：
 
-| 缺什么 | 后果 |
+| 缺什麼 | 后果 |
 | --- | --- |
-| tsgo 二进制 | 所有工具不可用，先 `npm install` |
-| `git` | `change_context` 不可用；其余工具改为扫文件系统（会多收一些未跟踪文件） |
-| `rg` | `search` 的全文兜底改用纯 JS 扫描，慢一些 |
+| tsgo 二進位制 | 所有工具不可用，先 `npm install` |
+| `git` | `change_context` 不可用；其餘工具改為掃檔案系統（會多收一些未跟蹤檔案） |
+| `rg` | `search` 的全文兜底改用純 JS 掃描，慢一些 |
 
 ## 已知限制
 
-- `references` 分三段报：语义引用（精确）、同名的其他声明、仅文本命中（要人工确认）。对象展开（`...typography`）和局部别名会切断语义引用，所以功能面的完整性靠后两段补；文件列表不截断，截断只作用于每组的代码行。
-- `references` 的 write / read 判定来自 LSP，准确；type 判定是行级正则，只认无歧义的标记（`<`、`extends`、`as` 等），宁可漏判成 read。引用文件超过 25 个时，靠后的文件不做 write 判定，归入 read，输出里会提示。
-- `impact` 和 `change_context` 给的是传递闭包的上界，会高估影响面，输出里标明 depth 和截断情况。
-- 模块图只收 git 跟踪的源文件。`.css`、`.png`、`.json` 这类资源 import 不进图。
-- 读 import 只切词、不建语法树：`/` 是除号还是正则按前一个词猜（`)`、`]`、`}` 后面一律当除号）；JSX 文本按普通代码切词，落单的引号只影响到行尾，落单的反引号会一直吞到下一个反引号。
-- 类型位置的 `import()` 靠前后的词认：前一个词是 `typeof`，或 `import('./x')` 后面接 `.名字` 而不是调用，就和 `import type` 一样算仅类型；带 options 的 `import('./x', {...}).T` 认不出，按动态 import 算。测试里经 `vi.mock` / `vi.importActual` 的字符串加载的模块不算 import。
-- 运行时按字符串拼出来的注册关系还原不了（`import.meta.glob` 已展开）。
-- `callees` 默认略过 `node_modules/` 和 `.d.ts` 里的条目，略过的数量在输出末尾说明。模块顶层的调用显示成 `<模块顶层> 文件名`。
-- 只覆盖 TS/TSX/JS（`allowJs: true`，`electron/*.cjs` 也在内）。`.md`、`.json`、shader 字符串查不到，用 rg。
+- `references` 分三段報：語義引用（精確）、同名的其他宣告、僅文本命中（要人工確認）。物件展開（`...typography`）和區域性別名會切斷語義引用，所以功能面的完整性靠後兩段補；檔案列表不截斷，截斷只作用於每組的程式碼行。
+- `references` 的 write / read 判定來自 LSP，准确；type 判定是行級正則，只認無歧義的標記（`<`、`extends`、`as` 等），寧可漏判成 read。引用檔案超過 25 個時，靠後的檔案不做 write 判定，歸入 read，輸出裡會提示。
+- `impact` 和 `change_context` 給的是傳遞閉包的上界，會高估影響面，輸出裡標明 depth 和截斷情況。
+- 模組圖只收 git 跟蹤的原始檔。`.css`、`.png`、`.json` 這類資源 import 不進圖。
+- 讀 import 只切詞、不建語法樹：`/` 是除號還是正則按前一個詞猜（`)`、`]`、`}` 後面一律當除號）；JSX 文本按普通程式碼切詞，落單的引號隻影響到行尾，落單的反引號會一直吞到下一個反引號。
+- 型別位置的 `import()` 靠前後的詞認：前一個詞是 `typeof`，或 `import('./x')` 后面接 `.名字` 而不是呼叫，就和 `import type` 一樣算僅型別；帶 options 的 `import('./x', {...}).T` 認不出，按動態 import 算。測試裡經 `vi.mock` / `vi.importActual` 的字串載入的模組不算 import。
+- 執行時按字串拼出來的註冊關係還原不了（`import.meta.glob` 已展開）。
+- `callees` 預設略過 `node_modules/` 和 `.d.ts` 裡的條目，略過的數量在輸出末尾說明。模組頂層的呼叫顯示成 `<模組頂層> 文件名`。
+- 只覆蓋 TS/TSX/JS（`allowJs: true`，`electron/*.cjs` 也在內）。`.md`、`.json`、shader 字符串查不到，用 rg。
 
 ## 文件同步
 
-工具访问文件前比对 mtime，变了就整篇重推给 tsgo，边查边改不会拿到过期结果。同时打开的文档超过 40 个时按 LRU 关闭最旧的。
+工具訪問檔案前比對 mtime，變了就整篇重推給 tsgo，邊查邊改不會拿到過期結果。同時開啟的文件超過 40 個時按 LRU 關閉最舊的。
 
-## 改这个工具时要知道的
+## 改這個工具時要知道的
 
-LSP 一侧：
+LSP 一側：
 
-1. **服务端会反过来请求客户端。** `initialized` 之后 tsgo 会发 `workspace/configuration` 和 `client/registerCapability`，不应答它就一直等，之后所有请求挂起。见 `lsp/client.mjs` 的 `#dispatch`。
-2. **`workspace/symbol` 在没有任何 `didOpen` 之前恒返回 `[]`。** 必须先推一个种子文件把 project 拉起来（用 `src/types.ts`，不用 `App.tsx`：后者把全量加载压在第一次调用上）。
-3. **`start()` 和 `ensureOpen()` 会自锁。** `#boot` 推种子文件时不能走 `ensureOpen`（它会 `await start()`，而当时正在 `start()` 里），所以有一个不 await 的 `#syncDoc`。
-4. **`documentSymbol` 把 import 说明符当成 Variable 符号返回。** `resolve.mjs` 的 `importLineSet` 负责滤掉，支持跨行 import。
-5. **SymbolKind 对 TS 写法很粗糙。** `const f = () => {}` 报成 var，类型别名报成 class；`format.mjs` 的 `refineKind` 读声明行来纠正。
-6. **函数的 `children` 是解构出来的参数，不是成员。** 只有 class / interface / enum 这类容器才展开 children。
-7. **tsgo 捕获 SIGTERM，光 `child.kill()` 杀不掉它**，会留下孤儿进程。`dispose()` 先按协议发 `exit` 再 SIGKILL 兜底，每条退出路径（SIGTERM / SIGINT / SIGHUP / stdin 关闭 / `process.exit`）都挂了 handler。验证：跑完 `smoke.mjs` 后 `pgrep -f "lib/ts[c] --lsp"` 应为空。
+1. **服務端會反過來請求客戶端。** `initialized` 之后 tsgo 會發 `workspace/configuration` 和 `client/registerCapability`，不應答它就一直等，之後所有請求掛起。見 `lsp/client.mjs` 的 `#dispatch`。
+2. **`workspace/symbol` 在沒有任何 `didOpen` 之前恆返回 `[]`。** 必須先推一個種子檔案把 project 拉起來（用 `src/types.ts`，不用 `App.tsx`：後者把全量載入壓在第一次呼叫上）。
+3. **`start()` 和 `ensureOpen()` 會自鎖。** `#boot` 推種子檔案時不能走 `ensureOpen`（它會 `await start()`，而當時正在 `start()` 裡），所以有一個不 await 的 `#syncDoc`。
+4. **`documentSymbol` 把 import 說明符當成 Variable 符號返回。** `resolve.mjs` 的 `importLineSet` 負責濾掉，支援跨行 import。
+5. **SymbolKind 對 TS 寫法很粗糙。** `const f = () => {}` 報成 var，類型別名報成 class；`format.mjs` 的 `refineKind` 讀宣告行來糾正。
+6. **函式的 `children` 是解構出來的引數，不是成員。** 只有 class / interface / enum 這類容器才展開 children。
+7. **tsgo 捕獲 SIGTERM，光 `child.kill()` 殺不掉它**，會留下孤兒程序。`dispose()` 先按協議發 `exit` 再 SIGKILL 兜底，每條退出路徑（SIGTERM / SIGINT / SIGHUP / stdin 關閉 / `process.exit`）都挂了 handler。驗證：跑完 `smoke.mjs` 后 `pgrep -f "lib/ts[c] --lsp"` 應為空。
 
-模块图一侧（`graph/`）：
+模組圖一側（`graph/`）：
 
-1. **`import type` 和值导入分开。** 一对文件之间全是 `import type`（或类型位置的 `import('./x').T`、`typeof import('./x')`）才算纯类型边；只要还有一条值导入（含动态 `import()`、glob），就是运行时依赖。分层检查依赖这个区分。
-2. **`git diff` 一律加 `--no-prefix`。** 开了 `diff.mnemonicPrefix` 的仓库前缀是 `w/` 而不是 `b/`，写死剥 `b/` 会得到错的路径。
-3. **import 按词读，不用逐行正则。** `graph/specifiers.mjs` 先切词再读语句：多行 import、只为副作用的 `import './x'` 都要进图，注释、字符串、模板串里的「import」不算。切词是自己写的，因为生成 CODEMAP 的 workflow 不装依赖，生成器只能用 Node 内置模块。
+1. **`import type` 和值匯入分開。** 一對檔案之間全是 `import type`（或型別位置的 `import('./x').T`、`typeof import('./x')`）才算純型別邊；只要還有一條值匯入（含動態 `import()`、glob），就是執行時依賴。分層檢查依賴這個區分。
+2. **`git diff` 一律加 `--no-prefix`。** 開了 `diff.mnemonicPrefix` 的儲存庫字首是 `w/` 而不是 `b/`，寫死剝 `b/` 會得到錯的路徑。
+3. **import 按詞讀，不用逐行正則。** `graph/specifiers.mjs` 先切詞再讀語句：多行 import、只為副作用的 `import './x'` 都要進圖，註釋、字串、模板串裡的「import」不算。切詞是自己寫的，因為生成 CODEMAP 的 workflow 不裝依賴，生成器只能用 Node 內建模組。

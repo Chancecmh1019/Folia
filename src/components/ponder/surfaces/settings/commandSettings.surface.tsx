@@ -8,13 +8,13 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/settings/commandSettings.surface.tsx
-// 两组「配的是命令窗口」的设置：自定义快捷键，和固定命令。
+// 兩組「配的是命令視窗」的設定：自定義快捷鍵，和固定命令。
 //
-// 放一个文件是因为它们配的是同一样东西 —— 一条运行某个命令的按键，和窗口下面那一排
-// 常驻的三颗。两组都以下拉框为主体，和 PonderPlaybackSettingsSurfaces 那种「一卡几行开关」
-// 不是同一种形状，所以没并进去。
+// 放一個檔案是因為它們配的是同一樣東西 —— 一條執行某個命令的按鍵，和視窗下面那一排
+// 常駐的三顆。兩組都以下拉框為主體，和 PonderPlaybackSettingsSurfaces 那種「一卡幾行開關」
+// 不是同一種形狀，所以沒並進去。
 
-/** 一个命令下拉：左边一行占位文字，右端一枚折角。 */
+/** 一個命令下拉：左邊一行佔位文字，右端一枚折角。 */
 const CommandSelect: React.FC<{
     rect: PonderRelativeRect;
     line: string;
@@ -33,7 +33,7 @@ const CommandSelect: React.FC<{
     </span>
 );
 
-/** 卡片顶上那两行：一行标题、一行说明。 */
+/** 卡片頂上那兩行：一行標題、一行說明。 */
 const CardCopy: React.FC<{ rect: PonderRelativeRect; line: string }> = ({ rect, line }) => (
     <div className="flex flex-col justify-center gap-[18%]" style={relativeRectStyle(rect)}>
         <span className="h-1.5 w-[34%] rounded-full" style={{ backgroundColor: line }} />
@@ -41,7 +41,7 @@ const CardCopy: React.FC<{ rect: PonderRelativeRect; line: string }> = ({ rect, 
     </div>
 );
 
-/** 一枚键帽。`pressed` 画成已经按下去的那种，给不可改的 Alt 用。 */
+/** 一枚鍵帽。`pressed` 畫成已經按下去的那種，給不可改的 Alt 用。 */
 const KeyCap: React.FC<{
     rect: PonderRelativeRect;
     line: string;
@@ -65,10 +65,10 @@ const KeyCap: React.FC<{
 );
 
 /**
- * 自定义快捷键。
+ * 自定義快捷鍵。
  *
- * 界面上没写出来的两件事，图上都得看得见：Alt 是固定的（所以画成一颗常按着的键帽），
- * 命令下拉里的条目是筛过的（所以展开那一层要画成明显短于命令窗口里的完整列表）。
+ * 介面上沒寫出來的兩件事，圖上都得看得見：Alt 是固定的（所以畫成一顆常按著的鍵帽），
+ * 命令下拉里的條目是篩過的（所以展開那一層要畫成明顯短於命令窗口裡的完整列表）。
  */
 const PonderCustomShortcutSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-custom-shortcut-structure>
@@ -77,7 +77,7 @@ const PonderCustomShortcutSurface: React.FC<SurfaceProps> = ({ accent, line, out
             <div className="rounded-xl border" style={{ ...relativeRectStyle(S.card), borderColor: outline }} />
             <CardCopy rect={S.copy} line={line} />
 
-            {/* Alt 不是录进去的，是印在那儿的：它画成一颗已经按下、且不参与编辑的键帽。 */}
+            {/* Alt 不是錄進去的，是印在那兒的：它畫成一顆已經按下、且不參與編輯的鍵帽。 */}
             <KeyCap marker="data-ponder-shortcut-alt" rect={S.capAlt} line={line} outline={outline} pressed />
             <KeyCap marker="data-ponder-shortcut-key" rect={S.capKey} line={line} outline={outline} accent={accent} />
             <span
@@ -90,7 +90,7 @@ const PonderCustomShortcutSurface: React.FC<SurfaceProps> = ({ accent, line, out
             <CommandSelect marker="data-ponder-shortcut-command" rect={S.command} line={line} outline={outline} />
         </PonderSurfaceBase>
 
-        {/* 按到一颗已经被占掉的字母：字段不收，红字长在键帽底下说明为什么。 */}
+        {/* 按到一顆已經被佔掉的字母：欄位不收，紅字長在鍵帽底下說明為什麼。 */}
         <PonderSurfaceStateLayer state="key-refused" registerStateNode={registerStateNode}>
             <KeyCap marker="data-ponder-shortcut-key-refused" rect={S.capKey} line={line} outline={outline} accent="#f87171" />
             <span
@@ -102,7 +102,7 @@ const PonderCustomShortcutSurface: React.FC<SurfaceProps> = ({ accent, line, out
             </span>
         </PonderSurfaceStateLayer>
 
-        {/* 展开的命令列表。它短，而且短得有理由 —— 只挑得出「在哪儿都成立」的那些命令。 */}
+        {/* 展開的命令列表。它短，而且短得有理由 —— 只挑得出「在哪兒都成立」的那些命令。 */}
         <PonderSurfaceStateLayer state="command-list" registerStateNode={registerStateNode}>
             <CommandSelect marker="data-ponder-shortcut-command-open" rect={S.command} line={line} outline={outline} accent={accent} />
             <div
@@ -127,8 +127,8 @@ const PonderCustomShortcutSurface: React.FC<SurfaceProps> = ({ accent, line, out
 /**
  * 固定命令。
  *
- * 设置这边只有三个下拉，讲不出任何东西；这一组真正的样子在命令窗口底下那一排。
- * 所以结果层整屏换成窗口本身：上半是会随使用重排的列表，下半是三颗不动的。
+ * 設定這邊只有三個下拉，講不出任何東西；這一組真正的樣子在命令視窗底下那一排。
+ * 所以結果層整屏換成視窗本身：上半是會隨使用重排的列表，下半是三顆不動的。
  */
 const PonderPinnedCommandsSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-pinned-commands-structure>
@@ -141,8 +141,8 @@ const PonderPinnedCommandsSurface: React.FC<SurfaceProps> = ({ accent, line, out
                 ['data-ponder-pinned-slot-second', P.slotSecond],
                 ['data-ponder-pinned-slot-third', P.slotThird],
             ] as const).map(([marker, rect], index) => (
-                // 标记挂在整列上而不是那个下拉上：真实界面里「槽位 N」那行小字和下拉是一对，
-                // 只框住下拉的话，高亮会从它上面那行标题旁边切过去。
+                // 標記掛在整列上而不是那個下拉上：真實介面裡「槽位 N」那行小字和下拉是一對，
+                // 只框住下拉的話，高亮會從它上面那行標題旁邊切過去。
                 <div key={marker} {...{ [marker]: true }} className="flex flex-col justify-end gap-[14%]" style={relativeRectStyle(rect)}>
                     <span className="h-1 w-[38%] rounded-full opacity-45" style={{ backgroundColor: line }} />
                     <span className="flex h-[52%] items-center gap-[6%] rounded-lg border px-[6%]" style={{ borderColor: outline }}>
@@ -153,7 +153,7 @@ const PonderPinnedCommandsSurface: React.FC<SurfaceProps> = ({ accent, line, out
             ))}
         </PonderSurfaceBase>
 
-        {/* 配出来的东西长在这儿：窗口下面那一排三颗胶囊，位置固定，不随使用重排。 */}
+        {/* 配出來的東西長在這兒：視窗下面那一排三顆膠囊，位置固定，不隨使用重排。 */}
         <PonderSurfaceStateLayer state="palette-preview" registerStateNode={registerStateNode} replaces>
             <div
                 data-ponder-pinned-palette

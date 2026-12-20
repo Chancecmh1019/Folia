@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { MachiCamera, resolveMachiDrift } from '@/components/visualizer/machi/engine/camera';
 
 // test/unit/visualizer/machi/camera.test.ts
-// 町景的运镜：相对静止位置的偏移有界（转角、俯仰、缩放、平移都不大），走得慢，但一两分钟里确实转开了；
-// 快慢按倍数走（两倍速走十秒与一倍速走二十秒到同一处），中途改快慢不跳。
+// 町景的運鏡：相對靜止位置的偏移有界（轉角、俯仰、縮放、平移都不大），走得慢，但一兩分鐘裡確實轉開了；
+// 快慢按倍數走（兩倍速走十秒與一倍速走二十秒到同一處），中途改快慢不跳。
 
 const samples = (seconds: number, step: number) => Array.from({ length: Math.round(seconds / step) }, (_, index) => resolveMachiDrift(index * step));
 

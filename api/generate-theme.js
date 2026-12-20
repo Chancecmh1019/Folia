@@ -1,6 +1,6 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { sanitizeDualTheme } from "../shared/themeSanitizer.mjs";
-// 当前文件：Node Google GenAI 主题生成函数的 TypeScript 源文件。
+// 當前檔案：Node Google GenAI 主題生成函式的 TypeScript 原始檔。
 const THEME_GENERATION_PROMPT_PREFIX = `Analyze the mood of the provided song source text and generate TWO visual theme configurations for a music player - one for LIGHT mode and one for DARK mode.
 
 DUAL THEME REQUIREMENTS:

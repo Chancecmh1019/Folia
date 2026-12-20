@@ -1,9 +1,9 @@
 // test/manual/fakeSourceNetwork/fakeMedia.mjs
-// 假平台网络里路由表共用的媒体：单色 PNG（封面）、自己生成的音调（WAV）、按 Range 回的分段。
+// 假平臺網路里路由表共用的媒體：單色 PNG（封面）、自己生成的音調（WAV）、按 Range 回的分段。
 
 import zlib from 'node:zlib';
 
-/** 一张单色 PNG（封面用），size×size。 */
+/** 一張單色 PNG（封面用），size×size。 */
 export const solidPng = (size, [r, g, b]) => {
     const crcTable = Array.from({ length: 256 }, (_, n) => {
         let c = n;
@@ -32,7 +32,7 @@ export const solidPng = (size, [r, g, b]) => {
     return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', header), chunk('IDAT', pixels), chunk('IEND', Buffer.alloc(0))]);
 };
 
-/** 一段自己生成的音调（16 位单声道 WAV）。 */
+/** 一段自己生成的音調（16 位單聲道 WAV）。 */
 export const toneWav = (seconds, frequency = 440, rate = 22050) => {
     const samples = Math.round(seconds * rate);
     const data = Buffer.alloc(samples * 2);
@@ -56,7 +56,7 @@ export const toneWav = (seconds, frequency = 440, rate = 22050) => {
     return Buffer.concat([header, data]);
 };
 
-/** 按 Range 回一段二进制（媒体要能拖动）；没有 CORS 头：跨域放不放行由宿主的媒体规则决定。 */
+/** 按 Range 回一段二進位制（媒體要能拖動）；沒有 CORS 頭：跨域放不放行由宿主的媒體規則決定。 */
 export const ranged = (request, buffer, type) => {
     const match = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range ?? '');
     if (!match) return { status: 200, headers: { 'content-type': type, 'accept-ranges': 'bytes' }, body: buffer };

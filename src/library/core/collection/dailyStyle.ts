@@ -1,10 +1,10 @@
 import type { DailyStyleGroup, DailyStyleSelection } from '../../../types/onlineMusic';
 
 // src/library/core/collection/dailyStyle.ts
-// 每日推荐的风格推荐（#938）在选择器里的两条规则，网格和 Bravais 共用：选中的风格怎么写成一行字，
-// 点一个风格之后选择变成什么样（一次只能选同一组里的风格，点了别的组的风格就从那一组重新选）。
+// 每日推薦的風格推薦（#938）在選擇器裡的兩條規則，網格和 Bravais 共用：選中的風格怎麼寫成一行字，
+// 點一個風格之後選擇變成什麼樣（一次只能選同一組裡的風格，點了別的組的風格就從那一組重新選）。
 
-/** 选中的风格写成「电音 · 二次元」；分组还没取到时认不出名字的风格不写，一个都认不出时返回 ''。 */
+/** 選中的風格寫成「電音 · 二次元」；分組還沒取到時認不出名字的風格不寫，一個都認不出時返回 ''。 */
 export const describeDailyStyle = (
     groups: readonly DailyStyleGroup[],
     selection: DailyStyleSelection | null,
@@ -17,7 +17,7 @@ export const describeDailyStyle = (
         .join(' · ');
 };
 
-/** 点了 groupId 组里的 tagId：同组的选中就取消、没选中就加上；别的组的风格换成只有它。 */
+/** 點了 groupId 組裡的 tagId：同組的選中就取消、沒選中就加上；別的組的風格換成只有它。 */
 export const toggleDailyStyleTag = (
     selection: DailyStyleSelection | null,
     groupId: string,
@@ -29,7 +29,7 @@ export const toggleDailyStyleTag = (
         : { groupId, tagIds: [...selection.tagIds, tagId] };
 };
 
-/** 两个选择是不是同一组的同一些风格（不看顺序）。 */
+/** 兩個選擇是不是同一組的同一些風格（不看順序）。 */
 export const sameDailyStyle = (left: DailyStyleSelection | null, right: DailyStyleSelection | null): boolean => {
     if (!left || !right) return left === right;
     return left.groupId === right.groupId

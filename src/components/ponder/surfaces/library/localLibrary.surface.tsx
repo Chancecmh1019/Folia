@@ -44,15 +44,15 @@ const Pill: React.FC<{
     </span>
 );
 
-/** 画在 accent 底上的图标颜色：accent 亮就用深色，暗就用浅色。 */
+/** 畫在 accent 底上的圖示顏色：accent 亮就用深色，暗就用淺色。 */
 const inkOn = (background: string) => (getRelativeLuminance(background) > 0.4 ? '#18181b' : '#fafafa');
 
-/** 本地首页右上角那组分类、导入和刷新控件。 */
+/** 本地首頁右上角那組分類、匯入和重新整理控制元件。 */
 const PonderLocalGridControlsSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-local-grid-controls-structure>
         <PonderSurfaceBase registerStateNode={registerStateNode}>
-            {/* 和真实的 GridViewTabs 同形：一个居中的胶囊，先是「全部」，隔一条竖线后是分类；
-                当前分类带文字，其余只剩图标。 */}
+            {/* 和真實的 GridViewTabs 同形：一個居中的膠囊，先是「全部」，隔一條豎線後是分類；
+                當前分類帶文字，其餘只剩圖示。 */}
             <div
                 data-ponder-local-grid-capsule
                 className="absolute rounded-full border"
@@ -81,8 +81,8 @@ const PonderLocalGridControlsSurface: React.FC<SurfaceProps> = ({ accent, line, 
                         key={index}
                         data-ponder-local-grid-tab={index}
                         className={`flex h-full items-center justify-center gap-[8%] rounded-full ${active ? 'flex-[2.6] px-[6%]' : 'flex-1'}`}
-                        // 选中项画在 accent 底上，图标和文字线条按 accent 的亮度取深色或浅色；沿用 outline/line
-                        // 这类半透明色会和底色糊成一块空白。
+                        // 選中項畫在 accent 底上，圖示和文字線條按 accent 的亮度取深色或淺色；沿用 outline/line
+                        // 這類半透明色會和底色糊成一塊空白。
                         style={{ backgroundColor: active ? accent : 'transparent', color: active ? inkOn(accent) : undefined, opacity: active ? 0.72 : 0.7 }}
                     >
                         {React.createElement(Icon as React.ComponentType<{ className?: string }>, { className: 'h-[48%] w-auto shrink-0' })}
@@ -96,7 +96,7 @@ const PonderLocalGridControlsSurface: React.FC<SurfaceProps> = ({ accent, line, 
     </div>
 );
 
-/** 在线与服务器集合的信息面板动作；不混入本地文件重扫、标签整理等语义。 */
+/** 線上與伺服器集合的資訊面板動作；不混入本地檔案重掃、標籤整理等語義。 */
 const PonderOnlineCollectionActionsSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-online-collection-actions-structure>
         <PonderSurfaceBase registerStateNode={registerStateNode}>
@@ -110,8 +110,8 @@ const PonderOnlineCollectionActionsSurface: React.FC<SurfaceProps> = ({ accent, 
 );
 
 /**
- * 蜂窝阵列。上下留白是给错行让的：单靠 translateY 错开，最上和最下那排会整块凸到
- * `cards` 锚点之外 —— 高亮框一亮，凸出去的那半张就明摆着和框对不上。
+ * 蜂窩陣列。上下留白是給錯行讓的：單靠 translateY 錯開，最上和最下那排會整塊凸到
+ * `cards` 錨點之外 —— 高亮框一亮，凸出去的那半張就明擺著和框對不上。
  */
 const MapCards: React.FC<{ accent: string; line: string; outline: string }> = ({ accent, line, outline }) => (
     <div data-ponder-local-grid-map-cards className="absolute grid grid-cols-5 grid-rows-3 gap-[3%] py-[4%]" style={relativeRectStyle(M.cards)}>
@@ -130,7 +130,7 @@ const MapCards: React.FC<{ accent: string; line: string; outline: string }> = ({
     </div>
 );
 
-/** 本地 GridMap：蜂窝集合总览，以及标题展开后的批量选择目录树。 */
+/** 本地 GridMap：蜂窩集合總覽，以及標題展開後的批次選擇目錄樹。 */
 const PonderLocalGridMapSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-local-grid-map-structure>
         <PonderSurfaceBase registerStateNode={registerStateNode}>

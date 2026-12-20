@@ -3,11 +3,11 @@ import { DOOR, LEVEL, PROPS, STORE } from './layout';
 import type { MachiColorBlend, MachiMaterials } from '../../engine/materials';
 
 // src/components/visualizer/machi/scenes/konbini/konbiniLights.ts
-// 便利店的灯：店内两盏暖光、玻璃外两盏溢出的暖光把店前场地照亮、路灯一盏聚光、贩卖机一盏冷光（天光与月光在
-// engine/skyLights.ts）。地上的光斑用加色贴片画，不用投影光。卡通渐变只把角度量化，距离衰减照常平滑，
-// 所以光照出来是一块块柔和的光池。
+// 便利店的燈：店內兩盞暖光、玻璃外兩盞溢位的暖光把店前場地照亮、路燈一盞聚光、販賣機一盞冷光（天光與月光在
+// engine/skyLights.ts）。地上的光斑用加色貼片畫，不用投影光。卡通漸變只把角度量化，距離衰減照常平滑，
+// 所以光照出來是一塊塊柔和的光池。
 
-/** 光斑贴图：柔边的长方形（靠店的一侧更亮）与圆。 */
+/** 光斑貼圖：柔邊的長方形（靠店的一側更亮）與圓。 */
 const createPoolTexture = (round: boolean) => {
     const size = 128;
     const canvas = document.createElement('canvas');
@@ -37,11 +37,11 @@ const createPoolTexture = (round: boolean) => {
 };
 
 export interface KonbiniLightLevels {
-    /** 店内与溢出光（副歌加亮、开门时多漏一点）。 */
+    /** 店內與溢位光（副歌加亮、開門時多漏一點）。 */
     interior: number;
-    /** 路灯（偶尔闪一下）。 */
+    /** 路燈（偶爾閃一下）。 */
     street: number;
-    /** 地上的光斑（白天被日光盖掉）。 */
+    /** 地上的光斑（白天被日光蓋掉）。 */
     pools: number;
 }
 
@@ -80,7 +80,7 @@ export class KonbiniLights {
         this.street.target.position.set(streetLampHead.x - 0.3, 0, streetLampHead.z);
         this.vending = point(2.4, 3.2, [PROPS.vending.x + PROPS.vending.depth + 0.5, 1.3, (PROPS.vending.z[0] + PROPS.vending.z[1]) / 2], 'Lights/vending');
 
-        // 地上的光斑：玻璃前一长条、门口一块、路灯下一圈、贩卖机前一块。加色、不写深度。
+        // 地上的光斑：玻璃前一長條、門口一塊、路燈下一圈、販賣機前一塊。加色、不寫深度。
         const pool = (key: 'spillLight' | 'streetLight' | 'vendingLight', level: number, size: [number, number], at: [number, number], round: boolean) => {
             const material = materials.track(new THREE.MeshBasicMaterial({
                 color: 0xffffff,
@@ -108,7 +108,7 @@ export class KonbiniLights {
             pool('vendingLight', 0.32, [1.4, 2.4], [PROPS.vending.x + PROPS.vending.depth + 0.6, (PROPS.vending.z[0] + PROPS.vending.z[1]) / 2], true),
         ];
         pools[2]!.rotation.y = Math.PI / 2;
-        // 路灯那圈在路面上：要高过斑马线的白漆（+6mm）和排水沟盖板（顶在 +12mm），同高的话镜头一转就一道道地闪。
+        // 路燈那圈在路面上：要高過斑馬線的白漆（+6mm）和排水溝蓋板（頂在 +12mm），同高的話鏡頭一轉就一道道地閃。
         pools[3]!.position.y = LEVEL.road + 0.016;
 
         this.group.add(...this.interior, ...this.spill, this.street, this.street.target, this.vending, ...pools);
@@ -121,7 +121,7 @@ export class KonbiniLights {
         this.sync();
     }
 
-    /** 颜色（插值后的）与亮度写回灯和光斑。 */
+    /** 顏色（插值後的）與亮度寫回燈和光斑。 */
     sync() {
         const { interior, street, pools } = this.levels;
         this.interior.forEach((light, index) => {

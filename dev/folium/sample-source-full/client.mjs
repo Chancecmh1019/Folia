@@ -16,13 +16,13 @@ const COVER_HOST = 'covers.sample-source.invalid';
 // ---- the catalog
 
 const ARTISTS = [
-    { id: 'ar-1', name: '晨雾乐队', description: '只存在于契约测试里的乐队。' },
+    { id: 'ar-1', name: '晨霧樂隊', description: '只存在於契約測試裡的樂隊。' },
     { id: 'ar-2', name: 'Lumen Trio', description: 'A trio that plays only in tests.' },
     { id: 'ar-3', name: '北岸', description: '第三位歌手。' },
 ];
 
 const ALBUMS = [
-    { id: 'al-1', name: '雾中的城', artist: 'ar-1', year: 2021 },
+    { id: 'al-1', name: '霧中的城', artist: 'ar-1', year: 2021 },
     { id: 'al-2', name: 'Paper Lanterns', artist: 'ar-2', year: 2023 },
     { id: 'al-3', name: '潮汐表', artist: 'ar-3', year: 2024 },
 ];
@@ -30,20 +30,20 @@ const ALBUMS = [
 const TONES = [262, 294, 330, 349, 392, 440, 494, 523, 587];
 
 const SONGS = [
-    ['s-1', '清晨的第一班车', 'ar-1', 'al-1'],
-    ['s-2', '雾', 'ar-1', 'al-1'],
-    ['s-3', '城市灯火', 'ar-1', 'al-1'],
+    ['s-1', '清晨的第一班車', 'ar-1', 'al-1'],
+    ['s-2', '霧', 'ar-1', 'al-1'],
+    ['s-3', '城市燈火', 'ar-1', 'al-1'],
     ['s-4', 'Paper Lanterns', 'ar-2', 'al-2'],
     ['s-5', 'Slow River', 'ar-2', 'al-2'],
     ['s-6', 'Night Market', 'ar-2', 'al-2'],
     ['s-7', '潮汐', 'ar-3', 'al-3'],
-    ['s-8', '灯塔', 'ar-3', 'al-3'],
-    ['s-9', '回声', 'ar-3', 'al-3'],
+    ['s-8', '燈塔', 'ar-3', 'al-3'],
+    ['s-9', '回聲', 'ar-3', 'al-3'],
 ].map(([id, title, artistId, albumId], index) => ({ id, title, artistId, albumId, tone: TONES[index], durationMs: 6000 }));
 
 const PLAYLISTS = [
-    { id: 'pl-1', name: '契约测试歌单', owner: 'fixture-user', songs: ['s-1', 's-4', 's-7'] },
-    { id: 'pl-2', name: '公开的歌单', owner: 'someone-else', songs: ['s-2', 's-5', 's-8', 's-9'] },
+    { id: 'pl-1', name: '契約測試歌單', owner: 'fixture-user', songs: ['s-1', 's-4', 's-7'] },
+    { id: 'pl-2', name: '公開的歌單', owner: 'someone-else', songs: ['s-2', 's-5', 's-8', 's-9'] },
 ];
 
 const coverOf = (id) => `https://${COVER_HOST}/${id}.png?size=300`;
@@ -144,7 +144,7 @@ const toneUrl = (frequency, seconds = 6) => {
 // ---- the lyrics: one line a second, and a word-timed version with a translation
 
 const lyricsOf = (row) => {
-    const lines = [row.title, `${artistOf(row.artistId).name} · ${albumOf(row.albumId).name}`, '契约测试的第三行', '最后一行'];
+    const lines = [row.title, `${artistOf(row.artistId).name} · ${albumOf(row.albumId).name}`, '契約測試的第三行', '最後一行'];
     const stamp = (ms) => `[00:${String(Math.floor(ms / 1000)).padStart(2, '0')}.${String(Math.floor((ms % 1000) / 10)).padStart(2, '0')}]`;
     const main = lines.map((line, index) => `${stamp(index * 1500)}${line}`).join('\n');
     const translation = lines.map((line, index) => `${stamp(index * 1500)}(${index + 1}) ${line}`).join('\n');
@@ -218,7 +218,7 @@ export default function activate(folium) {
             },
             'playback.audio@1': {
                 audioQualityLevels: ['standard', 'high'],
-                previewNotice: { 'zh-CN': '这是契约测试音源的试听片段', en: 'A preview clip of the contract test source' },
+                previewNotice: { 'zh-TW': '這是契約測試音源的試聽片段', en: 'A preview clip of the contract test source' },
                 getAudioSource: async (song, quality) => {
                     const row = songRow(song.id);
                     if (!row) throw sources.error('not-playable', `no audio for ${song.id}`);
@@ -299,8 +299,8 @@ export default function activate(folium) {
             'explore@1': {
                 getFeed: async () => ({
                     sections: [
-                        { id: 'new-albums', title: '新专辑', items: ALBUMS.map((album) => ({ kind: 'collection', collection: toAlbum(album) })) },
-                        { id: 'songs', title: '今日推荐', items: sourceSongs(['s-1', 's-5', 's-8']).map((song) => ({ kind: 'song', song })), moreCursor: 'songs-more' },
+                        { id: 'new-albums', title: '新專輯', items: ALBUMS.map((album) => ({ kind: 'collection', collection: toAlbum(album) })) },
+                        { id: 'songs', title: '今日推薦', items: sourceSongs(['s-1', 's-5', 's-8']).map((song) => ({ kind: 'song', song })), moreCursor: 'songs-more' },
                     ],
                 }),
                 getSectionItems: async (cursor) => (cursor === 'songs-more'
@@ -358,8 +358,8 @@ export default function activate(folium) {
     const positionMs = () => (player.playing ? player.offsetMs + (Date.now() - player.startedAt) : player.offsetMs);
     sources.register({
         id: 'fixture-external',
-        displayName: { 'zh-CN': '契约测试音源（外部播放器）', en: 'Contract test source (external player)' },
-        shortName: { 'zh-CN': '契约外放', en: 'Fixture external' },
+        displayName: { 'zh-TW': '契約測試音源（外部播放器）', en: 'Contract test source (external player)' },
+        shortName: { 'zh-TW': '契約外放', en: 'Fixture external' },
         capabilities: {
             'search@1': {
                 searchSongs: async (query, limit, offset) => page(SONGS.filter((row) => matches(query)(row.title)).map(toSong), limit, offset),
@@ -417,8 +417,8 @@ const AVAILABLE = Object.freeze({ configured: true });
 const PLAYABLE = Object.freeze({ state: 'playable' });
 const RESTRICTED = Object.freeze({ state: 'unknown', reason: 'restricted' });
 const LOGIN_TEXTS = Object.freeze({
-    title: { 'zh-CN': '登录契约测试音源', 'zh-TW': '登入契約測試音源', en: 'Sign in to the contract test source' },
-    note: { 'zh-CN': '假的二维码：再检查两次就算登录成功。', en: 'A made-up code: it signs in after two more checks.' },
+    title: { 'zh-TW': '登入契約測試音源', en: 'Sign in to the contract test source' },
+    note: { 'zh-TW': '假的二維碼：再檢查兩次就算登入成功。', en: 'A made-up code: it signs in after two more checks.' },
 });
 const RAW_ENDPOINTS = Object.freeze({
     echo: Object.freeze({ access: 'read' }),

@@ -9,7 +9,7 @@ import {
 import { DEFAULT_HANABI_TUNING } from '@/components/visualizer/hanabi/types';
 
 // test/unit/visualizer/hanabi/hanabiTuning.test.ts
-// 花火 tuning 的归一化：补齐缺的字段、钳住范围、拒绝不认识的配色；以及哪些字段改了要重建场景。
+// 花火 tuning 的歸一化：補齊缺的欄位、鉗住範圍、拒絕不認識的配色；以及哪些欄位改了要重建場景。
 
 describe('花火 tuning 的归一化', () => {
     it('不是对象时整份用默认值', () => {
@@ -104,7 +104,7 @@ describe('花火的画质档', () => {
             expect(balanced.resolution!).toBeLessThanOrEqual(resolution * HANABI_QUALITY_PROFILES.balanced.glowScale + 1e-9);
             expect(low.resolution!).toBeLessThanOrEqual(resolution * HANABI_QUALITY_PROFILES.low.glowScale + 1e-9);
             expect(low.resolution!).toBeLessThanOrEqual(balanced.resolution!);
-            // 少降的级数 = 分辨率降的倍数取 log2 就近：省电降到一半，正好少一级。
+            // 少降的級數 = 解析度降的倍數取 log2 就近：省電降到一半，正好少一級。
             expect(low.levelDrop).toBe(Math.round(Math.log2(resolution / low.resolution!)));
             expect(low.levelDrop).toBeGreaterThanOrEqual(1);
         }

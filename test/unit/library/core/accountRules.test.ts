@@ -25,9 +25,9 @@ import type { LoginFailure } from '@/types/loginFailure';
 import { OnlineProviderError, type LoginFailureDetail, type LoginMethod, type LoginStep, type ProviderAccountSummary } from '@/types/onlineMusic';
 
 // test/unit/library/core/accountRules.test.ts
-// 在线账户的纯规则：选平台的三支（未配置 / 直接切 / 登录）、当前平台回落、切换确认的文案、能登出哪个平台、登录会话的派生
-// （选方式、登录途中、能否重来、等待再试到什么时刻）、本地服务、诊断报告交给谁、写进日志的错误描述（洗过）。
-// 每个 key 都要在英文语言包里存在。
+// 線上賬戶的純規則：選平臺的三支（未配置 / 直接切 / 登入）、當前平臺回落、切換確認的文案、能登出哪個平臺、登入會話的派生
+// （選方式、登入途中、能否重來、等待再試到什麼時刻）、本地服務、診斷報告交給誰、寫進日誌的錯誤描述（洗過）。
+// 每個 key 都要在英文語言包裡存在。
 
 const summary = (patch: Partial<ProviderAccountSummary> = {}): ProviderAccountSummary => ({
     providerId: 'netease',
@@ -40,7 +40,7 @@ const summary = (patch: Partial<ProviderAccountSummary> = {}): ProviderAccountSu
     ...patch,
 });
 
-// Folium mod 源：capabilities.auth=false，永远没有账户条目（status 一直是 unknown）。
+// Folium mod 源：capabilities.auth=false，永遠沒有賬戶條目（status 一直是 unknown）。
 const modSource = (patch: Partial<ProviderAccountSummary> = {}) => summary({
     providerId: 'folium.mod-a.source',
     displayName: 'Mod Source',
@@ -62,7 +62,7 @@ const failureAt = (step: LoginStep, detail?: LoginFailureDetail): LoginFailure =
     return { case: loginCaseOf(facts), facts, at: AT };
 };
 
-/** 'home.switchToProvider' → en.home.switchToProvider，确认 key 真的存在。 */
+/** 'home.switchToProvider' → en.home.switchToProvider，確認 key 真的存在。 */
 const translate = (key: string): unknown => key.split('.').reduce<unknown>(
     (node, part) => (node && typeof node === 'object' ? (node as Record<string, unknown>)[part] : undefined),
     en,
@@ -94,7 +94,7 @@ describe('provider selection', () => {
     it('treats an unconfigured provider as unavailable before anything else', () => {
         expect(resolveProviderSelection(summary({ availability: { configured: false, reason: 'not-configured' } })))
             .toEqual({ kind: 'unavailable', reason: 'not-configured' });
-        // 已登录或无账户也一样：界面上那一项本就是禁用的。
+        // 已登入或無賬戶也一樣：介面上那一項本就是停用的。
         expect(resolveProviderSelection(summary({ status: 'authenticated', availability: { configured: false } })))
             .toEqual({ kind: 'unavailable', reason: 'not-configured' });
         expect(resolveProviderSelection(modSource({ availability: { configured: false, reason: 'runtime-unavailable' } })))
@@ -110,7 +110,7 @@ describe('provider selection', () => {
             .toEqual({ key: 'home.switchToProvider', values: { provider: 'KuGou' } });
         expect(resolveProviderSelectLabel(summary({ providerId: 'qq', shortName: 'QQ' })))
             .toEqual({ key: 'home.loginToProvider', values: { provider: 'QQ' } });
-        // shortName 为空时用 displayName。
+        // shortName 為空時用 displayName。
         expect(resolveProviderSelectLabel(modSource())).toEqual({ key: 'home.switchToProvider', values: { provider: 'Mod Source' } });
         expectKey('home.switchToProvider');
         expectKey('home.loginToProvider');
@@ -125,7 +125,7 @@ describe('active provider fallback', () => {
         expect(resolveActiveProviderId(providers, 'folium.mod-a.source')).toBe('folium.mod-a.source');
     });
 
-    // 没有默认平台（Folium 2.0 方案 §7）：回落到列表里的第一个；列表为空时仍是存的那个（零音源走空状态）。
+    // 沒有預設平臺（Folium 2.0 方案 §7）：回落到列表裡的第一個；列表為空時仍是存的那個（零音源走空狀態）。
     it('falls back to the first listed provider when the stored provider went away, and to the stored one when none is listed', () => {
         expect(resolveActiveProviderId(providers, 'folium.mod-gone.source')).toBe('netease');
         expect(resolveActiveProviderId([summary({ providerId: 'kugou' }), summary({ providerId: 'qq' })], 'netease')).toBe('kugou');
@@ -162,7 +162,7 @@ describe('logout eligibility', () => {
         for (const status of ['unknown', 'anonymous', 'error'] as const) {
             expect(resolveLogoutEligibility(summary({ status }))).toEqual({ allowed: false, reason: 'not-authenticated' });
         }
-        // 登录失效也没有可登出的会话。
+        // 登入失效也沒有可登出的會話。
         expect(canLogoutProvider(summary({ status: 'anonymous', error: 'auth-required' }))).toBe(false);
     });
 
@@ -258,7 +258,7 @@ describe('where a login diagnostics report goes', () => {
         verdict: { kind, detail: null, proxy: null } as never,
     });
     const official = { web: false };
-    // 一开始就失败（start 这一步）与之后的失败。
+    // 一開始就失敗（start 這一步）與之後的失敗。
     const atStart = failureAt('start');
     const later = failureAt('check');
 

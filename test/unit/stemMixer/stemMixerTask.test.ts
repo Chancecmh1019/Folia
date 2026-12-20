@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/stemMixer/stemMixerTask.test.ts
-// 分轨调音台的任务（services/stemMixer/stemMixerTask.ts）：原曲与三轨共八个声道按段交出、从播放头所在的段起
-// 读到歌尾；held 时这一趟等着，不再 held 了接着分。
+// 分軌調音臺的任務（services/stemMixer/stemMixerTask.ts）：原曲與三軌共八個聲道按段交出、從播放頭所在的段起
+// 讀到歌尾；held 時這一趟等著，不再 held 了接著分。
 
 const { runHtdemucsGpu } = vi.hoisted(() => ({ runHtdemucsGpu: vi.fn() }));
 vi.mock('@/services/analysis/beatThisGpu', () => ({ HTDEMUCS_GPU_SEGMENT: 16, runHtdemucsGpu, gpuStemsOnScreenUsable: () => true }));
@@ -53,7 +53,7 @@ describe('stem mixer task', () => {
         expect(await answer).toBe(TOTAL);
         expect(tracks).toEqual([TOTAL]);
         expect(chunks.map(c => [c.from, c.to])).toEqual([[0, 12], [12, 24], [24, 36], [36, 48], [48, 50]]);
-        // 原曲 L/R、鼓 L/R、贝斯 L/R、人声 L/R, at ±2 full scale; the window's overlap-add gives each gain of the input back.
+        // 原曲 L/R、鼓 L/R、貝斯 L/R、人聲 L/R, at ±2 full scale; the window's overlap-add gives each gain of the input back.
         const scale = 32767 / 2;
         for (const { from, data } of chunks) {
             expect(data).toHaveLength(8);

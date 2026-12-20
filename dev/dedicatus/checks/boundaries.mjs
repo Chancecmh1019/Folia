@@ -1,15 +1,15 @@
 import { edgeKey } from '../../mcp/ts-code-map/graph/modules.mjs';
 import { BOUNDARY_RULES, GLOB_PINNED_REGISTRIES, UI_DIRS, computeUiModules, ruleMatches } from '../rules.mjs';
 // dev/dedicatus/checks/boundaries.mjs
-// 分层边界检查：拿 rules.mjs 的规则去比对模块图里的每条值导入边，命中的按规则的代码报；
-// 指向 UI 目录、目标却不含 UI 的边报 D190（文件住错了目录，不是依赖方向错了），
-// 目标是登记过的、被 glob 钉在原目录的注册表时不报（GLOB_PINNED_REGISTRIES）。
+// 分層邊界檢查：拿 rules.mjs 的規則去比對模組圖裡的每條值匯入邊，命中的按規則的程式碼報；
+// 指向 UI 目錄、目標卻不含 UI 的邊報 D190（檔案住錯了目錄，不是依賴方向錯了），
+// 目標是登記過的、被 glob 釘在原目錄的登入檔時不報（GLOB_PINNED_REGISTRIES）。
 
 const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
- * 找出所有越界的值导入边。
- * @returns {{ violations: object[], misplaced: object[] }} 两组都按 from、to 排序；每项带 code、from、to、why、rule。
+ * 找出所有越界的值匯入邊。
+ * @returns {{ violations: object[], misplaced: object[] }} 兩組都按 from、to 排序；每項帶 code、from、to、why、rule。
  */
 export function findBoundaryEdges(graph, pinnedRegistries = GLOB_PINNED_REGISTRIES) {
     const uiModules = computeUiModules(graph);
@@ -18,12 +18,12 @@ export function findBoundaryEdges(graph, pinnedRegistries = GLOB_PINNED_REGISTRI
     const misplaced = [];
     for (const [from, targets] of graph.forward) {
         for (const to of targets) {
-            // `import type` 只对带 `types: true` 的规则算（编译边界，见 rules.mjs）。
+            // `import type` 只對帶 `types: true` 的規則算（編譯邊界，見 rules.mjs）。
             const typeOnly = graph.typeOnly.has(edgeKey(from, to));
             const rule = BOUNDARY_RULES.find(r => (!typeOnly || r.types) && ruleMatches(r, from, to));
             if (!rule) continue;
-            // 指向 UI 目录（components、library 的 suites / app / registry）但目标其实不含 UI：
-            // 依赖方向没问题，是文件住错了目录。
+            // 指向 UI 目錄（components、library 的 suites / app / registry）但目標其實不含 UI：
+            // 依賴方向沒問題，是檔案住錯了目錄。
             const nominal = UI_DIRS.test(to) && !uiModules.has(to);
             if (nominal && pinned.has(to)) continue;
             if (nominal) misplaced.push({ code: 'D190', from, to, why: rule.why, rule: rule.code });
@@ -36,7 +36,7 @@ export function findBoundaryEdges(graph, pinnedRegistries = GLOB_PINNED_REGISTRI
     return { violations, misplaced };
 }
 
-/** 边界检查的结果，转成 Dedicatus 的统一格式。 */
+/** 邊界檢查的結果，轉成 Dedicatus 的統一格式。 */
 export function checkBoundaries(graph, pinnedRegistries = GLOB_PINNED_REGISTRIES) {
     const { violations, misplaced } = findBoundaryEdges(graph, pinnedRegistries);
     return [

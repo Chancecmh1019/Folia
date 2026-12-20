@@ -15,7 +15,7 @@ export type LyricExportVerdict = 'export' | 'noLyrics' | 'pureMusic';
 
 /**
  * Whether a song's lyrics should become a file. Only real lines count (an interlude-only result is
- * nothing), and instrumental placeholders such as 「纯音乐，请欣赏」 are left out. How "instrumental"
+ * nothing), and instrumental placeholders such as 「純音樂，請欣賞」 are left out. How "instrumental"
  * is decided differs by source — an online match may carry a recorded verdict — so the caller
  * supplies that rule and this function only fixes the order the checks run in.
  */

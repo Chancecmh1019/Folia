@@ -5,15 +5,15 @@ import { buildStructureLines, draftParagraphs, resolveParagraphGapThreshold } fr
 import type { KonbiniVariation } from './konbiniSeed';
 
 // src/components/visualizer/machi/scenes/konbini/konbiniDoor.ts
-// 便利店的自动门什么时候开（纯函数）：段落开头像有人进店，长间奏里按这首歌的节奏偶尔开。跟歌曲时间走，拖进度也对得上。
+// 便利店的自動門什麼時候開（純函式）：段落開頭像有人進店，長間奏裡按這首歌的節奏偶爾開。跟歌曲時間走，拖進度也對得上。
 
-/** 自动门开合的几个时段（秒）。 */
+/** 自動門開合的幾個時段（秒）。 */
 export const KONBINI_DOOR_TIMING = { open: 0.75, hold: 2.6, close: 1.0, lead: 0.7 } as const;
 const DOOR_CYCLE = KONBINI_DOOR_TIMING.open + KONBINI_DOOR_TIMING.hold + KONBINI_DOOR_TIMING.close;
 
 /**
- * 开门时刻（歌曲时间，秒）：每个段落开头（第一段除外）提前一点开门，像有人进店；段落之间空了很久时，
- * 空隙里按这首歌的节奏再开几次。
+ * 開門時刻（歌曲時間，秒）：每個段落開頭（第一段除外）提前一點開門，像有人進店；段落之間空了很久時，
+ * 空隙裡按這首歌的節奏再開幾次。
  */
 export const buildKonbiniDoorEvents = (lines: readonly Line[], variation: Pick<KonbiniVariation, 'doorInterval' | 'doorPhase'>): number[] => {
     const sung = lines.filter(line => !isInterludeLine(line) && line.fullText.trim());
@@ -26,7 +26,7 @@ export const buildKonbiniDoorEvents = (lines: readonly Line[], variation: Pick<K
         const start = draft.lines[0]!.line.startTime;
         events.push(Math.max(0, start - KONBINI_DOOR_TIMING.lead));
     });
-    // 长空隙（前奏、间奏、尾奏）里按间隔补几次。
+    // 長空隙（前奏、間奏、尾奏）裡按間隔補幾次。
     const gaps: [number, number][] = [[0, sung[0]!.startTime]];
     for (let i = 1; i < sung.length; i += 1) gaps.push([getLineRenderEndTime(sung[i - 1]!), sung[i]!.startTime]);
     gaps.forEach(([from, to]) => {
@@ -42,7 +42,7 @@ const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 /**
- * 门开了多少（0 关、1 全开）。有歌词的歌按开门时刻表；纯音乐按 seed 的节奏周期性开。speed 是主题动效强度。
+ * 門開了多少（0 關、1 全開）。有歌詞的歌按開門時刻表；純音樂按 seed 的節奏週期性開。speed 是主題動效強度。
  */
 export const resolveKonbiniDoorOpenness = (
     events: readonly number[],

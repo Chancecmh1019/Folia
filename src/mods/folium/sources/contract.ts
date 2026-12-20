@@ -21,7 +21,7 @@ export type FoliumText = string | FoliumLabel | FoliumTextKey;
 
 /**
  * Folium 2: a key of the mod's own locale files (manifest `locales`: one `<language>.json` each, e.g.
- * `zh-CN.json`, `en.json`), as `folium.i18n.key` makes it. Frozen. `{{name}}` in the text takes `params`.
+ * `zh-TW.json`, `en.json`), as `folium.i18n.key` makes it. Frozen. `{{name}}` in the text takes `params`.
  */
 export interface FoliumTextKey {
     /** The key in the mod's locale files; dots go into nested objects (`login.title`). */

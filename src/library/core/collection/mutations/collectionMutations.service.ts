@@ -41,16 +41,16 @@ import {
 } from './collectionSaves.service';
 
 // src/library/core/collection/mutations/collectionMutations.service.ts
-// 集合的变更动作层：删条目、订阅、改名、删除集合、重扫、导出、加入 / 新建 Navidrome 歌单、
-// 编辑实体、整理、匹配、每日推荐换日期与风格推荐。规则搬自 GridView，归属从网格实例挪到「集合会话」上：
-// - 一个集合会话一个控制器，宿主持有、renderer 订阅；换 renderer 不丢进行中的状态；
-// - 上游确认之后才改资源（权威提交，立即以 urgent 通知），动画只是 renderer 自己的事；
-// - 同一条目 / 同一动作进行中再次提交返回 busy，只发一次请求；收藏（订阅）例外：星星一按就变，请求在后台发，
-//   请求期间再按只改「要的」，请求跟着它走（core/collection/mutations/collectionSaves.service，按集合记，比控制器活得久）；
-// - dispose 之后控制器的状态冻结、不再通知；已发出的上游请求照常完成，确认后的删除仍交给资源
-//   （在线资源可能留在 LRU 里，重进时被复用，必须与上游一致；已销毁的资源没有订阅者，写入无副作用）。
+// 集合的變更動作層：刪條目、訂閱、改名、刪除集合、重掃、匯出、加入 / 新建 Navidrome 歌單、
+// 編輯實體、整理、匹配、每日推薦換日期與風格推薦。規則搬自 GridView，歸屬從網格例項挪到「集合會話」上：
+// - 一個集合會話一個控制器，宿主持有、renderer 訂閱；換 renderer 不丟進行中的狀態；
+// - 上游確認之後才改資源（權威提交，立即以 urgent 通知），動畫只是 renderer 自己的事；
+// - 同一條目 / 同一動作進行中再次提交返回 busy，只發一次請求；收藏（訂閱）例外：星星一按就變，請求在後臺發，
+//   請求期間再按只改「要的」，請求跟著它走（core/collection/mutations/collectionSaves.service，按集合記，比控制器活得久）；
+// - dispose 之後控制器的狀態凍結、不再通知；已發出的上游請求照常完成，確認後的刪除仍交給資源
+//   （線上資源可能留在 LRU 裡，重進時被複用，必須與上游一致；已銷燬的資源沒有訂閱者，寫入無副作用）。
 
-/** 控制器用到的 omni 子集；单测注入假的，应用里由 collectionMutationDeps 装配。 */
+/** 控制器用到的 omni 子集；單測注入假的，應用裡由 collectionMutationDeps 裝配。 */
 export type CollectionMutationOmni = {
     canEditCollectionTracks(collection: OmniCollection): boolean;
     canSubscribeCollection(collection: OmniCollection): boolean;
@@ -63,36 +63,36 @@ export type CollectionMutationOmni = {
     getRecommendationHistoryDates(): Promise<string[]>;
     getRecommendationHistorySongs(date: string): Promise<SongResult[]>;
     getDailySongs(refresh?: boolean): Promise<SongResult[]>;
-    /** 风格推荐（#938）的三样；替身不给时没有风格推荐。 */
+    /** 風格推薦（#938）的三樣；替身不給時沒有風格推薦。 */
     getDailyStyleGroups?(): Promise<DailyStyleGroup[]>;
     getDailyStyleSongs?(): Promise<{ songs: SongResult[]; selection: DailyStyleSelection | null }>;
     setDailyStyle?(selection: DailyStyleSelection): Promise<void>;
     /**
-     * 平台的能力（这里只看每日推荐有没有历史日期 historyRecommendations、有没有风格推荐 dailyStyleRecommendations）。
-     * 单测的替身可以不给：那时历史日期当作有，风格推荐当作没有。
+     * 平臺的能力（這裡只看每日推薦有沒有歷史日期 historyRecommendations、有沒有風格推薦 dailyStyleRecommendations）。
+     * 單測的替身可以不給：那時歷史日期當作有，風格推薦當作沒有。
      */
     getProviderCapabilities?(providerId: OmniProviderId): Pick<ProviderCapabilities, 'historyRecommendations' | 'dailyStyleRecommendations'>;
-    /** 账号上的推荐偏好存过（说是哪个平台）；替身不给时不听。 */
+    /** 賬號上的推薦偏好存過（說是哪個平臺）；替身不給時不聽。 */
     subscribeRecommendationPreferenceSaves?(listener: (providerId: OmniProviderId) => void): () => void;
 };
 
 /**
- * 每日推荐上次看的是哪一种（#938，core/collection/useDailyRecommendationModeStore）。资源按它加载，控制器按它定
- * 开始时是不是风格推荐；切换成功后写回。styleSelection 是资源加载的风格推荐答复说的风格。
+ * 每日推薦上次看的是哪一種（#938，core/collection/useDailyRecommendationModeStore）。資源按它載入，控制器按它定
+ * 開始時是不是風格推薦；切換成功後寫回。styleSelection 是資源載入的風格推薦答覆說的風格。
  */
 export type DailyRecommendationModePort = {
     read(): { prefersStyle: boolean; styleSelection: DailyStyleSelection | null };
     setPrefersStyle(prefersStyle: boolean): void;
-    /** 控制器换成功的风格推荐是哪些风格（下一个控制器起步时用）。 */
+    /** 控制器換成功的風格推薦是哪些風格（下一個控制器起步時用）。 */
     noteStyleSelection(selection: DailyStyleSelection | null): void;
     subscribe(listener: () => void): () => void;
 };
 
 export type CollectionMutationDeps = {
     omni: CollectionMutationOmni;
-    /** 删一条应用缓存（在线歌单删歌后作废 `playlist_detail_${id}`）。 */
+    /** 刪一條應用快取（線上歌單刪歌后作廢 `playlist_detail_${id}`）。 */
     removeCacheEntry: (key: string) => Promise<void>;
-    /** 单测可以不给：那时每日推荐总是从默认推荐开始，也不记。 */
+    /** 單測可以不給：那時每日推薦總是從預設推薦開始，也不記。 */
     dailyMode?: DailyRecommendationModePort;
 };
 
@@ -104,7 +104,7 @@ const fail = (reason: LibraryMutationFailureReason, message?: string): LibraryMu
 );
 const failed = (error: unknown) => fail('failed', errorMessage(error));
 
-/** 资源当前曲目里这个条目的原始下标（重复序号按 collectionEntries 的规则）；不在了返回 -1。 */
+/** 資源當前曲目裡這個條目的原始下標（重複序號按 collectionEntries 的規則）；不在了返回 -1。 */
 const resolveRawIndex = (tracks: readonly SongResult[], entryKey: string): number => (
     findEntryIndex(tracks, buildDuplicateOccurrences(tracks as SongResult[], null).occurrences, entryKey)
 );
@@ -112,7 +112,7 @@ const entryKeyAtRawIndex = (tracks: readonly SongResult[], index: number): strin
     entryKeyAt(tracks, buildDuplicateOccurrences(tracks as SongResult[], null).occurrences, index)
 );
 
-/** 跟随的善后（刷新曲库、刷新账户、作废缓存）失败不影响结果：上游已经改了。 */
+/** 跟隨的善後（刷新曲庫、重新整理賬戶、作廢快取）失敗不影響結果：上游已經改了。 */
 const followUp = (label: string, run: () => Promise<void> | void) => {
     try {
         void Promise.resolve(run()).catch(error => console.warn(`[LibraryUi] ${label} failed:`, error));
@@ -145,7 +145,7 @@ export const createCollectionMutationController = (
     let disposed = false;
     const listeners = new Set<() => void>();
 
-    /** 平台上一次确认（或答复）的收藏状态；星星显示的是进行中的请求要的那个（collectionSaveUnderWay），没有请求时是它。 */
+    /** 平臺上一次確認（或答覆）的收藏狀態；星星顯示的是進行中的請求要的那個（collectionSaveUnderWay），沒有請求時是它。 */
     let subscribed: boolean | null = null;
     let subscriptionRequested = false;
     let historyRequested = false;
@@ -166,11 +166,11 @@ export const createCollectionMutationController = (
     let dailyLimitReached = false;
     let sourceActionPending = false;
     /**
-     * 改名成功之后、宿主的描述还没跟上之前的新名字。描述本身不改（它可能是导航栈里共用的对象）；
-     * 宿主的描述一旦变了（刷新带回新名字，或者别处改了名），以宿主为准，这条记录作废。
+     * 改名成功之後、宿主的描述還沒跟上之前的新名字。描述本身不改（它可能是導航棧裡共用的物件）；
+     * 宿主的描述一旦變了（重新整理帶回新名字，或者別處改了名），以宿主為準，這條記錄作廢。
      */
     let renamed: { from: string; to: string } | null = null;
-    /** 进行中的删除：条目键 → 去重范围（同一首歌 / 整个集合）。 */
+    /** 進行中的刪除：條目鍵 → 去重範圍（同一首歌 / 整個集合）。 */
     const pendingRemovals = new Map<string, string>();
 
     const resolveBranches = (): CollectionMutationBranches => {
@@ -192,25 +192,25 @@ export const createCollectionMutationController = (
 
     const currentRename = () => (renamed && inputs.descriptor.name === renamed.from ? renamed.to : null);
 
-    /** 这个集合在收藏请求登记处的键（只有在线集合有）。 */
+    /** 這個集合在收藏請求登記處的鍵（只有在線集合有）。 */
     const saveKey = () => (inputs.descriptor.source === 'online' ? collectionSaveKey(inputs.descriptor) : null);
-    /** 每日推荐有没有历史日期可看：平台说了才算；单测的替身不说时当作有（与原来一样）。 */
+    /** 每日推薦有沒有歷史日期可看：平臺說了才算；單測的替身不說時當作有（與原來一樣）。 */
     const historyAvailable = () => {
         const { descriptor } = inputs;
         if (descriptor.source !== 'online' || descriptor.type !== 'daily_recommendations') return false;
         const capabilities = omni.getProviderCapabilities?.(descriptor.providerId);
         return capabilities ? capabilities.historyRecommendations === true : true;
     };
-    /** 每日推荐有没有风格推荐：平台说了、omni 也有这几样才算。 */
+    /** 每日推薦有沒有風格推薦：平臺說了、omni 也有這幾樣才算。 */
     const styleAvailable = () => {
         const { descriptor } = inputs;
         if (descriptor.source !== 'online' || descriptor.type !== 'daily_recommendations') return false;
         if (!omni.getDailyStyleSongs || !omni.setDailyStyle) return false;
         return omni.getProviderCapabilities?.(descriptor.providerId)?.dailyStyleRecommendations === true;
     };
-    // 每日推荐的资源按上次看的那种加载（dailyRecommendationLoad.service），控制器从同一处起步。
+    // 每日推薦的資源按上次看的那種載入（dailyRecommendationLoad.service），控制器從同一處起步。
     dailyStyleShown = Boolean(dailyMode?.read().prefersStyle) && styleAvailable();
-    /** 正在看的风格：控制器自己换来的为准；开始时那份是资源加载的，风格记在 dailyMode 里。 */
+    /** 正在看的風格：控制器自己換來的為準；開始時那份是資源載入的，風格記在 dailyMode 裡。 */
     const currentStyleSelection = () => (
         dailyStyleSelection ?? (dailyStyleShown ? dailyMode?.read().styleSelection ?? null : null)
     );
@@ -232,7 +232,7 @@ export const createCollectionMutationController = (
         });
         const pendingEntryKeys = [...pendingRemovals.keys()];
         const availablePlaylists = inputs.port.navidrome?.availablePlaylists ?? [];
-        // 没变的部分沿用旧引用：renderer 可以按引用比较，宿主每次渲染 update 也不会白通知。
+        // 沒變的部分沿用舊引用：renderer 可以按引用比較，宿主每次渲染 update 也不會白通知。
         const key = saveKey();
         const wanted = key ? collectionSaveUnderWay(key) : undefined;
         return {
@@ -258,7 +258,7 @@ export const createCollectionMutationController = (
 
     let snapshot = compute(null);
 
-    // 重算快照，有变化才通知。dispose 之后什么都不做：快照停在销毁那一刻。
+    // 重算快照，有變化才通知。dispose 之後什麼都不做：快照停在銷燬那一刻。
     const emit = () => {
         if (disposed) return;
         const next = compute(snapshot);
@@ -273,7 +273,7 @@ export const createCollectionMutationController = (
         stopWatchingDailyLoad = null;
     };
 
-    // 切换以最终显示的日期和模式为准，资源自己发出的加载也要等这一轮结束。
+    // 切換以最終顯示的日期和模式為準，資源自己發出的載入也要等這一輪結束。
     const refreshDailyAfterPreferenceSave = () => {
         if (!dailyPreferenceRefreshPending || dailyDatePending) return;
         const { resource } = inputs;
@@ -293,7 +293,7 @@ export const createCollectionMutationController = (
         });
     };
 
-    // 订阅状态与历史日期都是「有人看才需要」：第一个订阅者到来（或能力后来才出现）时各取一次。
+    // 訂閱狀態與歷史日期都是「有人看才需要」：第一個訂閱者到來（或能力後來才出現）時各取一次。
     const prefetch = () => {
         if (disposed || listeners.size === 0) return;
         const { descriptor } = inputs;
@@ -311,14 +311,14 @@ export const createCollectionMutationController = (
                 })
                 .catch(error => console.warn('[LibraryUi] Failed to fetch collection subscription status:', error));
         }
-        // 开始时就是风格推荐：选中的风格要分组才写得出名字；资源加载完记下的风格到了也要通知。
-        // 自动只取一次；没取到之后由选择器（打开、重试）再取，宿主每次 update 不跟着重发。
+        // 開始時就是風格推薦：選中的風格要分組才寫得出名字；資源載入完記下的風格到了也要通知。
+        // 自動只取一次；沒取到之後由選擇器（開啟、重試）再取，宿主每次 update 不跟著重發。
         if (dailyStyleShown && !dailyStyleGroupsPrefetched) {
             dailyStyleGroupsPrefetched = true;
             loadDailyStyleGroups();
         }
         if (!stopWatchingDailyMode && dailyMode && styleAvailable()) stopWatchingDailyMode = dailyMode.subscribe(emit);
-        // 账号上的推荐偏好存过：这个平台今天的每日推荐可能换了。
+        // 賬號上的推薦偏好存過：這個平臺今天的每日推薦可能換了。
         if (!stopWatchingPreferenceSaves && snapshot.branches.isDailyRecommendationsCollection && omni.subscribeRecommendationPreferenceSaves) {
             stopWatchingPreferenceSaves = omni.subscribeRecommendationPreferenceSaves(providerId => {
                 const current = inputs.descriptor;
@@ -339,10 +339,10 @@ export const createCollectionMutationController = (
         }
     };
 
-    /** 执行时重新判定：快照可能还没跟上最新的输入。 */
+    /** 執行時重新判定：快照可能還沒跟上最新的輸入。 */
     const currentCapabilities = () => compute(null).capabilities;
 
-    // ---- 删条目 ----
+    // ---- 刪條目 ----
 
     const removeDaily = async (entry: LibraryEntryRef): Promise<LibraryMutationResult> => {
         const listVersion = dailyListVersion;
@@ -360,7 +360,7 @@ export const createCollectionMutationController = (
             dailyLimitReached = true;
             return fail('limit-reached');
         }
-        // 写进黑名单但没有替换曲：把这一行从当天的列表去掉。
+        // 寫進黑名單但沒有替換曲：把這一行從當天的列表去掉。
         if (result?.removed) {
             if (listVersion !== dailyListVersion || inputs.resource !== originalResource || inputs.currentUserId !== originalUser) return fail('stale');
             const resource = inputs.resource;
@@ -381,8 +381,8 @@ export const createCollectionMutationController = (
     ): Promise<LibraryMutationResult> => {
         const entryKeys = entries.map(entry => foliaPlaylistEntryKeyOf(entry.track));
         await removePlaylistSongs(playlistId, entryKeys);
-        // 歌单按条目 key 删（一张歌单里同一个 key 只有一条），资源也删掉同 key 的条目。
-        // 本地集合的资源会随曲库刷新换新，所以提交给此刻的那一个。
+        // 歌單按條目 key 刪（一張歌單裡同一個 key 只有一條），資源也刪掉同 key 的條目。
+        // 本地集合的資源會隨曲庫重新整理換新，所以提交給此刻的那一個。
         const removed = new Set(entryKeys);
         try {
             await inputs.resource?.removeTracks(track => removed.has(foliaPlaylistEntryKeyOf(track)));
@@ -400,7 +400,7 @@ export const createCollectionMutationController = (
         removePlaylistSongs: RemovePlaylistSongs<number>,
     ): Promise<LibraryMutationResult> => {
         await removePlaylistSongs(playlistId, [rawIndex]);
-        // 请求期间列表可能变了（重新加载、别的编辑）：那个下标处已经不是这个条目就不动资源。
+        // 請求期間列表可能變了（重新載入、別的編輯）：那個下標處已經不是這個條目就不動資源。
         const resource = inputs.resource;
         const tracks = resource?.getSnapshot().tracks ?? [];
         if (!resource || entryKeyAtRawIndex(tracks, rawIndex) !== entry.entryKey) return fail('stale');
@@ -415,8 +415,8 @@ export const createCollectionMutationController = (
         } else {
             await omni.updateCollectionTracks(descriptor, 'del', [entry.track]);
         }
-        // 上游按歌删，资源也删掉这首的全部条目，并记墓碑、作废曲目缓存（之后到达的分页不会带回来）。
-        // 集合给每一行起了名字时（collectionRowId，YouTube Music 的歌单），上游只删了这一行：这首歌的别的行留着。
+        // 上游按歌刪，資源也刪掉這首的全部條目，並記墓碑、作廢曲目快取（之後到達的分頁不會帶回來）。
+        // 集合給每一行起了名字時（collectionRowId，YouTube Music 的歌單），上游只刪了這一行：這首歌的別的行留著。
         const playbackKey = getPlaybackSongKey(entry.track);
         const rowId = (entry.track as UnifiedSong).collectionRowId;
         try {
@@ -434,7 +434,7 @@ export const createCollectionMutationController = (
         return OK;
     };
 
-    // 同一首歌（在线 / 本地按歌删）或整个集合（串行的删除）作为去重范围。
+    // 同一首歌（線上 / 本地按歌刪）或整個集合（序列的刪除）作為去重範圍。
     const removalScope = (kind: CollectionEntryRemovalKind, entry: LibraryEntryRef) => {
         if (isSerializedRemoval(kind)) return 'collection';
         return kind === 'local-playlist'
@@ -447,7 +447,7 @@ export const createCollectionMutationController = (
         const { descriptor, port } = inputs;
         const kind = resolveEntryRemovalKind(resolveBranches(), port);
         if (!kind) return fail('unsupported');
-        // 与 GridView 一致：次数用完时先告诉用户，不再发请求。
+        // 與 GridView 一致：次數用完時先告訴使用者，不再發請求。
         if (kind === 'daily-dislike' && dailyLimitReached) return fail('limit-reached');
         const scope = removalScope(kind, entry);
         if (pendingRemovals.has(entry.entryKey) || [...pendingRemovals.values()].includes(scope)) return fail('busy');
@@ -462,7 +462,7 @@ export const createCollectionMutationController = (
             const playlistId = descriptor.playlistId;
             run = () => removeLocal([entry], playlistId, removeLocalSongs);
         } else if (kind === 'navidrome-playlist' && removeNavidromeSongs) {
-            // 发请求前先在资源当前的曲目里解出原始下标：不用界面上的显示下标。
+            // 發請求前先在資源當前的曲目裡解出原始下標：不用介面上的顯示下標。
             const rawIndex = resolveRawIndex(inputs.resource?.getSnapshot().tracks ?? [], entry.entryKey);
             if (rawIndex < 0) return fail('stale');
             const playlistId = String(descriptor.id);
@@ -486,8 +486,8 @@ export const createCollectionMutationController = (
         }
     };
 
-    // 一次移除好几条（Bravais 删除模式退出时把草稿一起写入）：只有 Folia 歌单支持，一次写、一次刷新。
-    // 任何一条正在删、或这几条里有重复的，整批返回 busy，什么都不写。
+    // 一次移除好幾條（Bravais 刪除模式退出時把草稿一起寫入）：只有 Folia 歌單支援，一次寫、一次重新整理。
+    // 任何一條正在刪、或這幾條裡有重複的，整批返回 busy，什麼都不寫。
     const removeEntries = async (entries: readonly LibraryEntryRef[]): Promise<LibraryMutationResult> => {
         if (disposed) return fail('stale');
         if (entries.length === 0) return OK;
@@ -515,22 +515,22 @@ export const createCollectionMutationController = (
         }
     };
 
-    // ---- 订阅 ----
+    // ---- 訂閱 ----
 
-    // 星星显示的状态立即翻过来；请求在后台发（collectionSaves），请求期间再按只改「要的」。发起的那一次在平台
-    // 停在要的状态（或拒绝）时才有结果：拒绝时星星回到平台上的样子，返回 failed，由 renderer 说一句。
+    // 星星顯示的狀態立即翻過來；請求在後臺發（collectionSaves），請求期間再按只改「要的」。發起的那一次在平臺
+    // 停在要的狀態（或拒絕）時才有結果：拒絕時星星迴到平臺上的樣子，返回 failed，由 renderer 說一句。
     const toggleSubscribe = async (): Promise<LibraryMutationResult> => {
         if (disposed) return fail('stale');
         const { descriptor } = inputs;
         if (!currentCapabilities().subscribe.supported || descriptor.source !== 'online') return fail('unsupported');
         const key = collectionSaveKey(descriptor);
         const isAlbum = resolveBranches().isOnlineAlbum;
-        // 状态还不知道时按「未订阅」处理（与 GridView 的 !null 一致）。
+        // 狀態還不知道時按「未訂閱」處理（與 GridView 的 !null 一致）。
         const wanted = !(collectionSaveUnderWay(key) ?? subscribed);
         const outcome = askCollectionSaved(key, wanted, {
             send: next => omni.subscribe(descriptor, next),
             onChanged: (saved) => {
-                // 控制器可能已经随集合会话放掉了：跟随的善后照常做（上游已经改了），自己的状态不再动。
+                // 控制器可能已經隨集合會話放掉了：跟隨的善後照常做（上游已經改了），自己的狀態不再動。
                 if (!disposed) subscribed = saved;
                 const port = inputs.port;
                 port.onCollectionSaved?.(descriptor, saved);
@@ -542,18 +542,18 @@ export const createCollectionMutationController = (
         const ended = await outcome;
         return ended.failed ? fail('failed') : OK;
     };
-    // 任何一页发起的收藏请求结束时，平台停在的状态就是这个集合此刻的状态。
+    // 任何一頁發起的收藏請求結束時，平臺停在的狀態就是這個集合此刻的狀態。
     const stopWatchingSaves = watchCollectionSaves((key, saved) => {
         if (disposed || key !== saveKey()) return;
         subscribed = saved;
         emit();
     });
 
-    // ---- 来源动作 ----
+    // ---- 來源動作 ----
 
     /**
-     * 共用一个 pending 标记（与 GridView 的 isSourceActionPending 一致：进行中时这些按钮都不可点），
-     * 进行中再次提交任何一个都返回 busy。只打开对话框的动作不占这个标记。
+     * 共用一個 pending 標記（與 GridView 的 isSourceActionPending 一致：進行中時這些按鈕都不可點），
+     * 進行中再次提交任何一個都返回 busy。只打開對話方塊的動作不佔這個標記。
      */
     const runSourceAction = async (
         capability: keyof CollectionMutationCapabilities,
@@ -591,7 +591,7 @@ export const createCollectionMutationController = (
         const { descriptor, port } = inputs;
         if (!currentCapabilities().rename.supported) return fail('unsupported');
         const nextName = name.trim();
-        // 与当前显示的名字比：刚改过名、宿主还没跟上时，改回原名不是空操作。
+        // 與當前顯示的名字比：剛改過名、宿主還沒跟上時，改回原名不是空操作。
         if (!nextName || nextName === (currentRename() ?? descriptor.name)) return OK;
         return runSourceAction('rename', async () => {
             if (descriptor.source === 'local' && descriptor.playlistId) {
@@ -601,7 +601,7 @@ export const createCollectionMutationController = (
             } else {
                 return;
             }
-            // 按此刻宿主的描述记：请求期间宿主已经带回新名字的话就不用再记。
+            // 按此刻宿主的描述記：請求期間宿主已經帶回新名字的話就不用再記。
             const hostName = inputs.descriptor.name;
             renamed = hostName === nextName ? null : { from: hostName, to: nextName };
         });
@@ -627,13 +627,13 @@ export const createCollectionMutationController = (
         if (disposed) return fail('stale');
         const resource = inputs.resource;
         if (!currentCapabilities().dailyDate.supported || !resource) return fail('unsupported');
-        // 历史日期只给有这个功能的平台；今天（'' ）的刷新谁都有。
+        // 歷史日期只給有這個功能的平臺；今天（'' ）的重新整理誰都有。
         if (date && !historyAvailable()) return fail('unsupported');
         if (dailyDatePending) return fail('busy');
         dailyDatePending = true;
         emit();
         try {
-            // 整表替换交给资源（加载中状态、作废晚到结果都在那里）；失败时保持原样，日期也不切。
+            // 整表替換交給資源（載入中狀態、作廢晚到結果都在那裡）；失敗時保持原樣，日期也不切。
             const replaced = await resource.replaceAll(() => (
                 date ? omni.getRecommendationHistorySongs(date) : omni.getDailySongs(afresh)
             ));
@@ -651,11 +651,11 @@ export const createCollectionMutationController = (
         }
     };
 
-    // ---- 风格推荐（#938） ----
+    // ---- 風格推薦（#938） ----
 
     /**
-     * 风格分组取到一次就不再取，不挡着换歌。没取到（失败或一组都没有）时记成失败，选择器据此给重试，
-     * 再调一次就再取。
+     * 風格分組取到一次就不再取，不擋著換歌。沒取到（失敗或一組都沒有）時記成失敗，選擇器據此給重試，
+     * 再調一次就再取。
      */
     const loadDailyStyleGroups = () => {
         if (disposed || dailyStyleGroupsRequested || !omni.getDailyStyleGroups || !styleAvailable()) return;
@@ -685,8 +685,8 @@ export const createCollectionMutationController = (
     };
 
     /**
-     * 换成风格推荐的歌；saving 是要先存到账号上的新风格，存失败时什么都不换。选中的风格只在歌换成功之后才改：
-     * 存成功、取歌失败时界面仍是原来的风格和歌，同一组风格可以再确认一次重试。
+     * 換成風格推薦的歌；saving 是要先存到賬號上的新風格，存失敗時什麼都不換。選中的風格只在歌換成功之後才改：
+     * 存成功、取歌失敗時介面仍是原來的風格和歌，同一組風格可以再確認一次重試。
      */
     const replaceWithDailyStyle = async (saving?: DailyStyleSelection): Promise<LibraryMutationResult> => {
         if (disposed) return fail('stale');
@@ -755,7 +755,7 @@ export const createCollectionMutationController = (
                 || (previous.descriptor.source === 'online' ? previous.descriptor.providerId : null)
                     !== (inputs.descriptor.source === 'online' ? inputs.descriptor.providerId : null)
             ) clearDailyPreferenceRefresh();
-            // 宿主的描述换了名字：记录作废（之后即使又变回旧名，也不再拿出来）。
+            // 宿主的描述換了名字：記錄作廢（之後即使又變回舊名，也不再拿出來）。
             if (renamed && inputs.descriptor.name !== renamed.from) renamed = null;
             emit();
             prefetch();

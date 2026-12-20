@@ -10,10 +10,10 @@ import { scratchpadCoverUrl } from './scratchpadCover';
 import { tagLabel } from './commentCards';
 
 // src/components/app/scratchpad/ScratchpadCommentsHead.tsx
-// 「评论」页收起面板的上半截（设计稿 G 组 Comments）：歌曲头（「正在播放」或「在看」的小标签、放大的歌名、一道点缀色短杠、歌手、封面），
-// 一排标签纸片（点 × 去掉，「+ 标签」就地输入，Enter 加上、Esc 放弃），一条小时间轴（点缀色刻痕是挂着时刻的评论，
-// 看的是正在播的那首时还有一颗菱形跟着播放位置走，点刻痕跳过去）。
-// 菱形的位置不进 React state：订阅 currentTime，位置变过千分之一才写一次 transform（frontend-runtime-guardrails）。
+// 「評論」頁收起面板的上半截（設計稿 G 組 Comments）：歌曲頭（「正在播放」或「在看」的小標籤、放大的歌名、一道點綴色短槓、歌手、封面），
+// 一排標籤紙片（點 × 去掉，「+ 標籤」就地輸入，Enter 加上、Esc 放棄），一條小時間軸（點綴色刻痕是掛著時刻的評論，
+// 看的是正在播的那首時還有一顆菱形跟著播放位置走，點刻痕跳過去）。
+// 菱形的位置不進 React state：訂閱 currentTime，位置變過千分之一才寫一次 transform（frontend-runtime-guardrails）。
 
 type ScratchpadCommentsHeadProps = {
     song: SongResult;
@@ -23,10 +23,10 @@ type ScratchpadCommentsHeadProps = {
     tags: readonly string[];
     tagNames: ReadonlyMap<string, SongNoteTag>;
     comments: readonly SongNoteComment[];
-    /** 歌长（秒）：刻痕按它摆。 */
+    /** 歌長（秒）：刻痕按它擺。 */
     duration: number;
     onSeek: (at: number) => void;
-    /** 在看另一首时：回到正在播放。 */
+    /** 在看另一首時：回到正在播放。 */
     onBackToPlaying?: () => void;
 };
 
@@ -119,7 +119,7 @@ const ScratchpadCommentsHead: React.FC<ScratchpadCommentsHeadProps> = ({
                 <li>
                     {adding ? (
                         <input
-                            // 点「+ 标签」之后接着就打字。
+                            // 點「+ 標籤」之後接著就打字。
                             autoFocus
                             className="scratchpad-comments-tag-input"
                             value={tagDraft}

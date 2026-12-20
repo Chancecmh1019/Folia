@@ -359,9 +359,9 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 
         const targetSection = sectionForSettingsSubview(initialSubview);
         if (targetSection) {
-            // 这两个是播放页歌词区里的二级面板，关掉后应该落回它们的入口所在分区。
+            // 這兩個是播放頁歌詞區裡的二級面板，關掉後應該落回它們的入口所在分割槽。
             setActiveSettingsSection(targetSection);
-            // 只有真正进入某个分区页才记忆；二级面板和调参台不算「进入」分区。
+            // 只有真正進入某個分割槽頁才記憶；二級面板和調參臺不算「進入」分割槽。
             if (isSettingsSectionSubview(initialSubview)) {
                 writeLastSettingsSection(targetSection, { isElectron: hasElectronBridge() });
             }
@@ -713,7 +713,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     const [navidromeTestStatus, setNavidromeTestStatus] = useState<'idle' | 'testing' | 'success' | 'failed'>('idle');
     const [navidromeConfigured, setNavidromeConfigured] = useState(false);
     const [navidromeServerProfile, setNavidromeServerProfile] = useState<NavidromeServerProfile | null>(null);
-    // Docker 部署预置了凭据时，手动配置可以随时切回预置。
+    // Docker 部署預置了憑據時，手動配置可以隨時切回預置。
     const [navidromePresetAvailable, setNavidromePresetAvailable] = useState(false);
     const [navidromeUsesPreset, setNavidromeUsesPreset] = useState(false);
     const [navidromeRestoreFailed, setNavidromeRestoreFailed] = useState(false);
@@ -763,7 +763,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 
         const success = await navidromeApi.ping(config);
         if (success) {
-            // 先按手动配置立刻存下，不让预置请求挡住保存；填的正好是预置的话，预置返回后再改标。
+            // 先按手動配置立刻存下，不讓預置請求擋住儲存；填的正好是預置的話，預置返回後再改標。
             saveNavidromeConfig(config);
             setNavidromeConfigured(true);
             setNavidromeUsesPreset(false);
@@ -1220,8 +1220,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 onClick={(event) => event.stopPropagation()}
             >
                 <SettingsKitThemeContext.Provider value={kitTheme}>
-                    {/* 宽屏：左侧栏（搜索框 + 分类）常在。紧凑档：顶上只有菜单按钮和搜索框，
-                        分类收进菜单按钮打开的抽屉里——抽屉就是同一个侧栏，不带搜索框。 */}
+                    {/* 寬屏：左側欄（搜尋框 + 分類）常在。緊湊檔：頂上只有選單按鈕和搜尋框，
+                        分類收進選單按鈕開啟的抽屜裡——抽屜就是同一個側欄，不帶搜尋框。 */}
                     {isWideSettingsLayout ? (
                         <SettingsSideList
                             groups={settingsNavGroups}

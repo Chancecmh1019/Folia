@@ -51,8 +51,8 @@ const titlebarRevealArea = (bounds: FoliumLayoutRect): FoliumLayoutRect => ({
     left: bounds.left, top: bounds.top, width: bounds.width, height: TITLEBAR_REVEAL_HEIGHT,
 });
 
-// 透明播放窗口的圆角应该跟宿主系统的窗口圆角一致。Windows 11 原生窗口圆角是 8px，
-// 之前写死的 18px 让 Folia 窗口和桌面其他窗口看着不像同一套；其余平台沿用原来的半径。
+// 透明播放視窗的圓角應該跟宿主系統的視窗圓角一致。Windows 11 原生視窗圓角是 8px，
+// 之前寫死的 18px 讓 Folia 視窗和桌面其他視窗看著不像同一套；其餘平臺沿用原來的半徑。
 export const resolveWindowCornerRadius = (platform: string): string => (
     platform === 'win32' ? '8px' : '18px'
 );
@@ -87,12 +87,12 @@ const AppShell: React.FC<AppShellProps> = ({
     const [isWindowFullscreen, setIsWindowFullscreen] = useState(false);
     const hasFullscreenTitlebarButton = isElectronWindow && !hideFullscreenButton;
     const playerHeaderBlur = usePlayerChromeSettingsStore(state => state.playerHeaderBlur);
-    // 窗口按钮靠左时，锁和切歌按钮照镜像排在它们右边，离窗口左缘的距离与靠右时离右缘的一样。
+    // 視窗按鈕靠左時，鎖和切歌按鈕照映象排在它們右邊，離視窗左緣的距離與靠右時離右緣的一樣。
     const titlebarSide = usePlayerChromeSettingsStore(state => state.titlebarSide);
     const leftControls = titlebarSide === 'left';
-    // 窗口带 mac 系统红绿灯时自绘按钮只剩遥控/全屏，锁和切歌按钮跟着靠过去；靠左时整组让开红绿灯。
+    // 視窗帶 mac 系統紅綠燈時自繪按鈕只剩遙控/全屏，鎖和切歌按鈕跟著靠過去；靠左時整組讓開紅綠燈。
     const nativeTrafficLights = useNativeTrafficLights();
-    // 红绿灯是原生的，不跟界面缩放走，给它让的位置要按缩放换回 CSS 像素。
+    // 紅綠燈是原生的，不跟介面縮放走，給它讓的位置要按縮放換回 CSS 畫素。
     const uiZoom = useDesktopSettingsStore(state => resolveUiZoomFactor(state.uiZoomEnabled, state.uiZoomStep));
     const windowControlsExtent = resolveWindowControlsExtent({
         hasFullscreenButton: hasFullscreenTitlebarButton,
@@ -102,7 +102,7 @@ const AppShell: React.FC<AppShellProps> = ({
     });
     const titlebarEdge = leftControls ? 'left' : 'right';
     const clickThroughLockOffset = windowControlsExtent + CLICK_THROUGH_UNLOCK_BUTTON_GAP;
-    // 置顶键紧挨着锁的左边；原生 Wayland 下置顶无效，不画它，切歌按钮顶上来。
+    // 置頂鍵緊挨著鎖的左邊；原生 Wayland 下置頂無效，不畫它，切歌按鈕頂上來。
     const showsClickThroughPin = useDesktopSettingsStore(state => state.windowAlwaysOnTopSupported)
         && typeof window.electron?.setMainWindowAlwaysOnTop === 'function';
     const clickThroughPinOffset = clickThroughLockOffset + CLICK_THROUGH_UNLOCK_BUTTON_WIDTH + CLICK_THROUGH_MEDIA_CONTROLS_GAP;
@@ -141,8 +141,8 @@ const AppShell: React.FC<AppShellProps> = ({
         };
     }, [useCustomWindowRadius]);
 
-    // 全屏不等于「最大化」，不排除它，透明播放窗口在全屏下仍会保留圆角、露出背后的桌面。
-    // 与 WindowControls 一样，先读一次再订阅 enter/leave-full-screen 事件，覆盖菜单和快捷键触发的全屏。
+    // 全屏不等於「最大化」，不排除它，透明播放視窗在全屏下仍會保留圓角、露出背後的桌面。
+    // 與 WindowControls 一樣，先讀一次再訂閱 enter/leave-full-screen 事件，覆蓋選單和快捷鍵觸發的全屏。
     useEffect(() => {
         if (!useCustomWindowRadius || !window.electron?.isWindowFullscreen) {
             setIsWindowFullscreen(false);
@@ -182,13 +182,13 @@ const AppShell: React.FC<AppShellProps> = ({
 
     const shouldApplyWindowRadius = useCustomWindowRadius && !isWindowMaximized && !isWindowFullscreen;
     const areTitlebarControlsVisible = isTitlebarRevealed || alwaysShowMainWindowTitlebar;
-    // 播放页顶栏模糊背景：浅色主题压在深色画面上时，标题栏按钮看不清，开了就给播放页也垫上主页那层磨砂底。
-    // 跟着按钮一起出现（悬停顶部或「始终显示标题栏控制按钮」），点击穿透时按钮都藏了，底也不画。
+    // 播放頁頂欄模糊背景：淺色主題壓在深色畫面上時，標題欄按鈕看不清，開了就給播放頁也墊上主頁那層磨砂底。
+    // 跟著按鈕一起出現（懸停頂部或「始終顯示標題欄控制按鈕」），點選穿透時按鈕都藏了，底也不畫。
     const showsPlayerHeaderBlur = isPlayerView && playerHeaderBlur && !isMainWindowClickThroughEnabled;
     const shouldRenderTitlebarBackdrop = !isPlayerView || showsPlayerHeaderBlur || (useCustomWindowRadius && !isMainWindowClickThroughEnabled);
     const isTitlebarBackdropVisible = isTitlebarRevealed || (showsPlayerHeaderBlur && alwaysShowMainWindowTitlebar);
-    // 开了顶栏模糊时用更实的一层：0.18 的白在深色画面上只会混成深灰，浅色主题的深色按钮照样看不清，
-    // 得把底色抬到接近浅色主题的底；深色主题同理压暗。透明窗口原有的 0.18 样式不变。
+    // 開了頂欄模糊時用更實的一層：0.18 的白在深色畫面上只會混成深灰，淺色主題的深色按鈕照樣看不清，
+    // 得把底色抬到接近淺色主題的底；深色主題同理壓暗。透明視窗原有的 0.18 樣式不變。
     const titlebarBackdropClassName = showsPlayerHeaderBlur
         ? `absolute inset-0 backdrop-blur-md border-b ${
             isDaylight
@@ -205,8 +205,8 @@ const AppShell: React.FC<AppShellProps> = ({
                     : ''
         }`;
 
-    // mac 系统红绿灯跟标题栏按钮同节奏：平时和点击穿透时藏掉，悬停顶部或常驻设置时放出。
-    // 全屏由系统自动隐藏/唤出，这里照常联动不会打架。不画自绘标题栏时（壁纸模式）一律藏着。
+    // mac 系統紅綠燈跟標題欄按鈕同節奏：平時和點選穿透時藏掉，懸停頂部或常駐設定時放出。
+    // 全屏由系統自動隱藏/喚出，這裡照常聯動不會打架。不畫自繪標題欄時（桌布模式）一律藏著。
     useEffect(() => {
         if (!nativeTrafficLights) return;
         void window.electron?.setTrafficLightsVisible(usesCustomWindowChrome && areTitlebarControlsVisible && !isMainWindowClickThroughEnabled);
@@ -218,7 +218,7 @@ const AppShell: React.FC<AppShellProps> = ({
             className={`fixed inset-0 flex flex-col overflow-hidden font-sans transition-colors duration-500 ${isElectronWindow ? 'w-full h-full' : 'folia-web-shell'}`}
             style={{
                 ...appStyle,
-                // 左上角有窗口按钮时（自绘的靠左，或带系统红绿灯），墙面左上角那一排（返回、刷新、分区）下移 28px 让开，见 WallBackButton.css。
+                // 左上角有視窗按鈕時（自繪的靠左，或帶系統紅綠燈），牆面左上角那一排（返回、重新整理、分割槽）下移 28px 讓開，見 WallBackButton.css。
                 ...(usesCustomWindowChrome && (leftControls || nativeTrafficLights) ? { '--window-buttons-drop': '28px' } : null),
                 borderRadius: shouldApplyWindowRadius ? resolveWindowCornerRadius(window.electron?.platform ?? '') : undefined,
                 boxShadow: showTransparentWindowBorder ? 'inset 0 0 0 1px rgba(255,255,255,0.24)' : undefined,
@@ -264,7 +264,7 @@ const AppShell: React.FC<AppShellProps> = ({
                                 {isMainWindowClickThroughEnabled ? <Lock size={14} /> : <LockOpen size={14} />}
                             </button>
                         </div>
-                        {/* 点击穿透时窗口置顶键跟锁一起出现，在锁和切歌按钮之间；平时置顶走托盘和命令面板。 */}
+                        {/* 點選穿透時視窗置頂鍵跟鎖一起出現，在鎖和切歌按鈕之間；平時置頂走托盤和命令面板。 */}
                         {showsClickThroughPin && (
                             <div
                                 className={`pointer-events-none absolute ${window.electron?.platform === 'darwin' ? 'top-1' : 'top-0'} z-20 h-full flex items-center`}
@@ -279,12 +279,12 @@ const AppShell: React.FC<AppShellProps> = ({
                                 />
                             </div>
                         )}
-                        {/* 点击穿透时窗口按钮都藏了，切歌按钮放在锁的左边，跟锁一起出现（#471）。
-                            右缘离置顶键 6px：锁离右边 180px/224px、宽 28px，置顶键同宽，这组宽 86px（位置由 resolveWindowControlsExtent 算）。
-                            不放锁右边：那样热区要伸到离右边 84px，压住下面窗口的最小化/最大化按钮。 */}
+                        {/* 點選穿透時視窗按鈕都藏了，切歌按鈕放在鎖的左邊，跟鎖一起出現（#471）。
+                            右緣離置頂鍵 6px：鎖離右邊 180px/224px、寬 28px，置頂鍵同寬，這組寬 86px（位置由 resolveWindowControlsExtent 算）。
+                            不放鎖右邊：那樣熱區要伸到離右邊 84px，壓住下面視窗的最小化/最大化按鈕。 */}
                         <div
                             className={`pointer-events-none absolute ${window.electron?.platform === 'darwin' ? 'top-1' : 'top-0'} z-20 h-full flex items-center`}
-                            // 只在点击穿透时扣出不可拖的区域：平时这组按钮不出现，标题栏这一段照常能拖窗口。
+                            // 只在點選穿透時扣出不可拖的區域：平時這組按鈕不出現，標題欄這一段照常能拖視窗。
                             style={{
                                 [titlebarEdge]: clickThroughMediaOffset,
                                 ...(isMainWindowClickThroughEnabled ? { WebkitAppRegion: 'no-drag' } : null),

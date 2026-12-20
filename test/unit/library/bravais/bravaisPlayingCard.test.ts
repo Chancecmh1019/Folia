@@ -12,9 +12,9 @@ import {
 import { resolveBravaisPlayingCardRestore } from '@/library/suites/bravais/useBravaisPlayingCard';
 
 // test/unit/library/bravais/bravaisPlayingCard.test.ts
-// 实测反馈 fb3：「从墙上播放后保持展开」的记忆（层 key + 条目 key，sessionStorage，坏数据当没有）与恢复规则
-// （只在记忆的那一层、只展开正在播放的那首；焦点所在的那一份正是它时用那一份，否则离缝最近的一份；数据没到时等；
-// 这一层里没有正在播放的歌就不展开）。
+// 實測意見回饋 fb3：「從牆上播放後保持展開」的記憶（層 key + 條目 key，sessionStorage，壞資料當沒有）與恢復規則
+// （只在記憶的那一層、只展開正在播放的那首；焦點所在的那一份正是它時用那一份，否則離縫最近的一份；資料沒到時等；
+// 這一層裡沒有正在播放的歌就不展開）。
 
 const metrics = { cellSize: 128, gap: 8 };
 const items = (count: number): BravaisItem[] => Array.from({ length: count }, (_, index) => ({
@@ -110,7 +110,7 @@ describe('restoring the playing card', () => {
         if (decision.kind !== 'expand') return;
         expect(decision.entryKey).toBe('t3');
         expect(resolveSlotItem(display, decision.slot)?.key).toBe('t3');
-        // 离 near 最近：任何显示 t3 的近处 slot 都不比它近。
+        // 離 near 最近：任何顯示 t3 的近處 slot 都不比它近。
         const distance = (slot: { centerX: number; centerY: number }) => Math.hypot(slot.centerX - near.x, slot.centerY - near.y);
         for (let column = -2; column <= 2; column += 1) {
             for (let row = -2; row <= 2; row += 1) {

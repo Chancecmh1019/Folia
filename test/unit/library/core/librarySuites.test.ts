@@ -19,7 +19,7 @@ import type { LibraryAccountActionId } from '@/library/core/account/account.cont
 import type { CollectionMutationCapabilities } from '@/library/core/collection/mutations/mutations.contract';
 
 // test/unit/library/core/librarySuites.test.ts
-// suite 清单的纯规则：回退默认 suite、清单自检、声明与 core 能力取交集。喂的是假清单，不经过 glob。
+// suite 清單的純規則：回退預設 suite、清單自檢、宣告與 core 能力取交集。喂的是假清單，不經過 glob。
 
 const component = (name: string) => Object.assign(() => name, { displayName: name });
 
@@ -53,7 +53,7 @@ describe('library suite index', () => {
             const resolved = index.resolve(surface, 'list');
             expect(resolved.suite.id).toBe('grid');
             expect(resolved.isFallback).toBe(true);
-            // 回退时用的就是默认 suite 自己的那份声明（同一个对象）。
+            // 回退時用的就是預設 suite 自己的那份宣告（同一個物件）。
             expect(resolved.declaredActions).toBe(index.resolve(surface, 'grid').declaredActions);
         }
         expect(index.resolve('collection', 'unknown').suite.id).toBe('grid');
@@ -88,8 +88,8 @@ describe('library suite index', () => {
     });
 
     it('checks artist declarations against the artist action list (P4.2)', () => {
-        // 每个页面有自己的动作清单：集合页的 sort 在歌手页上是未知动作，首页的 directory-filter 在集合页上也是
-        // （open-album / open-artist 两个页面都有：P4.4 起集合的曲目行 / 卡片上也能打开专辑 / 歌手）。
+        // 每個頁面有自己的動作清單：集合頁的 sort 在歌手頁上是未知動作，首頁的 directory-filter 在集合頁上也是
+        // （open-album / open-artist 兩個頁面都有：P4.4 起集合的曲目行 / 卡片上也能開啟專輯 / 歌手）。
         expect(() => buildLibrarySuiteIndex([gridLike(), listLike({
             surfaces: { artist: { component: component('x'), actions: ['play-scope', 'open-album', 'open-artist', 'resume-sync'] } },
         })])).not.toThrow();
@@ -116,7 +116,7 @@ describe('account surface declarations (A5)', () => {
         const account = index.resolve('account', 'list');
         expect(account).toMatchObject({ isFallback: true });
         expect(account.suite.id).toBe('grid');
-        // 回退时整套用网格的：组件与声明（含可选动作）都是网格自己的那一份。
+        // 回退時整套用網格的：元件與宣告（含可選動作）都是網格自己的那一份。
         expect(account.declaration.component).toBe(index.resolve('account', 'grid').declaration.component);
         expect(account.declaredActions).toBe(index.resolve('account', 'grid').declaredActions);
         expect(account.declaredActions.actions).toEqual(LIBRARY_ACCOUNT_ACTION_IDS);
@@ -127,7 +127,7 @@ describe('account surface declarations (A5)', () => {
         const account = index.resolve('account', 'list');
         expect(account).toMatchObject({ isFallback: false });
         expect(account.suite.id).toBe('list');
-        // 可选（诊断、后端重启）与推荐（选平台、登出）都没声明：不回退，那几项由这套 suite 自己不显示。
+        // 可選（診斷、後端重啟）與推薦（選平臺、登出）都沒宣告：不回退，那幾項由這套 suite 自己不顯示。
         expect(account.declaredActions.actions).toEqual(['account-login', 'account-login-method', 'account-switch-confirm']);
         expect(account.declaredActions.actions).not.toContain('account-login-diagnostics');
         expect(account.declaredActions.actions).not.toContain('account-backend-restart');
@@ -139,7 +139,7 @@ describe('account surface declarations (A5)', () => {
             .toThrow(/account surface without the required action\(s\) account-login-method/);
         expect(() => buildLibrarySuiteIndex([gridLike(), listLike(accountSurface(['account-select', 'account-logout']))]))
             .toThrow(/required action\(s\) account-login, account-login-method, account-switch-confirm/);
-        // 默认 suite 同样受这条约束（它是所有回退的落点）。
+        // 預設 suite 同樣受這條約束（它是所有回退的落點）。
         const grid = gridLike();
         expect(() => buildLibrarySuiteIndex([{
             ...grid,
@@ -183,7 +183,7 @@ describe('declared actions and core capabilities', () => {
             rename: supported,
         };
         const declared = { actions: ['play', 'remove-entry', 'rename', 'export-playlist'] as LibraryActionId[], extraActions: [] };
-        // 进行中（enabled=false）仍然出现；声明了但不支持的（export-playlist）、支持但没声明的（subscribe）不出现。
+        // 進行中（enabled=false）仍然出現；聲明瞭但不支援的（export-playlist）、支援但沒宣告的（subscribe）不出現。
         expect(resolveDeclaredMutationActions(declared, capabilities)).toEqual(['remove-entry', 'rename']);
     });
 });
@@ -191,7 +191,7 @@ describe('declared actions and core capabilities', () => {
 describe('initial choice and the effective suite (B0)', () => {
     it('keeps the fallback suite and the initial choice apart', () => {
         expect(DEFAULT_LIBRARY_SUITE_ID).toBe('grid');
-        // 测试配置用 VITE_LIBRARY_INITIAL_SUITE=grid 钉住；没有覆盖时是开发阶段的 bravais。
+        // 測試配置用 VITE_LIBRARY_INITIAL_SUITE=grid 釘住；沒有覆蓋時是開發階段的 bravais。
         expect(LIBRARY_SUITE_INITIAL_CHOICE).toBe('grid');
         expect(resolveLibrarySuiteInitialChoice(undefined)).toBe('bravais');
         expect(resolveLibrarySuiteInitialChoice('')).toBe('bravais');
@@ -204,7 +204,7 @@ describe('initial choice and the effective suite (B0)', () => {
         const index = buildLibrarySuiteIndex([gridLike(), listLike()]);
         expect(index.resolveId('list')).toBe('list');
         expect(index.resolveId('grid')).toBe('grid');
-        // 初始选择 bravais 还不在清单里（B0 合入时）：生效的是网格。
+        // 初始選擇 bravais 還不在清單裡（B0 合入時）：生效的是網格。
         expect(index.resolveId('bravais')).toBe('grid');
         expect(index.resolveId('nope')).toBe('grid');
         // available: false 等于不存在。
@@ -224,9 +224,9 @@ describe('suite stage (B1)', () => {
         const index = buildLibrarySuiteIndex([gridLike(), listLike({ stage })]);
         const resolved = index.resolveStage('list');
         expect(resolved).toEqual({ suiteId: 'list', component: stage });
-        // 同一套 suite 总是同一个对象（宿主把它当 props 传给 memo 的挂载位）。
+        // 同一套 suite 總是同一個物件（宿主把它當 props 傳給 memo 的掛載位）。
         expect(index.resolveStage('list')).toBe(resolved);
-        // 默认 suite 没有 stage；未知 id 回退到它，也就没有 stage。
+        // 預設 suite 沒有 stage；未知 id 回退到它，也就沒有 stage。
         expect(index.resolveStage('grid')).toBeNull();
         expect(index.resolveStage('nope')).toBeNull();
     });
@@ -235,7 +235,7 @@ describe('suite stage (B1)', () => {
         const stage = component('list-stage');
         expect(buildLibrarySuiteIndex([gridLike(), listLike()]).resolveStage('list')).toBeNull();
         expect(buildLibrarySuiteIndex([gridLike(), listLike({ stage, available: false })]).resolveStage('list')).toBeNull();
-        // 默认 suite 若声明了 stage，未知 id 回退时生效的就是它的；选中的 suite 没声明时不借默认 suite 的。
+        // 預設 suite 若聲明瞭 stage，未知 id 回退時生效的就是它的；選中的 suite 沒宣告時不借預設 suite 的。
         const gridStage = component('grid-stage');
         const index = buildLibrarySuiteIndex([{ ...gridLike(), stage: gridStage }, listLike()]);
         expect(index.resolveStage('nope')).toEqual({ suiteId: 'grid', component: gridStage });

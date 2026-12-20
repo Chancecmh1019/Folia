@@ -9,11 +9,11 @@ import type {
 } from '../homeModel.contract';
 
 // src/library/core/home/online/useLibraryHomeOnlineFeeds.ts
-// 在线首页数据的绑定：把当前 provider / 账户设成两份资源的归属，看着哪个页签就让哪份资源读一次，
-// 并订阅它们的快照。归属与读取在同一个 effect 里按顺序做（先换归属、再 ensure），所以切 provider 之后
-// 新 provider 的收藏专辑 / 电台一定会读——原先两个 effect 的先后让它永远不读。
-// 这里不在卸载时放掉归属：资源属于首页宿主，换 suite（旧 surface 卸载、新 surface 挂载）时新 surface 设的是
-// 同一个归属、ensure 也不再读；首页真的离开时由宿主放掉（core/home/libraryHomeLifetime.service）。
+// 線上首頁資料的繫結：把當前 provider / 賬戶設成兩份資源的歸屬，看著哪個頁籤就讓哪份資源讀一次，
+// 並訂閱它們的快照。歸屬與讀取在同一個 effect 裡按順序做（先換歸屬、再 ensure），所以切 provider 之後
+// 新 provider 的收藏專輯 / 電臺一定會讀——原先兩個 effect 的先後讓它永遠不讀。
+// 這裡不在解除安裝時放掉歸屬：資源屬於首頁宿主，換 suite（舊 surface 解除安裝、新 surface 掛載）時新 surface 設的是
+// 同一個歸屬、ensure 也不再讀；首頁真的離開時由宿主放掉（core/home/libraryHomeLifetime.service）。
 
 export const useLibraryHomeFeed = <TData>(resource: LibraryHomeFeedResource<TData>): LibraryHomeFeedSnapshot<TData> => (
     useSyncExternalStore(resource.subscribe, resource.getSnapshot)
@@ -32,8 +32,8 @@ type OnlineHomeFeedsAttachment = {
 };
 
 /**
- * 正在显示的首页 surface 认领两份在线数据：先把归属设成当前 provider / 账户，再让当前页签的那份读一次。
- * 同一个归属、已经读过时什么都不做——换 suite 后新 surface 认领同一份数据不会再请求。
+ * 正在顯示的首頁 surface 認領兩份線上資料：先把歸屬設成當前 provider / 賬戶，再讓當前頁籤的那份讀一次。
+ * 同一個歸屬、已經讀過時什麼都不做——換 suite 後新 surface 認領同一份資料不會再請求。
  */
 export const attachOnlineHomeFeeds = (
     resources: Pick<LibraryHomeResources, 'favoriteAlbums' | 'radioFeed'>,
@@ -56,7 +56,7 @@ export const useLibraryHomeOnlineFeeds = ({
     resources: Pick<LibraryHomeResources, 'favoriteAlbums' | 'radioFeed'>;
     tab: HomeViewTab;
     providerId: string;
-    /** 当前 provider 的已登录账户（没有账户时为 null：两份数据都没有归属）。 */
+    /** 當前 provider 的已登入賬戶（沒有賬戶時為 null：兩份資料都沒有歸屬）。 */
     userId: MediaId | null | undefined;
     canUseAlbums: boolean;
     canUseRadio: boolean;

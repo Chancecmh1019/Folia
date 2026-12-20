@@ -37,10 +37,10 @@ export const GridListSearchButton: React.FC<GridListSearchButtonProps> = ({
     const slideTarget = useInteractionSettingsStore(state => state.gridActionButtonSlideTarget);
     const opensPalette = slideTarget === 'command-palette';
     const bottomBarBottomPx = usePlayerBottomBarBottomPx();
-    // 所在的网格层已经在退场时才挂上（打开集合后马上关掉，曲目在退场开始之后才到）就不渲染：
-    // 父层退场中途才挂上的带 exit 的 motion 元素，framer 会把它登记为「退场未完成」却不再给它播退场，
-    // 宿主的 AnimatePresence 于是等不到完成，透明的整屏网格层卸不掉、挡住首页。挂上时在场的照常随父层淡出；
-    // 退场中同一个 key 又回到场内（AnimatePresence 复用旧实例）时再挂上。
+    // 所在的網格層已經在退場時才掛上（開啟集合後馬上關掉，曲目在退場開始之後才到）就不渲染：
+    // 父層退場中途才掛上的帶 exit 的 motion 元素，framer 會把它登記為「退場未完成」卻不再給它播退場，
+    // 宿主的 AnimatePresence 於是等不到完成，透明的整屏網格層卸不掉、擋住首頁。掛上時在場的照常隨父層淡出；
+    // 退場中同一個 key 又回到場內（AnimatePresence 複用舊例項）時再掛上。
     const isPresent = useIsPresent();
     const [mountedWhilePresent, setMountedWhilePresent] = useState(isPresent);
     if (isPresent && !mountedWhilePresent) setMountedWhilePresent(true);

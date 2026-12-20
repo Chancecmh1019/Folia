@@ -28,8 +28,8 @@ export function normalizeScene(value: unknown): SceneChoice {
 }
 
 /**
- * The scene after the one on screen, for the quick control: from 自动 the one after the scene the song picked,
- * and after the last scene back to 自动.
+ * The scene after the one on screen, for the quick control: from 自動 the one after the scene the song picked,
+ * and after the last scene back to 自動.
  */
 export function nextScene(current: SceneChoice, shown: number | null): SceneChoice {
     if (current === 'auto') return scenes[((shown ?? -1) + 1) % scenes.length];

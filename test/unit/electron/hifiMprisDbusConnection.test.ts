@@ -5,8 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// 钉住会话总线客户端：对着本机一个假总线（unix 套接字）走完 EXTERNAL 认证和 Hello，方法调用的回应和错误、
-// 对端调进来的方法（回应、D-Bus 错误、不要回应的不回）、发信号，以及总线断开时把等着的调用都 reject。
+// 釘住會話匯流排客戶端：對著本機一個假匯流排（unix 套接字）走完 EXTERNAL 認證和 Hello，方法呼叫的回應和錯誤、
+// 對端調進來的方法（回應、D-Bus 錯誤、不要回應的不回）、發訊號，以及匯流排斷開時把等著的呼叫都 reject。
 
 const require = createRequire(import.meta.url);
 const wire = require('../../../electron/hifi/mpris/dbusWire.cjs') as {
@@ -30,7 +30,7 @@ const { connectBus, DbusError } = require('../../../electron/hifi/mpris/dbusConn
 
 type Message = ReturnType<typeof wire.decodeMessage>;
 
-/** 一个假总线：认证通过，回 Hello，其余的消息交给测试。 */
+/** 一個假匯流排：認證通過，回 Hello，其餘的訊息交給測試。 */
 const startFakeBus = async (socketPath: string, { refuseAuth = false } = {}) => {
     const received: Message[] = [];
     const authLines: string[] = [];

@@ -9,23 +9,23 @@ import type { LightSprites } from './light/sprites';
 import { LUMIERE_BLOOM, type LumiereSceneTuning } from './types';
 
 // src/components/visualizer/lumiere/lumiereSceneEntry.ts
-// 运行时缓存里的一个段落场景：LumiereUnit 外面再包一层运行时自己的 holder。转场的透明度、缩放和模糊
-// 都套在 holder 上——场景自己在内部舞台上做运镜，scene.view 不动，两套变换互不覆盖。
+// 執行時快取裡的一個段落場景：LumiereUnit 外面再包一層執行時自己的 holder。轉場的透明度、縮放和模糊
+// 都套在 holder 上——場景自己在內部舞臺上做運鏡，scene.view 不動，兩套變換互不覆蓋。
 type PixiModule = typeof import('pixi.js');
 
 export interface LumiereSceneEntry {
     index: number;
     unit: LumiereUnit;
     holder: Container;
-    /** 转场 / 片尾失焦用的模糊，第一次需要时才建。 */
+    /** 轉場 / 片尾失焦用的模糊，第一次需要時才建。 */
     blur: BlurFilter | null;
 }
 
-/** 图形组、文字组的画质参数（运行时按 tuning 与画质档算好，所有场景共用）。 */
+/** 圖形組、文字組的畫質引數（執行時按 tuning 與畫質檔算好，所有場景共用）。 */
 export interface LumiereSceneQuality {
     bloom: number;
     textBloom: number;
-    /** 图形组 filter 分辨率；null = 满分辨率。 */
+    /** 圖形組 filter 解析度；null = 滿解析度。 */
     graphicsResolution: number | null;
     bloomLevelDrop: number;
     passthrough: Filter | null;
@@ -34,7 +34,7 @@ export interface LumiereSceneQuality {
 export interface LumiereSceneBuildContext {
     width: number;
     height: number;
-    /** 文字光栅化与合成用的渲染分辨率（满分辨率，不随画质降）。 */
+    /** 文字光柵化與合成用的渲染解析度（滿解析度，不隨畫質降）。 */
     resolution: number;
     program: LumiereProgram;
     theme: Theme;
@@ -45,7 +45,7 @@ export interface LumiereSceneBuildContext {
     quality: LumiereSceneQuality;
 }
 
-/** 模糊低于这个强度就摘掉 filter：一个挂着不用的 filter 也要多一次整屏离屏渲染。 */
+/** 模糊低於這個強度就摘掉 filter：一個掛著不用的 filter 也要多一次整屏離屏渲染。 */
 const BLUR_EPSILON = 0.3;
 
 export const applyLumiereSceneQuality = (
@@ -68,7 +68,7 @@ export const applyLumiereSceneQuality = (
     });
 };
 
-/** 建一个段落场景（整个运行时里最贵的调用：光栅化这一段的全部歌词）。 */
+/** 建一個段落場景（整個執行時裡最貴的呼叫：光柵化這一段的全部歌詞）。 */
 export const buildLumiereSceneEntry = (
     pixi: PixiModule,
     context: LumiereSceneBuildContext,
@@ -96,7 +96,7 @@ export const buildLumiereSceneEntry = (
     return { index, unit, holder, blur: null };
 };
 
-/** 套转场帧：透明度、以画面中心为原点的缩放、模糊（按需挂 / 摘）。 */
+/** 套轉場幀：透明度、以畫面中心為原點的縮放、模糊（按需掛 / 摘）。 */
 export const applyLumiereLayerFrame = (
     pixi: PixiModule,
     entry: LumiereSceneEntry,
@@ -107,9 +107,9 @@ export const applyLumiereLayerFrame = (
     entry.holder.scale.set(frame.scale);
     if (frame.blur > BLUR_EPSILON) {
         if (!entry.blur) {
-            // 模糊的内容不需要满分辨率：半分辨率跑模糊，开销是整屏的四分之一。
+            // 模糊的內容不需要滿解析度：半解析度跑模糊，開銷是整屏的四分之一。
             entry.blur = new pixi.BlurFilter({ strength: frame.blur, quality: 3, resolution: blurResolution });
-            // 抗锯齿跟随画布（样式的抗锯齿设置）：Pixi 的默认是 off，模糊很弱的那几帧整个场景会变回没有抗锯齿的样子。
+            // 抗鋸齒跟隨畫布（樣式的抗鋸齒設定）：Pixi 的預設是 off，模糊很弱的那幾幀整個場景會變回沒有抗鋸齒的樣子。
             entry.blur.antialias = 'inherit';
         }
         entry.blur.strength = frame.blur;
@@ -124,7 +124,7 @@ export const destroyLumiereSceneEntry = (entry: LumiereSceneEntry, passthrough: 
     entry.holder.filters = [];
     entry.blur?.destroy();
     entry.blur = null;
-    // 共享的直通 filter 先摘下来，场景的 destroy 只处理它自己建的 bloom。
+    // 共享的直通 filter 先摘下來，場景的 destroy 只處理它自己建的 bloom。
     detachLumierePassthrough(entry.unit.scene.graphics, passthrough);
     entry.holder.removeChild(entry.unit.scene.view);
     entry.unit.destroy();

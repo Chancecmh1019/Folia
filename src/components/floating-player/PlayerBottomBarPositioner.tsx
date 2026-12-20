@@ -5,11 +5,11 @@ import { Check, RotateCcw, X } from 'lucide-react';
 import { PLAYER_BOTTOM_BAR_BASE_OFFSET_PX } from '../../utils/playerBottomBarLayout';
 
 // src/components/floating-player/PlayerBottomBarPositioner.tsx
-// 定位模式的取景框：标出底部基线能移动到哪里，并提供复位 / 确认 / 取消。
-// 只负责画面，偏移量本身由 motionSignals 的共享 MotionValue 持有。
+// 定位模式的取景框：標出底部基線能移動到哪裡，並提供復位 / 確認 / 取消。
+// 只負責畫面，偏移量本身由 motionSignals 的共享 MotionValue 持有。
 
 interface PlayerBottomBarPositionerProps {
-    /** 当前允许的最大偏移量（px），由视口高度算出。 */
+    /** 當前允許的最大偏移量（px），由視口高度算出。 */
     maxOffsetPx: number;
     accentColor: string;
     isDaylight: boolean;
@@ -34,8 +34,8 @@ const PlayerBottomBarPositioner: React.FC<PlayerBottomBarPositionerProps> = ({
     return (
         <>
             {/*
-                虚线框画的是「胶囊底边可以落在哪一段」：下沿是原始基线，上沿是半屏上限。
-                固定在视口上，不随被拖动的胶囊移动，所以拖到边界时框不动、胶囊贴住框。
+                虛線框畫的是「膠囊底邊可以落在哪一段」：下沿是原始基線，上沿是半屏上限。
+                固定在視口上，不隨被拖動的膠囊移動，所以拖到邊界時框不動、膠囊貼住框。
             */}
             <motion.div
                 initial={{ opacity: 0 }}

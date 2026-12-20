@@ -1,13 +1,13 @@
 import type { PonderRelativeRect } from '../../../../types/ponder';
 
 // src/components/ponder/surfaces/library/localLibrary.geometry.ts
-// localLibrary.surface.tsx 画的那几张合成界面的尺寸。坐标系一律是「所属容器的 0..1」。
-// 界面用 relativeRectStyle 把一条记录翻成定位，教程的 relative 锚点原样引用同一条记录：
-// 两边各写一遍百分比必然走散，高亮框就会落在画出来的元素旁边。
+// localLibrary.surface.tsx 畫的那幾張合成介面的尺寸。座標系一律是「所屬容器的 0..1」。
+// 介面用 relativeRectStyle 把一條記錄翻成定位，教程的 relative 錨點原樣引用同一條記錄：
+// 兩邊各寫一遍百分比必然走散，高亮框就會落在畫出來的元素旁邊。
 
 /**
- * 本地 Grid3D 顶栏：居中的是顶部视图胶囊的第二层（「全部」、分隔线、分类），右侧是导入维护操作。
- * 分类里当前的「文件夹」带文字、较宽，其余两个（专辑、艺术家）只有图标。歌单不在本地组里（在首页的 Folia 组）。
+ * 本地 Grid3D 頂欄：居中的是頂部檢視膠囊的第二層（「全部」、分隔線、分類），右側是匯入維護操作。
+ * 分類裡當前的「資料夾」帶文字、較寬，其餘兩個（專輯、藝術家）只有圖示。歌單不在本地組裡（在首頁的 Folia 組）。
  */
 export const LOCAL_GRID_CONTROLS_GEOMETRY = {
     capsule: { left: 0.14, top: 0.18, width: 0.42, height: 0.32 },
@@ -18,7 +18,7 @@ export const LOCAL_GRID_CONTROLS_GEOMETRY = {
     refresh: { left: 0.77, top: 0.18, width: 0.09, height: 0.32 },
 } satisfies Record<string, PonderRelativeRect>;
 
-/** GridView 在线集合信息面板底部的通用与来源专属动作。 */
+/** GridView 線上集合資訊面板底部的通用與來源專屬動作。 */
 export const ONLINE_COLLECTION_ACTIONS_GEOMETRY = {
     playAll: { left: 0.08, right: 0.08, top: 0.08, height: 0.13 },
     addQueue: { left: 0.08, right: 0.08, top: 0.25, height: 0.13 },
@@ -27,7 +27,7 @@ export const ONLINE_COLLECTION_ACTIONS_GEOMETRY = {
     destructiveAction: { left: 0.08, right: 0.08, top: 0.76, height: 0.13 },
 } satisfies Record<string, PonderRelativeRect>;
 
-/** 本地 GridMap 页面与标题展开的批量选择/目录树面板。 */
+/** 本地 GridMap 頁面與標題展開的批次選擇/目錄樹面板。 */
 export const LOCAL_GRID_MAP_GEOMETRY = {
     back: { left: 0.03, top: 0.04, width: 0.06, square: true },
     title: { left: 0.34, top: 0.04, width: 0.32, height: 0.10 },

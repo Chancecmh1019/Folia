@@ -1,4 +1,4 @@
-// The scene on screen, for the quick control's 自动 → next: with 自动 the song picks it and only the runtime knows.
+// The scene on screen, for the quick control's 自動 → next: with 自動 the song picks it and only the runtime knows.
 // Several runtimes can be up at once (the player and the style window's preview); the quick control sits on the
 // player, so a player's scene wins over a preview's, and among equals the latest one reported.
 const shown = new Map<object, { scene: number; preview: boolean }>();

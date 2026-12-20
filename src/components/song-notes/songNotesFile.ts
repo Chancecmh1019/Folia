@@ -12,17 +12,17 @@ import {
 } from './songNotesModel';
 
 // src/components/song-notes/songNotesFile.ts
-// 「时刻」的文件：自己的 JSON 格式（导出、导入，说明在 docs/song-notes-file.md），以及 setobox 的「音乐笔记」模组
-// （folium-compound#177）的数据——它导出的 JSON（format: "music-notes"，v1 / v2）和它 IndexedDB 里的记录。
-// 全是纯函数，不碰数据库、不碰 DOM：读出来的都先变成同一种「要导入的东西」（SongNotesImport），认歌、补快照、写库在别处。
+// 「時刻」的檔案：自己的 JSON 格式（匯出、匯入，說明在 docs/song-notes-file.md），以及 setobox 的「音樂筆記」模組
+// （folium-compound#177）的資料——它匯出的 JSON（format: "music-notes"，v1 / v2）和它 IndexedDB 裡的記錄。
+// 全是純函式，不碰資料庫、不碰 DOM：讀出來的都先變成同一種「要匯入的東西」（SongNotesImport），認歌、補快照、寫庫在別處。
 //
-// 文件是不可信的数据：歌照歌单文件的白名单重新拼（readFoliaFileSong，凭据、内网地址都不收）；标签、评论逐条规整、截到上限；
-// 不成样子的跳过并计数，不让一条坏记录挡住整个文件。
+// 檔案是不可信的資料：歌照歌單檔案的白名單重新拼（readFoliaFileSong，憑據、內網地址都不收）；標籤、評論逐條規整、截到上限；
+// 不成樣子的跳過並計數，不讓一條壞記錄擋住整個檔案。
 
 export const SONG_NOTES_FILE_FORMAT = 'folia-song-notes';
 export const SONG_NOTES_FILE_VERSION = 1;
 export const SONG_NOTES_FILE_EXTENSION = '.folia-notes.json';
-/** 读入的上限：文件大小与歌数。导出超过它的不导出（自己导出的文件一定读得回来）。 */
+/** 讀入的上限：檔案大小與歌數。匯出超過它的不匯出（自己匯出的檔案一定讀得回來）。 */
 export const SONG_NOTES_FILE_MAX_BYTES = 256 * 1024 * 1024;
 export const SONG_NOTES_FILE_MAX_SONGS = 200_000;
 
@@ -32,35 +32,35 @@ const timestamp = (value: unknown): number => (
     typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 8.64e15 ? Math.floor(value) : 0
 );
 
-/** 要导入的一条评论（还没有 id 和 songKey，写库时再给）。 */
+/** 要匯入的一條評論（還沒有 id 和 songKey，寫庫時再給）。 */
 export type SongNotesImportComment = { text: string; at?: number; createdAt: number; editedAt?: number };
-/** 要导入的一首歌：`song` 是什么由来源定（文件里的歌、模组的身份，认过之后是 SongResult）。标签按打上的先后。 */
+/** 要匯入的一首歌：`song` 是什麼由來源定（檔案裡的歌、模組的身份，認過之後是 SongResult）。標籤按打上的先後。 */
 export type SongNotesImportSong<S> = {
     song: S;
     tags: Array<{ name: string; addedAt: number }>;
     comments: SongNotesImportComment[];
     updatedAt: number;
 };
-/** 读出来、要导入的全部：标签按先后（新标签按这个顺序排在已有标签之后），歌，以及读的时候丢掉了几条。 */
+/** 讀出來、要匯入的全部：標籤按先後（新標籤按這個順序排在已有標籤之後），歌，以及讀的時候丟掉了幾條。 */
 export type SongNotesImport<S> = {
     tags: Array<{ name: string; createdAt: number }>;
     songs: Array<SongNotesImportSong<S>>;
-    /** 不成样子、没收的歌。 */
+    /** 不成樣子、沒收的歌。 */
     invalidCount: number;
-    /** 在线歌的 id 和它的来源说的不是同一首、没收的（只有自己的文件会有）。 */
+    /** 線上歌的 id 和它的來源說的不是同一首、沒收的（只有自己的檔案會有）。 */
     mismatchedIdCount: number;
 };
 
-/** newer-version：更新版本的 Folia 写的；mod-newer-version：更新版本的模组写的（这一版 Folia 还不认）。 */
+/** newer-version：更新版本的 Folia 寫的；mod-newer-version：更新版本的模組寫的（這一版 Folia 還不認）。 */
 export type SongNotesFileError = 'not-json' | 'unknown-format' | 'newer-version' | 'mod-newer-version' | 'damaged' | 'too-large';
 export type SongNotesFileReading =
     | { kind: 'folia'; data: SongNotesImport<FoliaFileSong> }
     | { kind: 'music-notes'; data: SongNotesImport<MusicNotesSong> }
     | { kind: 'error'; error: SongNotesFileError };
 
-// ---- 规整 ----
+// ---- 規整 ----
 
-/** 一串标签：规整写法，按 key 去重，截到 limit 个。 */
+/** 一串標籤：規整寫法，按 key 去重，截到 limit 個。 */
 const cleanTagRefs = (refs: ReadonlyArray<{ name: unknown; addedAt: unknown }>, fallbackAt: number): SongNotesImportSong<never>['tags'] => {
     const seen = new Set<string>();
     const tags: SongNotesImportSong<never>['tags'] = [];
@@ -75,7 +75,7 @@ const cleanTagRefs = (refs: ReadonlyArray<{ name: unknown; addedAt: unknown }>, 
     return tags;
 };
 
-/** 一条评论：字规整，时刻规整；两样都没有的不要。 */
+/** 一條評論：字規整，時刻規整；兩樣都沒有的不要。 */
 const cleanComment = (value: { text: unknown; at?: unknown; createdAt: unknown; editedAt?: unknown }, fallbackAt: number): SongNotesImportComment | null => {
     const text = typeof value.text === 'string' ? normalizeCommentText(value.text) : '';
     const at = typeof value.at === 'number' ? normalizeCommentAt(value.at) : undefined;
@@ -89,7 +89,7 @@ const cleanComment = (value: { text: unknown; at?: unknown; createdAt: unknown; 
     };
 };
 
-/** 长于一条评论上限的正文切成几条（模组的正文最长五万字），不截掉。 */
+/** 長於一條評論上限的正文切成幾條（模組的正文最長五萬字），不截掉。 */
 export const splitLongText = (text: string): string[] => {
     const chars = Array.from(text);
     if (chars.length <= SONG_NOTE_MAX_TEXT) return [text];
@@ -111,15 +111,15 @@ const parseJson = (content: string): unknown => {
 
 export type SongNotesFileExport = {
     content: string;
-    /** 写进文件的歌。 */
+    /** 寫進檔案的歌。 */
     exportedCount: number;
-    /** 没写进去的：曲库里找不到的本地歌（没有能让别处认回它的东西）、认不出来源的歌。 */
+    /** 沒寫進去的：曲庫裡找不到的本地歌（沒有能讓別處認回它的東西）、認不出來源的歌。 */
     skippedCount: number;
 };
 
 /**
- * 全部时刻写成一个文件。标签按先后，各带写法；一首歌带它的标签（写法与打上的时间）、全部评论（按写的时间）与最近改动的时间。
- * 歌照歌单文件的写法（writeFoliaFileSong）：本地歌只写认回文件的线索，Navidrome 的不写地址。
+ * 全部時刻寫成一個檔案。標籤按先後，各帶寫法；一首歌帶它的標籤（寫法與打上的時間）、全部評論（按寫的時間）與最近改動的時間。
+ * 歌照歌單檔案的寫法（writeFoliaFileSong）：本地歌只寫認迴文件的線索，Navidrome 的不寫地址。
  */
 export const serializeSongNotesFile = (
     data: { rows: readonly SongNoteRow[]; tags: readonly SongNoteTag[]; comments: readonly SongNoteComment[] },
@@ -195,19 +195,19 @@ const parseFoliaNotes = (data: Json): SongNotesFileReading => {
     return { kind: 'folia', data: { tags, songs, invalidCount, mismatchedIdCount } };
 };
 
-// ---- 「音乐笔记」模组 ----
+// ---- 「音樂筆記」模組 ----
 
-/** 模组里一首歌的身份：在线歌是音源 id 加媒体 id（就是本体的 sourceRef.mediaId），本地歌是曲库里的 id。 */
+/** 模組裡一首歌的身份：線上歌是音源 id 加媒體 id（就是本體的 sourceRef.mediaId），本地歌是曲庫裡的 id。 */
 export type MusicNotesSong =
     | { kind: 'online'; providerId: string; mediaId: string; title: string; artist: string; album?: string }
     | { kind: 'local'; songId: string; title: string; artist: string; album?: string };
 
-/** 和歌单文件同一条音源 id 的规则。 */
+/** 和歌單檔案同一條音源 id 的規則。 */
 const SOURCE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 const HAS_UNPRINTABLE = /[\p{Cc}‪-‮⁦-⁩]/u;
 const text = (value: unknown, max: number): string | null => (typeof value === 'string' && value.length <= max ? value : null);
 
-/** 模组的一首歌的身份；不认得的来源（舞台、Navidrome 它本来就不收）回 null。 */
+/** 模組的一首歌的身份；不認得的來源（舞臺、Navidrome 它本來就不收）回 null。 */
 const musicNotesSongOf = (value: unknown): MusicNotesSong | null => {
     if (!isRecord(value)) return null;
     const source = text(value.source, 512);
@@ -223,15 +223,15 @@ const musicNotesSongOf = (value: unknown): MusicNotesSong | null => {
     return SOURCE_ID.test(providerId) ? { kind: 'online', providerId, mediaId: id, ...meta } : null;
 };
 
-/** 模组规整标签 key 的写法（trim 后转小写）：它的 tagOrder 用这个 key。 */
+/** 模組規整標籤 key 的寫法（trim 後轉小寫）：它的 tagOrder 用這個 key。 */
 const modTagKey = (name: string): string => name.trim().toLowerCase();
 
 /**
- * 模组的记录（导出的 JSON 里的 notes，或者它库里 notes 表的行）变成要导入的东西：
- * - 正文 → 一条普通评论（太长的切成几条），写的时间取模组的 updatedAt；
- * - 书签 → 带时刻的评论；
- * - 标签照它的写法，打上的时间取这首笔记的 createdAt；
- * - 标签的先后：`tagOrder`（模组标签 key 的列表）给了就照它，没给（v1 的文件）照模组旧版的规则：用得多的在前，一样多按名字。
+ * 模組的記錄（匯出的 JSON 裡的 notes，或者它庫裡 notes 表的行）變成要匯入的東西：
+ * - 正文 → 一條普通評論（太長的切成幾條），寫的時間取模組的 updatedAt；
+ * - 書籤 → 帶時刻的評論；
+ * - 標籤照它的寫法，打上的時間取這首筆記的 createdAt；
+ * - 標籤的先後：`tagOrder`（模組標籤 key 的列表）給了就照它，沒給（v1 的檔案）照模組舊版的規則：用得多的在前，一樣多按名字。
  */
 export const musicNotesImportOf = (records: readonly unknown[], tagOrder: readonly string[] | null): SongNotesImport<MusicNotesSong> => {
     const songs: SongNotesImport<MusicNotesSong>['songs'] = [];
@@ -253,14 +253,14 @@ export const musicNotesImportOf = (records: readonly unknown[], tagOrder: readon
             const info = tagInfo.get(key);
             if (info) {
                 info.count += 1;
-                // 没写时间（0）的不算：取写了的里最早的。
+                // 沒寫時間（0）的不算：取寫了的裡最早的。
                 if (createdAt > 0) info.createdAt = info.createdAt > 0 ? Math.min(info.createdAt, createdAt) : createdAt;
             } else {
                 tagInfo.set(key, { name: name.trim(), createdAt, count: 1 });
             }
         }
         const comments: SongNotesImportComment[] = [];
-        // 同一个时间写进来的几条，按这里的先后各差一毫秒，「按写的时间」排时顺序不乱。
+        // 同一個時間寫進來的幾條，按這裡的先後各差一毫秒，「按寫的時間」排時順序不亂。
         let step = 0;
         const note = typeof raw.note === 'string' ? raw.note : '';
         for (const part of note.trim() ? splitLongText(note.trim()) : []) {
@@ -287,8 +287,8 @@ export const musicNotesImportOf = (records: readonly unknown[], tagOrder: readon
 };
 
 /**
- * 模组导出的 JSON。v2 的 tagOrder 是一串下标：指向按记录先后第一次出现的标签 key（模组的写法），不是 key 本身。
- * 下标不对的当没给（照 v1 的规则排）。
+ * 模組匯出的 JSON。v2 的 tagOrder 是一串下標：指向按記錄先後第一次出現的標籤 key（模組的寫法），不是 key 本身。
+ * 下標不對的當沒給（照 v1 的規則排）。
  */
 const parseMusicNotes = (data: Json): SongNotesFileReading => {
     if (data.version !== 1 && data.version !== 2) {
@@ -319,7 +319,7 @@ const parseMusicNotes = (data: Json): SongNotesFileReading => {
     return { kind: 'music-notes', data: musicNotesImportOf(notes, tagOrder) };
 };
 
-/** 认一个文件：自己的格式，或者模组导出的 JSON。只读，不写任何东西。 */
+/** 認一個檔案：自己的格式，或者模組匯出的 JSON。只讀，不寫任何東西。 */
 export const readSongNotesFileText = (content: string): SongNotesFileReading => {
     if (content.length > SONG_NOTES_FILE_MAX_BYTES) return { kind: 'error', error: 'too-large' };
     const data = parseJson(content);
@@ -330,7 +330,7 @@ export const readSongNotesFileText = (content: string): SongNotesFileReading => 
     return { kind: 'error', error: 'unknown-format' };
 };
 
-/** 一次导入一共多少：歌、评论、标签（预览的确认框里写）。标签只算会导入的歌用到的（没有歌用的标签导入后不留）。 */
+/** 一次匯入一共多少：歌、評論、標籤（預覽的確認框裡寫）。標籤只算會匯入的歌用到的（沒有歌用的標籤匯入後不留）。 */
 export const countSongNotesImport = (data: SongNotesImport<unknown>): { songs: number; comments: number; tags: number } => ({
     songs: data.songs.length,
     comments: data.songs.reduce((sum, song) => sum + song.comments.length, 0),
@@ -338,7 +338,7 @@ export const countSongNotesImport = (data: SongNotesImport<unknown>): { songs: n
 });
 
 export type ResolvedSongNotesImport = SongNotesImport<SongResult> & {
-    /** 认不回来的本地歌（不导入），和前几首的名字。 */
+    /** 認不回來的本地歌（不匯入），和前幾首的名字。 */
     unmatched: number;
     unmatchedTitles: string[];
 };

@@ -7,43 +7,43 @@ import {
 } from '../library/core/collection/collectionNavigation';
 
 // src/hooks/navigationHistoryJournal.ts
-// 应用历史记录的内存日志（N1）：appHistoryIndex → 那条记录的 NavigationHistoryState。浏览器不让页面读别的历史记录，
-// 而面包屑跳层（popCollectionTo）要知道「退回那一层要后退几步」（history.go(-k)），所以 useAppNavigation 每写一条
-// 记录（push / replace）、每次 popstate、启动时都同步一份到这里。纯逻辑、不碰 window，单测直接喂记录。
-// 折叠紧邻往返不用它：那是一次普通的应用内返回（history.back()）。
-// 例外（合并进 bravais 时补）：当前层之上压着 suite 自己的面板记录时，折叠往返要连它一起越过（findLayerBaseIndex），
-// 否则 history.back() 只关掉面板、留在这一层。
+// 應用歷史記錄的記憶體日誌（N1）：appHistoryIndex → 那條記錄的 NavigationHistoryState。瀏覽器不讓頁面讀別的歷史記錄，
+// 而麵包屑跳層（popCollectionTo）要知道「退回那一層要後退幾步」（history.go(-k)），所以 useAppNavigation 每寫一條
+// 記錄（push / replace）、每次 popstate、啟動時都同步一份到這裡。純邏輯、不碰 window，單測直接喂記錄。
+// 摺疊緊鄰往返不用它：那是一次普通的應用內返回（history.back()）。
+// 例外（合併進 bravais 時補）：當前層之上壓著 suite 自己的面板記錄時，摺疊往返要連它一起越過（findLayerBaseIndex），
+// 否則 history.back() 只關掉面板、留在這一層。
 //
-// 日志只信同一个页面会话写的记录（appHistorySession）：刷新之后，旧会话留下的记录 index 会与新会话重叠，
-// 落到那种记录上（浏览器后退回到刷新前）就清空日志，之后找不到对应记录的跳层走兜底。
+// 日誌只信同一個頁面會話寫的記錄（appHistorySession）：重新整理之後，舊會話留下的記錄 index 會與新會話重疊，
+// 落到那種記錄上（瀏覽器後退回到重新整理前）就清空日誌，之後找不到對應記錄的跳層走兜底。
 
 export type NavigationHistoryState = {
     view: AppView;
-    /** `kind`：搜的是单曲、专辑还是歌单；旧记录没有它。 */
+    /** `kind`：搜的是單曲、專輯還是歌單；舊記錄沒有它。 */
     search?: { query: string; sourceTab: SearchSource; kind?: SearchKind; returnView?: SearchReturnView; } | null;
     collection?: CollectionNavigationSnapshot | null;
     /** Set on a 'lattice' entry that shows the explore page's entries; one without it shows the play queue. */
     latticeSource?: LatticeSource;
     appHistoryIndex: number;
-    /** 写这条记录的页面会话（每次加载页面一个新值）；旧记录没有它。 */
+    /** 寫這條記錄的頁面會話（每次載入頁面一個新值）；舊記錄沒有它。 */
     appHistorySession?: string;
 };
 
-/** 本次页面加载的会话标记，写进每一条应用历史记录。 */
+/** 本次頁面載入的會話標記，寫進每一條應用歷史記錄。 */
 export const APP_HISTORY_SESSION = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
 export type NavigationHistoryJournal = {
-    /** 应用自己 pushState / replaceState 之后记下这一条；push 同时丢掉它之后的前进部分（浏览器也丢了）。 */
+    /** 應用自己 pushState / replaceState 之後記下這一條；push 同時丟掉它之後的前進部分（瀏覽器也丟了）。 */
     record: (state: NavigationHistoryState, mode: 'push' | 'replace') => void;
     /**
-     * 当前记录换成了 state（popstate 落到它，或别处直接 pushState 之后我们第一次看到它）：同一会话的就记下，
-     * 不是（刷新前的旧记录、没有状态）就清空日志——它周围的 index 已经对不上了。
+     * 當前記錄換成了 state（popstate 落到它，或別處直接 pushState 之後我們第一次看到它）：同一會話的就記下，
+     * 不是（重新整理前的舊記錄、沒有狀態）就清空日誌——它周圍的 index 已經對不上了。
      */
     observe: (state: unknown) => void;
-    /** 清空，只留 state 这一条（启动、无状态记录被替换时）。 */
+    /** 清空，只留 state 這一條（啟動、無狀態記錄被替換時）。 */
     reset: (state: NavigationHistoryState) => void;
     get: (index: number) => NavigationHistoryState | undefined;
-    /** 日志的副本（下标即 appHistoryIndex，空位是没见过的记录）；给单测与调试用。 */
+    /** 日誌的副本（下標即 appHistoryIndex，空位是沒見過的記錄）；給單測與除錯用。 */
     entries: () => Array<NavigationHistoryState | undefined>;
 };
 
@@ -51,7 +51,7 @@ const isValidIndex = (index: unknown): index is number => (
     typeof index === 'number' && Number.isInteger(index) && index >= 0
 );
 
-/** 创建一份日志；session 默认是本次页面加载的会话（单测传自己的）。 */
+/** 建立一份日誌；session 預設是本次頁面載入的會話（單測傳自己的）。 */
 export const createNavigationHistoryJournal = (session: string = APP_HISTORY_SESSION): NavigationHistoryJournal => {
     let entries: Array<NavigationHistoryState | undefined> = [];
     const isOwn = (state: unknown): state is NavigationHistoryState => (
@@ -87,10 +87,10 @@ export const createNavigationHistoryJournal = (session: string = APP_HISTORY_SES
 };
 
 /**
- * index 那条记录所在「这一层」的第一条记录：往回连着的、view 都是 home、集合栈与它逐层一致的记录算同一层。
- * suite 在一层之上自己 pushState 的记录（bravais 的列表面板：在当前记录上加标记、appHistoryIndex + 1，栈不变）就是
- * 这种——退出这一层（折叠往返）、跳到这一层（面包屑）时都以第一条为准，不落在面板记录上。播放页等别的 view 的记录、
- * 日志空位都会打断。index 那条不是 home 或不在日志里时原样返回。
+ * index 那條記錄所在「這一層」的第一條記錄：往回連著的、view 都是 home、集合棧與它逐層一致的記錄算同一層。
+ * suite 在一層之上自己 pushState 的記錄（bravais 的列表面板：在當前記錄上加標記、appHistoryIndex + 1，棧不變）就是
+ * 這種——退出這一層（摺疊往返）、跳到這一層（麵包屑）時都以第一條為準，不落在面板記錄上。播放頁等別的 view 的記錄、
+ * 日誌空位都會打斷。index 那條不是 home 或不在日誌裡時原樣返回。
  */
 export const findLayerBaseIndex = (
     journal: Pick<NavigationHistoryJournal, 'get'>,
@@ -107,13 +107,13 @@ export const findLayerBaseIndex = (
 };
 
 /**
- * 从 from（当前集合栈，日志里当前那条记录必须正是它）退到 to 要后退几步；找不到返回 null，调用方走兜底。
+ * 從 from（當前集合棧，日誌裡當前那條記錄必須正是它）退到 to 要後退幾步；找不到返回 null，呼叫方走兜底。
  *
- * 从当前记录往回找，只在同一次集合浏览里找（同 origin、同一个根；中间的播放页记录带着同一份栈，也算），
- * 遇到日志空位或别的浏览就停：
- * - to 是更浅的一层：最近一条「view 为 home、快照与 to 是同一个位置」的记录（再往回越过同一层的面板记录，见
+ * 從當前記錄往回找，只在同一次集合瀏覽裡找（同 origin、同一個根；中間的播放頁記錄帶著同一份棧，也算），
+ * 遇到日誌空位或別的瀏覽就停：
+ * - to 是更淺的一層：最近一條「view 為 home、快照與 to 是同一個位置」的記錄（再往回越過同一層的面板記錄，見
  *   findLayerBaseIndex）；
- * - to 为 null（整个关掉）：根集合那条记录的前一条，也就是从根返回时 history.back() 会落到的那条。
+ * - to 為 null（整個關掉）：根集合那條記錄的前一條，也就是從根返回時 history.back() 會落到的那條。
  */
 export const findCollectionTraversal = (
     journal: Pick<NavigationHistoryJournal, 'get'>,
@@ -129,10 +129,10 @@ export const findCollectionTraversal = (
         if (!entry || !isSameCollectionVisit(entry.collection, from)) return null;
         if (entry.view !== 'home' || !isSameCollectionPath(entry.collection, landing)) continue;
         if (to && index === currentIndex) return null;
-        // 落在那一层的第一条记录上（越过 suite 在它之上写的面板记录）。
+        // 落在那一層的第一條記錄上（越過 suite 在它之上寫的面板記錄）。
         const base = findLayerBaseIndex(journal, index);
         if (to) return currentIndex - base;
-        // 整个关掉：落到根之前那一条（它必须在日志里，否则不知道那里是什么）。
+        // 整個關掉：落到根之前那一條（它必須在日誌裡，否則不知道那裡是什麼）。
         return base > 0 && journal.get(base - 1) ? currentIndex - base + 1 : null;
     }
     return null;

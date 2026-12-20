@@ -1,8 +1,8 @@
 import { expect, test } from './fixtures';
 // test/component/pendoloSubtitleDualRow.spec.ts
 
-// 时计转盘的副字幕双行：罗马音在上、翻译在下，第二行字号更小、更淡；缺哪一种就少哪一行。
-// 只断言焦点行（第 0 行）的副字幕；转盘上其它行的翻译（译文 N）不参与。
+// 時計轉盤的副字幕雙行：羅馬音在上、翻譯在下，第二行字號更小、更淡；缺哪一種就少哪一行。
+// 只斷言焦點行（第 0 行）的副字幕；轉盤上其它行的翻譯（譯文 N）不參與。
 
 const focalRows = (page: import('@playwright/test').Page) => page.locator('[data-pendolo-subtitle-track]').filter({ hasNotText: '译文' });
 
@@ -29,7 +29,7 @@ test('双行模式下焦点行的罗马音在上、翻译在下，第二行更�
     expect(second.fontPx).toBeLessThan(first.fontPx);
     expect(first.opacity).toBe(1);
     expect(second.opacity).toBeLessThan(1);
-    // 转盘预留高度按 字号 × 1.5 测量（pendoloSubtitleTracks），DOM 行高必须一致，否则折行多时会压到下一句。
+    // 轉盤預留高度按 字號 × 1.5 測量（pendoloSubtitleTracks），DOM 行高必須一致，否則折行多時會壓到下一句。
     for (const row of [first, second]) {
         expect(row.lineHeightPx).toBeCloseTo(row.fontPx * 1.5, 1);
     }
@@ -65,7 +65,7 @@ test('单来源模式保持单行', async ({ mount, page }) => {
     await page.locator('[data-probe-mode="translation"]').click();
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toHaveText('早上好');
-    // 这一行刚才是双行里更淡的第二行，变回不透明有 200ms 的过渡：等它走完再读。
+    // 這一行剛才是雙行裡更淡的第二行，變回不透明有 200ms 的過渡：等它走完再讀。
     await expect.poll(() => rows.first().evaluate(el => parseFloat(getComputedStyle(el).opacity))).toBe(1);
 
     await page.locator('[data-probe-mode="romanization"]').click();

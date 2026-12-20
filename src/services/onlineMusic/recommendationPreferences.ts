@@ -9,10 +9,10 @@ import type {
 } from '../../types/onlineMusic';
 
 // src/services/onlineMusic/recommendationPreferences.ts
-// 推荐偏好（能力 `recommendationPreferences`）的共用整理：平台交来的偏好项、入口和要保存的改动，在 omni 里过一遍再交给界面或平台。
-// 不认识的种类、缺字段的项、重复的 key 都丢掉；比例的值夹回范围里；选项式的值不在选项里时退回默认。不认任何平台。
+// 推薦偏好（能力 `recommendationPreferences`）的共用整理：平臺交來的偏好項、入口和要儲存的改動，在 omni 裡過一遍再交給介面或平臺。
+// 不認識的種類、缺欄位的項、重複的 key 都丟掉；比例的值夾回範圍裡；選項式的值不在選項裡時退回預設。不認任何平臺。
 
-/** 界面认得的入口，按这个顺序。 */
+/** 介面認得的入口，按這個順序。 */
 export const RECOMMENDATION_PREFERENCE_ENTRIES: readonly RecommendationPreferenceEntry[] = ['explore', 'personal-fm', 'daily'];
 
 const isRecord = (value: unknown): value is Record<string, unknown> => (
@@ -35,7 +35,7 @@ const choiceOf = (raw: Record<string, unknown>, key: string, label: Recommendati
         if (!optionLabel || options.some(kept => kept.value === option.value)) continue;
         options.push({ value: option.value, label: optionLabel });
     }
-    // 少于两个选项就没得选。
+    // 少於兩個選項就沒得選。
     if (options.length < 2) return null;
     const has = (value: unknown): value is string => typeof value === 'string' && options.some(option => option.value === value);
     if (!has(raw.defaultValue)) return null;
@@ -55,7 +55,7 @@ const ratioOf = (raw: Record<string, unknown>, key: string, label: Recommendatio
     return { kind: 'ratio', key, label, min: low, max: high, defaultValue: middle, ...(snapWithin === undefined ? {} : { snapWithin }), value };
 };
 
-/** 平台交来的偏好：留下认得、完整的项（同一个 key 只留第一项），没有说明行就不带。 */
+/** 平臺交來的偏好：留下認得、完整的項（同一個 key 只留第一項），沒有說明行就不帶。 */
 export const normalizeRecommendationPreferences = (answer: unknown): RecommendationPreferences => {
     const items: RecommendationPreferenceItem[] = [];
     const rawItems = isRecord(answer) && Array.isArray(answer.items) ? answer.items : [];
@@ -73,13 +73,13 @@ export const normalizeRecommendationPreferences = (answer: unknown): Recommendat
     return note ? { items, note } : { items };
 };
 
-/** 平台声明的入口：只留认得的，去重，按固定顺序。 */
+/** 平臺宣告的入口：只留認得的，去重，按固定順序。 */
 export const readRecommendationPreferenceEntries = (declared: unknown): RecommendationPreferenceEntry[] => {
     const list: readonly unknown[] = Array.isArray(declared) ? declared : [];
     return RECOMMENDATION_PREFERENCE_ENTRIES.filter(entry => list.includes(entry));
 };
 
-/** 要保存的改动：key 不能空，值是字符串或有限的数，否则是调用方写错了。 */
+/** 要儲存的改動：key 不能空，值是字串或有限的數，否則是呼叫方寫錯了。 */
 export const checkRecommendationPreferenceChanges = (changes: RecommendationPreferenceChanges): RecommendationPreferenceChanges => {
     if (!isRecord(changes)) throw new TypeError('Recommendation preference changes must be an object');
     const entries = Object.entries(changes);

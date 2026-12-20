@@ -11,7 +11,7 @@ import { resolveKonbiniVariation } from '@/components/visualizer/machi/scenes/ko
 import type { Line } from '@/types';
 
 // test/unit/visualizer/machi/director.test.ts
-// 町景的编排（便利店的自动门在 konbiniDoor）：牌面在唱的行与曲名卡之间怎么切、段落开头开门、副歌、闪烁日程与音频包络都是确定的。
+// 町景的編排（便利店的自動門在 konbiniDoor）：牌面在唱的行與曲名卡之間怎麼切、段落開頭開門、副歌、閃爍日程與音訊包絡都是確定的。
 
 const line = (start: number, end: number, text = 'la la', extra: Partial<Line> = {}): Line => ({
     words: [{ text, startTime: start, endTime: end }],
@@ -21,7 +21,7 @@ const line = (start: number, end: number, text = 'la la', extra: Partial<Line> =
     ...extra,
 });
 
-/** 两段：0–9 秒三行，空 12 秒，21–30 秒三行（第二段是副歌）。 */
+/** 兩段：0–9 秒三行，空 12 秒，21–30 秒三行（第二段是副歌）。 */
 const SONG: Line[] = [
     line(5, 7), line(7, 9), line(9, 11),
     line(23, 25, 'chorus', { isChorus: true }), line(25, 27, 'chorus', { isChorus: true }), line(27, 29, 'chorus', { isChorus: true }),

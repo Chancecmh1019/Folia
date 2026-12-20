@@ -14,15 +14,15 @@ import { closeSongNotePin, useSongNotePinStore } from './songNotePin';
 import './songNotes.css';
 
 // src/components/song-notes/SongNoteProgress.tsx
-// 播放条上的歌曲评论（计划 plan/music-notes-integration-plan.md「播放条」）：
-// - 小点（SongNoteMarks）：正在播的这首里挂着时刻的评论，画成进度条下方的一排小点，悬停出一张小纸条写评论，点了跳过去。
-//   位置只随歌长和评论变（useMemo），不随播放进度重算（frontend-runtime-guardrails）。
-// - 「记下这个时刻」的小框（SongNotePinHost）：按钮不在进度条上，是胶囊右侧可自定义槽位里的一个动作（songNotePin.ts）；
-//   点了记下此刻的位置，在那个按钮上方弹出一个小输入框。Enter 保存；Esc 不写字，只留一道刻痕；× 或点空白处取消，什么都不留。
-//   框挂在 App 上、全局一份，胶囊、电台墙的槽位都用它。
-// 模组的 progressLayers 也挂在 ProgressBar 上；刻痕是本体直接画的，不走 mod registry。
+// 播放條上的歌曲評論（計劃 plan/music-notes-integration-plan.md「播放條」）：
+// - 小點（SongNoteMarks）：正在播的這首裡掛著時刻的評論，畫成進度條下方的一排小點，懸停出一張小紙條寫評論，點了跳過去。
+//   位置只隨歌長和評論變（useMemo），不隨播放進度重算（frontend-runtime-guardrails）。
+// - 「記下這個時刻」的小框（SongNotePinHost）：按鈕不在進度條上，是膠囊右側可自定義槽位裡的一個動作（songNotePin.ts）；
+//   點了記下此刻的位置，在那個按鈕上方彈出一個小輸入框。Enter 儲存；Esc 不寫字，只留一道刻痕；× 或點空白處取消，什麼都不留。
+//   框掛在 App 上、全域性一份，膠囊、電臺牆的槽位都用它。
+// 模組的 progressLayers 也掛在 ProgressBar 上；刻痕是本體直接畫的，不走 mod registry。
 
-/** 正在播的这首（舞台歌不算）。 */
+/** 正在播的這首（舞臺歌不算）。 */
 const usePlayingSong = (): { song: SongResult; key: string } | null => {
     const song = usePlaybackStore(selectDisplaySong);
     return useMemo(() => (song && !isStagePlaybackSong(song) ? { song, key: getPlaybackSongKey(song) } : null), [song]);
@@ -39,7 +39,7 @@ export const SongNoteMarks: React.FC<SongNoteMarksProps> = memo(({ duration, onS
     const playing = usePlayingSong();
     const { comments } = useSongNote(playing?.key ?? null);
     const marks = useMemo(() => timelineMarks(comments, duration), [comments, duration]);
-    // 悬停 / 聚焦的那个点：只在进出时变，不随播放进度变。小纸条挂在 body 上——胶囊裁掉溢出，贴在点上会被截掉。
+    // 懸停 / 聚焦的那個點：只在進出時變，不隨播放進度變。小紙條掛在 body 上——膠囊裁掉溢位，貼在點上會被截掉。
     const [tip, setTip] = useState<{ id: string; rect: DOMRect } | null>(null);
     const isDaylight = useThemeSettingsStore(state => state.isDaylight);
     const tipMark = tip ? marks.find(mark => mark.id === tip.id) : undefined;
@@ -60,7 +60,7 @@ export const SongNoteMarks: React.FC<SongNoteMarksProps> = memo(({ duration, onS
                     onPointerLeave={hide}
                     onFocus={show(mark.id)}
                     onBlur={hide}
-                    // 卡在按下上：不让进度条下面那根拖动条接走这一下。
+                    // 卡在按下上：不讓進度條下面那根拖動條接走這一下。
                     onPointerDown={event => event.stopPropagation()}
                     onClick={event => {
                         event.stopPropagation();
@@ -68,7 +68,7 @@ export const SongNoteMarks: React.FC<SongNoteMarksProps> = memo(({ duration, onS
                     }}
                 />
             ))}
-            {/* 进度条失效（定位模式等）时点收不到 pointerleave：不再画小签，免得留在屏幕上。换了歌 tipMark 就找不到了，也不画。 */}
+            {/* 進度條失效（定位模式等）時點收不到 pointerleave：不再畫小籤，免得留在螢幕上。換了歌 tipMark 就找不到了，也不畫。 */}
             {tip && tipMark && !disabled && createPortal(
                 <span
                     className={`song-note-mark-tip ${capsuleGlassClass(isDaylight)}`}
@@ -89,7 +89,7 @@ export const SongNoteMarks: React.FC<SongNoteMarksProps> = memo(({ duration, onS
 });
 SongNoteMarks.displayName = 'SongNoteMarks';
 
-/** 「记下这个时刻」的小框：挂在 body 上（胶囊会裁掉溢出的东西），钉在点下的那个按钮上方。 */
+/** 「記下這個時刻」的小框：掛在 body 上（膠囊會裁掉溢位的東西），釘在點下的那個按鈕上方。 */
 export const SongNotePinHost: React.FC = () => {
     const { t } = useTranslation();
     const pending = useSongNotePinStore(state => state.pending);
@@ -97,7 +97,7 @@ export const SongNotePinHost: React.FC = () => {
     const playing = usePlayingSong();
     const [text, setText] = useState('');
     const inputRef = useRef<HTMLInputElement>(null);
-    // 这一次已经收尾了（Enter、Esc、×）：输入框卸掉时再来的 blur 不再存一遍。
+    // 這一次已經收尾了（Enter、Esc、×）：輸入框卸掉時再來的 blur 不再存一遍。
     const settledRef = useRef(false);
 
     useLayoutEffect(() => {
@@ -118,7 +118,7 @@ export const SongNotePinHost: React.FC = () => {
     const finishRef = useRef(finish);
     finishRef.current = finish;
 
-    // 换了歌、停了：记下的那一刻属于原来那首，照样存给它（不丢用户按下按钮的那一下），框收起来。
+    // 換了歌、停了：記下的那一刻屬於原來那首，照樣存給它（不丟使用者按下按鈕的那一下），框收起來。
     const pendingKey = pending ? getPlaybackSongKey(pending.song) : null;
     const playingKey = playing?.key ?? null;
     useEffect(() => {
@@ -129,7 +129,7 @@ export const SongNotePinHost: React.FC = () => {
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
         if (event.nativeEvent.isComposing) return;
-        // 别让播放页的快捷键（空格暂停、方向键快进）接走输入框里的键。
+        // 別讓播放頁的快捷鍵（空格暫停、方向鍵快進）接走輸入框裡的鍵。
         event.stopPropagation();
         if (event.key === 'Enter') {
             event.preventDefault();
@@ -152,7 +152,7 @@ export const SongNotePinHost: React.FC = () => {
                 bottom: Math.max(12, window.innerHeight - pending.anchor.top + 10),
             }}
             onPointerDown={event => event.stopPropagation()}
-            // 点框里别处（时刻、标题、内边距）不抢输入框的焦点：失焦就是取消，不能让点自己的框也算「点空白处」。
+            // 點框裡別處（時刻、標題、內邊距）不搶輸入框的焦點：失焦就是取消，不能讓點自己的框也算「點空白處」。
             onMouseDown={event => {
                 if (event.target !== inputRef.current) event.preventDefault();
             }}
@@ -165,7 +165,7 @@ export const SongNotePinHost: React.FC = () => {
                     className="song-note-pin-popover-close"
                     title={t('songNotes.pinDiscard')}
                     aria-label={t('songNotes.pinDiscard')}
-                    // 先于输入框的 blur：按下就算放弃。
+                    // 先於輸入框的 blur：按下就算放棄。
                     onPointerDown={event => {
                         event.preventDefault();
                         finish('discard');
@@ -185,7 +185,7 @@ export const SongNotePinHost: React.FC = () => {
                 onChange={event => setText(event.target.value)}
                 onKeyDown={handleKeyDown}
                 onBlur={() => {
-                    // 切到别的窗口也会失焦：那不是点了空白处，框留着，回来接着写。
+                    // 切到別的視窗也會失焦：那不是點了空白處，框留著，回來接著寫。
                     if (!document.hasFocus()) return;
                     finish('discard', true);
                 }}

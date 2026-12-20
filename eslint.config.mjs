@@ -14,27 +14,27 @@ import { RESTRICTED_APIS } from './dev/dedicatus/restrictedApis.mjs';
 import { WINDOW_REBUILD } from './dev/dedicatus/windowRebuild.mjs';
 import { comments, globals, js, reactHooks, stylistic, tseslint } from './dev/dedicatus/lint/plugins.mjs';
 // eslint.config.mjs
-// Dedicatus 的 ESLint 配置。ESLint 和插件装在 dev/dedicatus/lint/ 的隔离环境里（钉 TypeScript 6.0：
-// typescript-eslint 要用编译器 API，项目用的 TypeScript 7 没有），根目录不装。跑法：npm run lint（先 npm run lint:install）。
-// 现有违规记在 eslint-suppressions.json，只减不增；输出由 dev/dedicatus 换成 D 代码（规则到代码的对应在 dev/dedicatus/codes.mjs）。
+// Dedicatus 的 ESLint 配置。ESLint 和外掛裝在 dev/dedicatus/lint/ 的隔離環境裡（釘 TypeScript 6.0：
+// typescript-eslint 要用編譯器 API，專案用的 TypeScript 7 沒有），根目錄不裝。跑法：npm run lint（先 npm run lint:install）。
+// 現有違規記在 eslint-suppressions.json，只減不增；輸出由 dev/dedicatus 換成 D 程式碼（規則到程式碼的對應在 dev/dedicatus/codes.mjs）。
 
-/** 带类型信息检查的 TypeScript：用根 tsconfig（api-ts 用它自己的）。 */
-/** 音源模组（sources/）、它们的共用包和测试夹具各有自己的 tsconfig（只对着 mods/folium.d.ts 与 kit），projectService 按最近的那份取。 */
+/** 帶型別資訊檢查的 TypeScript：用根 tsconfig（api-ts 用它自己的）。 */
+/** 音源模組（sources/）、它們的共用包和測試夾具各有自己的 tsconfig（只對著 mods/folium.d.ts 與 kit），projectService 按最近的那份取。 */
 const TYPED = [
     'src/**/*.{ts,tsx}', 'test/**/*.{ts,tsx,mts}', 'dev/**/*.{ts,tsx}', 'api-ts/**/*.ts', 'worker/**/*.ts', '*.ts',
     'sources/**/*.{ts,tsx}', 'packages/folium-source-kit/**/*.ts',
 ];
-/** 测试文件：类型感知的严格规则不管（见下面测试那一段）。 */
+/** 測試檔案：型別感知的嚴格規則不管（見下面測試那一段）。 */
 const TESTS = ['test/**/*.{ts,tsx,mts}', '**/*.test.{ts,tsx}', '**/*.spec.{ts,tsx}'];
-/** 测试里也留着的类型感知规则：漏写 await、await 了不是 Promise 的东西、对数组用 delete / for-in，都是真 bug。 */
+/** 測試裡也留著的型別感知規則：漏寫 await、await 了不是 Promise 的東西、對陣列用 delete / for-in，都是真 bug。 */
 const TEST_KEEP = new Set([
     '@typescript-eslint/no-floating-promises', '@typescript-eslint/no-misused-promises', '@typescript-eslint/await-thenable',
     '@typescript-eslint/no-array-delete', '@typescript-eslint/no-for-in-array',
 ]);
 const rulesOf = configs => Object.assign({}, ...configs.map(config => config.rules ?? {}));
-/** strictTypeChecked 比 strict 多出来的规则：要类型信息的那些（以及被它们替下来的基础规则）。 */
+/** strictTypeChecked 比 strict 多出來的規則：要型別資訊的那些（以及被它們替下來的基礎規則）。 */
 const TYPE_AWARE_RULES = Object.keys(rulesOf(tseslint.configs.strictTypeChecked)).filter(rule => !(rule in rulesOf(tseslint.configs.strict)));
-/** 应用自己的代码：日志规则（docs/repository-layout.md 的“日志”一节）只管这里，测试、开发脚本和 CLI 的输出不算日志。 */
+/** 應用自己的程式碼：日誌規則（docs/repository-layout.md 的“日誌”一節）只管這裡，測試、開發指令碼和 CLI 的輸出不算日誌。 */
 const APP_CODE = ['src/**/*.{ts,tsx,js,mjs,cjs}', 'electron/**/*.{ts,js,mjs,cjs}', 'sources/**/*.{ts,tsx,js,mjs,cjs}', 'packages/folium-source-kit/**/*.ts'];
 const SCRIPTS = ['**/*.{js,cjs,mjs}'];
 
@@ -42,9 +42,9 @@ export default tseslint.config(
     {
         ignores: [
             '**/node_modules/**', 'dist/**', 'release/**', 'coverage/**', 'test-results/**', 'playwright-report/**',
-            // 生成的文件改源头不改它（docs/repository-layout.md）
+            // 生成的檔案改源頭不改它（docs/repository-layout.md）
             'mods/**', 'docs/**',
-            // 已签名的模组和测试夹具：签名覆盖原始字节，不能被 --fix 改动
+            // 已簽名的模組和測試夾具：簽名覆蓋原始位元組，不能被 --fix 改動
             'test/fixtures/folium-signature/**',
             'sync-server/dist/**', 'build/*/**',
         ],
@@ -53,7 +53,7 @@ export default tseslint.config(
         linterOptions: { reportUnusedDisableDirectives: 'error' },
     },
 
-    // 所有文件：风格、抑制注释、@note 水印
+    // 所有檔案：風格、抑制註釋、@note 水印
     {
         plugins: { '@stylistic': stylistic, '@eslint-community/eslint-comments': comments, dedicatus },
         rules: {
@@ -62,18 +62,18 @@ export default tseslint.config(
             '@stylistic/eol-last': ['error', 'always'],
             '@stylistic/linebreak-style': ['error', 'unix'],
             '@eslint-community/eslint-comments/require-description': ['error', { ignore: [] }],
-            // `@note Version Control` 水印上方的 eslint-disable 按 docs/repository-layout.md 保留不动：
-            // 让这条规则只认这一个词条，水印行触发、被上一行的指令抑制，指令就一直“有效”，不会被判为失效（D420）。
+            // `@note Version Control` 水印上方的 eslint-disable 按 docs/repository-layout.md 保留不動：
+            // 讓這條規則只認這一個詞條，水印行觸發、被上一行的指令抑制，指令就一直“有效”，不會被判為失效（D420）。
             'no-warning-comments': ['error', { terms: ['@note version control'], location: 'start' }],
-            // 项目约定规则在 ESLint 里都是 error，旧违规才进得了批量抑制；是否阻断由 Dedicatus 的代码级别决定（D413、D414 是 warning）。
+            // 專案約定規則在 ESLint 裡都是 error，舊違規才進得了批次抑制；是否阻斷由 Dedicatus 的程式碼級別決定（D413、D414 是 warning）。
             'dedicatus/no-icon-libraries': 'error',
-            // 某些 API 只在登记过的地方用（D112、D124、D445、D508、D607、D608、D609…），每条的范围和例外在登记表里
+            // 某些 API 只在登記過的地方用（D112、D124、D445、D508、D607、D608、D609…），每條的範圍和例外在登記表裡
             'dedicatus/restricted-apis': ['error', { entries: RESTRICTED_APIS }],
-            // 某种写法只能出现在登记过的文件或函数里（D121、D120、D310、D442、D514…）
+            // 某種寫法只能出現在登記過的檔案或函數里（D121、D120、D310、D442、D514…）
             'dedicatus/registered-sites': ['error', { entries: REGISTERED_SITES }],
-            // D610：重建主窗口要带播放交接快照（只看 electron/main.cjs）
+            // D610：重建主視窗要帶播放交接快照（只看 electron/main.cjs）
             'dedicatus/window-rebuild-handoff': ['error', WINDOW_REBUILD],
-            // D311：播放路径等待之后要先复核起播令牌再写状态（只看登记的播放路径文件）
+            // D311：播放路徑等待之後要先複核起播令牌再寫狀態（只看登記的播放路徑檔案）
             'dedicatus/stale-after-await': ['error', PLAYBACK_TOKENS],
         },
     },
@@ -82,9 +82,9 @@ export default tseslint.config(
         rules: {
             'dedicatus/log-module-prefix': 'error',
             'dedicatus/log-error-object': 'error',
-            // D444：错误原文不直接交给界面的提示函数
+            // D444：錯誤原文不直接交給介面的提示函式
             'dedicatus/error-text-in-ui': ['error', { notifiers: ['setStatusMessage', 'showStatusMessage', 'showToast', 'pushToast', 'toast', 'setError'] }],
-            // D604：账号凭据只在 dev/dedicatus/credentialWriters.mjs 登记过的函数里写（#1104 那类问题）
+            // D604：賬號憑據只在 dev/dedicatus/credentialWriters.mjs 登記過的函數里寫（#1104 那類問題）
             'dedicatus/credential-write-sites': ['error', {
                 keys: CREDENTIAL_KEYS,
                 calls: CREDENTIAL_WRITE_CALLS,
@@ -97,18 +97,18 @@ export default tseslint.config(
         },
     },
 
-    // D605：主进程里带 preload 的窗口建好后要过 isolateFirstPartyWindow
+    // D605：主程序裡帶 preload 的視窗建好後要過 isolateFirstPartyWindow
     {
         files: ['electron/**/*.{js,cjs,mjs,ts}'],
         rules: { 'dedicatus/preload-window-isolation': 'error' },
     },
 
-    // 脚本（Node 与浏览器两边的 JS）
+    // 指令碼（Node 與瀏覽器兩邊的 JS）
     {
         files: SCRIPTS,
         extends: [js.configs.recommended],
         languageOptions: { ecmaVersion: 'latest', globals: { ...globals.browser, ...globals.node } },
-        // 解构时去掉一个字段（const { a: _a, ...rest } = obj）是常见写法，不算没用的变量
+        // 解構時去掉一個欄位（const { a: _a, ...rest } = obj）是常見寫法，不算沒用的變數
         rules: { 'no-unused-vars': ['error', { ignoreRestSiblings: true }] },
     },
     {
@@ -116,13 +116,13 @@ export default tseslint.config(
         languageOptions: { sourceType: 'commonjs' },
     },
 
-    // sync-server：有自己的 tsconfig 和依赖，v1 只做不需要类型信息的检查
+    // sync-server：有自己的 tsconfig 和依賴，v1 只做不需要型別資訊的檢查
     {
         files: ['sync-server/**/*.ts'],
         extends: [tseslint.configs.strict],
     },
 
-    // 带类型信息的 TypeScript：strictTypeChecked 全套，调松两条（和 React 的写法冲突、误报多）
+    // 帶型別資訊的 TypeScript：strictTypeChecked 全套，調松兩條（和 React 的寫法衝突、誤報多）
     {
         files: TYPED,
         extends: [js.configs.recommended, tseslint.configs.strictTypeChecked],
@@ -136,7 +136,7 @@ export default tseslint.config(
             '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true, allowBoolean: true }],
             '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'inline-type-imports' }],
             '@typescript-eslint/switch-exhaustiveness-check': 'error',
-            // 解构时去掉一个字段（const { render: _render, ...rest } = tuning）是常见写法（#1146 演习）
+            // 解構時去掉一個欄位（const { render: _render, ...rest } = tuning）是常見寫法（#1146 演習）
             '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
             'react-hooks/rules-of-hooks': 'error',
             'react-hooks/exhaustive-deps': 'error',
@@ -146,8 +146,8 @@ export default tseslint.config(
             }],
         },
     },
-    // 测试文件：类型感知的严格规则（no-unsafe-*、require-await、多余的断言……）和非空断言、any 都不管。
-    // 2026-11-08 拿 open PR 演习：PR 里的 D490 九成在测试文件，旧账里测试文件占 2.5 万条；留下 TEST_KEEP 里抓真 bug 的几条。
+    // 測試檔案：型別感知的嚴格規則（no-unsafe-*、require-await、多餘的斷言……）和非空斷言、any 都不管。
+    // 2026-11-08 拿 open PR 演習：PR 裡的 D490 九成在測試檔案，舊賬裡測試檔案佔 2.5 萬條；留下 TEST_KEEP 裡抓真 bug 的幾條。
     {
         files: TESTS,
         rules: {
@@ -159,7 +159,7 @@ export default tseslint.config(
             '@typescript-eslint/no-dynamic-delete': 'off',
         },
     },
-    // 热路径与界面文案（D440、D441、D443）：只管应用的渲染进程代码
+    // 熱路徑與介面文案（D440、D441、D443）：只管應用的渲染程序程式碼
     {
         files: ['src/**/*.{ts,tsx}'],
         ignores: ['src/dev/**'],
@@ -172,7 +172,7 @@ export default tseslint.config(
         files: ['src/**/*.tsx'],
         ignores: ['src/dev/**'],
         rules: {
-            // 品牌名、产品名、协议名、单位不翻译（D443 是 warning，不阻断）
+            // 品牌名、產品名、協議名、單位不翻譯（D443 是 warning，不阻斷）
             'dedicatus/ui-literal-text': ['error', { allow: [
                 'Folia', 'Folium', 'Bravais', 'Lattice', 'Navidrome', 'OpenSubsonic', 'Subsonic', 'GitHub', 'OBS', 'Stage', 'Discord',
                 'Now Playing', 'Spotify', 'Apple Music', 'YouTube Music', 'DLNA', 'UPnP', 'Dux',
@@ -193,7 +193,7 @@ export default tseslint.config(
             ],
         },
     },
-    // 控制字符的正则在这里都是故意的：清洗歌词和标题里的控制字符（#1048 演习）
+    // 控制字元的正則在這裡都是故意的：清洗歌詞和標題裡的控制字元（#1048 演習）
     {
         rules: { 'no-control-regex': 'off' },
     },

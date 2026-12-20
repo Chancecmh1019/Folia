@@ -23,10 +23,10 @@ import {
 import { syntheticSong } from '../lumiere/lumiereFixtures';
 
 // test/unit/visualizer/hanabi/hanabiProgram.test.ts
-// 花火的编译：分词与切片、切块、选预设、时间安排（取自 lumisynth 的 hanabiProgram 单测，去掉编辑器的锁定 / 候选过滤 / energy），
-// 以及 folia 的整首编译 compileHanabiProgram：段落铺满 [0, duration]、前奏与段后的间奏、长间奏切段、纯音乐、段落转场。
+// 花火的編譯：分詞與切片、切塊、選預設、時間安排（取自 lumisynth 的 hanabiProgram 單測，去掉編輯器的鎖定 / 候選過濾 / energy），
+// 以及 folia 的整首編譯 compileHanabiProgram：段落鋪滿 [0, duration]、前奏與段後的間奏、長間奏切段、純音樂、段落轉場。
 
-/** 逐字计时的一行：words 为 [文字, 秒数] 列表。 */
+/** 逐字計時的一行：words 為 [文字, 秒數] 列表。 */
 const timedLine = (start: number, words: Array<[string, number]>): Line => {
     let cursor = start;
     const timed = words.map(([text, duration]) => {
@@ -49,7 +49,7 @@ const shiftLines = (lines: readonly Line[], offset: number): Line[] => lines.map
 
 const SEEDS = [1, 3, 7, 11, 23];
 
-/** 最后一个歌词镜头（不是间奏）的序号；没有时 -1。 */
+/** 最後一個歌詞鏡頭（不是間奏）的序號；沒有時 -1。 */
 const lastLyricIndex = (shots: ReadonlyArray<{ isBridge: boolean }>) => {
     for (let index = shots.length - 1; index >= 0; index -= 1) if (!shots[index]!.isBridge) return index;
     return -1;
@@ -108,7 +108,7 @@ describe('花火的切块', () => {
         expect(pieces[0]!.slice.startOffset).toBe(0);
         expect(pieces[0]!.slice.endOffset).toBe(pieces[1]!.slice.startOffset);
         expect(pieces[1]!.slice.endOffset).toBe(line.fullText.length);
-        // 切口落在词边界上。
+        // 切口落在詞邊界上。
         const boundaries = segmentHanabiLine(line).map(segment => segment.startOffset);
         expect(boundaries).toContain(pieces[1]!.slice.startOffset);
         expect(pieces[1]!.startTime).toBeGreaterThan(pieces[0]!.startTime);
@@ -212,7 +212,7 @@ describe('花火的时间安排', () => {
     });
 });
 
-// ─── folia 的整首编译 ──────────────────────────────────────────────────────
+// ─── folia 的整首編譯 ──────────────────────────────────────────────────────
 
 const compileSong = (seed: number, tail = 20) => {
     const lines = syntheticSong(seed);
@@ -250,7 +250,7 @@ describe('花火编译整首歌', () => {
         expect(program.instrumental).toBe(false);
         expect(program.duration).toBeCloseTo(lines.at(-1)!.endTime + 20, 6);
         expectTiled(program);
-        // 没给 duration 时铺到最后一行唱完。
+        // 沒給 duration 時鋪到最後一行唱完。
         const bare = compileHanabiProgram(lines, 'bare');
         expectTiled(bare);
         expect(bare.duration).toBe(bare.lyricEndTime);
@@ -299,7 +299,7 @@ describe('花火编译整首歌', () => {
         expect(withIntro).toBeGreaterThan(0);
         expect(withoutIntro).toBeGreaterThan(0);
 
-        // 25 秒的前奏：一个间奏段，切成约 7 秒的四个间奏镜头。
+        // 25 秒的前奏：一個間奏段，切成約 7 秒的四個間奏鏡頭。
         const late = compileHanabiProgram(shiftLines(syntheticSong(7), 25 - syntheticSong(7)[0]!.startTime), 'late');
         const intro = late.paragraphs[0]!;
         expect(intro).toMatchObject({ kind: 'break', startTime: 0, lineIndices: [] });
@@ -324,7 +324,7 @@ describe('花火编译整首歌', () => {
                     expect(rest.every(shot => shot.isBridge)).toBe(true);
                     expect(rest.at(-1)!.endTime).toBeCloseTo(paragraph.endTime, 6);
                 } else {
-                    // 空隙短：最后一句留到段落结束。
+                    // 空隙短：最後一句留到段落結束。
                     expect(lastLyric).toBe(paragraph.shots.length - 1);
                 }
             }
@@ -337,7 +337,7 @@ describe('花火编译整首歌', () => {
             const { program } = compileSong(seed, 40);
             const bridges = program.paragraphs.flatMap(paragraph => paragraph.shots.filter(shot => shot.isBridge));
             bridges.forEach(shot => expect(shot.endTime - shot.startTime).toBeLessThanOrEqual(10 + 1e-9));
-            // 最后一句之后 40 秒的尾奏（减去 0.6 秒余韵）：几段等长、每段 5–10 秒。
+            // 最後一句之後 40 秒的尾奏（減去 0.6 秒餘韻）：幾段等長、每段 5–10 秒。
             const last = program.paragraphs.at(-1)!;
             const tail = last.shots.slice(lastLyricIndex(last.shots) + 1);
             expect(tail.length).toBeGreaterThanOrEqual(4);

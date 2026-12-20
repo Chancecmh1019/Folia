@@ -2,8 +2,8 @@
 import type { EnterFx, ExitFx, SingFx } from '../types';
 
 // src/components/visualizer/hanabi/text/animations.ts
-// 逐字动画曲线（纯函数）：17 种入场、9 种强调、7 种退场，外加入场 / 退场的时间表与 stamp 的整组震动。
-// 位移以字号为单位（dx = 1 即挪一个字号），旋转为弧度；幅度统一乘 motion，透明度不乘。
+// 逐字動畫曲線（純函式）：17 種入場、9 種強調、7 種退場，外加入場 / 退場的時間表與 stamp 的整組震動。
+// 位移以字號為單位（dx = 1 即挪一個字號），旋轉為弧度；幅度統一乘 motion，透明度不乘。
 
 export interface GlyphPose {
     dx: number;
@@ -13,21 +13,21 @@ export interface GlyphPose {
     rotation: number;
     alpha: number;
     skew: number;
-    /** scramble：≥ 0 时显示乱码字形表里的第几个（取模），-1 = 原字。 */
+    /** scramble：≥ 0 時顯示亂碼字形表裡的第幾個（取模），-1 = 原字。 */
     scramble: number;
-    /** glitch：红 / 青两层分色错开的距离（字号单位）。 */
+    /** glitch：紅 / 青兩層分色錯開的距離（字號單位）。 */
     rgbSplit: number;
-    /** 模糊近似 0..1（zoom / dissolve：用放大的半透明重影表现）。 */
+    /** 模糊近似 0..1（zoom / dissolve：用放大的半透明重影表現）。 */
     blur: number;
-    /** split：两半字的分离量 0..1（0 = 拼合）。 */
+    /** split：兩半字的分離量 0..1（0 = 拼合）。 */
     split: number;
-    /** flip：翻到背面（scaleX < 0）时用强调色着色。 */
+    /** flip：翻到背面（scaleX < 0）時用強調色著色。 */
     backside: boolean;
-    /** wipe：沿行方向显露的比例 0..1。 */
+    /** wipe：沿行方向顯露的比例 0..1。 */
     reveal: number;
 }
 
-/** 被唱到时的强调：在入场 / 退场之上叠加。 */
+/** 被唱到時的強調：在入場 / 退場之上疊加。 */
 export interface SingPose {
     dx: number;
     dy: number;
@@ -35,31 +35,31 @@ export interface SingPose {
     scaleX: number;
     scaleY: number;
     rotation: number;
-    /** 0..1：字色向闪光色混合（瞬时）。 */
+    /** 0..1：字色向閃光色混合（瞬時）。 */
     flash: number;
-    /** 0..1：光晕层的强度。 */
+    /** 0..1：光暈層的強度。 */
     glow: number;
-    /** 0..1：字色向强调色混合（唱过后保持）。 */
+    /** 0..1：字色向強調色混合（唱過後保持）。 */
     color: number;
 }
 
 export interface FxContext {
-    /** 这个字在行里的序号与可见字总数。 */
+    /** 這個字在行裡的序號與可見字總數。 */
     index: number;
     count: number;
-    /** 四个按种子固定的随机数（0..1）。 */
+    /** 四個按種子固定的隨機數（0..1）。 */
     rand: readonly [number, number, number, number];
-    /** 从字心指向文字组中心的向量（字号单位）。 */
+    /** 從字心指向文字組中心的向量（字號單位）。 */
     toCenterX: number;
     toCenterY: number;
-    /** 行的前进方向（单位向量）。 */
+    /** 行的前進方向（單位向量）。 */
     dirX: number;
     dirY: number;
-    /** 这一段动画开始后过了多少秒（乱码翻动、故障抖动按它取帧）。 */
+    /** 這一段動畫開始後過了多少秒（亂碼翻動、故障抖動按它取幀）。 */
     time: number;
-    /** 动作幅度倍率。 */
+    /** 動作幅度倍率。 */
     motion: number;
-    /** slide 退场滑出的距离（字号单位）。 */
+    /** slide 退場滑出的距離（字號單位）。 */
     slideDistance?: number;
 }
 
@@ -70,22 +70,22 @@ export const ENTER_FX: readonly EnterFx[] = [
 export const SING_FX: readonly SingFx[] = ['none', 'bounce', 'flash', 'swell', 'shake', 'jump', 'glow', 'underline', 'color'];
 export const EXIT_FX: readonly ExitFx[] = ['ascend', 'scatter', 'shrink', 'slide', 'dissolve', 'fall', 'blink'];
 
-/** 每种入场一个字的时长（秒）。 */
+/** 每種入場一個字的時長（秒）。 */
 export const ENTER_DURATION: Record<EnterFx, number> = {
     pop: 0.45, drop: 0.62, rise: 0.6, spin: 0.62, wipe: 0.42, type: 0.12, scramble: 0.75, stretch: 0.55,
     elastic: 0.85, split: 0.5, spiral: 0.85, flip: 0.55, glitch: 0.6, stamp: 0.5, wave: 0.75, zoom: 0.6, burst: 0.75,
 };
 
-/** 字「到位」大致在入场的哪个比例（字底色块在这时出现，免得空色块等着字飞来）。 */
+/** 字「到位」大致在入場的哪個比例（字底色塊在這時出現，免得空色塊等著字飛來）。 */
 export const ENTER_ARRIVAL: Record<EnterFx, number> = {
     pop: 0, drop: 0.4, rise: 0.3, spin: 0.2, wipe: 0, type: 0, scramble: 0, stretch: 0.1, elastic: 0.1,
     split: 0.3, spiral: 0.45, flip: 0.15, glitch: 0, stamp: 0.35, wave: 0.3, zoom: 0.25, burst: 0.3,
 };
 
-/** stamp 砸到位的时刻（占入场时长的比例），整组在这一刻震动。 */
+/** stamp 砸到位的時刻（佔入場時長的比例），整組在這一刻震動。 */
 export const STAMP_IMPACT = 0.5;
 
-// ─── 缓动 ──────────────────────────────────────────────────────────────
+// ─── 緩動 ──────────────────────────────────────────────────────────────
 
 export const clamp01 = (value: number) => (value <= 0 ? 0 : value >= 1 ? 1 : value);
 const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
@@ -96,11 +96,11 @@ const easeOutExpo = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));
 const easeOutBack = (t: number, s = 1.70158) => 1 + (s + 1) * (t - 1) ** 3 + s * (t - 1) ** 2;
 const easeInBack = (t: number, s = 1.70158) => (s + 1) * t * t * t - s * t * t;
 export const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-/** 衰减余弦 / 正弦：乘 (1 - q) 保证 q = 1 时正好归零。 */
+/** 衰減餘弦 / 正弦：乘 (1 - q) 保證 q = 1 時正好歸零。 */
 const dampedCos = (q: number, freq: number, decay: number) => Math.exp(-decay * q) * Math.cos(freq * q) * (1 - q);
 const dampedSin = (q: number, freq: number, decay: number) => Math.exp(-decay * q) * Math.sin(freq * q) * (1 - q);
 
-/** 整数哈希 → 0..1（乱码、故障逐帧取值用；纯函数）。 */
+/** 整數雜湊 → 0..1（亂碼、故障逐幀取值用；純函式）。 */
 export const hash01 = (a: number, b = 0) => {
     let h = Math.imul((a | 0) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul((b | 0) + 0x632be5ab, 0xc2b2ae35);
     h ^= h >>> 15;
@@ -111,7 +111,7 @@ export const hash01 = (a: number, b = 0) => {
     return (h >>> 0) / 4294967296;
 };
 
-// ─── 姿态 ──────────────────────────────────────────────────────────────
+// ─── 姿態 ──────────────────────────────────────────────────────────────
 
 export const restPose = (): GlyphPose => ({
     dx: 0, dy: 0, scaleX: 1, scaleY: 1, rotation: 0, alpha: 1, skew: 0,
@@ -120,7 +120,7 @@ export const restPose = (): GlyphPose => ({
 
 export const restSing = (): SingPose => ({ dx: 0, dy: 0, scale: 1, scaleX: 1, scaleY: 1, rotation: 0, flash: 0, glow: 0, color: 0 });
 
-/** 按 motion 缩放动作幅度（位移、旋转、缩放偏离 1 的部分、错切、分色）。 */
+/** 按 motion 縮放動作幅度（位移、旋轉、縮放偏離 1 的部分、錯切、分色）。 */
 const applyMotion = (pose: GlyphPose, motion: number): GlyphPose => {
     if (motion === 1) return pose;
     pose.dx *= motion;
@@ -139,7 +139,7 @@ const scaled = (pose: GlyphPose, scale: number) => {
     return pose;
 };
 
-/** 入场：p = 这个字的入场进度 0..1；p = 1 时一定回到静止姿态。 */
+/** 入場：p = 這個字的入場進度 0..1；p = 1 時一定回到靜止姿態。 */
 export const enterPose = (fx: EnterFx, p: number, ctx: FxContext): GlyphPose => {
     const pose = restPose();
     if (p >= 1) return pose;
@@ -147,7 +147,7 @@ export const enterPose = (fx: EnterFx, p: number, ctx: FxContext): GlyphPose => 
     const [r0, r1, r2] = ctx.rand;
     switch (fx) {
         case 'pop': {
-            // 从 0 弹到 1.2 左右再回落，压扁拉伸交替。
+            // 從 0 彈到 1.2 左右再回落，壓扁拉伸交替。
             const s = easeOutBack(q, 2.4);
             scaled(pose, s);
             pose.scaleY = s * (1 + 0.14 * dampedSin(q, 14, 3));
@@ -158,7 +158,7 @@ export const enterPose = (fx: EnterFx, p: number, ctx: FxContext): GlyphPose => 
             break;
         }
         case 'drop': {
-            // 自由落体（下落时纵向拉长），着地压扁，再弹两下。
+            // 自由落體（下落時縱向拉長），著地壓扁，再彈兩下。
             if (q < 0.48) {
                 const f = q / 0.48;
                 pose.dy = -2.4 * (1 - f * f);
@@ -174,7 +174,7 @@ export const enterPose = (fx: EnterFx, p: number, ctx: FxContext): GlyphPose => 
             break;
         }
         case 'rise': {
-            // 从下方升起，途中纵向拉伸，到位时压扁回弹。
+            // 從下方升起，途中縱向拉伸，到位時壓扁回彈。
             const f = clamp01(q / 0.58);
             const e = easeOutCubic(f);
             pose.dy = 1.7 * (1 - e);
@@ -200,7 +200,7 @@ export const enterPose = (fx: EnterFx, p: number, ctx: FxContext): GlyphPose => 
             break;
         }
         case 'wipe': {
-            // 遮罩擦出（reveal），字本身带一点顺行方向的滑入与错切。
+            // 遮罩擦出（reveal），字本身帶一點順行方向的滑入與錯切。
             const e = easeOutCubic(q);
             pose.reveal = easeOutCubic(clamp01(q / 0.8));
             pose.dx = -0.35 * (1 - e) * ctx.dirX;
@@ -210,13 +210,13 @@ export const enterPose = (fx: EnterFx, p: number, ctx: FxContext): GlyphPose => 
             break;
         }
         case 'type': {
-            // 一下子出现，带一个很短的放大回落。
+            // 一下子出現，帶一個很短的放大回落。
             pose.alpha = q > 0 ? 1 : 0;
             scaled(pose, 1 + 0.3 * (1 - clamp01(q / 0.6)) ** 2);
             break;
         }
         case 'scramble': {
-            // 前 72% 乱码翻动（约每秒 22 次），定格那一下轻轻放大。
+            // 前 72% 亂碼翻動（約每秒 22 次），定格那一下輕輕放大。
             pose.alpha = clamp01(q * 8);
             if (q < 0.72) {
                 const frame = Math.floor(ctx.time * 22);
@@ -229,7 +229,7 @@ export const enterPose = (fx: EnterFx, p: number, ctx: FxContext): GlyphPose => 
             break;
         }
         case 'stretch': {
-            // 横向拉长到 3 倍、扁成一条，再收回并来回颤两下。
+            // 橫向拉長到 3 倍、扁成一條，再收回並來回顫兩下。
             const k = (1 - q) ** 3;
             pose.scaleX = 1 + 2 * k - 0.16 * dampedSin(q, 13, 3);
             pose.scaleY = 1 - 0.72 * k + 0.12 * dampedSin(q, 13, 3);
@@ -239,7 +239,7 @@ export const enterPose = (fx: EnterFx, p: number, ctx: FxContext): GlyphPose => 
             break;
         }
         case 'elastic': {
-            // 从随机方向的偏移处弹簧式回位，沿运动方向轻微拉伸。
+            // 從隨機方向的偏移處彈簧式回位，沿運動方向輕微拉伸。
             const angle = r0 * Math.PI * 2;
             const spring = Math.exp(-4.2 * q) * Math.cos(q * Math.PI * 4.5) * (1 - q);
             pose.dx = Math.cos(angle) * 1.6 * spring;
@@ -251,7 +251,7 @@ export const enterPose = (fx: EnterFx, p: number, ctx: FxContext): GlyphPose => 
             break;
         }
         case 'split': {
-            // 两半从两侧拼合（split 为分离量，场景里用两张半字纹理画），拼上时轻轻一震。
+            // 兩半從兩側拼合（split 為分離量，場景裡用兩張半字紋理畫），拼上時輕輕一震。
             pose.split = 1 - easeOutExpo(clamp01(q / 0.8));
             if (q > 0.8) {
                 const g = (q - 0.8) / 0.2;
@@ -273,7 +273,7 @@ export const enterPose = (fx: EnterFx, p: number, ctx: FxContext): GlyphPose => 
             break;
         }
         case 'flip': {
-            // 绕纵轴翻牌：从侧立（scaleX = 0）翻过背面再落到正面，翻起时略微抬高。
+            // 繞縱軸翻牌：從側立（scaleX = 0）翻過背面再落到正面，翻起時略微抬高。
             const phi = Math.PI * 2.5 * (1 - easeOutCubic(q));
             pose.scaleX = Math.cos(phi);
             pose.backside = pose.scaleX < 0;
@@ -283,7 +283,7 @@ export const enterPose = (fx: EnterFx, p: number, ctx: FxContext): GlyphPose => 
             break;
         }
         case 'glitch': {
-            // 前 80% 逐帧跳动：横向错位、RGB 分色、错切、偶尔闪没；之后稳定。
+            // 前 80% 逐幀跳動：橫向錯位、RGB 分色、錯切、偶爾閃沒；之後穩定。
             if (q < 0.8) {
                 const frame = Math.floor(ctx.time * 24);
                 const seed = Math.floor(r0 * 1e6);
@@ -298,7 +298,7 @@ export const enterPose = (fx: EnterFx, p: number, ctx: FxContext): GlyphPose => 
             break;
         }
         case 'stamp': {
-            // 从 2.6 倍加速砸下，落定瞬间压扁、回弹（整组震动由 stampShake 给）。
+            // 從 2.6 倍加速砸下，落定瞬間壓扁、回彈（整組震動由 stampShake 給）。
             if (q < STAMP_IMPACT) {
                 const f = q / STAMP_IMPACT;
                 scaled(pose, 2.6 - 1.6 * easeInQuad(f));
@@ -320,7 +320,7 @@ export const enterPose = (fx: EnterFx, p: number, ctx: FxContext): GlyphPose => 
             break;
         }
         case 'zoom': {
-            // 从镜头前（大、糊）拉回原位：离中心越远的字放大时甩得越远。
+            // 從鏡頭前（大、糊）拉回原位：離中心越遠的字放大時甩得越遠。
             const e = easeOutExpo(q);
             const k = 1.8 * (1 - e);
             scaled(pose, 1 + k * 1.5);
@@ -331,7 +331,7 @@ export const enterPose = (fx: EnterFx, p: number, ctx: FxContext): GlyphPose => 
             break;
         }
         case 'burst': {
-            // 从文字组中心炸开：冲过原位再回来，边飞边转。
+            // 從文字組中心炸開：衝過原位再回來，邊飛邊轉。
             const e = easeOutBack(q, 1.8);
             pose.dx = ctx.toCenterX * (1 - e);
             pose.dy = ctx.toCenterY * (1 - e);
@@ -344,7 +344,7 @@ export const enterPose = (fx: EnterFx, p: number, ctx: FxContext): GlyphPose => 
     return applyMotion(pose, ctx.motion);
 };
 
-/** 退场：p = 这个字的退场进度 0..1；p = 0 为静止姿态，p = 1 时 alpha 一定为 0。 */
+/** 退場：p = 這個字的退場進度 0..1；p = 0 為靜止姿態，p = 1 時 alpha 一定為 0。 */
 export const exitPose = (fx: ExitFx, p: number, ctx: FxContext): GlyphPose => {
     const pose = restPose();
     if (p <= 0) return pose;
@@ -352,7 +352,7 @@ export const exitPose = (fx: ExitFx, p: number, ctx: FxContext): GlyphPose => {
     const [r0, r1, r2] = ctx.rand;
     switch (fx) {
         case 'ascend': {
-            // 先轻轻下沉蓄力，再加速向上飞，纵向拉长。
+            // 先輕輕下沉蓄力，再加速向上飛，縱向拉長。
             const e = easeInCubic(q);
             const dip = q < 0.22 ? Math.sin((q / 0.22) * Math.PI) * 0.12 : 0;
             pose.dy = dip - 2.8 * e;
@@ -364,7 +364,7 @@ export const exitPose = (fx: ExitFx, p: number, ctx: FxContext): GlyphPose => {
             break;
         }
         case 'scatter': {
-            // 以文字组中心向外散开，带随机偏转、旋转、缩小。
+            // 以文字組中心向外散開，帶隨機偏轉、旋轉、縮小。
             let ox = -ctx.toCenterX + (r0 - 0.5) * 2;
             let oy = -ctx.toCenterY + (r1 - 0.5) * 2;
             const len = Math.hypot(ox, oy) || 1;
@@ -380,7 +380,7 @@ export const exitPose = (fx: ExitFx, p: number, ctx: FxContext): GlyphPose => {
             break;
         }
         case 'shrink': {
-            // 先鼓一下，再加速缩成点。
+            // 先鼓一下，再加速縮成點。
             const s = q < 0.2 ? 1 + 0.16 * Math.sin((q / 0.2) * Math.PI / 2) : 1.16 * (1 - easeInBack((q - 0.2) / 0.8, 1.4));
             scaled(pose, Math.max(0, s));
             pose.rotation = (r0 - 0.5) * 0.9 * q;
@@ -388,7 +388,7 @@ export const exitPose = (fx: ExitFx, p: number, ctx: FxContext): GlyphPose => {
             break;
         }
         case 'slide': {
-            // 沿排版方向先回拉再甩出，越快拉得越长、越斜。
+            // 沿排版方向先回拉再甩出，越快拉得越長、越斜。
             const e = easeInBack(q, 1.6);
             const dist = ctx.slideDistance ?? 7;
             pose.dx = ctx.dirX * dist * e;
@@ -400,7 +400,7 @@ export const exitPose = (fx: ExitFx, p: number, ctx: FxContext): GlyphPose => {
             break;
         }
         case 'dissolve': {
-            // 碎成火花：闪着淡出、略胀大上浮，重影发散（火花由 MG 在字心放）。
+            // 碎成火花：閃著淡出、略脹大上浮，重影發散（火花由 MG 在字心放）。
             const frame = Math.floor(ctx.time * 20);
             const flicker = hash01(frame, Math.floor(r0 * 1e6));
             pose.alpha = (1 - q) ** 1.3 * (1 - 0.45 * q * flicker);
@@ -410,7 +410,7 @@ export const exitPose = (fx: ExitFx, p: number, ctx: FxContext): GlyphPose => {
             break;
         }
         case 'fall': {
-            // 像柳火一样垂落：加速下坠、左右轻摆、拉长、慢慢淡掉。
+            // 像柳火一樣垂落：加速下墜、左右輕擺、拉長、慢慢淡掉。
             const e = easeInQuad(q);
             pose.dy = 3 * e;
             pose.dx = 0.28 * Math.sin(q * Math.PI * 2 + r0 * 6) * q;
@@ -421,7 +421,7 @@ export const exitPose = (fx: ExitFx, p: number, ctx: FxContext): GlyphPose => {
             break;
         }
         case 'blink': {
-            // 亮—灭—亮—灭，亮的时间越来越短，最后熄灭。
+            // 亮—滅—亮—滅，亮的時間越來越短，最後熄滅。
             const on = q < 0.14 || (q >= 0.24 && q < 0.4) || (q >= 0.5 && q < 0.6) || (q >= 0.7 && q < 0.76) || (q >= 0.82 && q < 0.85);
             pose.alpha = on && q < 1 ? 1 : 0;
             scaled(pose, 1 + (on ? 0.05 * q : 0));
@@ -432,12 +432,12 @@ export const exitPose = (fx: ExitFx, p: number, ctx: FxContext): GlyphPose => {
     return applyMotion(pose, ctx.motion);
 };
 
-/** 强调：u = 被唱到后过了多少秒（< 0 为还没唱到），duration = 这个字被唱的时长。 */
+/** 強調：u = 被唱到後過了多少秒（< 0 為還沒唱到），duration = 這個字被唱的時長。 */
 export const singPose = (fx: SingFx, u: number, duration: number, rand: number, motion: number): SingPose => {
     const pose = restSing();
     if (u < 0 || fx === 'none') return pose;
     const hold = Math.max(duration, 0.12);
-    // 唱的时候保持、唱完 0.35 秒内收起的包络。
+    // 唱的時候保持、唱完 0.35 秒內收起的包絡。
     const envelope = clamp01(u / 0.08) * (1 - clamp01((u - hold) / 0.35));
     switch (fx) {
         case 'bounce': {
@@ -493,7 +493,7 @@ export const singPose = (fx: SingFx, u: number, duration: number, rand: number, 
             break;
         }
         case 'underline': {
-            // 下划线由文字引擎单独画；字本身只轻轻抬起。
+            // 下劃線由文字引擎單獨畫；字本身只輕輕抬起。
             pose.dy = -0.05 * envelope;
             break;
         }
@@ -514,7 +514,7 @@ export const singPose = (fx: SingFx, u: number, duration: number, rand: number, 
     return pose;
 };
 
-/** 叠加：enter ∘ exit（位移相加、缩放相乘、透明度相乘，特殊字段取非静止的一方）。结果写进 out。 */
+/** 疊加：enter ∘ exit（位移相加、縮放相乘、透明度相乘，特殊欄位取非靜止的一方）。結果寫進 out。 */
 export const combinePoses = (a: GlyphPose, b: GlyphPose, out: GlyphPose = restPose()): GlyphPose => {
     out.dx = a.dx + b.dx;
     out.dy = a.dy + b.dy;
@@ -532,17 +532,17 @@ export const combinePoses = (a: GlyphPose, b: GlyphPose, out: GlyphPose = restPo
     return out;
 };
 
-// ─── 时间表 ────────────────────────────────────────────────────────────
+// ─── 時間表 ────────────────────────────────────────────────────────────
 
 export interface EnterSchedule {
-    /** 每个字入场开始的时刻（空白字为 NaN）。 */
+    /** 每個字入場開始的時刻（空白字為 NaN）。 */
     start: number[];
-    /** 每个字入场的时长（压缩后）。 */
+    /** 每個字入場的時長（壓縮後）。 */
     duration: number;
     landed: number[];
 }
 
-/** 入场的先后次序：阅读顺序；scramble / glitch 打乱；zoom / burst 从中间往两边。 */
+/** 入場的先後次序：閱讀順序；scramble / glitch 打亂；zoom / burst 從中間往兩邊。 */
 export const enterOrder = (fx: EnterFx, count: number, rand: () => number): number[] => {
     const order = Array.from({ length: count }, (_, index) => index);
     if (fx === 'scramble' || fx === 'glitch') {
@@ -550,7 +550,7 @@ export const enterOrder = (fx: EnterFx, count: number, rand: () => number): numb
             const j = Math.floor(rand() * (i + 1));
             [order[i], order[j]] = [order[j]!, order[i]!];
         }
-        // order[k] = 第 k 个出场的字 → 转成「第 i 个字排第几」。
+        // order[k] = 第 k 個出場的字 → 轉成「第 i 個字排第幾」。
         const rank = new Array<number>(count);
         order.forEach((glyph, k) => { rank[glyph] = k; });
         return rank;
@@ -562,12 +562,12 @@ export const enterOrder = (fx: EnterFx, count: number, rand: () => number): numb
     return order;
 };
 
-/** 每种入场的 stagger 倍率：burst 几乎同时炸开，stamp 一个一个砸得慢一点。 */
+/** 每種入場的 stagger 倍率：burst 幾乎同時炸開，stamp 一個一個砸得慢一點。 */
 const STAGGER_FACTOR: Partial<Record<EnterFx, number>> = { burst: 0.35, zoom: 0.6, stamp: 1.35, type: 1 };
 
 /**
- * 入场时间表。ranks[i] = 第 i 个字的出场名次（空白字为 -1，名次可以并列）。
- * 最后一个字入场完成不晚于 deadline（该行第一个被唱的字）：先压缩 stagger，还不够再压缩单字时长（不短于 0.1 秒）。
+ * 入場時間表。ranks[i] = 第 i 個字的出場名次（空白字為 -1，名次可以並列）。
+ * 最後一個字入場完成不晚於 deadline（該行第一個被唱的字）：先壓縮 stagger，還不夠再壓縮單字時長（不短於 0.1 秒）。
  */
 export const scheduleEnter = (
     fx: EnterFx,
@@ -583,7 +583,7 @@ export const scheduleEnter = (
     if (step * maxRank + duration > available) {
         step = maxRank > 0 ? Math.max(0, Math.min(step, (available - duration) / maxRank)) : 0;
         if (step * maxRank + duration > available) {
-            // stagger 也压到能压的程度：单字时长与间隔按比例一起缩。
+            // stagger 也壓到能壓的程度：單字時長與間隔按比例一起縮。
             const ratio = Math.max(0, available) / (step * maxRank + duration);
             step *= ratio;
             duration = Math.max(0.1, duration * ratio);
@@ -599,7 +599,7 @@ export interface ExitSchedule {
     end: number[];
 }
 
-/** 退场时间表：逐字错开，全部在 exitAt + exitDuration 前走完。 */
+/** 退場時間表：逐字錯開，全部在 exitAt + exitDuration 前走完。 */
 export const scheduleExit = (ranks: readonly number[], exitAt: number, exitDuration: number): ExitSchedule => {
     const maxRank = ranks.reduce((max, rank) => Math.max(max, rank), 0);
     const total = Math.max(0.001, exitDuration);
@@ -609,7 +609,7 @@ export const scheduleExit = (ranks: readonly number[], exitAt: number, exitDurat
     return { start, end: start.map(value => value + each) };
 };
 
-/** stamp 落定时整组的震动（像素）。impacts = 各次砸落的时刻；amplitude = 振幅（像素）。 */
+/** stamp 落定時整組的震動（畫素）。impacts = 各次砸落的時刻；amplitude = 振幅（畫素）。 */
 export const stampShake = (time: number, impacts: readonly number[], amplitude: number) => {
     let x = 0;
     let y = 0;

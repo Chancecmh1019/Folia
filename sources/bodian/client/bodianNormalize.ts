@@ -10,9 +10,9 @@ import type {
 import { bodianError } from './bodianTransport';
 
 // sources/bodian/client/bodianNormalize.ts
-// 波点的原始记录 → 公开契约的 DTO（FoliumSourceSong、FoliumSourceCollection、FoliumSourceUser、FoliumSourcePage）。
-// 宿主的形状由适配层转（src/mods/folium/registries/sourceDtos.ts）：歌的 `data` 就是 sourceRef.providerData，
-// 歌手、专辑只在有 id 时带目录引用。
+// 波點的原始記錄 → 公開契約的 DTO（FoliumSourceSong、FoliumSourceCollection、FoliumSourceUser、FoliumSourcePage）。
+// 宿主的形狀由適配層轉（src/mods/folium/registries/sourceDtos.ts）：歌的 `data` 就是 sourceRef.providerData，
+// 歌手、專輯只在有 id 時帶目錄引用。
 
 export type BodianRecord = Record<string, any>;
 export const bodianRecord = (value: unknown): BodianRecord => (
@@ -36,14 +36,14 @@ export const normalizeBodianSong = (raw: unknown): FoliumSourceSong => {
     if (!item.id) throw bodianError('invalid-response', 'Bodian song has no id');
     const data: Record<string, FoliumJsonValue> = {};
     if (typeof item.freeSign === 'string' || typeof item.fsig === 'string') data.freeSign = item.freeSign || item.fsig;
-    // 下架信号（offline / online 0，未经核实，沿用现状）与「不能在线播放」分开记，后者只是限制，交给运行时判定；
-    // 不读 isListenFee、feeType 等会员或付费字段，单靠这些标签推不出播放结果。
+    // 下架訊號（offline / online 0，未經核實，沿用現狀）與「不能線上播放」分開記，後者只是限制，交給執行時判定；
+    // 不讀 isListenFee、feeType 等會員或付費欄位，單靠這些標籤推不出播放結果。
     if (item.offline === true || item.online === 0) data.availability = 'off-shelf';
     else if (item.payInfo?.cannotOnlinePlay === 1) data.availability = 'online-play-restricted';
     if (item.payInfo?.refrain_start !== undefined) data.chorusStartMs = Number(item.payInfo.refrain_start);
     if (item.payInfo?.refrain_end !== undefined) data.chorusEndMs = Number(item.payInfo.refrain_end);
-    // 显示用的 `songName` 带版本（「夜に駆ける (Live)」），`name` 是不带它的原名：两者不同时存下，
-    // 歌词搜索在歌名搜不到时用它再搜一次。`FSONGNAME` 是中文译名、`subtitle` 是说明，都不当别名。
+    // 顯示用的 `songName` 帶版本（「夜に駆ける (Live)」），`name` 是不帶它的原名：兩者不同時存下，
+    // 歌詞搜尋在歌名搜不到時用它再搜一次。`FSONGNAME` 是中文譯名、`subtitle` 是說明，都不當別名。
     const name = text(item.songName || item.name);
     if (item.songName && item.name && text(item.name) !== name) data.originalName = text(item.name);
     return {
@@ -54,7 +54,7 @@ export const normalizeBodianSong = (raw: unknown): FoliumSourceSong => {
     };
 };
 
-// 歌名的原名（normalizeBodianSong 存下的 `name`）配上同一组歌手，供歌词搜索换个名字再搜。
+// 歌名的原名（normalizeBodianSong 存下的 `name`）配上同一組歌手，供歌詞搜尋換個名字再搜。
 export const getBodianLyricSearchAlias = async (song: FoliumSourceSong): Promise<FoliumSourceLyricAlias | null> => {
     const originalName = text(song.data?.originalName).trim();
     if (!originalName || originalName === song.title) return null;

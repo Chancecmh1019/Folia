@@ -19,8 +19,8 @@ import {
 } from '@/library/core/home/homeSources';
 
 // test/unit/library/core/homeSources.test.ts
-// 首页来源与页签（原 Grid3D 的派生与写在 JSX 里的页签列表）：账户 / 歌单的回退、能力 → 页签可用性与原因、
-// 页签顺序与显示开关、在线加载态、导入的「忙」与扫描百分比。
+// 首頁來源與頁籤（原 Grid3D 的派生與寫在 JSX 裡的頁籤列表）：賬戶 / 歌單的回退、能力 → 頁籤可用性與原因、
+// 頁籤順序與顯示開關、線上載入態、匯入的「忙」與掃描百分比。
 
 const t = ((key: string, values?: Record<string, unknown>) => (
     values ? `${key}(${Object.entries(values).map(([name, value]) => `${name}=${String(value)}`).join(',')})` : key
@@ -68,7 +68,7 @@ describe('resolveHomeOnlineSource', () => {
         expect(online).toMatchObject({ providerId: 'p', providerLabel: 'P', user, collections: [owned], accountView: 'authenticated', needsRelogin: false });
     });
 
-    // Folium 2.0 方案 §7：网易云不再有「应用传入的旧账户」这条退路，账户只走账号层。
+    // Folium 2.0 方案 §7：網易雲不再有「應用傳入的舊賬戶」這條退路，賬戶只走賬號層。
     it('has no account without the provider summary, NetEase like any other', () => {
         const netease = source({ providerId: 'netease' });
         expect(netease.user).toBeNull();

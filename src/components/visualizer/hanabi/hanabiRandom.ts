@@ -2,7 +2,7 @@
 import { createVisualizerRng } from '../visualizerSeedHash';
 
 // src/components/visualizer/hanabi/hanabiRandom.ts
-// 花火的确定性随机数：按 key 播种的流（visualizerSeedHash 的 mulberry32）。编译、烟花事件、装饰件、逐字动画的
-// 随机量全部从这里取，每帧画面只由时间决定——seek、重建、预热都不会改变画面。
+// 花火的確定性隨機數：按 key 播種的流（visualizerSeedHash 的 mulberry32）。編譯、煙花事件、裝飾件、逐字動畫的
+// 隨機量全部從這裡取，每幀畫面只由時間決定——seek、重建、預熱都不會改變畫面。
 
 export const createRng = createVisualizerRng;

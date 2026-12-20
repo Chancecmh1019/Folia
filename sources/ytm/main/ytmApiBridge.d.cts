@@ -41,6 +41,7 @@ export function createYtmApiBridge(options: {
     evaluate: (code: string) => Promise<unknown>;
     language?: () => string;
     signInFolder?: () => string | undefined;
+    uploadPlayer?: { open(id: string, session: { cookie: string; userAgent: string }): Promise<void>; close(): void };
     audioUrl?: (videoId: string, level: string, key: string) => string;
     /** Told of the work a quit is to wait for as it begins: a web sign-in's browser to end and folder to remove. */
     onSignInWork?: (done: Promise<unknown>) => void;

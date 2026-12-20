@@ -3,7 +3,7 @@ import { NebbiaDrumBumps } from '@/components/visualizer/nebbia/nebbiaDrumBumps'
 import { DRUM_HAT, DRUM_KICK, DRUM_SNARE, type DrumHits } from '@/services/analysis/drumHits';
 
 // test/unit/visualizer/nebbiaDrumBumps.test.ts
-// 疏雨轻车的鼓点颠簸：只在够响的底鼓上颠，至少隔 0.3 秒；拖进度、换表只挪游标，不补颠。
+// 疏雨輕車的鼓點顛簸：只在夠響的底鼓上顛，至少隔 0.3 秒；拖進度、換表只挪游標，不補顛。
 
 const hits = (list: [number, number, number][]): DrumHits => ({
     times: Float64Array.from(list, ([t]) => t),
@@ -11,7 +11,7 @@ const hits = (list: [number, number, number][]): DrumHits => ({
     kinds: Uint8Array.from(list, ([, , k]) => k),
 });
 
-/** 从 from 走到 to，每帧 1/60 秒，记下颠的时刻和幅度。 */
+/** 從 from 走到 to，每幀 1/60 秒，記下顛的時刻和幅度。 */
 const play = (bumps: NebbiaDrumBumps, list: DrumHits, from: number, to: number) => {
     const out: [number, number][] = [];
     for (let T = from; T <= to; T += 1 / 60) {

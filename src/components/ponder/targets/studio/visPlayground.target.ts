@@ -3,23 +3,23 @@ import { settingsPanel, settingsRegion } from '../settings/settingsSectionShared
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/studio/visPlayground.target.ts
-// 歌词样式窗口：设置 · 外观「歌词动画」那一行打开的窗口。
+// 歌詞樣式視窗：設定 · 外觀「歌詞動畫」那一行開啟的視窗。
 //
-// 最藏的是预览上那三块热区。它们是三颗铺满一整条的透明按钮，没有描边、没有底色、
-// 没有任何提示，指针压上去才描边并浮出一枚标签；点一下右栏就跳到对应那一页。
-// 不悬停的话，一个人可以把这一屏用完而完全不知道它们存在 —— 而这恰恰是这一屏
-// 设计上最快的那条路。
+// 最藏的是預覽上那三塊熱區。它們是三顆鋪滿一整條的透明按鈕，沒有描邊、沒有底色、
+// 沒有任何提示，指標壓上去才描邊並浮出一枚標籤；點一下右欄就跳到對應那一頁。
+// 不懸停的話，一個人可以把這一屏用完而完全不知道它們存在 —— 而這恰恰是這一屏
+// 設計上最快的那條路。
 //
-// 其余几章走一遍样式在哪选、右栏那四页各管什么：歌词动画（所选样式自己的参数）、背景、
-// 通用（预览文本与歌词字体）、字幕。刻意不列具体有哪些样式 —— 那是一份会长的清单，
-// 而且翻一遍就看见了，教程该讲的是「这一页管的是哪一类东西、哪些行有前提」。
+// 其餘幾章走一遍樣式在哪選、右欄那四頁各管什麼：歌詞動畫（所選樣式自己的引數）、背景、
+// 通用（預覽文本與歌詞字型）、字幕。刻意不列具體有哪些樣式 —— 那是一份會長的清單，
+// 而且翻一遍就看見了，教程該講的是「這一頁管的是哪一類東西、哪些行有前提」。
 
-/** 预览里的一块：几何相对预览本身。 */
+/** 預覽裡的一塊：幾何相對預覽本身。 */
 const previewRegion = (rect: PonderRelativeRect, labelKey: string): PonderAnchorSource => (
     { kind: 'relative', from: 'preview', rect, role: 'region', labelKey }
 );
 
-/** 右栏里的一块：几何相对那条设置栏。 */
+/** 右欄裡的一塊：幾何相對那條設定欄。 */
 const panelPart = (rect: PonderRelativeRect, labelKey: string): PonderAnchorSource => (
     { kind: 'relative', from: 'settingsPanel', rect, role: 'region', labelKey }
 );
@@ -44,12 +44,12 @@ const anchors = {
     rowThree: panelPart(G.rowThree, 'ponder.anchors.visPlayground.rowThree'),
     rowFour: panelPart(G.rowFour, 'ponder.anchors.visPlayground.rowFour'),
     rowFive: panelPart(G.rowFive, 'ponder.anchors.visPlayground.rowFive'),
-    // 「字幕」页最下面那一组：继承歌词字体、字幕缩放。
+    // 「字幕」頁最下面那一組：繼承歌詞字型、字幕縮放。
     subtitleFollowsFont: panelPart(G.rowEight, 'ponder.anchors.visPlayground.subtitleFont'),
     subtitleScale: panelPart(G.rowNine, 'ponder.anchors.visPlayground.subtitleFont'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：左预览右设置栏，以及左边那块是真的在跑。 */
+/** 第一章：左預覽右設定欄，以及左邊那塊是真的在跑。 */
 const layout: PonderSceneScript = {
     id: 'vis-playground-layout',
     titleKey: 'ponder.scenes.visPlaygroundLayout',
@@ -79,7 +79,7 @@ const layout: PonderSceneScript = {
     ],
 };
 
-/** 第二章：那三块看不见的热区。整个目标的理由。 */
+/** 第二章：那三塊看不見的熱區。整個目標的理由。 */
 const hotspots: PonderSceneScript = {
     id: 'vis-playground-hotspots',
     titleKey: 'ponder.scenes.visPlaygroundHotspots',
@@ -92,7 +92,7 @@ const hotspots: PonderSceneScript = {
         },
         { kind: 'pause', id: 'readInvisible' },
 
-        // 指针移过去，边框才长出来。这一步演的就是「不悬停永远发现不了」。
+        // 指標移過去，邊框才長出來。這一步演的就是「不懸停永遠發現不了」。
         { kind: 'cursor', id: 'hoverMiddle', to: { anchor: 'hotspotVisualizer' }, durationMs: 760, keyframe: true },
         { kind: 'surfaceState', id: 'revealHotspots', anchor: 'panel', state: 'hotspots-visible', durationMs: 460, withPrevious: true },
         {
@@ -113,7 +113,7 @@ const hotspots: PonderSceneScript = {
     ],
 };
 
-/** 第三章：右栏四页，以及「通用」那一页 —— 它没有热区，只能从标签进。 */
+/** 第三章：右欄四頁，以及「通用」那一頁 —— 它沒有熱區，只能從標籤進。 */
 const commonSection: PonderSceneScript = {
     id: 'vis-playground-common',
     titleKey: 'ponder.scenes.visPlaygroundCommon',
@@ -137,7 +137,7 @@ const commonSection: PonderSceneScript = {
         },
         { kind: 'pause', id: 'readCommon' },
 
-        // 字体、字号、自动字重三行。
+        // 字型、字號、自動字重三行。
         { kind: 'highlight', id: 'dimCommon', anchor: 'tabCommon', intensity: [0.95, 0], durationMs: 360, keyframe: true },
         { kind: 'highlight', id: 'markFont', anchor: 'rowTwo', intensity: [0, 0.9], durationMs: 440, withPrevious: true },
         { kind: 'highlight', id: 'markSize', anchor: 'rowThree', intensity: [0, 0.9], durationMs: 440, withPrevious: true },
@@ -160,7 +160,7 @@ const commonSection: PonderSceneScript = {
         },
         { kind: 'pause', id: 'readPreviewText' },
 
-        // 标签行右端那颗「默认」是最容易看错的一处：它退的只是当前这一页。
+        // 標籤行右端那顆「預設」是最容易看錯的一處：它退的只是當前這一頁。
         { kind: 'highlight', id: 'dimPreviewText', anchor: 'rowOne', intensity: [0.95, 0], durationMs: 340, keyframe: true },
         { kind: 'highlight', id: 'markReset', anchor: 'sectionReset', intensity: [0, 0.95], durationMs: 440, withPrevious: true },
         {
@@ -172,7 +172,7 @@ const commonSection: PonderSceneScript = {
     ],
 };
 
-/** 第四章：样式在架子上选，「歌词动画」页是它自己的参数；「背景」页是另一层。 */
+/** 第四章：樣式在架子上選，「歌詞動畫」頁是它自己的引數；「背景」頁是另一層。 */
 const visualsSection: PonderSceneScript = {
     id: 'vis-playground-visuals',
     titleKey: 'ponder.scenes.visPlaygroundVisuals',
@@ -206,7 +206,7 @@ const visualsSection: PonderSceneScript = {
     ],
 };
 
-/** 第五章：字幕那一页。内容、底色与模糊，以及字体跟不跟歌词走。 */
+/** 第五章：字幕那一頁。內容、底色與模糊，以及字型跟不跟歌詞走。 */
 const subtitleSection: PonderSceneScript = {
     id: 'vis-playground-subtitle',
     titleKey: 'ponder.scenes.visPlaygroundSubtitle',
@@ -221,7 +221,7 @@ const subtitleSection: PonderSceneScript = {
         },
         { kind: 'pause', id: 'readContent' },
 
-        // 字幕透明度、字幕背景、非翻译歌词的模糊：第三到第五行。
+        // 字幕透明度、字幕背景、非翻譯歌詞的模糊：第三到第五行。
         { kind: 'highlight', id: 'dimContent', anchor: 'rowTwo', intensity: [0.9, 0], durationMs: 340, keyframe: true },
         { kind: 'highlight', id: 'markOpacity', anchor: 'rowThree', intensity: [0, 0.9], durationMs: 440, withPrevious: true },
         { kind: 'highlight', id: 'markOverlay', anchor: 'rowFour', intensity: [0, 0.9], durationMs: 440, withPrevious: true },

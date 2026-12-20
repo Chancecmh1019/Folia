@@ -3,16 +3,16 @@ import type { useWallHandoffStore as WallHandoffStore, WallHandoffDirection, Wal
 import { explore, type FormalAction } from './explorer';
 
 // test/formal/wallHandoffStore.model.test.ts
-// 两面墙翻牌交接的会话状态机（src/stores/useWallHandoffStore.ts）的有界穷举模型：开会话、两边报准备好、报有没有窗、
-// 放弃、计时器到点，这些动作的所有交错。要保证的是：会话在就一定有一个计时器等着把它往下推（不会卡在半路），
-// 会话不在就没有计时器留着；过期会话的回报什么都不改；阶段只往前走；放着不管一定会结束。
+// 兩面牆翻牌交接的會話狀態機（src/stores/useWallHandoffStore.ts）的有界窮舉模型：開會話、兩邊報準備好、報有沒有窗、
+// 放棄、計時器到點，這些動作的所有交錯。要保證的是：會話在就一定有一個計時器等著把它往下推（不會卡在半路），
+// 會話不在就沒有計時器留著；過期會話的回報什麼都不改；階段只往前走；放著不管一定會結束。
 
 const TIMING: WallHandoffTiming = { waveMs: 780, fadeMs: 180, openMs: 400, closeTimeoutMs: 1200, waitTimeoutMs: 1600 };
 const PHASE_RANK: Record<WallHandoffPhase, number> = { closing: 0, waiting: 0, flipping: 1, opening: 2 };
 
 interface System {
     store: typeof WallHandoffStore;
-    /** 开过的会话 id，最后一个是最近开的。 */
+    /** 開過的會話 id，最後一個是最近開的。 */
     ids: number[];
 }
 
@@ -28,7 +28,7 @@ interface Observed {
         seeThrough: boolean | null;
     };
     timers: number;
-    /** 有没有一个已经不是当前会话的 id 可以拿来回报。 */
+    /** 有沒有一個已經不是當前會話的 id 可以拿來回報。 */
     stale: boolean;
 }
 
@@ -150,7 +150,7 @@ describe('formal: wall handoff session', () => {
                 },
             },
         });
-        // 状态空间是有限的：深度内必须走完，否则上面的结论只对短序列成立。
+        // 狀態空間是有限的：深度內必須走完，否則上面的結論只對短序列成立。
         expect(result.exhausted).toBe(true);
         expect(result.states).toBeGreaterThan(20);
     });

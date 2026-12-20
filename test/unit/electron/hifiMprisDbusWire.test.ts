@@ -1,8 +1,8 @@
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 
-// 钉住 D-Bus 线上格式的最小实现：签名拆分、各类型的对齐和字节、消息拼拆（含大端的对端）、总线地址和认证行。
-// 对照的字节：值的编组按规范手算；整条消息用 GLib（Gio.DBusMessage.to_blob）编出来的，我们编的也交给 GLib 解过。
+// 釘住 D-Bus 線上格式的最小實現：簽名拆分、各型別的對齊和位元組、訊息拼拆（含大端的對端）、匯流排地址和認證行。
+// 對照的位元組：值的編組按規範手算；整條訊息用 GLib（Gio.DBusMessage.to_blob）編出來的，我們編的也交給 GLib 解過。
 
 const require = createRequire(import.meta.url);
 const wire = require('../../../electron/hifi/mpris/dbusWire.cjs') as {
@@ -75,11 +75,11 @@ describe('marshal', () => {
 });
 
 describe('encodeMessage / decodeMessage', () => {
-    // GLib 编的 Hello：头字段的顺序和我们的不同（path、interface、destination、member），顺序本身不要紧。
+    // GLib 編的 Hello：頭欄位的順序和我們的不同（path、interface、destination、member），順序本身不要緊。
     const GLIB_HELLO = '6c01000100000000010000006e00000001016f00150000002f6f72672f667265656465736b746f702f444275730000000201'
         + '7300140000006f72672e667265656465736b746f702e444275730000000006017300140000006f72672e667265656465736b746f702e44'
         + '42757300000000030173000500000048656c6c6f000000';
-    // GLib 编的大端方法回应：reply_serial 2，body (u 1)。
+    // GLib 編的大端方法回應：reply_serial 2，body (u 1)。
     const GLIB_BIG_ENDIAN_REPLY = '420200010000000400000003000000100801670001750000050175000000000200000001';
 
     it('reads a message GLib wrote', () => {

@@ -3,7 +3,7 @@
 // the same time (analysis service plan, phase 1: docs/analysis-service-plan.md).
 //
 // Three analysers read tracks: automix's profile (automix/profileService.ts), automix's stem
-// separation (automix/stems.ts) and 智能动感模式 (beatFx/beatFxSource.ts, its beats and its drum hits).
+// separation (automix/stems.ts) and 智慧動感模式 (beatFx/beatFxSource.ts, its beats and its drum hits).
 // They used to read a track each on their own - up to four reads, one of them a stream download - and
 // decode it each on their own.
 //
@@ -26,7 +26,7 @@
 // every caller gets its own copy (`slice(0)`), a memcpy of a few MB.
 //
 // From the PR #750 review: the bytes go after IDLE_MS untouched (the models have their idle release;
-// these stayed with automix and 智能动感模式 off), and a caller with a copy of its own hands it over
+// these stayed with automix and 智慧動感模式 off), and a caller with a copy of its own hands it over
 // (`giveTrackBytes`) after asking whether it fits (`trackBytesFit`), instead of copying a file that
 // is then thrown away.
 
@@ -106,7 +106,7 @@ export const giveTrackBytes = (key: string, bytes: ArrayBuffer): void => {
  * The bytes of `key`: the kept ones, the run in flight joined, or `read` now - kept when it answers.
  * A null answer is not remembered: a later caller reads again. Each caller gets its own copy.
  *
- * The analysers read by different rules (stem separation reads a file its provider keeps, 智能动感模式
+ * The analysers read by different rules (stem separation reads a file its provider keeps, 智慧動感模式
  * reads the stream playback resolved), so a run joined that answers null is not this caller's
  * answer: its own `read` runs then. Found by review: the stems joined a beat FX stream read that
  * failed, parked, and missed the provider's wake-up that had already fired.

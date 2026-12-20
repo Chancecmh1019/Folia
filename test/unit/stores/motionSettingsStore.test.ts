@@ -7,8 +7,8 @@ import {
 } from '@/stores/useMotionSettingsStore';
 
 // test/unit/stores/motionSettingsStore.test.ts
-// issue #370 的回归点：系统的动画偏好本身不再降级任何东西，只有用户显式选择才会。
-// 这条一旦松掉，Windows 关掉「动画效果」的用户又会拿到一个没有任何解释的瞬移界面。
+// issue #370 的迴歸點：系統的動畫偏好本身不再降級任何東西，只有使用者顯式選擇才會。
+// 這條一旦鬆掉，Windows 關掉「動畫效果」的使用者又會拿到一個沒有任何解釋的瞬移介面。
 
 const fullMotion = {
     reducedMotionSurfaces: Object.fromEntries(
@@ -37,8 +37,8 @@ describe('motion settings store', () => {
         vi.unstubAllGlobals();
     });
 
-    // 这两条要重新 import 一份模块：store 的初始值只在模块加载时从 localStorage 读一次，
-    // 复用上面那份已经加载好的 store 测不到它。
+    // 這兩條要重新 import 一份模組：store 的初始值只在模組載入時從 localStorage 讀一次，
+    // 複用上面那份已經載入好的 store 測不到它。
     it('defaults every surface to full motion when nothing is stored', async () => {
         vi.resetModules();
         const fresh = await import('@/stores/useMotionSettingsStore');
@@ -91,14 +91,14 @@ describe('motion settings store', () => {
         useMotionSettingsStore.setState({ followSystemReducedMotion: true, systemPrefersReducedMotion: true });
         expect(readReducedMotion('lattice')).toBe(true);
 
-        // 关掉跟随系统不应该把这一面自己的选择也一起关掉。
+        // 關掉跟隨系統不應該把這一面自己的選擇也一起關掉。
         useMotionSettingsStore.getState().handleToggleFollowSystemReducedMotion(false);
         expect(readReducedMotion('lattice')).toBe(true);
         expect(readReducedMotion('uiMicroMotion')).toBe(false);
     });
 
-    // 纯 CSS 的动效读 `<html data-reduce-motion>`。这个属性由 store 自己同步，所以主窗口之外的根
-    // （远程控制窗口、OBS 源）只要 import 了 store 就能拿到，不依赖 App 挂载。
+    // 純 CSS 的動效讀 `<html data-reduce-motion>`。這個屬性由 store 自己同步，所以主視窗之外的根
+    // （遠端控制視窗、OBS 源）只要 import 了 store 就能拿到，不依賴 App 掛載。
     describe('the <html> attribute read by CSS-only animations', () => {
         let attributes: Map<string, string>;
 

@@ -6,8 +6,8 @@ import type { SongResult } from '@/types';
 import { PlayerState } from '@/types';
 
 // test/unit/hifi/hifiObserverRebinding.test.ts
-// 只观察播放的模块换到 HiFi 媒体 shim：同一首歌、只换了路线（接管窗口重建前的播放、回落 Web）时也要跟过去。
-// Navidrome 的 scrobble 监听原来只跟着 deck 换绑，Media Session 原来拿 <audio> 的 src 比对，HiFi 上 audioSrc 是 null。
+// 只觀察播放的模組換到 HiFi 媒體 shim：同一首歌、只換了路線（接管視窗重建前的播放、回落 Web）時也要跟過去。
+// Navidrome 的 scrobble 監聽原來只跟著 deck 換綁，Media Session 原來拿 <audio> 的 src 比對，HiFi 上 audioSrc 是 null。
 
 vi.hoisted(() => {
     const values = new Map<string, string>();
@@ -53,7 +53,7 @@ const render = (element: React.ReactElement) => {
     act(() => root!.render(element));
 };
 
-/** shim 换到一首 HiFi 曲目，就像 hifiPlayback 的 showHifiTrack 那样：先 beginTrack，再让曲目 store 叫出它。 */
+/** shim 換到一首 HiFi 曲目，就像 hifiPlayback 的 showHifiTrack 那樣：先 beginTrack，再讓曲目 store 叫出它。 */
 const showHifiTrack = (trackKey: string) => act(() => {
     hifiMediaShim.beginTrack(trackKey);
     useHifiTrackStore.setState({

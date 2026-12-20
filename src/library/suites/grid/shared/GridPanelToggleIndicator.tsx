@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { useOneTimeHint } from '../../../../hooks/useOneTimeHint';
 
 // src/library/suites/grid/shared/GridPanelToggleIndicator.tsx
-// Grid 顶部标题上的面板开关提示。面板从左侧切入，所以用方向性图标而不是名词标签，
-// 让"点这里会有东西从左边出来"在静止状态就能读出来；hover 整块标题时才展开"展开/收起"文案。
+// Grid 頂部標題上的面板開關提示。面板從左側切入，所以用方向性圖示而不是名詞標籤，
+// 讓"點這裡會有東西從左邊出來"在靜止狀態就能讀出來；hover 整塊標題時才展開"展開/收起"文案。
 //
-// 调用方必须在外层可点击的标题元素上加 `group/grid-title`，文案展开靠这个命名 group 触发。
-// Tailwind 不能生成动态类名，所以 group 名固定。
+// 呼叫方必須在外層可點選的標題元素上加 `group/grid-title`，文案展開靠這個命名 group 觸發。
+// Tailwind 不能生成動態類名，所以 group 名固定。
 
 const PANEL_TOGGLE_HINT_STORAGE_KEY = 'folia:gridPanelToggleHintSeen';
 
@@ -17,7 +17,7 @@ interface GridPanelToggleIndicatorProps {
 
 const GridPanelToggleIndicator = ({ isOpen }: GridPanelToggleIndicatorProps) => {
     const { t } = useTranslation();
-    // 首次进入任意 grid 视图时自我提示一次，解决存量用户完全不知道标题可点的问题
+    // 首次進入任意 grid 檢視時自我提示一次，解決存量使用者完全不知道標題可點的問題
     const shouldHint = useOneTimeHint(PANEL_TOGGLE_HINT_STORAGE_KEY);
     const Icon = isOpen ? PanelLeftClose : PanelLeftOpen;
     const label = t(isOpen ? 'ui.panelCollapse' : 'ui.panelExpand');

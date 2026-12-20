@@ -65,7 +65,7 @@ export const useVisualizerPixiHost = <TRuntime, TSong>({
     onFailedRef.current = onFailedChange;
     // The runtimes draw their first frame before `create` resolves, and that frame, its shaders
     // compiled, is the slow part of their start: a style switch waits for it (styleTransition/firstFrame.ts),
-    // and for the ticker's first frame after it, which still takes 60 to 90 ms (商籁, 凝彩, 绘光,
+    // and for the ticker's first frame after it, which still takes 60 to 90 ms (商籟, 凝彩, 繪光,
     // measured on four slow cores) and otherwise falls at the very start of the switch's transition.
     const firstFrameDrawn = useFirstFrameDrawn();
     const firstFrameDrawnRef = useRef(firstFrameDrawn);

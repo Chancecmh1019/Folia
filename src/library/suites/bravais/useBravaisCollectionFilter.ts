@@ -2,9 +2,9 @@ import { useLibrarySessionQuery } from '../../core/shared/useLibrarySessionQuery
 import { useBravaisSeamFilter } from './useBravaisSeamFilter';
 
 // src/library/suites/bravais/useBravaisCollectionFilter.ts
-// 集合页与歌手页的过滤（设计稿 §7.6「过滤：缝里的输入位」）：过滤词在浏览会话里（换 suite 不丢，与网格、TUI 同一个
-// port），输入是缝自己的输入位（BravaisSeamFilterField），墙上打字经命令面板的 ownInput 交过来（useBravaisSeamFilter）。
-// committedQuery 是墙与范围实际用的过滤词（防抖、输入法组词期间按住组词开始前的那一个）。
+// 集合頁與歌手頁的過濾（設計稿 §7.6「過濾：縫裡的輸入位」）：過濾詞在瀏覽會話裡（換 suite 不丟，與網格、TUI 同一個
+// port），輸入是縫自己的輸入位（BravaisSeamFilterField），牆上打字經命令面板的 ownInput 交過來（useBravaisSeamFilter）。
+// committedQuery 是牆與範圍實際用的過濾詞（防抖、輸入法組詞期間按住組詞開始前的那一個）。
 
 export const useBravaisCollectionFilter = ({ sessionKey, isActive }: { sessionKey: string; isActive: boolean }) => {
     const { query, setQuery, port } = useLibrarySessionQuery(sessionKey);

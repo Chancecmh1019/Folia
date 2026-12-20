@@ -1,16 +1,16 @@
 // .github/scripts/triage/lib/guards.mjs
-// 关闭护栏：LLM 和规则只能「提议」关闭，这里用确定性条件决定能不能真的关。
-// 宁可漏关，不可误关；每条拦截原因都写进 job summary，便于复核。
+// 關閉護欄：LLM 和規則只能「提議」關閉，這裡用確定性條件決定能不能真的關。
+// 寧可漏關，不可誤關；每條攔截原因都寫進 job summary，便於複核。
 
 import { isMaintainerAssociation } from './config.mjs';
 
 export const CLOSE_REASONS = ['duplicate', 'qr-aggregate', 'web-deployment', 'unofficial-build', 'invalid', 'out_of_scope', 'needs-info-timeout', 'rewrite-timeout', 'stale', 'aeolian'];
-// Aeolian（维护者打了 aeolian 触发标签、本机代理判断后回复过）能关的结论。
+// Aeolian（維護者打了 aeolian 觸發標籤、本機代理判斷後回覆過）能關的結論。
 const AEOLIAN_CLOSABLE = new Set(['answer', 'duplicate']);
 const TRIAGE_REASONS = new Set(['duplicate', 'qr-aggregate', 'web-deployment', 'unofficial-build', 'invalid', 'out_of_scope']);
 
-// 判断能否关闭。history 来自时间线与评论：{ reopened, botClosedBefore, maintainerCommented }。
-// evidence 是各关闭理由的依据，结构见下方各分支。返回 { allowed, blockedBy }。
+// 判斷能否關閉。history 來自時間線與評論：{ reopened, botClosedBefore, maintainerCommented }。
+// evidence 是各關閉理由的依據，結構見下方各分支。返回 { allowed, blockedBy }。
 export function canClose({ reason, issue, history, evidence = {}, mode, closesSoFar, config }) {
     const blockedBy = [];
     const labels = issue.labels;
@@ -28,7 +28,7 @@ export function canClose({ reason, issue, history, evidence = {}, mode, closesSo
     if (history.reopened) blockedBy.push('曾被重开过');
     if (history.botClosedBefore) blockedBy.push('bot 之前关闭过它');
     if (TRIAGE_REASONS.has(reason) && history.maintainerCommented) blockedBy.push('维护者已参与讨论');
-    // 每次运行的关闭上限防的是分类机器人失控；Aeolian 的每一次关闭都是维护者逐条打标签请求的，不受它限制
+    // 每次執行的關閉上限防的是分類機器人失控；Aeolian 的每一次關閉都是維護者逐條打標籤請求的，不受它限制
     if (reason !== 'aeolian' && closesSoFar >= thresholds.maxClosesPerRun) blockedBy.push(`本次运行已关闭 ${closesSoFar} 个，达到上限`);
 
     if (reason === 'duplicate') {

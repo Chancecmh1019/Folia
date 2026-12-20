@@ -8,16 +8,16 @@ import type { DailyStyleGroup, DailyStyleSelection } from '../../../../types/onl
 import { toggleDailyStyleTag } from '../../../core/collection/dailyStyle';
 
 // src/library/suites/grid/collection/DailyStylePickerDialog.tsx
-// 每日推荐的风格选择（#938）：上面是平台的风格分组（曲风、情绪……），下面是这一组的风格，可以选几个；
-// 一次只能选同一组里的，点了别的组的风格就从那一组重新选（core/collection/dailyStyle）。确认才交出去。
+// 每日推薦的風格選擇（#938）：上面是平臺的風格分組（曲風、情緒……），下面是這一組的風格，可以選幾個；
+// 一次只能選同一組裡的，點了別的組的風格就從那一組重新選（core/collection/dailyStyle）。確認才交出去。
 
 type DailyStylePickerDialogProps = {
     isOpen: boolean;
     isDaylight: boolean;
     groups: readonly DailyStyleGroup[];
-    /** 风格分组没取到：给失败的说明和重试。 */
+    /** 風格分組沒取到：給失敗的說明和重試。 */
     groupsFailed: boolean;
-    /** 账号现在选的风格：打开时从它开始。 */
+    /** 賬號現在選的風格：開啟時從它開始。 */
     selection: DailyStyleSelection | null;
     onRetryGroups: () => void;
     onConfirm: (selection: DailyStyleSelection) => void;
@@ -38,7 +38,7 @@ const DailyStylePickerDialog: React.FC<DailyStylePickerDialogProps> = ({
     const [draft, setDraft] = useState<DailyStyleSelection | null>(selection);
     const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
 
-    // 每次打开都从账号现在的选择开始，停在它那一组。只看 isOpen：开着的时候 selection 变了（换歌带回来）不该冲掉选到一半的草稿。
+    // 每次開啟都從賬號現在的選擇開始，停在它那一組。只看 isOpen：開著的時候 selection 變了（換歌帶回來）不該沖掉選到一半的草稿。
     useEffect(() => {
         if (!isOpen) return;
         setDraft(selection);

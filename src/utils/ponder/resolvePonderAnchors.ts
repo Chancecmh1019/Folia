@@ -1,14 +1,14 @@
 import type { PonderAnchorPoint, PonderAnchorSource, PonderRect, PonderRelativeRect, PonderViewportRect } from '../../types/ponder';
 
 // src/utils/ponder/resolvePonderAnchors.ts
-// 把场景声明的锚点解析成视口坐标的矩形集。
+// 把場景宣告的錨點解析成視口座標的矩形集。
 //
-// readRect 是注入进来的，不直接调 getBoundingClientRect —— 一来 vitest 跑在 node 环境，
-// 二来「进入瞬间只采一次」这条约束靠调用方控制采样时机，这里只负责换算。
+// readRect 是注入進來的，不直接調 getBoundingClientRect —— 一來 vitest 跑在 node 環境，
+// 二來「進入瞬間只採一次」這條約束靠呼叫方控制取樣時機，這裡只負責換算。
 //
-// @note 采样时机上有一条隐含不变量：panel-toggle 外层是个 240ms 的入场动画 motion.div，
-// 动画期间量到的 rect 带着 transform，是错的。悬停 600ms + 长按 400ms ≥ 1000ms 保证了
-// 采样必然发生在动画结束之后 —— 这不是巧合，改这两个时长时要一并考虑。
+// @note 取樣時機上有一條隱含不變數：panel-toggle 外層是個 240ms 的入場動畫 motion.div，
+// 動畫期間量到的 rect 帶著 transform，是錯的。懸停 600ms + 長按 400ms ≥ 1000ms 保證了
+// 取樣必然發生在動畫結束之後 —— 這不是巧合，改這兩個時長時要一併考慮。
 
 type ResolveContext = {
     /** 取不到元素返回 null。 */
@@ -16,10 +16,10 @@ type ResolveContext = {
     viewport: { width: number; height: number };
 };
 
-/** 比例矩形 → px 矩形。anchorX/anchorY 决定 left/top 被当成哪条边。 */
+/** 比例矩形 → px 矩形。anchorX/anchorY 決定 left/top 被當成哪條邊。 */
 const viewportRectToPx = (rect: PonderViewportRect, viewport: ResolveContext['viewport']): PonderRect => {
     const width = rect.width * viewport.width;
-    // aspect 锁死形状：高度由宽度算，不再跟着视口高度变。
+    // aspect 鎖死形狀：高度由寬度算，不再跟著視口高度變。
     const height = rect.aspect !== undefined ? width * rect.aspect : rect.height * viewport.height;
     const anchoredLeft = rect.left * viewport.width;
     const anchoredTop = rect.top * viewport.height;
@@ -35,11 +35,11 @@ const viewportRectToPx = (rect: PonderViewportRect, viewport: ResolveContext['vi
 };
 
 /**
- * 相对矩形 → px 矩形。
+ * 相對矩形 → px 矩形。
  *
- * 水平和垂直各自从 left/right/width、top/bottom/height 里取到两个约束，缺的那个推出来；
- * square 先定宽再把宽度原样当高度用，aspect 按宽度乘一个比例。这几种写法和 CSS 的
- * inset / aspect-square / aspect-ratio 一一对应，所以合成界面和锚点可以直接共用同一条记录。
+ * 水平和垂直各自從 left/right/width、top/bottom/height 裡取到兩個約束，缺的那個推出來；
+ * square 先定寬再把寬度原樣當高度用，aspect 按寬度乘一個比例。這幾種寫法和 CSS 的
+ * inset / aspect-square / aspect-ratio 一一對應，所以合成介面和錨點可以直接共用同一條記錄。
  */
 export const relativeRectToPx = (base: PonderRect, rect: PonderRelativeRect): PonderRect => {
     const width = rect.width !== undefined
@@ -58,7 +58,7 @@ export const relativeRectToPx = (base: PonderRect, rect: PonderRelativeRect): Po
     return { left, top, width, height };
 };
 
-/** 锚点 → 视口 px 坐标。光标落点、字幕挂点都走它。 */
+/** 錨點 → 視口 px 座標。游標落點、字幕掛點都走它。 */
 export const anchorPointToPx = (
     point: PonderAnchorPoint,
     rects: Record<string, PonderRect>,
@@ -74,10 +74,10 @@ export const anchorPointToPx = (
 };
 
 /**
- * 解析一整组锚点。derived 之间可以互相引用，按需递归并检测环。
+ * 解析一整組錨點。derived 之間可以互相引用，按需遞歸併檢測環。
  *
- * 取不到的 dom 锚点有 fallback 就退回 fallback，没有就整个省略 —— 骨架少一个框，
- * 好过画一个位置错误的框。
+ * 取不到的 dom 錨點有 fallback 就退回 fallback，沒有就整個省略 —— 骨架少一個框，
+ * 好過畫一個位置錯誤的框。
  */
 export const resolvePonderAnchors = (
     anchors: Record<string, PonderAnchorSource>,
@@ -136,7 +136,7 @@ export const resolvePonderAnchors = (
                         top: base.top - top,
                         width: base.width + left + right,
                         height: base.height + top + bottom,
-                        // 外扩出来的框沿用来源的圆角：滑轨是按钮往左长出来的，形状同源。
+                        // 外擴出來的框沿用來源的圓角：滑軌是按鈕往左長出來的，形狀同源。
                         ...(base.radius ? { radius: base.radius } : {}),
                     };
                 }
@@ -145,7 +145,7 @@ export const resolvePonderAnchors = (
 
         visiting.delete(name);
         if (rect) {
-            // 声明的圆角优先于量到的：synthetic 锚点没有可量的对象，胶囊得自己说自己是胶囊。
+            // 宣告的圓角優先於量到的：synthetic 錨點沒有可量的物件，膠囊得自己說自己是膠囊。
             resolved[name] = source.radius ? { ...rect, radius: source.radius } : rect;
         }
         return rect;

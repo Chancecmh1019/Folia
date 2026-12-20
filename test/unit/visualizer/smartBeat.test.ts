@@ -38,8 +38,8 @@ import {
 } from '@/components/visualizer/backgrounds/latent/LatentBackground';
 
 // test/unit/visualizer/smartBeat.test.ts
-// 智能动感模式 as one setting for the whole picture: the setting at the store, codec and import
-// boundaries, which mode / background combinations start the beat clock, how the 轻拍 / 重拍 strengths
+// 智慧動感模式 as one setting for the whole picture: the setting at the store, codec and import
+// boundaries, which mode / background combinations start the beat clock, how the 輕拍 / 重拍 strengths
 // reach the signals, and what Sonnet, Diorama and the Latent background each make of them.
 
 const createLocalStorageMock = (): Storage => {
@@ -224,7 +224,7 @@ describe('when the beat clock runs', () => {
         expect(backgroundOnScreen(settings({}))).toBe(true);
         expect(backgroundOnScreen(settings({ visualizerMode: 'still' }))).toBe(false);
         expect(backgroundOnScreen(settings({ pageTransparent: true }))).toBe(false);
-        // 雾笺 draws its own night street unless 窗外 is the shared background
+        // 霧箋 draws its own night street unless 窗外 is the shared background
         expect(backgroundOnScreen(settings({ visualizerMode: 'nebbia' }))).toBe(false);
         const backdrop = { nebbiaTuning: { ...DEFAULT_NEBBIA_TUNING, behind: 'backdrop' as const } };
         expect(backgroundOnScreen(settings({ visualizerMode: 'nebbia', ...backdrop }))).toBe(true);
@@ -254,15 +254,15 @@ describe('when the beat clock runs', () => {
     });
 
     it('runs each model only for the live effects that read it', () => {
-        // 时计: 仿真鼓面 reads drums; 齿轮随拍 (beats) is retired, so beat_this never runs for it.
+        // 時計: 模擬鼓面 reads drums; 齒輪隨拍 (beats) is retired, so beat_this never runs for it.
         expect(visualizerWantsDrumHits(settings({ visualizerMode: 'pendolo' }))).toBe(true);
         expect(visualizerWantsBeats(settings({ visualizerMode: 'pendolo' }))).toBe(false);
         expect(visualizerWantsBeats(settings({ visualizerMode: 'sonnet' }))).toBe(true);
         expect(visualizerWantsDrumHits(settings({ visualizerMode: 'sonnet' }))).toBe(false);
-        // 凝彩: 墨染奥行 reads drums only.
+        // 凝彩: 墨染奧行 reads drums only.
         expect(visualizerWantsDrumHits(settings({ visualizerMode: 'tempera' }))).toBe(true);
         expect(visualizerWantsBeats(settings({ visualizerMode: 'tempera' }))).toBe(false);
-        // 雾笺: 疏雨轻车 reads the drum hits and the vocal envelope, off one htdemucs run; the clock carries its key.
+        // 霧箋: 疏雨輕車 reads the drum hits and the vocal envelope, off one htdemucs run; the clock carries its key.
         expect(visualizerWantsStems(settings({ visualizerMode: 'nebbia' }))).toBe(true);
         expect(visualizerWantsDrumHits(settings({ visualizerMode: 'nebbia' }))).toBe(false);
         expect(visualizerWantsBeats(settings({ visualizerMode: 'nebbia' }))).toBe(false);
@@ -274,11 +274,11 @@ describe('when the beat clock runs', () => {
         const aquarium = { nebbiaTuning: { ...DEFAULT_NEBBIA_TUNING, behind: 'aquarium' as const, glass: 'dew' as const } };
         expect(visualizerWantsBeats(settings({ visualizerMode: 'nebbia', ...aquarium }))).toBe(true);
         expect(liveBeatEffectStrength(settings({ visualizerMode: 'nebbia', ...aquarium }), 'beats')).toBe(1);
-        // 水族箱配凝露玻璃：没有雨打窗、车也不颠，不为疏雨轻车分离音轨；换成雨窗玻璃时雨照旧跟人声
+        // 水族箱配凝露玻璃：沒有雨打窗、車也不顛，不為疏雨輕車分離音軌；換成雨窗玻璃時雨照舊跟人聲
         expect(visualizerWantsStems(settings({ visualizerMode: 'nebbia', ...aquarium }))).toBe(false);
         const rainyTank = { nebbiaTuning: { ...aquarium.nebbiaTuning, glass: 'rain' as const } };
         expect(visualizerWantsStems(settings({ visualizerMode: 'nebbia', ...rainyTank }))).toBe(true);
-        // 透明时透出后面，但水珠里折射的还是水族箱，照样算；雨夜街景和共用背景都没有水族箱
+        // 透明時透出後面，但水珠裡折射的還是水族箱，照樣算；雨夜街景和共用背景都沒有水族箱
         expect(visualizerWantsBeats(settings({ visualizerMode: 'nebbia', pageTransparent: true, ...aquarium }))).toBe(true);
         expect(visualizerWantsStems(settings({ visualizerMode: 'nebbia', pageTransparent: true, ...aquarium }))).toBe(false);
         const backdrop = { nebbiaTuning: { ...DEFAULT_NEBBIA_TUNING, behind: 'backdrop' as const } };

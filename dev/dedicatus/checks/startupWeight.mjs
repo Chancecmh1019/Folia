@@ -3,24 +3,24 @@ import path from 'node:path';
 import { edgeKey } from '../../mcp/ts-code-map/graph/modules.mjs';
 import { scanModuleSpecifiers } from '../../mcp/ts-code-map/graph/specifiers.mjs';
 // dev/dedicatus/checks/startupWeight.mjs
-// D306：从应用入口出发、只走静态值导入能到的文件（首屏要加载的闭包）里，不出现登记的重型包。
-// 歌词样式、背景、非默认 suite 的渲染组件要 React.lazy（codebase-navigation、docs/library-suites.md；#304：animejs 被静态导入、
-// 落进启动包）。entry.tsx 静态引入了渲染器，也会经 registry 的 eager glob 把重型包带进这个闭包，所以一并挡住。
+// D306：從應用入口出發、只走靜態值匯入能到的檔案（首屏要載入的閉包）裡，不出現登記的重型包。
+// 歌詞樣式、背景、非預設 suite 的渲染元件要 React.lazy（codebase-navigation、docs/library-suites.md；#304：animejs 被靜態匯入、
+// 落進啟動包）。entry.tsx 靜態引入了渲染器，也會經 registry 的 eager glob 把重型包帶進這個閉包，所以一併擋住。
 
-/** 首屏入口：index.tsx 立刻用 import('./bootstrap') 拉起应用，所以 bootstrap 的静态闭包就是首屏。 */
+/** 首屏入口：index.tsx 立刻用 import('./bootstrap') 拉起應用，所以 bootstrap 的靜態閉包就是首屏。 */
 export const STARTUP_ENTRIES = ['src/index.tsx', 'src/bootstrap.tsx'];
-/** 不该进首屏闭包的包（前缀匹配，`@react-three/` 认整个作用域）。 */
+/** 不該進首屏閉包的包（字首匹配，`@react-three/` 認整個作用域）。 */
 export const HEAVY_PACKAGES = ['three', '@react-three/', 'pixi.js', 'animejs', 'opencc-js', 'postprocessing'];
 /**
- * 重型包里放行的轻子路径（整串相等才放行）。opencc-js/t2cn 只带繁→简词典（约 110 KB，整包约 1.2 MB），
- * 歌词匹配打分是同步的、要在首屏可用（2026-11-17 维护者在 Coven Op. 2 的升级 e3 里定下）。
+ * 重型包裡放行的輕子路徑（整串相等才放行）。opencc-js/t2cn 只帶繁→簡詞典（約 110 KB，整包約 1.2 MB），
+ * 歌詞匹配打分是同步的、要在首屏可用（2026-11-17 維護者在 Coven Op. 2 的升級 e3 裡定下）。
  */
 export const LIGHT_SUBPATHS = ['opencc-js/t2cn'];
 
 export const isHeavy = specifier => !LIGHT_SUBPATHS.includes(specifier)
     && HEAVY_PACKAGES.some(name => (name.endsWith('/') ? specifier.startsWith(name) : specifier === name || specifier.startsWith(`${name}/`)));
 
-/** 入口的静态值导入闭包（不走 import type，不走只有动态 import() 的边）。 */
+/** 入口的靜態值匯入閉包（不走 import type，不走只有動態 import() 的邊）。 */
 export function startupClosure(graph, entries = STARTUP_ENTRIES) {
     const seen = new Set(entries);
     const queue = [...entries];

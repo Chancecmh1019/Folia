@@ -70,7 +70,7 @@ const attemptsFor = (_task, model) => {
 
 // GLM's business codes for a bad request, both with HTTP 400. 1210 "Invalid API parameter" names
 // no parameter; 1214 names it in backticks, in English on Z.ai ("Parameter `x` is invalid")
-// [Z.ai·api-code] and in Chinese on open.bigmodel.cn ("`x` 参数非法", docs.bigmodel.cn/cn/api/api-code).
+// [Z.ai·api-code] and in Chinese on open.bigmodel.cn ("`x` 引數非法", docs.bigmodel.cn/cn/api/api-code).
 const INVALID_PARAMETERS = '1210';
 const INVALID_PARAMETER = '1214';
 

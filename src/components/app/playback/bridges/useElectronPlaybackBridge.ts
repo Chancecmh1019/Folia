@@ -175,7 +175,7 @@ export const useElectronPlaybackBridge = ({
     const remoteQueueSentRef = useRef<{ queue: SongResult[]; language: string } | null>(null);
     const publishTrackTransitionRef = useRef(publishTrackTransition);
     const isTrackTransitionAudibleRef = useRef(isTrackTransitionAudible);
-    // 渲染期改 ref 会让被丢弃的那次渲染也留下痕迹；这两个只在事件与定时发布里读，放进 effect 即可。
+    // 渲染期改 ref 會讓被丟棄的那次渲染也留下痕跡；這兩個只在事件與定時釋出裡讀，放進 effect 即可。
     useEffect(() => {
         publishTrackTransitionRef.current = publishTrackTransition;
         isTrackTransitionAudibleRef.current = isTrackTransitionAudible;

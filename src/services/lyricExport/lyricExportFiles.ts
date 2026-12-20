@@ -33,7 +33,7 @@ const pathSegments = (localPath: string) => localPath.split('/').filter(Boolean)
 
 /**
  * A local song's lyrics are named after its audio file (`01 Song.flac` -> `01 Song.lrc`), so the
- * file can sit next to the audio as a sidecar; online songs have no file and read `标题 - 艺术家`,
+ * file can sit next to the audio as a sidecar; online songs have no file and read `標題 - 藝術家`,
  * or just the title, or the song key when no name was found.
  */
 export const buildLyricFileBaseName = (entry: Pick<ExportableLyric, 'song' | 'songKey' | 'localPath'>): string => {

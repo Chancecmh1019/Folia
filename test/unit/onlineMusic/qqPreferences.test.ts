@@ -2,8 +2,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/onlineMusic/qqPreferences.test.ts
-// QQ 账号的音乐偏好：回包形状取自 qq-music-api 3.3.6 的 /user/recommendation-preferences
-// （{ profiles:[{ key, name, score }] }）与 /update（{ writeAttempted, verified }）；分数是虚构示例。经注册着的 QQ 音源模组跑（helpers/qqSource.ts），读到的是宿主的形状。
+// QQ 賬號的音樂偏好：回包形狀取自 qq-music-api 3.3.6 的 /user/recommendation-preferences
+// （{ profiles:[{ key, name, score }] }）與 /update（{ writeAttempted, verified }）；分數是虛構示例。經註冊著的 QQ 音源模組跑（helpers/qqSource.ts），讀到的是宿主的形狀。
 
 const requestMock = vi.hoisted(() => vi.fn());
 vi.mock('../../../sources/qq/core/qqTransport', async importOriginal => ({
@@ -155,7 +155,7 @@ describe('QQ recommendation preferences', () => {
         expect(requestMock).toHaveBeenCalledTimes(1);
     });
 
-    // 写已经发出、核对那一读失败：账号上可能已经改了，按存了但没确认交回，也不再送一次。
+    // 寫已經發出、核對那一讀失敗：賬號上可能已經改了，按存了但沒確認交回，也不再送一次。
     it('is unconfirmed, not failed, when the write went out and only the read-back failed', async () => {
         requestMock.mockRejectedValueOnce(new OnlineProviderError('network', 'QQMusicApi failed: HTTP 502', 'qq', {
             retryable: false, writeAttempted: true, accepted: true, verified: false, verification: 'unconfirmed',
@@ -164,7 +164,7 @@ describe('QQ recommendation preferences', () => {
         expect(requestMock).toHaveBeenCalledTimes(1);
     });
 
-    // 账号上一项偏好都没有时后端回 422：是空的，不是读失败。
+    // 賬號上一項偏好都沒有時後端回 422：是空的，不是讀失敗。
     it('reads an account without any preference as empty', async () => {
         requestMock.mockRejectedValueOnce(new OnlineProviderError('network', 'QQMusicApi failed: HTTP 422', 'qq', { errorKey: 'resource.not-found' }, 422));
         await expect(getQqRecommendationPreferences()).resolves.toMatchObject({ items: [] });

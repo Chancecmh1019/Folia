@@ -3,16 +3,16 @@ import { ChevronLeft } from 'lucide-react';
 import './WallBackButton.css';
 
 // src/components/wall/WallBackButton.tsx
-// 海报墙左上角的返回按钮（.lattice-back：40px 圆、白 8%、模糊），Lattice 与 bravais 共用。
-// Lattice 常驻显示；bravais 用隐藏式（concealed）：平时不显示，鼠标进入左上角热区或键盘聚焦时出现，
-// 与播放页 VisualizerShell 左上角那颗的显隐方式相同（热区同为 120px）。
+// 海報牆左上角的返回按鈕（.lattice-back：40px 圓、白 8%、模糊），Lattice 與 bravais 共用。
+// Lattice 常駐顯示；bravais 用隱藏式（concealed）：平時不顯示，滑鼠進入左上角熱區或鍵盤聚焦時出現，
+// 與播放頁 VisualizerShell 左上角那顆的顯隱方式相同（熱區同為 120px）。
 
-/** 左上角热区的边长，与 VisualizerShell 的 PLAYER_CHROME_HOTSPOT_SIZE 相同。 */
+/** 左上角熱區的邊長，與 VisualizerShell 的 PLAYER_CHROME_HOTSPOT_SIZE 相同。 */
 export const WALL_BACK_HOTSPOT_PX = 120;
 
 /**
- * 隐藏式按钮的热区判定：window 上听鼠标移动，只在「进 / 出热区」翻转时 setState（高频回调里不做无谓更新）；
- * 鼠标离开窗口时收起。触屏不走这里（CSS 在没有悬停的设备上常驻显示）。
+ * 隱藏式按鈕的熱區判定：window 上聽滑鼠移動，只在「進 / 出熱區」翻轉時 setState（高頻回撥裡不做無謂更新）；
+ * 滑鼠離開視窗時收起。觸屏不走這裡（CSS 在沒有懸停的裝置上常駐顯示）。
  */
 const useCornerReveal = (enabled: boolean) => {
     const [revealed, setRevealed] = useState(false);
@@ -40,10 +40,10 @@ const useCornerReveal = (enabled: boolean) => {
 };
 
 type WallBackButtonProps = {
-    /** 可访问名与 title。 */
+    /** 可訪問名與 title。 */
     label: string;
     onBack: () => void;
-    /** 隐藏式（bravais）。缺省常驻显示（Lattice）。 */
+    /** 隱藏式（bravais）。預設常駐顯示（Lattice）。 */
     concealed?: boolean;
 };
 

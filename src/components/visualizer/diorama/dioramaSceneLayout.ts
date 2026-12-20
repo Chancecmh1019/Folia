@@ -19,8 +19,8 @@ import { frameQuaternion } from './dioramaSceneUnits';
 import { CJK_GRAPHEME_RE, type LyricUnit, type PlacedUnitRaster, type VisibleLineEntry } from './dioramaSceneTypes';
 
 // src/components/visualizer/diorama/dioramaSceneLayout.ts
-// 镜台场景的结构推导（纯函数，由 DioramaScene 的 useMemo 调用）：挂载哪些行、每行在路径上的位置，
-// 粒子隧道 / 点云的锚点，当前行拆成逐字 / 逐词单元并按整行测量排好位置。
+// 鏡臺場景的結構推導（純函式，由 DioramaScene 的 useMemo 呼叫）：掛載哪些行、每行在路徑上的位置，
+// 粒子隧道 / 點雲的錨點，當前行拆成逐字 / 逐詞單元並按整行測量排好位置。
 
 /** Which GLOBAL indices to mount: a forward-weighted window around the current line, plus one around the outgoing line during a transition. */
 export const resolveDioramaMountedIndices = (

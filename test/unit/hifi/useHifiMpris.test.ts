@@ -4,8 +4,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/hifi/useHifiMpris.test.ts
-// Linux 上 HiFi 的系统媒体控制交给主进程的 MPRIS（#835）：只在 Linux、HiFi 路线上有曲目时推状态，跳转时带 seeked，
-// 离开路线时推不活动；封面读成字节交过去，读不到时 http(s) 交原址；按键照页面 Media Session 的处理走。
+// Linux 上 HiFi 的系統媒體控制交給主程序的 MPRIS（#835）：只在 Linux、HiFi 路線上有曲目時推狀態，跳轉時帶 seeked，
+// 離開路線時推不活動；封面讀成位元組交過去，讀不到時 http(s) 交原址；按鍵照頁面 Media Session 的處理走。
 
 vi.hoisted(() => {
     const values = new Map<string, string>();

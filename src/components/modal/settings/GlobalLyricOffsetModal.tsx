@@ -11,8 +11,8 @@ import { useLyricSettingsStore } from '../../../stores/useLyricSettingsStore';
 import { clampGlobalLyricTimelineOffsetMs, GLOBAL_LYRIC_TIMELINE_OFFSET_LIMIT_MS } from '../../../stores/useLyricSettingsStore';
 
 // src/components/modal/settings/GlobalLyricOffsetModal.tsx
-// 实验室里的“全局时间偏移”校准窗口：正在播放的歌词按草稿偏移实时推进，
-// 用户对着耳机听到的声音微调 1ms / 10ms / 50ms，确认后再应用到设备级设置。
+// 實驗室裡的“全域性時間偏移”校準視窗：正在播放的歌詞按草稿偏移即時推進，
+// 使用者對著耳機聽到的聲音微調 1ms / 10ms / 50ms，確認後再應用到裝置級設定。
 
 type GlobalLyricOffsetModalProps = {
     isOpen: boolean;

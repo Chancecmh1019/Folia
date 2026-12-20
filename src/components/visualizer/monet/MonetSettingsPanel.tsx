@@ -15,7 +15,7 @@ import { MONET_CUSTOM_DESCRIPTION_MAX_LENGTH, resolveMonetChromeVisibility } fro
 const LYRICS_GROUP: SettingsGroupDef = { id: 'vis-monet-lyrics', titleKey: 'options.lyricsStyleSettings' };
 const PORTRAIT_GROUP: SettingsGroupDef = { id: 'vis-monet-portrait', titleKey: 'options.cappellaAvatarSource' };
 const AUDIO_GROUP: SettingsGroupDef = { id: 'vis-monet-audio', titleKey: 'options.monetAudioStyle' };
-// 只有底部音频条是 canvas 2D：只给分辨率一行（#929）。
+// 只有底部音訊條是 canvas 2D：只給解析度一行（#929）。
 const RENDER_GROUP: SettingsGroupDef = { id: 'vis-monet-render', titleKey: 'options.lyricRenderSection' };
 
 type MonetPortraitStyle = 'rectangular' | 'square';

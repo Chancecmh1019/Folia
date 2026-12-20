@@ -20,7 +20,7 @@ The whole baseline in one command, about 117 minutes: the four areas under the t
 check against a known change, then the table. It builds the app first, says how long it will take,
 turns the screen on and keeps it on, and **does not start while other programs keep the processors
 or the graphics card busy**. It writes `claude-notes/perf/data/app-baseline/` and
-`claude-notes/perf/应用底数.md` (in the main checkout, whichever worktree it runs in). While it runs
+`claude-notes/perf/應用底數.md` (in the main checkout, whichever worktree it runs in). While it runs
 the results are in `app-baseline.partial/`; a baseline that was there before is renamed
 `app-baseline-replaced-<yyyymmdd-hhmm>`. The table is written before the folders are renamed; if
 the table itself cannot be written the run says so, the results stay as they are, and the table

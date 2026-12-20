@@ -151,7 +151,7 @@ export const settledBpm = (
     // (`beatOffset`, the bar grid, the stem gesture). Downstream that is not a cosmetic difference:
     // `planBlendShape` quantises the overlap to this period, and at double length every candidate
     // missed the snap tolerance, so the blend landed on no beat at all. Measured on 丑, twice, with
-    // and without performance mode: same numbers, no `on a beat`, while 烂泥 on the same album
+    // and without performance mode: same numbers, no `on a beat`, while 爛泥 on the same album
     // snapped fine.
     //
     // `wholeOk * folded` is the tail's tempo expressed in the whole track's counting - identical to

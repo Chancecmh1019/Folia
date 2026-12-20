@@ -21,10 +21,10 @@ import { listSongCounterpartTargets, resolveSongCounterparts } from '../../servi
 import { isLocalPlaybackSong } from '../../utils/appPlaybackGuards';
 
 // src/library/app/createFoliaPlaylistPort.ts
-// Folia 聚合歌单的宿主装配：把 core 的端口接到存储服务上，把「来源还在不在」接到 omni、Navidrome 配置和本地曲库上。
-// 歌单的内容不经这里读：界面用 useFoliaPlaylistsStore（写完会自己重读）。
+// Folia 聚合歌單的宿主裝配：把 core 的埠接到儲存服務上，把「來源還在不在」接到 omni、Navidrome 配置和本地曲庫上。
+// 歌單的內容不經這裡讀：介面用 useFoliaPlaylistsStore（寫完會自己重讀）。
 
-// 「对应歌曲」接到音源上：只问得到公开的 id 和公开的元数据，批量与时限都在 songCounterparts.ts。
+// 「對應歌曲」接到音源上：只問得到公開的 id 和公開的後設資料，批次與時限都在 songCounterparts.ts。
 const transferDeps: FoliaTransferDeps = {
     resolveCounterparts: (targetSourceId, songs) => resolveSongCounterparts(targetSourceId, songs),
 };
@@ -38,7 +38,7 @@ export const createFoliaPlaylistPort = (): FoliaPlaylistPort => ({
     reorderEntries: (playlistId, orderedKeys, expectedKeys) => reorderFoliaPlaylistEntries(playlistId, orderedKeys, expectedKeys),
     reorderPlaylists: orderedIds => reorderFoliaPlaylists(orderedIds),
     setFavorite: async (song, shouldFavorite) => {
-        // 本地歌走曲库的记录：歌单里留的是重复导入组里 canonical 的那条。
+        // 本地歌走曲庫的記錄：歌單裡留的是重複匯入組裡 canonical 的那條。
         const localSong = isLocalPlaybackSong(song) ? await getLocalSong(song.localRef.songId) : undefined;
         return localSong ? setLocalSongFavorite(localSong, shouldFavorite) : setFoliaSongFavorite(song, shouldFavorite);
     },
@@ -51,8 +51,8 @@ export const createFoliaPlaylistPort = (): FoliaPlaylistPort => ({
 });
 
 /**
- * 「来源还在不在」的默认装配。localSongIds 是当前曲库里的歌；音源那两项读的是此刻的状态，
- * 音源增减或开关变了要重新判断（omni.subscribeProviders / omni.getProviderRegistryVersion）。
+ * 「來源還在不在」的預設裝配。localSongIds 是當前曲庫裡的歌；音源那兩項讀的是此刻的狀態，
+ * 音源增減或開關變了要重新判斷（omni.subscribeProviders / omni.getProviderRegistryVersion）。
  */
 export const createFoliaEntryAvailabilityDeps = (localSongIds: ReadonlySet<string>): FoliaEntryAvailabilityDeps => ({
     hasLocalSong: songId => localSongIds.has(songId),

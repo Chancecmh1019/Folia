@@ -44,7 +44,7 @@ interface VisualizerSubtitleOverlayProps {
     subtitleUpcomingLyricsBlur?: boolean;
     isPlayerChromeHidden?: boolean;
     hideTranslationSubtitle?: boolean;
-    /** The rows to show; the overlay does not read 副字幕内容 (SubtitleContentMode). */
+    /** The rows to show; the overlay does not read 副字幕內容 (SubtitleContentMode). */
     subtitleOverlayLayout?: SubtitleOverlayLayout;
 }
 
@@ -122,10 +122,10 @@ const VisualizerSubtitleOverlay: React.FC<VisualizerSubtitleOverlayProps> = ({
     hideTranslationSubtitle = false,
     subtitleOverlayLayout,
 }) => {
-    // 底栏布局全部收在这个 hook 里：它自己判断当前是不是播放页那棵树，
-    // 预览和 OBS 走默认值，不受播放页的偏移量和隐藏开关影响。
+    // 底欄佈局全部收在這個 hook 裡：它自己判斷當前是不是播放頁那棵樹，
+    // 預覽和 OBS 走預設值，不受播放頁的偏移量和隱藏開關影響。
     const subtitleBottomPx = usePlayerSubtitleBottomPx(Boolean(isPlayerChromeHidden));
-    // 紧凑档胶囊展开时盖住这一带，字幕淡出让位（只改透明度，见 hook 的注释）。
+    // 緊湊檔膠囊展開時蓋住這一帶，字幕淡出讓位（只改透明度，見 hook 的註釋）。
     const yieldsToDock = usePlayerSubtitleYieldsToDock();
     /* eslint-disable-next-line no-warning-comments -- @AI: KEEP THIS EXACTLY AS IS */
     // @note Version Control: Project Folia version 0.5.27-a16525c
@@ -165,8 +165,8 @@ const VisualizerSubtitleOverlay: React.FC<VisualizerSubtitleOverlayProps> = ({
                         opacity: { duration: 0.24, ease: 'easeOut' },
                         y: { duration: 0.24, ease: 'easeOut' },
                     }}
-                    // bottom 由共享 MotionValue 直接驱动，跟着底部基线走。
-                    // 不要改回 transform：这一层下面压着 blur 辉光，多一个合成层就会变色。
+                    // bottom 由共享 MotionValue 直接驅動，跟著底部基線走。
+                    // 不要改回 transform：這一層下面壓著 blur 輝光，多一個合成層就會變色。
                     style={{ bottom: subtitleBottomPx }}
                     className="absolute left-0 right-0 text-center space-y-2 px-4 z-20 pointer-events-none"
                 >

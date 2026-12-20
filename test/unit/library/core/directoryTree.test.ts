@@ -13,9 +13,9 @@ import { resolveHomeSourceGroups } from '@/library/core/home/homeSources';
 import { LIBRARY_HOME_ACTION_IDS } from '@/library/core/suite/librarySuites';
 
 // test/unit/library/core/directoryTree.test.ts
-// P3.4 给列表形态的首页（TUI）补的纯规则：目录的「列表 / 树」行（文件夹树与条目对上，对不上的节点只表达层级，
-// 虚拟条目排在树前）、首页卡片到目录条目的映射（与 GridMap 同一条）、作用于焦点那一项的目录动作、
-// 首页动作声明的过滤、一级页签按来源分组。
+// P3.4 給列表形態的首頁（TUI）補的純規則：目錄的「列表 / 樹」行（資料夾樹與條目對上，對不上的節點只表達層級，
+// 虛擬條目排在樹前）、首頁卡片到目錄條目的對映（與 GridMap 同一條）、作用於焦點那一項的目錄動作、
+// 首頁動作宣告的過濾、一級頁籤按來源分組。
 
 const node = (path: string, children: LibraryDirectoryNode[] = [], patch: Partial<LibraryDirectoryNode> = {}): LibraryDirectoryNode => ({
     id: path,
@@ -38,7 +38,7 @@ const folder = (path: string, extra: Partial<LibraryDirectoryItem> = {}): Librar
 });
 const allSongs: LibraryDirectoryItem = { id: 'all', name: 'All Songs', type: 'folder', isVirtual: true, trackIds: ['x'] };
 
-// Music（没有直属歌曲）下有 Alpha（含 Live）与 Beta；Music/Hidden 被忽略；Extra 是另一个导入根。
+// Music（沒有直屬歌曲）下有 Alpha（含 Live）與 Beta；Music/Hidden 被忽略；Extra 是另一個匯入根。
 const trees = [
     node('Extra'),
     node('Music', [
@@ -78,7 +78,7 @@ describe('directory rows', () => {
     it('collapses the nodes it is told to, and filters the tree to matches and their ancestors', () => {
         expect(summarize(resolveDirectoryRows({ displayItems: items, trees, collapsedIds: new Set(['Music/Alpha']) })))
             .toContain('  folder-Music/Alpha +');
-        // 折叠起来的子文件夹不显示，也不会被当成树外的条目排到前面去。
+        // 摺疊起來的子資料夾不顯示，也不會被當成樹外的條目排到前面去。
         expect(resolveDirectoryRows({ displayItems: items, trees, collapsedIds: new Set(['Music/Alpha']) }).map(row => row.key))
             .not.toContain('item:folder-Music/Alpha/Live');
 
@@ -126,7 +126,7 @@ describe('directory actions on the focused entry', () => {
         const albums = resolveDirectoryBatchCapabilities({ selectionType: 'albums' }, context, null);
         expect(resolveDirectorySurfaceActions({ ...base, capabilities: albums, focused: { rootPath: 'Music' } }))
             .toEqual(['select-all']);
-        // 进行中时根上的动作也不可用（与目录树上的按钮一样）。
+        // 進行中時根上的動作也不可用（與目錄樹上的按鈕一樣）。
         const busy = resolveDirectoryBatchCapabilities({ selectionType: 'folders' }, context, { action: 'rescan-root', rootPath: 'Music' });
         expect(resolveDirectorySurfaceActions({ ...base, capabilities: busy, focused: { rootPath: 'Music' } }))
             .toEqual(['select-all']);

@@ -48,11 +48,11 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
     }
   }
 
-  // 请求 AMLL 官方 API 时 UA 里的构建身份，见 dev/build/buildIdentity.mjs
+  // 請求 AMLL 官方 API 時 UA 裡的建置身份，見 dev/build/buildIdentity.mjs
   const buildRepo = resolveBuildRepo(process.env, () => execSync('git remote get-url origin', { stdio: ['ignore', 'pipe', 'ignore'] }).toString());
   const buildCommit = normalizeBuildCommit(commitHash);
-  // 官方 / 自部署 / 非官方：设置里的版本号、扫码诊断报告和反馈入口都会读它
-  // 开发服务器可以用 FOLIA_DEV_BUILD_KIND 钉住（Playwright 用）；vite build 不认这个变量。
+  // 官方 / 自部署 / 非官方：設定裡的版本號、掃碼診斷報告和意見回饋入口都會讀它
+  // 開發伺服器可以用 FOLIA_DEV_BUILD_KIND 釘住（Playwright 用）；vite build 不認這個變數。
   const buildKind = resolveDevBuildKindOverride(_config.command, process.env) ?? resolveBuildKind(process.env);
 
   const appVersionLabel = process.env.APP_VERSION_LABEL?.trim() || 'Folia Player';
@@ -245,9 +245,9 @@ export default async function viteConfig(_config: ConfigEnv): Promise<UserConfig
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),
-        // 音源模组共用的纯函数（packages/folium-source-kit），宿主和 sources/ 都从包的入口取。
+        // 音源模組共用的純函式（packages/folium-source-kit），宿主和 sources/ 都從包的入口取。
         '@folia/folium-source-kit': path.resolve(__dirname, './packages/folium-source-kit/src/index.ts'),
-        // 宿主的匿名歌词保底（packages/lyric-fallback），只有 src/services/lyricFallback/ 取（D133）。
+        // 宿主的匿名歌詞保底（packages/lyric-fallback），只有 src/services/lyricFallback/ 取（D133）。
         '@folia/lyric-fallback': path.resolve(__dirname, './packages/lyric-fallback/src/index.ts'),
       }
     }

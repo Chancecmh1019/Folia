@@ -4,8 +4,8 @@ import type { CollectionMutationDeps } from './collectionMutations.service';
 import { useDailyRecommendationModeStore } from '../useDailyRecommendationModeStore';
 
 // src/library/core/collection/mutations/collectionMutationDeps.service.ts
-// 变更动作层的默认装配：在线变更走 omni，缓存走应用缓存。单测直接注入假的依赖，不经过这里，
-// 所以不需要 mock 整个 omni（与 createCollectionResource 的做法相同）。
+// 變更動作層的預設裝配：線上變更走 omni，快取走應用快取。單測直接注入假的依賴，不經過這裡，
+// 所以不需要 mock 整個 omni（與 createCollectionResource 的做法相同）。
 
 export const collectionMutationDeps: CollectionMutationDeps = {
     omni,

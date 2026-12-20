@@ -19,12 +19,12 @@ import { DEFAULT_LYRIC_RENDER_OVERRIDE } from '../../utils/lyricRenderQuality';
 const CLASSIC_GROUP: SettingsGroupDef = { id: 'vis-classic', titleKey: 'options.classicSettings' };
 const PARTITA_GROUP: SettingsGroupDef = { id: 'vis-partita', titleKey: 'options.partitaSettings' };
 const FUME_GROUP: SettingsGroupDef = { id: 'vis-fume', titleKey: 'options.fumeSettings' };
-// 浮名是 canvas 2D 舞台：「渲染」组只有分辨率一行（#929）。
+// 浮名是 canvas 2D 舞臺：「渲染」組只有解析度一行（#929）。
 const FUME_RENDER_GROUP: SettingsGroupDef = { id: 'vis-fume-render', titleKey: 'options.lyricRenderSection' };
 const CAPPELLA_GROUP: SettingsGroupDef = { id: 'vis-cappella', titleKey: 'options.cappellaSettings' };
 const TILT_GROUP: SettingsGroupDef = { id: 'vis-tilt', titleKey: 'options.tiltSettings' };
 const DIORAMA_GROUP: SettingsGroupDef = { id: 'vis-diorama', titleKey: 'options.dioramaSettings' };
-// 镜台是 react-three-fiber：「渲染」组有分辨率与抗锯齿两行（#929）。
+// 鏡臺是 react-three-fiber：「渲染」組有解析度與抗鋸齒兩行（#929）。
 const DIORAMA_RENDER_GROUP: SettingsGroupDef = { id: 'vis-diorama-render', titleKey: 'options.lyricRenderSection' };
 const CLADDAGH_GROUP: SettingsGroupDef = { id: 'vis-claddagh', titleKey: 'options.claddaghSettings' };
 
@@ -720,7 +720,7 @@ export const DioramaSettingsPanel: React.FC<VisualizerSettingsPanelProps<Diorama
                     onSliderPointerDown={onSliderPointerDown}
                     onSliderCommit={onSliderCommit}
                 />
-                {/* 灵魂出窍跟唱, with 当前字漂移 as its nested child (same underlying effect, scoped to the word
+                {/* 靈魂出竅跟唱, with 當前字漂移 as its nested child (same underlying effect, scoped to the word
                     being sung) shown under it - not a standalone effect in the list. */}
                 <DioramaEffectSettings
                     label={t('options.dioramaSoulEffect')}
@@ -748,7 +748,7 @@ export const DioramaSettingsPanel: React.FC<VisualizerSettingsPanelProps<Diorama
                     onSliderCommit={onSliderCommit}
                 />
 
-                {/* 关键字着色: a plain on/off - the colours themselves are the theme's 关键词 list, not a
+                {/* 關鍵字著色: a plain on/off - the colours themselves are the theme's 關鍵詞 list, not a
                     strength. Independent of the follow-sing effects above: it sets the colour a unit RESTS
                     at, and they dye away from it and settle back onto it. */}
                 <Row label={t('options.dioramaKeywordColoring')}>

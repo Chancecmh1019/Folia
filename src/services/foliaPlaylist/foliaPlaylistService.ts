@@ -49,19 +49,19 @@ import {
 import { resolveCanonicalLocalSongId } from './localSongDuplicates';
 
 // src/services/foliaPlaylist/foliaPlaylistService.ts
-// Folia 聚合歌单的读写。存在 FoliaPlaylistsDB 里，按条目存（foliaPlaylistDatabase.ts、foliaPlaylistStorage.ts）：
-// 歌单一行摘要，条目一条一行。所以加一首歌、点一次红心写的是一行条目加一行摘要，和歌单多大无关；
-// 界面常驻的是摘要（getFoliaPlaylistSummaries），条目在打开歌单、整张播放、排序、导出时才读（getFoliaPlaylist）。
-// 每个写操作是一个读写事务，现状在事务里读，所以并发的写（连点红心、两个窗口）不会互相盖掉。
-// 第一次读写之前把旧结构搬过来，并保证有一张「我喜欢的音乐」（foliaPlaylistStorage.ts）。
+// Folia 聚合歌單的讀寫。存在 FoliaPlaylistsDB 裡，按條目存（foliaPlaylistDatabase.ts、foliaPlaylistStorage.ts）：
+// 歌單一行摘要，條目一條一行。所以加一首歌、點一次紅心寫的是一行條目加一行摘要，和歌單多大無關；
+// 介面常駐的是摘要（getFoliaPlaylistSummaries），條目在開啟歌單、整張播放、排序、匯出時才讀（getFoliaPlaylist）。
+// 每個寫操作是一個讀寫事務，現狀在事務裡讀，所以併發的寫（連點紅心、兩個視窗）不會互相蓋掉。
+// 第一次讀寫之前把舊結構搬過來，並保證有一張「我喜歡的音樂」（foliaPlaylistStorage.ts）。
 
 export { FoliaPlaylistsNewerVersionError, resetFoliaPlaylistStorage, subscribeFoliaPlaylists, type FoliaPlaylistsChange } from './foliaPlaylistStorage';
 
-// ---- 读 ----
+// ---- 讀 ----
 
 /**
- * 全部歌单的摘要，按显示的先后（「我喜欢的音乐」一定有）。读的时候顺手把本地歌的条目对着曲库修一遍
- * （要读整张曲库表）；repair: false 不修——歌单自己的写引起的重读用它，曲库没变就没有要修的。
+ * 全部歌單的摘要，按顯示的先後（「我喜歡的音樂」一定有）。讀的時候順手把本地歌的條目對著曲庫修一遍
+ * （要讀整張曲庫表）；repair: false 不修——歌單自己的寫引起的重讀用它，曲庫沒變就沒有要修的。
  */
 export const getFoliaPlaylistSummaries = async (options: { repair?: boolean } = {}): Promise<FoliaPlaylistSummary[]> => {
     if (options.repair === false) await ensureFoliaPlaylistStorage();
@@ -80,7 +80,7 @@ const withEntries = async (row: FoliaPlaylistRow): Promise<FoliaPlaylist> => {
     return { ...info, entries: (await readEntryRows(row.id)).map(fromEntryRow) };
 };
 
-/** 一张歌单连同全部条目（打开歌单、整张播放、排序、导出时用；读出来的不常驻）。 */
+/** 一張歌單連同全部條目（開啟歌單、整張播放、排序、匯出時用；讀出來的不常駐）。 */
 export const getFoliaPlaylist = async (playlistId: string): Promise<FoliaPlaylist | null> => {
     await ensureFoliaPlaylistStorage();
     const row = await readPlaylistRow(playlistId);
@@ -88,27 +88,27 @@ export const getFoliaPlaylist = async (playlistId: string): Promise<FoliaPlaylis
 };
 
 /**
- * 全部歌单连同全部条目。只给单测和排查用：界面不要叫它（它把所有条目一次读进内存）——
- * 列表用 getFoliaPlaylistSummaries，一张歌单的内容用 getFoliaPlaylist。
+ * 全部歌單連同全部條目。只給單測和排查用：介面不要叫它（它把所有條目一次讀進記憶體）——
+ * 列表用 getFoliaPlaylistSummaries，一張歌單的內容用 getFoliaPlaylist。
  */
 export const getFoliaPlaylists = async (): Promise<FoliaPlaylist[]> => {
     await repairLocalEntryRows();
     return Promise.all((await readPlaylistRows()).map(withEntries));
 };
 
-/** 一张歌单里全部条目的 key（不读条目本身）：红心的点亮状态、「已在歌单里」要的只是它。 */
+/** 一張歌單裡全部條目的 key（不讀條目本身）：紅心的點亮狀態、「已在歌單裡」要的只是它。 */
 export const getFoliaPlaylistEntryKeys = async (playlistId: string): Promise<string[]> => {
     await ensureFoliaPlaylistStorage();
     return readEntryKeys(playlistId);
 };
 
-/** keys 里哪些已经在这张歌单里（走主键，不用读整张）。 */
+/** keys 裡哪些已經在這張歌單裡（走主鍵，不用讀整張）。 */
 export const findFoliaPlaylistEntryKeys = async (playlistId: string, keys: readonly string[]): Promise<Set<string>> => {
     await ensureFoliaPlaylistStorage();
     return readExistingKeys(playlistId, keys);
 };
 
-// ---- 写 ----
+// ---- 寫 ----
 
 const favoriteRow = async (): Promise<FoliaPlaylistRow | undefined> => (await readPlaylistRows()).find(row => row.isFavorite);
 
@@ -124,7 +124,7 @@ const createWithEntries = (
     origin: FoliaPlaylistOrigin | undefined,
     now: number,
 ): Promise<FoliaPlaylistRow> => {
-    // 新建的歌单不会一出生就「确认过出处」：confirmedAt 只有 confirmFoliaPlaylistOrigin 写。
+    // 新建的歌單不會一出生就「確認過出處」：confirmedAt 只有 confirmFoliaPlaylistOrigin 寫。
     const { confirmedAt: _confirmedAt, ...cleanOrigin } = origin ?? {};
     return createPlaylistRows(write, {
         id: createFoliaPlaylistId(),
@@ -136,7 +136,7 @@ const createWithEntries = (
     });
 };
 
-/** 建一张歌单，可以带上第一批歌（任何来源，一批里可以有多个来源）。名字是空的会抛错。 */
+/** 建一張歌單，可以帶上第一批歌（任何來源，一批裡可以有多個來源）。名字是空的會拋錯。 */
 export const createFoliaPlaylist = (
     name: string,
     songs: readonly SongResult[] = [],
@@ -151,9 +151,9 @@ export const createFoliaPlaylist = (
 };
 
 /**
- * 用现成的条目建一张歌单（从 JSON 文件读入时用：条目带着原来的加入时间、换过来源的记号、跟着原歌单的标记）。
- * 条目由调用方校验好；这里只保证同一个 key 只留第一条。名字是空的会抛错。
- * 带出处的话，出处一定标成「文件说的、还没确认」（fromFile，没有 confirmedAt），不管调用方给的是什么样。
+ * 用現成的條目建一張歌單（從 JSON 檔案讀入時用：條目帶著原來的加入時間、換過來源的記號、跟著原歌單的標記）。
+ * 條目由呼叫方校驗好；這裡只保證同一個 key 只留第一條。名字是空的會拋錯。
+ * 帶出處的話，出處一定標成「檔案說的、還沒確認」（fromFile，沒有 confirmedAt），不管呼叫方給的是什麼樣。
  */
 export const createFoliaPlaylistFromEntries = (
     name: string,
@@ -166,7 +166,7 @@ export const createFoliaPlaylistFromEntries = (
     return writeFoliaPlaylists(async write => toSummary(await createWithEntries(write, trimmedName, entries, origin, Date.now())));
 };
 
-/** 改名。「我喜欢的音乐」不能改、名字是空的不改、歌单不存在：都返回 null。 */
+/** 改名。「我喜歡的音樂」不能改、名字是空的不改、歌單不存在：都返回 null。 */
 export const renameFoliaPlaylist = (playlistId: string, name: string): Promise<FoliaPlaylistSummary | null> => {
     const trimmedName = name.trim();
     return writeFoliaPlaylists(async write => {
@@ -182,7 +182,7 @@ export const canDeleteFoliaPlaylist = (playlist: Pick<FoliaPlaylistSummary, 'isF
     Boolean(playlist && !playlist.isFavorite)
 );
 
-/** 删一张歌单。「我喜欢的音乐」不能删、歌单不存在：返回 false。 */
+/** 刪一張歌單。「我喜歡的音樂」不能刪、歌單不存在：返回 false。 */
 export const deleteFoliaPlaylist = (playlistId: string): Promise<boolean> => writeFoliaPlaylists(async write => {
     const row = await readPlaylistRow(playlistId);
     if (!row || !canDeleteFoliaPlaylist(row)) return false;
@@ -190,7 +190,7 @@ export const deleteFoliaPlaylist = (playlistId: string): Promise<boolean> => wri
     return true;
 });
 
-/** 往歌单里加歌（任何来源，一批里可以有多个来源）；同一个 key 已经在里面的不重复加。歌单不存在时 playlist 是 null。 */
+/** 往歌單里加歌（任何來源，一批裡可以有多個來源）；同一個 key 已經在裡面的不重複加。歌單不存在時 playlist 是 null。 */
 export const addSongsToFoliaPlaylist = (
     playlistId: string,
     songs: readonly SongResult[],
@@ -198,7 +198,7 @@ export const addSongsToFoliaPlaylist = (
     const row = await readPlaylistRow(playlistId);
     if (!row) return { playlist: null, result: { added: 0, duplicates: 0, rejected: 0 } };
     const now = Date.now();
-    // 一批里重复的、舞台歌先在这里筛掉；已经在歌单里的由追加那一步对着库筛。
+    // 一批裡重複的、舞臺歌先在這裡篩掉；已經在歌單裡的由追加那一步對著庫篩。
     const batch = appendFoliaPlaylistEntries([], songs, now);
     const appended = await appendEntryRows(write, row, batch.entries, { now });
     return {
@@ -207,7 +207,7 @@ export const addSongsToFoliaPlaylist = (
     };
 });
 
-/** 按 key 移除条目。歌单不存在、一条都不在里面：null。 */
+/** 按 key 移除條目。歌單不存在、一條都不在裡面：null。 */
 export const removeFoliaPlaylistEntries = (playlistId: string, keys: readonly string[]): Promise<FoliaPlaylistSummary | null> => (
     writeFoliaPlaylists(async write => {
         const row = await readPlaylistRow(playlistId);
@@ -217,8 +217,8 @@ export const removeFoliaPlaylistEntries = (playlistId: string, keys: readonly st
 );
 
 /**
- * 重排一张歌单里的歌：orderedKeys 是 expectedKeys 的一个排列，expectedKeys 是草稿开始时歌单的顺序。
- * 歌单在这期间被改过（顺序对不上）或不是排列：不写，返回 null。
+ * 重排一張歌單裡的歌：orderedKeys 是 expectedKeys 的一個排列，expectedKeys 是草稿開始時歌單的順序。
+ * 歌單在這期間被改過（順序對不上）或不是排列：不寫，返回 null。
  */
 export const reorderFoliaPlaylistEntries = (
     playlistId: string,
@@ -230,12 +230,12 @@ export const reorderFoliaPlaylistEntries = (
     return next ? toSummary(next) : null;
 });
 
-/** 重排歌单本身的先后：orderedIds 必须是现有歌单 id 的一个排列，否则不写，返回 false。 */
+/** 重排歌單本身的先後：orderedIds 必須是現有歌單 id 的一個排列，否則不寫，返回 false。 */
 export const reorderFoliaPlaylists = (orderedIds: readonly string[]): Promise<boolean> => (
     writeFoliaPlaylists(write => reorderPlaylistRows(write, orderedIds))
 );
 
-// 「我喜欢的音乐」里放进一首（song）或去掉一个 key，在调用方的事务里。没有变化时不写。
+// 「我喜歡的音樂」裡放進一首（song）或去掉一個 key，在呼叫方的事務裡。沒有變化時不寫。
 const writeFavorite = async (write: FoliaWrite, song: SongResult | null, removeKey: string | null): Promise<FoliaPlaylistSummary | null> => {
     const favorite = await favoriteRow();
     if (!favorite) return null;
@@ -246,7 +246,7 @@ const writeFavorite = async (write: FoliaWrite, song: SongResult | null, removeK
     return toSummary((removeKey ? await removeEntryRows(write, favorite, [removeKey]) : null) ?? favorite);
 };
 
-// 红心按一下：在不在是在事务里按主键读那一行，所以连按两下一定是一进一出。
+// 紅心按一下：在不在是在事務裡按主鍵讀那一行，所以連按兩下一定是一進一齣。
 const toggleFavorite = async (write: FoliaWrite, key: string, song: SongResult): Promise<boolean> => {
     const favorite = await favoriteRow();
     if (!favorite) return false;
@@ -255,31 +255,31 @@ const toggleFavorite = async (write: FoliaWrite, key: string, song: SongResult):
     return !liked;
 };
 
-/** 把一首歌（任何来源）放进或移出「我喜欢的音乐」。本地歌用下面的 setLocalSongFavorite。 */
+/** 把一首歌（任何來源）放進或移出「我喜歡的音樂」。本地歌用下面的 setLocalSongFavorite。 */
 export const setFoliaSongFavorite = (song: SongResult, shouldFavorite: boolean): Promise<FoliaPlaylistSummary | null> => (
     writeFoliaPlaylists(write => (shouldFavorite ? writeFavorite(write, song, null) : writeFavorite(write, null, getPlaybackSongKey(song))))
 );
 
 /**
- * 红心按一下：在「我喜欢的音乐」里就移出，不在就放进，返回按完之后在不在。在不在是在事务里读的，
- * 所以连按两下一定是一进一出（界面上那份要等重读，按它算会两下都算成「放进」）。
+ * 紅心按一下：在「我喜歡的音樂」裡就移出，不在就放進，返回按完之後在不在。在不在是在事務裡讀的，
+ * 所以連按兩下一定是一進一齣（介面上那份要等重讀，按它算會兩下都算成「放進」）。
  */
 export const toggleFoliaSongFavorite = (song: SongResult): Promise<boolean> => (
     writeFoliaPlaylists(write => toggleFavorite(write, getPlaybackSongKey(song), song))
 );
 
-// ---- 转存平台歌单、从原歌单刷新 ----
-// 规则在 utils/foliaPlaylistTransfer.ts。问音源（「对应歌曲」）和读原歌单都在事务外面做完，事务里只把算好的
-// 结果套到歌单此刻的条目上：等的那段时间里用户改了歌单（加歌、删歌、重排），改动都还在。
+// ---- 轉存平臺歌單、從原歌單重新整理 ----
+// 規則在 utils/foliaPlaylistTransfer.ts。問音源（「對應歌曲」）和讀原歌單都在事務外面做完，事務裡只把算好的
+// 結果套到歌單此刻的條目上：等的那段時間裡使用者改了歌單（加歌、刪歌、重排），改動都還在。
 
-/** 问目标音源「这些歌你有没有对应的」；答案和 songs 一一对应。宿主的装配是 services/onlineMusic/songCounterparts.ts。 */
+/** 問目標音源「這些歌您有沒有對應的」；答案和 songs 一一對應。宿主的裝配是 services/onlineMusic/songCounterparts.ts。 */
 export type FoliaCounterpartResolver = (
     targetSourceId: string,
     songs: readonly SongResult[],
 ) => Promise<{
     songs: readonly (SongResult | null)[];
     unavailable?: Exclude<FoliaPlayViaUnavailable, 'failed'>;
-    /** 实际拿去问的歌数，和其中因为超时、抛错而没问成的。 */
+    /** 實際拿去問的歌數，和其中因為超時、拋錯而沒問成的。 */
     asked?: number;
     failed?: number;
 }>;
@@ -288,12 +288,12 @@ export interface FoliaTransferDeps {
     resolveCounterparts: FoliaCounterpartResolver;
 }
 
-/** 用户在读原歌单、问音源的那段时间里取消了：还没动笔，什么都不写。 */
+/** 使用者在讀原歌單、問音源的那段時間裡取消了：還沒動筆，什麼都不寫。 */
 const throwIfTransferAborted = (signal: AbortSignal | undefined): void => {
     if (signal?.aborted) throw new DOMException('The transfer was cancelled', 'AbortError');
 };
 
-// 问不成（抛错）不挡住转存或刷新：当成一首都没有。
+// 問不成（拋錯）不擋住轉存或重新整理：當成一首都沒有。
 const askCounterparts = async (
     playVia: string | undefined,
     songs: readonly SongResult[],
@@ -302,10 +302,10 @@ const askCounterparts = async (
     if (!playVia || songs.length === 0) return { counterparts: new Map() };
     try {
         const answer = await deps.resolveCounterparts(playVia, songs);
-        // 拿去问的全都没问成（超时、抛错）：和「问了、没有对应的」不是一回事，说出来。
+        // 拿去問的全都沒問成（超時、拋錯）：和「問了、沒有對應的」不是一回事，說出來。
         const allFailed = (answer.asked ?? 0) > 0 && answer.failed === answer.asked;
         const unavailable: FoliaPlayViaUnavailable | undefined = answer.unavailable ?? (allFailed ? 'failed' : undefined);
-        // 只问成一部分：没问成的有几首单独记下（它们照原样留着）。
+        // 只問成一部分：沒問成的有幾首單獨記下（它們照原樣留著）。
         const failed = !unavailable && (answer.failed ?? 0) > 0 ? answer.failed : undefined;
         return { counterparts: toFoliaCounterparts(songs, answer.songs), ...(unavailable ? { unavailable } : {}), ...(failed ? { failed } : {}) };
     } catch (error) {
@@ -315,10 +315,10 @@ const askCounterparts = async (
 };
 
 /**
- * 把一张平台歌单转存成 Folia 歌单。歌由调用方读好传进来，顺序就是歌单里的顺序。
- * 选了「改由某个音源播放」（playVia）：逐首问那个音源有没有对应的，有的换成它的歌并记下原来是哪首（originalKey），
- * 没有的照原样存。目标音源问不成（没装、停用、没配好……）时歌单照样建、全部照原样存，原因在结果里。
- * 传进来的歌一首都放不进歌单（全是舞台歌）时不建歌单，抛 FoliaNothingToSaveError。
+ * 把一張平臺歌單轉存成 Folia 歌單。歌由呼叫方讀好傳進來，順序就是歌單裡的順序。
+ * 選了「改由某個音源播放」（playVia）：逐首問那個音源有沒有對應的，有的換成它的歌並記下原來是哪首（originalKey），
+ * 沒有的照原樣存。目標音源問不成（沒裝、停用、沒配好……）時歌單照樣建、全部照原樣存，原因在結果裡。
+ * 傳進來的歌一首都放不進歌單（全是舞臺歌）時不建歌單，拋 FoliaNothingToSaveError。
  */
 export const saveCollectionAsFoliaPlaylist = async (
     input: FoliaSaveCollectionInput,
@@ -330,13 +330,13 @@ export const saveCollectionAsFoliaPlaylist = async (
     const playVia = input.playVia && input.playVia !== input.origin.sourceId ? input.playVia : undefined;
     const { counterparts, unavailable, failed } = await askCounterparts(playVia, input.songs, deps);
     throwIfTransferAborted(input.signal);
-    // 一首都收不进：不建一张空歌单。
+    // 一首都收不進：不建一張空歌單。
     const savable = buildFoliaTransferEntries(input.songs, counterparts);
     if (input.songs.length > 0 && savable.entries.length === 0) throw new FoliaNothingToSaveError(savable.counts.rejected);
     return writeFoliaPlaylists(async write => {
         const now = Date.now();
         const { entries, counts } = buildFoliaTransferEntries(input.songs, counterparts, now);
-        // 出处照字段重新拼：自己转存来的歌单不带 fromFile / confirmedAt，「从原歌单更新」不用问。
+        // 出處照欄位重新拼：自己轉存來的歌單不帶 fromFile / confirmedAt，「從原歌單更新」不用問。
         const origin: FoliaPlaylistOrigin = {
             sourceId: input.origin.sourceId,
             collectionId: input.origin.collectionId,
@@ -347,13 +347,13 @@ export const saveCollectionAsFoliaPlaylist = async (
             ...(input.origin.collectionData !== undefined ? { collectionData: input.origin.collectionData } : {}),
         };
         const row = await createWithEntries(write, trimmedName, entries, origin, now);
-        // 没问成的首数按传进来的条数算，同一首歌出现几次就算几次；落成的条目是去重后的，不让它比「没换的」还多。
+        // 沒問成的首數按傳進來的條數算，同一首歌出現幾次就算幾次；落成的條目是去重後的，不讓它比「沒換的」還多。
         const playViaFailed = Math.min(failed ?? 0, counts.notSwapped);
         return { playlist: toSummary(row), result: { ...counts, ...(unavailable ? { playViaUnavailable: unavailable } : {}), ...(playViaFailed > 0 ? { playViaFailed } : {}) } };
     });
 };
 
-/** 歌单的出处是读入的文件说的，用户还没确认过：不去读那张歌单。 */
+/** 歌單的出處是讀入的檔案說的，使用者還沒確認過：不去讀那張歌單。 */
 export class FoliaOriginUnconfirmedError extends Error {
     constructor() {
         super('The origin of this playlist came from a file and has not been confirmed');
@@ -362,9 +362,9 @@ export class FoliaOriginUnconfirmedError extends Error {
 }
 
 /**
- * 用户确认了「可以向这个音源读这张歌单」：记在歌单的出处上（confirmedAt），以后「从原歌单更新」不再问。
- * shown 是确认时界面上写给用户看的那个出处：歌单上的出处已经不是它了（歌单被换了、删了）就不记，返回 false。
- * 本来就不用确认的（自己转存来的、确认过的）什么都不写，返回 true。
+ * 使用者確認了「可以向這個音源讀這張歌單」：記在歌單的出處上（confirmedAt），以後「從原歌單更新」不再問。
+ * shown 是確認時介面上寫給使用者看的那個出處：歌單上的出處已經不是它了（歌單被換了、刪了）就不記，返回 false。
+ * 本來就不用確認的（自己轉存來的、確認過的）什麼都不寫，返回 true。
  */
 export const confirmFoliaPlaylistOrigin = (
     playlistId: string,
@@ -380,11 +380,11 @@ export const confirmFoliaPlaylistOrigin = (
 });
 
 /**
- * 从原歌单刷新一张转存来的歌单。原歌单现在的歌由 fetchOriginSongs 去读（调用方给，读不到就抛错，什么都不写）。
- * 新来的歌按上次选的目标音源（origin.playVia）换；options.playVia 给了就改用它并记下来（null：从此不换）。
- * 歌单不存在、不是转存来的：null。出处是读入的文件说的而用户还没确认过（confirmFoliaPlaylistOrigin）：
- * 抛 FoliaOriginUnconfirmedError，不去读、不写。用户自己加的条目和原歌单里已经没有的歌都留着（规则见 utils/foliaPlaylistTransfer.ts）。
- * 规则是对着全部条目算的，所以这一步在事务里把这张歌单的条目读全；写回去的只是变了的行。
+ * 從原歌單重新整理一張轉存來的歌單。原歌單現在的歌由 fetchOriginSongs 去讀（呼叫方給，讀不到就拋錯，什麼都不寫）。
+ * 新來的歌按上次選的目標音源（origin.playVia）換；options.playVia 給了就改用它並記下來（null：從此不換）。
+ * 歌單不存在、不是轉存來的：null。出處是讀入的檔案說的而使用者還沒確認過（confirmFoliaPlaylistOrigin）：
+ * 拋 FoliaOriginUnconfirmedError，不去讀、不寫。使用者自己加的條目和原歌單裡已經沒有的歌都留著（規則見 utils/foliaPlaylistTransfer.ts）。
+ * 規則是對著全部條目算的，所以這一步在事務裡把這張歌單的條目讀全；寫回去的只是變了的行。
  */
 export const refreshFoliaPlaylistFromOrigin = async (
     playlistId: string,
@@ -395,7 +395,7 @@ export const refreshFoliaPlaylistFromOrigin = async (
     const before = await getFoliaPlaylistSummary(playlistId);
     const origin = before?.origin;
     if (!before || !origin) return null;
-    // 文件说的出处：没确认之前不向那个音源发任何请求。
+    // 檔案說的出處：沒確認之前不向那個音源發任何請求。
     if (foliaOriginNeedsConfirmation(origin)) throw new FoliaOriginUnconfirmedError();
     const originSongs = await fetchOriginSongs(origin);
     const chosen = options.playVia === undefined ? origin.playVia : options.playVia ?? undefined;
@@ -408,9 +408,9 @@ export const refreshFoliaPlaylistFromOrigin = async (
 
     return writeFoliaPlaylists(async write => {
         const row = await readPlaylistRow(playlistId);
-        // 等的时候歌单被删了，或被换成了别的来源（不该发生）：不动它。
+        // 等的時候歌單被刪了，或被換成了別的來源（不該發生）：不動它。
         if (!row?.origin || row.origin.sourceId !== origin.sourceId || row.origin.collectionId !== origin.collectionId) return null;
-        // 出处在这期间变回了没确认的样子（不该发生）：不写。
+        // 出處在這期間變回了沒確認的樣子（不該發生）：不寫。
         if (foliaOriginNeedsConfirmation(row.origin)) return null;
         const now = Date.now();
         const rows = await readEntryRows(playlistId);
@@ -425,11 +425,11 @@ export const refreshFoliaPlaylistFromOrigin = async (
     });
 };
 
-// ---- 本地曲库这一侧 ----
-// 曲库在另一个库里（KineticPlayerDB），和歌单不在一个事务里：先读曲库，再开歌单的事务。两步之间曲库要是删了
-// 这首歌，写进去的那一条会在下一次读歌单列表时被修掉（repairLocalEntryRows）。
+// ---- 本地曲庫這一側 ----
+// 曲庫在另一個庫裡（KineticPlayerDB），和歌單不在一個事務裡：先讀曲庫，再開歌單的事務。兩步之間曲庫要是刪了
+// 這首歌，寫進去的那一條會在下一次讀歌單列表時被修掉（repairLocalEntryRows）。
 
-/** 用曲库里的记录建一张歌单（M3U 导入、从曲库页批量建、把全是本地歌的队列存成歌单）。 */
+/** 用曲庫裡的記錄建一張歌單（M3U 匯入、從曲庫頁批次建、把全是本地歌的佇列存成歌單）。 */
 export const createFoliaPlaylistFromLocalSongs = (name: string, songs: readonly LocalSong[] = []): Promise<FoliaPlaylistSummary> => (
     createFoliaPlaylist(name, songs.map(buildLocalEntrySong))
 );
@@ -438,14 +438,14 @@ export const addLocalSongsToFoliaPlaylist = (playlistId: string, songs: readonly
     addSongsToFoliaPlaylist(playlistId, songs.map(buildLocalEntrySong))
 );
 
-// 重复导入组里 canonical 的那条（歌单里留的是它）。
+// 重複匯入組裡 canonical 的那條（歌單裡留的是它）。
 const canonicalLocalSongOf = async (song: LocalSong): Promise<LocalSong> => {
     const localSongs = await appDatabase.local_music.toArray();
     const canonicalSongId = resolveCanonicalLocalSongId(song.id, localSongs);
     return localSongs.find(candidate => candidate.id === canonicalSongId) ?? song;
 };
 
-/** 本地歌的红心：进或出「我喜欢的音乐」。先换算成重复导入组里 canonical 的那条。 */
+/** 本地歌的紅心：進或出「我喜歡的音樂」。先換算成重複匯入組裡 canonical 的那條。 */
 export const setLocalSongFavorite = async (song: LocalSong, shouldFavorite: boolean): Promise<FoliaPlaylistSummary | null> => {
     const canonicalSong = await canonicalLocalSongOf(song);
     return writeFoliaPlaylists(write => (
@@ -455,11 +455,11 @@ export const setLocalSongFavorite = async (song: LocalSong, shouldFavorite: bool
     ));
 };
 
-// ---- 界面这一侧：歌是界面上拿到的（播放用的形状），一批里可以混着各个来源 ----
+// ---- 介面這一側：歌是介面上拿到的（播放用的形狀），一批裡可以混著各個來源 ----
 
 /**
- * 界面上拿到的歌 → 歌单里存的那份：本地歌换成曲库记录的快照（重复导入的换成 canonical 那条，歌单里留的是它），
- * 别的来源原样。曲库里已经找不到的本地歌不收，计进 missing。
+ * 介面上拿到的歌 → 歌單裡存的那份：本地歌換成曲庫記錄的快照（重複匯入的換成 canonical 那條，歌單裡留的是它），
+ * 別的來源原樣。曲庫裡已經找不到的本地歌不收，計進 missing。
  */
 const prepareSongsForFoliaPlaylist = async (songs: readonly SongResult[]): Promise<{ prepared: SongResult[]; missing: number }> => {
     const localIdOf = (song: SongResult) => (song as SongResult & { localRef?: { songId?: string } }).localRef?.songId;
@@ -481,7 +481,7 @@ const prepareSongsForFoliaPlaylist = async (songs: readonly SongResult[]): Promi
     return { prepared, missing };
 };
 
-/** 收藏框、速记簿、队列往一张歌单里加歌：任何来源，返回加了几首、几首已在里面、几首没收。 */
+/** 收藏框、速記簿、佇列往一張歌單里加歌：任何來源，返回加了幾首、幾首已在裡面、幾首沒收。 */
 export const addPickedSongsToFoliaPlaylist = async (
     playlistId: string,
     songs: readonly SongResult[],
@@ -491,7 +491,7 @@ export const addPickedSongsToFoliaPlaylist = async (
     return { playlist, result: { ...result, rejected: result.rejected + missing } };
 };
 
-/** 用界面上拿到的歌新建一张歌单（收藏框的「新建歌单」、把队列存成歌单）。一首都收不进时不建，抛错。 */
+/** 用介面上拿到的歌新建一張歌單（收藏框的「新建歌單」、把佇列存成歌單）。一首都收不進時不建，拋錯。 */
 export const createFoliaPlaylistFromPickedSongs = async (
     name: string,
     songs: readonly SongResult[],
@@ -503,15 +503,15 @@ export const createFoliaPlaylistFromPickedSongs = async (
     return { playlist, result: { ...counted, added: playlist.entryCount, rejected: counted.rejected + missing } };
 };
 
-/** 本地歌的红心按一下（见 toggleFoliaSongFavorite）：按 canonical 的那条算在不在，返回按完之后在不在。 */
+/** 本地歌的紅心按一下（見 toggleFoliaSongFavorite）：按 canonical 的那條算在不在，返回按完之後在不在。 */
 export const toggleLocalSongFavorite = async (song: LocalSong): Promise<boolean> => {
     const canonicalSong = await canonicalLocalSongOf(song);
     return writeFoliaPlaylists(write => toggleFavorite(write, foliaLocalSongKey(canonicalSong.id), buildLocalEntrySong(canonicalSong)));
 };
 
 /**
- * 曲库移出这些本地歌之后，有几首会从歌单里删掉（在几张里都只算一首）：移出前告诉用户。和真正移出时修歌单条目
- * （repairLocalEntryRows）用同一个判断。
+ * 曲庫移出這些本地歌之後，有幾首會從歌單裡刪掉（在幾張裡都只算一首）：移出前告訴使用者。和真正移出時修歌單條目
+ * （repairLocalEntryRows）用同一個判斷。
  */
 export const countLocalSongsLeavingFoliaPlaylists = async (songIds: readonly string[]): Promise<number> => {
     if (songIds.length === 0) return 0;
@@ -519,7 +519,7 @@ export const countLocalSongsLeavingFoliaPlaylists = async (songIds: readonly str
     return (await readLocalSongIdsLeavingPlaylists(songIds)).size;
 };
 
-/** 本地曲库删了歌：每张歌单里那一行直接删掉。 */
+/** 本地曲庫刪了歌：每張歌單裡那一行直接刪掉。 */
 export const removeDeletedLocalSongsFromFoliaPlaylists = async (songIds: readonly string[]): Promise<void> => {
     if (songIds.length === 0) return;
     await repairLocalEntryRows(songIds);

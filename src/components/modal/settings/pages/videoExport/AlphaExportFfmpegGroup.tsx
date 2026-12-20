@@ -6,7 +6,7 @@ import { isAlphaVideoFormatId, type VideoExportFfmpegProblem } from '../../../..
 import { Button, Group, Row, Status, option, type SettingsGroupDef } from '../../kit';
 
 // src/components/modal/settings/pages/videoExport/AlphaExportFfmpegGroup.tsx
-// The 透明视频导出 group of the Remote Control page (the export lives in that window): which ffmpeg
+// The 透明影片匯出 group of the Remote Control page (the export lives in that window): which ffmpeg
 // the transparent export uses (found by the search, chosen by hand, or none), its version and the
 // transparent formats it can write, with "search again", "choose a file" and "back to the search".
 

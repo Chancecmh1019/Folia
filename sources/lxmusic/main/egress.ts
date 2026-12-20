@@ -11,31 +11,31 @@ import { addressBlockReason, hostnameBlockReason, isIpLiteral } from './egressGu
 import type { EgressBlockReason } from './egressGuard.ts';
 
 // sources/lxmusic/main/egress.ts
-// 受控出口：第三方脚本的 lx.request 和它给的音频地址只从这里出去。用 Node 的 http / https，不用 Electron 的
-// net：要自己拿到「解析出的地址」再决定连不连（net 把解析藏在 Chromium 里），代价是不跟系统代理。
-//   - 只许 http(s)；主机名字面先判（localhost、.local、单段名字、字面 IP）；
-//   - 解析走自己的 lookup：一个名字解析出的地址只要有一个是本机或内网的就整个拒绝，连的就是判过的那些地址，
-//     没有「判一次、连的时候再解析一次」的空子；连上之后再核一遍对端地址；
-//   - 跳转不自动跟：每一跳回到开头重新判，最多 MAX_REDIRECTS 跳；跨源的跳转不带凭据类的头；
-//   - 这台机器自己的地址和它所在的在链子网也不许：公网 IPv6（没有 NAT，本机、路由器、NAS 各有一个）和直接拿到
-//     公网 IPv4 的机器，地址不在任何保留段里，只能照网卡表判（localNetworkReason）；
-//   - 一批不该用 HTTP 去碰的端口不许连（邮件、IRC 等，Chromium 也禁）；
-//   - 每次新开连接（agent: false），不和别处共用连接池；有总时限，取整个回答时有大小上限。
+// 受控出口：第三方指令碼的 lx.request 和它給的音訊地址只從這裡出去。用 Node 的 http / https，不用 Electron 的
+// net：要自己拿到「解析出的地址」再決定連不連（net 把解析藏在 Chromium 裡），代價是不跟系統代理。
+//   - 只許 http(s)；主機名字面先判（localhost、.local、單段名字、字面 IP）；
+//   - 解析走自己的 lookup：一個名字解析出的地址只要有一個是本機或內網的就整個拒絕，連的就是判過的那些地址，
+//     沒有「判一次、連的時候再解析一次」的空子；連上之後再核一遍對端地址；
+//   - 跳轉不自動跟：每一跳回到開頭重新判，最多 MAX_REDIRECTS 跳；跨源的跳轉不帶憑據類的頭；
+//   - 這臺機器自己的地址和它所在的在鏈子網也不許：公網 IPv6（沒有 NAT，本機、路由器、NAS 各有一個）和直接拿到
+//     公網 IPv4 的機器，地址不在任何保留段裡，只能照網路卡表判（localNetworkReason）；
+//   - 一批不該用 HTTP 去碰的埠不許連（郵件、IRC 等，Chromium 也禁）；
+//   - 每次新開連線（agent: false），不和別處共用連線池；有總時限，取整個回答時有大小上限。
 
 const MAX_REDIRECTS = 8;
 const DEFAULT_TIMEOUT_MS = 15_000;
 const MAX_TIMEOUT_MS = 60_000;
 const DEFAULT_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
-// 调用方给不了的头：连接层的归 Node 管，host 与 content-length 由地址和正文决定。
+// 呼叫方給不了的頭：連線層的歸 Node 管，host 與 content-length 由地址和正文決定。
 const HOP_HEADERS = new Set([
     'host', 'content-length', 'connection', 'transfer-encoding', 'upgrade', 'keep-alive', 'te', 'trailer', 'expect',
     'proxy-authorization', 'proxy-connection',
 ]);
-// 跨源跳转时拿掉的头。
+// 跨源跳轉時拿掉的頭。
 const CREDENTIAL_HEADERS = new Set(['authorization', 'cookie', 'proxy-authorization']);
 
-// Chromium 不许 HTTP 连的端口里常见的那些：往这些端口 POST 正文可以冒充别的协议。
+// Chromium 不許 HTTP 連的端口裡常見的那些：往這些埠 POST 正文可以冒充別的協議。
 const BLOCKED_PORTS = new Set([
     1, 7, 9, 11, 13, 15, 17, 19, 20, 21, 22, 23, 25, 37, 42, 43, 53, 69, 77, 79, 87, 95, 101, 102, 103, 104, 109, 110, 111, 113,
     115, 117, 119, 123, 135, 137, 139, 143, 161, 179, 389, 427, 465, 512, 513, 514, 515, 526, 530, 531, 532, 540, 548, 554,
@@ -43,12 +43,12 @@ const BLOCKED_PORTS = new Set([
     6667, 6668, 6669, 6697, 10080,
 ]);
 
-// 代理软件 fake-ip 模式的占位地址段。解析出来的放行（egressGuard.ts 说了为什么），写在地址里的不放：占位地址只会
-// 来自解析，字面写它的是想连 TUN 网卡自己（常见 198.18.0.1，就是这台机器）。
+// 代理軟體 fake-ip 模式的佔位地址段。解析出來的放行（egressGuard.ts 說了為什麼），寫在地址裡的不放：佔位地址只會
+// 來自解析，字面寫它的是想連 TUN 網路卡自己（常見 198.18.0.1，就是這臺機器）。
 const FAKE_IP = new net.BlockList();
 FAKE_IP.addSubnet('198.18.0.0', 15, 'ipv4');
 
-/** 地址里的主机名，IPv6 去掉方括号。 */
+/** 地址裡的主機名，IPv6 去掉方括號。 */
 const bareHost = (url: URL): string => (url.hostname.startsWith('[') ? url.hostname.slice(1, -1) : url.hostname);
 
 const familyOf = (address: string): 'ipv4' | 'ipv6' | null => {
@@ -57,8 +57,8 @@ const familyOf = (address: string): 'ipv4' | 'ipv6' | null => {
 };
 
 /**
- * 按这台机器的网卡表判一个地址：是某块网卡自己的地址（'own-address'），或落在某块网卡的在链子网里（'on-link'）。
- * 地址在 fake-ip 段里的网卡（TUN）只算它自己的地址，不算整段，否则开着 TUN 的人一个名字都连不上。
+ * 按這臺機器的網路卡表判一個地址：是某塊網路卡自己的地址（'own-address'），或落在某塊網路卡的在鏈子網裡（'on-link'）。
+ * 地址在 fake-ip 段裡的網路卡（TUN）只算它自己的地址，不算整段，否則開著 TUN 的人一個名字都連不上。
  */
 export const localNetworkReason = (address: string, interfaces: NodeJS.Dict<os.NetworkInterfaceInfo[]>): EgressBlockReason | null => {
     const family = familyOf(address);
@@ -71,13 +71,13 @@ export const localNetworkReason = (address: string, interfaces: NodeJS.Dict<os.N
             if (!kind) continue;
             own.addAddress(info.address, kind);
             const prefix = Number((info.cidr ?? '').split('/')[1]);
-            // 太宽的前缀（全隧道的 VPN 网卡有写 /0、/1 的）不当子网用，否则整个公网都不许了。
+            // 太寬的字首（全隧道的 VPN 網路卡有寫 /0、/1 的）不當子網用，否則整個公網都不許了。
             if (!Number.isInteger(prefix) || prefix < (kind === 'ipv4' ? 8 : 16)) continue;
             if (kind === 'ipv4' && FAKE_IP.check(info.address, 'ipv4')) continue;
             try {
                 onLink.addSubnet(info.address, prefix, kind);
             } catch {
-                // 前缀不合法的网卡条目：只算它自己的地址。
+                // 字首不合法的網路卡條目：只算它自己的地址。
             }
         }
     }
@@ -86,7 +86,7 @@ export const localNetworkReason = (address: string, interfaces: NodeJS.Dict<os.N
     return null;
 };
 
-/** 去处被拦。`reason` 是拦的原因，`host` 是被拦的主机名或地址。 */
+/** 去處被攔。`reason` 是攔的原因，`host` 是被攔的主機名或地址。 */
 export class EgressBlockedError extends Error {
     readonly reason: EgressBlockReason | 'protocol' | 'too-many-redirects';
     readonly host: string;
@@ -103,41 +103,41 @@ export interface EgressRequest {
     method?: string;
     headers?: Record<string, string>;
     body?: Uint8Array | null;
-    /** 整个请求（含跳转）的时限；取流时是到回答头为止的时限。 */
+    /** 整個請求（含跳轉）的時限；取流時是到回答頭為止的時限。 */
     timeoutMs?: number;
     signal?: AbortSignal;
 }
 
 export interface EgressAnswer {
-    /** 跳转之后最终的地址。 */
+    /** 跳轉之後最終的地址。 */
     url: string;
     statusCode: number;
     statusMessage: string;
-    /** 回答的头，名字小写；重复的头用 `, ` 接起来。 */
+    /** 回答的頭，名字小寫；重複的頭用 `, ` 接起來。 */
     headers: Record<string, string>;
 }
 
 export interface EgressOptions {
-    /** 解析主机名；默认 dns.lookup（系统的解析）。测试里换成假的。 */
+    /** 解析主機名；預設 dns.lookup（系統的解析）。測試裡換成假的。 */
     lookup?: (hostname: string, options: dns.LookupAllOptions) => Promise<LookupAddress[]>;
     /**
-     * 不判定就放行的 `主机:端口`。只给开发时的本机假服务用（main 入口只在没打包的应用里读环境变量给它），
-     * 正式版里是空的。
+     * 不判定就放行的 `主機:埠`。只給開發時的本機假服務用（main 入口只在沒打包的應用裡讀環境變數給它），
+     * 正式版裡是空的。
      */
     allow?: (hostname: string, port: number) => boolean;
-    /** 这台机器的网卡表；默认 os.networkInterfaces()。测试里换成假的。 */
+    /** 這臺機器的網路卡表；預設 os.networkInterfaces()。測試裡換成假的。 */
     interfaces?: () => NodeJS.Dict<os.NetworkInterfaceInfo[]>;
     /**
-     * 每一跳连出去之前过的闸（rateLimit.ts 的每秒请求数）：判定通过之后、解析和连接之前叫，轮到了才 resolve。
-     * 没给就不限。
+     * 每一跳連出去之前過的閘（rateLimit.ts 的每秒請求數）：判定通過之後、解析和連線之前叫，輪到了才 resolve。
+     * 沒給就不限。
      */
     gate?: (hostname: string, signal: AbortSignal) => Promise<void>;
 }
 
 export interface Egress {
-    /** 发请求、跟完跳转，回答的头和正文流（没解压，原样）。调用方读完或 destroy 这个流。 */
+    /** 發請求、跟完跳轉，回答的頭和正文流（沒解壓，原樣）。呼叫方讀完或 destroy 這個流。 */
     open(request: EgressRequest): Promise<EgressAnswer & { stream: Readable }>;
-    /** 发请求、跟完跳转、按 content-encoding 解压，把整个回答读进内存；超过 `maxBytes` 报错。 */
+    /** 發請求、跟完跳轉、按 content-encoding 解壓，把整個回答讀進記憶體；超過 `maxBytes` 報錯。 */
     fetchBytes(request: EgressRequest, maxBytes: number): Promise<EgressAnswer & { body: Buffer }>;
 }
 
@@ -156,7 +156,7 @@ const cleanHeaders = (headers: Record<string, string> | undefined): Record<strin
     const out: Record<string, string> = {};
     for (const [name, value] of Object.entries(headers ?? {})) {
         const lower = name.toLowerCase();
-        // 头的名字和值里的换行会被 Node 拒绝（抛错）；这里先丢掉不合法的，不让一个坏头废掉整个请求。
+        // 頭的名字和值裡的換行會被 Node 拒絕（拋錯）；這裡先丟掉不合法的，不讓一個壞頭廢掉整個請求。
         if (HOP_HEADERS.has(lower) || !/^[!#$%&'*+.^_`|~0-9a-z-]+$/.test(lower)) continue;
         if (typeof value !== 'string' || /[\r\n\0]/.test(value)) continue;
         out[lower] = value;
@@ -164,11 +164,11 @@ const cleanHeaders = (headers: Record<string, string> | undefined): Record<strin
     return out;
 };
 
-/** 建一个出口。 */
+/** 建一個出口。 */
 export const createEgress = ({ lookup = systemLookup, allow = () => false, interfaces = os.networkInterfaces, gate }: EgressOptions = {}): Egress => {
     const portOf = (url: URL) => Number(url.port || (url.protocol === 'https:' ? 443 : 80));
 
-    /** 连之前就能判的那部分（协议、端口、主机名字面、字面地址）；不许就抛。解析之后的判定在 hop 里。 */
+    /** 連之前就能判的那部分（協議、埠、主機名字面、字面地址）；不許就拋。解析之後的判定在 hop 裡。 */
     const precheck = (url: URL): void => {
         if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new EgressBlockedError('protocol', url.protocol);
         const hostname = bareHost(url);
@@ -183,7 +183,7 @@ export const createEgress = ({ lookup = systemLookup, allow = () => false, inter
         if (reason) throw new EgressBlockedError(reason, reason === 'port' ? `${hostname}:${port}` : hostname);
     };
 
-    /** 一跳：判定、解析、连接，回这一跳的回答（不跟跳转）。 */
+    /** 一跳：判定、解析、連線，回這一跳的回答（不跟跳轉）。 */
     const hop = (url: URL, method: string, headers: Record<string, string>, body: Uint8Array | null, signal: AbortSignal): Promise<IncomingMessage> => (
         new Promise((resolve, reject) => {
             if (url.protocol !== 'http:' && url.protocol !== 'https:') {
@@ -193,7 +193,7 @@ export const createEgress = ({ lookup = systemLookup, allow = () => false, inter
             const hostname = url.hostname.replace(/^\[|\]$/g, '');
             const port = portOf(url);
             const allowed = allow(hostname, port);
-            // 每一跳读一次网卡表（网卡会变：连上 VPN、换了网络）。
+            // 每一跳讀一次網路卡表（網路卡會變：連上 VPN、換了網路）。
             const network = allowed ? {} : interfaces();
             const addressReason = (address: string) => addressBlockReason(address) ?? localNetworkReason(address, network);
             if (!allowed) {
@@ -207,7 +207,7 @@ export const createEgress = ({ lookup = systemLookup, allow = () => false, inter
                     return;
                 }
             }
-            // Node 对字面 IP 不调 lookup（上面已经判过）；别的名字都走这里，解析出的每个地址都要过判定。
+            // Node 對字面 IP 不調 lookup（上面已經判過）；別的名字都走這裡，解析出的每個地址都要過判定。
             const guardedLookup = (
                 name: string,
                 options: dns.LookupOptions,
@@ -245,8 +245,8 @@ export const createEgress = ({ lookup = systemLookup, allow = () => false, inter
                 ...(url.protocol === 'https:' && !isIpLiteral(hostname) ? { servername: hostname } : {}),
             });
             request.on('socket', (socket) => {
-                // 连上之后再核一遍：对端地址应该就是判过的那个。这只是事后的保险（这时请求可能已经发出去了），
-                // 拦人的是上面连之前的判定。
+                // 連上之後再核一遍：對端地址應該就是判過的那個。這只是事後的保險（這時請求可能已經發出去了），
+                // 攔人的是上面連之前的判定。
                 socket.once('connect', () => {
                     const remote = socket.remoteAddress;
                     const reason = allowed || !remote ? null : addressReason(remote);
@@ -274,12 +274,12 @@ export const createEgress = ({ lookup = systemLookup, allow = () => false, inter
             headers['user-agent'] ??= DEFAULT_USER_AGENT;
             if (!Object.hasOwn(headers, 'accept')) headers.accept = '*/*';
             for (let redirects = 0; ; redirects += 1) {
-                // 地址里的账号密码不往外带（也不让它们混进主机名的判定）。
+                // 地址裡的賬號密碼不往外帶（也不讓它們混進主機名的判定）。
                 url.username = '';
                 url.password = '';
                 url.hash = '';
-                // 限速在判定之后：被拦的去处不占名额，跳转的每一跳各算一次。hop 里会再判一遍，这里先判是为了不让
-                // 一个注定被拦的请求去排队。
+                // 限速在判定之後：被攔的去處不佔名額，跳轉的每一跳各算一次。hop 裡會再判一遍，這裡先判是為了不讓
+                // 一個註定被攔的請求去排隊。
                 if (gate) {
                     precheck(url);
                     await gate(bareHost(url), controller.signal);
@@ -310,7 +310,7 @@ export const createEgress = ({ lookup = systemLookup, allow = () => false, inter
                 url = next;
             }
         } finally {
-            // 回答头到手（或失败）之后时限就不再管：正文流的读取由调用方掌握。
+            // 回答頭到手（或失敗）之後時限就不再管：正文流的讀取由呼叫方掌握。
             clearTimeout(timer);
             input.signal?.removeEventListener('abort', abort);
         }

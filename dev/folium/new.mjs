@@ -41,20 +41,20 @@ const manifestOf = (id, main) => `${JSON.stringify({
 /* What `--main` adds to activate(): a command that hands its work to the main entry. */
 const commandOf = (id) => `
 
-  // 一条命令，出现在模组面板和命令面板里。run 把活交给 main 入口（index.cjs），
-  // 它的答复显示在命令的结果里。
+  // 一條命令，出現在模組面板和命令面板裡。run 把活交給 main 入口（index.cjs），
+  // 它的答覆顯示在命令的結果裡。
   folium.registries.commands.register({
     id: 'hello',
-    label: { 'zh-CN': '${id}：问 main 入口', en: '${id}: ask the main entry' },
+    label: { 'zh-TW': '${id}：詢問主程序', en: '${id}: ask the main entry' },
     run: () => folium.rpc.call('hello'),
   });`;
 
 /* `types` is how the client entry reaches the type file from where it is, e.g. "../folium". */
 const clientOf = (id, types, main) => `// ${id}/client.mjs
-// 由 \`npm run folium:new\` 生成的起点：登记一个歌词动画，居中显示当前这一行。
-// 它用的是宿主给的现成函数（ctx.onChange），所以没有要自己取消的东西：
-// 这个歌词动画被换掉、模组被停掉时，宿主替它停掉监听、拿走容器。
-// 下面的 @typedef 只给编辑器看（补全和每个成员的说明），运行时不起作用。
+// 由 \`npm run folium:new\` 生成的起點：登記一個歌詞動畫，居中顯示當前這一行。
+// 它用的是宿主給的現成函式（ctx.onChange），所以沒有要自己取消的東西：
+// 這個歌詞動畫被換掉、模組被停掉時，宿主替它停掉監聽、拿走容器。
+// 下面的 @typedef 只給編輯器看（補全和每個成員的說明），執行時不起作用。
 
 /** @typedef {import('${types}').FoliumClientApi} Folium */
 /** @typedef {import('${types}').FoliumStageContext} StageContext */
@@ -63,13 +63,13 @@ const clientOf = (id, types, main) => `// ${id}/client.mjs
 export default function activate(folium) {
   folium.registries.visualizers.register({
     id: 'main',
-    label: { 'zh-CN': '${id}', en: '${id}' },
+    label: { 'zh-TW': '${id}', en: '${id}' },
     mount: (container, ctx) => mount(folium, container, ctx),
   });${main ? commandOf(id) : ''}
 }
 
 /**
- * 挂载一次。之后换行、暂停、换主题、改显示设置，宿主都会调用 draw，不会重新挂载。
+ * 掛載一次。之後換行、暫停、換主題、改顯示設定，宿主都會呼叫 draw，不會重新掛載。
  * @param {Folium} folium
  * @param {HTMLElement} container
  * @param {StageContext} ctx
@@ -96,10 +96,10 @@ function mount(folium, container, ctx) {
 `;
 
 const mainOf = (id, types) => `// ${id}/index.cjs
-// 由 \`npm run folium:new -- --main\` 生成：模组的 main 入口，在 Folia 的主进程里运行（Node）。
-// 它答 client.mjs 里那条命令的 folium.rpc.call('hello')。要在模组停掉时收拾的东西
-// （定时器、子进程、监听），交给 api.onDispose。
-// 下面的 @typedef 只给编辑器看，运行时不起作用。
+// 由 \`npm run folium:new -- --main\` 生成：模組的 main 入口，在 Folia 的主程序裡執行（Node）。
+// 它答 client.mjs 裡那條命令的 folium.rpc.call('hello')。要在模組停掉時收拾的東西
+// （定時器、子程序、監聽），交給 api.onDispose。
+// 下面的 @typedef 只給編輯器看，執行時不起作用。
 
 'use strict';
 

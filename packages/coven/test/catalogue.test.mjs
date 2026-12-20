@@ -17,7 +17,7 @@ import {
 } from '../src/catalogue.mjs';
 
 // packages/coven/test/catalogue.test.mjs
-// Coven 的乐谱编目：显示名和机器名互转、作品号和任务号只增不回收、范围名的体裁、风险级配的速度术语、PR 标题带代号。
+// Coven 的樂譜編目：顯示名和機器名互轉、作品號和任務號只增不回收、範圍名的體裁、風險級配的速度術語、PR 標題帶代號。
 
 describe('coven catalogue names', () => {
     it('turns machine names into score names and branches', () => {
@@ -40,7 +40,7 @@ describe('coven catalogue names', () => {
     it('hands out the next opus number per kind and never reuses one', () => {
         const used = ['refs/heads/coven/op2', 'refs/heads/coven/op2-no5', 'coven/op10', 'op7.json', 'woo4', 'refs/heads/coven/run-2026-11-09', 'unknown-x'];
         expect(nextRunNumber(used, false)).toBe(11);
-        // 分支合完删掉了，占号标签还在：号不会被再用
+        // 分支合完刪掉了，佔號標籤還在：號不會被再用
         expect(nextRunNumber(['refs/tags/coven-op12', 'refs/heads/coven/op3'], false)).toBe(13);
         expect(nextRunNumber(used, true)).toBe(5);
         expect(nextRunNumber([], false)).toBe(1);

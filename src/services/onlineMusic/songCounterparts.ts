@@ -5,42 +5,42 @@ import { getOnlineMusicProvider, listOnlineMusicProviders } from './providerRegi
 import { getSourceState } from './sourceStates';
 
 // src/services/onlineMusic/songCounterparts.ts
-// 「对应歌曲」：问一个音源「别家的这些歌，你有没有同一首」（songs@1.counterpartSources / getCounterparts）。
-// 用在把平台歌单转存成 Folia 歌单、其中能精确对应的歌改由另一个音源播放。这里不认识任何具体的音源：
-// 谁能答哪些来源由音源自己声明。
-// - 被问的音源只拿到公开的东西：来源 id、歌在来源那边的 id 和公开 id、歌名、歌手名、专辑名、时长、封面。
-//   原音源自己的数据（sourceRef.providerData）、账号、凭据都不给。
-// - 只读、不联网的约定在音源那边；这里管批量、每次调用的时限和总时限。抛错、答得不成样子的那一批算「没有」；
-//   有一批超时了就不再问（剩下的都算「没有」），不让一个不答的音源把人晾满总时限。
-// - 云盘歌（sourceRef.variant）和歌以外的条目（itemKind）不问：它们的 id 不一定是平台上公开的那首歌。
-// - 目标音源没注册（模组没装或没加载）、被停用或只用于匹配、没配好、或根本不答这件事时，
-//   一首都不问，`unavailable` 写明是哪一种；歌全部算「没有」，调用方照原样保留。
+// 「對應歌曲」：問一個音源「別家的這些歌，您有沒有同一首」（songs@1.counterpartSources / getCounterparts）。
+// 用在把平臺歌單轉存成 Folia 歌單、其中能精確對應的歌改由另一個音源播放。這裡不認識任何具體的音源：
+// 誰能答哪些來源由音源自己宣告。
+// - 被問的音源只拿到公開的東西：來源 id、歌在來源那邊的 id 和公開 id、歌名、歌手名、專輯名、時長、封面。
+//   原音源自己的資料（sourceRef.providerData）、賬號、憑據都不給。
+// - 只讀、不聯網的約定在音源那邊；這裡管批次、每次呼叫的時限和總時限。拋錯、答得不成樣子的那一批算「沒有」；
+//   有一批超時了就不再問（剩下的都算「沒有」），不讓一個不答的音源把人晾滿總時限。
+// - 雲盤歌（sourceRef.variant）和歌以外的條目（itemKind）不問：它們的 id 不一定是平臺上公開的那首歌。
+// - 目標音源沒註冊（模組沒裝或沒載入）、被停用或只用於匹配、沒配好、或根本不答這件事時，
+//   一首都不問，`unavailable` 寫明是哪一種；歌全部算「沒有」，呼叫方照原樣保留。
 
-/** 一次调用最多问多少首。 */
+/** 一次呼叫最多問多少首。 */
 export const SONG_COUNTERPARTS_PER_CALL = 200;
-/** 一次调用最多等多久（毫秒）。 */
+/** 一次呼叫最多等多久（毫秒）。 */
 export const SONG_COUNTERPARTS_CALL_TIMEOUT_MS = 10_000;
-/** 一整批最多等多久（毫秒）；到点之后剩下的都算「没有」。 */
+/** 一整批最多等多久（毫秒）；到點之後剩下的都算「沒有」。 */
 export const SONG_COUNTERPARTS_TOTAL_TIMEOUT_MS = 60_000;
 
 export type SongCounterpartsUnavailable =
-    /** 没有这个音源：模组没装、没启用，或还没加载完。 */
+    /** 沒有這個音源：模組沒裝、沒啟用，或還沒載入完。 */
     | 'not-registered'
-    /** 音源被停用，或只用于匹配：它的歌现在不能播，换过去没有意义。 */
+    /** 音源被停用，或只用於匹配：它的歌現在不能播，換過去沒有意義。 */
     | 'switched-off'
-    /** 音源说自己还没配好。 */
+    /** 音源說自己還沒配好。 */
     | 'not-configured'
-    /** 音源不答这件事（没有 getCounterparts，或没声明任何来源）。 */
+    /** 音源不答這件事（沒有 getCounterparts，或沒宣告任何來源）。 */
     | 'unsupported';
 
 export interface SongCounterpartsAnswer {
-    /** 和传入的歌一一对应：目标音源自己的那首，没有就是 null。 */
+    /** 和傳入的歌一一對應：目標音源自己的那首，沒有就是 null。 */
     songs: (UnifiedSong | null)[];
-    /** 一首都没问的原因；问了就没有这一项。 */
+    /** 一首都沒問的原因；問了就沒有這一項。 */
     unavailable?: SongCounterpartsUnavailable;
-    /** 实际拿去问的歌数（来源在目标音源声明的范围里的）。 */
+    /** 實際拿去問的歌數（來源在目標音源宣告的範圍裡的）。 */
     asked: number;
-    /** 因为超时、抛错而整批算「没有」的歌数。 */
+    /** 因為超時、拋錯而整批算「沒有」的歌數。 */
     failed: number;
 }
 
@@ -64,13 +64,13 @@ const defaultDeps: SongCounterpartsDeps = {
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
-/** 一首在线歌给别的音源看的样子；不是在线歌（本地、Navidrome、舞台）回 null。 */
+/** 一首線上歌給別的音源看的樣子；不是線上歌（本地、Navidrome、舞臺）回 null。 */
 export const toForeignSongQuery = (song: SongResult): ForeignSongQuery | null => {
     const ref = getPlaybackSourceRef(song);
     if (ref.kind !== 'online' || !ref.mediaId || ref.variant || song.itemKind) return null;
     const id = ref.mediaId;
     const publicId = String(song.id);
-    // 存下来的旧歌可能缺字段：缺了就当空的，不让一首坏的挡住一整张歌单。
+    // 存下來的舊歌可能缺欄位：缺了就當空的，不讓一首壞的擋住一整張歌單。
     const loose = song as { album?: { name?: unknown; coverUrl?: unknown } | null; artists?: unknown };
     const album = text(loose.album?.name);
     const coverUrl = text(loose.album?.coverUrl);
@@ -98,7 +98,7 @@ const withTimeout = <T>(work: Promise<T>, ms: number): Promise<T> => new Promise
     );
 });
 
-// 音源声明的来源；它的 getter 抛错当成没声明（不让一个坏音源弄坏别人的列表）。
+// 音源宣告的來源；它的 getter 拋錯當成沒宣告（不讓一個壞音源弄壞別人的列表）。
 const declaredSources = (provider: Pick<OnlineMusicProvider, 'playback'>): readonly string[] => {
     try {
         return provider.playback?.counterpartSources ?? [];
@@ -108,7 +108,7 @@ const declaredSources = (provider: Pick<OnlineMusicProvider, 'playback'>): reado
     }
 };
 
-/** 目标音源现在能不能答、答哪些来源。 */
+/** 目標音源現在能不能答、答哪些來源。 */
 export const getSongCounterpartSources = (
     targetSourceId: string,
     deps: Pick<SongCounterpartsDeps, 'getProvider' | 'isSwitchedOn'> = defaultDeps,
@@ -118,15 +118,15 @@ export const getSongCounterpartSources = (
     if (!deps.isSwitchedOn(targetSourceId)) return { sources: [], unavailable: 'switched-off' };
     if (!provider.playback?.getCounterparts) return { sources: [], unavailable: 'unsupported' };
     const sources = declaredSources(provider).filter(sourceId => sourceId !== targetSourceId);
-    // 先看配没配好：没配好的音源往往也说不出能答哪些来源，原因该是「没配好」。
+    // 先看配沒配好：沒配好的音源往往也說不出能答哪些來源，原因該是「沒配好」。
     if (provider.getAvailability && !provider.getAvailability().configured) return { sources: [], unavailable: 'not-configured' };
     if (sources.length === 0) return { sources: [], unavailable: 'unsupported' };
     return { sources };
 };
 
 /**
- * 哪些音源能替 `originSourceId` 的歌答「对应歌曲」（界面上「改由某个音源播放」能选的）。停用、只用于匹配、
- * 不答这件事的不列；没配好的列出来并写明原因（界面可以提示去配）。
+ * 哪些音源能替 `originSourceId` 的歌答「對應歌曲」（介面上「改由某個音源播放」能選的）。停用、只用於匹配、
+ * 不答這件事的不列；沒配好的列出來並寫明原因（介面可以提示去配）。
  */
 export const listSongCounterpartTargets = (
     originSourceId: string,
@@ -143,9 +143,9 @@ export const listSongCounterpartTargets = (
 });
 
 /**
- * 问 `targetSourceId`：这些歌你有没有对应的。答案和 `songs` 一一对应。
- * 一首歌只有在它是在线歌、来源在目标音源声明的范围里、且不是目标音源自己的歌时才会被拿去问；答回来的必须是
- * 目标音源自己的歌（别的一律当成没有）。
+ * 問 `targetSourceId`：這些歌您有沒有對應的。答案和 `songs` 一一對應。
+ * 一首歌只有在它是線上歌、來源在目標音源宣告的範圍裡、且不是目標音源自己的歌時才會被拿去問；答回來的必須是
+ * 目標音源自己的歌（別的一律當成沒有）。
  */
 export const resolveSongCounterparts = async (
     targetSourceId: string,
@@ -181,7 +181,7 @@ export const resolveSongCounterparts = async (
             batch.forEach((item, offset) => {
                 const song = Array.isArray(found) ? found[offset] : null;
                 const ref = song ? getPlaybackSourceRef(song) : null;
-                // 只收目标音源自己的歌：别的来源的歌、没有 id 的东西都不算。
+                // 只收目標音源自己的歌：別的來源的歌、沒有 id 的東西都不算。
                 if (song && ref && ref.kind === 'online' && ref.providerId === targetSourceId && ref.mediaId) answer[item.index] = song;
             });
         } catch (error) {

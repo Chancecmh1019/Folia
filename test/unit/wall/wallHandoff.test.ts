@@ -13,8 +13,8 @@ import {
 } from '../../../src/components/wall/wallHandoff';
 
 // test/unit/wall/wallHandoff.test.ts
-// 翻牌交接的时间表与对齐几何（wall 引擎，两面墙共用）：错开按「到起点的屏幕距离 / 屏幕格距」算，同一个屏幕位置在两面墙上
-// 拿到同一个时刻，翻出与翻进首尾相接；Lattice 的相机只对齐到资料库墙的格线上（不超过半格），两边都有聚焦卡时让卡重合。
+// 翻牌交接的時間表與對齊幾何（wall 引擎，兩面牆共用）：錯開按「到起點的螢幕距離 / 螢幕格距」算，同一個螢幕位置在兩面牆上
+// 拿到同一個時刻，翻出與翻進首尾相接；Lattice 的相機只對齊到資料庫牆的格線上（不超過半格），兩邊都有聚焦卡時讓卡重合。
 
 const PITCH = getWallHandoffPitchPx({ cellSize: 128, gap: 8 }, 0.76);
 

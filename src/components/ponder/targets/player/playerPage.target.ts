@@ -2,17 +2,17 @@ import { PLAYER_PAGE_GEOMETRY as G } from '../../surfaces/player/playerPage.geom
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/player/playerPage.target.ts
-// 播放页。四章按「先认识、再进入、再会用、最后答疑」排：
+// 播放頁。四章按「先認識、再進入、再會用、最後答疑」排：
 //
-// 1. 页面上有什么、各在哪
-// 2. 怎么把命令窗口叫出来（三条路）
-// 3. 命令窗口里怎么执行一条命令（参数 pill 与 `:` 执行模式）
-// 4. 常见问题：随机播放到底怎么做
+// 1. 頁面上有什麼、各在哪
+// 2. 怎麼把命令視窗叫出來（三條路）
+// 3. 命令窗口裡怎麼執行一條命令（引數 pill 與 `:` 執行模式）
+// 4. 常見問題：隨機播放到底怎麼做
 //
-// 前三章是递进的，第四章是回答一个真实会被问到的问题 —— Folia 没有随机开关，
-// 不讲清楚的话，找不到那个按钮的人只会以为这个功能不存在。
+// 前三章是遞進的，第四章是回答一個真實會被問到的問題 —— Folia 沒有隨機開關，
+// 不講清楚的話，找不到那個按鈕的人只會以為這個功能不存在。
 //
-// 几何来自 playerPage.geometry，和 PonderPlayerPageSurface 画的是同一组数。
+// 幾何來自 playerPage.geometry，和 PonderPlayerPageSurface 畫的是同一組數。
 
 const page = {
     kind: 'synthetic',
@@ -22,7 +22,7 @@ const page = {
     labelKey: 'ponder.anchors.pages.player',
 } satisfies PonderAnchorSource;
 
-/** 页面里的一块区域：只提供几何，框不画出来 —— 合成界面已经把真实控件画在同一位置了。 */
+/** 頁面裡的一塊區域：只提供幾何，框不畫出來 —— 合成介面已經把真實控制元件畫在同一位置了。 */
 const region = (rect: PonderRelativeRect, labelKey: string): PonderAnchorSource => (
     { kind: 'relative', from: 'page', rect, role: 'region', labelKey }
 );
@@ -37,7 +37,7 @@ export const PLAYER_PAGE_ANCHORS = {
     palette: region(G.palette, 'ponder.anchors.playerPage.palette'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：页面上有什么，各在哪。 */
+/** 第一章：頁面上有什麼，各在哪。 */
 const layout: PonderSceneScript = {
     id: 'player-page-layout',
     titleKey: 'ponder.scenes.playerPageLayout',
@@ -87,7 +87,7 @@ const layout: PonderSceneScript = {
     ],
 };
 
-/** 第二章：三条路都通向同一个命令窗口。 */
+/** 第二章：三條路都通向同一個命令視窗。 */
 const openPalette: PonderSceneScript = {
     id: 'player-page-open-palette',
     titleKey: 'ponder.scenes.playerPageOpenPalette',
@@ -126,10 +126,10 @@ const openPalette: PonderSceneScript = {
 };
 
 /**
- * 第三章：窗口开着之后怎么真的执行一条命令，以及执行模式这条另外的入口。
+ * 第三章：視窗開著之後怎麼真的執行一條命令，以及執行模式這條另外的入口。
  *
- * 执行模式必须先把窗口关掉再演：窗口开着时按冒号只会把冒号打进输入框。冒号若是在开着的
- * 窗口下面按的，画面讲的就是「在窗口里输入冒号」，正好是错的那种用法。
+ * 執行模式必須先把視窗關掉再演：視窗開著時按冒號只會把冒號打進輸入框。冒號若是在開著的
+ * 視窗下面按的，畫面講的就是「在窗口裡輸入冒號」，正好是錯的那種用法。
  */
 const runCommands: PonderSceneScript = {
     id: 'player-page-run-commands',
@@ -161,7 +161,7 @@ const runCommands: PonderSceneScript = {
         },
         { kind: 'pause', id: 'readCloseFirst' },
 
-        // 冒号挂在控制条上方，和第四章同一个位置：这一下按在播放页上，不是按在窗口里。
+        // 冒號掛在控制條上方，和第四章同一個位置：這一下按在播放頁上，不是按在窗口裡。
         { kind: 'keypress', id: 'colon', keys: [':'], at: { anchor: 'bar', y: 0, offset: { y: -18 } }, durationMs: 900, keyframe: true },
         { kind: 'surfaceState', id: 'executeMode', anchor: 'page', state: 'execute-mode', transition: 'zoom', durationMs: 460 },
         {
@@ -173,7 +173,7 @@ const runCommands: PonderSceneScript = {
     ],
 };
 
-/** 第四章：常见问题 —— 随机播放在哪。 */
+/** 第四章：常見問題 —— 隨機播放在哪。 */
 const howToShuffle: PonderSceneScript = {
     id: 'player-page-shuffle',
     titleKey: 'ponder.scenes.playerPageShuffle',
@@ -187,8 +187,8 @@ const howToShuffle: PonderSceneScript = {
         },
         { kind: 'pause', id: 'readNoSwitch' },
 
-        // 不是 Mod+K 之后再按冒号 —— 窗口一开焦点就在输入框里，那时的冒号只会被打进查询。
-        // 冒号本身就是打开执行模式的那一下，见 executeModeCommand 的 openHotkey。
+        // 不是 Mod+K 之後再按冒號 —— 視窗一開焦點就在輸入框裡，那時的冒號只會被打進查詢。
+        // 冒號本身就是開啟執行模式的那一下，見 executeModeCommand 的 openHotkey。
         { kind: 'keypress', id: 'colonR', keys: [':', 'r'], at: { anchor: 'bar', y: 0, offset: { y: -18 } }, durationMs: 1400, keyframe: true },
         { kind: 'surfaceState', id: 'executeMode', anchor: 'page', state: 'execute-mode', durationMs: 460, withPrevious: true },
         {

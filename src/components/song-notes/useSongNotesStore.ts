@@ -16,14 +16,14 @@ import {
 import type { SongNoteRow, SongNoteSort, SongNoteTag } from './songNotesModel';
 
 // src/components/song-notes/useSongNotesStore.ts
-// 评论在界面上的状态：数据在库里（songNotesService），这里只放
-// - version：库里的东西变了就加一（本窗口写了、别的窗口写了），读数据的 hook 据此重读；
-// - viewing：速记簿「评论」页在看哪一首（null 是正在播放的那首；从别处点进来的是那一首，顶上出「回到正在播放」）；
-// - drafts：每首歌没发出去的草稿（换歌时草稿留在原来那首上，不存盘）；
-// - sort：评论按写的时间还是按时间轴排（这次运行里记着）；
-// - composeNonce / composeRequestedAt：命令「写评论」要输入框接焦点（输入框可能还没挂上，挂上时看要求还新不新鲜；
-//   没有歌可写时输入框不出现，过了 COMPOSE_TTL_MS 的要求作废，不会很久以后突然抢焦点）；
-// - tagFocus：展开整页要滚到哪个标签组（命令 #标签、首页的标签卡）；nonce 每次加一，同一个标签再点一次也重新滚过去。
+// 評論在介面上的狀態：資料在庫裡（songNotesService），這裡只放
+// - version：庫裡的東西變了就加一（本視窗寫了、別的視窗寫了），讀資料的 hook 據此重讀；
+// - viewing：速記簿「評論」頁在看哪一首（null 是正在播放的那首；從別處點進來的是那一首，頂上出「回到正在播放」）；
+// - drafts：每首歌沒發出去的草稿（換歌時草稿留在原來那首上，不存檔）；
+// - sort：評論按寫的時間還是按時間軸排（這次執行裡記著）；
+// - composeNonce / composeRequestedAt：命令「寫評論」要輸入框接焦點（輸入框可能還沒掛上，掛上時看要求還新不新鮮；
+//   沒有歌可寫時輸入框不出現，過了 COMPOSE_TTL_MS 的要求作廢，不會很久以後突然搶焦點）；
+// - tagFocus：展開整頁要滾到哪個標籤組（命令 #標籤、首頁的標籤卡）；nonce 每次加一，同一個標籤再點一次也重新滾過去。
 
 type SongNotesState = {
     version: number;
@@ -34,23 +34,23 @@ type SongNotesState = {
     composeRequestedAt: number;
     tagFocus: { key: string; nonce: number } | null;
     bump: () => void;
-    /** 看这一首（null：回到正在播放）。 */
+    /** 看這一首（null：回到正在播放）。 */
     view: (song: SongResult | null) => void;
     setDraft: (key: string, text: string) => void;
     setSort: (sort: SongNoteSort) => void;
     requestCompose: () => void;
-    /** 输入框接了焦点：这一次要求办完了。返回有没有待办的要求。 */
+    /** 輸入框接了焦點：這一次要求辦完了。返回有沒有待辦的要求。 */
     takeCompose: () => boolean;
-    /** 展开整页滚到这个标签组。 */
+    /** 展開整頁滾到這個標籤組。 */
     focusTag: (key: string) => void;
-    /** 整页接过了要求：清掉，以后再展开不再滚过去。 */
+    /** 整頁接過了要求：清掉，以後再展開不再滾過去。 */
     clearTagFocus: () => void;
 };
 
-/** tagFocus 的 nonce 一直往上加（要求被清掉之后再来一次也是新的号，整页的画布据此重挂）。 */
+/** tagFocus 的 nonce 一直往上加（要求被清掉之後再來一次也是新的號，整頁的畫布據此重掛）。 */
 let tagFocusNonce = 0;
 
-/** 「写评论」要输入框接焦点的要求多久内有效：抽屉滑出来、输入框挂上用不了这么久。 */
+/** 「寫評論」要輸入框接焦點的要求多久內有效：抽屜滑出來、輸入框掛上用不了這麼久。 */
 const COMPOSE_TTL_MS = 2000;
 
 export const useSongNotesStore = create<SongNotesState>((set, get) => ({
@@ -83,11 +83,11 @@ export const useSongNotesStore = create<SongNotesState>((set, get) => ({
     clearTagFocus: () => set({ tagFocus: null }),
 }));
 
-// 本窗口写了、别的窗口写了，都让读数据的 hook 重读一遍（数据量小：一首歌的评论、最近的几十首）。
+// 本視窗寫了、別的視窗寫了，都讓讀資料的 hook 重讀一遍（資料量小：一首歌的評論、最近的幾十首）。
 subscribeSongNotes(() => useSongNotesStore.getState().bump());
 listenSongNotesBroadcast(change => emitSongNotesChange(change.all ? 'all' : change.songKeys));
 
-/** 读一首歌的评论（key 为 null 时是空的）；库里变了就重读。loaded：这一首读完了没有。 */
+/** 讀一首歌的評論（key 為 null 時是空的）；庫裡變了就重讀。loaded：這一首讀完了沒有。 */
 export const useSongNote = (key: string | null): SongNoteDetail & { loaded: boolean } => {
     const version = useSongNotesStore(state => state.version);
     const [detail, setDetail] = useState<SongNoteDetail & { key: string | null }>({ key: null, row: null, comments: [] });
@@ -101,12 +101,12 @@ export const useSongNote = (key: string | null): SongNoteDetail & { loaded: bool
             alive = false;
         };
     }, [key, version]);
-    // 换了一首、新的还没读到：不拿上一首的评论充数。
+    // 換了一首、新的還沒讀到：不拿上一首的評論充數。
     if (!key || detail.key !== key) return { row: null, comments: [], loaded: !key };
     return { row: detail.row, comments: detail.comments, loaded: true };
 };
 
-/** 最近评论过的几首（新的在前）与一共几首；库里变了就重读。 */
+/** 最近評論過的幾首（新的在前）與一共幾首；庫裡變了就重讀。 */
 export const useRecentSongNotes = (limit: number, enabled = true): { rows: SongNoteRow[]; total: number } => {
     const version = useSongNotesStore(state => state.version);
     const [state, setState] = useState<{ rows: SongNoteRow[]; total: number }>({ rows: [], total: 0 });
@@ -123,7 +123,7 @@ export const useRecentSongNotes = (limit: number, enabled = true): { rows: SongN
     return state;
 };
 
-/** 全部标签（key → 标签），按先后；库里变了就重读。行上只存标签的 key，写法从这里取。 */
+/** 全部標籤（key → 標籤），按先後；庫裡變了就重讀。行上只存標籤的 key，寫法從這裡取。 */
 export const useSongNoteTags = (enabled = true): ReadonlyMap<string, SongNoteTag> => {
     const version = useSongNotesStore(state => state.version);
     const [tags, setTags] = useState<ReadonlyMap<string, SongNoteTag>>(() => new Map());
@@ -140,7 +140,7 @@ export const useSongNoteTags = (enabled = true): ReadonlyMap<string, SongNoteTag
     return tags;
 };
 
-/** 一共有几首歌写过评论或打过标签（信息条、细纸带上的计数）；库里变了就重读。 */
+/** 一共有幾首歌寫過評論或打過標籤（資訊條、細紙帶上的計數）；庫裡變了就重讀。 */
 export const useSongNotesCount = (): number => {
     const version = useSongNotesStore(state => state.version);
     const [count, setCount] = useState(0);
@@ -156,7 +156,7 @@ export const useSongNotesCount = (): number => {
     return count;
 };
 
-// 全部的歌与标签：几处同时要（展开整页、另外三页卡片上的标签小条、首页的标签页签），同一个 version 只读一次库。
+// 全部的歌與標籤：幾處同時要（展開整頁、另外三頁卡片上的標籤小條、首頁的標籤頁籤），同一個 version 只讀一次庫。
 type AllSongNotes = { rows: SongNoteRow[]; tags: SongNoteTag[] };
 const EMPTY_ALL: AllSongNotes = { rows: [], tags: [] };
 const EMPTY_LOADED = { ...EMPTY_ALL, loaded: true };
@@ -174,12 +174,12 @@ const readAll = (version: number): Promise<AllSongNotes> => {
     }
     return allCache.promise;
 };
-/** 这个版本已经读到的（新挂上的组件先拿它画，不先画一帧空的）。 */
+/** 這個版本已經讀到的（新掛上的元件先拿它畫，不先畫一幀空的）。 */
 const readAllNow = (version: number): AllSongNotes | null => (allCache?.version === version ? allCache.value ?? null : null);
 
 /**
- * 全部写过评论或打过标签的歌（新的在前）和全部标签（按先后）；库里变了就重读。enabled 为 false 时不读、给空的。
- * loaded：读到过了（冷启动第一次读库之前是 false，界面别先画「还没有」）。
+ * 全部寫過評論或打過標籤的歌（新的在前）和全部標籤（按先後）；庫裡變了就重讀。enabled 為 false 時不讀、給空的。
+ * loaded：讀到過了（冷啟動第一次讀庫之前是 false，介面別先畫「還沒有」）。
  */
 export const useAllSongNotes = (enabled = true): AllSongNotes & { loaded: boolean } => {
     const version = useSongNotesStore(state => state.version);
@@ -201,7 +201,7 @@ export const useAllSongNotes = (enabled = true): AllSongNotes & { loaded: boolea
     return { rows: state.rows, tags: state.tags, loaded: state.version !== -1 };
 };
 
-/** 按歌的 key 查它的评论摘要（另外三页的卡片、行上画标签小条）。 */
+/** 按歌的 key 查它的評論摘要（另外三頁的卡片、行上畫標籤小條）。 */
 export const useSongNoteIndex = (enabled = true): ReadonlyMap<string, SongNoteRow> => {
     const { rows } = useAllSongNotes(enabled);
     return useMemo(() => new Map(rows.map(row => [row.key, row])), [rows]);

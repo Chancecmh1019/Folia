@@ -4,8 +4,8 @@ import { APP_VERSION, waitForAppMounted } from '../helpers/appState';
 // test/ui/sonnetSettings.spec.ts
 // Verifies entering Sonnet from the real settings UI and the visibility tuning controls it exposes.
 
-// 新功能弹窗只在 lastSeenGuideVersion 不等于当前版本时弹出，会挡住所有点击。
-// 直接读 package.json 对齐版本号，避免每次发版都要回来改这里。
+// 新功能彈窗只在 lastSeenGuideVersion 不等於當前版本時彈出，會擋住所有點選。
+// 直接讀 package.json 對齊版本號，避免每次發版都要回來改這裡。
 test('enters Sonnet from settings and exposes its layer controls', async ({ page }) => {
     await page.addInitScript((version) => {
         localStorage.clear();
