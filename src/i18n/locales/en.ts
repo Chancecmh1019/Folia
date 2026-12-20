@@ -2174,6 +2174,7 @@ export default {
     "loading": "Loading",
     "loadFailed": "Failed to load: {{error}}",
     "loadFailedPlain": "Failed to load",
+    "ytmUploadsReadFailed": "YouTube Music did not return your uploads for this account. You are still signed in. Try reloading.",
     "loadNotPublic": "This playlist is not public",
     "reload": "Reload",
     "syncProgress": "Loaded {{loaded}} / {{total}}",

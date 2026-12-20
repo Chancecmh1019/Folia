@@ -1,4 +1,5 @@
 import type { SongResult, UnifiedSong } from '../../../../types';
+import { isYtmUploadsReadFailure } from '../../../../services/onlineMusic/ytmUploadPage';
 import type { MediaId, OmniCollection, OmniPage, ProviderCollection } from '../../../../types/onlineMusic';
 import { OmniError } from '../../../../types/onlineMusic';
 import type { OnlineGridViewCollectionDescriptor } from '../collection.contract';
@@ -145,6 +146,7 @@ export const createOnlineCollectionResource = (key: string, deps: OnlineCollecti
             // 只有剛讀的首頁回答裡帶的總數可信到能直接收尾；快取、續傳時的總數可能來自過期的集合描述。
             ...(upstreamTotal !== undefined ? { upstreamTotal } : {}),
             fetchPage: pageOffset => deps.getCollectionTracks(collection, { limit: ONLINE_COLLECTION_BACKGROUND_PAGE_SIZE, offset: pageOffset }),
+            shouldRetry: error => !isYtmUploadsReadFailure(collection, error),
             // Where the collection names its rows, two rows of one song are two rows; a row that
             // comes a second time (the list moved between two pages) still has its one name.
             getKey: rowKeyOf,

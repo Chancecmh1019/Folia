@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useIsPresent } from 'framer-motion';
 import { List, useListRef } from 'react-window';
 import { useTranslation } from 'react-i18next';
+import { isYtmUploadsReadFailure } from '../../../services/onlineMusic/ytmUploadPage';
 import type { LibraryActionId, LibraryCollectionSurfaceProps } from '../../core/suite/suite.contract';
 import type { LibraryMutationResult } from '../../core/collection/mutations/mutations.contract';
 import { resolveDeclaredMutationActions } from '../../core/suite/librarySuites';
@@ -281,7 +282,8 @@ const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
     const isEmpty = focus.rowDisplayIndexes.length === 0;
     const isLoading = !snapshot || snapshot.status === 'idle' || snapshot.status === 'loading';
     const emptyText = snapshot?.error && !view.isFilterActive
-        ? (snapshot.error.kind === 'not-public' ? t('playlist.loadNotPublic') : t('playlist.loadFailed', { error: snapshot.error.message }))
+        ? (isYtmUploadsReadFailure(collection, snapshot.error.cause) ? t('playlist.ytmUploadsReadFailed')
+            : snapshot.error.kind === 'not-public' ? t('playlist.loadNotPublic') : t('playlist.loadFailed', { error: snapshot.error.message }))
         : isLoading
             ? t('playlist.loading')
             : view.isFilterActive ? t('home.gridSearchNoResults') : t('home.loadingLibrary');

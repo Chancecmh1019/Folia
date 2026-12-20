@@ -6,6 +6,17 @@ import { openOutsideLink } from '../../utils/system/outsideLink';
 export const isYtmPrivateUpload = (song?: SongResult | null): boolean =>
     song?.itemKind === 'private-upload' && song.sourceRef?.kind === 'online' && song.sourceRef.providerId === 'ytm';
 
+/** A transient read failure for the signed-in uploads collection, not an empty list or expired sign-in. */
+export const isYtmUploadsReadFailure = (
+    collection: { source?: string; providerId?: string; type?: string; id?: string | number } | null | undefined,
+    cause: unknown,
+): boolean => {
+    if (collection?.source !== 'online' || collection.providerId !== 'ytm' || collection.type !== 'cloud'
+        || typeof collection.id !== 'string' || !collection.id.startsWith('ytm-uploads:') || !(cause instanceof Error)) return false;
+    const { code } = cause as Error & { code?: string };
+    return code === 'unavailable' && cause.message === 'YouTube Music did not answer as the account';
+};
+
 /** Accept only the provider-issued watch page for the exact signed-in library item. */
 export const getYtmUploadPageUrl = (song: SongResult): string | null => {
     if (!isYtmPrivateUpload(song) || typeof song.id !== 'string' || !/^[\w-]{11}$/.test(song.id)) return null;

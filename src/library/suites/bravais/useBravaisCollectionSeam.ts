@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isYtmUploadsReadFailure } from '../../../services/onlineMusic/ytmUploadPage';
 import { FileDown, FolderSync, IdCard, ImagePlus, ListMusic, ListOrdered, ListPlus, ListX, NotebookPen, PencilLine, RefreshCw, WandSparkles } from 'lucide-react';
 import type { SongResult, UnifiedSong } from '../../../types';
 import type { LibraryActionId, LibraryCollectionSurfaceProps } from '../../core/suite/suite.contract';
@@ -90,7 +91,8 @@ export const useBravaisCollectionSeam = (input: BravaisCollectionSeamInput) => {
         {
             loading: t('playlist.loading'),
             notPublic: t('playlist.loadNotPublic'),
-            loadFailed: message => t('playlist.loadFailed', { error: message }),
+            loadFailed: message => isYtmUploadsReadFailure(collection, snapshot?.error?.cause)
+                ? t('playlist.ytmUploadsReadFailed') : t('playlist.loadFailed', { error: message }),
             empty: t('home.loadingLibrary'),
             noMatch: t('home.gridSearchNoResults'),
             retry: t('ui.retry'),

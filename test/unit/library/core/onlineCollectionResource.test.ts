@@ -87,6 +87,46 @@ const harness = (
     };
 };
 
+describe('YouTube Music uploads collection recovery', () => {
+    const descriptor = playlist({ providerId: 'ytm', type: 'cloud', id: 'ytm-uploads:fixture' });
+    const unconfirmed = () => Object.assign(new Error('YouTube Music did not answer as the account'), { code: 'unavailable' });
+
+    it('shows a first-page failure rather than an empty library and recovers on explicit reload', async () => {
+        const request = vi.fn<OnlineCollectionResourceDeps['getCollectionTracks']>()
+            .mockRejectedValueOnce(unconfirmed())
+            .mockResolvedValueOnce(pageOf([], 150, 0));
+        const { deps } = harness([], { getCollectionTracks: request });
+        const resource = createOnlineCollectionResource('fixture', deps);
+        resource.ensure(descriptor, {});
+        await settle();
+        expect(resource.getSnapshot()).toMatchObject({ status: 'error', tracks: [], error: { message: 'YouTube Music did not answer as the account' } });
+        expect(request).toHaveBeenCalledTimes(1);
+        resource.reload();
+        await settle();
+        expect(resource.getSnapshot()).toMatchObject({ status: 'ready', tracks: [], error: null });
+        expect(request).toHaveBeenCalledTimes(2);
+    });
+
+    it('preserves already-loaded tracks and resumes at the failed offset without automatic retry', async () => {
+        const all = songs(151);
+        const request = vi.fn<OnlineCollectionResourceDeps['getCollectionTracks']>()
+            .mockResolvedValueOnce(pageOf(all, 150, 0))
+            .mockRejectedValueOnce(unconfirmed())
+            .mockResolvedValueOnce(pageOf(all, 1000, 150));
+        const { deps } = harness(all, { getCollectionTracks: request });
+        const resource = createOnlineCollectionResource('fixture', deps);
+        resource.ensure(descriptor, {});
+        await settle();
+        expect(resource.getSnapshot().tracks).toHaveLength(150);
+        expect(resource.getSnapshot().sync).toMatchObject({ status: 'interrupted', offset: 150 });
+        expect(request).toHaveBeenCalledTimes(2);
+        resource.resumeSync();
+        await settle();
+        expect(resource.getSnapshot().tracks).toHaveLength(151);
+        expect(request.mock.calls.map(([, { offset }]) => offset)).toEqual([0, 150, 150]);
+    });
+});
+
 describe('online collection resource: unversioned memory reuse', () => {
     it('avoids another first-page request after leaving and reopening, then refetches after expiry', async () => {
         vi.useFakeTimers();

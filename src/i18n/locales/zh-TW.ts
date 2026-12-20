@@ -2173,6 +2173,7 @@ export default {
     "loading": "載入中",
     "loadFailed": "載入失敗：{{error}}",
     "loadFailedPlain": "載入失敗",
+    "ytmUploadsReadFailed": "YouTube Music 未回傳此帳號的上傳內容。您的登入狀態已保留，請重新載入。",
     "loadNotPublic": "歌單未公開",
     "reload": "重新載入",
     "syncProgress": "已載入 {{loaded}} / {{total}}",

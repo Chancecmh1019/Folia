@@ -3075,6 +3075,7 @@ export default {
     "loading": "불러오고 있습니다…",
     "loadFailed": "불러오지 못했습니다: {{error}}",
     "loadFailedPlain": "불러오지 못했습니다.",
+    "ytmUploadsReadFailed": "YouTube Music에서 이 계정의 업로드 콘텐츠를 가져오지 못했습니다. 로그인 상태는 유지됩니다. 다시 불러오세요.",
     "loadNotPublic": "이 재생목록은 공개되지 않았습니다.",
     "reload": "다시 불러오기",
     "syncProgress": "불러옴: {{loaded}} / {{total}}",
