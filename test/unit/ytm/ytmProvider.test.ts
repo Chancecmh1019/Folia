@@ -115,11 +115,12 @@ describe('YouTube Music normalization', () => {
         expect(() => normalizeYtmSong(null)).toThrow('no id');
     });
 
-    it('keeps private uploads out of catalog audio and gives their normal YouTube Music page', async () => {
+    it('requests account-only audio and keeps the official player available', async () => {
         const song = normalizeYtmSong(wireSong('upload00001', { privateUpload: true }));
         expect(ytmProvider.getSongPageUrl?.(song)).toBe('https://music.youtube.com/watch?v=upload00001');
-        await expect(ytmProvider.playback!.getAudioSource(song, 'standard')).rejects.toMatchObject({ code: 'unsupported' });
-        expect(request).not.toHaveBeenCalled();
+        request.mockResolvedValueOnce({ url: 'folia-mod://ytm/_media/audio/upload00001', route: 'member' });
+        await expect(ytmProvider.playback!.getAudioSource(song, 'standard')).resolves.toMatchObject({ quality: 'standard' });
+        expect(request).toHaveBeenCalledWith('audio', { id: 'upload00001', quality: 'standard', privateUpload: '1' });
     });
 
     it('marks the liked-music list as the account\'s own and keeps an album\'s playlist id', () => {

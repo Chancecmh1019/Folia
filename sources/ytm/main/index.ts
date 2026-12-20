@@ -1,6 +1,7 @@
 import type { FoliumSourceMainApi, FoliumSourceSeal } from '@folia/folium';
 import { createYtmApiBridge } from './ytmApiBridge.cjs';
 import type { YtmSafeStorage } from './ytmApiBridge.cjs';
+import { createUploadPlayer } from './uploadPlayer.cjs';
 import { createYtmSandbox } from './sandbox.cjs';
 
 // sources/ytm/main/index.ts
@@ -62,7 +63,10 @@ export default function activate(api: FoliumSourceMainApi): void {
         };
         work.then(release, release);
     };
+    const uploadPlayer = createUploadPlayer(() => api.windows.hidden({ session: 'folia-ytm-uploads' }));
+    api.windows.onMainWindowChanged(present => { if (!present) uploadPlayer.close(); });
     const bridge = createYtmApiBridge({
+        uploadPlayer,
         store: api.legacy.store,
         safeStorage: sealAsSafeStorage(api.seal),
         fetch: async (input, init) => {

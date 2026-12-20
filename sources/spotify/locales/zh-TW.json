@@ -2,13 +2,13 @@
   "name": {
     "short": "Spotify"
   },
-  "pageLanguage": "簡體",
-  "dateLocale": "zh-CN",
+  "pageLanguage": "繁體中文",
+  "dateLocale": "zh-TW",
   "login": {
     "title": "登入 Spotify",
-    "note": "在瀏覽器開啟的 Spotify 頁面上點“同意”",
+    "note": "在瀏覽器開啟的 Spotify 頁面上按一下「同意」",
     "unfinished": "10 分鐘內未確認",
-    "denied": "請在 Spotify 頁面點“同意”",
+    "denied": "請在 Spotify 頁面按一下「同意」",
     "port": "埠 5588 已被佔用"
   },
   "likedSongs": "已點讚的歌曲",

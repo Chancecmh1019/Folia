@@ -1,5 +1,27 @@
 {
   "byVersion": {
+    "0.0.1-dev.4": {
+      "intro": {
+        "en": "YouTube Music playback and account updates.",
+        "zh-TW": "改善 YouTube Music 播放與帳號連線。",
+        "ja": "YouTube Music の再生とアカウント接続を改善しました。",
+        "ko": "YouTube Music 재생과 계정 연결을 개선했습니다."
+      },
+      "changes": [
+        {
+          "id": "ytm-uploads",
+          "kind": "fix",
+          "scope": "ytm",
+          "summary": "Use account playback for uploads",
+          "detail": {
+            "en": "Try playing uploads in Folia and open the official player from the track row.",
+            "zh-TW": "您可以在 Folia 嘗試播放上傳內容，也能從曲目列開啟官方播放器。",
+            "ja": "アップロードした曲を Folia で再生できない場合は、曲の行から公式プレーヤーを開けます。",
+            "ko": "업로드한 곡을 Folia에서 재생하거나 곡 목록에서 공식 플레이어를 열 수 있습니다."
+          }
+        }
+      ]
+    },
     "0.0.1-web.preview.1": {
       "intro": {
         "en": "First independently versioned Folia Web preview.",

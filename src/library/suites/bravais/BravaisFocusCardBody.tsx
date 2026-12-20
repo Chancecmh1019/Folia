@@ -142,7 +142,8 @@ const BravaisFocusCardBody: React.FC<BravaisFocusCardBodyProps> = ({ slotKey, it
                 )}
             </span>
             <span className="bravais-focus-actions">
-                {item.uploadPageUrl ? <YtmUploadPageAction url={item.uploadPageUrl} t={t} /> : <button
+                {item.uploadPageUrl && <YtmUploadPageAction url={item.uploadPageUrl} t={t} />}
+                <button
                     type="button"
                     className="bravais-chrome-button is-icon"
                     data-bravais-action="play"
@@ -153,7 +154,7 @@ const BravaisFocusCardBody: React.FC<BravaisFocusCardBodyProps> = ({ slotKey, it
                     onClick={handled(() => actions.play(slotKey))}
                 >
                     {toggles && isPlaying ? <Pause fill="currentColor" aria-hidden /> : <Play fill="currentColor" aria-hidden />}
-                </button>}
+                </button>
                 {current && actions.enterPlayback && (
                     <button
                         type="button"

@@ -665,9 +665,12 @@ describe('YouTube Music desktop bridge with a web sign-in', () => {
         await expect(setup().bridge.request('login_status')).resolves.toEqual({ ok: true, data: null });
     });
 
-    it('answers nobody for a stored sign-in the keychain will not unseal while encryption works', async () => {
-        const { bridge } = setup({ web: true, keychain: { ...cipher(), decryptString: () => { throw new Error('refused'); } } });
-        expect(await bridge.request('login_status')).toEqual({ ok: true, data: null });
+    it('retries after the system keychain becomes available without losing the account', async () => {
+        const keychain = cipher();
+        const decrypt = vi.fn(keychain.decryptString).mockImplementationOnce(() => { throw new Error('locked'); });
+        const { bridge } = setup({ web: true, keychain: { ...keychain, decryptString: decrypt } });
+        expect(await bridge.request('login_status')).toMatchObject({ ok: false, error: { code: 'unavailable' } });
+        expect(await bridge.request('login_status')).toMatchObject({ ok: true, data: { id: expect.any(String) } });
     });
 
     it('signs in through the browser, tells the renderer the account and keeps the cookies to itself', async () => {
@@ -1093,16 +1096,20 @@ describe('YouTube Music desktop bridge with a web sign-in', () => {
         };
         const REMOVED = '[Ytm] Google no longer accepts the stored web sign-in; it was removed';
 
-        it('keeps the sign-in after one answer given as to a guest, when the account itself still answers', async () => {
-            const { bridge, store, warn, endpoints, answers } = answering(marked('0'), webAccounts);
-            expect(await bridge.request('user_playlists')).toEqual({ ok: false, error: { code: 'unavailable', message: 'YouTube Music did not answer as the account' } });
-            expect(endpoints).toEqual(['/browse', '/account/accounts_list']);
+        it('retries a library read once when the account endpoint confirms the same user', async () => {
+            const { bridge, store, endpoints } = answering(marked('0'), webAccounts, gridPage(playlistsTab));
+            expect((await bridge.request('user_playlists')).data.items).toHaveLength(3);
+            // The final browse checks playlist ownership after the grid is restored.
+            expect(endpoints).toEqual(['/browse', '/account/accounts_list', '/browse', '/browse']);
             expect(store.get(WEB_SESSION_KEY)).toBeDefined();
             expect((await bridge.request('login_status')).data).toEqual(account);
-            expect(warn).toHaveBeenCalledWith('[Ytm] A request was not answered as the account; session rejection was not confirmed and the sign-in was kept');
-            expect(warn).not.toHaveBeenCalledWith(REMOVED);
-            answers.push(gridPage(playlistsTab));
-            expect((await bridge.request('user_playlists')).data.items).toHaveLength(3);
+        });
+
+        it('stops after a second guest response without dropping the stored account', async () => {
+            const { bridge, endpoints } = answering(marked('0'), webAccounts, marked('0'));
+            expect(await bridge.request('user_playlists')).toMatchObject({ ok: false, error: { code: 'unavailable' } });
+            expect(endpoints).toHaveLength(3);
+            expect((await bridge.request('login_status')).data).toEqual(account);
         });
 
         it.each([

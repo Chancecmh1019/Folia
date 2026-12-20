@@ -1244,7 +1244,26 @@ describe('YouTube Music mixes and public playlists', () => {
         expect(await bridge.request('user_upload_tracks', { owner, continuation: 'private-page-2' }))
             .toMatchObject({ ok: true, data: { items: [{ id: 'upload00001', privateUpload: true }] } });
         expect(Object.keys(yt.clients)).toEqual(['web']);
+        const params = { id: 'upload00001', privateUpload: '1', quality: 'high' };
+        expect(await bridge.request('audio', { ...params, id: 'unknown0001' })).toMatchObject({ ok: false, error: { code: 'not-public' } });
+        const original = yt.libraries.Innertube.create.getMockImplementation()!;
+        yt.libraries.Innertube.create.mockImplementation(async options => {
+            const client = await original(options);
+            if (client.kind === 'member') client.getBasicInfo.mockResolvedValue({
+                playability_status: { status: 'OK' },
+                streaming_data: { adaptive_formats: [audioFormat(251, 160000)], server_abr_streaming_url: 'https://rr1.googlevideo.com/videoplayback?n=locked' },
+                player_config: { media_common_config: { media_ustreamer_request_config: { video_playback_ustreamer_config: 'ustreamer' } } },
+            });
+            return client;
+        });
+        const result = await bridge.request('audio', params);
+        expect(result).toMatchObject({ ok: true, data: { route: 'member' } });
+        expect(yt.clients.player).toBeUndefined();
+        const read = { videoId: params.id, level: 'high', key: new URL(result.data.url).searchParams.get('k') };
+        expect((await bridge.serveAudio(read)).status).toBe(200);
         await bridge.request('logout');
+        expect((await bridge.serveAudio(read)).ok).toBe(false);
+        expect(await bridge.request('audio', params)).toMatchObject({ ok: false, error: { code: 'not-public' } });
         expect(await bridge.request('user_upload_tracks', { owner, continuation: 'private-page-2' }))
             .toMatchObject({ ok: false, error: { code: 'auth-required' } });
     });
