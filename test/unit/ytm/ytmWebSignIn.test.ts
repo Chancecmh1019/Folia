@@ -695,7 +695,7 @@ describe('YouTube Music desktop bridge with a web sign-in', () => {
 
         // Who signed in was asked as YouTube Music's web client, on a session made for the cookies.
         const [asked] = yt.created;
-        expect(asked.options).toMatchObject({ lang: 'zh-CN', cookie: COOKIE, retrieve_player: false, user_agent: AGENT });
+        expect(asked.options).toMatchObject({ lang: undefined, cookie: COOKIE, retrieve_player: false, user_agent: AGENT });
         expect(asked.options.client_type).toBeUndefined();
         expect(asked.actions.execute.mock.calls).toEqual([['/account/accounts_list', { client: 'YTMUSIC', parse: false }]]);
         // That session's requests go through the guard.
@@ -718,8 +718,8 @@ describe('YouTube Music desktop bridge with a web sign-in', () => {
     it.each([
         ['zh-TW', 'auto', undefined],
         ['en', 'ja', 'en'],
-        ['zh-CN', 'ko', 'zh-CN'],
-        ['in', 'zh-TW', 'id'],
+        ['ja', 'ko', undefined],
+        ['ko', 'zh-TW', undefined],
     ])('keeps upstream account validation for UI %s with catalog preference %s', async (uiLanguage, preference, authLocale) => {
         const accountLocales: unknown[] = [];
         const { bridge, browser, store } = setup({
@@ -1159,7 +1159,7 @@ describe('YouTube Music desktop bridge with a web sign-in', () => {
             expect(warn.mock.calls.filter(([line]) => line === REMOVED)).toHaveLength(1);
             expect(JSON.stringify(warn.mock.calls)).not.toContain('private');
             expect(await bridge.request('user_albums')).toMatchObject({ ok: false, error: { code: 'auth-required' } });
-            expect(yt.of('web')).toHaveLength(1);
+            expect(yt.of('web')).toHaveLength(2);
         });
 
         it('keeps the sign-in when the second question cannot be asked, and leaves any other failure as it is', async () => {

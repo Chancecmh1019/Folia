@@ -874,7 +874,7 @@ async function matchUnderNames(
         // backing track: the match score keeps such markers apart, the alias would lose them.
         const dropsInstrumental = alias !== null && INSTRUMENTAL_MARKER.test(title) && !INSTRUMENTAL_MARKER.test(alias.title);
         const ytmAlias = alias?.song.sourceRef?.kind === 'online' && alias.song.sourceRef.providerId === 'ytm';
-        if (alias && alias.title !== title && !dropsInstrumental && (!ytmAlias || isSameTitleVersion(title, alias.title))) {
+        if (alias && (alias.title !== title || (ytmAlias && strictCredit(alias.artist) !== strictCredit(artist))) && !dropsInstrumental && (!ytmAlias || isSameTitleVersion(title, alias.title))) {
             console.log(`[autoMatchBestLyric] Searching again as "${alias.title}" by "${alias.artist}"`);
             const result = await matchUnderArtist(alias.title, alias.artist, durationMs, {
                 ...options,

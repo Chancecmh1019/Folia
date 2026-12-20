@@ -35,10 +35,10 @@ const WATCH_URL = 'https://music.youtube.com/youtubei/v1/next?prettyPrint=false'
 const MOBILE_CLIENT = Object.freeze({ clientName: 'ANDROID_MUSIC', clientVersion: '7.21.50' });
 // The app's languages as YouTube names them (`in` is the app's key for Indonesian).
 const METADATA_LANGUAGE_KEY = 'ytm-metadata-language';
-const PAGE_LANGUAGES = Object.freeze({ ...metadataLanguages, in: 'id', vi: 'vi' });
+const PAGE_LANGUAGES = Object.freeze({ ...metadataLanguages });
 // Preserve upstream 0.8.4's account-validation context. Metadata preferences
 // belong to catalog reads, not to the fresh login verification request.
-const SIGN_IN_LANGUAGES = Object.freeze({ 'zh-CN': 'zh-CN', en: 'en', in: 'id' });
+const SIGN_IN_LANGUAGES = Object.freeze({ en: 'en' });
 const signInLanguage = locale => Object.hasOwn(SIGN_IN_LANGUAGES, locale)
   ? SIGN_IN_LANGUAGES[locale] : undefined;
 const isMetadataLanguage = value => typeof value === 'string' && Object.hasOwn(metadataLanguages, value);
@@ -180,7 +180,7 @@ function pickAudioFormat(formats, level = 'high') {
 //            track the player session made no plan for (a guest is refused some, such as
 //            age-restricted tracks) or whose download by that session's plan broke.
 function createYtmApiBridge({
-  store, safeStorage, fetch, evaluate, language = () => 'zh-CN',
+  store, safeStorage, fetch, evaluate, language = () => 'zh-TW',
   loadLibraries = loadYtmLibraries, now = Date.now, log = (...args) => console.log(...args), warn = (...args) => console.warn(...args), sessionLimitMs = SESSION_LIMIT_MS,
   randomKey = () => crypto.randomBytes(16).toString('hex'),
   // The address a track is served at (audio.cjs's `urlOf`): the source mod's `_media/audio` route.
@@ -253,13 +253,13 @@ function createYtmApiBridge({
   // language, media transport, account cookies, or playback availability.
   const metadataLanguage = () => {
     const value = store.get(METADATA_LANGUAGE_KEY);
-    return isMetadataLanguage(value) ? value : 'auto';
+    return value === 'zh-CN' ? 'zh-TW' : isMetadataLanguage(value) ? value : 'auto';
   };
   const pageLanguage = () => {
     const selected = metadataLanguage();
     if (selected !== 'auto') return metadataLanguages[selected];
     const uiLanguage = language();
-    return Object.hasOwn(PAGE_LANGUAGES, uiLanguage) ? PAGE_LANGUAGES[uiLanguage] : undefined;
+    return uiLanguage === 'zh-CN' ? 'zh-TW' : Object.hasOwn(PAGE_LANGUAGES, uiLanguage) ? PAGE_LANGUAGES[uiLanguage] : 'en';
   };
 
   const guestSession = lazySession('guest', async locale => {
@@ -287,9 +287,10 @@ function createYtmApiBridge({
   // cookie. Without `player` it loads no player script, and nothing is played through it.
   const createWebSession = async (lang, { cookie, userAgent }, player = false) => {
     const { Innertube } = await library();
-    return Innertube.create({ lang, cookie, retrieve_player: player, fetch: accountFetch, user_agent: userAgent });
+    return Innertube.create({ ...(lang === 'ja-JP' ? { lang: 'ja', location: 'JP' } : { lang }), cookie, retrieve_player: player, fetch: accountFetch, user_agent: userAgent });
   };
-  const webSession = lazySession('web', lang => createWebSession(lang, webRepo.get()), pageLanguage);
+  const webSession = lazySession('web', lang => createWebSession(lang, webRepo.get()),
+    () => metadataLanguage() === 'ja' ? 'ja-JP' : pageLanguage());
   // The same account with the player script, for playback as the account (memberPlan). Its
   // requests go through the same guard.
   const memberSession = lazySession('member', () => createWebSession(undefined, webRepo.get(), true));
@@ -319,7 +320,7 @@ function createYtmApiBridge({
   // An answer given as to a guest is not the account's: withWeb settles what it means.
   const askWeb = async (web, endpoint, body) => {
     const { data } = await web.actions.execute(endpoint, { client: 'YTMUSIC', parse: false, ...body });
-    if (webPages.signedInMarkOf(data) === '0') throw Object.assign(new AnsweredAsGuest('YouTube Music answered as to a guest'), { endpoint });
+    if (webPages.signedInMarkOf(data) === '0') throw new AnsweredAsGuest('YouTube Music answered as to a guest');
     return data;
   };
 
@@ -367,13 +368,17 @@ function createYtmApiBridge({
   // from the account endpoint must corroborate an explicit 401 before erasing the session.
   // Share the account check for this stored session. Only explicitly marked reads may retry.
   const pendingAccountChecks = new WeakMap();
-  const confirmAccountRefusal = (stored, web) => {
+  const confirmAccountRefusal = stored => {
     const existing = pendingAccountChecks.get(stored);
     if (existing) return existing;
-    const check = askWeb(web, '/account/accounts_list')
-      .then(data => ({
+    // Verify rejection on a fresh client, independent of the failing request's context.
+    webSession.reset();
+    const check = webSession.get().then(fresh => {
+      if (webRepo.get() !== stored) return { refused: false };
+      return askWeb(fresh, '/account/accounts_list').then(data => ({
         confirmed: webPages.signedInMarkOf(data) === '1' && webPages.accountFromList(data)?.id === stored.user.id,
-      }), error => ({ refused: isUnauthorized(error) }))
+      }), error => ({ refused: isUnauthorized(error) }));
+    }, () => ({ refused: false }))
       .finally(() => pendingAccountChecks.delete(stored));
     pendingAccountChecks.set(stored, check);
     return check;
@@ -397,14 +402,11 @@ function createYtmApiBridge({
     } catch (error) {
       if (!isSignedOut(error)) throw error;
       if (webRepo.get() !== stored) throw overtaken();
-      const verification = await confirmAccountRefusal(stored, web);
+      const verification = await confirmAccountRefusal(stored);
       if (webRepo.get() !== stored) throw overtaken();
       if (!isUnauthorized(error) || !verification.refused) {
         // Discard the stale client context, never the saved credentials or the user's lists.
-        if (error.endpoint === '/browse' || isUnauthorized(error)) {
-          webSession.reset();
-          memberSession.reset();
-        }
+        memberSession.reset();
         // Only a verified, unchanged account may retry a read. Writes never take this path.
         if (retryRead && verification.confirmed) {
           const fresh = await webSession.get();
@@ -917,7 +919,7 @@ function createYtmApiBridge({
     const response = await fetch(WATCH_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ context: { client: { clientName, clientVersion, hl } }, videoId: id }),
+      body: JSON.stringify({ context: { client: { clientName, clientVersion, hl, ...(hl === 'ja' ? { gl: 'JP' } : {}) } }, videoId: id }),
     });
     if (!response.ok) throw ytmError('unavailable', 'YouTube Music song details are unavailable');
     return songOfWatchPage(Parser.parseResponse(await response.json()), id, YTNodes);
@@ -1103,7 +1105,7 @@ function createYtmApiBridge({
 
     // The same recording by ID in another language; these reads carry no account.
     song_detail_en: params => songInLanguage(params, 'en'),
-    song_detail_zh: params => songInLanguage(params, 'zh-CN'),
+    song_detail_zh: params => songInLanguage(params, 'zh-TW'),
     song_detail_ja: params => songInLanguage(params, 'ja'),
 
     // Line-timed lyrics as LRC text, or null when the track has none.

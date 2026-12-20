@@ -834,6 +834,14 @@ describe('YouTube Music provider', () => {
         expect(await ytmProvider.lyrics!.getLyrics(song)).toEqual({ lyrics: null, isPureMusic: false });
     });
 
+    it('keeps a Japanese artist alias even when the title is unchanged', async () => {
+        const id = 'm9SMT5ipbxk';
+        const artistId = 'UCI6B8NkZKqlFWoiC_xE-hzA';
+        const song = normalizeYtmSong(wireSong(id, { name: 'Lemon', artists: [{ id: artistId, name: 'Kenshi Yonezu' }] }));
+        request.mockResolvedValueOnce(wireSong(id, { name: 'Lemon', artists: [{ id: artistId, name: '米津玄師' }] }));
+        await expect(ytmProvider.lyrics!.getSearchAlias!(song)).resolves.toMatchObject({ title: 'Lemon', artist: '米津玄師' });
+    });
+
     it('uses localized lyrics aliases only for the same provider recording and plausible duration', async () => {
         const original = normalizeYtmSong(wireSong('m9SMT5ipbxk', { name: 'Idol' }));
         const alias = ytmProvider.lyrics!.getSearchAlias!;

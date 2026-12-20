@@ -3327,7 +3327,7 @@ export default {
     "disableHomeDynamicBackground": "Disable Home Dynamic Background",
     "disableHomeDynamicBackgroundDesc": "The home page stops its background animation to lower GPU use",
     "automaticLyricSourceMode": "Automatic lyric source",
-    "automaticLyricSourceModeDesc": "Only affects new automatic searches, not previously saved selections. QQ only searches QQ for replacements; if none match, the track keeps its original lyrics.",
+    "automaticLyricSourceModeDesc": "Applies to new automatic searches. QQ only leaves lyrics blank when there is no reliable match. Saved selections are preserved.",
     "automaticLyricSourceSmart": "Smart: prefer word timing",
     "automaticLyricSourceQqFirst": "QQ Music first",
     "automaticLyricSourceQqOnly": "QQ Music only",

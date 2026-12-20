@@ -55,7 +55,7 @@ async function ytmLyricSearchAlias(song: FoliumSourceSong) {
         EAST_ASIAN_TITLE.test(song.title) ? 'song_detail_en' : 'song_detail_ja', { id: song.id },
     );
     const title = detail?.name?.trim();
-    if (!detail || detail.id !== song.id || !title || aliasTitleKey(title) === aliasTitleKey(song.title)
+    if (!detail || detail.id !== song.id || !title
         || !Number.isFinite(detail.durationMs) || detail.durationMs <= 0 || Math.abs(detail.durationMs - durationMs) > 4000) return null;
     const originalArtistIds = song.artists.map(artist => artist.id);
     const alternativeArtistIds = detail.artists.map(artist => artist.id);
@@ -66,7 +66,9 @@ async function ytmLyricSearchAlias(song: FoliumSourceSong) {
         if (original.size !== alternative.size || [...original].some(id => !alternative.has(id))) return null;
     }
     const artist = detail.artists.map(item => item.name?.trim()).filter(Boolean).join(', ');
-    if (!artist) return null;
+    const currentArtist = song.artists.map(item => item.name.trim()).filter(Boolean).join(', ');
+    if (!artist || (aliasTitleKey(title) === aliasTitleKey(song.title)
+        && aliasTitleKey(artist) === aliasTitleKey(currentArtist))) return null;
     const album = detail.album?.name?.trim();
     return { title, artist, ...(album ? { album } : {}) };
 }
