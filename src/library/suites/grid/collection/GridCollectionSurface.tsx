@@ -1,6 +1,4 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
-import { collectionDisplayName } from '../../../core/collection/collectionIdentity';
 import type { LibraryActionId, LibraryCollectionSurfaceProps } from '../../../core/suite/suite.contract';
 import { useGridMorphPlan } from '../transitions/useGridMorphPlan';
 import { useGridStayPlayback } from '../shared/useGridStayPlayback';
@@ -29,7 +27,6 @@ const GridCollectionSurface: React.FC<LibraryCollectionSurfaceProps> = ({
     onOpenAlbum,
     onOpenArtist,
 }) => {
-    const { t } = useTranslation();
     const morphPlan = useGridMorphPlan();
     const navigationKey = useNavigationPageKey();
     const stayPlayback = useGridStayPlayback(playback.playTrack, playback);
@@ -41,7 +38,7 @@ const GridCollectionSurface: React.FC<LibraryCollectionSurfaceProps> = ({
 
     return (
         <GridView
-            title={collectionDisplayName(collection, () => t('home.cloud'))}
+            title={collection.name}
             subtitle={subtitle}
             collection={collection}
             mode="tracks"

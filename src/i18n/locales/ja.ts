@@ -3598,6 +3598,7 @@ export default {
     "noResults": "該当する項目が見つかりませんでした。",
     "playlists": "プレイリスト",
     "cloud": "アップロード",
+    "ytmLikedMusic": "高く評価した音楽",
     "albums": "アルバム",
     "allAlbums": "すべて",
     "popular": "人気",

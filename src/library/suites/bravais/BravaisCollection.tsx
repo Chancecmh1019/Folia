@@ -79,7 +79,7 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
     ), [localSongsById, sortDirection, sortField, supportsLocalTrackSorting]);
     const view = useCollectionView({ tracks, committedQuery: filter.committedQuery, localSort });
     const mutationSnapshot = useCollectionMutationSnapshot(mutations);
-    const displayTitle = mutationSnapshot.renamedTo ?? collectionDisplayName(collection, () => t('home.cloud'));
+    const displayTitle = mutationSnapshot.renamedTo ?? collectionDisplayName(collection, t);
     // 收進速記簿時記下的出處：改過名就用新名字（與縫裡的標題一致）。
     const actions = useCollectionActions({
         resource, snapshot, view, port: playback, collectionType: collection.type,

@@ -77,7 +77,7 @@ import type { LibraryCollectOrigin } from '../../../core/shared/ports.contract';
 import { useSidePanelBottomPx } from '../../../../hooks/usePlayerBottomBarBottomPx';
 import { hasBlockingWindow } from '../../../../utils/keyboardTargets';
 import { useGridViewSettingsStore } from '../../../../stores/useGridViewSettingsStore';
-import { collectionKey } from '../../../core/collection/collectionIdentity';
+import { collectionKey, ytmCollectionLabel } from '../../../core/collection/collectionIdentity';
 import { useCollectionResourceState } from '../../../core/collection/resource/useCollectionResourceState';
 import { useCollectionMutationSnapshot } from '../../../core/collection/mutations/useCollectionMutations';
 import { useCollectionView } from '../../../core/collection/useCollectionView';
@@ -550,7 +550,8 @@ export const GridView: React.FC<GridViewProps> = ({
         canAddNavidromeToPlaylist,
     } = mutationBranches;
     // 改名成功、宿主的描述還沒跟上時，顯示控制器記下的新名字（不改描述本身，它可能是導航棧裡共用的物件）。
-    const collectionName: string | undefined = mutationSnapshot.renamedTo ?? collection?.name;
+    const ytmLabel = ytmCollectionLabel(collection, t);
+    const collectionName = ytmLabel ?? mutationSnapshot.renamedTo ?? collection?.name;
     // 收進速記簿時記下的出處：和標題一樣用改名後的名字。身份穩定：onCollectTrack 在卡片渲染的依賴裡。
     const onCollectTrack = useMemo(() => {
         if (!collectTrack) return undefined;
@@ -1584,7 +1585,8 @@ export const GridView: React.FC<GridViewProps> = ({
     const backgroundFailureSaid = backgroundFailure ? onlineFailureMessage(backgroundFailure, t) : null;
 
     const displayCollection = mutationSnapshot.renamedTo && collection ? { ...collection, name: mutationSnapshot.renamedTo } : collection;
-    const infoCollection = collectionDetail ? { ...displayCollection, ...collectionDetail } : displayCollection;
+    const storedInfo = collectionDetail ? { ...displayCollection, ...collectionDetail } : displayCollection;
+    const infoCollection = ytmLabel && storedInfo ? { ...storedInfo, name: ytmLabel } : storedInfo;
     const coverUrl = infoCollection?.coverUrl || '';
     const infoPanelCoverUrl = infoCollection?.coverUrl || '';
     // 只有 tracks 模式下的合集才有切入面板，沒有面板時標題不做成可點控制元件
@@ -1857,7 +1859,7 @@ export const GridView: React.FC<GridViewProps> = ({
                                         ? 'text-sm font-bold tracking-tight leading-snug line-clamp-3 whitespace-normal break-words'
                                         : 'text-s font-bold tracking-tight opacity-90 max-w-full line-clamp-4 whitespace-normal break-words'}
                                 >
-                                    {standIn.title ?? collectionName ?? title}
+                                    {ytmLabel ?? standIn.title ?? collectionName ?? title}
                                 </div>
                                 {showLoading && (
                                     <div className="mt-1 flex items-center gap-2 text-xs font-semibold font-sans opacity-60">

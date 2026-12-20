@@ -125,7 +125,7 @@ const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
     const offers = (action: LibraryActionId) => offeredMutations.has(action);
     const canRemoveEntry = offers('remove-entry');
     const isDailyRecommendations = mutationSnapshot.branches.isDailyRecommendationsCollection;
-    const displayTitle = mutationSnapshot.renamedTo ?? collectionDisplayName(collection, () => t('home.cloud'));
+    const displayTitle = mutationSnapshot.renamedTo ?? collectionDisplayName(collection, t);
     const pendingKeys = useMemo(() => new Set(mutationSnapshot.pendingEntryKeys), [mutationSnapshot.pendingEntryKeys]);
     const [prompt, setPrompt] = useState<LibraryTuiPromptRequest | null>(null);
 

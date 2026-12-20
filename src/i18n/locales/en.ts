@@ -2571,6 +2571,7 @@ export default {
     "noResults": "No results found.",
     "playlists": "Playlists",
     "cloud": "UPLOADS",
+    "ytmLikedMusic": "Liked Music",
     "albums": "Albums",
     "allAlbums": "All",
     "popular": "Popular",

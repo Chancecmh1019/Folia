@@ -3598,6 +3598,7 @@ export default {
     "noResults": "일치하는 항목을 찾을 수 없습니다.",
     "playlists": "재생목록",
     "cloud": "업로드",
+    "ytmLikedMusic": "좋아요 표시한 음악",
     "albums": "앨범",
     "allAlbums": "전체",
     "popular": "인기",

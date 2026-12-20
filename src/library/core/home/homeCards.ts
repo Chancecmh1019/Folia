@@ -27,7 +27,7 @@ export const getProviderCollectionArtistLabel = (
 export const buildOnlinePlaylistCards = (collections: readonly ProviderCollection[], t: TFunction): LibraryHomeCard[] => (
     collections.map(collection => ({
         id: collection.id,
-        name: collectionDisplayName(collection, () => t('home.cloud')),
+        name: collectionDisplayName(collection, t),
         coverUrl: collection.coverUrl,
         trackCount: collection.trackCount,
         description: collection.creator?.nickname || t('home.playlists'),

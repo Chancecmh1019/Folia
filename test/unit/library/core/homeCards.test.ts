@@ -5,6 +5,7 @@ import ja from '@/i18n/locales/ja';
 import ko from '@/i18n/locales/ko';
 import zhTW from '@/i18n/locales/zh-TW';
 import { collectionDisplayName } from '@/library/core/collection/collectionIdentity';
+import { onlineHomeTitleKey } from '@/library/core/home/homeSources';
 import { homeCardToDirectoryItem } from '@/library/core/directory/directoryItems';
 import { projectHomeCardItem } from '@/library/suites/bravais/bravaisProjection';
 import { projectHomeShortcuts } from '@/library/suites/bravais/bravaisHomeProjection';
@@ -42,7 +43,7 @@ describe('online home cards', () => {
         ]);
     });
 
-    it('localizes cached YouTube Music Uploads for each UI language without renaming other collections', async () => {
+    it('localizes cached YouTube Music library labels for each UI language without renaming other collections', async () => {
         const i18n = createInstance();
         await i18n.init({
             lng: 'zh-TW',
@@ -55,18 +56,26 @@ describe('online home cards', () => {
             },
         });
         const uploads = collection({ providerId: 'ytm', id: 'ytm-uploads:owner', type: 'cloud', name: '上傳內容' });
+        const liked = collection({ providerId: 'ytm', id: 'LM', name: '喜歡的音樂', isLiked: true });
         const userPlaylist = collection({ providerId: 'ytm', type: 'playlist', name: '上傳內容' });
         const otherCloud = collection({ providerId: 'qq', id: 'ytm-uploads:owner', type: 'cloud', name: '音樂雲端硬碟' });
 
-        for (const [locale, label] of [['ja', 'アップロード'], ['ko', '업로드'], ['en', 'UPLOADS'], ['zh-TW', '上傳內容']]) {
+        for (const [locale, label, likedLabel, playlistsLabel] of [
+            ['ja', 'アップロード', '高く評価した音楽', 'プレイリスト'],
+            ['ko', '업로드', '좋아요 표시한 음악', '재생목록'],
+            ['en', 'UPLOADS', 'Liked Music', 'Playlists'],
+            ['zh-TW', '上傳內容', '喜歡的音樂', '歌單'],
+        ]) {
             await i18n.changeLanguage(locale);
-            const cards = buildOnlinePlaylistCards([uploads, userPlaylist, otherCloud], i18n.t);
-            expect(cards.map(card => card.name)).toEqual([label, userPlaylist.name, otherCloud.name]);
+            expect(i18n.t(onlineHomeTitleKey('playlist'))).toBe(playlistsLabel);
+            const cards = buildOnlinePlaylistCards([uploads, liked, userPlaylist, otherCloud], i18n.t);
+            expect(cards.map(card => card.name)).toEqual([label, likedLabel, userPlaylist.name, otherCloud.name]);
             expect(projectHomeCardItem(cards[0], { kindLabel: String, trackCount: String }).title).toBe(label);
             expect(homeCardToDirectoryItem(cards[0]).name).toBe(label);
             expect(projectHomeShortcuts(cards, { source: 'online', hiddenIds: new Set(), isDirect: () => true }))
-                .toMatchObject([{ special: 'cloud', label }]);
-            expect(collectionDisplayName(uploads, () => i18n.t('home.cloud'))).toBe(label);
+                .toMatchObject([{ special: 'liked', label: likedLabel }, { special: 'cloud', label }]);
+            expect(collectionDisplayName(uploads, i18n.t)).toBe(label);
+            expect(collectionDisplayName(liked, i18n.t)).toBe(likedLabel);
             expect(onlineCardCollection(cards[0])).toMatchObject({ id: uploads.id, name: '上傳內容', providerId: 'ytm' });
         }
     });

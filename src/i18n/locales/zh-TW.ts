@@ -2570,6 +2570,7 @@ export default {
     "noResults": "未找到相關結果",
     "playlists": "歌單",
     "cloud": "上傳內容",
+    "ytmLikedMusic": "喜歡的音樂",
     "albums": "專輯",
     "allAlbums": "全部",
     "popular": "時下流行",

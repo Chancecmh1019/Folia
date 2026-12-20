@@ -52,15 +52,22 @@ export const isCloudDriveCollection = (collection: Pick<OnlineGridViewCollection
     collection.type === 'cloud' || Number(collection.id) === -100
 );
 
-/** Uploads is a Folia-controlled label, not the title of a user-created playlist. */
+type CollectionDisplayIdentity = { providerId?: string; type?: string; id: string | number };
+type YtmCollectionLabelKey = 'home.cloud' | 'home.ytmLikedMusic';
+
+/** Resolve only built-in YouTube Music labels; ordinary playlist names belong to their creators. */
+export const ytmCollectionLabel = (
+    collection: CollectionDisplayIdentity | null | undefined,
+    t: (key: YtmCollectionLabelKey) => string,
+): string | undefined => {
+    if (collection?.providerId !== 'ytm') return undefined;
+    if (collection.type === 'cloud' && typeof collection.id === 'string' && collection.id.startsWith('ytm-uploads:')) {
+        return t('home.cloud');
+    }
+    return collection.type === 'playlist' && collection.id === 'LM' ? t('home.ytmLikedMusic') : undefined;
+};
+
 export const collectionDisplayName = (
-    collection: { providerId?: string; type?: string; id: string | number; name: string },
-    uploadsLabel: () => string,
-): string => (
-    collection.providerId === 'ytm'
-    && collection.type === 'cloud'
-    && typeof collection.id === 'string'
-    && collection.id.startsWith('ytm-uploads:')
-        ? uploadsLabel()
-        : collection.name
-);
+    collection: CollectionDisplayIdentity & { name: string },
+    t: (key: YtmCollectionLabelKey) => string,
+): string => ytmCollectionLabel(collection, t) ?? collection.name;
