@@ -3,7 +3,7 @@ import { defineVisualizerTuning, modNumber, MOD_SWITCH, numberWithin } from '../
 import { DEFAULT_METAPHOR_TUNING, METAPHOR_BOOLEAN_KEYS, METAPHOR_LIMITS, type MetaphorBooleanKey, type MetaphorNumberKey, type MetaphorTuning } from './types';
 
 // src/components/visualizer/metaphor/tuning.ts
-// 隐喻的 tuning：默认值、在设置 store 里的字段、存在哪。渲染器经 read() 从 tuning 包里取（entry.tsx），没有具名 prop。
+// 隱喻的 tuning：預設值、在設定 store 裡的欄位、存在哪。渲染器經 read() 從 tuning 包裡取（entry.tsx），沒有具名 prop。
 
 declare module '../tuningDefinition' {
     interface VisualizerTuningSettings {
@@ -13,7 +13,7 @@ declare module '../tuningDefinition' {
     }
 }
 
-/** 存着的值、导入或同步来的值，读成一份完整合法的 tuning：缺的、类型不对的用默认，数值夹进范围。 */
+/** 存著的值、匯入或同步來的值，讀成一份完整合法的 tuning：缺的、型別不對的用預設，數值夾進範圍。 */
 export const normalizeMetaphorTuning = (stored: unknown): MetaphorTuning => {
     const values = (stored && typeof stored === 'object' ? stored : {}) as Partial<Record<keyof MetaphorTuning, unknown>>;
     const base = DEFAULT_METAPHOR_TUNING;
@@ -45,7 +45,7 @@ export default defineVisualizerTuning<MetaphorTuning>({
     storage: {
         key: 'metaphor_tuning',
         read: normalizeMetaphorTuning,
-        // 先合并再归一化：设置面板、导入、同步、Folium 走同一套校验。
+        // 先合併再歸一化：設定面板、匯入、同步、Folium 走同一套校驗。
         merge: (held, patch) => normalizeMetaphorTuning({ ...held, ...patch }),
         resetNotice: 'notifications.metaphorReset',
     },

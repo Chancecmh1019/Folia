@@ -11,7 +11,7 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/library/gridViewPage.surface.tsx
-// 位置一律来自 gridViewPage.geometry —— 这里和 gridViewPage.target.ts 的锚点是同一组数。
+// 位置一律來自 gridViewPage.geometry —— 這裡和 gridViewPage.target.ts 的錨點是同一組數。
 
 type PonderGridViewPageSurfaceProps = {
     accent: string;
@@ -35,7 +35,7 @@ const GridCards: React.FC<{ accent: string; line: string; outline: string; focus
                         borderColor: selected && focused ? accent : outline,
                         backgroundColor: selected ? accent : line,
                         opacity: selected ? 0.62 : 0.48,
-                        // 缩放会让画出来的卡和锚点框错开，焦点改用描边表示。
+                        // 縮放會讓畫出來的卡和錨點框錯開，焦點改用描邊表示。
                         boxShadow: selected && focused ? `0 0 0 2px ${accent}` : undefined,
                     }}
                 />
@@ -70,12 +70,12 @@ const PonderGridViewPageSurface: React.FC<PonderGridViewPageSurfaceProps> = ({
             <GridCards accent={accent} line={line} outline={outline} />
         </PonderSurfaceBase>
 
-        {/* 重画一遍卡片阵列，必须替换基础层，否则两层卡片会叠成重影。 */}
+        {/* 重畫一遍卡片陣列，必須替換基礎層，否則兩層卡片會疊成重影。 */}
         <PonderSurfaceStateLayer state="card-focused" registerStateNode={registerStateNode} replaces>
             <GridCards accent={accent} line={line} outline={outline} focused />
         </PonderSurfaceStateLayer>
 
-        {/* 信息面板是压在页面上的一侧抽屉，底下那屏要留着。 */}
+        {/* 資訊面板是壓在頁面上的一側抽屜，底下那屏要留著。 */}
         <PonderSurfaceStateLayer state="info-open" registerStateNode={registerStateNode}>
             <div
                 data-ponder-grid-view-info

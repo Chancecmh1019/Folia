@@ -2,8 +2,8 @@ import { create } from 'zustand';
 import { DEFAULT_NAVIDROME_HOME_SECTION, isNavidromeHomeSection, type NavidromeHomeSection } from './navidromeHomeModel';
 
 // src/library/core/home/navidrome/useNavidromeHomeSectionStore.ts
-// Navidrome 页签上次停在哪个 section（原先是 NavidromeGrid3DView 的组件状态，挂载时读一次 localStorage、
-// 每次切换写回）。提到 store 后任何 suite 的首页读写同一份；localStorage 键与取值原样保留，旧的记忆不会丢。
+// Navidrome 頁簽上次停在哪個 section（原先是 NavidromeGrid3DView 的元件狀態，掛載時讀一次 localStorage、
+// 每次切換寫回）。提到 store 後任何 suite 的首頁讀寫同一份；localStorage 鍵與取值原樣保留，舊的記憶不會丟。
 
 const NAVIDROME_LAST_SECTION_KEY = 'folia_navidrome_last_section';
 
@@ -29,7 +29,7 @@ const writeStoredSection = (section: NavidromeHomeSection) => {
 type NavidromeHomeSectionState = {
     section: NavidromeHomeSection;
     setSection: (section: NavidromeHomeSection) => void;
-    /** 从存储重新读一遍（探针模拟重启时用）。 */
+    /** 從儲存重新讀一遍（探針模擬重啟時用）。 */
     hydrate: () => void;
 };
 

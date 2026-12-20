@@ -1,5 +1,5 @@
 // packages/coven/test/aeolian/fakes.mjs
-// Aeolian 测试用的内存里的假 GitHub（issue、PR、评论、时间线、检查）。只给测试用。
+// Aeolian 測試用的記憶體裡的假 GitHub（issue、PR、評論、時間線、檢查）。只給測試用。
 
 export function fakeGitHub() {
     const issues = new Map();
@@ -7,7 +7,7 @@ export function fakeGitHub() {
     const timelines = new Map();
     const writes = [];
     const pulls = new Map();
-    // 推到本仓库的分支：分支名 → 提交
+    // 推到本儲存庫的分支：分支名 → 提交
     const branches = new Map();
     let clock = 0;
     let commentId = 1;
@@ -35,7 +35,7 @@ export function fakeGitHub() {
             issue.labels = issue.labels.filter(name => name !== label);
             timelines.get(number).push({ event: 'unlabeled', actor: { login: by }, label: { name: label }, created_at: tick() });
         },
-        /** 开一个 PR（也是一个 issue）。 */
+        /** 開一個 PR（也是一個 issue）。 */
         openPull(number, { author = 'outsider', head = 'h1', files = ['src/a.ts'], crossRepo = true, canModify = true, ci = 'success', forkOwner = author } = {}) {
             gh.open(number, { author });
             issues.get(number).isPullRequest = true;
@@ -113,7 +113,7 @@ export function fakeGitHub() {
             issues.get(number).state = 'closed';
         },
     };
-    // 认领评论走 claim.mjs 的接口：和 tracker 共用同一份评论
+    // 認領評論走 claim.mjs 的介面：和 tracker 共用同一份評論
     const claimIo = {
         dryRun: false,
         persist() {},

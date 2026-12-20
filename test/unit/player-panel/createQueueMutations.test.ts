@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SongResult } from '../../../src/types';
 
 // test/unit/player-panel/createQueueMutations.test.ts
-// 队列变更里的拖拽移动（moveQueueSong）：写回播放 store 并持久化；没变或越界时什么都不做。
-// 「下一首播放」（moveQueueSongToNext）：当前那首在队尾时也落在它后面。
-// 每一次就地编辑都带着编辑前后的队列交给预取刷新（prefetchService.refreshPrefetchAfterQueueEdit）。
+// 佇列變更裡的拖拽移動（moveQueueSong）：寫回播放 store 並持久化；沒變或越界時什麼都不做。
+// 「下一首播放」（moveQueueSongToNext）：當前那首在隊尾時也落在它後面。
+// 每一次就地編輯都帶著編輯前後的佇列交給預取重新整理（prefetchService.refreshPrefetchAfterQueueEdit）。
 
 const mocks = vi.hoisted(() => ({
     setPlayQueue: vi.fn(),
@@ -74,7 +74,7 @@ describe('createQueueMutations.moveQueueSong', () => {
 
 describe('createQueueMutations.moveQueueSongToNext', () => {
     it('puts the song right after the playing one, even when the playing one is last', () => {
-        // [1, 2, 3] 播 3：对 1 点「下一首播放」应得 [2, 3, 1]（以前目标被夹到队尾前，得到 [2, 1, 3]）。
+        // [1, 2, 3] 播 3：對 1 點「下一首播放」應得 [2, 3, 1]（以前目標被夾到隊尾前，得到 [2, 1, 3]）。
         const { mutations } = setup({ count: 3, currentIndex: 2 });
         mutations.moveQueueSongToNext(0);
         expect(ids(mocks.setPlayQueue.mock.calls[0][0])).toEqual([2, 3, 1]);

@@ -1,21 +1,21 @@
 // src/components/app/home/foliumHomePageFocus.ts
-// 模组首页页面（FoliumHomePage）的焦点小工具，借自 PR #567 的实验版，改成首尾守卫：页面最前和最后各放一个能 Tab
-// 到的守卫元素，页内的 Tab 顺序整个交给浏览器（slot 投影、SVG、closed ShadowRoot、iframe 里的控件都按浏览器自己的
-// 序列走），只有焦点落到守卫上（Tab 即将离开页面）时才把它送到另一头。这里给出：守卫该把焦点送到哪一头、从那一头
-// 起依次试着聚焦（穿透模组的 open ShadowRoot），以及穿透 ShadowRoot 的当前焦点元素。只读 DOM，不碰 React 状态。
-// 另有打开页面时交不交焦点的规则（claimHomePageFocus）：不从设置、命令面板这些接管键盘的窗口里抢焦点。
+// 模組首頁頁面（FoliumHomePage）的焦點小工具，借自 PR #567 的實驗版，改成首尾守衛：頁面最前和最後各放一個能 Tab
+// 到的守衛元素，頁內的 Tab 順序整個交給瀏覽器（slot 投影、SVG、closed ShadowRoot、iframe 裡的控制元件都按瀏覽器自己的
+// 序列走），只有焦點落到守衛上（Tab 即將離開頁面）時才把它送到另一頭。這裡給出：守衛該把焦點送到哪一頭、從那一頭
+// 起依次試著聚焦（穿透模組的 open ShadowRoot），以及穿透 ShadowRoot 的當前焦點元素。只讀 DOM，不碰 React 狀態。
+// 另有開啟頁面時交不交焦點的規則（claimHomePageFocus）：不從設定、命令面板這些接管鍵盤的窗口裡搶焦點。
 
-/** 页面首尾守卫元素带的属性；列可聚焦元素时跳过它们。 */
+/** 頁面首尾守衛元素帶的屬性；列可聚焦元素時跳過它們。 */
 export const HOME_PAGE_FOCUS_GUARD = 'data-folium-focus-guard';
 
 export type HomePageFocusGuard = 'start' | 'end';
 export type HomePageFocusEdge = 'first' | 'last';
 type FocusTarget = HTMLElement | SVGElement;
 
-/** tabIndex 是 0 却不可聚焦的元素：没有 href 的 a / area（规范给它们的 tabIndex 默认值也是 0）。 */
+/** tabIndex 是 0 卻不可聚焦的元素：沒有 href 的 a / area（規範給它們的 tabIndex 預設值也是 0）。 */
 const UNFOCUSABLE_WITH_TAB_INDEX = 'a:not([href]), area:not([href])';
 
-/** 渲染出来的子元素：影子宿主走它的 ShadowRoot，分到了内容的 slot 走投影进来的元素，其余走自己的子元素。 */
+/** 渲染出來的子元素：影子宿主走它的 ShadowRoot，分到了內容的 slot 走投影進來的元素，其餘走自己的子元素。 */
 const renderedChildren = (element: Element): Element[] => {
     if (element.shadowRoot) return [...element.shadowRoot.children];
     if (element instanceof HTMLSlotElement) {
@@ -38,18 +38,18 @@ const collectTargets = (elements: readonly Element[]): FocusTarget[] => elements
 });
 
 /**
- * 页面里此刻大致能用 Tab 到达的元素，按渲染顺序：模组 ShadowRoot 里的元素排在宿主的位置上，slot 投影的元素排在
- * slot 的位置上。跳过守卫、inert / hidden 子树、禁用的控件、没有 href 的链接、没有布局盒子或不可见的元素。
- * 它只用来找「从哪一头起聚焦」，不决定页内的 Tab 顺序；closed ShadowRoot、iframe 里的控件看不到，
- * 那时焦点落在离那一头最近的、看得到的元素上。
+ * 頁面裡此刻大致能用 Tab 到達的元素，按渲染順序：模組 ShadowRoot 裡的元素排在宿主的位置上，slot 投影的元素排在
+ * slot 的位置上。跳過守衛、inert / hidden 子樹、停用的控制元件、沒有 href 的連結、沒有佈局盒子或不可見的元素。
+ * 它只用來找「從哪一頭起聚焦」，不決定頁內的 Tab 順序；closed ShadowRoot、iframe 裡的控制元件看不到，
+ * 那時焦點落在離那一頭最近的、看得到的元素上。
  */
 export const homePageFocusTargets = (root: ParentNode): FocusTarget[] => collectTargets([...root.children]);
 
 /**
- * 焦点落到首 / 尾守卫上时该送到哪一头。从页面里出来的（Tab 越过最后一个、Shift+Tab 越过页头的返回按钮）绕回
- * 另一头；从页面外面进来的（原生首页是 inert 的，只可能是 App 别处的控件）落在离它最近的那一头，与没有守卫时一样。
- * 来源不明（relatedTarget 为 null）时：首守卫按「从外面进来」算——页面里紧挨着它的永远是页头的返回按钮；
- * 尾守卫按「从页面里出来」算——焦点从模组的 iframe 里 Tab 出来时浏览器不给 relatedTarget。
+ * 焦點落到首 / 尾守衛上時該送到哪一頭。從頁面裡出來的（Tab 越過最後一個、Shift+Tab 越過頁頭的返回按鈕）繞回
+ * 另一頭；從頁面外面進來的（原生首頁是 inert 的，只可能是 App 別處的控制元件）落在離它最近的那一頭，與沒有守衛時一樣。
+ * 來源不明（relatedTarget 為 null）時：首守衛按「從外面進來」算——頁面裡緊挨著它的永遠是頁頭的返回按鈕；
+ * 尾守衛按「從頁面裡出來」算——焦點從模組的 iframe 裡 Tab 出來時瀏覽器不給 relatedTarget。
  */
 export const resolveHomePageGuardEdge = (guard: HomePageFocusGuard, from: EventTarget | null, page: Node): HomePageFocusEdge => {
     const known = from instanceof Node;
@@ -59,8 +59,8 @@ export const resolveHomePageGuardEdge = (guard: HomePageFocusGuard, from: EventT
 };
 
 /**
- * 从页面的一头起依次试着聚焦，直到焦点真的离开守卫（focus() 没生效的元素跳过去）。返回接住焦点的元素，
- * 一个都没接住时返回 null（焦点留在守卫上，下一次 Tab 照常往前走）。
+ * 從頁面的一頭起依次試著聚焦，直到焦點真的離開守衛（focus() 沒生效的元素跳過去）。返回接住焦點的元素，
+ * 一個都沒接住時返回 null（焦點留在守衛上，下一次 Tab 照常往前走）。
  */
 export const focusHomePageEdge = (page: ParentNode, edge: HomePageFocusEdge, guard: Element): FocusTarget | null => {
     const targets = homePageFocusTargets(page);
@@ -73,23 +73,23 @@ export const focusHomePageEdge = (page: ParentNode, edge: HomePageFocusEdge, gua
     return null;
 };
 
-/** 当前焦点元素；document.activeElement 在每一层 ShadowRoot 边界上都被改成宿主元素，这里一层层钻进去。 */
+/** 當前焦點元素；document.activeElement 在每一層 ShadowRoot 邊界上都被改成宿主元素，這裡一層層鑽進去。 */
 export const deepActiveElement = (): Element | null => {
     let active = document.activeElement;
     while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
     return active;
 };
 
-/** 接管键盘的窗口（命令面板、设置等模态，见 utils/keyboardTargets 的 hasBlockingWindow）。 */
+/** 接管鍵盤的視窗（命令面板、設定等模態，見 utils/keyboardTargets 的 hasBlockingWindow）。 */
 const KEYBOARD_WINDOW_SELECTOR = '[data-folia-keyboard-window="true"]';
 
-/** 页面之外、此刻还算数的接管键盘的窗口：inert 子树里的（原生首页那一层里的集合对话框、bravais 的缝）被页面盖着，不算。 */
+/** 頁面之外、此刻還算數的接管鍵盤的視窗：inert 子樹裡的（原生首頁那一層裡的集合對話方塊、bravais 的縫）被頁面蓋著，不算。 */
 const homePageFocusBlockers = (page: Element): Element[] => [...document.querySelectorAll(KEYBOARD_WINDOW_SELECTOR)]
     .filter(element => !page.contains(element) && !element.closest('[inert]'));
 
 /**
- * 焦点算不算「没人拿着」：落在 body（或没有），或在 inert 的子树里（打开页面时原生首页整层变 inert，焦点正随它丢掉）。
- * includePage 时焦点在页面里也算（页面打开、在几个模组页之间切换时焦点在页头上）。
+ * 焦點算不算「沒人拿著」：落在 body（或沒有），或在 inert 的子樹裡（開啟頁面時原生首頁整層變 inert，焦點正隨它丟掉）。
+ * includePage 時焦點在頁面裡也算（頁面開啟、在幾個模組頁之間切換時焦點在頁頭上）。
  */
 const isHomePageFocusFree = (page: Element, includePage: boolean): boolean => {
     const active = document.activeElement;
@@ -99,15 +99,15 @@ const isHomePageFocusFree = (page: Element, includePage: boolean): boolean => {
 };
 
 /**
- * 页面打开（或换成另一个模组页）时把焦点交给页头的当前页签（focusTarget），但不抢别人的焦点：只在焦点没人拿着（见
- * isHomePageFocusFree）、并且页面之外没有别的接管键盘的窗口时才交。设置弹窗里运行模组命令打开页面时页面在弹窗后面，
- * 抢过去的话页面拦下的 Esc 关不掉弹窗，Tab 也只在看不见的页面里转。
- * 被这样的窗口挡着时等它们关掉（DOM 里摘掉，或撤掉 data-folia-keyboard-window）再看一次：焦点那时空出来就交（命令面板
- * 里点模组命令打开页面，面板淡出之后焦点才空出来）；焦点已经被用户放到别处（包括页面里）就不再等。
- * 焦点不在窗口里、也没丢（例如搜索页的输入框）时不交也不等。返回停止等待的函数（页面卸载、换页面时调用）。
+ * 頁面開啟（或換成另一個模組頁）時把焦點交給頁頭的當前頁籤（focusTarget），但不搶別人的焦點：只在焦點沒人拿著（見
+ * isHomePageFocusFree）、並且頁面之外沒有別的接管鍵盤的視窗時才交。設定彈窗裡執行模組命令開啟頁面時頁面在彈窗後面，
+ * 搶過去的話頁面攔下的 Esc 關不掉彈窗，Tab 也只在看不見的頁面裡轉。
+ * 被這樣的視窗擋著時等它們關掉（DOM 裡摘掉，或撤掉 data-folia-keyboard-window）再看一次：焦點那時空出來就交（命令面板
+ * 裡點模組命令開啟頁面，面板淡出之後焦點才空出來）；焦點已經被使用者放到別處（包括頁面裡）就不再等。
+ * 焦點不在窗口裡、也沒丟（例如搜尋頁的輸入框）時不交也不等。返回停止等待的函式（頁面解除安裝、換頁面時呼叫）。
  */
 export const claimHomePageFocus = (page: Element, focusTarget: () => HTMLElement | null): (() => void) => {
-    // 'claimed'：交了；'wait'：被窗口挡着，等；'skip'：焦点在别处，不交也不等。
+    // 'claimed'：交了；'wait'：被視窗擋著，等；'skip'：焦點在別處，不交也不等。
     const attempt = (includePage: boolean): 'claimed' | 'wait' | 'skip' => {
         if (homePageFocusBlockers(page).length > 0) return 'wait';
         if (!isHomePageFocusFree(page, includePage)) return 'skip';

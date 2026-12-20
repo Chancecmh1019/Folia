@@ -6,15 +6,15 @@ import { checkOf } from './adapter.mjs';
 import { approvedFile, checkScope, compareWithApproved, contractFile } from './contract.mjs';
 import { riskRank, sensitiveRiskOf } from './risk.mjs';
 // packages/coven/src/verify.mjs
-// 在工作 session 的 worktree 里跑契约中确定性的验收项，结果写成 JSON 交给 evaluator（evaluator 再判读代码、预览那几项）。
-// 关口的顺序由 harness 定，每次都查：
-//   clean  worktree 里没有未提交的改动
-//   D801/D804  契约批准过、批准后没被改
-//   D803  diff 没出 scope.paths（适配层账本里的文件总在范围里）
-//   D807  实际改到的路径没超出契约的风险级
-//   D841  适配层账本（Folia：Dedicatus 基线和 ESLint 抑制）没有任何一条增长
-// 前面几道关口（clean、D801、D804、D803、D807）没过就不跑工作区里的代码。确定性验收项怎么跑由适配层的 checks 定。
-// 结果：.coven/verify/<任务>-<提交前 7 位>.json，并复制一份为 <任务>-latest.json。
+// 在工作 session 的 worktree 裡跑契約中確定性的驗收項，結果寫成 JSON 交給 evaluator（evaluator 再判讀程式碼、預覽那幾項）。
+// 關口的順序由 harness 定，每次都查：
+//   clean  worktree 裡沒有未提交的改動
+//   D801/D804  契約批准過、批准後沒被改
+//   D803  diff 沒出 scope.paths（適配層賬本里的檔案總在範圍裡）
+//   D807  實際改到的路徑沒超出契約的風險級
+//   D841  適配層賬本（Folia：Dedicatus 基線和 ESLint 抑制）沒有任何一條增長
+// 前面幾道關口（clean、D801、D804、D803、D807）沒過就不跑工作區裡的程式碼。確定性驗收項怎麼跑由適配層的 checks 定。
+// 結果：.coven/verify/<任務>-<提交前 7 位>.json，並複製一份為 <任務>-latest.json。
 
 export const usage = () => [
     'coven verify --task <任务> --worktree <工作 worktree 的路径> [--base <分支>]',
@@ -26,7 +26,7 @@ export const usage = () => [
 const TIMEOUT_MS = 15 * 60_000;
 const GATES = ['clean', 'D801', 'D804', 'D803', 'D807'];
 
-/** 解析 `git diff --name-status -M`：改名记新旧两个路径。 */
+/** 解析 `git diff --name-status -M`：改名記新舊兩個路徑。 */
 export function parseNameStatus(text) {
     return text.split('\n').filter(Boolean).map(line => {
         const [status, first, second] = line.split('\t');
@@ -34,7 +34,7 @@ export function parseNameStatus(text) {
     });
 }
 
-/** 在 worktree 里跑一条命令；环境变量里不带 GitHub 令牌。 */
+/** 在 worktree 裡跑一條命令；環境變數裡不帶 GitHub 令牌。 */
 export function runCommand(cwd, command, args, env = {}) {
     const started = Date.now();
     const result = spawnSync(command, args, { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, timeout: TIMEOUT_MS, env: { ...withoutTokens(), ...env } });
@@ -42,14 +42,14 @@ export function runCommand(cwd, command, args, env = {}) {
     return { ok: result.status === 0, status: result.status, seconds: Math.round((Date.now() - started) / 1000), output, timedOut: result.error?.code === 'ETIMEDOUT' };
 }
 
-/** 某个提交里某个文件的内容；没有这个文件返回 null。 */
+/** 某個提交裡某個檔案的內容；沒有這個檔案返回 null。 */
 export function readAt(cwd, ref, file) {
     const result = spawnSync('git', ['show', `${ref}:${file}`], { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
     return result.status === 0 ? result.stdout : null;
 }
 
 /**
- * 跑完全部关口和确定性验收项（不写文件）。
+ * 跑完全部關口和確定性驗收項（不寫檔案）。
  * @param {{ root: string, config: any, adapter: any }} host
  * @param {{ taskId: string, worktree: string, base: string, contract: any, approved: any|null }} input
  */
@@ -69,14 +69,14 @@ export function verifyTask(host, { taskId, worktree, base, contract, approved })
     }
 
     const mergeBase = git(worktree, ['merge-base', base, 'HEAD']).trim();
-    // core.quotePath=false：中文路径不加引号转义，否则会被误报出范围
+    // core.quotePath=false：中文路徑不加引號轉義，否則會被誤報出範圍
     const changed = parseNameStatus(git(worktree, ['-c', 'core.quotePath=false', 'diff', '--name-status', '-M', mergeBase, 'HEAD']));
     const ledgerFiles = adapter.ledger.files;
     const outside = checkScope(changed, contract.scope.paths, ledgerFiles);
     add('D803', 'scope', outside.length === 0, outside.length === 0 ? `改了 ${changed.length} 个文件，都在范围内` : outside.map(problem => problem.message).join('；'));
 
-    // 实际改到的路径也算一次风险：scope 是新目录时，契约批准时看不到将来新建的文件（比如新平台的 *Provider.ts）。
-    // 账本文件由 D841 单独把关，不算进来（Folia 的基线文件在 dev/dedicatus/ 下，按路径会算成 R4）。
+    // 實際改到的路徑也算一次風險：scope 是新目錄時，契約批准時看不到將來新建的檔案（比如新平臺的 *Provider.ts）。
+    // 賬本檔案由 D841 單獨把關，不算進來（Folia 的基線檔案在 dev/dedicatus/ 下，按路徑會算成 R4）。
     const touchedPaths = [...new Set(changed.flatMap(entry => [entry.oldPath, entry.path]).filter(file => file && !ledgerFiles.includes(file)))];
     const touched = sensitiveRiskOf(touchedPaths, config.risk);
     const tooRisky = touched.risk && riskRank(touched.risk) > riskRank(contract.risk);
@@ -91,7 +91,7 @@ export function verifyTask(host, { taskId, worktree, base, contract, approved })
     });
     add('D841', 'ledger', growth.length === 0, growth.length === 0 ? '账本没有增长' : `账本增长了：${growth.slice(0, 10).join('；')}`);
 
-    // 准备 worktree 时的情况（Folia：云端装不上的包），只记下来，不判过不过
+    // 準備 worktree 時的情況（Folia：雲端裝不上的包），只記下來，不判過不過
     for (const note of adapter.worktree.inspect?.(worktree) ?? []) add('setup', 'worktree', true, note);
 
     const gate = checks.filter(check => GATES.includes(check.id) && !check.ok).map(check => check.id);
@@ -116,7 +116,7 @@ export function verifyTask(host, { taskId, worktree, base, contract, approved })
             run: (command, args, env) => runCommand(worktree, command, args, env),
             readAt: (ref, file) => readAt(worktree, ref, file),
         });
-        // 适配层的检查返回格式不对就按没过算，不要让后面的打印和 PR 正文出错
+        // 適配層的檢查返回格式不對就按沒過算，不要讓後面的列印和 PR 正文出錯
         const wellFormed = typeof result?.ok === 'boolean' && typeof result.summary === 'string';
         const ok = wellFormed && result.ok;
         criteria[criterion.id] = ok;

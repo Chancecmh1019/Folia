@@ -3,15 +3,15 @@ import { createLyricPrematchStore, LYRIC_PREMATCH_TTL_MS, type LyricPrematchStor
 import { explore, type FormalAction } from './explorer';
 
 // test/formal/lyricPrematch.model.test.ts
-// 下一首歌词预匹配的内存结果（src/services/lyricPrematch.ts）的有界穷举模型：同一首歌，两组输入（x、y：标签或歌词设置变了），
-// 预取发起预匹配、播放来取（take）、每个请求命中、没找到（miss）或失败、预取放掉不再是下一首的（retain 空 / 留着这首）、时间过了
-// 有效期，这些动作的所有交错。
-// 要保证的是：播放来取时，同一组输入的预匹配在跑或新鲜就不另发请求，否则只发自己的一个；预取在同一组输入在跑或新鲜时、或播放
-// 正占着这首时不另发；播放拿到的结果总是同一组输入的；过期的、失败的、没找到的、输入不同的预匹配不交给播放（没找到的由播放自己再问）；
-// 放掉之后只剩播放占着的，留着这首时什么都不动；放着不管（请求都命中、都没找到或都失败）时每次播放都有了结果（失败的只在它自己那次
-// 请求失败时报错），不会一直等。
+// 下一首歌詞預匹配的記憶體結果（src/services/lyricPrematch.ts）的有界窮舉模型：同一首歌，兩組輸入（x、y：標籤或歌詞設定變了），
+// 預取發起預匹配、播放來取（take）、每個請求命中、沒找到（miss）或失敗、預取放掉不再是下一首的（retain 空 / 留著這首）、時間過了
+// 有效期，這些動作的所有交錯。
+// 要保證的是：播放來取時，同一組輸入的預匹配在跑或新鮮就不另發請求，否則只發自己的一個；預取在同一組輸入在跑或新鮮時、或播放
+// 正佔著這首時不另發；播放拿到的結果總是同一組輸入的；過期的、失敗的、沒找到的、輸入不同的預匹配不交給播放（沒找到的由播放自己再問）；
+// 放掉之後只剩播放佔著的，留著這首時什麼都不動；放著不管（請求都命中、都沒找到或都失敗）時每次播放都有了結果（失敗的只在它自己那次
+// 請求失敗時報錯），不會一直等。
 //
-// 请求换成替身：发起时记下来（谁发的、哪组输入），由动作来了结。同时在跑的请求最多 3 个、在等的播放最多 2 个，状态才走得完。
+// 請求換成替身：發起時記下來（誰發的、哪組輸入），由動作來了結。同時在跑的請求最多 3 個、在等的播放最多 2 個，狀態才走得完。
 
 type Fingerprint = 'x' | 'y';
 const KEY = 'local:b';
@@ -36,7 +36,7 @@ interface System {
     now: number;
     runs: Run[];
     plays: Play[];
-    /** 这一步里发起的请求、了结的播放。 */
+    /** 這一步裡發起的請求、了結的播放。 */
     startedNow: Array<Pick<Run, 'origin' | 'fingerprint'>>;
     settledNow: Play[];
     drained?: boolean;
@@ -132,7 +132,7 @@ const usableFor = (entry: Observed['entry'], fingerprint: string) => (
     entry !== null && entry.fingerprint === fingerprint && entry.state !== 'rejected' && !entry.stale
 );
 
-/** 放着不管：在跑的请求一个个以同一种结果了结，直到没有在跑的。 */
+/** 放著不管：在跑的請求一個個以同一種結果了結，直到沒有在跑的。 */
 const drain = (outcome: Outcome) => async (system: System) => {
     for (let guard = 0; guard < 20; guard += 1) {
         const run = system.runs[0];
@@ -156,7 +156,7 @@ describe('formal: lyric prematch', () => {
             invariants: {
                 '在等的播放都有一个能等到的请求：占着这首的结果还在跑': ({ entry, plays, runs }) => {
                     if (plays.length === 0) return null;
-                    // 播放在等它自己的或加入的那次请求：那次一定还在跑（成了或败了，播放就了结或改问自己的）。
+                    // 播放在等它自己的或加入的那次請求：那次一定還在跑（成了或敗了，播放就了結或改問自己的）。
                     return runs.length > 0 ? null : `${plays.length} 个播放在等，却没有在跑的请求（${JSON.stringify(entry)}）`;
                 },
             },

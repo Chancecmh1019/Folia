@@ -1,19 +1,19 @@
 import type { MetaphorMeasure } from './metaphorLayout';
 
 // src/components/visualizer/metaphor/metaphorGlyphs.ts
-// 隐喻的字形来源：每个字在 2D 画布上画一次，取它的透明度做两遍模糊，存成一格两个通道——
-// 紧的（轻微模糊：放大后切阈值，边缘仍然是干净的，和 SDF 一个道理，所以大特写不用更大的贴图）
-// 和宽的（大模糊：字周围的一团，开唱时字从这一团里凝出来，也让字和旁边的融球连得上）。
-// 笔画密的字（汉字、假名、谚文）用轻一档的字重画、宽的那团也淡一些：墨是切阈值切出来的，本来就比字形胖一圈，
-// 粗体的密字一胖笔画就糊到一起，读不出来。
-// 注记（线稿上的公式和标签）是另一种字体：衬线的斜体，像手边的演算纸。要它的字时在字前面加 METAPHOR_NOTE_PREFIX。
-// 模糊自己算（三遍盒式模糊），不用 ctx.filter：WebKit 没有它。一句的字拼成一张图集（buildMetaphorAtlas）。
+// 隱喻的字形來源：每個字在 2D 畫布上畫一次，取它的透明度做兩遍模糊，存成一格兩個通道——
+// 緊的（輕微模糊：放大後切閾值，邊緣仍然是乾淨的，和 SDF 一個道理，所以大特寫不用更大的貼圖）
+// 和寬的（大模糊：字周圍的一團，開唱時字從這一團裡凝出來，也讓字和旁邊的融球連得上）。
+// 筆畫密的字（漢字、假名、諺文）用輕一檔的字重畫、寬的那團也淡一些：墨是切閾值切出來的，本來就比字形胖一圈，
+// 粗體的密字一胖筆畫就糊到一起，讀不出來。
+// 註記（線稿上的公式和標籤）是另一種字型：襯線的斜體，像手邊的演算紙。要它的字時在字前面加 METAPHOR_NOTE_PREFIX。
+// 模糊自己算（三遍盒式模糊），不用 ctx.filter：WebKit 沒有它。一句的字拼成一張圖集（buildMetaphorAtlas）。
 
-/** 字高在格子里占多少像素、四周留多少（宽模糊要的地方）、一格多大。 */
+/** 字高在格子裡佔多少畫素、四周留多少（寬模糊要的地方）、一格多大。 */
 export const METAPHOR_GLYPH_EM = 72;
 const PAD = 28;
 export const METAPHOR_GLYPH_CELL = METAPHOR_GLYPH_EM + PAD * 2;
-/** 一格在世界里的边长：字高的多少倍。 */
+/** 一格在世界裡的邊長：字高的多少倍。 */
 export const METAPHOR_GLYPH_WORLD = METAPHOR_GLYPH_CELL / METAPHOR_GLYPH_EM;
 
 const CELL = METAPHOR_GLYPH_CELL;
@@ -21,17 +21,17 @@ const BASELINE = 0.86;
 const TIGHT_RADIUS = 1;
 const WIDE_RADIUS = 6;
 const WIDE_GAIN = 1.5;
-/** 笔画密的字：字重最多到这一档，宽通道乘这么多。 */
+/** 筆畫密的字：字重最多到這一檔，寬通道乘這麼多。 */
 const DENSE_WEIGHT = 500;
 const DENSE_WIDE = 0.6;
 const DENSE_CHAR = /[\u2E80-\u2FDF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]/u;
 const CACHE_LIMIT = 400;
-/** 字前面带这个就是注记的字。 */
+/** 字前面帶這個就是註記的字。 */
 export const METAPHOR_NOTE_PREFIX = '\u0001';
 const NOTE_FONT = `italic 500 ${METAPHOR_GLYPH_EM}px "Cambria Math", "STIX Two Math", Cambria, Georgia, "Times New Roman", serif`;
 const ATLAS_COLUMNS = 8;
 
-/** 一个方向上的盒式模糊（滑动窗口求和，边界外当 0）。 */
+/** 一個方向上的盒式模糊（滑動視窗求和，邊界外當 0）。 */
 const blurLines = (source: Float32Array, target: Float32Array, radius: number, step: number, lineStep: number) => {
     const window = radius * 2 + 1;
     for (let line = 0; line < CELL; line += 1) {
@@ -48,7 +48,7 @@ const blurLines = (source: Float32Array, target: Float32Array, radius: number, s
     }
 };
 
-/** 三遍盒式模糊，近似高斯；结果留在 buffer 里，scratch 是工作区。 */
+/** 三遍盒式模糊，近似高斯；結果留在 buffer 裡，scratch 是工作區。 */
 const blur = (buffer: Float32Array, scratch: Float32Array, radius: number) => {
     for (let pass = 0; pass < 3; pass += 1) {
         blurLines(buffer, scratch, radius, 1, CELL);
@@ -60,7 +60,7 @@ export interface MetaphorAtlas {
     data: Uint8Array<ArrayBuffer>;
     width: number;
     height: number;
-    /** 每个字在图集里的那一格：左、上、右、下（0..1，上是数据的第一行）。 */
+    /** 每個字在圖集裡的那一格：左、上、右、下（0..1，上是資料的第一行）。 */
     rects: Map<string, [number, number, number, number]>;
 }
 
@@ -84,7 +84,7 @@ export class MetaphorGlyphSource {
         this.setFont(stack, weight);
     }
 
-    /** 换字体或字重：变了返回 true，缓存作废。 */
+    /** 換字型或字重：變了返回 true，快取作廢。 */
     setFont(stack: string, weight: number): boolean {
         const font = `${weight} ${METAPHOR_GLYPH_EM}px ${stack}`;
         if (font === this.font) return false;
@@ -99,7 +99,7 @@ export class MetaphorGlyphSource {
         this.advances.clear();
     }
 
-    /** 主题字体加载好了没有（没好时画的是回退字体）。 */
+    /** 主題字型載入好了沒有（沒好時畫的是回退字型）。 */
     fontReady(): boolean {
         try {
             return document.fonts.check(this.font);
@@ -108,10 +108,10 @@ export class MetaphorGlyphSource {
         }
     }
 
-    /** 一个字的步进宽度，字高的倍数。 */
+    /** 一個字的步進寬度，字高的倍數。 */
     readonly measure: MetaphorMeasure = char => this.advance(char, char, this.font);
 
-    /** 注记的一个字的步进宽度。 */
+    /** 註記的一個字的步進寬度。 */
     readonly measureNote: MetaphorMeasure = char => this.advance(METAPHOR_NOTE_PREFIX + char, char, NOTE_FONT);
 
     private advance(key: string, char: string, font: string) {
@@ -125,7 +125,7 @@ export class MetaphorGlyphSource {
         return advance;
     }
 
-    /** 一个字的一格：CELL × CELL，每像素两个字节（紧、宽）。key 是字本身，或者 METAPHOR_NOTE_PREFIX 加字。 */
+    /** 一個字的一格：CELL × CELL，每畫素兩個位元組（緊、寬）。key 是字本身，或者 METAPHOR_NOTE_PREFIX 加字。 */
     cell(key: string): Uint8Array {
         const cached = this.cells.get(key);
         if (cached) return cached;
@@ -158,7 +158,7 @@ export class MetaphorGlyphSource {
     }
 }
 
-/** 把几个字的格子拼成一张 RGBA 图集（R 紧、G 宽）；同一个字只占一格。 */
+/** 把幾個字的格子拼成一張 RGBA 圖集（R 緊、G 寬）；同一個字只佔一格。 */
 export const buildMetaphorAtlas = (source: MetaphorGlyphSource, chars: readonly string[]): MetaphorAtlas => {
     const unique = Array.from(new Set(chars));
     const columns = Math.max(1, Math.min(ATLAS_COLUMNS, unique.length));

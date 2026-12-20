@@ -151,8 +151,8 @@ export const resolveLucideIcon = (name: string | null | undefined): LucideIcon |
  * or null when it is unknown or not loaded yet. For canvas / Pixi renderers that draw the shapes
  * themselves (lumiere's line art, hanabi's icon stickers).
  *
- * 取 lucide-react 图标组件里的 IconNode：组件是 forwardRef，它的 render 只是
- * createElement(Icon, { iconNode, ... })（1.48 起是 { icon: { node, ... } }），不跑 hooks，直接调用即可拿到节点数据，
+ * 取 lucide-react 圖示元件裡的 IconNode：元件是 forwardRef，它的 render 只是
+ * createElement(Icon, { iconNode, ... })（1.48 起是 { icon: { node, ... } }），不跑 hooks，直接呼叫即可拿到節點資料，
  * 不必渲染 SVG 再解析。
  */
 export const resolveLucideIconNode = (name: string | null | undefined): IconNode | null => {

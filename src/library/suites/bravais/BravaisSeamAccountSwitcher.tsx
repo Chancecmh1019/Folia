@@ -5,16 +5,16 @@ import BravaisProviderAvatar from './BravaisProviderAvatar';
 import './bravaisAccount.css';
 
 // src/library/suites/bravais/BravaisSeamAccountSwitcher.tsx
-// 首页在线页签窄缝里的账户入口，和 grid 主页右下角的切换器（SwitcherPill）一样：一个按钮，点了打开共用的登录窗口。
-// 已登录时按钮是头像 + 昵称，窗口开在正在用的平台上；无需登录的平台是记号 + 平台名；没有人登录时是连接图标 +
-// 「连接在线平台」，窗口不替用的人选平台。换平台、登录、退出登录都在那个窗口里（平台再多也只是窗口左边那一列长一些）。
-// 平台名与账户状态进 aria-label / title。书脊上只留一个图标按钮，点它也直接打开窗口。
-// data-bravais-account：已登录 signed-in，未登录 guest，正在确认 checking。
+// 首頁線上頁籤窄縫裡的賬戶入口，和 grid 主頁右下角的切換器（SwitcherPill）一樣：一個按鈕，點了開啟共用的登入視窗。
+// 已登入時按鈕是頭像 + 暱稱，視窗開在正在用的平臺上；無需登入的平臺是記號 + 平臺名；沒有人登入時是連線圖示 +
+// 「連線線上平臺」，視窗不替用的人選平臺。換平臺、登入、退出登入都在那個窗口裡（平臺再多也只是視窗左邊那一列長一些）。
+// 平臺名與賬戶狀態進 aria-label / title。書脊上只留一個圖示按鈕，點它也直接開啟視窗。
+// data-bravais-account：已登入 signed-in，未登入 guest，正在確認 checking。
 
 const BravaisSeamAccountSwitcher: React.FC<{
     account: BravaisHomeAccount;
     compact: boolean;
-    /** 横的首页窄缝的测量副本：同样的尺寸，不带按钮、data 属性与可访问名（BravaisSeamHomeRow 量宽度用）。 */
+    /** 橫的首頁窄縫的測量副本：同樣的尺寸，不帶按鈕、data 屬性與可訪問名（BravaisSeamHomeRow 量寬度用）。 */
     measure?: boolean;
 }> = ({ account, compact, measure = false }) => {
     const status = [account.providerLabel, account.detail].filter(Boolean).join(' · ');
@@ -25,7 +25,7 @@ const BravaisSeamAccountSwitcher: React.FC<{
     const open = (event: React.MouseEvent<HTMLButtonElement>) => account.onOpen(event.currentTarget);
 
     if (measure) {
-        // 头像 / 徽章 / 连接图标都是同一个尺寸的圆，占位 span 就够量宽度。
+        // 頭像 / 徽章 / 連線圖示都是同一個尺寸的圓，佔位 span 就夠量寬度。
         return compact ? (
             <span className="bravais-account-switcher is-compact">
                 <span className="bravais-seam-icon bravais-account-spine"><span className="bravais-account-avatar" /></span>

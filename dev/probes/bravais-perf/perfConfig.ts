@@ -1,26 +1,26 @@
 import type { LumiereRenderQuality, VisualizerFrameRate } from '../../../src/types';
 
 // dev/probes/bravais-perf/perfConfig.ts
-// bravais 性能探针的参数与任务矩阵（纯函数，不碰 DOM）：URL 参数 / window.__bravaisPerfProbe.run() 的请求 → 一串按顺序跑的
-// 任务（条目数 × 场景 × 透光档 × 每块窗数 × 缝 blur × 重复）。每轮重复把档位顺序轮换一格，减少预热 / 温度带来的系统性偏差。
+// bravais 效能探針的引數與任務矩陣（純函式，不碰 DOM）：URL 引數 / window.__bravaisPerfProbe.run() 的請求 → 一串按順序跑的
+// 任務（條目數 × 場景 × 透光檔 × 每塊窗數 × 縫 blur × 重複）。每輪重複把檔位順序輪換一格，減少預熱 / 溫度帶來的系統性偏差。
 
 /**
- * 运动场景：
- * - idle：静止；
- * - pan：大范围往返拖动（经真实的滚轮处理，x 一个来回约 ±2.2 屏、y 两个来回约 ±1.6 屏，跨过大量块边界，会重新裁剪）；
- * - drift：小范围拖动（±110 / ±70px，停在已裁剪的范围里：块底板随世界层平移，不重画底板、不重渲染磁贴的护栏）；
- * - flip：整面翻牌（每 1.5s 进出一次有限态过滤，从缝的两侧边缘翻）；
- * - expand：连续聚焦放大（每 0.9s 点另一个块里的一张，新旧两块同时让位重排）；
- * - tab：首页整墙出场 / 入场（每 1.3s 换一次页签）。
- * tab 用首页层（卡片），其余用集合层（曲目），与真实应用里各自出现的地方一致。
+ * 運動場景：
+ * - idle：靜止；
+ * - pan：大範圍往返拖動（經真實的滾輪處理，x 一個來回約 ±2.2 屏、y 兩個來回約 ±1.6 屏，跨過大量塊邊界，會重新裁剪）；
+ * - drift：小範圍拖動（±110 / ±70px，停在已裁剪的範圍裡：塊底板隨世界層平移，不重畫底板、不重渲染磁貼的護欄）；
+ * - flip：整面翻牌（每 1.5s 進出一次有限態過濾，從縫的兩側邊緣翻）；
+ * - expand：連續聚焦放大（每 0.9s 點另一個塊裡的一張，新舊兩塊同時讓位重排）；
+ * - tab：首頁整牆出場 / 入場（每 1.3s 換一次頁籤）。
+ * tab 用首頁層（卡片），其餘用集合層（曲目），與真實應用裡各自出現的地方一致。
  */
 export type PerfScenario = 'idle' | 'pan' | 'drift' | 'flip' | 'expand' | 'tab';
 export const PERF_SCENARIOS: readonly PerfScenario[] = ['idle', 'pan', 'drift', 'flip', 'expand', 'tab'];
 export const DEFAULT_PERF_SCENARIOS: readonly PerfScenario[] = ['idle', 'pan', 'flip', 'expand', 'tab'];
 
 /**
- * 透光档：solid / partial / clear 是 bravais 的三档；solid-keep 是对照组——实色档但 visualizer 仍挂着（今天 App 在实色档
- * 首页卸载 visualizer，这一组量的是「不卸载」要多付多少）。solid 照真实应用：stage 报遮挡后探针卸载 visualizer。
+ * 透光檔：solid / partial / clear 是 bravais 的三檔；solid-keep 是對照組——實色檔但 visualizer 仍掛著（今天 App 在實色檔
+ * 首頁解除安裝 visualizer，這一組量的是「不解除安裝」要多付多少）。solid 照真實應用：stage 報遮擋後探針解除安裝 visualizer。
  */
 export type PerfLook = 'solid' | 'solid-keep' | 'partial' | 'clear';
 export const PERF_LOOKS: readonly PerfLook[] = ['solid', 'solid-keep', 'partial', 'clear'];
@@ -28,17 +28,17 @@ export const PERF_LOOKS: readonly PerfLook[] = ['solid', 'solid-keep', 'partial'
 export type PerfJob = {
     items: number;
     look: PerfLook;
-    /** 部分透明的每块窗数（1–6）；其他档为 0。 */
+    /** 部分透明的每塊窗數（1–6）；其他檔為 0。 */
     windows: number;
     scenario: PerfScenario;
-    /** 透明档下缝的纸条是否 backdrop blur（与 bravais.css 的 has-seam-blur 同一条规则，见 probe.css）。 */
+    /** 透明檔下縫的紙條是否 backdrop blur（與 bravais.css 的 has-seam-blur 同一條規則，見 probe.css）。 */
     seamBlur: boolean;
-    /** 墙下面挂的 visualizer：'none' 或一个 visualizer 模式（默认绘光）。 */
+    /** 牆下面掛的 visualizer：'none' 或一個 visualizer 模式（預設繪光）。 */
     visualizer: string;
     quality: LumiereRenderQuality;
-    /** visualizer 是否渲染歌词文字。真实首页不渲染（useVisualizerRendererModel 的 showText 只在播放页为真），默认 false。 */
+    /** visualizer 是否渲染歌詞文字。真實首頁不渲染（useVisualizerRendererModel 的 showText 只在播放頁為真），預設 false。 */
     showText: boolean;
-    /** 全局 visualizer 帧率限制（utils/frameRateLimiter，与设置「图形 → 帧率限制」同一个开关；它会限住整页的 rAF）。 */
+    /** 全域性 visualizer 幀率限制（utils/frameRateLimiter，與設定「圖形 → 幀率限制」同一個開關；它會限住整頁的 rAF）。 */
     fpsCap: VisualizerFrameRate;
     seconds: number;
     warmupMs: number;
@@ -89,7 +89,7 @@ const parseFpsCap = (value: string | null): VisualizerFrameRate | null => {
     return parsed === 60 || parsed === 90 || parsed === 120 ? parsed : null;
 };
 
-/** URL 参数 → 默认请求（缺省用内置默认）。非法值丢掉、回默认，不抛错：探针是给人手敲 URL 的。 */
+/** URL 引數 → 預設請求（預設用內建預設）。非法值丟掉、回預設，不拋錯：探針是給人手敲 URL 的。 */
 export const readPerfDefaults = (search: string): PerfDefaults => {
     const params = new URLSearchParams(search);
     const numbers = (key: string) => list(params.get(key))?.map(Number).filter(value => Number.isFinite(value) && value > 0) ?? null;
@@ -122,7 +122,7 @@ export const readPerfDefaults = (search: string): PerfDefaults => {
 
 type PerfVariant = { look: PerfLook; windows: number; seamBlur: boolean };
 
-/** 档位 × 窗数 × 缝 blur 的组合：窗数只对部分透明有意义，blur 只对透明档有意义（实色档的缝是实色纸条）。 */
+/** 檔位 × 窗數 × 縫 blur 的組合：窗數只對部分透明有意義，blur 只對透明檔有意義（實色檔的縫是實色紙條）。 */
 const expandVariants = (request: PerfDefaults): PerfVariant[] => {
     const variants: PerfVariant[] = [];
     for (const look of request.looks) {
@@ -133,7 +133,7 @@ const expandVariants = (request: PerfDefaults): PerfVariant[] => {
     return variants;
 };
 
-/** 请求 → 按顺序跑的任务。重复之间轮换档位顺序（与 latticePerformance / bravaisVeil 台架同一做法）。 */
+/** 請求 → 按順序跑的任務。重複之間輪換檔位順序（與 latticePerformance / bravaisVeil 臺架同一做法）。 */
 export const buildPerfJobs = (request: PerfDefaults): PerfJob[] => {
     const variants = expandVariants(request);
     const jobs: PerfJob[] = [];
@@ -162,12 +162,12 @@ export const buildPerfJobs = (request: PerfDefaults): PerfJob[] => {
     return jobs;
 };
 
-/** 结果表里同一组（各次重复取中位数）的键。 */
+/** 結果表裡同一組（各次重複取中位數）的鍵。 */
 export const perfGroupKey = (job: PerfJob) => (
     `${job.items}|${job.scenario}|${job.look}|${job.windows}|${job.seamBlur ? 1 : 0}`
 );
 
-/** 档位的人读名：partial·3、clear+blur。 */
+/** 檔位的人讀名：partial·3、clear+blur。 */
 export const describeLook = (job: Pick<PerfJob, 'look' | 'windows' | 'seamBlur'>) => (
     `${job.look}${job.look === 'partial' ? `·${job.windows}` : ''}${job.seamBlur ? '+blur' : ''}`
 );

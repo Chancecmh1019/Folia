@@ -5,25 +5,25 @@ import { BOARD, DOOR, FASCIA, LEVEL, STORE } from './layout';
 import { boxSpan, cylinderAt, group, mesh, roundedBox, tubeBetween } from '../../engine/geometry/shapes';
 
 // src/components/visualizer/machi/scenes/konbini/store.ts
-// 便利店 Group "Store"：地坪、实墙（外墙 + 内衬）、前右两面落地玻璃与窗框、对开自动门（两扇，会动）、
-// 屋顶与女儿墙、绕一圈的店招带（底板 + 三色条）、落水管，以及屋顶的三面广告塔骨架与射灯。
-// 招牌的字面（店招、广告塔三面）只留出位置，贴图由 konbiniSigns 挂上。
+// 便利店 Group "Store"：地坪、實牆（外牆 + 內襯）、前右兩面落地玻璃與窗框、對開自動門（兩扇，會動）、
+// 屋頂與女兒牆、繞一圈的店招帶（底板 + 三色條）、落水管，以及屋頂的三面廣告塔骨架與射燈。
+// 招牌的字面（店招、廣告塔三面）只留出位置，貼圖由 konbiniSigns 掛上。
 
 export interface KonbiniStoreParts {
     group: THREE.Group;
-    /** 两扇门：x 方向滑开；closedX 是关着时的中心。 */
+    /** 兩扇門：x 方向滑開；closedX 是關著時的中心。 */
     doorPanels: { object: THREE.Object3D; closedX: number; direction: -1 | 1 }[];
-    /** 广告塔三面的放置（面中心、朝向），招牌模块按它挂字面。 */
+    /** 廣告塔三面的放置（面中心、朝向），招牌模組按它掛字面。 */
     boardFaces: { position: THREE.Vector3; rotationY: number }[];
-    /** 店招的两块面：前面、右面（中心、朝向、宽高）。 */
+    /** 店招的兩塊面：前面、右面（中心、朝向、寬高）。 */
     fasciaFaces: { position: THREE.Vector3; rotationY: number; width: number; height: number }[];
-    /** 广告塔顶盖：中心、三角形（形状坐标 = (x - cx, -(z - cz))）、顶面高度。招牌模块在上面画屋顶 logo。 */
+    /** 廣告塔頂蓋：中心、三角形（形狀座標 = (x - cx, -(z - cz))）、頂面高度。招牌模組在上面畫屋頂 logo。 */
     boardLid: { center: THREE.Vector3; shape: THREE.Vector2[]; topY: number };
 }
 
 const { x0, x1, z0, z1, wall } = STORE;
 
-/** 地坪与实墙（外墙一层、内衬一层，透过玻璃看到的是内衬的颜色）。 */
+/** 地坪與實牆（外牆一層、內襯一層，透過玻璃看到的是內襯的顏色）。 */
 const buildShell = (materials: MachiMaterials) => {
     const outer = materials.toon('wall');
     const lining = materials.toon('interiorWall');
@@ -32,19 +32,19 @@ const buildShell = (materials: MachiMaterials) => {
     const h = STORE.wallHeight;
     const parts: THREE.Object3D[] = [
         boxSpan(floor, x0, x1, LEVEL.lot - 0.02, LEVEL.floor, z0, z1, { radius: 0.01, name: 'Floor' }),
-        // 后墙、左墙、右面后段实墙、前面左端墙垛。
+        // 後牆、左牆、右面後段實牆、前面左端牆垛。
         boxSpan(outer, x0, x1, LEVEL.floor, h, z0, z0 + wall, { name: 'Wall/back' }),
         boxSpan(outer, x0, x0 + wall, LEVEL.floor, h, z0, z1, { name: 'Wall/left' }),
         boxSpan(outer, x1 - wall, x1, LEVEL.floor, h, z0, STORE.rightGlassEnd, { name: 'Wall/rightSolid' }),
         boxSpan(outer, x0, STORE.frontPillarEnd, LEVEL.floor, h, z1 - wall, z1, { name: 'Wall/frontPillar' }),
-        // 玻璃上沿到屋顶之间的横梁（店招挂在它外面）。
+        // 玻璃上沿到屋頂之間的橫梁（店招掛在它外面）。
         boxSpan(outer, x0, x1, STORE.glassTop, h, z1 - wall, z1, { name: 'Wall/frontTransom' }),
         boxSpan(outer, x1 - wall, x1, STORE.glassTop, h, STORE.rightGlassEnd, z1, { name: 'Wall/rightTransom' }),
-        // 内衬：比外墙薄一点，往里退。
+        // 內襯：比外牆薄一點，往裡退。
         boxSpan(lining, x0 + wall, x1 - wall, LEVEL.floor, h - 0.05, z0 + wall, z0 + wall + 0.02, { radius: 0.005, name: 'Lining/back' }),
         boxSpan(lining, x0 + wall, x0 + wall + 0.02, LEVEL.floor, h - 0.05, z0 + wall, z1 - wall, { radius: 0.005, name: 'Lining/left' }),
         boxSpan(lining, x1 - wall - 0.02, x1 - wall, LEVEL.floor, h - 0.05, z0 + wall, STORE.rightGlassEnd, { radius: 0.005, name: 'Lining/right' }),
-        // 转角立柱与玻璃下沿的踢脚。
+        // 轉角立柱與玻璃下沿的踢腳。
         boxSpan(frame, x1 - 0.12, x1, LEVEL.floor, STORE.glassTop, z1 - 0.12, z1, { radius: 0.015, name: 'CornerPost' }),
         boxSpan(frame, STORE.frontPillarEnd, x1, LEVEL.floor, STORE.glassBottom, z1 - 0.1, z1, { radius: 0.01, name: 'Kick/front' }),
         boxSpan(frame, x1 - 0.1, x1, LEVEL.floor, STORE.glassBottom, STORE.rightGlassEnd, z1, { radius: 0.01, name: 'Kick/right' }),
@@ -54,7 +54,7 @@ const buildShell = (materials: MachiMaterials) => {
     return group('Store/Shell', ...parts);
 };
 
-/** 落地玻璃：前面门两侧、右面前段；竖框约每 1.25m 一根。 */
+/** 落地玻璃：前面門兩側、右面前段；豎框約每 1.25m 一根。 */
 const buildGlazing = (materials: MachiMaterials) => {
     const glass = materials.glass;
     const frame = materials.toon('frame');
@@ -79,7 +79,7 @@ const buildGlazing = (materials: MachiMaterials) => {
             parts.push(boxSpan(frame, x - 0.03, x + 0.03, bottom, top, z1 - 0.09, z1 - 0.01, { radius: 0.01, name: 'Mullion' }));
         }
     });
-    // 只在倒影里出现的“橱窗光”：店里亮着的那一片，倒影不用再把整个店内画一遍。
+    // 只在倒影裡出現的“櫥窗光”：店裡亮著的那一片，倒影不用再把整個店內畫一遍。
     const windowGlow = materials.glow('warmWindow');
     const standIn = (width: number, x: number, z: number, rotationY: number) => {
         const plane = mesh(new THREE.PlaneGeometry(width, height * 0.92), windowGlow, { name: 'ReflectionWindow', castShadow: false, receiveShadow: false });
@@ -100,7 +100,7 @@ const buildGlazing = (materials: MachiMaterials) => {
     return group('Store/Glazing', ...parts);
 };
 
-/** 对开自动门：门框、门上感应器、两扇带框的玻璃门（各自是一个会动的 Group）。 */
+/** 對開自動門：門框、門上感應器、兩扇帶框的玻璃門（各自是一個會動的 Group）。 */
 const buildDoor = (materials: MachiMaterials) => {
     const frame = materials.toon('frame');
     const darkMetal = materials.toon('darkMetal');
@@ -113,11 +113,11 @@ const buildDoor = (materials: MachiMaterials) => {
         boxSpan(frame, DOOR.x1, DOOR.x1 + 0.08, LEVEL.floor, STORE.glassTop, z1 - 0.1, z1 + 0.08, { radius: 0.01, name: 'Jamb/right' }),
         boxSpan(frame, DOOR.x0 - 0.9, DOOR.x1 + 0.9, DOOR.height, DOOR.height + 0.16, z1 - 0.02, z1 + 0.1, { radius: 0.015, name: 'Header' }),
         boxSpan(darkMetal, mid - 0.18, mid + 0.18, DOOR.height - 0.07, DOOR.height, z1 + 0.04, z1 + 0.11, { radius: 0.012, name: 'Sensor' }),
-        // 门里门外的地垫。
+        // 門裡門外的地墊。
         boxSpan(materials.toon('rubber'), DOOR.x0 - 0.1, DOOR.x1 + 0.1, LEVEL.lot, LEVEL.lot + 0.012, z1 + 0.12, z1 + 0.85, { radius: 0.006, name: 'Mat/out' }),
         boxSpan(materials.toon('rubber'), DOOR.x0, DOOR.x1, LEVEL.floor, LEVEL.floor + 0.01, z1 - 0.9, z1 - 0.12, { radius: 0.006, name: 'Mat/in' }),
     ];
-    // 门上方的固定玻璃。
+    // 門上方的固定玻璃。
     const transom = mesh(new THREE.PlaneGeometry(DOOR.x1 - DOOR.x0, STORE.glassTop - DOOR.height - 0.16), glass, { name: 'Glass/transom', castShadow: false, receiveShadow: false });
     transom.position.set(mid, (DOOR.height + 0.16 + STORE.glassTop) / 2, z1 - 0.05);
     transom.renderOrder = 2;
@@ -146,7 +146,7 @@ const buildDoor = (materials: MachiMaterials) => {
     return { group: group('Store/Door', ...parts), panels };
 };
 
-/** 屋顶、女儿墙、落水管。 */
+/** 屋頂、女兒牆、落水管。 */
 const buildRoof = (materials: MachiMaterials) => {
     const roof = materials.toon('roof');
     const trim = materials.toon('trim');
@@ -161,7 +161,7 @@ const buildRoof = (materials: MachiMaterials) => {
         boxSpan(trim, x0 - o, x0 - o + t, top, p, z0 - o, z1 + o, { radius: 0.02, name: 'Parapet/left' }),
         boxSpan(trim, x1 + o - t, x1 + o, top, p, z0 - o, z1 + o, { radius: 0.02, name: 'Parapet/right' }),
     ];
-    // 落水管：前左角，从女儿墙下沿顺墙到地面，底部一个弯头朝外。
+    // 落水管：前左角，從女兒牆下沿順牆到地面，底部一個彎頭朝外。
     const pipe = materials.toon('metal');
     const px = x0 - 0.06;
     const pz = z1 - 0.12;
@@ -171,7 +171,7 @@ const buildRoof = (materials: MachiMaterials) => {
     return group('Store/Roof', ...parts);
 };
 
-/** 店招带：前面、右面各一块灯箱底板，上沿一条、下沿两条三色条。字面贴图另挂。 */
+/** 店招帶：前面、右面各一塊燈箱底板，上沿一條、下沿兩條三色條。字面貼圖另掛。 */
 const buildFascia = (materials: MachiMaterials) => {
     const base = materials.toon('signBase');
     const d = FASCIA.depth;
@@ -200,7 +200,7 @@ const buildFascia = (materials: MachiMaterials) => {
 
 type KonbiniMaterialRole = 'brand0' | 'brand1' | 'brand2';
 
-/** 屋顶的三面广告塔：三角柱，每面一块自发光屏幕（屏幕自己亮，不要射灯），三根立柱与斜撑、顶盖。 */
+/** 屋頂的三面廣告塔：三角柱，每面一塊自發光螢幕（螢幕自己亮，不要射燈），三根立柱與斜撐、頂蓋。 */
 const buildBoardTower = (materials: MachiMaterials) => {
     const steel = materials.toon('darkMetal');
     const trim = materials.toon('trim');
@@ -218,11 +218,11 @@ const buildBoardTower = (materials: MachiMaterials) => {
         const position = center.clone().addScaledVector(normal, inradius + 0.012);
         position.y = BOARD.y0 + H / 2;
         faces.push({ position, rotationY: a });
-        // 顶点在相邻两面法线的中间方向上。
+        // 頂點在相鄰兩面法線的中間方向上。
         const va = a + Math.PI / 3;
         vertices.push(center.clone().add(new THREE.Vector3(Math.sin(va) * circumradius, 0, Math.cos(va) * circumradius)));
     }
-    // 三块屏幕的机箱：每面一块有厚度的背板，字面贴在外侧；上下沿各一根横梁。中间是空的，从上往下看得见屋顶。
+    // 三塊螢幕的機箱：每面一塊有厚度的背板，字面貼在外側；上下沿各一根橫梁。中間是空的，從上往下看得見屋頂。
     for (let k = 0; k < 3; k += 1) {
         const a = BOARD.azimuth + (k * 2 * Math.PI) / 3;
         const normal = new THREE.Vector3(Math.sin(a), 0, Math.cos(a));
@@ -238,14 +238,14 @@ const buildBoardTower = (materials: MachiMaterials) => {
             beam.rotation.y = a;
             parts.push(beam);
         });
-        // 顶沿一条霓虹灯带（主题的霓虹色），让塔顶读作亮着的招牌，而不是一块暗的屋顶。
+        // 頂沿一條霓虹燈帶（主題的霓虹色），讓塔頂讀作亮著的招牌，而不是一塊暗的屋頂。
         const rim = mesh(roundedBox(W + 0.1, 0.04, 0.04, 0.012), materials.glow('neonRim'), { name: 'NeonRim', castShadow: false, receiveShadow: false });
         const rimCenter = center.clone().addScaledVector(normal, inradius + 0.075);
         rim.position.set(rimCenter.x, BOARD.y0 + H + 0.1, rimCenter.z);
         rim.rotation.y = a;
         parts.push(rim);
     }
-    // 顶盖：一块薄三角板盖住屏幕机箱内侧，从上往下看是一块平顶，不是空心的三角。
+    // 頂蓋：一塊薄三角板蓋住螢幕機箱內側，從上往下看是一塊平頂，不是空心的三角。
     const lidShape = new THREE.Shape();
     vertices.forEach((vertex, index) => {
         const local = vertex.clone().sub(center).multiplyScalar(1.01);
@@ -258,7 +258,7 @@ const buildBoardTower = (materials: MachiMaterials) => {
     const lid = mesh(lidGeometry, materials.toon('metal'), { name: 'Lid' });
     lid.position.set(center.x, BOARD.y0 + H + 0.08, center.z);
     parts.push(lid);
-    // 立柱：顶点处从屋顶到顶盖，加斜撑。
+    // 立柱：頂點處從屋頂到頂蓋，加斜撐。
     vertices.forEach((vertex, index) => {
         const inward = center.clone().sub(vertex).setY(0).normalize();
         const foot = vertex.clone().addScaledVector(inward, 0.18);

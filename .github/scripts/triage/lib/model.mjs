@@ -1,5 +1,5 @@
 // .github/scripts/triage/lib/model.mjs
-// 把 GitHub REST / webhook 返回的 issue、评论、时间线规整成决策层使用的精简结构。
+// 把 GitHub REST / webhook 返回的 issue、評論、時間線規整成決策層使用的精簡結構。
 
 export function normalizeIssue(raw) {
     return {
@@ -33,7 +33,7 @@ export const normalizeComment = raw => ({
 
 export const isBotLogin = login => /\[bot\]$/.test(login ?? '');
 
-// 从时间线算出与护栏有关的历史，以及哪些当前标签是 bot 打上去的。
+// 從時間線算出與護欄有關的歷史，以及哪些當前標籤是 bot 打上去的。
 export function summarizeTimeline(events, { botLogin, labels }) {
     const lastLabeler = new Map();
     let reopened = false;

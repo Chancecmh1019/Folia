@@ -19,11 +19,11 @@ import {
 } from './homeFixtureRules';
 
 // dev/probes/homeBehavior/homeLocalFixtures.ts
-// 首页探针的本地曲库种子（只在沙盒模式写 IndexedDB）：歌曲、自建歌单，以及目录树需要的导入根句柄与扫描快照。
-// 句柄只是 `{ name, kind }` 的普通对象：目录树只读句柄表的键；需要真句柄的重扫 / 导入在探针里由替身接管
-// （见 serviceStubs.ts），所以这里不必伪造 File System Access API。
+// 首頁探針的本地曲庫種子（只在沙盒模式寫 IndexedDB）：歌曲、自建歌單，以及目錄樹需要的匯入根控制程式碼與掃描快照。
+// 控制程式碼只是 `{ name, kind }` 的普通物件：目錄樹只讀控制程式碼表的鍵；需要真控制程式碼的重掃 / 匯入在探針裡由替身接管
+// （見 serviceStubs.ts），所以這裡不必偽造 File System Access API。
 
-/** 一首首页本地歌：在集合详情探针的歌上改文件夹、专辑与歌手。 */
+/** 一首首頁本地歌：在集合詳情探針的歌上改資料夾、專輯與歌手。 */
 export const makeHomeLocalSong = (rule: HomeLocalSongRule): LocalSong => {
     const base = makeLocalSong(rule.index);
     return {
@@ -50,7 +50,7 @@ const node = (relativePath: string, children: LocalLibrarySnapshotNode[] = [], i
     ...(ignored ? { ignored: true } : {}),
 });
 
-/** 两个导入根的扫描快照：Music（Alpha/Live、Beta、被忽略的 Hidden）与 Extra。 */
+/** 兩個匯入根的掃描快照：Music（Alpha/Live、Beta、被忽略的 Hidden）與 Extra。 */
 const HOME_SNAPSHOTS: LocalLibrarySnapshot[] = [
     {
         rootFolderName: 'Music',
@@ -74,7 +74,7 @@ const HOME_SNAPSHOTS: LocalLibrarySnapshot[] = [
 
 let seeding: Promise<void> | null = null;
 
-// StrictMode 下挂载 effect 会跑两遍：种子写入只做一次（同一页面内共享这个 promise），否则会建出两张同名歌单。
+// StrictMode 下掛載 effect 會跑兩遍：種子寫入只做一次（同一頁面內共享這個 promise），否則會建出兩張同名歌單。
 const seedOnce = (): Promise<void> => {
     seeding ??= (async () => {
         const stored = await getLocalSongs();
@@ -97,17 +97,17 @@ const seedOnce = (): Promise<void> => {
     return seeding;
 };
 
-/** 写入种子（可重复调用），返回存储里的曲目与歌单。 */
+/** 寫入種子（可重複呼叫），返回儲存裡的曲目與歌單。 */
 export const seedHomeLibrary = async (): Promise<{ songs: LocalSong[]; playlists: FoliaPlaylistSummary[] }> => {
     await seedOnce();
     return readHomeLibrary();
 };
 
-/** 读回沙盒里的全部本地曲目与歌单（沙盒页面里只有探针自己的数据）。 */
+/** 讀回沙盒裡的全部本地曲目與歌單（沙盒頁面裡只有探針自己的資料）。 */
 export const readHomeLibrary = async (): Promise<{ songs: LocalSong[]; playlists: FoliaPlaylistSummary[] }> => {
     const [songs, playlists] = await Promise.all([getLocalSongs(), getFoliaPlaylistSummaries()]);
     return { songs, playlists };
 };
 
-/** 文件夹导入替身写进曲库的那首歌。 */
+/** 資料夾匯入替身寫進曲庫的那首歌。 */
 export const HOME_IMPORTED_LOCAL_SONG = makeHomeLocalSong(HOME_IMPORTED_SONG);

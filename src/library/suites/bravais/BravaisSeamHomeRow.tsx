@@ -20,15 +20,15 @@ import './bravaisHome.css';
 import './bravaisSeamRow.css';
 
 // src/library/suites/bravais/BravaisSeamHomeRow.tsx
-// 信息条横向时的首页窄缝 / 首页书脊（横条，见 bravaisSeamRow.css）：一行从左到右是折叠、导航段（「书库」、横排的一级页签、
-// 扫描进度、二级切换、直达入口、管理隐藏、状态）、过滤输入位（正在输入或有过滤词时）、账户入口、工具格。书脊（compact）
-// 的导航段只有页签，末尾多一个展开。
-// 放不下时与竖的窄缝同一套退让（useBravaisSeamRowFit 按宽度量）：先藏「书库」（读屏仍读得到）→ 直达入口挪进「⋯」→
-// 账户入口只留头像 → 页签与激活的二级切换缩成一个字（bravaisSeamTabLabels，全名在 title / aria-label）→ 还放不下，
-// 导航段在里面横向滚（右边淡出提示）。
-// 控件、文案、data 属性与竖的窄缝（BravaisSeamHome）相同。
+// 資訊條橫向時的首頁窄縫 / 首頁書脊（橫條，見 bravaisSeamRow.css）：一行從左到右是摺疊、導航段（「書庫」、橫排的一級頁籤、
+// 掃描進度、二級切換、直達入口、管理隱藏、狀態）、過濾輸入位（正在輸入或有過濾詞時）、賬戶入口、工具格。書脊（compact）
+// 的導航段只有頁籤，末尾多一個展開。
+// 放不下時與豎的窄縫同一套退讓（useBravaisSeamRowFit 按寬度量）：先藏「書庫」（讀屏仍讀得到）→ 直達入口挪進「⋯」→
+// 賬戶入口只留頭像 → 頁籤與啟用的二級切換縮成一個字（bravaisSeamTabLabels，全名在 title / aria-label）→ 還放不下，
+// 導航段在裡面橫向滾（右邊淡出提示）。
+// 控制元件、文案、data 屬性與豎的窄縫（BravaisSeamHome）相同。
 
-/** 一级页签：真按钮，或测量副本（span，不可聚焦、不进无障碍树）。 */
+/** 一級頁籤：真按鈕，或測量副本（span，不可聚焦、不進無障礙樹）。 */
 const RowTabs: React.FC<{
     tabs: readonly BravaisSeamTab[];
     label: string;
@@ -80,7 +80,7 @@ const BravaisSeamHomeRow: React.FC<{
     const { seam } = layer;
     const home = seam.home;
     const tabs = seam.tabs ?? [];
-    // 书脊不画中段（二级切换、直达入口等），只排页签。
+    // 書脊不畫中段（二級切換、直達入口等），只排頁籤。
     const sections = !compact && home?.sections && home.sections.length > 0 ? home.sections : null;
     const shortcuts = home?.shortcuts && home.shortcuts.length > 0 ? home.shortcuts : null;
     const rowShortcuts = compact ? null : shortcuts;
@@ -99,11 +99,11 @@ const BravaisSeamHomeRow: React.FC<{
     const short = fit.level === 'short';
     const titled = !compact && fit.level === 'titled';
     const shortcutsInRow = hasRowJumps && fit.shortcuts;
-    // 缩减级别变了：导航段淡入新的样子，不硬切。
+    // 縮減級別變了：導航段淡入新的樣子，不硬切。
     useBravaisSeamFade(`${fit.level}|${fit.shortcuts}|${fit.accountCompact}`, navRef);
     const expand = () => setLevel('full');
 
-    /** 导航段里随级别变的那几块（测量副本用；真的那份在下面按 fit 画）。 */
+    /** 導航段裡隨級別變的那幾塊（測量副本用；真的那份在下面按 fit 畫）。 */
     const measureNav = (name: string, { title, jumps, abbreviated }: { title: boolean; jumps: boolean; abbreviated: boolean }) => (
         <div className="bravais-seam-home-row-nav" data-bravais-row-measure={name}>
             {title && !compact && <div className="bravais-seam-home-title">{seam.title}</div>}
@@ -129,7 +129,7 @@ const BravaisSeamHomeRow: React.FC<{
                 <FoldHorizontal aria-hidden />
             </button>
             <div ref={navRef} className={`bravais-seam-home-row-nav${fit.overflowing ? ' is-overflowing' : ''}`}>
-                {/* 「书库」放不下时视觉隐藏（读屏仍读得到，页签列的 aria-label 也是它）。 */}
+                {/* 「書庫」放不下時視覺隱藏（讀屏仍讀得到，頁籤列的 aria-label 也是它）。 */}
                 {!compact && (
                     <div className={`bravais-seam-home-title${titled ? '' : ' is-hidden'}`} data-bravais-home-title={titled ? 'shown' : 'hidden'}>
                         {seam.title}
@@ -200,7 +200,7 @@ const BravaisSeamHomeRow: React.FC<{
                     <Maximize2 aria-hidden />
                 </button>
             )}
-            {/* 各级导航段与两种账户入口的测量副本：绝对定位、看不见、不占位（useBravaisSeamRowFit 量它们）。 */}
+            {/* 各級導航段與兩種賬戶入口的測量副本：絕對定位、看不見、不佔位（useBravaisSeamRowFit 量它們）。 */}
             <div ref={measureRef} className="bravais-seam-home-row-measure" aria-hidden inert>
                 {measureNav('titled', { title: true, jumps: true, abbreviated: false })}
                 {measureNav('untitled', { title: false, jumps: true, abbreviated: false })}

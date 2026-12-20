@@ -4,8 +4,8 @@ import type { CollectionResource, CollectionResourceKind } from '@/library/core/
 import { createCollectionResourceRegistry } from '@/library/core/collection/resource/collectionResourceRegistry.service';
 
 // test/unit/library/core/collectionResourceRegistry.test.ts
-// 资源生命周期：StrictMode 的「挂载 → 卸载 → 挂载」不能造成重复请求；只 peek 不 retain 的实例
-// 要被回收；释放后的在线资源只在自己认可时才复用，LRU 有上限。
+// 資源生命週期：StrictMode 的「掛載 → 解除安裝 → 掛載」不能造成重複請求；只 peek 不 retain 的例項
+// 要被回收；釋放後的線上資源只在自己認可時才複用，LRU 有上限。
 
 const descriptor = { source: 'online', providerId: 'p', id: 'pl', name: 'PL', type: 'playlist' } as LibraryCollectionDescriptor;
 

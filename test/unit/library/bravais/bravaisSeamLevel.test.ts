@@ -11,8 +11,8 @@ import {
 } from '@/library/suites/bravais/bravaisSeamLevel';
 
 // test/unit/library/bravais/bravaisSeamLevel.test.ts
-// 缝的开口等级状态机（设计稿 §5）：宽屏 full / 窄屏 spine 的默认值、折叠记住折叠前的等级、跨 900px 阈值时
-// 非 hidden 的等级回到新宽度的默认值、每层每级的开口宽度与内容形态（翻转时排版宽度跟着渲染的那一套走）。
+// 縫的開口等級狀態機（設計稿 §5）：寬屏 full / 窄屏 spine 的預設值、摺疊記住摺疊前的等級、跨 900px 閾值時
+// 非 hidden 的等級回到新寬度的預設值、每層每級的開口寬度與內容形態（翻轉時排版寬度跟著渲染的那一套走）。
 
 describe('seam level', () => {
     it('defaults to the full strip on wide screens and the spine below 900px', () => {
@@ -37,7 +37,7 @@ describe('seam level', () => {
         expect(resolveSeamLevelOnResize(spine, 1280, 800)).toEqual({ level: 'spine', restoreLevel: 'spine' });
         expect(resolveSeamLevelOnResize({ level: 'full', restoreLevel: 'full' }, 1280, 800)).toEqual({ level: 'spine', restoreLevel: 'spine' });
         expect(resolveSeamLevelOnResize({ level: 'spine', restoreLevel: 'spine' }, 800, 1280)).toEqual({ level: 'full', restoreLevel: 'full' });
-        // 折叠着跨阈值：仍是折叠，恢复目标换成新宽度的默认值。
+        // 摺疊著跨閾值：仍是摺疊，恢復目標換成新寬度的預設值。
         expect(resolveSeamLevelOnResize({ level: 'hidden', restoreLevel: 'full' }, 1280, 800)).toEqual({ level: 'hidden', restoreLevel: 'spine' });
     });
 

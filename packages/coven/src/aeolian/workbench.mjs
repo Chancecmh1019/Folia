@@ -4,8 +4,8 @@ import path from 'node:path';
 import { git, tryGit } from '../common.mjs';
 import { verifyTask } from '../verify.mjs';
 // packages/coven/src/aeolian/workbench.mjs
-// 实现和 PR 评审要的本地 git 操作：每个条目一个 worktree（<workspace>/issue-<号>、pr-<号>），装依赖、提交、跑确定性验收、推送。
-// 全是确定性的代码，代理不碰：generator 只改文件，提交和推送在这里用维护者本机的 git 做。守护进程经它操作，测试换成假的。
+// 實現和 PR 評審要的本地 git 操作：每個條目一個 worktree（<workspace>/issue-<號>、pr-<號>），裝依賴、提交、跑確定性驗收、推送。
+// 全是確定性的程式碼，代理不碰：generator 只改檔案，提交和推送在這裡用維護者本機的 git 做。守護程序經它操作，測試換成假的。
 
 
 /**
@@ -25,22 +25,22 @@ export function createWorkbench({ host, aeolian, log = () => {} }) {
 
     const head = dir => git(dir, ['rev-parse', 'HEAD']).trim();
 
-    /** worktree 在不在；不在就从 ref 建一个（分离头）。 */
+    /** worktree 在不在；不在就從 ref 建一個（分離頭）。 */
     function ensureDir(dir, ref) {
         if (fs.existsSync(path.join(dir, '.git'))) return;
         fs.mkdirSync(path.dirname(dir), { recursive: true });
         git(root, ['worktree', 'add', '--detach', '--force', dir, ref]);
     }
 
-    /** 回到某个提交、切到本地分支，丢掉没提交的改动和未跟踪的文件（node_modules 这类忽略的文件留着）。 */
+    /** 回到某個提交、切到本地分支，丟掉沒提交的改動和未跟蹤的檔案（node_modules 這類忽略的檔案留著）。 */
     function checkout(dir, branch, ref) {
         git(dir, ['checkout', '--force', '-B', branch, ref]);
         git(dir, ['clean', '-fd']);
     }
 
     /**
-     * 装依赖：锁文件没变、node_modules 还在就不重装。标记放在 worktree 旁边（<workspace>/.issue-7.setup），
-     * 不放进 worktree：不然没忽略 node_modules 的仓库里它会被 git add -A 提交上去。
+     * 裝依賴：鎖檔案沒變、node_modules 還在就不重灌。標記放在 worktree 旁邊（<workspace>/.issue-7.setup），
+     * 不放進 worktree：不然沒忽略 node_modules 的儲存庫裡它會被 git add -A 提交上去。
      */
     function setup(dir) {
         const lock = path.join(dir, 'package-lock.json');
@@ -58,7 +58,7 @@ export function createWorkbench({ host, aeolian, log = () => {} }) {
         branchOf,
 
         /**
-         * issue 这条路：第一轮从 origin/<base> 新开分支，之后的轮次接着上一轮的提交（只丢掉没提交的东西）。
+         * issue 這條路：第一輪從 origin/<base> 新開分支，之後的輪次接著上一輪的提交（只丟掉沒提交的東西）。
          * @returns {{ dir: string, base: string, start: string }}
          */
         prepareIssue(item, { fresh }) {
@@ -75,16 +75,16 @@ export function createWorkbench({ host, aeolian, log = () => {} }) {
         },
 
         /**
-         * PR 这条路：取 PR 的头（refs/aeolian/pr-<号>），检出到 sha（必须是 PR 现在的头，或者之前推上去的那个）。
-         * install 为 false 时（screen）用另一个从来不装依赖的目录（<workspace>/pr-<号>-screen）：clean -fd 不清忽略的文件，
-         * 评审用的目录里还留着上一轮装好的 node_modules。fresh 为 false 时接着本地分支上一轮的提交。
+         * PR 這條路：取 PR 的頭（refs/aeolian/pr-<號>），檢出到 sha（必須是 PR 現在的頭，或者之前推上去的那個）。
+         * install 為 false 時（screen）用另一個從來不裝依賴的目錄（<workspace>/pr-<號>-screen）：clean -fd 不清忽略的檔案，
+         * 評審用的目錄裡還留著上一輪裝好的 node_modules。fresh 為 false 時接著本地分支上一輪的提交。
          * @returns {{ dir: string, base: string, start: string }}
          */
         preparePr(item, pull, { sha, install, fresh = true }) {
             fetch(`pull/${pull.number}/head:refs/aeolian/pr-${pull.number}`, pull.base);
             const dir = install ? dirOf(item) : `${dirOf(item)}-screen`;
             ensureDir(dir, sha);
-            // screen 的目录用分离头：同一个分支不能同时在两个 worktree 里检出（评审的目录占着 aeolian/pr-<号>）
+            // screen 的目錄用分離頭：同一個分支不能同時在兩個 worktree 裡檢出（評審的目錄佔著 aeolian/pr-<號>）
             if (!install) {
                 git(dir, ['checkout', '--detach', '--force', sha]);
                 git(dir, ['clean', '-fd']);
@@ -97,10 +97,10 @@ export function createWorkbench({ host, aeolian, log = () => {} }) {
             return { dir, base: `origin/${pull.base}`, start: head(dir) };
         },
 
-        /** 和基点比改到的文件（改名的新旧路径都算）。 */
+        /** 和基點比改到的檔案（改名的新舊路徑都算）。 */
         changedFiles(dir, base) {
             const mergeBase = git(dir, ['merge-base', base, 'HEAD']).trim();
-            // -z：路径原样输出（不然带引号、反斜杠、换行的文件名会被加引号转义，按路径的规则就对不上）
+            // -z：路徑原樣輸出（不然帶引號、反斜槓、換行的檔名會被加引號轉義，按路徑的規則就對不上）
             const parts = git(dir, ['diff', '-z', '--name-status', '-M', mergeBase, 'HEAD']).split('\0').filter(Boolean);
             const files = [];
             for (let index = 0; index < parts.length;) {
@@ -112,7 +112,7 @@ export function createWorkbench({ host, aeolian, log = () => {} }) {
             return [...new Set(files)];
         },
 
-        /** 仓库根目录下的条目（目录以 / 结尾）：PR 评审的契约不限路径。 */
+        /** 儲存庫根目錄下的條目（目錄以 / 結尾）：PR 評審的契約不限路徑。 */
         topLevel(dir) {
             return git(dir, ['ls-tree', 'HEAD']).split('\n').filter(Boolean).map(line => {
                 const [meta, name] = line.split('\t');
@@ -121,8 +121,8 @@ export function createWorkbench({ host, aeolian, log = () => {} }) {
         },
 
         /**
-         * generator 留下的改动提交成一个提交，返回新的头。它自己提交了（不该，但不算错）就用它的；什么都没改就报错。
-         * @param {string} start generator 开工时的头
+         * generator 留下的改動提交成一個提交，返回新的頭。它自己提交了（不該，但不算錯）就用它的；什麼都沒改就報錯。
+         * @param {string} start generator 開工時的頭
          */
         commit(dir, message, start) {
             if (!git(dir, ['status', '--porcelain']).trim()) {
@@ -136,21 +136,21 @@ export function createWorkbench({ host, aeolian, log = () => {} }) {
 
         head,
 
-        /** 回到某个提交（evaluator、reviewer 可以改文件做实验，做完丢掉）。 */
+        /** 回到某個提交（evaluator、reviewer 可以改檔案做實驗，做完丟掉）。 */
         resetTo(dir, sha) {
             git(dir, ['reset', '--hard', sha]);
             git(dir, ['clean', '-fd']);
         },
 
-        /** 确定性验收（Coven 的 verify）：契约是这次触发里 planner 给的，就当批准过。 */
+        /** 確定性驗收（Coven 的 verify）：契約是這次觸發裡 planner 給的，就當批准過。 */
         verify(item, { dir, base, contract }) {
             return verifyTask(host, { taskId: item.key, worktree: dir, base, contract, approved: { contract } });
         },
 
         /**
-         * 推送。issue 这条路推到本仓库的 aeolian/issue-<号>：远端已经是 sha 就不再推；远端有提交、又不是 Aeolian 上次推的
-         * （expected，跨触发记在账本里）就不覆盖，抛 code 为 D855 的错；
-         * PR 这条路推回 PR 的分支（fork 的推到 fork），不强推。推的是 sha（verify 通过的那个提交），不是工作区现在的头。
+         * 推送。issue 這條路推到本儲存庫的 aeolian/issue-<號>：遠端已經是 sha 就不再推；遠端有提交、又不是 Aeolian 上次推的
+         * （expected，跨觸發記在賬本里）就不覆蓋，拋 code 為 D855 的錯；
+         * PR 這條路推回 PR 的分支（fork 的推到 fork），不強推。推的是 sha（verify 通過的那個提交），不是工作區現在的頭。
          * @returns {string} 推上去的提交
          */
         push(item, { dir, sha, pull = null, expected = null }) {

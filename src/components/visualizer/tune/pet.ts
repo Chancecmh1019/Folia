@@ -85,9 +85,9 @@ export const PREFERENCES: Readonly<Partial<Record<string, Partial<Record<TrickId
 
 /**
  * Lyric keywords and the doing each brings, in simplified and traditional Chinese, Japanese, English, Vietnamese and
- * Indonesian. Words in Han match anywhere in a line, except inside the common words in `except` (时光 is not
- * light, 脑海 not the sea, 七月 not the moon); others match whole words, case aside, Han next to them included
- * (跟你说goodbye). Kana only for longer words: Japanese runs words together, and short ones turn up across word ends
+ * Indonesian. Words in Han match anywhere in a line, except inside the common words in `except` (時光 is not
+ * light, 腦海 not the sea, 七月 not the moon); others match whole words, case aside, Han next to them included
+ * (跟您說goodbye). Kana only for longer words: Japanese runs words together, and short ones turn up across word ends
  * (うみ in そうみたい, かぜ in いつかぜったい, ねこ in ねころんで, ほし in ほしい). Left out too are Vietnamese "sao"
  * and "vì sao" ("why"), Indonesian "bulan" alone ("month") and Malay "dadah" ("drug").
  */

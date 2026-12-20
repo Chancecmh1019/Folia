@@ -10,7 +10,7 @@ import { useSceneSettingsStore } from './useSceneSettingsStore';
 import { useSoundTracingStore, type SoundTracingOutput } from './useSoundTracingStore';
 
 // src/components/scenes/settings/SceneSettingsPanel.tsx
-// The layer the scene row's 「场景设置」 chip opens: the quality preset, for a scene that plays the music through
+// The layer the scene row's 「場景設定」 chip opens: the quality preset, for a scene that plays the music through
 // its speakers the sound tracing switch and headphones or speakers (shared by all scenes), the scene's own settings
 // table (drawn by the mods' shared form) and, for a scene with seat anchors, the seat map. Each change applies at once.
 

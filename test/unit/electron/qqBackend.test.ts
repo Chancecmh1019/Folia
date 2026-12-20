@@ -2,7 +2,7 @@ import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 // test/unit/electron/qqBackend.test.ts
-// QQ 后端：拉起步骤、打包缺包时的 unavailable、以及挂在包内部的诊断钩子（用假的包文件，不加载真包）。
+// QQ 後端：拉起步驟、打包缺包時的 unavailable、以及掛在包內部的診斷鉤子（用假的包檔案，不載入真包）。
 
 const { createQqBackend, describeFailureError, installQqLoginHooks } = require('../../../sources/qq/main/qqBackend.cjs') as {
     describeFailureError: (error: unknown) => { stack?: string[] };
@@ -19,7 +19,7 @@ const { createQqBackend, describeFailureError, installQqLoginHooks } = require('
 
 const PACKAGE_ROOT = '/fake/qq-music-api';
 
-/** 假的包内部文件：扫码服务实例与 logger，结构与 3.1.3 相同。 */
+/** 假的包內部檔案：掃碼服務例項與 logger，結構與 3.1.3 相同。 */
 const createFakePackage = () => {
     const service = {
         failSession: vi.fn(function failSession(this: unknown, ...args: unknown[]) {
@@ -56,7 +56,7 @@ describe('QQ login hooks', () => {
         });
         const returned = fake.service.failSession(session, error, 'session-issue');
 
-        // 透传：原方法照常执行、返回值不变、this 仍是服务实例。
+        // 透傳：原方法照常執行、返回值不變、this 仍是服務例項。
         expect(returned).toBe('original-session-result');
         expect(fake.originals.failSession).toHaveBeenCalledWith(session, error, 'session-issue');
         expect(session.state).toBe('failed');
@@ -73,7 +73,7 @@ describe('QQ login hooks', () => {
                 cause: 'keyring locked',
             }),
         })]);
-        // 只挑字段，不把 axios 错误整个序列化（请求头里有 Cookie）。
+        // 只挑欄位，不把 axios 錯誤整個序列化（請求頭裡有 Cookie）。
         expect(JSON.stringify(failures)).not.toContain('never-copied');
     });
 
@@ -183,7 +183,7 @@ describe('QQ backend lifecycle', () => {
             store: { get: () => 'ciphertext', set: vi.fn(), delete: vi.fn() },
             safeStorage: { isEncryptionAvailable: () => false },
         });
-        // 包加载时就读仓库，读不出只记一行日志（sessionState.js restore），照常监听。
+        // 包載入時就讀儲存庫，讀不出只記一行日誌（sessionState.js restore），照常監聽。
         const startServer = vi.fn(async ({ authSessionRepository: repository }: { authSessionRepository: { load: () => unknown } }) => {
             try { repository.load(); } catch { /* the package logs qq-auth.auth-session.load-failed */ }
             return { close: vi.fn() };
@@ -200,7 +200,7 @@ describe('QQ backend lifecycle', () => {
         await backend.start();
 
         expect(backend.getStatus()).toMatchObject({ status: 'running', sessionStoreUnreadable: true });
-        // 这次运行里扫码登录：仓库把读不出的那份删掉，之后问到的状态就是读得出。
+        // 這次執行裡掃碼登入：儲存庫把讀不出的那份刪掉，之後問到的狀態就是讀得出。
         try { authSessionRepository.save([{ token: 'this-run' }]); } catch { /* the package logs qq-auth.auth-session.save-failed */ }
         expect(backend.getStatus()).toMatchObject({ status: 'running', sessionStoreUnreadable: false });
     });

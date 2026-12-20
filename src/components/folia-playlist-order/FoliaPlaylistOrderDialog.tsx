@@ -26,7 +26,7 @@ interface Props {
     isDaylight: boolean;
     onClose: () => void;
     onSave: (songIds: string[]) => Promise<boolean>;
-    /** 排的是什么（缺省是歌）：排歌单本身时文案里的「歌」换成「歌单」。 */
+    /** 排的是什麼（預設是歌）：排歌單本身時文案裡的「歌」換成「歌單」。 */
     noun?: OrderNoun;
 }
 

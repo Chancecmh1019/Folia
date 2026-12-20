@@ -1,10 +1,10 @@
 // .github/scripts/triage/bin/replay.mjs
-// 本地只读回放：对历史 issue 跑一遍 triage 决策，与维护者的真实处理结果对比，用于上线前确认误关为 0。
+// 本地只讀回放：對歷史 issue 跑一遍 triage 決策，與維護者的真實處理結果對比，用於上線前確認誤關為 0。
 //
 //   node .github/scripts/triage/bin/replay.mjs --issue 514
 //   node .github/scripts/triage/bin/replay.mjs --range 440-523 [--no-llm] [--save-fixtures] [--json] [--show-comments]
 //
-// GitHub token 取 GITHUB_TOKEN，没有就用 `gh auth token`；DeepSeek key 取 DEEPSEEK_API_KEY，没有就自动 --no-llm。
+// GitHub token 取 GITHUB_TOKEN，沒有就用 `gh auth token`；DeepSeek key 取 DEEPSEEK_API_KEY，沒有就自動 --no-llm。
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -41,7 +41,7 @@ const prompts = loadPrompts(config);
 const templateLines = loadTemplateLines();
 const useLlm = !flag('--no-llm') && Boolean(process.env.DEEPSEEK_API_KEY);
 
-// 一次性拉取全部 issue，用于还原每条 issue 创建时的候选集与汇总 issue 状态。
+// 一次性拉取全部 issue，用於還原每條 issue 建立時的候選集與彙總 issue 狀態。
 const all = (await gh.paginate('/issues?state=all&sort=created&direction=asc', 5000)).filter(item => !item.pull_request);
 const byNumber = new Map(all.map(item => [item.number, item]));
 const openAt = (item, at) => Date.parse(item.created_at) < at && (!item.closed_at || Date.parse(item.closed_at) > at);
@@ -61,7 +61,7 @@ for (const number of numbers) {
         const target = byNumber.get(item.issue);
         return [item.issue, target ? { number: target.number, open: openAt(target, createdAt) } : null];
     }));
-    // 回放「刚创建时」的状态：标签只保留模板自带的，没有评论和时间线。
+    // 回放「剛建立時」的狀態：標籤只保留模板自帶的，沒有評論和時間線。
     const templateLabel = /^\s*\[bug\]/i.test(issueRaw.title) ? ['bug'] : /^\s*\[feature\]/i.test(issueRaw.title) ? ['enhancement'] : [];
     const atCreation = { ...issueRaw, state: 'open', state_reason: null, closed_at: null, labels: templateLabel.map(name => ({ name })), assignees: [], milestone: null, locked: false };
     const llmClient = useLlm ? createDeepSeek({ apiKey: process.env.DEEPSEEK_API_KEY, config }) : null;

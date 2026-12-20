@@ -13,7 +13,7 @@ import {
 } from './morphGeometry';
 
 // src/library/suites/grid/transitions/collectionMorphStore.ts
-// Shared-element「移形换影」transition state — and nothing else.
+// Shared-element「移形換影」transition state — and nothing else.
 //
 // The rectangles it hands around are measured in morphProbes.ts, and the flight
 // itself is driven by CollectionMorphOverlay. What lives here is only what has
@@ -210,11 +210,11 @@ export const useCollectionMorphStore = create<CollectionMorphState>((set, get) =
 });
 
 /**
- * 记录一次卡片点击采集，并开启观察窗口。监听器本身在 morphProbes.attachMorphCapture，
- * 由 overlay 的 effect 挂载/卸载；这里只负责「采集 + 限时丢弃」这段状态机。
+ * 記錄一次卡片點選採集，並開啟觀察視窗。監聽器本身在 morphProbes.attachMorphCapture，
+ * 由 overlay 的 effect 掛載/解除安裝；這裡只負責「採集 + 限時丟棄」這段狀態機。
  *
- * 两个字段必须在这里补齐，因为只有这个时机同时知道「点击前的导航签名」和「现在几点」：
- * 监听跑在 capture 阶段，读到的导航快照才是点击之前的状态。
+ * 兩個欄位必須在這裡補齊，因為只有這個時機同時知道「點選前的導航簽名」和「現在幾點」：
+ * 監聽跑在 capture 階段，讀到的導航快照才是點選之前的狀態。
  */
 export const reportMorphCapture = (capture: CollectionMorphCapture): void => {
     const snapshot = useCollectionNavigationStore.getState().snapshot;

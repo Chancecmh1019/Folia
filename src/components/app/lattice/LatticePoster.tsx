@@ -66,8 +66,8 @@ type LatticePosterProps = {
      */
     getExitDelay: (rect: { x: number; y: number }) => number | null;
     /**
-     * 翻牌交接（设计稿 §7「进入队列」）里这张海报的排期：hold = 侧立着等开翻；in / out = 过 delay 秒后翻进 / 翻出半圈；
-     * static = 淡入淡出交叉里进来（不跑入场）。不在交接里为 null。同一段里是同一个对象（PosterWall 缓存）。
+     * 翻牌交接（設計稿 §7「進入佇列」）裡這張海報的排期：hold = 側立著等開翻；in / out = 過 delay 秒後翻進 / 翻出半圈；
+     * static = 淡入淡出交叉裡進來（不跑入場）。不在交接裡為 null。同一段裡是同一個物件（PosterWall 快取）。
      */
     handoff: LatticePosterHandoff | null;
     expanded: boolean;
@@ -122,9 +122,9 @@ const arePosterPropsEqual = (previous: LatticePosterProps, next: LatticePosterPr
 };
 
 /**
- * 交接翻牌时的 transform：透视要放在平移之后（以海报自己的中心为视点）。Framer 自带的 transformPerspective 排在
- * 最前面，透视中心落在世界原点上，离原点远的海报侧立时会被看成一大块斜着的梯形。不转（rotateY 为 0）时原样返回
- * Framer 生成的那一串——交接以外 transform 里没有 3D 项。
+ * 交接翻牌時的 transform：透視要放在平移之後（以海報自己的中心為視點）。Framer 自帶的 transformPerspective 排在
+ * 最前面，透視中心落在世界原點上，離原點遠的海報側立時會被看成一大塊斜著的梯形。不轉（rotateY 為 0）時原樣返回
+ * Framer 生成的那一串——交接以外 transform 裡沒有 3D 項。
  */
 const handoffTransform = (transform: TransformProperties, generated: string) => {
     const rotate = transform.rotateY;
@@ -192,8 +192,8 @@ function LatticePoster({
     // Frozen at mount: the wave's own delay must not follow later camera moves.
     const landingDelay = useRef(entranceDelay).current;
     const landing = entranceDelay === null ? null : landingDelay;
-    // 翻牌交接：绕 Y 轴半圈（与资料库墙磁贴的翻牌同一种），只在交接期间带透视（handoffTransform）——交接以外 transform
-    // 里没有 3D 项，海报不会因此单独升层（见下面关于 will-change 的说明）。翻进用关键帧（从侧立的那一边转回来），按排期对象记住。
+    // 翻牌交接：繞 Y 軸半圈（與資料庫牆磁貼的翻牌同一種），只在交接期間帶透視（handoffTransform）——交接以外 transform
+    // 裡沒有 3D 項，海報不會因此單獨升層（見下面關於 will-change 的說明）。翻進用關鍵幀（從側立的那一邊轉回來），按排期物件記住。
     const flipping = handoff !== null && handoff.kind !== 'static';
     const flipRotate = useMemo(() => {
         if (!handoff || handoff.kind === 'static') return 0;
@@ -279,7 +279,7 @@ function LatticePoster({
             {...(isFlightEnd ? { [LATTICE_TILE_ATTR]: tile.id } : {})}
             initial={reducedMotion || mountsInPlace || handoff?.kind === 'static'
                 ? false
-                // 交接进来：落在原位、不透明，只是侧立着（看不见），等自己的时刻翻进来。
+                // 交接進來：落在原位、不透明，只是側立著（看不見），等自己的時刻翻進來。
                 : handoff?.kind === 'hold' || handoff?.kind === 'in'
                     ? { ...rect, opacity: 1, scale: 1, rotateY: -90 }
                 : landing === null
@@ -304,7 +304,7 @@ function LatticePoster({
             // where it stands. Nothing else here is a variant, so no label reaches the children.
             variants={LEAVING}
             custom={() => ({ y: rect.y - ENTRANCE_LIFT, delay: getExitDelay(rect) })}
-            // 交接里离开（翻完那一刻整层卸掉）：海报已经侧立，不再跑抬起的退场。
+            // 交接裡離開（翻完那一刻整層卸掉）：海報已經側立，不再跑抬起的退場。
             exit={reducedMotion || handoff !== null ? { opacity: 0, transition: { duration: 0 } } : 'leaving'}
             transition={{
                 ...baseTransition,
@@ -341,7 +341,7 @@ function LatticePoster({
                     ? String(tile.queueIndex + 1).padStart(2, '0')
                     : tile.kind === 'collection' && expanded && tile.heading ? `${tile.label} · ${tile.heading}` : tile.label}
             </span>
-            {/* 歌曲海报右上角悬停才出现的加入速记簿、收藏到歌单（显隐在 Lattice.css）。 */}
+            {/* 歌曲海報右上角懸停才出現的加入速記簿、收藏到歌單（顯隱在 Lattice.css）。 */}
             {tile.kind === 'song' && <LatticeQuickActions tile={tile} width={rect.width} expanded={expanded} />}
             {expanded && expansionSettled && isCurrent ? (
                 <Suspense fallback={<span className="lattice-poster-copy"><WallTitle title={tile.title} expanded={expanded} targetPosterWidth={rect.width} /><small>{tile.artist}</small></span>}>

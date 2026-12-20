@@ -21,7 +21,7 @@ export const lyricSegmentationCommand: CommandPaletteCommand = defineCommand({
     // No pinyin here: the build-time index derives it from the Chinese title in zh-CN.ts. No
     // keyword may be a space-separated prefix of another the user might type in full, since this
     // command takes no input of its own.
-    keywords: ['word segmentation', 'lyric segmentation', 'segment lyrics', 'word split', '歌词分词', '分词调整', '分词', '词边界', '重新分词'],
+    keywords: ['word segmentation', 'lyric segmentation', 'segment lyrics', 'word split', '歌詞分詞', '分詞調整', '分詞', '詞邊界', '重新分詞'],
     icon: WholeWord,
     surface: lyricSegmentationSurface,
     // The input doubles as the import box and as a command line for the surface's actions, so the

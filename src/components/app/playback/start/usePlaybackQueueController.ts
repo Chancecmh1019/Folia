@@ -107,9 +107,9 @@ type UsePlaybackQueueControllerParams = {
     isNowPlayingStageActive: boolean;
     shouldNavigateToPlayerOnTrackChange: boolean;
     localSongs: LocalSong[];
-    /** Folia 聚合歌单的摘要：搜索「本地」来源的歌单时从这里筛。 */
+    /** Folia 聚合歌單的摘要：搜尋「本地」來源的歌單時從這裡篩。 */
     localPlaylists: readonly FoliaPlaylistSummary[];
-    /** 曲库目录；ready 为 false 时（还没读好）本地专辑按歌曲原始标签分组。 */
+    /** 曲庫目錄；ready 為 false 時（還沒讀好）本地專輯按歌曲原始標籤分組。 */
     localLibraryCatalog: LocalLibraryDisplayCatalog & { ready?: boolean };
     userId?: MediaId;
     setLyrics: (nextLyrics: any) => void;
@@ -174,7 +174,7 @@ const UNAVAILABLE_SKIP_CONFIRM_INTERVAL_MS = 1000;
 // even when it says the same.
 let skipPromptCount = 0;
 
-// 「无法播放时自动跳过」 is read when a failure happens, not subscribed to: whether a failure stops and
+// 「無法播放時自動跳過」 is read when a failure happens, not subscribed to: whether a failure stops and
 // whether its skip is counted are decided by the same reading.
 const readAutoSkipUnplayable = () => useAudioSettingsStore.getState().autoSkipUnplayable;
 
@@ -326,7 +326,7 @@ export function usePlaybackQueueController({
     const playQueue = usePlaybackStore(state => state.playQueue);
     const playerState = usePlaybackStore(state => state.playerState);
     const isFmMode = usePlaybackStore(state => state.isFmMode);
-    // 私人 FM 的当前曲目落到队列最后两首就提前续歌，不只在「下一首」时（直接点了后面的一首也续上）。
+    // 私人 FM 的當前曲目落到佇列最後兩首就提前續歌，不只在「下一首」時（直接點了後面的一首也續上）。
     usePersonalFmLookahead(isNowPlayingStageActive);
     const searchQuery = useSearchNavigationStore(state => state.searchQuery);
     const searchSourceTab = useSearchNavigationStore(state => state.searchSourceTab);
@@ -730,7 +730,7 @@ export function usePlaybackQueueController({
         };
 
         // How a failure of this play is shown. The refusals the listener can act on (sign in, a
-        // membership, a purchase, a region) stop here; with 「无法播放时自动跳过」 on, those of only this
+        // membership, a purchase, a region) stop here; with 「無法播放時自動跳過」 on, those of only this
         // song count down like the rest, and a cancel of that count stops as they would have. The others
         // count down to the next playable song, or, where there is none or the skips are used up, say what
         // happened, with a retry where asking again may help. The buttons call the newest playSong (the
@@ -1240,8 +1240,8 @@ export function usePlaybackQueueController({
         void playSong(firstPlayableSong, retainedSongs, false);
     }, [getPlayableOnlineQueue, playSong, setStatusMsg, t]);
 
-    // 随机播放（合集、歌手热门的「随机播放」）：整批打乱后再从头播，第一首也是随机的。「一轮不重复」开着时按轮洗
-    // （同一批歌接着上一轮，没听过的在前），并记下这一轮。
+    // 隨機播放（合集、歌手熱門的「隨機播放」）：整批打亂後再從頭播，第一首也是隨機的。「一輪不重複」開著時按輪洗
+    // （同一批歌接著上一輪，沒聽過的在前），並記下這一輪。
     const playOnlineQueueShuffled = useCallback((songs: SongResult[]) => {
         const retainedSongs = getPlayableOnlineQueue(songs);
         const shuffledSongs = useAudioSettingsStore.getState().shuffleRoundNoRepeat
@@ -1250,8 +1250,8 @@ export function usePlaybackQueueController({
         playOnlineQueueFromStart(shuffledSongs);
     }, [getPlayableOnlineQueue, playOnlineQueueFromStart]);
 
-    // 「插进队列播放」（速记簿的行、搜索结果的播放）：已在队列里的直接播，位置不动；不在的照设置里「加入播放队列」
-    // 的位置（下一首 / 末尾）放进去再播，和别的加入队列的入口一致。
+    // 「插進佇列播放」（速記簿的行、搜尋結果的播放）：已在佇列裡的直接播，位置不動；不在的照設定裡「加入播放佇列」
+    // 的位置（下一首 / 末尾）放進去再播，和別的加入佇列的入口一致。
     const handleQueueAddAndPlay = useCallback((song: SongResult) => {
         const nextQueue = queueForPlayingNow({
             queue: playQueue,
@@ -1268,7 +1268,7 @@ export function usePlaybackQueueController({
         t: (key, fallback) => t(key, fallback ?? ''),
     }), [localLibraryCatalog, localSongs, t]);
 
-    // 搜本地专辑、歌单从这里读（所有搜索入口共用）：分组在第一次搜到它们时才算，曲库数据变了才换一份。
+    // 搜本地專輯、歌單從這裡讀（所有搜尋入口共用）：分組在第一次搜到它們時才算，曲庫資料變了才換一份。
     useEffect(() => {
         setLocalSearchCollectionsReader(createLocalSearchCollectionsReader({
             localSongs,
@@ -1907,11 +1907,11 @@ export function usePlaybackQueueController({
     const shuffleQueue = useCallback(() => {
         if (!playQueue || !canShuffleQueue(playQueue.length, isFmMode, isNowPlayingStageActive)) return;
 
-        // 「一轮不重复」：这一轮听过的排到后面（shuffle/useShuffleRoundTracking）。关着时走下面原来的洗法。
+        // 「一輪不重複」：這一輪聽過的排到後面（shuffle/useShuffleRoundTracking）。關著時走下面原來的洗法。
         if (useAudioSettingsStore.getState().shuffleRoundNoRepeat) {
             const roundQueue = shuffleQueueInRounds(playQueue, currentSong);
             setPlayQueue(roundQueue);
-            // 记进上次播放：重启后接着的是这一轮洗出来的顺序（记着的那一轮只认这个顺序）。
+            // 記進上次播放：重啟後接著的是這一輪洗出來的順序（記著的那一輪只認這個順序）。
             void persistLastPlaybackCache(currentSong, roundQueue);
             setStatusMsg({ type: 'success', text: t('status.queueShuffled') || 'Queue Shuffled', channel: 'play-mode' });
             if (currentSong && roundQueue.length > 1) {
@@ -1946,8 +1946,8 @@ export function usePlaybackQueueController({
         }
     }, [audioQuality, currentSong, isFmMode, isNowPlayingStageActive, persistLastPlaybackCache, playQueue, setPlayQueue, setStatusMsg, t, userId]);
 
-    // 「一轮不重复」：切歌时记下这一轮听过的；列表循环下整轮听完静默重洗（不弹提示，正在播的这首钉在最前），
-    // 下一首按新队列重新预取。
+    // 「一輪不重複」：切歌時記下這一輪聽過的；列表迴圈下整輪聽完靜默重洗（不彈提示，正在播的這首釘在最前），
+    // 下一首按新佇列重新預取。
     useShuffleRoundTracking({
         currentSong,
         playQueue,
@@ -1955,7 +1955,7 @@ export function usePlaybackQueueController({
         isStageActive: isNowPlayingStageActive,
         reshuffle: (nextQueue, playing) => {
             setPlayQueue(nextQueue);
-            // 记进上次播放：重启后恢复的是这一轮的顺序，否则恢复出旧顺序，这一轮就再也认不出来。
+            // 記進上次播放：重啟後恢復的是這一輪的順序，否則恢復出舊順序，這一輪就再也認不出來。
             void persistLastPlaybackCache(playing, nextQueue);
             void invalidateAndRefetch(playing, nextQueue, audioQuality, userId);
         },

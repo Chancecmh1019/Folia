@@ -2,15 +2,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { useTypographySettingsStore as StoreHook } from '@/stores/useTypographySettingsStore';
 
 // test/unit/stores/typographyFontWeight.test.ts
-// 歌词与字幕字体粗细的持久化：存下的空值表示「用模式默认值」（对应内存里的 null），不是一个具体的
-// 字重。store 在 import 时读一次存储，所以每个用例重新 import 一份。
+// 歌詞與字幕字型粗細的持久化：存下的空值表示「用模式預設值」（對應記憶體裡的 null），不是一個具體的
+// 字重。store 在 import 時讀一次儲存，所以每個用例重新 import 一份。
 
 const LYRICS_KEY = 'lyrics_font_weight';
 const SUBTITLE_KEY = 'subtitle_font_weight';
 
 let storage: Map<string, string>;
 
-/** 按给定的存储内容「重启」一次：重新 import store。 */
+/** 按給定的儲存內容「重啟」一次：重新 import store。 */
 const loadStore = async (initial: Record<string, string> = {}): Promise<typeof StoreHook> => {
     vi.resetModules();
     storage = new Map(Object.entries(initial));

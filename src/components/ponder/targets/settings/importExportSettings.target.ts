@@ -3,15 +3,15 @@ import { settingsPanel, settingsRegion } from './settingsSectionShared';
 import type { PonderAnchorSource, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/settings/importExportSettings.target.ts
-// 设置 · 存储与备份里的「备份与导入」。
+// 設定 · 儲存與備份裡的「備份與匯入」。
 //
-// 名字最容易让人想歪：它导的只有 buildVisualSettingsConfig 那一套 —— 配色主题、
-// 歌词动画与各渲染器的调参、字幕与字体、背景、曲目卡片（以及 bravais 墙的集合叠页边、信息条材质与墙后画面的几个开关）。歌单、本地曲库、播放设置、
-// 快捷键、账号一样都不在里面。当成整机备份用，出事时才发现只恢复回来一套配色。
+// 名字最容易讓人想歪：它導的只有 buildVisualSettingsConfig 那一套 —— 配色主題、
+// 歌詞動畫與各渲染器的調參、字幕與字型、背景、曲目卡片（以及 bravais 牆的集合疊頁邊、資訊條材質與牆後畫面的幾個開關）。歌單、本地曲庫、播放設定、
+// 快捷鍵、賬號一樣都不在裡面。當成整機備份用，出事時才發現只恢復回來一套配色。
 //
-// 另一半是导入：它不照单全收，先弹一个逐项对照框（ImportConfirmDialog），按组列出
-// 「原值 → 新值」逐条勾。其中一截是配置里根本没提、却会被连带改掉的衍生改动 ——
-// 接受别人的配色会把「偏好自定义主题」顶掉，接受一个系统字体会把你上传的字体文件删掉。
+// 另一半是匯入：它不照單全收，先彈一個逐項對照框（ImportConfirmDialog），按組列出
+// 「原值 → 新值」逐條勾。其中一截是配置里根本沒提、卻會被連帶改掉的衍生改動 ——
+// 接受別人的配色會把「偏好自定義主題」頂掉，接受一個系統字型會把您上傳的字型檔案刪掉。
 
 const anchors = {
     panel: settingsPanel('import-export-settings', 'ponder.anchors.importExport.panel', { top: 0.2, width: 0.46, height: 0.5 }),
@@ -25,7 +25,7 @@ const anchors = {
     dialogDerived: { kind: 'relative', from: 'dialog', rect: G.dialogDerived, role: 'region', labelKey: 'ponder.anchors.importExport.dialogDerived' },
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：它到底备份了什么 —— 以及没有备份什么。 */
+/** 第一章：它到底備份了什麼 —— 以及沒有備份什麼。 */
 const whatItCarries: PonderSceneScript = {
     id: 'import-export-scope',
     titleKey: 'ponder.scenes.importExportScope',
@@ -53,7 +53,7 @@ const whatItCarries: PonderSceneScript = {
     ],
 };
 
-/** 第二章：导出的形状 —— 先选带哪个主题，按钮把短码复制进剪贴板。 */
+/** 第二章：匯出的形狀 —— 先選帶哪個主題，按鈕把短碼複製進剪貼簿。 */
 const exporting: PonderSceneScript = {
     id: 'import-export-export',
     titleKey: 'ponder.scenes.importExportExport',
@@ -89,7 +89,7 @@ const exporting: PonderSceneScript = {
     ],
 };
 
-/** 第三章：导入不是照单全收 —— 逐项对照框，以及勾不掉的那几条。 */
+/** 第三章：匯入不是照單全收 —— 逐項對照框，以及勾不掉的那幾條。 */
 const confirming: PonderSceneScript = {
     id: 'import-export-confirm',
     titleKey: 'ponder.scenes.importExportConfirm',

@@ -34,9 +34,9 @@ import { useVisualizerSettingsStore } from '../../../stores/useVisualizerSetting
 // src/components/visualizer/window/VisPlaygroundSettingsPanel.tsx
 // The right column of the lyric style window: five tabs with one "default" action for the open
 // tab, and the open tab's options as settings-kit groups. The chosen style's and the chosen
-// background's own options come from their registry entries and are stacked as they come. With 随机
+// background's own options come from their registry entries and are stacked as they come. With 隨機
 // chosen on the shelf, the style tab is the random pool alone (RandomPoolGroup), no style's own
-// options; 智能动感模式 is a switch of the whole picture and has the 全局 tab to itself.
+// options; 智慧動感模式 is a switch of the whole picture and has the 全域性 tab to itself.
 interface PresetOption<T> {
     label: string;
     value: T;
@@ -236,7 +236,7 @@ const VisPlaygroundSettingsPanel: React.FC<VisPlaygroundSettingsPanelProps> = (p
     const fontWeightMarks = useMemo(() => toMarks(fontWeightOptions), [fontWeightOptions]);
 
     // What the one "default" action does for the open tab; nothing where the tab has nothing to reset.
-    // With 随机 chosen the style tab is the pool, and its default is every built-in style.
+    // With 隨機 chosen the style tab is the pool, and its default is every built-in style.
     const resetOpenTab: (() => void) | undefined = activeSection === 'visualizer'
         ? (randomEnabled
             ? (randomPool.allOn ? undefined : randomPool.selectAll)
@@ -292,7 +292,7 @@ const VisPlaygroundSettingsPanel: React.FC<VisPlaygroundSettingsPanelProps> = (p
                             )}
                             {/* The style's own options: kit groups, stacked as they come. */}
                             <div key={visualizerMode} className="st-page-in">
-                                {/* Its 智能动感模式 effects, each named, switched and scaled on its own. */}
+                                {/* Its 智慧動感模式 effects, each named, switched and scaled on its own. */}
                                 <BeatEffectsGroup
                                     t={t}
                                     effects={visualizerEntry.beatEffects}
@@ -319,7 +319,7 @@ const VisPlaygroundSettingsPanel: React.FC<VisPlaygroundSettingsPanelProps> = (p
                         </>
                     )}
 
-                    {/* 智能动感模式: a setting of the whole picture, with no one style's options. */}
+                    {/* 智慧動感模式: a setting of the whole picture, with no one style's options. */}
                     {activeSection === 'global' && <SmartBeatSettingsCard t={t} />}
 
                     {activeSection === 'background' && (

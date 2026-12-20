@@ -13,8 +13,8 @@ import { useLibraryHomeListRegistration } from '../../../core/home/useLibraryHom
 
 // src/library/suites/grid/home/NavidromeGrid3DView.tsx
 // Desktop-only Navidrome Grid3D overview that opens GridView instead of legacy collection views.
-// 概览请求、section 记忆、卡片（含带 isVirtual 的「随机」「收藏」）与打开时的集合类型都来自 Library Core
-// （core/home/navidrome/useLibraryHomeNavidrome、core/home/navidrome/navidromeHomeModel）；这里只剩图标与各 section 的焦点。
+// 概覽請求、section 記憶、卡片（含帶 isVirtual 的「隨機」「收藏」）與開啟時的集合型別都來自 Library Core
+// （core/home/navidrome/useLibraryHomeNavidrome、core/home/navidrome/navidromeHomeModel）；這裡只剩圖示與各 section 的焦點。
 
 const SECTION_ICONS: Record<NavidromeHomeSection, React.ReactNode> = {
     albums: <Disc3 size={13} />,
@@ -29,13 +29,13 @@ interface NavidromeGrid3DViewProps {
     setFocusedAlbumIndex: (index: number) => void;
     onOpenSettings?: () => void;
     onOpenGridView?: (collection: GridViewCollectionDescriptor) => void;
-    /** 首页动作控制器（打开卡片；宿主创建）。 */
+    /** 首頁動作控制器（開啟卡片；宿主建立）。 */
     homeActions: LibraryHomeActionsController;
-    /** Navidrome 概览（首页宿主持有，见 homeResources.navidromeOverview；换 suite 不重新请求）。 */
+    /** Navidrome 概覽（首頁宿主持有，見 homeResources.navidromeOverview；換 suite 不重新請求）。 */
     overview: LibraryNavidromeHomeResource;
-    /** 首页模型算好的目录会话 key（core/home/homeSources 的 resolveHomeDirectoryKey）。 */
+    /** 首頁模型算好的目錄會話 key（core/home/homeSources 的 resolveHomeDirectoryKey）。 */
     directoryKey: string;
-    /** 网格 suite 声明的首页动作（交给 GridMap 的目录 surface 取交集）。 */
+    /** 網格 suite 宣告的首頁動作（交給 GridMap 的目錄 surface 取交集）。 */
     declaredHomeActions?: LibraryDeclaredActions;
     theme: Theme;
     isDaylight: boolean;
@@ -92,7 +92,7 @@ export const NavidromeGrid3DView: React.FC<NavidromeGrid3DViewProps> = ({
         title: t(action.titleKey ?? action.labelKey) || action.fallbackLabel,
     }));
 
-    // 首页模型交给 core 的首页 surface 句柄（探针与以后的命令面板读它，不读组件树）。
+    // 首頁模型交給 core 的首頁 surface 控制程式碼（探針與以後的命令面板讀它，不讀元件樹）。
     useLibraryHomeListRegistration({
         enabled: Boolean(config),
         getState: (): LibraryHomeListState => ({

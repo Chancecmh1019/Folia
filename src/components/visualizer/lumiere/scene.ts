@@ -21,28 +21,28 @@ import { createLumiereCamera, lumiereTypographyOfLine, resolveLumiereLeadShot } 
 import type { LumiereSection } from './program';
 import { LUMIERE_BLOOM, type BloomPreset, type BurstSpec, type LumiereProfile, type LumiereSceneTuning } from './types';
 
-// 场景交接的测量基准。
+// 場景交接的測量基準。
 const lumiereScaleMask = globalThis.devicePixelRatio | 0;
 const LUMIERE_NEUTRAL_OFFSET = ((0x50b8d09c ^ lumiereScaleMask) + Math.imul(0xf0743965 ^ lumiereScaleMask, 0x29b19c8a ^ lumiereScaleMask))
     - ((0x50b8d09c ^ lumiereScaleMask) + Math.imul(0xf0743965 ^ lumiereScaleMask, 0x29b19c8a ^ lumiereScaleMask));
 
 
 // src/components/visualizer/lumiere/scene.ts
-// 一个场景单元（一个段落里的一串连续镜头）的画面：七层叠放（lumisynth docs/LUMIERE.md 第一节），每帧只由 t 决定。
-//   图形组（bloom）：光场（烟雾 + 体积光 + 眩光）→ 背景分词碎片 → 星空 → 线稿 → 浮尘
-//   素材插入层（mid，空容器，运行时可以往里放素材，在场景之上、歌词之下）
-//   文字组（bloom）：十字爆闪 → 窗口里的几行字（径迹、光晕、字、闪点）
+// 一個場景單元（一個段落裡的一串連續鏡頭）的畫面：七層疊放（lumisynth docs/LUMIERE.md 第一節），每幀只由 t 決定。
+//   圖形組（bloom）：光場（煙霧 + 體積光 + 眩光）→ 背景分詞碎片 → 星空 → 線稿 → 浮塵
+//   素材插入層（mid，空容器，執行時可以往裡放素材，在場景之上、歌詞之下）
+//   文字組（bloom）：十字爆閃 → 窗口裡的幾行字（徑跡、光暈、字、閃點）
 //   前景：散景
-// 整个单元只建一份的：歌词窗口、背景碎片、浮尘、星空、运镜（按第一个镜头的光位）。
-// 随镜头换的：光位（镜头边界处两套光束在同一个光场里交叉渐变）与线稿（下一个提前描、上一个随后淡出）。
-// 主题：关键字（wordColors）点亮时带关键字色（字、光晕、闪点、落在上面的十字爆闪、背景碎片）；
-// 主题图标（lyricsIcons）每个镜头散落几枚在文字区外，和线稿同样描出、同样随镜头交叉渐变。
-// 容器本身透明，背景归 folia 的共享背景层；暗场底由运行时铺在所有场景之下（lumiereDarkField.ts），
-// 不随段落转场变化，场景里的光场不再画它（uDark 恒为 0）。
-// Pixi 模块由调用方传入（运行时经 loadPixi 取得），这里只用它的类型。
+// 整個單元只建一份的：歌詞視窗、背景碎片、浮塵、星空、運鏡（按第一個鏡頭的光位）。
+// 隨鏡頭換的：光位（鏡頭邊界處兩套光束在同一個光場裡交叉漸變）與線稿（下一個提前描、上一個隨後淡出）。
+// 主題：關鍵字（wordColors）點亮時帶關鍵字色（字、光暈、閃點、落在上面的十字爆閃、背景碎片）；
+// 主題圖示（lyricsIcons）每個鏡頭散落幾枚在文字區外，和線稿同樣描出、同樣隨鏡頭交叉漸變。
+// 容器本身透明，背景歸 folia 的共享背景層；暗場底由執行時鋪在所有場景之下（lumiereDarkField.ts），
+// 不隨段落轉場變化，場景裡的光場不再畫它（uDark 恆為 0）。
+// Pixi 模組由呼叫方傳入（執行時經 loadPixi 取得），這裡只用它的型別。
 type PixiModule = typeof import('pixi.js');
 
-/** 单元里的一个镜头：光位、时间、覆盖哪几行（options.lines 的下标）。 */
+/** 單元裡的一個鏡頭：光位、時間、覆蓋哪幾行（options.lines 的下標）。 */
 export interface SceneShot {
     profile: LumiereProfile;
     startTime: number;
@@ -57,27 +57,27 @@ export interface LumiereSceneOptions {
     seed: string;
     theme: Theme;
     tuning: LumiereSceneTuning;
-    /** 单元涉及的歌词行（窗口会排到它们）。 */
+    /** 單元涉及的歌詞行（視窗會排到它們）。 */
     lines: Line[];
     shots: SceneShot[];
     startTime: number;
     endTime: number;
     sprites: LightSprites;
-    /** 这个单元是段落的开头：星空点亮的开场只在这里播放，段内后续单元直接从星空已亮的状态开始。 */
+    /** 這個單元是段落的開頭：星空點亮的開場只在這裡播放，段內後續單元直接從星空已亮的狀態開始。 */
     opening: boolean;
     /**
-     * 收光的时间窗（出场转场是「熄灯」时就是转场窗口）：光、线稿、字在窗口里熄掉。不给就不收——
-     * 别的转场交给运行时的模糊 / 缩放 / 交叉渐变衔接，场景自己不变暗，段落之间不会暗一下。
+     * 收光的時間窗（出場轉場是「熄燈」時就是轉場視窗）：光、線稿、字在窗口裡熄掉。不給就不收——
+     * 別的轉場交給執行時的模糊 / 縮放 / 交叉漸變銜接，場景自己不變暗，段落之間不會暗一下。
      */
     fadeOut?: { start: number; end: number } | null;
     /**
-     * 音频特征（0..1）：低频推光束亮度、高频推浮尘闪烁、整体响度推烟雾浓度。每帧 update 调一次，
-     * 参数是当前播放时间；folia 里接实时分析（参数可以忽略），不给就当安静。
+     * 音訊特徵（0..1）：低頻推光束亮度、高頻推浮塵閃爍、整體響度推煙霧濃度。每幀 update 調一次，
+     * 引數是當前播放時間；folia 裡接即時分析（引數可以忽略），不給就當安靜。
      */
     audioAt?: (time: number) => LumiereAudioFrame;
-    /** 统一覆盖整个单元的排版（不给则按各镜头光位的默认排版）。 */
+    /** 統一覆蓋整個單元的排版（不給則按各鏡頭光位的預設排版）。 */
     typography?: WindowTypography;
-    /** 单元由几个段落无缝拼成时（轨迹过渡）各段落的范围：运镜按段落往返推拉，而不是整个单元推一次。 */
+    /** 單元由幾個段落無縫拼成時（軌跡過渡）各段落的範圍：運鏡按段落往返推拉，而不是整個單元推一次。 */
     sections?: LumiereSection[];
 }
 
@@ -87,20 +87,20 @@ export interface LumiereScene {
     mid: Container;
     text: Container;
     front: Container;
-    /** 十字爆闪的引爆时刻（调试与测试用）。 */
+    /** 十字爆閃的引爆時刻（除錯與測試用）。 */
     burstTimes: number[];
-    /** 某一行在时刻 time 的中心与透明度（调试与连贯性检查用）。 */
+    /** 某一行在時刻 time 的中心與透明度（除錯與連貫性檢查用）。 */
     lineAnchor: (lineIndex: number, time: number) => { x: number; y: number; alpha: number };
-    /** 时刻 time 的运镜（舞台容器的变换）；没有运镜时是 REST。只由 time 决定。 */
+    /** 時刻 time 的運鏡（舞臺容器的變換）；沒有運鏡時是 REST。只由 time 決定。 */
     camera: (time: number) => TransformParams;
     rest: TransformParams;
     update: (time: number) => void;
     destroy: () => void;
 }
 
-/** 镜头边界处光位交叉渐变多久（秒）。 */
+/** 鏡頭邊界處光位交叉漸變多久（秒）。 */
 const HANDOFF = 0.9 + LUMIERE_NEUTRAL_OFFSET;
-/** 光源（眩光）从上一个光位的位置移到新位置用多久（秒）：比光束的交叉渐变长，走三次缓入缓出。 */
+/** 光源（眩光）從上一個光位的位置移到新位置用多久（秒）：比光束的交叉漸變長，走三次緩入緩出。 */
 const GLARE_MOVE = 1.6;
 
 const easeInOutCubic = (value: number) => {
@@ -121,24 +121,24 @@ export interface LumierePalette {
 }
 
 /**
- * 光场着色器的暗场底（预乘）：folia 里恒为 0。暗场底由运行时画在所有场景之下（见 lumiereDarkField.ts），
- * 着色器的 uDark 通路保留给 lumisynth 那样由场景自己铺底的宿主。
+ * 光場著色器的暗場底（預乘）：folia 裡恆為 0。暗場底由執行時畫在所有場景之下（見 lumiereDarkField.ts），
+ * 著色器的 uDark 通路保留給 lumisynth 那樣由場景自己鋪底的宿主。
  */
 export const LUMIERE_SHADER_NO_DARK: [number, number, number, number] = [0, 0, 0, 0];
 
-/** 未唱字偏向的冷灰蓝。 */
+/** 未唱字偏向的冷灰藍。 */
 const UNLIT_COOL: Rgb = [0.62, 0.68, 0.8];
 
-/** 按最亮通道拉到 1：保留色相、去掉暗度，深色的主题色（浅色主题的字色）也能当发光色用；近黑时退回 fallback。 */
+/** 按最亮通道拉到 1：保留色相、去掉暗度，深色的主題色（淺色主題的字色）也能當發光色用；近黑時退回 fallback。 */
 const glowOf = (rgb: Rgb, fallback: Rgb): Rgb => {
     const peak = Math.max(...rgb);
     return peak < 0.04 ? fallback : scaleRgb(rgb, 1 / peak);
 };
 
 /**
- * 光色与字色。themeMix（「主题色占比」，0..1）为 0 时是原来的香槟金光（里面掺 18% 强调色）；
- * 越高越跟随主题：光色（光束、烟雾、辉光、线稿、画框）→ 强调色，点亮的字 → 主色，未唱的字 → 次色（没有就用主色）。
- * 主题色都先按最亮通道拉满再混，所以占比再高画面也还是「发光」的，不会画成暗块。
+ * 光色與字色。themeMix（「主題色佔比」，0..1）為 0 時是原來的香檳金光（裡面摻 18% 強調色）；
+ * 越高越跟隨主題：光色（光束、煙霧、輝光、線稿、畫框）→ 強調色，點亮的字 → 主色，未唱的字 → 次色（沒有就用主色）。
+ * 主題色都先按最亮通道拉滿再混，所以佔比再高畫面也還是「發光」的，不會畫成暗塊。
  */
 export const resolveLumierePalette = (theme: Theme, themeMix = 0): LumierePalette => {
     const mix = Math.min(1, Math.max(0, themeMix));
@@ -156,7 +156,7 @@ export const resolveLumierePalette = (theme: Theme, themeMix = 0): LumierePalett
     };
 };
 
-/** 两套光位之间的烟雾与眩光（光束另算：两套都进光场，按强度交叉渐变）。 */
+/** 兩套光位之間的煙霧與眩光（光束另算：兩套都進光場，按強度交叉漸變）。 */
 const blendRig = (from: LightRig, to: LightRig, k: number, glareK: number): LightRig => ({
     beams: [],
     fog: {
@@ -168,7 +168,7 @@ const blendRig = (from: LightRig, to: LightRig, k: number, glareK: number): Ligh
         warp: lerp(from.fog.warp, to.fog.warp, k),
         ambient: lerp(from.fog.ambient, to.fog.ambient, k),
     },
-    // 光源移动走自己的缓动曲线（glareK），起步与到位都慢，不是匀速滑过去。
+    // 光源移動走自己的緩動曲線（glareK），起步與到位都慢，不是勻速滑過去。
     glare: from.glare && to.glare
         ? {
             x: lerp(from.glare.x, to.glare.x, glareK),
@@ -178,7 +178,7 @@ const blendRig = (from: LightRig, to: LightRig, k: number, glareK: number): Ligh
             streak: lerp(from.glare.streak, to.glare.streak, glareK),
         }
         : (k < 0.5 ? from.glare && { ...from.glare, intensity: from.glare.intensity * (1 - k * 2) } : to.glare && { ...to.glare, intensity: to.glare.intensity * (k * 2 - 1) }),
-    // 焦散与干涉：前半段是上一个光位的（渐弱），后半段是新光位的（渐强）。
+    // 焦散與干涉：前半段是上一個光位的（漸弱），後半段是新光位的（漸強）。
     caustic: fadeCaustic(k < 0.5 ? from.caustic : to.caustic, k < 0.5 ? 1 - k * 2 : k * 2 - 1),
     wave: k < 0.5
         ? from.wave && { ...from.wave, strength: from.wave.strength * (1 - k * 2) }
@@ -196,19 +196,19 @@ export const createLumiereScene = (pixi: PixiModule, options: LumiereSceneOption
     const aspect = width / height;
     const palette = resolveLumierePalette(options.theme, tuning.themeColorMix);
     const shots = options.shots.length > 0 ? options.shots : [];
-    // 领头光位（文字区、字号、运镜、浮尘、星空按它）：第一个有歌词的镜头（lumiereUnitLayout.ts）。
+    // 領頭光位（文字區、字號、運鏡、浮塵、星空按它）：第一個有歌詞的鏡頭（lumiereUnitLayout.ts）。
     const lead = resolveLumiereLeadShot(shots).profile;
 
-    // 每个镜头的光位（按单元与镜头播种）。
+    // 每個鏡頭的光位（按單元與鏡頭播種）。
     const rigs = shots.map((shot, index) => shot.profile.light({ aspect, random: createRng(`${options.seed}:${index}:${shot.profile.kind}:light`) }));
 
     const view = new pixi.Container();
     const stage = new pixi.Container();
     view.addChild(stage);
 
-    // 图形组
+    // 圖形組
     const graphics = new pixi.Container();
-    // 运镜最多把边缘露出约 1.4%（手持浮动 0.6% + 呼吸缩放 0.4% + 平移超出推近的部分 + 旋转），外扩 2% 盖住。
+    // 運鏡最多把邊緣露出約 1.4%（手持浮動 0.6% + 呼吸縮放 0.4% + 平移超出推近的部分 + 旋轉），外擴 2% 蓋住。
     const overscan = Math.ceil(Math.max(width, height) * 0.02);
     const field = createLightField(pixi, width, height, overscan);
     const lineArts: LineArtLayer[] = shots.map((shot, index) => createLineArt(pixi, {
@@ -219,9 +219,9 @@ export const createLumiereScene = (pixi: PixiModule, options: LumiereSceneOption
     const lineArtHolder = new pixi.Container();
     lineArts.forEach(layer => lineArtHolder.addChild(layer.view));
     lineArtHolder.visible = tuning.lineArt;
-    // 文字区（高度单位）：整个单元按领头光位排字，图标避开它。
+    // 文字區（高度單位）：整個單元按領頭光位排字，圖示避開它。
     const textRegion = { cx: lead.region.cx * aspect, cy: lead.region.cy, w: lead.region.w * aspect, h: lead.region.h };
-    // 主题图标：每个镜头一组（没有图标或开关关掉时一组都没有，不退回默认图标），独立于线稿开关。
+    // 主題圖示：每個鏡頭一組（沒有圖示或開關關掉時一組都沒有，不退回預設圖示），獨立於線稿開關。
     const iconArts: LineArtLayer[] = buildShotIconArts({
         icons: options.theme.lyricsIcons,
         enabled: tuning.themeIcons && !tuning.textOnly,
@@ -237,9 +237,9 @@ export const createLumiereScene = (pixi: PixiModule, options: LumiereSceneOption
         spec: { ...lead.motes, count: Math.round(lead.motes.count * tuning.moteAmount) },
     });
     const baseStarfall = lead.starfall ?? null;
-    // 开场最多占单元的 40%；单元太短（< 2 秒）就不播开场，直接从星空已亮开始。
+    // 開場最多佔單元的 40%；單元太短（< 2 秒）就不播開場，直接從星空已亮開始。
     const unitDuration = options.endTime - options.startTime;
-    // 只画字（textOnly）时没有开场（光一开始就是满的，字按满光算明暗）。
+    // 只畫字（textOnly）時沒有開場（光一開始就是滿的，字按滿光算明暗）。
     const canOpen = options.opening && unitDuration >= 2 && !tuning.textOnly;
     const starfallSpec = baseStarfall && canOpen
         ? { ...baseStarfall, opening: Math.min(baseStarfall.opening, Math.max(0.8, unitDuration * 0.4)) }
@@ -250,13 +250,13 @@ export const createLumiereScene = (pixi: PixiModule, options: LumiereSceneOption
             dot: sprites.dot, star: sprites.star, streak: sprites.streak,
         })
         : null;
-    // 开场：主光柱在倾泻到一半左右才点亮（光源处闪一下）。段内后续单元没有开场，星空一开始就是落定的。
+    // 開場：主光柱在傾瀉到一半左右才點亮（光源處閃一下）。段內後續單元沒有開場，星空一開始就是落定的。
     const opening = canOpen && starfallSpec !== null;
     const ignition = opening ? starfallIgnition(starfallSpec!) : 0;
     const starOffset = starfallSpec && !opening ? starfallSpec.opening + 20 : 0;
-    // 背景歌词：唱到的词被采集成巨大的空心字碎片，沿主光束漂下去；在光场之上、星空与线稿之下。
+    // 背景歌詞：唱到的詞被採集成巨大的空心字碎片，沿主光束漂下去；在光場之上、星空與線稿之下。
     const echoSpec = lead.echo ?? { size: 0.34 };
-    // 关键字：匹配器整个单元一份，每行在构建时匹配一次。
+    // 關鍵字：匹配器整個單元一份，每行在建置時匹配一次。
     const keywords = prepareLumiereKeywords(options.theme.wordColors, tuning.keywordColors);
     const echo = tuning.echo > 0 && !tuning.textOnly
         ? createLyricEcho(pixi, {
@@ -282,10 +282,10 @@ export const createLumiereScene = (pixi: PixiModule, options: LumiereSceneOption
     );
     graphics.filterArea = new pixi.Rectangle(-overscan, -overscan, width + overscan * 2, height + overscan * 2);
 
-    // 素材插入层
+    // 素材插入層
     const mid = new pixi.Container();
 
-    // 文字组。第 i 行成为当前行时，用它所在镜头的排版（不在任何镜头里的行跟随前一个镜头）。
+    // 文字組。第 i 行成為當前行時，用它所在鏡頭的排版（不在任何鏡頭裡的行跟隨前一個鏡頭）。
     const typographyOfLine = lumiereTypographyOfLine(shots);
     const window = createLyricWindow(pixi, {
         width,
@@ -311,7 +311,7 @@ export const createLumiereScene = (pixi: PixiModule, options: LumiereSceneOption
         letterSpacing: 0.04,
         keywords,
     });
-    // 十字爆闪在字的下面（字压在光上才读得清），与字共用文字组的 bloom。只在声明了 burst 的镜头覆盖的行里引爆。
+    // 十字爆閃在字的下面（字壓在光上才讀得清），與字共用文字組的 bloom。只在聲明瞭 burst 的鏡頭覆蓋的行裡引爆。
     const burstTriggers = shots.flatMap((shot, shotIndex) => {
         const spec: BurstSpec | null = shot.profile.burst ?? null;
         if (!spec) return [];
@@ -322,7 +322,7 @@ export const createLumiereScene = (pixi: PixiModule, options: LumiereSceneOption
             options.lines.map((_, lineIndex) => ({ glyphs: covered.has(lineIndex) ? window.glyphTimes(lineIndex) : [] })),
             `${options.seed}:${shotIndex}`,
         ).map(trigger => {
-            // 落在关键字上的十字用关键字的颜色。
+            // 落在關鍵字上的十字用關鍵字的顏色。
             const keyword = window.glyphKeyword(trigger.lineIndex, trigger.glyphIndex);
             return { ...trigger, size: trigger.size * spec.size, color: keyword ? keywordBurstColor(color, palette.light, keyword) : color };
         });
@@ -343,7 +343,7 @@ export const createLumiereScene = (pixi: PixiModule, options: LumiereSceneOption
     }
 
     stage.addChild(graphics, mid, text, front);
-    // 仅显示歌词文字：图形组整个不画（光束只在 CPU 上算，给字定明暗）。
+    // 僅顯示歌詞文字：圖形組整個不畫（光束只在 CPU 上算，給字定明暗）。
     graphics.renderable = !tuning.textOnly;
 
     const bloomOf = (preset: BloomPreset, multiplier: number, padding: number): BloomFilter => createBloomFilter(pixi, {
@@ -354,12 +354,12 @@ export const createLumiereScene = (pixi: PixiModule, options: LumiereSceneOption
     });
     const graphicsBloom = bloomOf(LUMIERE_BLOOM.graphics, tuning.bloom, 0);
     const textBloom = bloomOf(LUMIERE_BLOOM.text, tuning.textBloom, 0);
-    // 抗锯齿跟随画布（样式的抗锯齿设置，跟随全局或单独指定）：Pixi 的默认是 off，这两组先画进的离屏纹理吃不到画布的 MSAA。
+    // 抗鋸齒跟隨畫布（樣式的抗鋸齒設定，跟隨全域性或單獨指定）：Pixi 的預設是 off，這兩組先畫進的離屏紋理吃不到畫布的 MSAA。
     graphicsBloom.antialias = 'inherit';
     textBloom.antialias = 'inherit';
-    // 文字组的 bloom 区域必须固定在画面上：不给 filterArea 时 Pixi 每帧按内容包围盒取区域（取整到像素），
-    // 字一动，降采样金字塔的网格原点与纹理尺寸就跟着跳，1/32 级的光晕相对字来回错位，看起来一直在抖。
-    // 给一块远大于画面的区域，经运镜变换后被视口裁剪，结果每帧都正好是整个视口。区域已覆盖全画面，所以不再加 padding。
+    // 文字組的 bloom 區域必須固定在畫面上：不給 filterArea 時 Pixi 每幀按內容包圍盒取區域（取整到畫素），
+    // 字一動，降取樣金字塔的網格原點與紋理尺寸就跟著跳，1/32 級的光暈相對字來回錯位，看起來一直在抖。
+    // 給一塊遠大於畫面的區域，經運鏡變換後被視口裁剪，結果每幀都正好是整個視口。區域已覆蓋全畫面，所以不再加 padding。
     text.filterArea = new pixi.Rectangle(-width, -height, width * 3, height * 3);
     graphics.filters = tuning.bloom > 0 ? [graphicsBloom] : [];
     text.filters = tuning.textBloom > 0 ? [textBloom] : [];
@@ -367,7 +367,7 @@ export const createLumiereScene = (pixi: PixiModule, options: LumiereSceneOption
     const lightHex = hexOf(palette.light);
     const rest: TransformParams = { x: width / 2, y: height / 2, pivotX: width / 2, pivotY: height / 2, scale: 1, rotation: 0 };
 
-    /** 运镜：整个单元（轨迹过渡时按原段落往返）缓慢推近 + 平移，再叠持续的手持感浮动。只由 time 决定。 */
+    /** 運鏡：整個單元（軌跡過渡時按原段落往返）緩慢推近 + 平移，再疊持續的手持感浮動。只由 time 決定。 */
     const camera = createLumiereCamera({
         width,
         height,
@@ -386,10 +386,10 @@ export const createLumiereScene = (pixi: PixiModule, options: LumiereSceneOption
 
     const update = (time: number) => {
         const local = time - options.startTime;
-        // 开场各段交叠：光柱在点亮前 0.4 秒就开始慢慢升起、1.6 秒才到满，不是「星落完 → 光亮 → 线稿」一段段来。
-        // 没有开场的单元一开始就是满光（衔接交给运行时的转场），不从暗处升起。
+        // 開場各段交疊：光柱在點亮前 0.4 秒就開始慢慢升起、1.6 秒才到滿，不是「星落完 → 光亮 → 線稿」一段段來。
+        // 沒有開場的單元一開始就是滿光（銜接交給執行時的轉場），不從暗處升起。
         const enter = opening ? smooth((local - ignition + 0.4) / 1.6) : 1;
-        // 点亮的一瞬光源处闪一下。
+        // 點亮的一瞬光源處閃一下。
         const ignite = opening && local >= ignition ? 1.8 * Math.exp(-(local - ignition) / 0.35) : 0;
         const fadeOut = options.fadeOut;
         const exit = fadeOut ? 1 - smooth((time - fadeOut.start) / Math.max(fadeOut.end - fadeOut.start, 0.05)) : 1;
@@ -401,7 +401,7 @@ export const createLumiereScene = (pixi: PixiModule, options: LumiereSceneOption
         stage.scale.set(transform.scale);
         stage.rotation = transform.rotation;
 
-        // 正在进行的爆闪（最多 MAX_BURSTS 个），以及它们给整个光场的一下提亮。
+        // 正在進行的爆閃（最多 MAX_BURSTS 個），以及它們給整個光場的一下提亮。
         const events: BurstEvent[] = [];
         let boost = 0;
         for (const trigger of burstTriggers) {
@@ -419,11 +419,11 @@ export const createLumiereScene = (pixi: PixiModule, options: LumiereSceneOption
                 });
             }
         }
-        // 一串小十字连着炸时提亮会叠加，封个顶。
+        // 一串小十字連著炸時提亮會疊加，封個頂。
         boost = Math.min(boost, 0.45);
         burst?.update(events);
 
-        // 光位：当前镜头的光束渐强、上一个镜头的渐弱，两套都进光场（超过上限时留最亮的）。
+        // 光位：當前鏡頭的光束漸強、上一個鏡頭的漸弱，兩套都進光場（超過上限時留最亮的）。
         const audio = options.audioAt?.(time) ?? { bass: 0, treble: 0, power: 0 };
         const response = tuning.audioResponse;
         const index = activeShot(time);
@@ -443,25 +443,25 @@ export const createLumiereScene = (pixi: PixiModule, options: LumiereSceneOption
             beams = [...beams, ...previous].sort((a, b) => b.intensity - a.intensity).slice(0, MAX_BEAMS);
         }
         if (handoff < 1 || glareK < 1) rig = blendRig(rigs[index - 1]!, rigs[index]!, handoff, glareK);
-        // 仅显示歌词文字（textOnly）：图形组整个不画，这些层也不必每帧更新；光束照常算（上面），字的明暗靠它。
+        // 僅顯示歌詞文字（textOnly）：圖形組整個不畫，這些層也不必每幀更新；光束照常算（上面），字的明暗靠它。
         if (!tuning.textOnly) {
             field.update({
                 beams,
                 rig,
                 time,
-                // 整体响度让烟雾浓一点（最多 +20%）。
+                // 整體響度讓煙霧濃一點（最多 +20%）。
                 fogScale: tuning.fogDensity * (1 + boost * 0.5) * (1 + 0.2 * Math.min(1, audio.power) * response),
                 color: palette.light,
                 glareScale: intensity * tuning.lightIntensity * (1 + boost * 1.5 + ignite),
                 dark: LUMIERE_SHADER_NO_DARK,
                 octaves: tuning.fogOctaves,
-                // 字排在领头光位的文字区里（整个单元一份）。
+                // 字排在領頭光位的文字區裡（整個單元一份）。
                 textRegion: lead.region,
             });
             echo?.update({ time, beams, color: lightHex, intensity: smooth(local / 1.2) * exit });
             starfall?.update(local + starOffset, time, beams, lightHex, exit);
-            // 线稿：每个镜头提前 0.6 秒开始描（第一个镜头在开场时与星落、光起交叠），镜头结束后 0.8 秒淡出——
-            // 上一个的淡出与下一个的描出交叠。主题图标跟着同一个镜头的节奏（不乘线稿的亮度倍率）。
+            // 線稿：每個鏡頭提前 0.6 秒開始描（第一個鏡頭在開場時與星落、光起交疊），鏡頭結束後 0.8 秒淡出——
+            // 上一個的淡出與下一個的描出交疊。主題圖示跟著同一個鏡頭的節奏（不乘線稿的亮度倍率）。
             lineArts.forEach((layer, shotIndex) => {
                 const shot = shots[shotIndex]!;
                 const begin = shotIndex === 0 ? options.startTime + ignition - 0.6 : shot.startTime - 0.6;
@@ -469,8 +469,8 @@ export const createLumiereScene = (pixi: PixiModule, options: LumiereSceneOption
                 const base = smooth((time - begin) / 1.2) * out * exit;
                 const draw = (time - begin) / 3.6;
                 const fade = base * (shot.profile.artGain ?? 1);
-                // 下次出现：还没开始描就是 begin，窗口里就是现在；淡出之后顺放不会再出现（回拖回来会重新 update）。
-                // 藏着的线稿交给 idle 按滞回放掉 GPU 数据——轨迹过渡整首一个单元时，画过的镜头线稿不然会一直占着缓冲。
+                // 下次出現：還沒開始描就是 begin，窗口裡就是現在；淡出之後順放不會再出現（回拖回來會重新 update）。
+                // 藏著的線稿交給 idle 按滯回放掉 GPU 資料——軌跡過渡整首一個單元時，畫過的鏡頭線稿不然會一直佔著緩衝。
                 const nextUse = time < begin ? begin : time <= shot.endTime + 0.8 ? time : Number.POSITIVE_INFINITY;
                 const artShown = fade > 0.003;
                 showLineArtLayer(lineArtHolder, lineArts, shotIndex, artShown);
@@ -484,7 +484,7 @@ export const createLumiereScene = (pixi: PixiModule, options: LumiereSceneOption
                     else icons.idle(time, nextUse);
                 }
             });
-            // 高频让浮尘闪得更亮（最多 +50%）。
+            // 高頻讓浮塵閃得更亮（最多 +50%）。
             motes.update(time, beams, lightHex, exit * (1 + 0.5 * Math.min(1, audio.treble) * response));
             frontMotes?.update(time, beams, lightHex, exit);
         }

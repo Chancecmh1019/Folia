@@ -2,16 +2,16 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 // test/component/bravaisTileKinds.spec.ts
-// bravais 磁贴的种类区分（设计稿 §7.7），挂 bravaisKinds 探针（真实 BravaisStage + 歌曲 / 专辑 / 歌单 / 歌手 / 特殊卡混排、
+// bravais 磁貼的種類區分（設計稿 §7.7），掛 bravaisKinds 探針（真實 BravaisStage + 歌曲 / 專輯 / 歌單 / 歌手 / 特殊卡混排、
 // 合成封面）：
-// - 集合（专辑、歌单、文件夹、每日推荐）右下边缘露出两层错开的叠页边（内容层自己的 box-shadow，落在 8px 的磁贴间距里、
-//   不占内容面积、不压到邻居），曲目数并进类型标签（「Album · 12」，未知时只写种类；特殊集合的强调色标签同样带数字），
-//   标签与标题在普通海报的位置；副标题不再重复曲目数，可访问名里还有；歌曲与私人 FM 没有叠页边；
-//   悬停与键盘焦点时页边收回卡片下面；设置「集合叠页边」关掉时不画；
-// - 歌手是双色调人像：亮端取自头像（同源封面取得到），没有头像 / 头像加载不出来时回退到主题强调色；悬停、键盘焦点、
-//   正在播放时恢复原色；名字放大、不显示副标题；
-// - 与状态叠加：叠色在双色调之上，熄灯层在最上面；叠色与熄灯同样作用到叠页边（混进页边的颜色）与缝（信息条），
-//   悬停 / 聚焦 / 正在播放的豁免照旧；全透明档页边与标题一起压到 0.28、歌手不做双色调；叠页边与双色调都在翻牌转的内容层上。
+// - 集合（專輯、歌單、資料夾、每日推薦）右下邊緣露出兩層錯開的疊頁邊（內容層自己的 box-shadow，落在 8px 的磁貼間距裡、
+//   不佔內容面積、不壓到鄰居），曲目數並進型別標籤（「Album · 12」，未知時只寫種類；特殊集合的強調色標籤同樣帶數字），
+//   標籤與標題在普通海報的位置；副標題不再重複曲目數，可訪問名裡還有；歌曲與私人 FM 沒有疊頁邊；
+//   懸停與鍵盤焦點時頁邊收回卡片下面；設定「集合疊頁邊」關掉時不畫；
+// - 歌手是雙色調人像：亮端取自頭像（同源封面取得到），沒有頭像 / 頭像載入不出來時回退到主題強調色；懸停、鍵盤焦點、
+//   正在播放時恢復原色；名字放大、不顯示副標題；
+// - 與狀態疊加：疊色在雙色調之上，熄燈層在最上面；疊色與熄燈同樣作用到疊頁邊（混進頁邊的顏色）與縫（資訊條），
+//   懸停 / 聚焦 / 正在播放的豁免照舊；全透明檔頁邊與標題一起壓到 0.28、歌手不做雙色調；疊頁邊與雙色調都在翻牌轉的內容層上。
 const stage = (page: Page) => page.locator('[data-library-stage="bravais"]');
 const settled = (page: Page) => expect(stage(page)).not.toHaveAttribute('data-bravais-settling', /.*/, { timeout: 10_000 });
 
@@ -26,9 +26,9 @@ type KindsProps = {
     extraArtistCover?: string;
 };
 
-/** 跨源、不带 CORS 头的头像：图片照常显示，但读不了像素。 */
+/** 跨源、不帶 CORS 頭的頭像：圖片照常顯示，但讀不了畫素。 */
 const CORS_BLOCKED_COVER = 'http://kinds-cors.localhost:4196/portrait.png';
-/** 2×2 的红色 PNG。 */
+/** 2×2 的紅色 PNG。 */
 const RED_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAE0lEQVR4nGP4z8DwnwGM/zMwAAAf7gP9NRsAMwAAAABJRU5ErkJggg==', 'base64');
 
 const mountKinds = async (mount: (story: string, props?: Record<string, unknown>) => Promise<unknown>, page: Page, props: KindsProps = {}) => {
@@ -38,7 +38,7 @@ const mountKinds = async (mount: (story: string, props?: Record<string, unknown>
     await page.mouse.move(2, 600);
 };
 
-/** 一张此刻完整在视口里、没被缝挡住的磁贴（按选择器挑），返回它的 slot。 */
+/** 一張此刻完整在視口裡、沒被縫擋住的磁貼（按選擇器挑），返回它的 slot。 */
 const visibleSlot = (page: Page, selector: string) => page.evaluate((query) => {
     const seamRect = document.querySelector('[data-bravais-seam]')?.getBoundingClientRect();
     const fits = (rect: DOMRect) => rect.left > 8 && rect.top > 8
@@ -54,12 +54,12 @@ const style = (locator: Locator, property: string, pseudo?: string) => locator.e
     (node, [name, element]) => getComputedStyle(node, element || null).getPropertyValue(name),
     [property, pseudo ?? ''] as const,
 );
-/** 在内容层里的 left（标签与文字块都是内容层的绝对定位子元素）。 */
+/** 在內容層裡的 left（標籤與文字塊都是內容層的絕對定位子元素）。 */
 const leftWithinFace = (locator: Locator) => locator.evaluate(node => Math.round(Number.parseFloat(getComputedStyle(node).left)));
 const duoOpacity = (locator: Locator) => locator.locator('.bravais-tile-duo').evaluate(node => Number(getComputedStyle(node).opacity));
 
 type Shadow = { color: string; x: number; y: number; blur: number; spread: number };
-/** 计算后的 box-shadow 拆成一条条（括号里的逗号不拆）。 */
+/** 計算後的 box-shadow 拆成一條條（括號裡的逗號不拆）。 */
 const shadowsOf = (locator: Locator) => locator.evaluate((node): Shadow[] => {
     const text = getComputedStyle(node).boxShadow;
     if (text === 'none') return [];
@@ -76,15 +76,15 @@ const shadowsOf = (locator: Locator) => locator.evaluate((node): Shadow[] => {
     }
     if (current.trim()) parts.push(current.trim());
     return parts.map((part) => {
-        // 过渡途中的颜色序列化成 oklab(…)，落定后是 color(srgb …) / rgba(…)：任何颜色函数都认。
+        // 過渡途中的顏色序列化成 oklab(…)，落定後是 color(srgb …) / rgba(…)：任何顏色函式都認。
         const color = /^[a-z-]+\([^)]*\)/.exec(part)?.[0] ?? '';
         const [x, y, blur, spread] = part.slice(color.length).trim().split(/\s+/).map(value => Number.parseFloat(value));
         return { color, x, y, blur, spread };
     });
 });
-/** 叠页边：向右下错开、不模糊的那几条（近的一层 3px、远的一层 6px，各带一道外扩 1px 的发丝线）。 */
+/** 疊頁邊：向右下錯開、不模糊的那幾條（近的一層 3px、遠的一層 6px，各帶一道外擴 1px 的髮絲線）。 */
 const stackEdgesOf = async (face: Locator) => (await shadowsOf(face)).filter(shadow => shadow.blur === 0 && (shadow.x !== 0 || shadow.y !== 0));
-/** 叠页边那四条（不论偏移是不是 0）：聚焦环三条之后、抬升投影之前。 */
+/** 疊頁邊那四條（不論偏移是不是 0）：聚焦環三條之後、抬升投影之前。 */
 const stackSlotsOf = async (face: Locator) => (await shadowsOf(face)).slice(3, 7);
 /** color(srgb r g b / a) 或 rgb(a)() → [r, g, b, a]（0–1）。 */
 const channels = (color: string): number[] => {
@@ -96,9 +96,9 @@ const luminance = (color: string) => {
     const [r, g, b] = channels(color);
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
-/** 叠页边近的那一层（第 4 条阴影）的颜色。 */
+/** 疊頁邊近的那一層（第 4 條陰影）的顏色。 */
 const nearPageColor = async (face: Locator) => (await stackSlotsOf(face))[0]?.color ?? '';
-/** 等颜色过渡放完（途中是 oklab，落定后是 srgb）再读。 */
+/** 等顏色過渡放完（途中是 oklab，落定後是 srgb）再讀。 */
 const settledNearPageColor = async (face: Locator) => {
     await expect.poll(() => nearPageColor(face)).toMatch(/^(color\(srgb|rgba?\()/);
     return nearPageColor(face);
@@ -124,11 +124,11 @@ test.describe('[bravais-only] tile kinds', () => {
         await expect(album).toHaveAttribute('data-bravais-form', 'stack');
         const face = album.locator('.bravais-tile-face');
         await expect(face).toHaveClass(/\bis-stack\b/);
-        // 两层页边：近的一层错开 3px、远的一层 6px，各带一道外扩 1px 的发丝线；最远到 7px，小于 8px 的磁贴间距。
+        // 兩層頁邊：近的一層錯開 3px、遠的一層 6px，各帶一道外擴 1px 的髮絲線；最遠到 7px，小於 8px 的磁貼間距。
         const edges = await stackEdgesOf(face);
         expect(edges.map(edge => [edge.x, edge.y, edge.spread])).toEqual([[3, 3, 0], [3, 3, 1], [6, 6, 0], [6, 6, 1]]);
         expect(Math.max(...edges.map(edge => edge.x + edge.spread))).toBe(7);
-        // 不越界到邻居：右边紧挨着的那张磁贴离这张 8px（世界坐标），页边只占 7px。
+        // 不越界到鄰居：右邊緊挨著的那張磁貼離這張 8px（世界座標），頁邊只佔 7px。
         const gapToRight = await album.evaluate((frame) => {
             const at = (element: Element) => {
                 const inline = (element as HTMLElement).style;
@@ -141,29 +141,29 @@ test.describe('[bravais-only] tile kinds', () => {
             return Math.min(...right.map(other => other.x - (self.x + self.width)));
         });
         expect(gapToRight).toBe(8);
-        // 不占内容面积：内容层与外框同大，标签、标题在普通海报的位置。
+        // 不佔內容面積：內容層與外框同大，標籤、標題在普通海報的位置。
         const sizes = await album.evaluate(frame => [frame.getBoundingClientRect().width, frame.querySelector('.bravais-tile-face')!.getBoundingClientRect().width]);
         expect(sizes[1]).toBeCloseTo(sizes[0], 1);
         expect(await leftWithinFace(album.locator('.lattice-poster-badge'))).toBe(14);
         expect(await leftWithinFace(album.locator('.lattice-poster-copy'))).toBe(17);
-        // 翻牌只转内容层：页边是内容层自己画的，外框没有阴影。
+        // 翻牌只轉內容層：頁邊是內容層自己畫的，外框沒有陰影。
         expect(await album.evaluate(frame => getComputedStyle(frame).boxShadow)).toBe('none');
 
-        // 曲目数并进类型标签；副标题不再重复曲目数，可访问名里还有。
+        // 曲目數並進型別標籤；副標題不再重複曲目數，可訪問名裡還有。
         await expect(album.locator('.lattice-poster-badge')).toHaveText('Album · 12');
         await expect(album.locator('.lattice-poster-copy small')).toHaveText('YOASOBI · 2021');
         await expect(album.locator('article')).toHaveAttribute('aria-label', 'THE BOOK · YOASOBI · 2021 · 12 tracks');
         await expect(card(page, 'card:playlist:p0').locator('.lattice-poster-badge')).toHaveText('Playlist · 48');
         await expect(card(page, 'card:folder:folder-Music').locator('.lattice-poster-badge')).toHaveText('Folder · 42');
         await expect(card(page, 'card:daily_recommendations:daily_recommendations').locator('.lattice-poster-badge')).toHaveText('Radio · 30');
-        // 曲目数未知：照样是集合（有页边），标签只写种类。
+        // 曲目數未知：照樣是集合（有頁邊），標籤只寫種類。
         const unknown = card(page, 'card:playlist:p-unknown');
         if (await unknown.count()) {
             await expect(unknown).toHaveAttribute('data-bravais-form', 'stack');
             await expect(unknown.locator('.lattice-poster-badge')).toHaveText('Playlist');
         }
 
-        // 歌曲、私人 FM（直接播放的电台流）：满版海报，没有页边，标签只写种类。
+        // 歌曲、私人 FM（直接播放的電臺流）：滿版海報，沒有頁邊，標籤只寫種類。
         const track = page.locator('.bravais-tile[data-library-entry="kinds-track-0"]').first();
         await expect(track).not.toHaveAttribute('data-bravais-form', /.*/);
         expect(await stackEdgesOf(track.locator('.bravais-tile-face'))).toEqual([]);
@@ -173,7 +173,7 @@ test.describe('[bravais-only] tile kinds', () => {
         expect(await stackEdgesOf(fm.locator('.bravais-tile-face'))).toEqual([]);
         await expect(fm.locator('.lattice-poster-badge')).toHaveText('Radio');
 
-        // 特殊集合的强调色标签同样带数字、在普通位置。
+        // 特殊集合的強調色標籤同樣帶數字、在普通位置。
         const liked = card(page, 'card:playlist:liked');
         await expect(liked.locator('.lattice-poster-badge')).toHaveClass(/\bis-special\b/);
         await expect(liked.locator('.lattice-poster-badge')).toHaveText('Playlist · 321');
@@ -189,13 +189,13 @@ test.describe('[bravais-only] tile kinds', () => {
         const face = tile.locator('.bravais-tile-face');
         expect((await stackEdgesOf(face)).length).toBe(4);
         await face.hover();
-        // 抬起时页边收回卡片下面（偏移归零），不伸进邻居；条目数不变，阴影能补间。
+        // 抬起時頁邊收回卡片下面（偏移歸零），不伸進鄰居；條目數不變，陰影能補間。
         await expect.poll(async () => (await stackSlotsOf(face)).every(edge => edge.x === 0 && edge.y === 0)).toBe(true);
         expect(await stackSlotsOf(face)).toHaveLength(4);
         await page.mouse.move(2, 600);
         await expect.poll(async () => (await stackEdgesOf(face)).length).toBe(4);
 
-        // 键盘焦点：同样收起，聚焦环外不露页边。方向键走到第一张集合为止。
+        // 鍵盤焦點：同樣收起，聚焦環外不露頁邊。方向鍵走到第一張集合為止。
         await page.locator('.bravais-field').focus();
         await page.keyboard.press('ArrowRight');
         const focused = page.locator('.bravais-tile[data-bravais-focused]');
@@ -211,18 +211,18 @@ test.describe('[bravais-only] tile kinds', () => {
         await mountKinds(mount, page, { edges: 'off' });
         await expect(stage(page)).not.toHaveClass(/\bhas-stack-edges\b/);
         const album = card(page, 'card:album:a0');
-        // 关掉时集合就是普通海报：没有页边，标签照样带曲目数。
+        // 關掉時集合就是普通海報：沒有頁邊，標籤照樣帶曲目數。
         await expect(album).toHaveAttribute('data-bravais-form', 'stack');
         expect(await stackEdgesOf(album.locator('.bravais-tile-face'))).toEqual([]);
         await expect(album.locator('.lattice-poster-badge')).toHaveText('Album · 12');
-        // 设置是活的：打开后不用重挂就画出来。
+        // 設定是活的：開啟後不用重掛就畫出來。
         await setWallLook(page, { collectionStackEdges: true });
         await expect(stage(page)).toHaveClass(/\bhas-stack-edges\b/);
         await expect.poll(async () => (await stackEdgesOf(album.locator('.bravais-tile-face'))).length).toBe(4);
     });
 
     test('artists are duotone portraits that take their light from the photo and fall back to the accent', async ({ mount, page }) => {
-        // Playwright 给拦截的跨源应答自动补 CORS 头；明确写一个别的来源，匿名请求就读不了像素（普通 <img> 照常显示）。
+        // Playwright 給攔截的跨源應答自動補 CORS 頭；明確寫一個別的來源，匿名請求就讀不了畫素（普通 <img> 照常顯示）。
         await page.route('http://kinds-cors.localhost:4196/**', route => route.fulfill({
             contentType: 'image/png',
             headers: { 'access-control-allow-origin': 'http://elsewhere.invalid' },
@@ -233,30 +233,30 @@ test.describe('[bravais-only] tile kinds', () => {
         await expect(artist).toHaveAttribute('data-bravais-form', 'portrait');
         const duo = artist.locator('.bravais-tile-face > .bravais-tile-duo');
         await expect(duo).toHaveCount(1);
-        // 取色是异步的：先画回退色，取到后写上 --bravais-duo-light（同源封面取得到）。
+        // 取色是非同步的：先畫回退色，取到後寫上 --bravais-duo-light（同源封面取得到）。
         await expect(duo).toHaveAttribute('data-bravais-tone', 'photo');
         expect(await duo.evaluate(node => (node as HTMLElement).style.getPropertyValue('--bravais-duo-light'))).toMatch(/^hsl\(\d+ 62% 66%\)$/);
         expect(await style(duo.locator('i'), 'mix-blend-mode')).toBe('multiply');
         expect(await style(duo, 'mix-blend-mode', '::after')).toBe('lighten');
         expect(await duoOpacity(artist)).toBe(1);
-        // 名字放大约 1.3 倍、不显示副标题。
+        // 名字放大約 1.3 倍、不顯示副標題。
         expect(await style(artist.locator('.lattice-poster-copy small'), 'display')).toBe('none');
         const fontSize = Number.parseFloat(await style(artist.locator('.lattice-poster-copy strong'), 'font-size'));
-        // 普通海报的标题字号 clamp(22px, 2vw, 36px)。
+        // 普通海報的標題字號 clamp(22px, 2vw, 36px)。
         const plain = await page.evaluate(() => Math.min(36, Math.max(22, window.innerWidth * 0.02)));
         expect(fontSize / plain).toBeCloseTo(1.3, 2);
 
-        // 没有头像（人像层画在程序生成的渐变上）：亮端回退到主题强调色（彩色主题的 #fd5c47）。
+        // 沒有頭像（人像層畫在程式生成的漸變上）：亮端回退到主題強調色（彩色主題的 #fd5c47）。
         const accent = 'rgb(253, 92, 71)';
         const fallback = card(page, 'card:artist:no-cover').locator('.bravais-tile-duo');
         await expect(fallback).toHaveAttribute('data-bravais-tone', 'fallback');
         await expect.poll(() => style(fallback, 'background-color')).toBe(accent);
         await expect.poll(() => style(duo, 'background-color')).not.toBe(accent);
-        // 图片能显示、但跨源没有 CORS 头（读不了像素）：照样是双色调，亮端回退到强调色。
+        // 圖片能顯示、但跨源沒有 CORS 頭（讀不了畫素）：照樣是雙色調，亮端回退到強調色。
         const blocked = card(page, 'card:artist:extra-cover').locator('.bravais-tile-duo');
         await expect(blocked).toHaveAttribute('data-bravais-tone', 'fallback');
         await expect.poll(() => style(blocked, 'background-color')).toBe(accent);
-        // 头像地址本身加载不出来：不画人像层（与任何坏封面一样露出空卡底色），名字照样放大。
+        // 頭像地址本身載入不出來：不畫人像層（與任何壞封面一樣露出空卡底色），名字照樣放大。
         const broken = card(page, 'card:artist:broken-cover');
         await expect(broken).toHaveAttribute('data-bravais-form', 'portrait');
         await expect(broken.locator('.bravais-tile-duo')).toHaveCount(0);
@@ -264,17 +264,17 @@ test.describe('[bravais-only] tile kinds', () => {
 
     test('hover, keyboard focus and the playing card bring the portrait back to its own colours', async ({ mount, page }) => {
         await mountKinds(mount, page, { mix: 'artists', current: 'card:artist:r1', tint: 'on' });
-        // 正在播放：双色调层淡出、不染色。
+        // 正在播放：雙色調層淡出、不染色。
         const playing = page.locator('.bravais-tile[data-bravais-current]').first();
         await expect(playing).toHaveAttribute('data-library-card', 'card:artist:r1');
         await expect.poll(() => duoOpacity(playing)).toBe(0);
         await expect.poll(() => playing.locator('.lattice-poster-tint').evaluate(node => Number(getComputedStyle(node).opacity))).toBe(0);
 
-        // 悬停：恢复原色，移开后回到双色调。
+        // 懸停：恢復原色，移開後回到雙色調。
         const slot = await visibleSlot(page, '.bravais-tile[data-bravais-form="portrait"]:not([data-bravais-current])');
         expect(slot).not.toBeNull();
         const hovered = tileAt(page, slot!);
-        // 叠色画在双色调之上（双色调是内容层的第一层、没有 z-index；叠色 z 3）。
+        // 疊色畫在雙色調之上（雙色調是內容層的第一層、沒有 z-index；疊色 z 3）。
         await expect.poll(() => hovered.locator('.lattice-poster-tint').evaluate(node => Number(getComputedStyle(node).opacity))).toBeGreaterThan(0);
         expect(await hovered.locator('.bravais-tile-face').evaluate((face) => {
             const children = [...face.children];
@@ -287,7 +287,7 @@ test.describe('[bravais-only] tile kinds', () => {
         await page.mouse.move(2, 600);
         await expect.poll(() => duoOpacity(hovered)).toBe(1);
 
-        // 键盘焦点（整面墙都是歌手，焦点落在哪张都是人像）。
+        // 鍵盤焦點（整面牆都是歌手，焦點落在哪張都是人像）。
         await page.locator('.bravais-field').focus();
         await page.keyboard.press('ArrowRight');
         const focused = page.locator('.bravais-tile[data-bravais-focused]');
@@ -305,20 +305,20 @@ test.describe('[bravais-only] tile kinds', () => {
             return { tint: z(':scope > .lattice-poster-tint'), lightsOut: z(':scope > .lattice-poster-lights-out'), badge: z(':scope > .lattice-poster-badge') };
         });
         expect(layers).toEqual({ tint: '3', lightsOut: '5', badge: 'auto' });
-        // 叠色：海报里的叠色层盖不到画在外侧的页边，所以叠色混进了页边的颜色——关掉叠色，页边的颜色就变回去。
+        // 疊色：海報裡的疊色層蓋不到畫在外側的頁邊，所以疊色混進了頁邊的顏色——關掉疊色，頁邊的顏色就變回去。
         const tinted = await settledNearPageColor(face);
         await setLattice(page, { latticePosterTintEnabled: false });
         await expect.poll(() => nearPageColor(face)).not.toBe(tinted);
         const plain = await settledNearPageColor(face);
         expect(plain).not.toBe(tinted);
-        // 熄灯：页边与整张卡一起压暗（82% 黑）。
+        // 熄燈：頁邊與整張卡一起壓暗（82% 黑）。
         await setLattice(page, { latticeLightsOn: false });
         await expect(stage(page)).toHaveClass(/\bis-lights-out\b/);
         await expect.poll(async () => luminance(await settledNearPageColor(face))).toBeLessThan(luminance(plain) * 0.3);
         await expect.poll(() => album.locator('.lattice-poster-lights-out').evaluate(node => Number(getComputedStyle(node).opacity))).toBeCloseTo(0.82, 2);
         const artist = card(page, 'card:artist:r0');
         await expect.poll(() => artist.locator('.lattice-poster-lights-out').evaluate(node => Number(getComputedStyle(node).opacity))).toBeCloseTo(0.82, 2);
-        // 双色调在翻牌转的内容层里；叠页边是内容层自己的阴影。
+        // 雙色調在翻牌轉的內容層裡；疊頁邊是內容層自己的陰影。
         await expect(page.locator('.bravais-tile > .bravais-tile-face > .bravais-tile-duo').first()).toBeAttached();
         await expect(page.locator('.bravais-tile > :not(.bravais-tile-face) .bravais-tile-duo')).toHaveCount(0);
     });
@@ -330,7 +330,7 @@ test.describe('[bravais-only] tile kinds', () => {
         const other = card(page, 'card:album:a1');
         const playingColor = await settledNearPageColor(playing.locator('.bravais-tile-face'));
         await expect.poll(async () => luminance(await settledNearPageColor(other.locator('.bravais-tile-face')))).toBeLessThan(luminance(playingColor) * 0.3);
-        // 与熄灯关、叠色关时同一个颜色（正在播放的不熄、不染）。
+        // 與熄燈關、疊色關時同一個顏色（正在播放的不熄、不染）。
         await setLattice(page, { latticeLightsOn: true, latticePosterTintEnabled: false });
         await expect.poll(() => nearPageColor(playing.locator('.bravais-tile-face'))).toBe(playingColor);
     });
@@ -342,40 +342,40 @@ test.describe('[bravais-only] tile kinds', () => {
         await expect(artist).toHaveAttribute('data-bravais-see-through', 'true');
         await expect(artist).toHaveAttribute('data-bravais-form', 'portrait');
         await expect(artist.locator('.bravais-tile-duo')).toHaveCount(0);
-        // 名字照样放大、不显示副标题。
+        // 名字照樣放大、不顯示副標題。
         expect(await style(artist.locator('.lattice-poster-copy small'), 'display')).toBe('none');
 
         const album = card(page, 'card:album:a0');
         await expect(album.locator('.lattice-poster-badge')).toHaveText('Album · 12');
-        // 熄灯：页边与标题、徽标同一条规则压到 0.28（不往窗上涂黑）。
+        // 熄燈：頁邊與標題、徽標同一條規則壓到 0.28（不往窗上塗黑）。
         await expect.poll(async () => channels(await settledNearPageColor(album.locator('.bravais-tile-face')))[3]).toBeCloseTo(0.28, 2);
         await expect.poll(() => album.locator('.lattice-poster-copy').evaluate(node => Number(getComputedStyle(node).opacity))).toBeCloseTo(0.28, 2);
     });
 
     test('the poster tint and lights out reach the info strip; hovering or focusing it lifts both', async ({ mount, page }) => {
         await mountKinds(mount, page, { tint: 'on', current: 'none' });
-        // 叠色：纸被染满 e（午夜主题 0.5），内容层上那一层封顶 0.35：::after 0.35，::before 补齐 1 − 0.5 / 0.65。
+        // 疊色：紙被染滿 e（午夜主題 0.5），內容層上那一層封頂 0.35：::after 0.35，::before 補齊 1 − 0.5 / 0.65。
         await expect.poll(async () => (await pseudo(seam(page), '::after')).opacity).toBeCloseTo(0.35, 2);
         expect((await pseudo(seam(page), '::before')).opacity).toBeCloseTo(1 - 0.5 / 0.65, 2);
         expect((await pseudo(seam(page), '::after')).image).toContain('linear-gradient');
-        // 悬停在缝上：整条亮起、不染。
+        // 懸停在縫上：整條亮起、不染。
         await seam(page).hover();
         await expect.poll(async () => (await pseudo(seam(page), '::after')).opacity).toBe(0);
         expect((await pseudo(seam(page), '::before')).opacity).toBe(0);
         await page.mouse.move(2, 600);
         await expect.poll(async () => (await pseudo(seam(page), '::after')).opacity).toBeCloseTo(0.35, 2);
 
-        // 熄灯：叠色归零，整条压 60% 黑。
+        // 熄燈：疊色歸零，整條壓 60% 黑。
         await setLattice(page, { latticeLightsOn: false });
         await expect.poll(async () => (await pseudo(seam(page), '::after')).opacity).toBeCloseTo(0.6, 2);
         expect((await pseudo(seam(page), '::after')).background).toBe('rgb(0, 0, 0)');
         expect((await pseudo(seam(page), '::before')).opacity).toBe(0);
-        // 缝里有键盘焦点（:focus-visible）：豁免。
+        // 縫裡有鍵盤焦點（:focus-visible）：豁免。
         await seam(page).locator('button').first().focus();
         await expect.poll(async () => (await pseudo(seam(page), '::after')).opacity).toBe(0);
     });
 
-    // 日光主题下熄灯也是压暗（2026-11-18 起不再往白里褪）。
+    // 日光主題下熄燈也是壓暗（2026-11-18 起不再往白裡褪）。
     test('in daylight the info strip dims toward black too; in the clear look only its content fades', async ({ mount, page }) => {
         await mountKinds(mount, page, { theme: 'daylight', lights: 'off', current: 'none' });
         await expect.poll(async () => (await pseudo(seam(page), '::after')).opacity).toBeCloseTo(0.6, 2);
@@ -383,7 +383,7 @@ test.describe('[bravais-only] tile kinds', () => {
 
         await setWallLook(page, { look: 'clear' });
         await expect(stage(page)).toHaveAttribute('data-bravais-look', 'clear');
-        // 全透明档的缝是半透明的纸：不往上涂，只把内容压到 0.4。
+        // 全透明檔的縫是半透明的紙：不往上塗，只把內容壓到 0.4。
         await expect.poll(async () => (await pseudo(seam(page), '::after')).opacity).toBe(0);
         await expect.poll(() => seam(page).locator('.bravais-seam-body').evaluate(node => Number(getComputedStyle(node).opacity))).toBeCloseTo(0.4, 2);
     });

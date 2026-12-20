@@ -8,21 +8,21 @@ import { VENDOR_ENTRY, VENDOR_PLACEHOLDER, bundleEntry } from './bundle.mjs';
 import {
     checkPinnedVersion, closureFiles, closureFingerprint, closureShape, dependencyClosure, locatePackage, packArchive, readSourcePackage,
 } from './dependencies.mjs';
-import { SOURCE_LANGUAGES, toTraditionalLocale } from './locales.mjs';
+import { SOURCE_LANGUAGES } from './locales.mjs';
 import { bundledSourceIds, isSourceDir, listSourceIds, selectSourceIds } from './selection.mjs';
 // dev/sources/build.mjs
-// 把仓库里的音源模组（sources/<id>/）构建成能加载的模组目录（dist-mods/<id>/），Folium 2.0 方案 §6.2。
-// 开发版的模组系统把 dist-mods/ 当内置目录（builtin 层级）读，打包时 extraResources 把它放到
-// resources/builtin-mods/。用法见 dev/sources/README.md：
+// 把儲存庫裡的音源模組（sources/<id>/）建置成能載入的模組目錄（dist-mods/<id>/），Folium 2.0 方案 §6.2。
+// 開發版的模組系統把 dist-mods/ 當內建目錄（builtin 層級）讀，打包時 extraResources 把它放到
+// resources/builtin-mods/。用法見 dev/sources/README.md：
 //
-//   npm run sources:build                      构建 sources/ 下的全部（或 FOLIA_BUNDLED_SOURCES 列的那些）
-//   npm run sources:build -- --watch           先全量构建，再盯着源文件，改了哪个只重建哪个
-//   npm run sources:build -- --extra <目录>    另外构建一个不在 sources/ 里的音源目录（测试夹具）
-//   npm run sources:build -- --stamp <package.json>   把 foliaBundledSources 写进那份 package.json
+//   npm run sources:build                      建置 sources/ 下的全部（或 FOLIA_BUNDLED_SOURCES 列的那些）
+//   npm run sources:build -- --watch           先全量建置，再盯著原始檔，改了哪個只重建哪個
+//   npm run sources:build -- --extra <目錄>    另外建置一個不在 sources/ 裡的音源目錄（測試夾具）
+//   npm run sources:build -- --stamp <package.json>   把 foliaBundledSources 寫進那份 package.json
 //
-// 每个模组目录的产物：mod.json、client.mjs、index.cjs、<worker>.cjs、vendor.<指纹>.mjs、deps.<指纹>.asar、
-// locales/（zh-TW.json 由 zh-CN.json 生成）、assets/、README.md，最后写 build.json（产物的指纹与文件表）。
-// 开发版的主进程盯着 build.json：它变了就差量重载（只重载这一个模组）。
+// 每個模組目錄的產物：mod.json、client.mjs、index.cjs、<worker>.cjs、vendor.<指紋>.mjs、deps.<指紋>.asar、
+// Copy supported locale files and assets before writing the build stamp.
+// 開發版的主程序盯著 build.json：它變了就差量過載（只過載這一個模組）。
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const requireHere = createRequire(import.meta.url);
@@ -38,9 +38,9 @@ const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
 const log = (message) => console.log(`[sources] ${message}`);
 
 /**
- * 把 `ids` 写进 `packageJsonPath` 的 foliaBundledSources。安装包不用它：electron-builder 打包时由上层配置
- * （build/bundledSources.mjs）按同一个 FOLIA_BUNDLED_SOURCES 写进包里的 package.json，仓库的 package.json 不改。
- * 这里给自己摆的安装布局用（例如复制 Electron 发行目录做的冒烟）。
+ * 把 `ids` 寫進 `packageJsonPath` 的 foliaBundledSources。安裝包不用它：electron-builder 打包時由上層配置
+ * （build/bundledSources.mjs）按同一個 FOLIA_BUNDLED_SOURCES 寫進包裡的 package.json，儲存庫的 package.json 不改。
+ * 這裡給自己擺的安裝佈局用（例如複製 Electron 發行目錄做的冒煙）。
  */
 export const stampBundledSources = (packageJsonPath, ids) => {
     const pkg = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'));
@@ -48,7 +48,7 @@ export const stampBundledSources = (packageJsonPath, ids) => {
     fs.writeFileSync(packageJsonPath, `${JSON.stringify(pkg, null, 2)}\n`);
 };
 
-export { bundledSourceIds, listSourceIds, selectSourceIds, toTraditionalLocale };
+export { bundledSourceIds, listSourceIds, selectSourceIds };
 
 const listFilesUnder = (dir) => {
     const found = [];
@@ -64,8 +64,8 @@ const listFilesUnder = (dir) => {
 };
 
 /*
- * 读并核对音源目录的 mod.json：Folium 2 的音源类模组；入口字段与源码目录对得上（有 client/ 就得写 "client.mjs"，
- * 有 main/ 就得写 "index.cjs"，有 locales/、assets/ 就得写同名目录），反过来写了的目录也得在。
+ * 讀並核對音源目錄的 mod.json：Folium 2 的音源類模組；入口欄位與原始碼目錄對得上（有 client/ 就得寫 "client.mjs"，
+ * 有 main/ 就得寫 "index.cjs"，有 locales/、assets/ 就得寫同名目錄），反過來寫了的目錄也得在。
  */
 const readSourceManifest = (sourceDir, entries) => {
     const file = path.join(sourceDir, 'mod.json');
@@ -87,28 +87,25 @@ const readSourceManifest = (sourceDir, entries) => {
     return raw;
 };
 
-/** Package Traditional Chinese, generating it from a legacy source catalog when needed. */
+// Source catalogs are authored directly in the four supported languages.
 const localeOutputs = (sourceDir) => {
     const dir = path.join(sourceDir, 'locales');
     if (!fs.existsSync(dir)) return [];
-    const names = fs.readdirSync(dir).filter((name) => name.endsWith('.json')).sort();
-    const hasTraditional = names.includes('zh-TW.json');
-    if (!hasTraditional && !names.includes('zh-CN.json')) throw new Error(`${dir} needs a Traditional Chinese catalog or a legacy Chinese catalog to convert`);
-    const outputs = names.filter(name => SOURCE_LANGUAGES.includes(name.slice(0, -5))).map((name) => ({ name: `locales/${name}`, data: fs.readFileSync(path.join(dir, name)) }));
-    if (hasTraditional) return outputs;
-    const simplified = JSON.parse(fs.readFileSync(path.join(dir, 'zh-CN.json'), 'utf8'));
-    outputs.push({ name: 'locales/zh-TW.json', data: Buffer.from(`${JSON.stringify(toTraditionalLocale(simplified), null, 2)}\n`) });
-    return outputs;
+    const names = fs.readdirSync(dir).filter(name => name.endsWith('.json')).sort();
+    if (!names.includes('zh-TW.json')) throw new Error(`${dir} needs a Traditional Chinese catalog`);
+    return names.filter(name => SOURCE_LANGUAGES.includes(name.slice(0, -5))).map(name => ({
+        name: 'locales/' + name, data: fs.readFileSync(path.join(dir, name)),
+    }));
 };
 
-/** 一个音源目录的源码入口：client/index.*、main/index.*、package.json 的 folia.workers。 */
+/** 一個音源目錄的原始碼入口：client/index.*、main/index.*、package.json 的 folia.workers。 */
 const sourceEntries = (sourceDir, workers) => ({
     client: firstExisting(path.join(sourceDir, 'client', 'index')),
     main: firstExisting(path.join(sourceDir, 'main', 'index')),
     workers: Object.entries(workers).map(([name, entry]) => ({ name, input: path.join(sourceDir, entry) })),
 });
 
-/** 产物写出：内容没变的不重写（mtime 不动），返回这次实际改了的文件。 */
+/** 產物寫出：內容沒變的不重寫（mtime 不動），返回這次實際改了的檔案。 */
 const writeIfChanged = (file, data) => {
     const buffer = Buffer.isBuffer(data) ? data : Buffer.from(data);
     if (fs.existsSync(file) && fs.readFileSync(file).equals(buffer)) return false;
@@ -128,9 +125,9 @@ const readStamp = (outDir) => {
 };
 
 /*
- * 构建一个音源目录到 `outRoot/<目录名>/`。`cache`（watch 时跨次保留）记着依赖闭包的结构和归档名：
- * 结构没变就不重算内容指纹，也不重新打归档。返回的 `archive` 是 deps 归档的规模与这次花的时间（没有归档时是 null）：
- * `packed` 说这次是不是真打了（false 是沿用已有的同名归档），`closureMs` 是算闭包、文件表和指纹，`packMs` 是打包。
+ * 建置一個音源目錄到 `outRoot/<目錄名>/`。`cache`（watch 時跨次保留）記著依賴閉包的結構和歸檔名：
+ * 結構沒變就不重算內容指紋，也不重新打歸檔。返回的 `archive` 是 deps 歸檔的規模與這次花的時間（沒有歸檔時是 null）：
+ * `packed` 說這次是不是真打了（false 是沿用已有的同名歸檔），`closureMs` 是算閉包、檔案表和指紋，`packMs` 是打包。
  * @returns {Promise<{ id: string, modId: string, outDir: string, fingerprint: string, changed: string[], warnings: string[],
  *   archive: { name: string, bytes: number, packages: number, files: number, packed: boolean, closureMs: number, packMs: number } | null }>}
  */
@@ -194,11 +191,11 @@ export const buildSource = async (sourceDir, { outRoot = DEFAULT_OUT_ROOT, cache
         warnings.push(...result.warnings.map((warning) => `${name}: ${warning}`));
         outputs.push({ name, data: Buffer.from(result.code) });
     };
-    // main 与 worker 先打：它们用到的 vendor 说明符收齐了才打 vendor 文件。
+    // main 與 worker 先打：它們用到的 vendor 說明符收齊了才打 vendor 檔案。
     if (entries.main) await bundle(entries.main, 'main', 'index.cjs');
     for (const worker of entries.workers) await bundle(worker.input, 'worker', `${worker.name}.cjs`);
     if (vendorSpecifiers.size > 0) {
-        // vendor 文件按内容指纹起名，再把 main 与 worker 里的占位换成它（bundle.mjs 的 VENDOR_PLACEHOLDER）。
+        // vendor 檔案按內容指紋起名，再把 main 與 worker 裡的佔位換成它（bundle.mjs 的 VENDOR_PLACEHOLDER）。
         const result = await bundleEntry({ input: VENDOR_ENTRY, kind: 'vendor', context });
         warnings.push(...result.warnings.map((warning) => `vendor: ${warning}`));
         const vendorName = `vendor.${sha256(result.code).slice(0, 16)}.mjs`;
@@ -216,7 +213,7 @@ export const buildSource = async (sourceDir, { outRoot = DEFAULT_OUT_ROOT, cache
     if (fs.existsSync(path.join(sourceDir, 'README.md'))) outputs.push({ name: 'README.md', data: fs.readFileSync(path.join(sourceDir, 'README.md')) });
     outputs.push({ name: 'mod.json', data: Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`) });
 
-    // 写出：先所有产物，再删上次有、这次没有的（删不掉的是开着的旧归档，下次再删），最后写 build.json。
+    // 寫出：先所有產物，再刪上次有、這次沒有的（刪不掉的是開著的舊歸檔，下次再刪），最後寫 build.json。
     const changed = outputs.filter((output) => writeIfChanged(path.join(outDir, ...output.name.split('/')), output.data)).map((output) => output.name);
     const files = [...outputs.map((output) => output.name), ...(asarName ? [asarName] : [])].sort();
     const previous = readStamp(outDir);
@@ -240,7 +237,7 @@ export const buildSource = async (sourceDir, { outRoot = DEFAULT_OUT_ROOT, cache
     return { id, modId: manifest.id, outDir, fingerprint, changed: previous?.fingerprint === fingerprint ? [] : changed, warnings, archive };
 };
 
-/** 构建脚本自己产出的模组目录：带 build.json。清理只碰这种。 */
+/** 建置指令碼自己產出的模組目錄：帶 build.json。清理只碰這種。 */
 const builtDirsIn = (outRoot) => (fs.existsSync(outRoot)
     ? fs.readdirSync(outRoot, { withFileTypes: true })
         .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(outRoot, entry.name, BUILD_STAMP)))
@@ -248,8 +245,8 @@ const builtDirsIn = (outRoot) => (fs.existsSync(outRoot)
     : []);
 
 /**
- * 全量构建：`root` 下选中的音源（selectSourceIds）加上 `extra` 里的目录。`prune` 时把 `outRoot` 里这次没构建、
- * 却是本脚本产出的模组目录删掉（带 build.json 的才算），产物目录就和这次的选择一致。
+ * 全量建置：`root` 下選中的音源（selectSourceIds）加上 `extra` 裡的目錄。`prune` 時把 `outRoot` 裡這次沒建置、
+ * 卻是本指令碼產出的模組目錄刪掉（帶 build.json 的才算），產物目錄就和這次的選擇一致。
  * @param {{ root?: string, outRoot?: string, extra?: string[], bundled?: string, prune?: boolean, cache?: Map<string, { shape: string, asarName: string, files: number }> }} [options]
  */
 export const buildSources = async ({
@@ -264,14 +261,14 @@ export const buildSources = async ({
     const results = [];
     for (const dir of dirs) results.push(await buildSource(dir, { outRoot, cache }));
     if (prune) {
-        // 先整个改名成点开头的目录（模组系统的发现跳过点目录）再删：要么整个挪开，要么原样不动，不留删了一半、
-        // 没有 build.json 的目录。上次没删完的点目录这次再删。
+        // 先整個改名成點開頭的目錄（模組系統的發現跳過點目錄）再刪：要麼整個挪開，要麼原樣不動，不留刪了一半、
+        // 沒有 build.json 的目錄。上次沒刪完的點目錄這次再刪。
         for (const name of builtDirsIn(outRoot).filter((name) => !names.includes(name))) {
             try {
                 fs.renameSync(path.join(outRoot, name), path.join(outRoot, `.${name}.stale-${process.pid}`));
                 log(`${name}: 这次不带，删掉旧产物`);
             } catch (error) {
-                // 开着的应用还读着它的归档（Windows 上改不了有打开文件的目录）：这次原样留着，下次构建再删。
+                // 開著的應用還讀著它的歸檔（Windows 上改不了有開啟檔案的目錄）：這次原樣留著，下次建置再刪。
                 log(`${name}: 这次不带，旧产物还挪不开（多半是开着的应用还读着它），下次构建再删：${error.code ?? error.message}`);
             }
         }
@@ -280,7 +277,7 @@ export const buildSources = async ({
             try {
                 fs.rmSync(path.join(outRoot, entry.name), { recursive: true, force: true });
             } catch {
-                // 还有文件开着：下次再删。
+                // 還有檔案開著：下次再刪。
             }
         }
     }
@@ -289,7 +286,7 @@ export const buildSources = async ({
 
 /*
  * Build once, then rebuild the changed source or all sources when a shared input changes.
- * 构建出错只打出来，接着盯（开发时改到一半的代码不该让它停下）。返回停止函数。
+ * 建置出錯只打出來，接著盯（開發時改到一半的程式碼不該讓它停下）。返回停止函式。
  */
 /** @param {{ root?: string, outRoot?: string, extra?: string[], bundled?: string }} [options] */
 export const watchSources = async (options = {}) => {

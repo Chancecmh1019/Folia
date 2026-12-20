@@ -129,7 +129,7 @@ describe('refuseGlobalShortcutChord', () => {
         expect(refuseGlobalShortcutChord('end', ['control', 'shift'], 0, empty())).toBe('edits-text');
         expect(refuseGlobalShortcutChord('delete', ['control', 'shift'], 0, empty())).toBe('edits-text');
         expect(refuseGlobalShortcutChord('left', ['meta', 'shift'], 0, empty(), 'mac')).toBe('edits-text');
-        // Alt+Shift+光标键不是多数程序里的编辑组合，留给想绑它的人。
+        // Alt+Shift+游標鍵不是多數程式裡的編輯組合，留給想綁它的人。
         expect(refuseGlobalShortcutChord('down', ['alt', 'shift'], 0, empty(), 'windows')).toBeNull();
         expect(refuseGlobalShortcutChord('left', ['alt', 'shift'], 0, empty(), 'linux')).toBeNull();
         // macOS: Option+Shift selects by word and paragraph in every text field.

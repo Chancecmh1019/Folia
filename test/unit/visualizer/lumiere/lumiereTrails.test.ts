@@ -6,7 +6,7 @@ import { installFakeTextMeasure } from './lumiereFixtures';
 import { FakeContainer, FakeGraphics, fakePixi, fakeSprites } from './lumiereWindowFakes';
 
 // test/unit/visualizer/lumiere/lumiereTrails.test.ts
-// 隐藏轨迹覆盖强制飞行、纵横交错与横竖切换：立即清空线层，不改变字的位置，重新打开可恢复径迹。
+// 隱藏軌跡覆蓋強制飛行、縱橫交錯與橫豎切換：立即清空線層，不改變字的位置，重新開啟可恢復徑跡。
 vi.mock('@/components/visualizer/lumiere/text/glyphLine', async importOriginal => (
     (await import('./lumiereWindowFakes')).fakeGlyphLineModule(await importOriginal())
 ));
@@ -51,7 +51,7 @@ describe('歌词轨迹线可实时隐藏', () => {
             seed: 'hidden-trails',
             sprites: fakeSprites,
         });
-        // 径迹层在自己的渲染组里（window.view 的第二个子节点）。
+        // 徑跡層在自己的渲染組裡（window.view 的第二個子節點）。
         const tracks = (window.view.children[1] as unknown as FakeContainer).children[0] as FakeGraphics;
         window.update(FRAME);
         const anchor = window.glyphAnchor(1, 0, FRAME.time);

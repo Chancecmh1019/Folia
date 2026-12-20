@@ -5,11 +5,11 @@ import { fileURLToPath } from 'node:url';
 // dev/mcp/ts-code-map/mcpClient.mjs
 
 /**
- * cli.mjs 和 smoke.mjs 共用的 MCP 客户端。
+ * cli.mjs 和 smoke.mjs 共用的 MCP 客戶端。
  *
- * 这里的每一处防御都对应一个真实故障：只要有一个请求永远不 settle，调用方的 top-level await
- * 就会挂住，Node 最后只吐一句 "Detected unsettled top-level await"，完全看不出哪里坏了。
- * 所以：子进程 error/exit 要唤醒所有等待者、每个请求要有超时、stdout 脏行不能抛异常。
+ * 這裡的每一處防禦都對應一個真實故障：只要有一個請求永遠不 settle，呼叫方的 top-level await
+ * 就會掛住，Node 最後只吐一句 "Detected unsettled top-level await"，完全看不出哪裡壞了。
+ * 所以：子程序 error/exit 要喚醒所有等待者、每個請求要有超時、stdout 髒行不能拋異常。
  */
 
 const DEFAULT_TIMEOUT_MS = 60_000;
@@ -43,8 +43,8 @@ export function connect({ timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
         try {
             msg = JSON.parse(line);
         } catch {
-            // stdout 混进了非 JSON（比如某个工具误用了 console.log）。丢掉这一行，
-            // 但绝不能让异常冒到 readline 的事件回调里去——那会直接干掉整个进程。
+            // stdout 混進了非 JSON（比如某個工具誤用了 console.log）。丟掉這一行，
+            // 但絕不能讓異常冒到 readline 的事件回撥裡去——那會直接幹掉整個程序。
             process.stderr.write(`[warn] 忽略非 JSON 输出: ${line.slice(0, 120)}\n`);
             return;
         }
@@ -75,7 +75,7 @@ export function connect({ timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
     const notify = method => {
         try {
             server.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method })}\n`);
-        } catch { /* server 已经没了，调用方会从别处拿到错误 */ }
+        } catch { /* server 已經沒了，呼叫方會從別處拿到錯誤 */ }
     };
 
     return {
@@ -106,7 +106,7 @@ export function connect({ timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
 }
 
 /**
- * 把 main 包起来：任何异常都打印成人话并以非 0 退出，绝不留下未 settle 的 top-level await。
+ * 把 main 包起來：任何異常都列印成人話並以非 0 退出，絕不留下未 settle 的 top-level await。
  */
 export async function runMain(main) {
     const client = connect();

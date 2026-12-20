@@ -1,8 +1,8 @@
 import { DEFAULT_SMART_BEAT_SETTINGS, type LyricRenderQuality, type SmartBeatSettings, type VisualizerBackgroundMode, type VisualizerFrameRate, type VisualizerMode } from '../types';
-// 只做字符串校验，走 types/visualizerModes 而不是 registry：后者的 eager glob 会把 13 个
-// renderer（含 three.js）拉进来，而这里读的只是一个 localStorage 字符串。
-// mod 模式在启动时本来就看不到——bootstrap.tsx 的 restoreStoredModVisualizer 在 mods 注册完
-// 之后专门补一次，行为不变。
+// 只做字串校驗，走 types/visualizerModes 而不是 registry：後者的 eager glob 會把 13 個
+// renderer（含 three.js）拉進來，而這裡讀的只是一個 localStorage 字串。
+// mod 模式在啟動時本來就看不到——bootstrap.tsx 的 restoreStoredModVisualizer 在 mods 註冊完
+// 之後專門補一次，行為不變。
 import {
     DEFAULT_VISUALIZER_BACKGROUND_MODE,
     DEFAULT_VISUALIZER_MODE,
@@ -107,7 +107,7 @@ export const readStoredVisualizerFrameRate = (): VisualizerFrameRate => {
     return parseVisualizerFrameRate(localStorage.getItem(VISUALIZER_FRAME_RATE_STORAGE_KEY));
 };
 
-/** 歌词画布的全局分辨率与抗锯齿挡位（utils/lyricRenderQuality.ts）。 */
+/** 歌詞畫布的全域性解析度與抗鋸齒擋位（utils/lyricRenderQuality.ts）。 */
 export const readStoredLyricRenderQuality = (): LyricRenderQuality => {
     const saved = getStoredString(LYRIC_RENDER_QUALITY_STORAGE_KEY, '');
     if (!saved) return DEFAULT_LYRIC_RENDER_QUALITY;
@@ -134,7 +134,7 @@ export const resolveVisualizerBackgroundMode = (
 
 export const SMART_BEAT_STORAGE_KEY = 'visualizer_smart_beat';
 
-// The pure 智能动感模式 settings moved to services/beatFx/smartBeatSettings.ts: utils must not import stores (from the PR #750 re-review, 2026-10-19).
+// The pure 智慧動感模式 settings moved to services/beatFx/smartBeatSettings.ts: utils must not import stores (from the PR #750 re-review, 2026-10-19).
 export { resolveSmartBeatSettings, toStoredSmartBeat, type SmartBeatPatch } from '../services/beatFx/smartBeatSettings';
 
 export const readStoredSmartBeatSettings = (): SmartBeatSettings => {

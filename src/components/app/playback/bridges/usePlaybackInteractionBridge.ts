@@ -217,7 +217,7 @@ export function usePlaybackInteractionBridge({
             return;
         }
 
-        // 没有「不喜欢」的 provider 不做任何事：按钮已经置灰，快捷键也不该只是悄悄切歌。
+        // 沒有「不喜歡」的 provider 不做任何事：按鈕已經置灰，快捷鍵也不該只是悄悄切歌。
         if (currentSong && isFmMode && omni.canDislikeSong(currentSong)) {
             try {
                 await omni.dislikeSong(currentSong);
@@ -233,7 +233,7 @@ export function usePlaybackInteractionBridge({
             if (isTextEntryTarget(event.target)) {
                 return;
             }
-            // 焦点在应用自己画的滑杆上时，方向键是滑杆的（面板的音量），不是快退快进。
+            // 焦點在應用自己畫的滑桿上時，方向鍵是滑桿的（面板的音量），不是快退快進。
             if (isSliderKey(event)) {
                 return;
             }

@@ -6,13 +6,13 @@ import { buildModuleGraph } from '../../../dev/mcp/ts-code-map/graph/modules.mjs
 import { checkBoundaries } from '../../../dev/dedicatus/checks/boundaries.mjs';
 
 // test/unit/dedicatus/sourceBoundaries.test.ts
-// Folium 2.0 方案 §6.1 的边界规则（dev/dedicatus/rules.mjs）：音源模组（sources/<id>/）不 import 宿主（D130，连 import type），
-// 宿主只有 src/services/onlineMusic/web/* 能 import sources/*/core（D131），音源之间不互相 import（D132，连 import type），
-// 界面与状态层不直连 sources/（D110 加了 sources/**，旧位置的 Provider / Transport 照旧查）。每条都故意违反一次，
-// 允许的写法一条不报；kit 经别名进图。
+// Folium 2.0 方案 §6.1 的邊界規則（dev/dedicatus/rules.mjs）：音源模組（sources/<id>/）不 import 宿主（D130，連 import type），
+// 宿主只有 src/services/onlineMusic/web/* 能 import sources/*/core（D131），音源之間不互相 import（D132，連 import type），
+// 介面與狀態層不直連 sources/（D110 加了 sources/**，舊位置的 Provider / Transport 照舊查）。每條都故意違反一次，
+// 允許的寫法一條不報；kit 經別名進圖。
 
 const { fixtureFiles } = vi.hoisted(() => ({ fixtureFiles: [] as string[] }));
-// 图的文件清单平时来自 git ls-files；临时目录不是仓库，直接给定。
+// 圖的檔案清單平時來自 git ls-files；臨時目錄不是儲存庫，直接給定。
 vi.mock('../../../dev/mcp/ts-code-map/files.mjs', () => ({ listFiles: () => fixtureFiles }));
 
 const files: Record<string, string> = {
@@ -24,24 +24,24 @@ const files: Record<string, string> = {
     'sources/netease/core/index.ts': "import { errorMessage } from '@folia/folium-source-kit';\nexport const createSource = () => errorMessage(1);\n",
     'sources/netease/core/transport.ts': 'export const request = 1;\n',
     'sources/netease/client/index.ts': "import { createSource } from '../core/index';\nexport default () => createSource();\n",
-    // D130：音源 import 宿主，值导入和只有类型的都算
+    // D130：音源 import 宿主，值匯入和只有型別的都算
     'sources/bodian/client/index.ts': "import { omni } from '../../../src/services/onlineMusic/omni';\nexport default () => omni;\n",
     'sources/bodian/core/types.ts': "import type { Song } from '../../../src/types/onlineMusic';\nexport type S = Song;\n",
     'sources/bodian/main/index.ts': "import api from '../../../electron/modSystem/sourceApi.cjs';\nexport default api;\n",
-    // D132：音源之间，值导入和只有类型的都算
+    // D132：音源之間，值匯入和只有型別的都算
     'sources/qq/client/index.ts': "import { request } from '../../netease/core/transport';\nexport default () => request;\n",
     'sources/qq/core/types.ts': "import type { createSource } from '../../netease/core/index';\nexport type C = typeof createSource;\n",
-    // 允许：网页版的 adapter 用 core
+    // 允許：網頁版的 adapter 用 core
     'src/services/onlineMusic/web/netease.ts': "import { createSource } from '../../../../sources/netease/core/index';\nexport const web = createSource;\n",
-    // D131：网页版的 adapter 越过 core 用 client；宿主别处用 core（主进程的 require 由 ESLint 的 restricted-apis 查）
+    // D131：網頁版的 adapter 越過 core 用 client；宿主別處用 core（主程序的 require 由 ESLint 的 restricted-apis 查）
     'src/services/onlineMusic/web/qq.ts': "import activate from '../../../../sources/qq/client/index';\nexport const web = activate;\n",
     'src/services/onlineMusic/lyricsGlue.ts': "import { request } from '../../../sources/netease/core/transport';\nexport const glue = request;\n",
-    // 宿主只有 import type 指向音源：D131 只看值导入，不报
+    // 宿主只有 import type 指向音源：D131 只看值匯入，不報
     'src/services/onlineMusic/typesOnly.ts': "import type { createSource } from '../../../sources/netease/core/index';\nexport type C = typeof createSource;\n",
-    // D110：界面直连音源，或者直连旧位置的 Transport
+    // D110：介面直連音源，或者直連舊位置的 Transport
     'src/components/SearchBox.tsx': "import { request } from '../../sources/netease/core/transport';\nexport const SearchBox = () => request;\n",
     'src/hooks/useKugou.ts': "import { transport } from '../services/onlineMusic/kugou/kugouTransport';\nexport const useKugou = () => transport;\n",
-    // 宿主用 kit：允许
+    // 宿主用 kit：允許
     'src/utils/errorText.ts': "export { errorMessage } from '@folia/folium-source-kit';\n",
 };
 

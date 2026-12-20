@@ -1,7 +1,7 @@
 import type { OverlayWordFrame, OverlayWordNodes } from './cadenzaTypes';
 
 // src/components/visualizer/cadenza/cadenzaOverlayNodes.ts
-// 每个词落点对应的 DOM 叠层节点（外框 / 内框 / 正文 / 逐字 glow），由 RAF 循环直接写样式。
+// 每個詞落點對應的 DOM 疊層節點（外框 / 內框 / 正文 / 逐字 glow），由 RAF 迴圈直接寫樣式。
 
 export const createOverlayWordNodes = (): OverlayWordNodes => {
     const outer = document.createElement('div');

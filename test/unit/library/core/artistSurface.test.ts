@@ -17,8 +17,8 @@ import { useLibraryArtistSurfaceStore } from '@/library/core/artist/useLibraryAr
 import type { LibraryArtistSurfaceHandle } from '@/library/core/artist/artist.contract';
 
 // test/unit/library/core/artistSurface.test.ts
-// 歌手页的纯规则（P4.2）：会话键与条目键、能力（只看快照与描述）、命令面板发布「能力 ∩ 声明」，
-// 以及 artist surface 的注册槽（旧实例晚卸载不注销新实例）。
+// 歌手頁的純規則（P4.2）：會話鍵與條目鍵、能力（只看快照與描述）、命令面板釋出「能力 ∩ 宣告」，
+// 以及 artist surface 的註冊槽（舊例項晚解除安裝不登出新例項）。
 
 const song = (id: number): SongResult => ({ id, name: `Song ${id}`, artists: [], album: { id: 1, name: 'A' }, duration: 1000 } as unknown as SongResult);
 
@@ -45,7 +45,7 @@ describe('artist session and entry keys', () => {
         const descriptor = { source: 'online', providerId: 'p', type: 'artist', id: 7, name: 'X' } as LibraryCollectionDescriptor;
         expect(artistSessionKey(descriptor, { key: 'online:p:artist:7' })).toBe('online:p:artist:7');
         expect(artistSessionKey(descriptor, null)).toBe('online:p:artist:7');
-        // 本地歌手的描述 id 在 catalog 就绪后会被改写：资源的 key 才是稳定的那个。
+        // 本地歌手的描述 id 在 catalog 就緒後會被改寫：資源的 key 才是穩定的那個。
         const localDescriptor = { source: 'local', type: 'artist', id: 'rewritten', name: 'L' } as LibraryCollectionDescriptor;
         expect(artistSessionKey(localDescriptor, { key: 'local:artist:original' })).toBe('local:artist:original');
     });

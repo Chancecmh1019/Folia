@@ -4,8 +4,8 @@ import { EMPTY_DIRECTORY_SESSION, toggleHiddenOnlyMode, toggleManageHiddenMode }
 import { getLibraryDirectorySession, useLibraryDirectorySessionStore } from './useLibraryDirectorySessionStore';
 
 // src/library/core/directory/useLibraryDirectoryVisibility.ts
-// 目录的隐藏视图（browse / manage / manage-hidden-only）读写目录会话。「管理隐藏」在网格里是 GridMap 侧面板的
-// 隐藏编辑模式；命令面板的「管理隐藏」与面板按钮走同一个切换。
+// 目錄的隱藏檢視（browse / manage / manage-hidden-only）讀寫目錄會話。「管理隱藏」在網格里是 GridMap 側面板的
+// 隱藏編輯模式；命令面板的「管理隱藏」與面板按鈕走同一個切換。
 
 export const useLibraryDirectoryVisibility = (sessionId: string) => {
     const visibilityMode = useLibraryDirectorySessionStore(

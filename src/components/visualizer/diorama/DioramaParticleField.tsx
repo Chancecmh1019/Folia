@@ -54,7 +54,7 @@ import {
 // source every other visualizer reads), smoothed with the project's standard fast-attack/slow-release
 // envelope - no custom compressor or beat analysis of its own. All reads land on shader uniforms; React
 // state never participates frame-by-frame, and the camera is never read into the audio path.
-// Under 智能动感模式, once the track's beats are in, beat_this' beats spawn the bass and mid ripples
+// Under 智慧動感模式, once the track's beats are in, beat_this' beats spawn the bass and mid ripples
 // and drive the breath instead (dioramaBeatRipples.ts); the treble ripples stay on the band.
 interface DioramaParticleFieldProps {
     mode: DioramaGeometryMode;
@@ -234,7 +234,7 @@ export const DioramaParticleField: React.FC<DioramaParticleFieldProps> = ({
     // One valley/peak tracker per band. These are what keep a steady beat reading as a beat for the whole
     // song instead of fading into the background - see stepDioramaBandTracker.
     const trackersRef = useRef(RIPPLE_BANDS.map(() => createDioramaBandTracker()));
-    // 智能动感模式: the beat clock's fired counts as of the last frame.
+    // 智慧動感模式: the beat clock's fired counts as of the last frame.
     const beatCounterRef = useRef(createDioramaBeatCounter());
     const ripplesRef = useRef<RipplePool>(createRipplePool());
     const flowTimeRef = useRef(0);

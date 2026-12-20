@@ -3,16 +3,16 @@ import type { SongResult } from '../types';
 import { getPlaybackSourceRef } from './appPlaybackGuards';
 
 // src/utils/foliaHeart.ts
-// 红心归谁管（Folia 聚合歌单规格 §7、§11 第 4 条），只有这一份判断：
-// - 本地歌：进出 Folia 的「我喜欢的音乐」；
-// - 在线音源没有账号收藏能力（看能力声明，不认音源 id）：同样进出「我喜欢的音乐」，点亮状态也取自它；
-// - 在线音源有账号收藏能力：红心只反映平台账号（哪怕这首歌经收藏框进过 Folia 的「我喜欢的音乐」）；
-// - Navidrome：星标。
-// 音源此刻没登记（模组停用、卸下、还没起来）时没有能力声明可读，说不出它有没有收藏能力：不进 Folia，红心照旧置灰，
-// 免得把本该点给平台账号的红心记到 Folia 里。
-// 「这首歌点不了红心」另有原因时（音源有收藏能力、但这一条是视频之类）不算进 Folia：按钮照旧置灰。
+// 紅心歸誰管（Folia 聚合歌單規格 §7、§11 第 4 條），只有這一份判斷：
+// - 本地歌：進出 Folia 的「我喜歡的音樂」；
+// - 線上音源沒有賬號收藏能力（看能力宣告，不認音源 id）：同樣進出「我喜歡的音樂」，點亮狀態也取自它；
+// - 線上音源有賬號收藏能力：紅心只反映平臺賬號（哪怕這首歌經收藏框進過 Folia 的「我喜歡的音樂」）；
+// - Navidrome：星標。
+// 音源此刻沒登記（模組停用、卸下、還沒起來）時沒有能力宣告可讀，說不出它有沒有收藏能力：不進 Folia，紅心照舊置灰，
+// 免得把本該點給平臺賬號的紅心記到 Folia 裡。
+// 「這首歌點不了紅心」另有原因時（音源有收藏能力、但這一條是影片之類）不算進 Folia：按鈕照舊置灰。
 
-/** 这首歌的红心进出 Folia 的「我喜欢的音乐」。 */
+/** 這首歌的紅心進出 Folia 的「我喜歡的音樂」。 */
 export const likesGoToFolia = (song: SongResult | null | undefined): boolean => {
     if (!song) return false;
     const source = getPlaybackSourceRef(song);

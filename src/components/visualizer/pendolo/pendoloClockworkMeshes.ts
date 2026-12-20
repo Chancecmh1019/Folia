@@ -11,7 +11,7 @@ import { PENDOLO_PART_BASE_SUFFIX, resolvePendoloPartHeight } from './pendoloPar
 
 /** x,y,rgba,partId */
 export const PENDOLO_MESH_STRIDE = 7;
-/** 部件上限：原来的部件（约 24 个）加上分层视差时各齿轮的低处线。 */
+/** 部件上限：原來的部件（約 24 個）加上分層視差時各齒輪的低處線。 */
 export const PENDOLO_MAX_PARTS = 44;
 /** Canvas2D's default miterLimit; sharper joins are bevelled, as Canvas2D does. */
 const PENDOLO_MITER_LIMIT = 10;
@@ -21,7 +21,7 @@ export interface PendoloMotionSample {
     phase: number;
     bassOscillation: number;
     secondGearAngle: number;
-    /** Added to the transmission gear's turn (智能动感模式); absent or 0 otherwise. */
+    /** Added to the transmission gear's turn (智慧動感模式); absent or 0 otherwise. */
     transBeatAngle?: number;
 }
 
@@ -30,13 +30,13 @@ export interface PendoloCachedPart {
     getOrigin: (motion: PendoloMotionSample) => { x: number; y: number };
     /** Spin around origin in radians. */
     getRotation: (motion: PendoloMotionSample) => number;
-    /** 分层视差里离表盘平面的高度（轮盘半径的比例，pendoloParallax.ts）。 */
+    /** 分層視差裡離錶盤平面的高度（輪盤半徑的比例，pendoloParallax.ts）。 */
     height: number;
 }
 
 /**
- * 分层视差时的一块齿轮顶面（遮挡用，只写深度不出颜色）：在 faceData 里，[fanStart, fanStart+fanCount)
- * 是齿形围出的整块面，[holeStart, holeStart+holeCount) 是要从面上抠掉的洞（透过洞看得到下层）。
+ * 分層視差時的一塊齒輪頂面（遮擋用，只寫深度不出顏色）：在 faceData 裡，[fanStart, fanStart+fanCount)
+ * 是齒形圍出的整塊面，[holeStart, holeStart+holeCount) 是要從面上摳掉的洞（透過洞看得到下層）。
  */
 export interface PendoloOccluderFace {
     fanStart: number;
@@ -50,14 +50,14 @@ export interface PendoloCachedScene {
     data: Float32Array;
     parts: PendoloCachedPart[];
     vertexCount: number;
-    /** 分层视差时各齿轮顶面的网格（同样的顶点格式）；没有视差时不生成。 */
+    /** 分層視差時各齒輪頂面的網格（同樣的頂點格式）；沒有視差時不生成。 */
     faceData?: Float32Array;
     faces?: PendoloOccluderFace[];
 }
 
 /**
- * 齿轮上的轮廓线：外缘齿形（polyline），以及辐条轮的轮毂圈、轮缘圈和上面的洞（circle）。
- * 记下来给分层视差补「低处线」（齿轮底面上的同一条线）用。
+ * 齒輪上的輪廓線：外緣齒形（polyline），以及輻條輪的輪轂圈、輪緣圈和上面的洞（circle）。
+ * 記下來給分層視差補「低處線」（齒輪底面上的同一條線）用。
  */
 type PendoloGearOutline = {
     partKey: string;
@@ -73,13 +73,13 @@ class PendoloMeshBuilder {
 
     private activePartId = 0;
 
-    /** 当前在画的部件的 key（pushPart 设）。 */
+    /** 當前在畫的部件的 key（pushPart 設）。 */
     activePartKey = '';
 
-    /** 不为 null 时，appendGearLocal 把画过的齿形记在这里（分层视差开着时）。 */
+    /** 不為 null 時，appendGearLocal 把畫過的齒形記在這裡（分層視差開著時）。 */
     gearOutlines: PendoloGearOutline[] | null = null;
 
-    /** 不为 null 时记下齿轮的面（齿形）和面上的洞，分层视差时算遮挡用。 */
+    /** 不為 null 時記下齒輪的面（齒形）和麵上的洞，分層視差時算遮擋用。 */
     faceOutlines: Array<{ partKey: string; pts: Array<{ x: number; y: number }>; filled: boolean }> | null = null;
 
     faceHoles: Array<{ partKey: string; cx: number; cy: number; radius: number }> | null = null;
@@ -268,9 +268,9 @@ class PendoloMeshBuilder {
     }
 
     /**
-     * 分层视差的齿轮侧壁：沿齿形每一段立一块四边形，上沿顶点属于 `topPartId`（齿轮本身），下沿属于
-     * `bottomPartId`（它的低处线），原点、转角相同、高度不同，投影后连成齿轮的侧面。被齿轮自己顶面
-     * 挡住的那一半靠深度测试剔掉，只露出朝外的一侧。
+     * 分層視差的齒輪側壁：沿齒形每一段立一塊四邊形，上沿頂點屬於 `topPartId`（齒輪本身），下沿屬於
+     * `bottomPartId`（它的低處線），原點、轉角相同、高度不同，投影后連成齒輪的側面。被齒輪自己頂面
+     * 擋住的那一半靠深度測試剔掉，只露出朝外的一側。
      */
     appendWall(
         points: Array<{ x: number; y: number }>,
@@ -329,7 +329,7 @@ export const buildPendoloClockworkCacheKey = (input: PendoloClockworkFrameInput)
         input.showGearDecor,
         input.primaryTextColor,
         input.accentTextColor,
-        // 视差开着时多出齿轮的低处线和侧壁
+        // 視差開著時多出齒輪的低處線和側壁
         input.parallaxScalePx ? 'parallax' : '',
     ].join('|')
 );
@@ -376,7 +376,7 @@ const appendSpokedWheelLocal = (
     stroke: string, lineWidth: number,
 ) => {
     const rgba = parseRgba(stroke);
-    // 轮毂圈、轮缘圈和洞在分层视差时也要有低处线：透过洞能看到洞的下沿
+    // 輪轂圈、輪緣圈和洞在分層視差時也要有低處線：透過洞能看到洞的下沿
     const circle = (cx: number, cy: number, radius: number, segments = 64) => {
         mesh.appendCircleStroke(cx, cy, radius, lineWidth, rgba, segments);
         mesh.gearOutlines?.push({ partKey: mesh.activePartKey, kind: 'circle', cx, cy, radius, segments, lineWidth, rgba });
@@ -471,7 +471,7 @@ export const buildPendoloClockworkCachedScene = (
         mesh.activePartKey = transformKey;
         build();
     };
-    // 分层视差：每个齿轮除了自己高度上的这圈（高处线），再在低一个齿轮厚度的地方补一圈齿形（低处线）
+    // 分層視差：每個齒輪除了自己高度上的這圈（高處線），再在低一個齒輪厚度的地方補一圈齒形（低處線）
     const parallax = Boolean(input.parallaxScalePx);
     if (parallax) {
         mesh.gearOutlines = [];
@@ -488,7 +488,7 @@ export const buildPendoloClockworkCachedScene = (
         mesh.appendCircleStroke(0, 0, baseRadius * 0.88, 0.8, bevel);
         mesh.appendCircleStroke(0, 0, baseRadius * 0.92, 0.8, bevel);
     }, mainOrigin, fixedRotation(0));
-    // 中心宝石单独一个部件：分层视差时要浮在太阳轮上面，不能留在表盘平面被盖住。顶点顺序和原来一样
+    // 中心寶石單獨一個部件：分層視差時要浮在太陽輪上面，不能留在錶盤平面被蓋住。頂點順序和原來一樣
     pushPart('main-jewel', () => {
         appendJewelLocal(mesh, 4.5, 2.5, palette.jewelStrokeColor, palette.jewelFillColor, 1.2, 0.8);
     }, mainOrigin, fixedRotation(0));
@@ -671,9 +671,9 @@ export const buildPendoloClockworkCachedScene = (
             vertexCount: mesh.vertexCount,
         };
     }
-    // 低处线画在最前面，被上面的齿轮（和它们的填色）盖住；跟着各自齿轮的原点和转角走
+    // 低處線畫在最前面，被上面的齒輪（和它們的填色）蓋住；跟著各自齒輪的原點和轉角走
     const base = new PendoloMeshBuilder();
-    // 同一个部件的低处线共用一个部件编号（同一原点、转角和高度）
+    // 同一個部件的低處線共用一個部件編號（同一原點、轉角和高度）
     const baseIds = new Map<string, number>();
     for (const outline of mesh.gearOutlines) {
         const sourceId = partKeys.get(outline.partKey);
@@ -695,7 +695,7 @@ export const buildPendoloClockworkCachedScene = (
         }
         base.setActivePartId(baseId);
         if (outline.kind === 'polyline') {
-            // 齿形一圈：高处线和低处线之间补上侧壁，齿轮看起来是立在下层上的一块
+            // 齒形一圈：高處線和低處線之間補上側壁，齒輪看起來是立在下層上的一塊
             const [wr, wg, wb, wa] = outline.rgba;
             base.appendWall(outline.pts, sourceId, baseId, [wr, wg, wb, wa * PENDOLO_GEAR_WALL_ALPHA]);
             base.setActivePartId(baseId);
@@ -720,18 +720,18 @@ export const buildPendoloClockworkCachedScene = (
     };
 };
 
-/** 齿轮侧壁相对齿形描边的不透明度。 */
+/** 齒輪側壁相對齒形描邊的不透明度。 */
 const PENDOLO_GEAR_WALL_ALPHA = 0.18;
 
-/** 洞所在的部件和它要抠的那块面不是同一个部件时（转向不同），在这里对上。 */
+/** 洞所在的部件和它要摳的那塊面不是同一個部件時（轉向不同），在這裡對上。 */
 const HOLE_FACE_PART: Record<string, string> = {
     'second-spoke': 'second-spin',
 };
 
 /**
- * 分层视差的遮挡面：每个齿轮的齿形围成一块面（从中心扇形三角化），面上的洞是圆盘。
- * 每个顶点带自己部件的编号，跟着各自的原点、转角和高度走；洞可以属于别的部件（秒轮的辐条）。
- * 本身没有填色的齿轮（行星轮、过桥轮）挡住下面的底色后会像个黑洞，面上补一层淡淡的 `unfilledRgba`。
+ * 分層視差的遮擋面：每個齒輪的齒形圍成一塊麵（從中心扇形三角化），面上的洞是圓盤。
+ * 每個頂點帶自己部件的編號，跟著各自的原點、轉角和高度走；洞可以屬於別的部件（秒輪的輻條）。
+ * 本身沒有填色的齒輪（行星輪、過橋輪）擋住下面的底色後會像個黑洞，面上補一層淡淡的 `unfilledRgba`。
  */
 const buildOccluderFaces = (
     mesh: PendoloMeshBuilder,

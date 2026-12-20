@@ -15,7 +15,7 @@ import {
 } from '@/components/song-notes/songNotesModel';
 
 // test/unit/song-notes/songNotesModel.test.ts
-// 歌曲评论的纯函数：标签和评论怎么规整、摘要怎么算、两种排序、进度条上的刻痕放在哪。
+// 歌曲評論的純函式：標籤和評論怎麼規整、摘要怎麼算、兩種排序、進度條上的刻痕放在哪。
 
 const comment = (id: string, createdAt: number, text: string, at?: number): SongNoteComment => ({
     id, songKey: 'online:netease:1', text, createdAt, ...(at !== undefined ? { at } : {}),

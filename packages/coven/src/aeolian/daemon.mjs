@@ -15,10 +15,10 @@ import { MOVEMENTS, parseMarker, redactLocalPaths, renderNote, renderReply, rend
 import { ciStateOf, createTracker, labeledAfter, triggerOf } from './tracker.mjs';
 import { createWorkbench } from './workbench.mjs';
 // packages/coven/src/aeolian/daemon.mjs
-// Aeolian 的常驻进程（coven aeolian run）：每隔 pollSeconds 拉一次带触发标签的 issue（aeolian: go）和 PR（aeolian: review），
-// 逐条按 machine.mjs 的 decide 执行动作、reduce 记结果，直到这一条停在 idle。调度是确定性的代码：
-// 代理（worker、reviewer 两个角色）只返回 JSON；写 GitHub 只在这里经 tracker 做，
-// 提交、推送只在这里经 workbench 做。账本在 .coven/aeolian/state.json（干跑是 state.dry.json，互不影响），动作日志在 log.jsonl。
+// Aeolian 的常駐程序（coven aeolian run）：每隔 pollSeconds 拉一次帶觸發標籤的 issue（aeolian: go）和 PR（aeolian: review），
+// 逐條按 machine.mjs 的 decide 執行動作、reduce 記結果，直到這一條停在 idle。排程是確定性的程式碼：
+// 代理（worker、reviewer 兩個角色）只返回 JSON；寫 GitHub 只在這裡經 tracker 做，
+// 提交、推送只在這裡經 workbench 做。賬本在 .coven/aeolian/state.json（幹跑是 state.dry.json，互不影響），動作日誌在 log.jsonl。
 
 export const usage = () => [
     'coven aeolian run [--once] [--dry-run] [--item issue:<号>|pr:<号>] [--agent <代理> | --agent <角色>=<代理>,…] [--poll <秒>]',
@@ -30,27 +30,27 @@ export const usage = () => [
 
 const STATE_VERSION = 1;
 const MAX_STEPS_PER_ITEM = 20;
-/** 调代理的动作：跑完要重新看一眼 GitHub，触发变了就作废结论。 */
+/** 調代理的動作：跑完要重新看一眼 GitHub，觸發變了就作廢結論。 */
 const AGENT_ACTIONS = new Set(['intake', 'screen', 'review', 'build', 'verify']);
-/** 不碰 GitHub、不调代理的动作：做完不用重新拉事实。 */
+/** 不碰 GitHub、不調代理的動作：做完不用重新拉事實。 */
 const PURE_ACTIONS = new Set(['start', 'stop', 'finish', 'hold', 'cifail', 'rescreen', 'claim', 'reintake']);
-/** 执行时出错按失败算（消耗重试次数）的动作；别的（认领、开始）出错下一轮再来。 */
+/** 執行時出錯按失敗算（消耗重試次數）的動作；別的（認領、開始）出錯下一輪再來。 */
 const FAILABLE_ACTIONS = new Set(['reply', 'close', 'plan', 'screen', 'review', 'build', 'verify', 'publish', 'merge']);
-/** 要 PR 事实（头、CI、风险）的阶段。 */
+/** 要 PR 事實（頭、CI、風險）的階段。 */
 const PR_PHASES = new Set(['review', 'build', 'verify', 'publish', 'ci']);
 const STATUS_KEYS = ['working', 'waiting', 'blocked', 'done'];
 
-/** 终端日志里的一句：第一段非空的行，去掉 Markdown 的强调和代码记号，超长截断。 */
+/** 終端日誌裡的一句：第一段非空的行，去掉 Markdown 的強調和程式碼記號，超長截斷。 */
 export function brief(text, max = 160) {
     const line = String(text ?? '').split(/\r?\n/).map(entry => entry.trim()).find(entry => entry && !/^[-*#>]+$/.test(entry)) ?? '';
     const plain = line.replace(/\*\*|`/g, '');
     return plain.length > max ? `${plain.slice(0, max - 1)}…` : plain;
 }
 
-/** 到秒的 ISO 时间（和 GitHub 的 createdAt 同一格式，可以按字典序比）。 */
+/** 到秒的 ISO 時間（和 GitHub 的 createdAt 同一格式，可以按字典序比）。 */
 const nowSecond = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
 
-/** 停下时公开说明的默认话：不带出错的原文（原文在本机 log.jsonl）。 */
+/** 停下時公開說明的預設話：不帶出錯的原文（原文在本機 log.jsonl）。 */
 function publicReasonOf(code) {
     if (code === 'D813') return '这一条的用量到了上限。';
     if (code === 'D851') return '代理的输出不合格式，重试用完了。细节在维护者本机的日志里。';
@@ -67,7 +67,7 @@ export function loadAeolianState(root, dryRun) {
     return state;
 }
 
-/** 阶段对应的状态标签（null 表示不挂状态标签）。new 还没认领到，不挂 working：认领可能输给别的维护者。 */
+/** 階段對應的狀態標籤（null 表示不掛狀態標籤）。new 還沒認領到，不掛 working：認領可能輸給別的維護者。 */
 export function statusLabelOf(phase) {
     if (['intake', 'reply', 'close', 'plan', 'screen', 'review', 'build', 'verify', 'publish', 'ci'].includes(phase)) return 'working';
     if (phase === 'waiting') return 'waiting';
@@ -77,10 +77,10 @@ export function statusLabelOf(phase) {
 }
 
 /**
- * 一个 Aeolian 实例：给定宿主、GitHub、代理调用器，跑一遍（pass）或处理一个条目。守护进程和测试共用。
+ * 一個 Aeolian 例項：給定宿主、GitHub、代理呼叫器，跑一遍（pass）或處理一個條目。守護程序和測試共用。
  * @param {{ host: any, tracker: ReturnType<typeof createTracker>, runRole: Function, state: any, save: () => void,
- *   log?: (line: string) => void, workspace?: () => string, claimIo?: any, workbench?: any, shouldStop?: () => boolean }} deps workspace、claimIo、workbench 只给测试替换；
- *   shouldStop 为真时做完手上这一步就不再往下走
+ *   log?: (line: string) => void, workspace?: () => string, claimIo?: any, workbench?: any, shouldStop?: () => boolean }} deps workspace、claimIo、workbench 只給測試替換；
+ *   shouldStop 為真時做完手上這一步就不再往下走
  */
 export function createAeolian({ host, tracker, runRole, state, save, log = () => {}, workspace, claimIo: injectedClaimIo, workbench, shouldStop = () => false }) {
     const { config } = host;
@@ -94,9 +94,9 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
     const baseBranch = config.baseBranch ?? 'main';
     const bench = workbench ?? createWorkbench({ host, aeolian, log });
     const tag = item => (item.kind === 'pr' ? `PR #${item.number}` : `#${item.number}`);
-    // 发到 GitHub 上的模型文字、检查输出：清洗，再去掉本机路径
+    // 發到 GitHub 上的模型文字、檢查輸出：清洗，再去掉本機路徑
     const clean = (text, maxChars, allowedRefs = []) => sanitizeReply(redactLocalPaths(text), { linkPrefixes: aeolian.linkPrefixes, scrub: hooks.scrub, maxChars, allowedRefs });
-    /** 一行的标题、提交信息：清洗后只留第一行；别的 issue 的编号去掉链接效果（合进默认分支时 closes #12 会关掉它）。 */
+    /** 一行的標題、提交資訊：清洗後只留第一行；別的 issue 的編號去掉連結效果（合進預設分支時 closes #12 會關掉它）。 */
     const oneLine = (text, allowedRefs) => clean(String(text ?? '').split('\n')[0], 100, allowedRefs).split('\n')[0].trim();
     const ownRefs = item => (item.kind === 'issue' ? [item.number] : []);
     const subjectOf = item => {
@@ -120,7 +120,7 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
     const closesThisPass = { count: 0 };
     const issueCache = new Map();
     let candidatesCache = null;
-    // 每次拉取都会看到的情况（PR 打了 issue 的标签、标签不是维护者加的）只提醒一次
+    // 每次拉取都會看到的情況（PR 打了 issue 的標籤、標籤不是維護者加的）只提醒一次
     const warned = new Set();
     const warnOnce = (key, line) => {
         if (warned.has(key)) return;
@@ -138,7 +138,7 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
         }
     };
 
-    /** 现在 GitHub 上的事实。issue 看 aeolian: go，PR 看 aeolian: review；PR 本身也是 issue（标签、时间线、开关都走 issues 接口）。 */
+    /** 現在 GitHub 上的事實。issue 看 aeolian: go，PR 看 aeolian: review；PR 本身也是 issue（標籤、時間線、開關都走 issues 介面）。 */
     function factsOf(kind, number, listed) {
         const issue = listed ?? tracker.issue(number);
         issueCache.set(number, issue);
@@ -148,7 +148,7 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
         return { issue, timeline, facts: { trigger: trigger ? { ...trigger, byMaintainer } : null, open: issue.state === 'open', lastAuthorAt: null, pr: null } };
     }
 
-    /** PR 的事实：头、CI、按改到的路径算的风险。 */
+    /** PR 的事實：頭、CI、按改到的路徑算的風險。 */
     function prFactsOf(number) {
         const pull = tracker.pull(number);
         const files = tracker.pullFiles(number);
@@ -160,13 +160,13 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
         };
     }
 
-    /** 条目在要看 PR 的阶段时补上 PR 的事实。 */
+    /** 條目在要看 PR 的階段時補上 PR 的事實。 */
     function withPr(facts, item) {
         if (item?.pr && PR_PHASES.has(item.phase) && facts.trigger && item.trigger.at === facts.trigger.at && facts.open) facts.pr = prFactsOf(item.pr);
         return facts;
     }
 
-    /** Aeolian、认领、机器人发的评论（作者是维护者本人时，Aeolian 的回复也是“作者”发的，不能算）。 */
+    /** Aeolian、認領、機器人發的評論（作者是維護者本人時，Aeolian 的回覆也是“作者”發的，不能算）。 */
     const isMachineComment = comment => comment.authorType === 'Bot' || comment.author.endsWith('[bot]')
         || /^coven:/i.test(comment.body.trimStart()) || parseMarker(comment.body) !== null;
 
@@ -175,12 +175,12 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
         return comments.at(-1)?.createdAt ?? null;
     }
 
-    /** 这一次触发里 Aeolian 已经发过的评论（标记里的 trigger 对得上）。 */
+    /** 這一次觸發裡 Aeolian 已經發過的評論（標記裡的 trigger 對得上）。 */
     const markersOf = (comments, trigger) => comments
         .map(comment => ({ comment, marker: parseMarker(comment.body) }))
         .filter(entry => entry.marker && entry.marker.trigger === trigger.at);
 
-    // ---- 认领 ----
+    // ---- 認領 ----
 
     function claim(item) {
         state.claims.items[item.key] = { action: item.kind === 'pr' ? 'review' : 'issue' };
@@ -195,7 +195,7 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
         if (lost.length > 0) log(`${tag(item)} 的认领已经不归这里：${lost[0].holder ? `@${lost[0].holder.owner} 持有` : '没有有效认领'}`);
     }
 
-    // ---- 动作 ----
+    // ---- 動作 ----
 
     function ensureWorkspace() {
         if (workspace) return workspace();
@@ -212,17 +212,17 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
     }
 
     /**
-     * worker 第一轮：一次做完判断、契约、实现。实现打开时在 issue 的 worktree（装好依赖）里做，判成 actionable、要实现的，
-     * 编排器按它给的提交信息提交；别的结论改过的文件不要（下次开工重置）。实现关着时在干净的检出里只判断、写契约。
+     * worker 第一輪：一次做完判斷、契約、實現。實現開啟時在 issue 的 worktree（裝好依賴）裡做，判成 actionable、要實現的，
+     * 編排器按它給的提交資訊提交；別的結論改過的檔案不要（下次開工重置）。實現關著時在乾淨的檢出裡只判斷、寫契約。
      */
     async function intake(item) {
         const over = overBudget(item);
         if (over) return over;
-        // 轮数到了就不再调代理（reduce 看到 intakeRounds 到顶会停在 waiting）
+        // 輪數到了就不再調代理（reduce 看到 intakeRounds 到頂會停在 waiting）
         if (item.intakeRounds >= limits.maxIntakeRounds) return { ok: true, verdict: null, tokens: 0 };
         const issue = issueCache.get(item.number) ?? tracker.issue(item.number);
         const comments = tracker.comments(item.number);
-        // 给代理看的是人写的讨论：机器人的评论（分类机器人的结论另由 triageFacts 摘出来）、认领评论、Aeolian 自己的评论不放进去
+        // 給代理看的是人寫的討論：機器人的評論（分類機器人的結論另由 triageFacts 摘出來）、認領評論、Aeolian 自己的評論不放進去
         const discussion = comments.filter(comment => !isMachineComment(comment) && !comment.body.includes('<!-- aeolian:v1'));
         const authorSeenAt = discussion.filter(comment => comment.author === issue.author).at(-1)?.createdAt ?? null;
         candidatesCache ??= tracker.recentOpenIssues();
@@ -258,7 +258,7 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
 
     function reply(item, timeline) {
         const verdict = item.verdict;
-        // 幂等：这一次触发、这一轮的回复已经发出去了（上次发完没来得及记账就崩了、gh 超时但其实发成功了），不再发
+        // 冪等：這一次觸發、這一輪的回覆已經發出去了（上次發完沒來得及記賬就崩了、gh 超時但其實發成功了），不再發
         const sent = markersOf(tracker.comments(item.number), item.trigger)
             .find(entry => entry.marker.kind === 'reply' && entry.marker.round === item.intakeRounds && entry.comment.author === owner);
         if (sent) {
@@ -268,12 +268,12 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
         const allowedRefs = verdict.duplicateOf ? [verdict.duplicateOf] : [];
         const body = sanitizeReply(verdict.reply, { linkPrefixes: aeolian.linkPrefixes, allowedRefs, scrub: hooks.scrub });
         if (!body) return { ok: false, error: '清洗后回复是空的' };
-        // 回复里说“会先关闭”之前先问护栏：护栏不放行（作者是维护者、有指派人、重开过……）就不这么说
+        // 回覆裡說“會先關閉”之前先問護欄：護欄不放行（作者是維護者、有指派人、重開過……）就不這麼說
         const closing = closeIntended(verdict, limits) && guardOf(item, timeline).allowed;
         const footer = verdict.verdict === 'duplicate' ? `和 #${verdict.duplicateOf} 是同一个问题，后续请在那边跟进。` : null;
         const created = tracker.comment(item.number, renderReply({ body, owner, verdict: verdict.verdict, trigger: item.trigger, round: item.intakeRounds, closing, footer }));
         record(item, { action: 'reply', verdict: verdict.verdict, closing });
-        // 标签是附带的：失败了只记一笔，不能让回复按失败重试（那会再发一遍）
+        // 標籤是附帶的：失敗了只記一筆，不能讓回覆按失敗重試（那會再發一遍）
         try {
             const issue = issueCache.get(item.number) ?? tracker.issue(item.number);
             if (verdict.verdict === 'needs-info') tracker.addLabels(item.number, aeolian.needsInfoLabels);
@@ -302,21 +302,21 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
         return { closed: true };
     }
 
-    // ---- 实现、评审 ----
+    // ---- 實現、評審 ----
 
     function overBudget(item) {
         const budget = config.budget?.perTaskTokens;
         return budget && item.tokens >= budget ? { ok: false, fatal: true, code: 'D813', error: `用量 ${item.tokens} 已经到了每条 ${budget} 的上限` } : null;
     }
 
-    /** 人写的讨论：机器人、认领、Aeolian 自己的评论不放进去。 */
+    /** 人寫的討論：機器人、認領、Aeolian 自己的評論不放進去。 */
     const discussionOf = number => tracker.comments(number).filter(comment => !isMachineComment(comment) && !comment.body.includes('<!-- aeolian:v1'));
 
-    /** 调一个角色，按 validate 核对输出。不合格（D851）、调用出错（D810）都返回 ok: false，用量照记。 */
+    /** 調一個角色，按 validate 核對輸出。不合格（D851）、調用出錯（D810）都返回 ok: false，用量照記。 */
     /**
      * @param {'worker'|'reviewer'} role
-     * @param {{ stage?: string, access?: string|null }} [call] stage：这次在做什么（intake、fix、screen、review、evaluate），记账和日志用；
-     *   access：这次要求的访问级别（screen 固定只读）
+     * @param {{ stage?: string, access?: string|null }} [call] stage：這次在做什麼（intake、fix、screen、review、evaluate），記賬和日誌用；
+     *   access：這次要求的訪問級別（screen 固定只讀）
      */
     async function callAgent(item, role, prompt, cwd, validate, { stage = role, access = null } = {}) {
         let result;
@@ -336,7 +336,7 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
         }
     }
 
-    /** 这一次触发里自己发过的某种通知（幂等：gh 超时但其实发成功了、发完没来得及记账就崩了）。 */
+    /** 這一次觸發裡自己發過的某種通知（冪等：gh 超時但其實發成功了、發完沒來得及記賬就崩了）。 */
     const alreadyPosted = (number, trigger, match) => markersOf(tracker.comments(number), trigger).some(entry => entry.comment.author === owner && match(entry.marker));
 
     function postUpdate(number, item, update) {
@@ -344,7 +344,7 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
         tracker.comment(number, renderUpdate({ ...update, trigger: item.trigger }));
     }
 
-    /** 提到的别的 issue（worker 第一轮自己核对）：读不到的跳过，PR 也跳过。 */
+    /** 提到的別的 issue（worker 第一輪自己核對）：讀不到的跳過，PR 也跳過。 */
     function relatedOf(number, texts) {
         const related = [];
         for (const other of relatedIssueNumbers(texts, number)) {
@@ -364,16 +364,16 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
         const over = overBudget(item);
         if (over) return over;
         const pull = tracker.pull(item.number);
-        // 维护者自己的 PR 不用先读：代码本来就是他们会在本机跑的。但分支得也在维护者手里：
-        // 维护者从贡献者的 fork 开的 PR，贡献者照样能往上推
+        // 維護者自己的 PR 不用先讀：程式碼本來就是他們會在本機跑的。但分支得也在維護者手裡：
+        // 維護者從貢獻者的 fork 開的 PR，貢獻者照樣能往上推
         const isMaintainerLogin = login => login === owner || tracker.isMaintainer(login);
         const branchOwner = pull.crossRepo ? String(pull.headRepo ?? '').split('/')[0] : null;
         if (isMaintainerLogin(pull.author) && (!pull.crossRepo || (branchOwner && isMaintainerLogin(branchOwner)))) {
             record(item, { action: 'screen', trusted: pull.author });
             return { ok: true, safe: true, head: pull.head, risk: sensitiveRiskOf(tracker.pullFiles(item.number), config.risk ?? {}).risk ?? 'R0', tokens: 0 };
         }
-        // 只检出、不装依赖（单独的目录，从来不装）：screen 之前不执行这个 PR 的任何东西。
-        // 拦截看的是检出的这个提交本身改了什么，不是另一次 API 读到的文件列表（两次之间作者可能又推了）
+        // 只檢出、不裝依賴（單獨的目錄，從來不裝）：screen 之前不執行這個 PR 的任何東西。
+        // 攔截看的是檢出的這個提交本身改了什麼，不是另一次 API 讀到的檔案列表（兩次之間作者可能又推了）
         const prepared = bench.preparePr(item, pull, { sha: pull.head, install: false, fresh: true });
         const head = bench.head(prepared.dir);
         const files = bench.changedFiles(prepared.dir, prepared.base);
@@ -408,7 +408,7 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
         const risk = maxRisk(item.risk ?? 'R0', value.risk);
         const canPush = !pull.crossRepo || pull.canModify;
         log(`${tag(item)} reviewer → ${value.approve ? '通过' : `要改 ${value.issues.length} 处`}${value.injection ? ' · 疑似注入 D805' : ''}`);
-        // 评审意见等重新核对过触发和 PR 的头才发（afterCheck）：代理在跑的时候标签被撤、作者又推了的，不发
+        // 評審意見等重新核對過觸發和 PR 的頭才發（afterCheck）：代理在跑的時候標籤被撤、作者又推了的，不發
         const body = clean(value.comment, 6000);
         const afterCheck = value.injection ? null : () => postUpdate(item.number, item, {
             movement: MOVEMENTS.reply, kind: 'review', ref: item.head,
@@ -418,7 +418,7 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
                 : riskRank(risk) >= riskRank('R4') ? '改到的地方风险是 R4，Aeolian 不自动修改，请作者或维护者按意见改。'
                     : canPush ? 'Aeolian 会按这些意见改好推到这个分支上。' : '这个 PR 的分支推不上去（没有允许维护者修改），请作者按意见修改。',
         });
-        // 范围是整个仓库：风险至少是 PR 已经改到的路径的风险，不然 verify 的 D807 会把作者原有的改动算成超出
+        // 範圍是整個儲存庫：風險至少是 PR 已經改到的路徑的風險，不然 verify 的 D807 會把作者原有的改動算成超出
         const contract = { ...value.contract, risk: maxRisk(value.contract.risk, risk) };
         return { ok: true, approve: value.approve, injection: value.injection, canPush, contract, risk: value.risk, feedback: value.feedback, tokens, afterCheck };
     }
@@ -426,7 +426,7 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
     async function build(item) {
         const over = overBudget(item);
         if (over) return over;
-        // 第一轮从头开（issue：最新的 base；PR：评审过的头），之后的轮次接着上一轮的提交
+        // 第一輪從頭開（issue：最新的 base；PR：評審過的頭），之後的輪次接著上一輪的提交
         const fresh = item.round <= 1;
         const prepared = item.kind === 'pr'
             ? bench.preparePr(item, tracker.pull(item.number), { sha: item.head, install: true, fresh })
@@ -451,7 +451,7 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
         return { ok: true, head, tokens, report: { summary: value.summary, notDone: value.notDone } };
     }
 
-    /** reviewer 复核时用 Coven 的 evaluator 模板：它的 reviewChecks 换成复核实现时要看的 evaluateChecks。 */
+    /** reviewer 複核時用 Coven 的 evaluator 模板：它的 reviewChecks 換成複核實現時要看的 evaluateChecks。 */
     function evaluateFragment(contract) {
         const fragment = hooks.prompts.reviewer({ config, contract });
         return { ...fragment, reviewChecks: fragment.evaluateChecks };
@@ -464,7 +464,7 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
         const base = item.kind === 'pr' ? `origin/${tracker.pull(item.number).base}` : `origin/${baseBranch}`;
         const result = bench.verify(item, { dir, base, contract: item.contract });
         record(item, { action: 'verify', head: result.head, ok: result.ok, failing: result.checks.filter(check => !check.ok).map(check => check.id) });
-        // 确定性的检查没过就不用 reviewer 复核了：直接按失败的检查再来一轮
+        // 確定性的檢查沒過就不用 reviewer 複核了：直接按失敗的檢查再來一輪
         if (!result.ok) {
             const feedback = result.checks.filter(check => !check.ok).map(check => `- ${check.id}（${check.kind}）：${check.summary}`).join('\n');
             log(`${tag(item)} verify 没过：${result.checks.filter(check => !check.ok).map(check => check.id).join('、')}`);
@@ -475,7 +475,7 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
             project: evaluateFragment(item.contract), report: item.report ?? null,
         });
         const called = await callAgent(item, 'reviewer', prompt, dir, json => judgeEvaluation(json, { contract: item.contract, verify: result, checks: host.adapter.checks, head: result.head }), { stage: 'evaluate' });
-        // reviewer 可以改文件做实验：做完回到被评审的提交（下一轮接着它改，推送也只推它）
+        // reviewer 可以改檔案做實驗：做完回到被評審的提交（下一輪接著它改，推送也只推它）
         bench.resetTo(dir, result.head);
         if (!called.ok) return called;
         const { value, tokens } = called;
@@ -485,8 +485,8 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
     }
 
     /**
-     * Aeolian 开的 PR 的正文：关联 issue、契约、worker 的说明（没做完的项）、要维护者实测的项、署名。
-     * 契约和说明是模型根据 issue 写的，照样清洗。
+     * Aeolian 開的 PR 的正文：關聯 issue、契約、worker 的說明（沒做完的項）、要維護者實測的項、署名。
+     * 契約和說明是模型根據 issue 寫的，照樣清洗。
      */
     function pullBody(item) {
         const contract = clean(renderAeolianContract(item.contract), 20000, [item.number]);
@@ -506,7 +506,7 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
         ].join('\n');
     }
 
-    /** 推完以后等 GitHub 把 PR 的头更新过来（异步的，通常几秒），免得下一步把自己的提交当成别人推的。 */
+    /** 推完以後等 GitHub 把 PR 的頭更新過來（非同步的，通常幾秒），免得下一步把自己的提交當成別人推的。 */
     async function waitForHead(number, sha) {
         for (let tries = 0; tries < 10; tries++) {
             if (tracker.pull(number).head === sha) return;
@@ -532,7 +532,7 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
             return { ok: true, pr: item.number, head: sha, previousHead };
         }
         const branch = bench.branchOf(item);
-        // 跨触发记着这个分支上次推的是什么：远端是别的提交（维护者推过）就不覆盖
+        // 跨觸發記著這個分支上次推的是什麼：遠端是別的提交（維護者推過）就不覆蓋
         state.pushed ??= {};
         let sha;
         try {
@@ -544,11 +544,11 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
         state.pushed[branch] = sha;
         save();
         let pull = tracker.findPull(branch);
-        // 推之前 PR 的头就是上一轮推的那个（item.head）
+        // 推之前 PR 的頭就是上一輪推的那個（item.head）
         const previousHead = item.head && item.head !== sha ? item.head : null;
         if (pull?.state === 'open') await waitForHead(pull.number, sha);
         else pull = tracker.createPull({ title: oneLine(item.contract.prTitle, ownRefs(item)), body: pullBody(item), head: branch, base: baseBranch, labels: config.prLabels ?? [] });
-        // 每次都调：已经发过的不再发（开完 PR 没来得及发通知就崩了的，这次补上）
+        // 每次都調：已經發過的不再發（開完 PR 沒來得及發通知就崩了的，這次補上）
         postUpdate(item.number, item, {
             movement: MOVEMENTS.pr, kind: 'pr', round: null, ref: null,
             headline: `开了 PR #${pull.number}（${tempoLabel(item.risk ?? 'R2')}）`,
@@ -584,7 +584,7 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
         }
     }
 
-    // ---- 进了新阶段之后：状态标签、认领、给维护者的说明 ----
+    // ---- 進了新階段之後：狀態標籤、認領、給維護者的說明 ----
 
     function syncStatusLabels(item, issue) {
         const wanted = statusLabelOf(item.phase);
@@ -597,11 +597,11 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
         issue.labels = [...issue.labels.filter(label => !STATUS_KEYS.some(key => labels[key] === label)), ...(wanted ? [labels[wanted]] : [])];
     }
 
-    /** 停下等维护者时说明下面附的内容（都是模型写的，清洗过）。 */
+    /** 停下等維護者時說明下面附的內容（都是模型寫的，清洗過）。 */
     function waitingDetail(item, code) {
         if (code === 'D853' && item.contract) return clean(renderAeolianContract(item.contract), 6000, [item.number]);
         if (code === 'D812' && item.question) return clean(item.question, 4000);
-        // 可以实现、但实现没打开：worker 的总结后面附上它写的契约
+        // 可以實現、但實現沒開啟：worker 的總結後面附上它寫的契約
         if (code === 'D812' && item.contract && item.verdict?.summary) return clean(`${item.verdict.summary}\n\n${renderAeolianContract(item.contract)}`, 8000, [item.number]);
         if (['D811', 'D856'].includes(code) && item.feedback) return clean(item.feedback, 4000);
         if (['D820', 'D854', 'D855'].includes(code)) return null;
@@ -610,15 +610,15 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
 
     function enterPhase(before, item, issue) {
         if (before?.phase === item.phase && before?.trigger?.at === item.trigger.at) return;
-        // 认领输给了别的维护者：状态标签是对方的，不动
+        // 認領輸給了別的維護者：狀態標籤是對方的，不動
         if (item.phase !== 'skipped') syncStatusLabels(item, issue);
         if (item.phase === 'blocked' || item.phase === 'waiting') {
             setClaim(item, { state: 'blocked', code: item.code ?? 'D812' });
-            // 公开的说明只用 note（machine 只往里放能公开的话）和模型给维护者的总结；出错的原文只在本机日志
+            // 公開的說明只用 note（machine 只往裡放能公開的話）和模型給維護者的總結；出錯的原文只在本機日誌
             const reason = clean(item.note ?? publicReasonOf(item.code), 300).replace(/\s*\n\s*/g, ' ');
             const code = item.code ?? 'D812';
             const summary = item.phase === 'waiting' ? waitingDetail(item, code) : null;
-            // 补做同步时说明可能已经发出去了（gh 超时但其实成功）：同一次触发、同一个代码的说明只发一次
+            // 補做同步時說明可能已經發出去了（gh 超時但其實成功）：同一次觸發、同一個程式碼的說明只發一次
             const posted = markersOf(tracker.comments(item.number), item.trigger).some(entry => entry.marker.kind === 'note' && entry.marker.code === code && entry.comment.author === owner);
             if (!posted) tracker.comment(item.number, renderNote({ owner, code, reason, summary, trigger: item.trigger, label: labels.go, phase: item.phase }));
         } else if (['done', 'stopped', 'skipped', 'author-wait'].includes(item.phase)) {
@@ -629,7 +629,7 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
         record(item, { event: 'phase', from: before?.phase ?? null, code: item.code, note: item.note, error: item.error });
     }
 
-    /** 处理一个条目，直到它停在 idle（或者走满步数）。kind 是 issue 或 pr。 */
+    /** 處理一個條目，直到它停在 idle（或者走滿步數）。kind 是 issue 或 pr。 */
     async function processItem(kind, number, listed) {
         const key = `${kind}:${number}`;
         const label = kind === 'pr' ? `PR #${number}` : `#${number}`;
@@ -641,8 +641,8 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
             withPr(facts, item);
         };
         if (item?.phase === 'author-wait') facts.lastAuthorAt = lastAuthorCommentAt(issue);
-        // 上次进新阶段后的同步（状态标签、认领、说明）没做完：补上
-        // 触发已经换了、撤了，或者条目关了：不再补旧的那次，下面的 decide 会收尾
+        // 上次進新階段後的同步（狀態標籤、認領、說明）沒做完：補上
+        // 觸發已經換了、撤了，或者條目關了：不再補舊的那次，下面的 decide 會收尾
         if (item && item.synced === false) {
             if (facts.open && facts.trigger?.byMaintainer && facts.trigger.at === item.trigger.at) enterPhase(null, item, issue);
             state.items[key] = item = { ...item, synced: true };
@@ -654,16 +654,16 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
         for (let step = 0; step < MAX_STEPS_PER_ITEM; step++) {
             const action = decide(item, facts, limits);
             if (action.type === 'idle') return;
-            // 本机没有记录、别的维护者的 Aeolian 已经处理过这一次触发（挂过状态标签）：不重做
+            // 本機沒有記錄、別的維護者的 Aeolian 已經處理過這一次觸發（掛過狀態標籤）：不重做
             if (action.type === 'start' && STATUS_KEYS.filter(statusKey => statusKey !== 'working').some(statusKey => labeledAfter(timeline, labels[statusKey], facts.trigger.at))) {
                 log(`${label} 这一次触发已经有人处理过，跳过`);
                 return;
             }
-            // 这一次触发里已经有 Aeolian 的评论：别的维护者的 Aeolian 回复过（等作者时认领已经放掉、也不挂状态标签），归它；
-            // 本机自己发过（换了检出、清了 .coven/，账本没了），这次触发已经处理过。都不重做，要重来维护者重新加一次触发标签。
-            // 上面的状态标签认不出改名前的旧名字（时间线记的是当时的名字），这里按标记再看一遍
+            // 這一次觸發裡已經有 Aeolian 的評論：別的維護者的 Aeolian 回覆過（等作者時認領已經放掉、也不掛狀態標籤），歸它；
+            // 本機自己發過（換了檢出、清了 .coven/，賬本沒了），這次觸發已經處理過。都不重做，要重來維護者重新加一次觸發標籤。
+            // 上面的狀態標籤認不出改名前的舊名字（時間線記的是當時的名字），這裡按標記再看一遍
             if (action.type === 'start') {
-                // 只认维护者发的标记：标记谁都能贴，不然外人贴一条就能让这次触发被跳过
+                // 只認維護者發的標記：標記誰都能貼，不然外人貼一條就能讓這次觸發被跳過
                 const earlier = markersOf(tracker.comments(number), facts.trigger).find(entry => entry.comment.author === owner || tracker.isMaintainer(entry.comment.author));
                 if (earlier) {
                     log(earlier.comment.author === owner
@@ -680,12 +680,12 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
                 if (shouldStop() && AGENT_ACTIONS.has(action.type)) throw error;
                 log(`${label} ${action.type} 出错：${error?.message ?? error}`);
                 record(item, { action: action.type, error: String(error?.message ?? error).slice(0, 500) });
-                // 认领、开始这类写 GitHub 出错的，下一轮再来；会消耗重试次数的动作按失败算
+                // 認領、開始這類寫 GitHub 出錯的，下一輪再來；會消耗重試次數的動作按失敗算
                 if (!FAILABLE_ACTIONS.has(action.type)) return;
                 outcome = action.type === 'close' ? { closed: false, error: String(error?.message ?? error) } : { ok: false, error: String(error?.message ?? error) };
             }
-            // 代理可能跑了很久：先重新看一眼 GitHub。维护者在这期间撤了标签、关了条目、重新加了标签，或者 PR 的头被别人改了的，
-            // 这次的结论作废（用量照记），下一步由 decide 按新的事实收尾或重来，不发说明、不挂标签
+            // 代理可能跑了很久：先重新看一眼 GitHub。維護者在這期間撤了標籤、關了條目、重新加了標籤，或者 PR 的頭被別人改了的，
+            // 這次的結論作廢（用量照記），下一步由 decide 按新的事實收尾或重來，不發說明、不掛標籤
             if (AGENT_ACTIONS.has(action.type)) {
                 refresh();
                 if (decide(item, facts, limits).type !== action.type) {
@@ -695,7 +695,7 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
                     continue;
                 }
             }
-            // 代理的结论通过了核对才做的写操作（评审意见）
+            // 代理的結論通過了核對才做的寫操作（評審意見）
             if (outcome?.afterCheck) {
                 try {
                     outcome.afterCheck();
@@ -711,14 +711,14 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
             state.items[key] = item = { ...item, synced: true };
             save();
             if (shouldStop()) return;
-            // 写过 GitHub、进了要看 PR 的阶段：下一步按最新的事实来
+            // 寫過 GitHub、進了要看 PR 的階段：下一步按最新的事實來
             if (!PURE_ACTIONS.has(action.type) || (PR_PHASES.has(item.phase) && !facts.pr)) refresh();
             if (item.phase === 'author-wait') facts.lastAuthorAt = lastAuthorCommentAt(issue);
         }
         log(`${label} 一轮里走了 ${MAX_STEPS_PER_ITEM} 步还没停，下一轮再看`);
     }
 
-    /** 新的一次触发开始前，上一次的认领要是还占着就放掉。 */
+    /** 新的一次觸發開始前，上一次的認領要是還佔著就放掉。 */
     function setClaimReleased(key) {
         const previous = state.claims.items[key];
         if (previous?.commentId && ['claimed', 'working', 'blocked'].includes(previous.claim?.state)) {
@@ -727,7 +727,7 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
         delete state.claims.items[key];
     }
 
-    /** 跑一遍：带触发标签的 issue（和打开了评审时带评审标签的 PR），加上本机账本里还在进行中的（标签被撤、被关掉的要收尾）。 */
+    /** 跑一遍：帶觸發標籤的 issue（和打開了評審時帶評審標籤的 PR），加上本機賬本里還在進行中的（標籤被撤、被關掉的要收尾）。 */
     async function pass({ only = null } = {}) {
         closesThisPass.count = 0;
         candidatesCache = null;
@@ -756,11 +756,11 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
                 log(`${kind === 'pr' ? 'PR ' : ''}#${number} 这一轮出错，下一轮再来：${error?.message ?? error}`);
             }
         }
-        // 进行中的认领续租（一小时内续过的只核对、不改评论）；等作者时认领已经放掉
+        // 進行中的認領續租（一小時內續過的只核對、不改評論）；等作者時認領已經放掉
         const held = Object.values(state.items).filter(item => ACTIVE_PHASES.has(item.phase) && item.phase !== 'author-wait').map(item => item.key);
         if (held.length > 0) {
             const { lost } = updateClaims({ keys: held.filter(key => state.claims.items[key]?.commentId), state: state.claims, config: claimConfig, io: claimIo });
-            // 停机超过租约、被别的维护者接手了：这边不再碰
+            // 停機超過租約、被別的維護者接手了：這邊不再碰
             for (const entry of lost) {
                 const item = state.items[entry.item];
                 if (!item) continue;
@@ -774,7 +774,7 @@ export function createAeolian({ host, tracker, runRole, state, save, log = () =>
     return { pass, processItem, processIssue: (number, listed) => processItem('issue', number, listed), owner, labels, aeolian };
 }
 
-/** 发信号 0 只检查进程在不在，不打扰它。 */
+/** 發訊號 0 只檢查程序在不在，不打擾它。 */
 function processAlive(pid) {
     try {
         process.kill(pid, 0);
@@ -784,7 +784,7 @@ function processAlive(pid) {
     }
 }
 
-/** 同一个检出只许一个守护进程：两个进程写同一份账本会互相覆盖。 */
+/** 同一個檢出只許一個守護程序：兩個程序寫同一份賬本會互相覆蓋。 */
 function acquireLock(root, dryRun) {
     const file = covenPath(root, 'aeolian', dryRun ? 'daemon.dry.lock' : 'daemon.lock');
     if (fs.existsSync(file)) {

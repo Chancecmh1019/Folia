@@ -518,7 +518,7 @@ describe('stageApi http contract', () => {
         expect(receivedRequests[0]).toMatchObject({ songId: 7, appendToQueue: true });
     });
 
-    // Folium 2.0 方案 §7：不带 provider 的搜索也问渲染进程的 omni（默认平台），不再直连主进程里网易云的本机端口；回答的形状不变。
+    // Folium 2.0 方案 §7：不帶 provider 的搜尋也問渲染程序的 omni（預設平臺），不再直連主程序裡網易雲的本機埠；回答的形狀不變。
     it('asks the renderer\'s omni for the default provider when a search names no provider, answering in the same shape', async () => {
         const receivedSearchRequests: any[] = [];
         const context = await withStageApi({

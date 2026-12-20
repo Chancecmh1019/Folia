@@ -6,27 +6,27 @@ import { resolveLibrarySurface } from '../registry';
 import { useThemeSettingsStore } from '../../stores/useThemeSettingsStore';
 
 // src/library/app/LibraryAccountHost.tsx
-// 在线账户的界面宿主（Library v2 · A4，A5 起按 suite 解析）：挂在首页外壳里（寿命与首页相同，换 suite 不卸载），
-// 经 registry 按当前选中的 suite 解析 account surface 并渲染——选中的 suite 没有它就整体回退网格的
-// GridAccountSurface（切换确认框）。宿主只交出 controller、主题、可交互标记与声明的动作，
-// portal 位置由 suite 决定；宿主不 import 任何 suite 的组件，也不 import 组件：
-// 登录窗口（src/components/login 的 LoginHost）挂在 App 最外层，换 suite、离开首页都不卸载。
-// 宿主卸载（首页整个藏起）时关闭登录、取消待确认切换。换 suite 只换 surface 组件，controller 里的登录会话与
-// 待确认切换不受影响，新 suite 接着显示。
+// 線上賬戶的介面宿主（Library v2 · A4，A5 起按 suite 解析）：掛在首頁外殼裡（壽命與首頁相同，換 suite 不解除安裝），
+// 經 registry 按當前選中的 suite 解析 account surface 並渲染——選中的 suite 沒有它就整體回退網格的
+// GridAccountSurface（切換確認框）。宿主只交出 controller、主題、可互動標記與宣告的動作，
+// portal 位置由 suite 決定；宿主不 import 任何 suite 的元件，也不 import 元件：
+// 登入視窗（src/components/login 的 LoginHost）掛在 App 最外層，換 suite、離開首頁都不解除安裝。
+// 宿主解除安裝（首頁整個藏起）時關閉登入、取消待確認切換。換 suite 只換 surface 元件，controller 裡的登入會話與
+// 待確認切換不受影響，新 suite 接著顯示。
 
 type LibraryAccountHostProps = {
     account: LibraryAccountController;
     theme: Theme;
-    /** 首页外壳的可交互标记（account surface 的键盘只在它为真时生效）。 */
+    /** 首頁外殼的可互動標記（account surface 的鍵盤只在它為真時生效）。 */
     isInteractive: boolean;
 };
 
 const LibraryAccountHost: React.FC<LibraryAccountHostProps> = ({ account, theme, isInteractive }) => {
-    // 只在切换 suite 时变；同一个回退结果是同一个组件，在两个都回退到网格的 suite 之间切换不会让弹窗重新挂载。
+    // 只在切換 suite 時變；同一個回退結果是同一個元件，在兩個都回退到網格的 suite 之間切換不會讓彈窗重新掛載。
     const suiteId = useLibrarySuiteStore(state => state.suite);
     const isDaylight = useThemeSettingsStore(state => state.isDaylight);
 
-    // 宿主卸载：停掉登录会话（keyed 取消）、待确认切换按取消结算。controller 本身属于 App，不在这里 dispose。
+    // 宿主解除安裝：停掉登入會話（keyed 取消）、待確認切換按取消結算。controller 本身屬於 App，不在這裡 dispose。
     useEffect(() => () => {
         account.closeLogin();
         const pending = account.getSnapshot().pendingSwitch;

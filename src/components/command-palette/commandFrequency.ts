@@ -1,32 +1,32 @@
 // src/components/command-palette/commandFrequency.ts
-// 命令使用频次，用来给「常用但不在最近列表里」的命令一点排序加成。
+// 命令使用頻次，用來給「常用但不在最近列表裡」的命令一點排序加成。
 //
-// 与 recentCommands.ts 完全分开，用独立的 localStorage 键：那份 MRU 列表的形状和语义一个字
-// 都不动，频次数据缺失或损坏时加成恒为 0，也就是今天的行为。
+// 與 recentCommands.ts 完全分開，用獨立的 localStorage 鍵：那份 MRU 列表的形狀和語義一個字
+// 都不動，頻次資料缺失或損壞時加成恆為 0，也就是今天的行為。
 //
-// 加成只加到 `score`，也就是比较器的**第三个**键。比较器第二步在任一方出现在最近列表里且名次
-// 不同时就短路返回，而名次是唯一的，所以第三步只在双方都不在最近列表里时才会被执行——
-// 频次因此只可能重排两条都没最近用过的命令，最近使用的排序规则不受任何影响。
-// test/unit/command-palette/commandFrequency.test.ts 用属性测试把这条钉住。
+// 加成只加到 `score`，也就是比較器的**第三個**鍵。比較器第二步在任一方出現在最近列表裡且名次
+// 不同時就短路返回，而名次是唯一的，所以第三步只在雙方都不在最近列表裡時才會被執行——
+// 頻次因此只可能重排兩條都沒最近用過的命令，最近使用的排序規則不受任何影響。
+// test/unit/command-palette/commandFrequency.test.ts 用屬性測試把這條釘住。
 
 const STORAGE_KEY = 'command_palette_frequency_v1';
 
-/** 14 天减半。用得再多的命令，几周不碰也该让位给新习惯。 */
+/** 14 天減半。用得再多的命令，幾週不碰也該讓位給新習慣。 */
 const HALF_LIFE_MS = 14 * 24 * 60 * 60 * 1000;
-/** 衰减是惰性的：只在写入时跑，且距上次衰减超过一天才跑。不上定时器，不进渲染。 */
+/** 衰減是惰性的：只在寫入時跑，且距上次衰減超過一天才跑。不上定時器，不進渲染。 */
 const DECAY_INTERVAL_MS = 24 * 60 * 60 * 1000;
-/** 计数饱和值，防止某条命令的分数无限膨胀。 */
+/** 計數飽和值，防止某條命令的分數無限膨脹。 */
 const MAX_COUNT = 32;
-/** 只跟踪最常用的这些条，其余在写入时修剪掉。 */
+/** 只跟蹤最常用的這些條，其餘在寫入時修剪掉。 */
 const MAX_TRACKED_COMMANDS = 64;
-/** 衰减后低于这个值就丢弃，免得字典里堆满趋近于零的残留。 */
+/** 衰減後低於這個值就丟棄，免得字典裡堆滿趨近於零的殘留。 */
 const MIN_KEPT_COUNT = 0.5;
-/** 加成硬上限。它跨不了档（档位先比），档内也只够翻转有限的差距。 */
+/** 加成硬上限。它跨不了檔（檔位先比），檔內也只夠翻轉有限的差距。 */
 export const FREQUENCY_BONUS_MAX = 12;
 
 export type CommandFrequencyState = {
     v: 1;
-    /** 上次执行衰减的时刻（ms epoch）。 */
+    /** 上次執行衰減的時刻（ms epoch）。 */
     anchor: number;
     counts: Record<string, number>;
 };
@@ -81,7 +81,7 @@ const writeCommandFrequencyState = (state: CommandFrequencyState) => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 };
 
-/** 半衰期衰减 + 修剪。导出是为了让测试能用假时钟直接验它。 */
+/** 半衰期衰減 + 修剪。匯出是為了讓測試能用假時鐘直接驗它。 */
 export const decayCommandFrequencyState = (
     state: CommandFrequencyState,
     now: number,
@@ -114,7 +114,7 @@ const prune = (counts: Record<string, number>): Record<string, number> => {
 };
 
 /**
- * 记一次使用，返回新状态。每条已执行的命令写一次 localStorage —— 不是每击键，不是每渲染。
+ * 記一次使用，返回新狀態。每條已執行的命令寫一次 localStorage —— 不是每擊鍵，不是每渲染。
  */
 export const recordCommandUse = (
     commandId: string,
@@ -131,8 +131,8 @@ export const recordCommandUse = (
 };
 
 /**
- * 分数加成，log 缩放：第 3 次使用的边际收益远大于第 30 次。
- * 恒在 [0, FREQUENCY_BONUS_MAX] 内，任何输入都不会越界。
+ * 分數加成，log 縮放：第 3 次使用的邊際收益遠大於第 30 次。
+ * 恆在 [0, FREQUENCY_BONUS_MAX] 內，任何輸入都不會越界。
  */
 export const getCommandFrequencyBonus = (
     counts: Record<string, number>,

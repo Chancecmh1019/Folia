@@ -18,8 +18,8 @@ import { resetSongNotesBroadcast } from '@/components/song-notes/songNotesBroadc
 import type { SongResult } from '@/types';
 
 // test/unit/song-notes/songNotesService.test.ts
-// 歌曲评论的数据层（FoliaSongNotesDB）：写、改、删评论，打标签、去标签；一首歌的摘要行跟着评论走，
-// 标签和评论都没了这一行就删掉，没有歌用的标签从标签表里删掉；外部播放器的歌不收。
+// 歌曲評論的資料層（FoliaSongNotesDB）：寫、改、刪評論，打標籤、去標籤；一首歌的摘要行跟著評論走，
+// 標籤和評論都沒了這一行就刪掉，沒有歌用的標籤從標籤表裡刪掉；外部播放器的歌不收。
 
 const song = (id: number, name = `song ${id}`): SongResult => ({
     id,

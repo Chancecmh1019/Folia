@@ -27,7 +27,7 @@ import { useAudioSettingsStore } from '../../stores/useAudioSettingsStore';
 
 // src/components/panelTab/AudioEqualizerDialog.tsx
 // The audio effect window opened from the controls tab, on the app's sheet: the processing switch
-// in the header, then the presets, the ten EQ bands and the effect chain, and 分轨调音台 with its own switch. It owns the draft that
+// in the header, then the presets, the ten EQ bands and the effect chain, and 分軌調音臺 with its own switch. It owns the draft that
 // the parts edit and writes it to the store when an edit is let go.
 
 type AudioEqualizerDialogProps = {
@@ -201,7 +201,7 @@ const AudioEqualizerDialog: React.FC<AudioEqualizerDialogProps> = ({ isDaylight 
                 </label>
             )}
         >
-            {/* 这一层排窗口里的内容（至少和窗口一样高，多出的高度给推子），也让这扇对话框自己能被思索命中。 */}
+            {/* 這一層排窗口裡的內容（至少和視窗一樣高，多出的高度給推子），也讓這扇對話方塊自己能被思索命中。 */}
             <div data-ponder="audio-equalizer" className="flex min-h-full flex-col">
                 <HifiBypassNotice />
                 <ExternalPlayerNotice />
@@ -219,7 +219,7 @@ const AudioEqualizerDialog: React.FC<AudioEqualizerDialogProps> = ({ isDaylight 
                     <EqualizerBandGrid gains={draft.gains} onBandChange={updateBandDraft} onCommit={commitDraft} readOnly={readOnly} />
                     <AudioEffectGrid effects={draft.effects} onEffectChange={updateEffectDraft} onCommit={commitDraft} readOnly={readOnly} />
                 </div>
-                {/* 不随上面的音频处理开关变淡：它有自己的开关。 */}
+                {/* 不隨上面的音訊處理開關變淡：它有自己的開關。 */}
                 <StemMixerSection isHifiRoute={isHifiRoute} isExternalRoute={isExternalRoute} />
             </div>
         </Sheet>

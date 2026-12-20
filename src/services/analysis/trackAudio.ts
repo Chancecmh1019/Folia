@@ -10,8 +10,8 @@ import { whyNotTheSong } from '../wholeSongCheck';
 // rate a model wants.
 //
 // Three analysers read tracks - automix's profile (automix/profileService.ts), stem separation
-// (automix/stems.ts) and 智能动感模式 (beatFx/beatFxSource.ts). This is the "where are this track's
-// bytes" ladder of 智能动感模式 and of stem separation (which also reads a file its provider keeps,
+// (automix/stems.ts) and 智慧動感模式 (beatFx/beatFxSource.ts). This is the "where are this track's
+// bytes" ladder of 智慧動感模式 and of stem separation (which also reads a file its provider keeps,
 // `mayReadOnlineUrl`), and of automix's profile for a local track with no URL; the profile keeps its
 // own ladder for the rest, which may download (2026-10-17). What any of them reads is shared by the
 // others through trackBytes.ts. A cached copy that is not the song is not read here

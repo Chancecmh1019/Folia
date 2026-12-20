@@ -51,13 +51,13 @@ function gpuPreferenceCommand(preference: GpuPreference, title: string, descript
 }
 
 export const settingsCommands: CommandPaletteCommand[] = [
-    createSettingsCommand('settings-help', 'Open Help', 'Open help and shortcuts', ['help', '帮助'], 'help', null, { executeShortcut: 'h' }),
+    createSettingsCommand('settings-help', 'Open Help', 'Open help and shortcuts', ['help', '幫助'], 'help', null, { executeShortcut: 'h' }),
     {
         id: 'ponder-current-page',
         group: 'settings',
         title: 'Ponder this page',
         description: 'Open the interactive guide for the current page',
-        keywords: ['ponder', 'guide', 'tutorial', '思索', '页面教程'],
+        keywords: ['ponder', 'guide', 'tutorial', '思索', '頁面教程'],
         execute: () => {
             openCurrentPagePonder();
             return true;
@@ -66,31 +66,31 @@ export const settingsCommands: CommandPaletteCommand[] = [
     sleepTimerCommand,
     nowPlayingCardPositionCommand,
     providerSetupCommand,
-    createSettingsCommand('settings-options', 'Open Options', 'Open the options center', ['settings', 'options', '设置', '选项'], 'options', null, { executeShortcut: 'o' }),
-    createSettingsCommand('settings-appearance', 'Appearance settings', 'Open visual and appearance settings', ['appearance', 'visual settings', '外观', '视觉'], 'options', 'appearance'),
-    createSettingsAnchorCommand('settings-ai-provider', 'AI provider settings', 'Choose an AI provider and model', ['model connection', 'api key', '模型设置', '供应商', '密钥', 'deepseek', 'kimi', 'glm', 'qwen', '通义', '智谱'], 'electronSettings', { platform: ['electron'] }),
-    createSettingsAnchorCommand('settings-theme-presets', 'Theme presets', 'Jump to the built-in and saved theme presets', ['preset theme', 'color preset', '预设主题'], 'themePresets'),
-    createSettingsAnchorCommand('settings-lyrics-renderer', 'Lyrics renderer', 'Jump to how lyrics are drawn on the player', ['lyric renderer', 'lyric engine', '歌词渲染'], 'lyricsRenderer'),
-    createSettingsAnchorCommand('settings-grid-card-style', 'Grid card style', 'Jump to how the home grid draws its cards', ['card style', 'polaroid', 'grid style', '卡片样式'], 'grid3dCardStyle', GRID_ONLY),
-    createSettingsCommand('settings-general', 'General settings', 'Open general app preferences', ['general', 'language settings', 'locale', '通用', '语言'], 'options', 'general'),
-    createSettingsAnchorCommand('settings-home-tabs', 'Home tab visibility', 'Choose which tabs the home screen shows', ['hide tabs', 'home tabs', '首页标签'], 'homeTabsVisibility'),
+    createSettingsCommand('settings-options', 'Open Options', 'Open the options center', ['settings', 'options', '設定', '選項'], 'options', null, { executeShortcut: 'o' }),
+    createSettingsCommand('settings-appearance', 'Appearance settings', 'Open visual and appearance settings', ['appearance', 'visual settings', '外觀', '視覺'], 'options', 'appearance'),
+    createSettingsAnchorCommand('settings-ai-provider', 'AI provider settings', 'Choose an AI provider and model', ['model connection', 'api key', '模型設定', '供應商', '金鑰', 'deepseek', 'kimi', 'glm', 'qwen', '通義', '智譜'], 'electronSettings', { platform: ['electron'] }),
+    createSettingsAnchorCommand('settings-theme-presets', 'Theme presets', 'Jump to the built-in and saved theme presets', ['preset theme', 'color preset', '預設主題'], 'themePresets'),
+    createSettingsAnchorCommand('settings-lyrics-renderer', 'Lyrics renderer', 'Jump to how lyrics are drawn on the player', ['lyric renderer', 'lyric engine', '歌詞渲染'], 'lyricsRenderer'),
+    createSettingsAnchorCommand('settings-grid-card-style', 'Grid card style', 'Jump to how the home grid draws its cards', ['card style', 'polaroid', 'grid style', '卡片樣式'], 'grid3dCardStyle', GRID_ONLY),
+    createSettingsCommand('settings-general', 'General settings', 'Open general app preferences', ['general', 'language settings', 'locale', '通用', '語言'], 'options', 'general'),
+    createSettingsAnchorCommand('settings-home-tabs', 'Home tab visibility', 'Choose which tabs the home screen shows', ['hide tabs', 'home tabs', '首頁標籤'], 'homeTabsVisibility'),
     createToggleCommand(
         'home-card-position-toggle',
         'settings',
         'Remember home card position',
         'Toggle restoring each home section to its last card',
-        ['restore card', 'tab position', '卡片定位', '返回首页'],
+        ['restore card', 'tab position', '卡片定位', '返回首頁'],
         context => context.settings.toggleRememberHomeCardPosition(),
         GRID_ONLY,
     ),
-    createSettingsAnchorCommand('settings-playback-entry-view', 'Play opens', 'Jump to which view pressing play opens', ['entry view', 'open on play', 'default view', '播放进入视图', '默认视图'], 'playbackEntryView'),
+    createSettingsAnchorCommand('settings-playback-entry-view', 'Play opens', 'Jump to which view pressing play opens', ['entry view', 'open on play', 'default view', '播放進入檢視', '預設檢視'], 'playbackEntryView'),
     {
         id: 'playback-entry-view-player',
         isAvailable: context => (context ? context.settings.playbackEntryView !== 'player' : true),
         group: 'settings',
         title: 'Play opens: Visualizer',
         description: 'Pressing play opens the player and its visualizer',
-        keywords: ['entry view player', 'open player on play', 'visualizer', '播放进入播放器', '播放进入可视化'],
+        keywords: ['entry view player', 'open player on play', 'visualizer', '播放進入播放器', '播放進入視覺化'],
         execute: (_input, context) => {
             if (context.settings.playbackEntryView === 'player') return false;
             context.settings.setPlaybackEntryView('player');
@@ -103,34 +103,34 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Play opens: Lattice',
         description: 'Pressing play opens the queue collage',
-        keywords: ['entry view lattice', 'open lattice on play', 'queue collage', '播放进入队列拼贴', '播放进入海报墙'],
+        keywords: ['entry view lattice', 'open lattice on play', 'queue collage', '播放進入佇列拼貼', '播放進入海報牆'],
         execute: (_input, context) => {
             if (context.settings.playbackEntryView === 'lattice') return false;
             context.settings.setPlaybackEntryView('lattice');
             return true;
         },
     },
-    // fb3：第三个值「留在原处」——点播放只开始播放、不跳转（资料库卡片 / 墙上的按钮变成暂停 / 继续）。
+    // fb3：第三個值「留在原處」——點播放只開始播放、不跳轉（資料庫卡片 / 牆上的按鈕變成暫停 / 繼續）。
     {
         id: 'playback-entry-view-stay',
         isAvailable: context => (context ? context.settings.playbackEntryView !== 'stay' : true),
         group: 'settings',
         title: 'Play opens: Stay here',
         description: 'Pressing play only starts the song and leaves you where you are',
-        keywords: ['entry view stay', 'stay on play', 'play in place', 'do not navigate', '播放后留在原处', '原地播放', '不跳转'],
+        keywords: ['entry view stay', 'stay on play', 'play in place', 'do not navigate', '播放後留在原處', '原地播放', '不跳轉'],
         execute: (_input, context) => {
             if (context.settings.playbackEntryView === 'stay') return false;
             context.settings.setPlaybackEntryView('stay');
             return true;
         },
     },
-    // 资料库界面（Library UI suite）：锚点跳到界面设置里的那一节，picker 直接切换。两条都只在可用的 suite 不止一套时出现，
-    // 与设置节用同一个判断（hasLibrarySuiteChoice，经 context 透出）。
+    // 資料庫介面（Library UI suite）：錨點跳到介面設定裡的那一節，picker 直接切換。兩條都只在可用的 suite 不止一套時出現，
+    // 與設定節用同一個判斷（hasLibrarySuiteChoice，經 context 透出）。
     createSettingsAnchorCommand(
         'settings-library-suite',
         'Library interface',
         'Jump to which interface the library uses',
-        ['library ui', 'library suite', 'library view', '资料库界面', '集合界面', '界面套件'],
+        ['library ui', 'library suite', 'library view', '資料庫介面', '集合界面', '界面套件'],
         'librarySuite',
         { isAvailable: context => context?.settings.canChooseLibrarySuite() ?? true },
     ),
@@ -139,7 +139,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Pick a library interface',
         description: 'Switch the interface the library is browsed in',
-        keywords: ['library ui picker', 'switch library suite', 'library suite', '切换资料库界面', '选择资料库界面'],
+        keywords: ['library ui picker', 'switch library suite', 'library suite', '切換資料庫介面', '選擇資料庫介面'],
         icon: Library,
         isAvailable: context => context?.settings.canChooseLibrarySuite() ?? true,
         requiresInput: true,
@@ -147,16 +147,16 @@ export const settingsCommands: CommandPaletteCommand[] = [
         placeholder: context => context.shared.t('commandPalette.pickerFilterPlaceholder', 'Type to filter, then click or press Enter'),
         execute: () => false,
     }),
-    // bravais 的透光档位与每块窗数：只在生效 suite 是 bravais 时可用（与设置分区同一个谓词）。
+    // bravais 的透光檔位與每塊窗數：只在生效 suite 是 bravais 時可用（與設定分割槽同一個謂詞）。
     ...libraryWallLookCommands,
     createSettingsAnchorCommand('settings-pinned-commands', 'Pinned command slots', 'Choose the three commands pinned in the palette', ['pinned commands', 'quick slots', '固定命令'], 'pinnedCommands'),
-    createSettingsCommand('settings-interaction', 'Interaction settings', 'Open keyboard, shortcut and grid interaction settings', ['interaction', 'keyboard', 'hotkey', '交互', '快捷键设置'], 'options', 'interaction'),
-    createSettingsAnchorCommand('settings-global-shortcuts', 'Global shortcuts', 'Jump to the system-wide shortcuts for playback and mod commands', ['global hotkey', 'system shortcut', 'media keys', '全局快捷键', '系统快捷键'], 'globalShortcuts', { platform: ['electron'] }),
-    createSettingsAnchorCommand('settings-custom-shortcut', 'Custom shortcuts', 'Jump to the custom keyboard shortcut bindings', ['keybinding', 'rebind', 'hotkey', '自定义快捷键'], 'customShortcut'),
-    createSettingsAnchorCommand('settings-grid-action-button', 'Grid action button', 'Jump to what the grid action button slides to', ['grid button', 'action button', '海报墙按钮'], 'gridActionButton', GRID_ONLY),
-    createSettingsCommand('settings-playback', 'Playback settings', 'Open playback behavior settings', ['playback', '播放', '播放设置'], 'options', 'playback'),
-    createSettingsAnchorCommand('settings-queue-behavior', 'Queue behavior', 'Jump to how the play queue is built and kept', ['queue settings', 'queue behaviour', '队列行为'], 'queueSettings'),
-    createSettingsAnchorCommand('settings-netease-scrobble', 'NetEase listening report', 'Jump to whether finished plays are reported to NetEase Cloud Music', ['scrobble', 'netease scrobble', 'listening report', 'play count', '听歌打卡', '打卡', '听歌排行'], 'scrobbleSettings', {
+    createSettingsCommand('settings-interaction', 'Interaction settings', 'Open keyboard, shortcut and grid interaction settings', ['interaction', 'keyboard', 'hotkey', '交互', '快捷鍵設定'], 'options', 'interaction'),
+    createSettingsAnchorCommand('settings-global-shortcuts', 'Global shortcuts', 'Jump to the system-wide shortcuts for playback and mod commands', ['global hotkey', 'system shortcut', 'media keys', '全域性快捷鍵', '系統快捷鍵'], 'globalShortcuts', { platform: ['electron'] }),
+    createSettingsAnchorCommand('settings-custom-shortcut', 'Custom shortcuts', 'Jump to the custom keyboard shortcut bindings', ['keybinding', 'rebind', 'hotkey', '自定義快捷鍵'], 'customShortcut'),
+    createSettingsAnchorCommand('settings-grid-action-button', 'Grid action button', 'Jump to what the grid action button slides to', ['grid button', 'action button', '海報牆按鈕'], 'gridActionButton', GRID_ONLY),
+    createSettingsCommand('settings-playback', 'Playback settings', 'Open playback behavior settings', ['playback', '播放', '播放設定'], 'options', 'playback'),
+    createSettingsAnchorCommand('settings-queue-behavior', 'Queue behavior', 'Jump to how the play queue is built and kept', ['queue settings', 'queue behaviour', '佇列行為'], 'queueSettings'),
+    createSettingsAnchorCommand('settings-netease-scrobble', 'NetEase listening report', 'Jump to whether finished plays are reported to NetEase Cloud Music', ['scrobble', 'netease scrobble', 'listening report', 'play count', '聽歌打卡', '打卡', '聽歌排行'], 'scrobbleSettings', {
         // The row it lands on is drawn only while a source takes listening reports.
         isAvailable: context => context?.settings.offersPlaybackReport() ?? true,
     }),
@@ -165,21 +165,21 @@ export const settingsCommands: CommandPaletteCommand[] = [
         'settings',
         'NetEase listening report',
         'Turn reporting of finished NetEase plays on or off',
-        ['scrobble toggle', 'netease scrobble', 'report plays', '听歌打卡', '打卡', '听歌排行'],
+        ['scrobble toggle', 'netease scrobble', 'report plays', '聽歌打卡', '打卡', '聽歌排行'],
         context => context.settings.togglePlaybackReport(),
         // Same predicate the settings panel greys the toggle out with, and a function because
         // signing out has to close the command off while the palette is already open.
         { isAvailable: context => context?.settings.canReportPlayback() ?? true },
     ),
-    createSettingsAnchorCommand('settings-audio-output', 'Audio output', 'Jump to the audio output device and format settings', ['output device', 'audio device', 'sound card', '输出设备'], 'audioOutputSettings'),
-    createSettingsAnchorCommand('settings-transition', 'Smart transition', 'Jump to the FOLIA transition settings', ['automix', 'crossfade', 'transition', '智能过渡', '转场'], 'transitionSettings'),
-    createSettingsAnchorCommand('settings-local-lyrics-priority', 'Local song lyrics priority', 'Choose whether local songs prefer local or online lyrics', ['local lyrics priority', 'online lyrics first', 'local song lyrics', '本地歌曲歌词优先级', '在线优先', '本地歌词', 'bendigeciyouxianji', 'bdgcyxj'], 'lyrics'),
+    createSettingsAnchorCommand('settings-audio-output', 'Audio output', 'Jump to the audio output device and format settings', ['output device', 'audio device', 'sound card', '輸出裝置'], 'audioOutputSettings'),
+    createSettingsAnchorCommand('settings-transition', 'Smart transition', 'Jump to the FOLIA transition settings', ['automix', 'crossfade', 'transition', '智慧過渡', '轉場'], 'transitionSettings'),
+    createSettingsAnchorCommand('settings-local-lyrics-priority', 'Local song lyrics priority', 'Choose whether local songs prefer local or online lyrics', ['local lyrics priority', 'online lyrics first', 'local song lyrics', '本地歌曲歌詞優先順序', '線上優先', '本地歌詞', 'bendigeciyouxianji', 'bdgcyxj'], 'lyrics'),
     createToggleCommand(
         'auto-ai-lyric-segmentation-toggle',
         'settings',
         'Automatic AI lyric segmentation',
         'Turn on or off segmenting each new song’s lyrics into words with AI by itself',
-        ['auto segmentation', 'ai word split', 'auto ai segmentation', '自动分词', '自动AI分词', 'AI分词'],
+        ['auto segmentation', 'ai word split', 'auto ai segmentation', '自動分詞', '自動AI分詞', 'AI分詞'],
         context => context.settings.toggleAutoAiLyricSegmentation(),
     ),
     createToggleCommand(
@@ -187,40 +187,40 @@ export const settingsCommands: CommandPaletteCommand[] = [
         'settings',
         'Keep platform word-timed lyrics',
         'Turn on or off keeping the word-timed lyrics a song’s own platform comes with',
-        ['platform lyrics', 'own lyrics', 'word timing', 'lyric source', '自带歌词', '逐字歌词', '歌词源', '平台歌词'],
+        ['platform lyrics', 'own lyrics', 'word timing', 'lyric source', '自帶歌詞', '逐字歌詞', '歌詞源', '平臺歌詞'],
         context => context.settings.toggleKeepProviderWordTiming(),
     ),
-    // 匿名保底的总开关：桌面版是设置 → 音源页「匿名保底」一组的那个开关，网页版（没有音源页）在设置 → 歌词的来源一组。
+    // 匿名保底的總開關：桌面版是設定 → 音源頁「匿名保底」一組的那個開關，網頁版（沒有音源頁）在設定 → 歌詞的來源一組。
     createToggleCommand(
         'lyric-fallback-toggle',
         'settings',
         'Anonymous lyric fallback',
         'Turn on or off fetching lyrics, song details and choruses anonymously for a platform whose source is not there',
-        ['anonymous fallback', 'lyric fallback', 'fallback lyrics', '匿名保底', '歌词保底', '匿名歌词'],
+        ['anonymous fallback', 'lyric fallback', 'fallback lyrics', '匿名保底', '歌詞保底', '匿名歌詞'],
         context => context.settings.toggleLyricFallback(),
     ),
-    createSettingsAnchorCommand('settings-local-lyric-format-order', 'Local lyric file format priority', 'Choose which format wins when a track has several lyric files', ['lyric format priority', 'lyric file order', 'lrc ttml priority', '本地歌词文件格式优先级', '歌词格式', '格式优先级', 'geciwenjiangeshi', 'gcgsyxj'], 'localLyricFormatOrder'),
-    createSettingsCommand('settings-integration', 'Integration settings', 'Open Stage, Now Playing, and Navidrome settings', ['integration', 'stage', 'now playing', 'navidrome settings', '集成', '连接'], 'options', 'integration'),
-    createSettingsAnchorCommand('settings-navidrome', 'Navidrome server', 'Jump to the Navidrome server connection', ['navidrome', 'subsonic', 'music server', '音乐服务器'], 'navidrome'),
+    createSettingsAnchorCommand('settings-local-lyric-format-order', 'Local lyric file format priority', 'Choose which format wins when a track has several lyric files', ['lyric format priority', 'lyric file order', 'lrc ttml priority', '本地歌詞檔案格式優先順序', '歌詞格式', '格式優先順序', 'geciwenjiangeshi', 'gcgsyxj'], 'localLyricFormatOrder'),
+    createSettingsCommand('settings-integration', 'Integration settings', 'Open Stage, Now Playing, and Navidrome settings', ['integration', 'stage', 'now playing', 'navidrome settings', '集成', '連線'], 'options', 'integration'),
+    createSettingsAnchorCommand('settings-navidrome', 'Navidrome server', 'Jump to the Navidrome server connection', ['navidrome', 'subsonic', 'music server', '音樂伺服器'], 'navidrome'),
     createSettingsAnchorCommand('settings-stage-mode', 'Stage mode', 'Jump to the Stage external player settings', ['stage', 'external player', '舞台模式'], 'stageMode'),
     {
         id: 'automix-toggle',
         group: 'settings',
         title: 'Smart transition',
         description: 'Turn FOLIA smart transitions on or off',
-        keywords: ['automix', 'blend', 'auto mix', 'transition', '智能过渡', '自动混音', '过渡', '开启过渡', 'znguodu'],
+        keywords: ['automix', 'blend', 'auto mix', 'transition', '智慧過渡', '自動混音', '過渡', '開啟過渡', 'znguodu'],
         execute: (_input, context) => {
             context.settings.toggleAutomix();
             return true;
         },
     },
-    // 分轨调音台（音效窗口里的一节）：开关和三组强度；GPU 分不了的机器上不出现，与窗口置灰同一个判断。
+    // 分軌調音臺（音效窗口裡的一節）：開關和三組強度；GPU 分不了的機器上不出現，與視窗置灰同一個判斷。
     createToggleCommand(
         'stem-mixer-toggle',
         'settings',
         'Stem mixer',
         'Turn the live four-stem mixer on or off',
-        ['stems', 'stem separation', 'demucs', 'remix', '分轨', '调音台', '音轨分离'],
+        ['stems', 'stem separation', 'demucs', 'remix', '分軌', '調音臺', '音軌分離'],
         context => context.settings.toggleStemMixer(),
         { isAvailable: context => (context ? context.settings.canUseStemMixer() : true) },
     ),
@@ -229,7 +229,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         'settings',
         'Stem mixer: karaoke',
         'Take the vocals out of the playing song',
-        ['karaoke', 'instrumental', 'no vocals', 'stem mixer', '伴奏', '去人声', '分轨调音台'],
+        ['karaoke', 'instrumental', 'no vocals', 'stem mixer', '伴奏', '去人聲', '分軌調音臺'],
         context => context.settings.applyStemMixerPreset('karaoke'),
         { isAvailable: context => (context ? context.settings.canUseStemMixer() : true) },
     ),
@@ -238,7 +238,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         'settings',
         'Stem mixer: vocals only',
         'Keep only the vocals of the playing song',
-        ['vocals only', 'acapella', 'voice', 'stem mixer', '只听人声', '清唱', '人声', '分轨调音台'],
+        ['vocals only', 'acapella', 'voice', 'stem mixer', '只聽人聲', '清唱', '人聲', '分軌調音臺'],
         context => context.settings.applyStemMixerPreset('vocals'),
         { isAvailable: context => (context ? context.settings.canUseStemMixer() : true) },
     ),
@@ -247,7 +247,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         'settings',
         'Stem mixer: as recorded',
         'Put all four stems back to 1.0x',
-        ['reset stems', 'as recorded', 'stem mixer', '原样', '复位', '分轨调音台'],
+        ['reset stems', 'as recorded', 'stem mixer', '原樣', '復位', '分軌調音臺'],
         context => context.settings.applyStemMixerPreset('reset'),
         { isAvailable: context => (context ? context.settings.canUseStemMixer() : true) },
     ),
@@ -257,7 +257,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Transition mode: Folia Crossfade',
         description: 'Use the simple one-out one-in crossfade',
-        keywords: ['crossfade', 'folia crossfade', 'transition mode crossfade', '交叉淡化', '过渡模式交叉淡化', 'gdmscf'],
+        keywords: ['crossfade', 'folia crossfade', 'transition mode crossfade', '交叉淡化', '過渡模式交叉淡化', 'gdmscf'],
         execute: (_input, context) => {
             if (context.settings.transitionMode === 'crossfade') return false;
             context.settings.setTransitionMode('crossfade');
@@ -270,7 +270,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Transition mode: Folia Automix',
         description: 'Analyse both tracks and mix them automatically',
-        keywords: ['automix', 'folia automix', 'transition mode automix', '自动混音', '过渡模式自动混音', 'gdmsauto'],
+        keywords: ['automix', 'folia automix', 'transition mode automix', '自動混音', '過渡模式自動混音', 'gdmsauto'],
         execute: (_input, context) => {
             if (context.settings.transitionMode === 'automix') return false;
             context.settings.setTransitionMode('automix');
@@ -288,20 +288,20 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Transition performance mode',
         description: 'Toggle the more aggressive transition (needs the stem model)',
-        keywords: ['performance mode', 'transition performance', 'aggressive transition', '表现模式', '过渡表现', '性能模式'],
+        keywords: ['performance mode', 'transition performance', 'aggressive transition', '表現模式', '過渡表現', '性能模式'],
         execute: (_input, context) => {
             context.settings.toggleTransitionPerformance();
             return true;
         },
     },
-    createSettingsAnchorCommand('settings-discord-presence', 'Discord playback status', 'Open Discord Rich Presence settings', ['discord', 'rich presence', 'discord presence', 'playing status', '播放状态', 'discord状态', 'discordzhuangtai', 'dc'], 'discordRichPresence'),
-    createSettingsAnchorCommand('settings-obs-browser-source', 'OBS browser source', 'Open OBS browser source settings', ['obs', 'browser source', 'live source', '直播源', '浏览器源'], 'obsBrowserSource'),
+    createSettingsAnchorCommand('settings-discord-presence', 'Discord playback status', 'Open Discord Rich Presence settings', ['discord', 'rich presence', 'discord presence', 'playing status', '播放狀態', 'discord狀態', 'discordzhuangtai', 'dc'], 'discordRichPresence'),
+    createSettingsAnchorCommand('settings-obs-browser-source', 'OBS browser source', 'Open OBS browser source settings', ['obs', 'browser source', 'live source', '直播源', '瀏覽器源'], 'obsBrowserSource'),
     createToggleCommand(
         'obs-toggle-keep-main-window-animation',
         'settings',
         'OBS: keep main window animation',
         'Toggle whether the main window keeps its animation while OBS is connected',
-        ['obs keep animation', 'obs main window', 'browser source animation', 'obs 保持动画', 'obs 主窗口动画', '浏览器源主窗口动画', 'obs bcdh', 'obszckdh'],
+        ['obs keep animation', 'obs main window', 'browser source animation', 'obs 保持動畫', 'obs 主視窗動畫', '瀏覽器源主視窗動畫', 'obs bcdh', 'obszckdh'],
         context => context.settings.toggleObsKeepMainWindowAnimation(),
         { platform: ['electron'] },
     ),
@@ -311,7 +311,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         'settings',
         'OBS: show the now playing card',
         'Toggle whether the now playing card is drawn in the OBS browser source',
-        ['obs card', 'now playing card', 'browser source card', 'track card', 'obs 卡片', '歌曲信息卡片', '浏览器源卡片', '直播卡片'],
+        ['obs card', 'now playing card', 'browser source card', 'track card', 'obs 卡片', '歌曲信息卡片', '瀏覽器源卡片', '直播卡片'],
         context => context.settings.toggleTrackCardInObs(),
     ),
     {
@@ -320,7 +320,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Lyrics API',
         description: 'Toggle the local unauthenticated lyrics endpoint',
-        keywords: ['lyric endpoint', 'local api', '歌词接口', '本地接口'],
+        keywords: ['lyric endpoint', 'local api', '歌詞介面', '本地接口'],
         execute: async (_input, context) => {
             if (!window.electron?.getLyricApiStatus || !window.electron?.setLyricApiEnabled) {
                 return false;
@@ -343,7 +343,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Copy OBS CSS',
         description: 'Copy the OBS Browser Source Custom CSS carrying uploaded background / portrait / Cappella assets',
-        keywords: ['obs css', 'obs custom css', 'obs assets', 'browser source css', '复制 obs css', 'obs 自定义 css', 'obs 资产', 'fuzhiobscss', 'obszidingyicss', 'obszichan', 'fzobscss', 'obszdycss', 'obszc'],
+        keywords: ['obs css', 'obs custom css', 'obs assets', 'browser source css', '複製 obs css', 'obs 自定義 css', 'obs 資產', 'fuzhiobscss', 'obszidingyicss', 'obszichan', 'fzobscss', 'obszdycss', 'obszc'],
         execute: async (_input, context) => {
             if (!hasUploadedObsAsset()) {
                 context.shared.setStatusMsg({
@@ -372,18 +372,18 @@ export const settingsCommands: CommandPaletteCommand[] = [
             return true;
         },
     },
-    createSettingsCommand('settings-storage', 'Storage settings', 'Open cache and storage settings', ['storage', 'cache', '存储', '缓存'], 'options', 'storage'),
-    createSettingsAnchorCommand('settings-media-cache', 'Media cache', 'Jump to the downloaded audio cache', ['audio cache', 'downloads', 'offline songs', '音频缓存'], 'mediaCache'),
+    createSettingsCommand('settings-storage', 'Storage settings', 'Open cache and storage settings', ['storage', 'cache', '儲存', '快取'], 'options', 'storage'),
+    createSettingsAnchorCommand('settings-media-cache', 'Media cache', 'Jump to the downloaded audio cache', ['audio cache', 'downloads', 'offline songs', '音訊快取'], 'mediaCache'),
     createSettingsAnchorCommand('settings-r2-sync', 'Sync server settings', 'Open sync server settings', ['sync server', 'd1 sync', 'cloud sync', 'sync settings', '同步', '云同步', 'd1同步'], 'r2Sync'),
-    // Whole-settings export and import sit beside the visual config code on 存储与备份, not inside it:
+    // Whole-settings export and import sit beside the visual config code on 儲存與備份, not inside it:
     // that shortcode is also the web build's OBS quick import and keeps its shape.
-    createSettingsAnchorCommand('settings-all-settings', 'All settings', 'Save every portable setting as one file, or take one', ['export settings', 'import settings', 'settings file', 'backup settings', '导出设置', '导入设置', '设置备份', '全部设置'], 'allSettingsTitle'),
+    createSettingsAnchorCommand('settings-all-settings', 'All settings', 'Save every portable setting as one file, or take one', ['export settings', 'import settings', 'settings file', 'backup settings', '匯出設定', '匯入設定', '設定備份', '全部設定'], 'allSettingsTitle'),
     {
         id: 'sync-now',
         group: 'settings',
         title: 'Sync now',
         description: 'Sync AI themes',
-        keywords: ['d1 sync now', 'cloud sync now', '立即同步', '马上同步', 'd1同步'],
+        keywords: ['d1 sync now', 'cloud sync now', '立即同步', '馬上同步', 'd1同步'],
         execute: async (_input, context) => {
             if (!isSyncConfigured()) {
                 context.shared.setStatusMsg({
@@ -399,9 +399,9 @@ export const settingsCommands: CommandPaletteCommand[] = [
     ...lyricExportCommands,
     ...localLibraryCommands,
     createSettingsCommand('settings-desktop', 'Desktop settings', 'Open desktop app settings', ['desktop', 'electron', '桌面', '桌面端'], 'options', 'desktop', { platform: ['electron'] }),
-    createSettingsCommand('settings-sources', 'Sources settings', 'Open the online sources: enable each, use it only for matching, or disable it', ['sources', 'online sources', 'providers', 'platforms', 'disable source', 'matching only', '音源', '音源设置', '平台', '停用音源', '只用于匹配'], 'options', 'sources', { platform: ['electron'] }),
-    createSettingsCommand('settings-remote', 'Remote Control settings', 'Open the Remote Control window settings: its switches and lyric rows', ['remote control', 'remote window', 'mini player', 'remote lyrics', '遥控窗口', '遥控窗口设置', '妙控窗', '迷你播放器', '遥控歌词'], 'options', 'remote', { platform: ['electron'] }),
-    createSettingsAnchorCommand('settings-update-channel', 'Update channel', 'Choose the desktop app release channel', ['release channel', 'realeco', 'limo', 'cielo', '更新通道', '发布通道'], 'updateCheck', { platform: ['electron'] }),
+    createSettingsCommand('settings-sources', 'Sources settings', 'Open the online sources: enable each, use it only for matching, or disable it', ['sources', 'online sources', 'providers', 'platforms', 'disable source', 'matching only', '音源', '音源設定', '平台', '停用音源', '只用于匹配'], 'options', 'sources', { platform: ['electron'] }),
+    createSettingsCommand('settings-remote', 'Remote Control settings', 'Open the Remote Control window settings: its switches and lyric rows', ['remote control', 'remote window', 'mini player', 'remote lyrics', '遙控視窗', '遙控視窗設定', '妙控窗', '迷您播放器', '遙控歌詞'], 'options', 'remote', { platform: ['electron'] }),
+    createSettingsAnchorCommand('settings-update-channel', 'Update channel', 'Choose the desktop app release channel', ['release channel', 'realeco', 'limo', 'cielo', '更新通道', '釋出通道'], 'updateCheck', { platform: ['electron'] }),
     {
         id: 'desktop-toggle-voice-input-pause',
         platform: ['win'],
@@ -409,7 +409,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Voice input pause',
         description: 'Toggle pausing playback while system voice input uses the microphone',
-        keywords: ['voice input', 'dictation', 'voice typing', 'microphone pause', '语音输入', '语音键入', '语音转文字', '麦克风', 'yyzw'],
+        keywords: ['voice input', 'dictation', 'voice typing', 'microphone pause', '語音輸入', '語音鍵入', '語音轉文字', '麥克風', 'yyzw'],
         execute: (_input, context) => {
             context.settings.toggleVoiceInputPause();
             return true;
@@ -421,20 +421,20 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Prevent display sleep during playback',
         description: 'Toggle keeping the display awake while music is playing',
-        keywords: ['prevent display sleep', 'keep display awake', 'keep screen on', '播放时阻止休眠', '保持屏幕唤醒', '屏幕常亮', 'bfzzxm'],
+        keywords: ['prevent display sleep', 'keep display awake', 'keep screen on', '播放時阻止休眠', '保持螢幕喚醒', '屏幕常亮', 'bfzzxm'],
         execute: (_input, context) => {
             context.settings.togglePreventDisplaySleepDuringPlayback();
             return true;
         },
     },
-    // 界面缩放（#1264）：开关，和一挡一挡地放大缩小（走到 100% 就是关掉）。
-    createSettingsAnchorCommand('settings-ui-zoom', 'Interface zoom settings', 'Jump to the zoom of the whole main window', ['interface zoom', 'ui scale', 'page zoom', 'interface size', '界面缩放', '界面大小', '缩放'], 'uiZoom', { platform: ['electron'] }),
+    // 介面縮放（#1264）：開關，和一擋一擋地放大縮小（走到 100% 就是關掉）。
+    createSettingsAnchorCommand('settings-ui-zoom', 'Interface zoom settings', 'Jump to the zoom of the whole main window', ['interface zoom', 'ui scale', 'page zoom', 'interface size', '介面縮放', '界面大小', '縮放'], 'uiZoom', { platform: ['electron'] }),
     createToggleCommand(
         'ui-zoom-toggle',
         'settings',
         'Interface zoom',
         'Turn zooming the whole main window to the chosen size on or off',
-        ['ui scale', 'page zoom', 'interface size', '界面缩放', '界面大小', '缩放'],
+        ['ui scale', 'page zoom', 'interface size', '介面縮放', '界面大小', '縮放'],
         context => context.settings.toggleUiZoom(),
         { platform: ['electron'] },
     ),
@@ -443,7 +443,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Zoom interface in',
         description: 'Make the whole main window one step larger',
-        keywords: ['zoom in', 'larger interface', 'bigger ui', 'interface zoom', '放大界面', '界面变大', '界面缩放'],
+        keywords: ['zoom in', 'larger interface', 'bigger ui', 'interface zoom', '放大界面', '介面變大', '介面縮放'],
         platform: ['electron'],
         execute: (_input, context) => context.settings.stepUiZoom(1),
     }),
@@ -452,7 +452,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Zoom interface out',
         description: 'Make the whole main window one step smaller',
-        keywords: ['zoom out', 'smaller interface', 'smaller ui', 'interface zoom', '缩小界面', '界面变小', '界面缩放'],
+        keywords: ['zoom out', 'smaller interface', 'smaller ui', 'interface zoom', '縮小介面', '介面變小', '介面縮放'],
         platform: ['electron'],
         execute: (_input, context) => context.settings.stepUiZoom(-1),
     }),
@@ -461,7 +461,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         'settings',
         'Background throttling',
         'Toggle throttling rendering and holding the lyric animation while Folia is minimised or hidden',
-        ['throttle when hidden', 'pause lyrics when minimized', 'stop animation in background', 'power saving', '后台节流', '后台暂停歌词', '最小化停止动画', '省电'],
+        ['throttle when hidden', 'pause lyrics when minimized', 'stop animation in background', 'power saving', '後臺節流', '後臺暫停歌詞', '最小化停止動畫', '省電'],
         context => context.settings.toggleBackgroundThrottling(),
         { platform: ['electron'] },
     ),
@@ -471,18 +471,18 @@ export const settingsCommands: CommandPaletteCommand[] = [
         'settings',
         'Community mods',
         'Toggle installing and running mods that are not official source mods',
-        ['third party mods', 'unofficial mods', 'allow mods', '第三方模组', '非官方模组'],
+        ['third party mods', 'unofficial mods', 'allow mods', '第三方模組', '非官方模組'],
         context => context.settings.toggleCommunityMods(),
         { platform: ['electron'], isAvailable: context => context?.settings.modSystemEnabled ?? true },
     ),
-    createSettingsCommand('settings-wallpaper-mode', 'Wallpaper mode settings', 'Open wallpaper mode settings', ['wallpaper mode', 'desktop wallpaper', 'lyrics wallpaper', '壁纸模式', '桌面壁纸', '歌词壁纸'], 'options', 'desktop', { platform: ['linux', 'win', 'mac'] }),
+    createSettingsCommand('settings-wallpaper-mode', 'Wallpaper mode settings', 'Open wallpaper mode settings', ['wallpaper mode', 'desktop wallpaper', 'lyrics wallpaper', '桌布模式', '桌面桌布', '歌詞桌布'], 'options', 'desktop', { platform: ['linux', 'win', 'mac'] }),
     {
         id: 'desktop-toggle-wallpaper-mode',
         platform: ['linux', 'win', 'mac'],
         group: 'settings',
         title: 'Toggle wallpaper mode',
         description: 'Turn the app into a desktop lyrics wallpaper',
-        keywords: ['wallpaper mode', 'desktop wallpaper', 'lyrics wallpaper', '壁纸模式', '桌面壁纸', '歌词壁纸'],
+        keywords: ['wallpaper mode', 'desktop wallpaper', 'lyrics wallpaper', '桌布模式', '桌面桌布', '歌詞桌布'],
         execute: (_input, context) => {
             context.settings.toggleWallpaperMode();
             return true;
@@ -495,7 +495,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Toggle Dock auto-hide in wallpaper mode',
         description: 'Auto-hide the Dock while Mac wallpaper mode is active (bottom Dock only)',
-        keywords: ['dock autohide', 'dock auto-hide', 'auto-hide the dock', 'hide the dock', '自动隐藏Dock', 'Dock自动隐藏', '隐藏Dock'],
+        keywords: ['dock autohide', 'dock auto-hide', 'auto-hide the dock', 'hide the dock', '自動隱藏Dock', 'Dock自動隱藏', '隱藏Dock'],
         execute: (_input, context) => {
             context.settings.toggleWallpaperMacAutohideDock();
             return true;
@@ -506,7 +506,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         'settings',
         'Close window to tray',
         'Keep the app running in the tray when the main window is closed',
-        ['close to tray', 'hide on close', 'minimize on close', 'tray on close', 'quit on close', '关闭到托盘', '关闭窗口隐藏到托盘', '关闭按钮', '退出到托盘'],
+        ['close to tray', 'hide on close', 'minimize on close', 'tray on close', 'quit on close', '關閉到托盤', '關閉視窗隱藏到托盤', '關閉按鈕', '退出到托盤'],
         context => context.settings.toggleCloseToTray(),
         { platform: ['electron'] },
     ),
@@ -515,7 +515,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         'settings',
         'Remote control: hide top floating bar',
         'Toggle the remote control window top floating window-control bar',
-        ['remote control titlebar', 'remote window titlebar', 'hide remote titlebar', '遥控窗口悬浮栏', '隐藏遥控悬浮栏', '隐藏顶部悬浮栏'],
+        ['remote control titlebar', 'remote window titlebar', 'hide remote titlebar', '遙控視窗懸浮欄', '隱藏遙控懸浮欄', '隱藏頂部懸浮欄'],
         context => context.settings.toggleHideRemoteControlTitlebar(),
         { platform: ['electron'] },
     ),
@@ -524,7 +524,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         'settings',
         'Remote control: expand cover',
         'Toggle whether the remote control window expands the cover into a large image when idle',
-        ['remote control cover', 'remote window cover', 'expand cover', 'album sleeve', 'large cover', '遥控窗口封面', '展开封面', '封面大图'],
+        ['remote control cover', 'remote window cover', 'expand cover', 'album sleeve', 'large cover', '遙控視窗封面', '展開封面', '封面大圖'],
         context => context.settings.toggleRemoteControlExpandCover(),
         { platform: ['electron'] },
     ),
@@ -533,7 +533,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         'settings',
         'Remote control: text shade',
         'Toggle the soft dark shade under idle text on the transparent background of the remote control window',
-        ['remote control text shade', 'remote window shade', 'text backdrop', 'transparent background readability', '遥控窗口文字黑底', '文字黑底', '透明背景黑底'],
+        ['remote control text shade', 'remote window shade', 'text backdrop', 'transparent background readability', '遙控視窗文字黑底', '文字黑底', '透明背景黑底'],
         context => context.settings.toggleRemoteControlTextShade(),
         { platform: ['electron'] },
     ),
@@ -542,7 +542,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         'settings',
         'Remote control: two lyric pairs',
         'Toggle whether the remote control window also shows the next line at the bottom right when idle',
-        ['remote control lyrics', 'remote window lyrics', 'two lyric pairs', 'next line', 'four rows', '遥控窗口歌词', '两对歌词', '下一句', '四行歌词'],
+        ['remote control lyrics', 'remote window lyrics', 'two lyric pairs', 'next line', 'four rows', '遙控視窗歌詞', '兩對歌詞', '下一句', '四行歌詞'],
         context => context.settings.toggleRemoteLyricPairs(),
         { platform: ['electron'] },
     ),
@@ -553,21 +553,21 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Unlock remote control window',
         description: 'Turn off remote control click-through so the window can be used and moved again',
-        keywords: ['unlock remote control', 'remote click through', 'remote window click-through', '解锁远程控制', '解锁遥控窗口', '遥控窗口点击穿透', '取消点击穿透'],
+        keywords: ['unlock remote control', 'remote click through', 'remote window click-through', '解鎖遠端控制', '解鎖遙控視窗', '遙控視窗點選穿透', '取消點選穿透'],
         execute: (_input, context) => {
             context.settings.unlockRemoteControl();
             return true;
         },
     },
-    createSettingsCommand('settings-graphics', 'Graphics settings', 'Open static mode, frame rate cap, Linux glow fix and reduced motion', ['graphics', 'performance', 'frame rate', 'fps', 'rendering', '图形', '图形设置', '性能', '帧率', '渲染'], 'options', 'graphics'),
-    createSettingsAnchorCommand('settings-lyric-render-quality', 'Lyric canvas resolution and anti-aliasing', 'Jump to the resolution and anti-aliasing every canvas / WebGL lyric style follows by default', ['render quality', 'resolution', 'supersampling', 'anti-aliasing', 'msaa', 'dpr', 'pixel ratio', '分辨率', '超采样', '抗锯齿', '渲染倍率', '画质'], 'lyricRenderScale'),
-    createSettingsAnchorCommand('settings-gpu-preference', 'Render GPU settings', 'Jump to the choice of graphics card the app renders on', ['render gpu', 'graphics card', 'discrete gpu', 'integrated gpu', 'dual gpu', '渲染显卡', '显卡', '独显', '核显', '双显卡'], 'gpuPreference', { platform: ['win'] }),
-    gpuPreferenceCommand('auto', 'Render GPU: Auto', 'Let Windows choose the graphics card; applies after a restart', ['render gpu auto', 'default gpu', '渲染显卡自动', '显卡自动']),
-    gpuPreferenceCommand('high-performance', 'Render GPU: High performance', 'Render on the discrete GPU; applies after a restart', ['render gpu high performance', 'discrete gpu', 'dedicated gpu', 'dgpu', 'nvidia', '渲染显卡高性能', '独显', '独立显卡']),
-    gpuPreferenceCommand('low-power', 'Render GPU: Power saving', 'Render on the integrated GPU; applies after a restart', ['render gpu power saving', 'integrated gpu', 'igpu', 'battery', '渲染显卡省电', '核显', '集成显卡']),
-    createSettingsCommand('settings-mods', 'Mod settings', 'Open the mod system switch and the installed mods', ['mod manager', 'mod system', 'plugins', '模组设置', '模组系统', '插件'], 'options', 'mods', { platform: ['electron'] }),
+    createSettingsCommand('settings-graphics', 'Graphics settings', 'Open static mode, frame rate cap, Linux glow fix and reduced motion', ['graphics', 'performance', 'frame rate', 'fps', 'rendering', '圖形', '圖形設定', '性能', '幀率', '渲染'], 'options', 'graphics'),
+    createSettingsAnchorCommand('settings-lyric-render-quality', 'Lyric canvas resolution and anti-aliasing', 'Jump to the resolution and anti-aliasing every canvas / WebGL lyric style follows by default', ['render quality', 'resolution', 'supersampling', 'anti-aliasing', 'msaa', 'dpr', 'pixel ratio', '分辨率', '超取樣', '抗鋸齒', '渲染倍率', '畫質'], 'lyricRenderScale'),
+    createSettingsAnchorCommand('settings-gpu-preference', 'Render GPU settings', 'Jump to the choice of graphics card the app renders on', ['render gpu', 'graphics card', 'discrete gpu', 'integrated gpu', 'dual gpu', '渲染顯示卡', '顯示卡', '獨顯', '核顯', '雙顯示卡'], 'gpuPreference', { platform: ['win'] }),
+    gpuPreferenceCommand('auto', 'Render GPU: Auto', 'Let Windows choose the graphics card; applies after a restart', ['render gpu auto', 'default gpu', '渲染顯示卡自動', '顯示卡自動']),
+    gpuPreferenceCommand('high-performance', 'Render GPU: High performance', 'Render on the discrete GPU; applies after a restart', ['render gpu high performance', 'discrete gpu', 'dedicated gpu', 'dgpu', 'nvidia', '渲染顯示卡高效能', '獨顯', '獨立顯示卡']),
+    gpuPreferenceCommand('low-power', 'Render GPU: Power saving', 'Render on the integrated GPU; applies after a restart', ['render gpu power saving', 'integrated gpu', 'igpu', 'battery', '渲染顯示卡省電', '核顯', '整合顯示卡']),
+    createSettingsCommand('settings-mods', 'Mod settings', 'Open the mod system switch and the installed mods', ['mod manager', 'mod system', 'plugins', '模組設定', '模組系統', '插件'], 'options', 'mods', { platform: ['electron'] }),
     // The lab category is gone; its largest group, the player page switches, keeps the command.
-    createSettingsAnchorCommand('settings-lab', 'Player page interface', 'Jump to the switches that hide or pin parts of the player page', ['player interface', 'hide player controls', 'lab', 'experimental', '播放页界面', '实验', '实验室'], 'labPlayerUi'),
+    createSettingsAnchorCommand('settings-lab', 'Player page interface', 'Jump to the switches that hide or pin parts of the player page', ['player interface', 'hide player controls', 'lab', 'experimental', '播放頁介面', '實驗', '實驗室'], 'labPlayerUi'),
     createSettingsAnchorCommand(
         'settings-ponder-hints',
         'Ponder tutorial hints',
@@ -575,14 +575,14 @@ export const settingsCommands: CommandPaletteCommand[] = [
         ['ponder', 'tutorial hint', '思索', '教程提示'],
         'ponderHints',
     ),
-    // 三档设置照 playback-entry-view-* 的先例：一值一条命令，isAvailable 把当前值那条藏掉。
-    // createToggleCommand 只能表达两态，套不上。
+    // 三檔設定照 playback-entry-view-* 的先例：一值一條命令，isAvailable 把當前值那條藏掉。
+    // createToggleCommand 只能表達兩態，套不上。
     defineCommand({
         id: 'ponder-hints-always',
         group: 'settings',
         title: 'Ponder hints: always show',
         description: 'Show the hold-G hint on every teachable control',
-        keywords: ['ponder hints always', '思索提示 始终显示'],
+        keywords: ['ponder hints always', '思索提示 始終顯示'],
         isAvailable: context => (context ? context.settings.ponderHintVisibility !== 'always' : true),
         execute: (_input, context) => {
             if (context.settings.ponderHintVisibility === 'always') return false;
@@ -595,7 +595,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Ponder hints: only where I have not looked',
         description: 'Stop hinting a control once its tutorial has been watched',
-        keywords: ['ponder hints unseen', '思索提示 仅未看过'],
+        keywords: ['ponder hints unseen', '思索提示 僅未看過'],
         isAvailable: context => (context ? context.settings.ponderHintVisibility !== 'unseen' : true),
         execute: (_input, context) => {
             if (context.settings.ponderHintVisibility === 'unseen') return false;
@@ -608,7 +608,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Ponder hints: off',
         description: 'Never show the hold-G hint',
-        keywords: ['ponder hints off', '思索提示 关闭'],
+        keywords: ['ponder hints off', '思索提示 關閉'],
         isAvailable: context => (context ? context.settings.ponderHintVisibility !== 'off' : true),
         execute: (_input, context) => {
             if (context.settings.ponderHintVisibility === 'off') return false;
@@ -623,7 +623,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         description: 'Drag the player bottom bar, song card and panel button to a new height',
         keywords: [
             'bottom bar height', 'move progress bar', 'player bar position',
-            '底部控制条位置', '进度条高度', '调整底部高度', '移动进度条',
+            '底部控制條位置', '進度條高度', '調整底部高度', '移動進度條',
         ],
         isAvailable: context => (context ? context.settings.canStartPlayerBottomBarPositioning : true),
         execute: (_input, context) => {
@@ -631,14 +631,14 @@ export const settingsCommands: CommandPaletteCommand[] = [
             return true;
         },
     },
-    // 用 anchor 版而不是 createSettingsCommand：后者只认页面，落在「通用」页顶部，
-    // 而槽位选择器在这一页的底部界面那一节里，跳过去等于没跳。
+    // 用 anchor 版而不是 createSettingsCommand：後者只認頁面，落在「通用」頁頂部，
+    // 而槽位選擇器在這一頁的底部介面那一節裡，跳過去等於沒跳。
     // The transparent export's ffmpeg (found, chosen by hand, or none) sits at the bottom of the Remote Control page.
     createSettingsAnchorCommand(
         'settings-alpha-video-export',
         'Transparent video export',
         'Choose the ffmpeg the transparent video export uses and see which formats it can write',
-        ['ffmpeg', 'transparent video', 'alpha', 'prores', 'vp9', 'export video', '透明视频导出', '透明导出', '选择 ffmpeg', '带透明通道'],
+        ['ffmpeg', 'transparent video', 'alpha', 'prores', 'vp9', 'export video', '透明影片匯出', '透明匯出', '選擇 ffmpeg', '帶透明通道'],
         'alphaVideoExport',
         { platform: ['electron'] },
     ),
@@ -648,7 +648,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         'Arrange the two buttons beside the progress bar and the button island',
         [
             'progress bar buttons', 'customize player buttons',
-            '进度条按钮', '播放按钮自定义', '按钮槽位',
+            '進度條按鈕', '播放按鈕自定義', '按鈕槽位',
         ],
         'bottomUiSettings',
     ),
@@ -657,23 +657,23 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Background settings',
         description: 'Open the background page of the lyric style window: the background type and its effect settings',
-        keywords: ['background effect', 'wallpaper settings', '背景效果', '漫游背景设置', '字符画设置'],
+        keywords: ['background effect', 'wallpaper settings', '背景效果', '漫遊背景設定', '字元畫設定'],
         settingsTarget: { subview: 'visualizer' },
         execute: (_input, context) => {
             context.settings.openSettings('options', 'visualizer', 'background');
             return true;
         },
     }),
-    createSettingsCommand('settings-visualizer', 'Visualizer settings', 'Open lyrics animation workbench', ['visualizer workbench', '可视化', '歌词动画', 'donghua'], 'options', 'visualizer'),
-    createSettingsCommand('settings-theme-park', 'Color', 'Open theme editor', ['theme park', 'theme', '配色', '主题', '主题公园', '主题乐园'], 'options', 'themePark', { executeShortcut: 't' }),
-    createSettingsCommand('settings-global-lyric-offset', 'Global timing offset', 'Calibrate lyric timing against Bluetooth or device audio latency', ['lyric delay', 'audio latency', 'bluetooth delay', 'sync lyrics', '全局时间偏移', '歌词延迟', '音画同步', '蓝牙延迟'], 'options', 'globalLyricOffset'),
-    createSettingsCommand('settings-lyric-filter', 'Lyric filter', 'Open lyric filter settings', ['lyrics filter', '歌词过滤', '过滤'], 'options', 'lyricFilter'),
+    createSettingsCommand('settings-visualizer', 'Visualizer settings', 'Open lyrics animation workbench', ['visualizer workbench', '視覺化', '歌詞動畫', 'donghua'], 'options', 'visualizer'),
+    createSettingsCommand('settings-theme-park', 'Color', 'Open theme editor', ['theme park', 'theme', '配色', '主題', '主題公園', '主題樂園'], 'options', 'themePark', { executeShortcut: 't' }),
+    createSettingsCommand('settings-global-lyric-offset', 'Global timing offset', 'Calibrate lyric timing against Bluetooth or device audio latency', ['lyric delay', 'audio latency', 'bluetooth delay', 'sync lyrics', '全域性時間偏移', '歌詞延遲', '音畫同步', '藍牙延遲'], 'options', 'globalLyricOffset'),
+    createSettingsCommand('settings-lyric-filter', 'Lyric filter', 'Open lyric filter settings', ['lyrics filter', '歌詞過濾', '過濾'], 'options', 'lyricFilter'),
     {
         id: 'lyric-staff-policy-cycle',
         group: 'settings',
         title: 'Opening credits handling',
         description: 'Cycle how the credit block at the start of the lyrics is handled',
-        keywords: ['opening credits', 'staff credits', 'lyric credits', 'credits', '制作人员', '署名', '开头署名', '前奏署名'],
+        keywords: ['opening credits', 'staff credits', 'lyric credits', 'credits', '製作人員', '署名', '開頭署名', '前奏署名'],
         execute: (_input, context) => {
             context.settings.cycleLyricStaffPolicy();
             return true;
@@ -681,12 +681,12 @@ export const settingsCommands: CommandPaletteCommand[] = [
     },
     {
         id: 'lyric-staff-absorb-cycle',
-        // 与设置面板同一个判断：吸收只在 smart 下有意义，hide 不吸收、keep 不处理。
+        // 與設定面板同一個判斷：吸收只在 smart 下有意義，hide 不吸收、keep 不處理。
         isAvailable: context => (context ? context.settings.lyricStaffPolicy === 'smart' : true),
         group: 'settings',
         title: 'Opening credits absorb mode',
         description: 'Cycle whether neighbouring lines are folded into the opening credit block',
-        keywords: ['absorb', 'absorb neighbouring lines', 'lyric credits absorb', '吸收相邻行', '吸收', '署名吸收', '前奏吸收', 'xsh'],
+        keywords: ['absorb', 'absorb neighbouring lines', 'lyric credits absorb', '吸收相鄰行', '吸收', '署名吸收', '前奏吸收', 'xsh'],
         execute: (_input, context) => {
             context.settings.cycleLyricStaffAbsorbMode();
             return true;
@@ -698,7 +698,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Generate AI theme',
         description: 'Generate an AI theme for the current song',
-        keywords: ['ai theme', 'theme generation', 'generate theme', '生成AI主题', '生成主题', '主题生成', 'aizhuti', 'aizt'],
+        keywords: ['ai theme', 'theme generation', 'generate theme', '生成AI主題', '生成主題', '主題生成', 'aizhuti', 'aizt'],
         execute: (_input, context) => {
             if (!context.settings.canGenerateAITheme || context.settings.isGeneratingTheme) {
                 return false;
@@ -713,7 +713,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Theme source: AI inference',
         description: 'Generate song themes by having AI read the lyrics',
-        keywords: ['theme source ai', 'ai theme source', 'theme generation source', '主题来源AI', '主题生成来源', 'AI推断', 'aituiduan', 'ztsclly', 'aitd'],
+        keywords: ['theme source ai', 'ai theme source', 'theme generation source', '主題來源AI', '主題生成來源', 'AI推斷', 'aituiduan', 'ztsclly', 'aitd'],
         execute: (_input, context) => {
             if (context.settings.themeGenerationSource === 'ai') {
                 return false;
@@ -728,7 +728,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Theme source: cover colors',
         description: 'Generate song themes from the cover artwork palette',
-        keywords: ['theme source cover', 'cover theme source', 'cover colors', 'theme generation source', '主题来源封面', '封面取色', '主题生成来源', 'fengmianqvse', 'zhutilaiyuan'],
+        keywords: ['theme source cover', 'cover theme source', 'cover colors', 'theme generation source', '主題來源封面', '封面取色', '主題生成來源', 'fengmianqvse', 'zhutilaiyuan'],
         execute: (_input, context) => {
             if (context.settings.themeGenerationSource === 'cover') {
                 return false;
@@ -743,7 +743,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Quick theme editor',
         description: 'Quickly edit the current AI or custom theme',
-        keywords: ['theme editor', 'ai theme editor', 'custom theme editor', '快速主题编辑器', '主题编辑器', '自定义主题编辑器'],
+        keywords: ['theme editor', 'ai theme editor', 'custom theme editor', '快速主題編輯器', '主題編輯器', '自定義主題編輯器'],
         execute: (_input, context) => {
             if (!context.settings.canOpenThemeQuickEditor) {
                 return false;
@@ -753,19 +753,19 @@ export const settingsCommands: CommandPaletteCommand[] = [
         },
     },
     createToggleCommand('settings-toggle-transparent', 'settings', 'Toggle transparency', 'Toggle transparent player background', ['transparent', 'transparency', '透明', '透明化'], context => context.settings.toggleTransparentBackground()),
-    createToggleCommand('settings-toggle-daylight', 'settings', 'Toggle light/dark', 'Toggle theme daylight/midnight mode', ['daylight', 'midnight', 'light', 'dark', '明暗', '切换明暗', '日夜', '日间', '夜间'], context => context.settings.toggleDaylightMode(), { executeShortcut: 'd' }),
-    createToggleCommand('settings-toggle-player-back-button', 'settings', 'Always show player back button', 'Toggle whether the player page back button stays visible', ['always show back button', 'player back button', 'back button', '返回按钮', '始终显示返回按钮', '播放页返回按钮', 'fanhui annniu', 'bofangye fanhui annniu', 'fh', 'bfyfh'], context => context.settings.toggleAlwaysShowPlayerBackButton()),
-    createToggleCommand('settings-toggle-lattice-wall-form', 'settings', 'Lattice radio wall', 'Switch the queue collage (Lattice) between the poster wall and the radio wall; Personal FM always uses the radio wall', ['lattice', 'radio wall', 'poster wall', 'lattice radio', 'wall form', 'queue collage', 'card ring', '电台墙', '海报墙', '墙面形态', '队列拼贴', '卡牌', '切换墙面'], context => context.settings.toggleLatticeWallForm()),
-    createToggleCommand('settings-toggle-lattice-radio-hide-upcoming', 'settings', 'Radio wall question marks', 'Show the songs not played yet on the radio wall of a plain queue face down, as question marks; Personal FM always does', ['lattice', 'radio wall', 'question mark', 'hide upcoming', 'face down', 'card back', 'queue collage', '电台墙', '问号', '问号卡', '隐藏接下来', '背面朝上', '翻牌', '队列拼贴'], context => context.settings.toggleLatticeRadioHideUpcoming()),
-    createToggleCommand('settings-toggle-lattice-vignette', 'settings', 'Poster wall vignette', 'Turn the edge vignette on the queue collage (Lattice) and the library wall on or off', ['lattice', 'vignette', 'lattice vignette', 'queue collage vignette', 'collage vignette', 'library wall vignette', 'tile wall appearance', 'bravais', '暗角', '边缘暗角', '队列拼贴', '队列拼贴暗角', '拼贴暗角', '资料库墙', '海报墙暗角', '拼贴墙外观'], context => context.settings.toggleLatticeVignette()),
-    createToggleCommand('settings-toggle-lattice-badge-current-only', 'settings', 'Number only the playing song', 'Hide the corner numbers on the song cards of the queue collage (Lattice) and the Bravais wall except the playing one', ['lattice', 'bravais', 'badge', 'number badge', 'track number', 'now playing badge', 'hide numbers', 'queue collage', 'library wall', 'tile wall appearance', '序号', '角标', '序号角标', '正在播放', '只显示正在播放', '隐藏序号', '队列拼贴', '资料库墙', '拼贴墙外观'], context => context.settings.toggleLatticeBadgeCurrentOnly()),
-    createToggleCommand('settings-toggle-lattice-auto-focus', 'settings', 'Lattice auto-focus', 'Toggle whether the queue collage follows the playing song when tracks change', ['lattice', 'lattice auto focus', 'queue collage', 'follow playing song', 'follow track changes', 'poster wall follow', '队列拼贴', '切歌自动聚焦', '自动聚焦当前歌曲', '海报墙跟随'], context => context.settings.toggleLatticeAutoFocusOnSongChange()),
+    createToggleCommand('settings-toggle-daylight', 'settings', 'Toggle light/dark', 'Toggle theme daylight/midnight mode', ['daylight', 'midnight', 'light', 'dark', '明暗', '切換明暗', '日夜', '日間', '夜間'], context => context.settings.toggleDaylightMode(), { executeShortcut: 'd' }),
+    createToggleCommand('settings-toggle-player-back-button', 'settings', 'Always show player back button', 'Toggle whether the player page back button stays visible', ['always show back button', 'player back button', 'back button', '返回按鈕', '始終顯示返回按鈕', '播放頁返回按鈕', 'fanhui annniu', 'bofangye fanhui annniu', 'fh', 'bfyfh'], context => context.settings.toggleAlwaysShowPlayerBackButton()),
+    createToggleCommand('settings-toggle-lattice-wall-form', 'settings', 'Lattice radio wall', 'Switch the queue collage (Lattice) between the poster wall and the radio wall; Personal FM always uses the radio wall', ['lattice', 'radio wall', 'poster wall', 'lattice radio', 'wall form', 'queue collage', 'card ring', '電臺牆', '海報牆', '牆面形態', '佇列拼貼', '卡牌', '切換牆面'], context => context.settings.toggleLatticeWallForm()),
+    createToggleCommand('settings-toggle-lattice-radio-hide-upcoming', 'settings', 'Radio wall question marks', 'Show the songs not played yet on the radio wall of a plain queue face down, as question marks; Personal FM always does', ['lattice', 'radio wall', 'question mark', 'hide upcoming', 'face down', 'card back', 'queue collage', '電臺牆', '問號', '問號卡', '隱藏接下來', '背面朝上', '翻牌', '佇列拼貼'], context => context.settings.toggleLatticeRadioHideUpcoming()),
+    createToggleCommand('settings-toggle-lattice-vignette', 'settings', 'Poster wall vignette', 'Turn the edge vignette on the queue collage (Lattice) and the library wall on or off', ['lattice', 'vignette', 'lattice vignette', 'queue collage vignette', 'collage vignette', 'library wall vignette', 'tile wall appearance', 'bravais', '暗角', '邊緣暗角', '佇列拼貼', '佇列拼貼暗角', '拼貼暗角', '資料庫牆', '海報牆暗角', '拼貼牆外觀'], context => context.settings.toggleLatticeVignette()),
+    createToggleCommand('settings-toggle-lattice-badge-current-only', 'settings', 'Number only the playing song', 'Hide the corner numbers on the song cards of the queue collage (Lattice) and the Bravais wall except the playing one', ['lattice', 'bravais', 'badge', 'number badge', 'track number', 'now playing badge', 'hide numbers', 'queue collage', 'library wall', 'tile wall appearance', '序號', '角標', '序號角標', '正在播放', '只顯示正在播放', '隱藏序號', '佇列拼貼', '資料庫牆', '拼貼牆外觀'], context => context.settings.toggleLatticeBadgeCurrentOnly()),
+    createToggleCommand('settings-toggle-lattice-auto-focus', 'settings', 'Lattice auto-focus', 'Toggle whether the queue collage follows the playing song when tracks change', ['lattice', 'lattice auto focus', 'queue collage', 'follow playing song', 'follow track changes', 'poster wall follow', '佇列拼貼', '切歌自動聚焦', '自動聚焦當前歌曲', '海報牆跟隨'], context => context.settings.toggleLatticeAutoFocusOnSongChange()),
     defineCommand({
         id: 'settings-gridview-cards',
         group: 'settings',
         title: 'Grid card look',
         description: 'Adjust full-bleed covers and how far grid cards shrink and fade with distance',
-        keywords: ['grid cards', 'folia grid', 'card cover', 'card falloff', 'card size', 'card opacity', '网格卡片', '卡片封面', '卡片衰减'],
+        keywords: ['grid cards', 'folia grid', 'card cover', 'card falloff', 'card size', 'card opacity', '網格卡片', '卡片封面', '卡片衰減'],
         icon: Images,
         requiresInput: true,
         surface: gridViewCardsSurface,
@@ -773,7 +773,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         ...GRID_ONLY,
         execute: () => false,
     }),
-    createToggleCommand('settings-toggle-gridview-full-bleed-cover', 'settings', 'Full-bleed grid covers', 'Toggle whether grid card artwork fills the whole card', ['full bleed cover', 'edge to edge cover', 'grid cover art', 'cover fills card', '全画幅封面', '封面铺满', '网格卡片封面'], context => context.settings.toggleGridViewFullBleedCover(), GRID_ONLY),
+    createToggleCommand('settings-toggle-gridview-full-bleed-cover', 'settings', 'Full-bleed grid covers', 'Toggle whether grid card artwork fills the whole card', ['full bleed cover', 'edge to edge cover', 'grid cover art', 'cover fills card', '全畫幅封面', '封面鋪滿', '網格卡片封面'], context => context.settings.toggleGridViewFullBleedCover(), GRID_ONLY),
     createToggleCommand(
         'settings-toggle-gridview-square-cards',
         'settings',
@@ -790,7 +790,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Poster wall tint',
         description: 'Adjust the overlay that quiets posters outside the focus on the queue collage (Lattice) and the library wall',
-        keywords: ['lattice', 'lattice tint', 'lattice poster tint', 'poster overlay', 'focus tint', 'queue collage', 'queue collage tint', 'library wall tint', 'tile wall appearance', 'bravais', '队列拼贴', '海报叠色', '聚焦叠层', '队列拼贴叠层', '资料库墙', '海报墙叠色', '拼贴墙外观'],
+        keywords: ['lattice', 'lattice tint', 'lattice poster tint', 'poster overlay', 'focus tint', 'queue collage', 'queue collage tint', 'library wall tint', 'tile wall appearance', 'bravais', '佇列拼貼', '海報疊色', '聚焦疊層', '佇列拼貼疊層', '資料庫牆', '海報牆疊色', '拼貼牆外觀'],
         icon: Layers3,
         requiresInput: true,
         surface: latticePosterTintSurface,
@@ -803,7 +803,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         title: 'Reduce motion',
         description: 'Turn down the animation on each surface that has one, or follow the system setting',
         keywords: ['reduced motion', 'animation', 'disable animation', 'motion', 'accessibility motion',
-            '降低动态效果', '减少动画', '关闭动画', '动效', '动画效果', '动态效果'],
+            '降低動態效果', '減少動畫', '關閉動畫', '動效', '動畫效果', '動態效果'],
         icon: Gauge,
         requiresInput: true,
         surface: reduceMotionSurface,
@@ -812,23 +812,23 @@ export const settingsCommands: CommandPaletteCommand[] = [
     }),
     // The queue collage is the surface #370 was filed about, so it gets a direct toggle as well as
     // a row on the panel above: the listener who lost its animation should not have to find it.
-    createToggleCommand('settings-toggle-reduce-lattice-motion', 'settings', 'Reduce queue collage motion', 'Turn the queue collage expansion, camera flight and entrance wave down to instant', ['reduce lattice motion', 'lattice animation', 'queue collage animation', 'collage motion', 'poster wall animation', '队列拼贴动画', '拼贴动效', '降低拼贴动态效果', '海报墙动画'], context => context.settings.toggleReduceLatticeMotion()),
-    createToggleCommand('settings-toggle-follow-system-reduced-motion', 'settings', 'Follow system reduced motion', 'Toggle whether the system animation setting is allowed to reduce motion in the app', ['system animation setting', 'os reduced motion', 'system motion preference', '跟随系统动画设置', '跟随系统减少动画', '系统动效偏好'], context => context.settings.toggleFollowSystemReducedMotion()),
-    createToggleCommand('settings-toggle-track-switch-buttons', 'settings', 'Always show track switch arrows', 'Toggle whether the progress bar track switch arrows stay visible beside the title', ['track switch buttons', 'previous next arrows', 'progress bar arrows', 'song switch buttons', '切歌箭头', '切换箭头', '始终显示切歌按钮', '进度条切歌按钮', '上一首下一首按钮', 'jinduting qiege', 'sysqgan'], context => context.settings.toggleAlwaysShowTrackSwitchButtons()),
-    createToggleCommand('settings-toggle-main-window-titlebar', 'settings', 'Always show window control buttons', 'Toggle whether the main window control buttons stay visible', ['always show window controls', 'window control buttons', 'always show titlebar', 'main window titlebar', 'titlebar', '标题栏', '控制按钮', '始终显示标题栏', '始终显示控制按钮', '主窗口标题栏', 'kongzhi annniu', 'bt', 'zckbt'], context => context.settings.toggleAlwaysShowMainWindowTitlebar()),
-    createToggleCommand('settings-toggle-progress-chorus-marker', 'settings', 'Chorus marker on progress bar', 'Toggle the small tick on the progress bar where the chorus starts, shown when the lyric source marks the chorus', ['chorus marker', 'progress bar chorus', 'chorus start', 'highlight marker', 'seek bar tick', '副歌标记', '进度条副歌', '副歌起点', '高潮标记', '进度条标记'], context => context.settings.toggleProgressBarChorusMarker()),
-    createToggleCommand('settings-toggle-player-header-blur', 'settings', 'Blurred player header', 'Toggle a frosted bar behind the window titlebar on the player page so its buttons stay readable', ['player header blur', 'titlebar blur', 'frosted titlebar', 'header background', 'window controls visibility', '播放页顶栏模糊背景', '顶栏模糊', '标题栏模糊', '标题栏背景', '磨砂标题栏'], context => context.settings.togglePlayerHeaderBlur(), { platform: ['electron'] }),
-    createToggleCommand('settings-toggle-titlebar-side', 'settings', 'Switch window controls side', 'Move window controls between left and right', ['window buttons placement', 'titlebar side', '窗口按钮位置', '左右切换'], context => context.settings.toggleTitlebarSide(), { platform: ['electron'] }),
-    createToggleCommand('settings-toggle-fullscreen-titlebar-button', 'settings', 'Toggle fullscreen button visibility', 'Show or hide the fullscreen button in the desktop window controls', ['fullscreen button', 'titlebar fullscreen', 'window fullscreen button', 'show fullscreen control', 'hide fullscreen button', 'fullscreen button visibility', '全屏按钮', '标题栏全屏按钮', '显示全屏按钮', '隐藏全屏按钮', '窗口全屏控制', 'quanping annniu', 'biaotilan quanping'], context => context.settings.toggleHideFullscreenButton(), { platform: ['electron'] }),
-    createToggleCommand('settings-toggle-native-mac-traffic-lights', 'settings', 'Native macOS traffic lights', 'Toggle the system traffic lights in place of the drawn minimize, maximize and close buttons (after a restart)', ['mac window control', 'traffic lights', 'window buttons', 'macOS 红绿灯', '原生红绿灯', '窗口按钮'], context => context.settings.toggleNativeMacTrafficLights(), { platform: ['mac'] }),
-    createToggleCommand('settings-toggle-native-mac-fullscreen-button', 'settings', 'Native macOS fullscreen button', 'Toggle whether the macOS window control enters native fullscreen instead of maximizing', ['mac window control', 'native fullscreen', 'maximize button', 'macOS 全屏', '原生全屏', '窗口按钮'], context => context.settings.toggleNativeMacFullscreenButton(), { platform: ['mac'] }),
-    createToggleCommand('settings-toggle-cursor-auto-hide', 'settings', 'Hide cursor with player controls', 'Toggle whether the mouse pointer disappears together with the auto-hidden player controls', ['cursor', 'mouse pointer', 'hide cursor', 'hide mouse', 'pointer', '鼠标', '鼠标指针', '隐藏鼠标', '隐藏指针', '指针自动隐藏'], context => context.settings.toggleAutoHideCursorWithPlayerChrome()),
-    createToggleCommand('settings-toggle-cursor-idle-hide', 'settings', 'Hide cursor when idle', 'Toggle hiding the mouse pointer after a pause while the player controls stay visible', ['idle cursor', 'auto hide cursor', 'hide mouse pointer', 'cursor idle', '鼠标空闲隐藏', '空闲隐藏鼠标', '单独隐藏鼠标', '自动隐藏鼠标'], context => context.settings.toggleHideCursorWhenIdle()),
-    createToggleCommand('settings-toggle-auto-play-on-launch', 'settings', 'Auto-play on launch', 'Toggle whether opening the app resumes the last session by itself', ['autoplay', 'auto play', 'resume on open', 'play on startup', '自动播放', '启动自动播放', '进入应用自动播放', '续播'], context => context.settings.toggleAutoPlayOnLaunch()),
-    createToggleCommand('settings-toggle-transcode-fallback', 'settings', 'Transcode unsupported audio', 'Toggle Electron recovery for local and Navidrome audio Chromium cannot decode', ['ffmpeg', 'unsupported audio', 'decode fallback', '无法解码', '转码恢复'], context => context.settings.toggleTranscodeFallback(), { platform: ['electron'] }),
-    createToggleCommand('settings-toggle-playback-fade', 'settings', 'Fade on pause and resume', 'Toggle the short fade when pausing and resuming playback', ['fade', 'fade in', 'fade out', 'pause fade', 'smooth pause', 'crossfade pause', '淡入淡出', '暂停淡出', '播放淡入', '渐入渐出'], context => context.settings.togglePlaybackFade()),
-    createToggleCommand('settings-toggle-auto-skip-unplayable', 'settings', 'Skip unplayable songs', 'Toggle counting down to a skip when a song is restricted or fails for an unknown reason', ['auto skip', 'skip unavailable', 'skip restricted songs', 'cannot play', 'unplayable', 'vip only', '自动跳过', '跳过无法播放', '无法播放', '跳过会员歌曲', '跳过灰色歌曲', '播放失败跳过'], context => context.settings.toggleAutoSkipUnplayable()),
-    createToggleCommand('settings-toggle-shuffle-round-no-repeat', 'settings', 'Shuffle in rounds', 'Toggle keeping songs heard this round after the rest when shuffling, and reshuffling a finished round under list loop', ['shuffle round', 'no repeat', 'shuffle without repeats', '一轮不重复', '洗牌不重复', '随机不重复', '打乱不重复'], context => context.settings.toggleShuffleRoundNoRepeat()),
+    createToggleCommand('settings-toggle-reduce-lattice-motion', 'settings', 'Reduce queue collage motion', 'Turn the queue collage expansion, camera flight and entrance wave down to instant', ['reduce lattice motion', 'lattice animation', 'queue collage animation', 'collage motion', 'poster wall animation', '佇列拼貼動畫', '拼貼動效', '降低拼貼動態效果', '海報牆動畫'], context => context.settings.toggleReduceLatticeMotion()),
+    createToggleCommand('settings-toggle-follow-system-reduced-motion', 'settings', 'Follow system reduced motion', 'Toggle whether the system animation setting is allowed to reduce motion in the app', ['system animation setting', 'os reduced motion', 'system motion preference', '跟隨系統動畫設定', '跟隨系統減少動畫', '系統動效偏好'], context => context.settings.toggleFollowSystemReducedMotion()),
+    createToggleCommand('settings-toggle-track-switch-buttons', 'settings', 'Always show track switch arrows', 'Toggle whether the progress bar track switch arrows stay visible beside the title', ['track switch buttons', 'previous next arrows', 'progress bar arrows', 'song switch buttons', '切歌箭頭', '切換箭頭', '始終顯示切歌按鈕', '進度條切歌按鈕', '上一首下一首按鈕', 'jinduting qiege', 'sysqgan'], context => context.settings.toggleAlwaysShowTrackSwitchButtons()),
+    createToggleCommand('settings-toggle-main-window-titlebar', 'settings', 'Always show window control buttons', 'Toggle whether the main window control buttons stay visible', ['always show window controls', 'window control buttons', 'always show titlebar', 'main window titlebar', 'titlebar', '標題欄', '控制按鈕', '始終顯示標題欄', '始終顯示控制按鈕', '主視窗標題欄', 'kongzhi annniu', 'bt', 'zckbt'], context => context.settings.toggleAlwaysShowMainWindowTitlebar()),
+    createToggleCommand('settings-toggle-progress-chorus-marker', 'settings', 'Chorus marker on progress bar', 'Toggle the small tick on the progress bar where the chorus starts, shown when the lyric source marks the chorus', ['chorus marker', 'progress bar chorus', 'chorus start', 'highlight marker', 'seek bar tick', '副歌標記', '進度條副歌', '副歌起點', '高潮標記', '進度條標記'], context => context.settings.toggleProgressBarChorusMarker()),
+    createToggleCommand('settings-toggle-player-header-blur', 'settings', 'Blurred player header', 'Toggle a frosted bar behind the window titlebar on the player page so its buttons stay readable', ['player header blur', 'titlebar blur', 'frosted titlebar', 'header background', 'window controls visibility', '播放頁頂欄模糊背景', '頂欄模糊', '標題欄模糊', '標題欄背景', '磨砂標題欄'], context => context.settings.togglePlayerHeaderBlur(), { platform: ['electron'] }),
+    createToggleCommand('settings-toggle-titlebar-side', 'settings', 'Switch window controls side', 'Move window controls between left and right', ['window buttons placement', 'titlebar side', '視窗按鈕位置', '左右切換'], context => context.settings.toggleTitlebarSide(), { platform: ['electron'] }),
+    createToggleCommand('settings-toggle-fullscreen-titlebar-button', 'settings', 'Toggle fullscreen button visibility', 'Show or hide the fullscreen button in the desktop window controls', ['fullscreen button', 'titlebar fullscreen', 'window fullscreen button', 'show fullscreen control', 'hide fullscreen button', 'fullscreen button visibility', '全屏按鈕', '標題欄全屏按鈕', '顯示全屏按鈕', '隱藏全屏按鈕', '窗口全屏控制', 'quanping annniu', 'biaotilan quanping'], context => context.settings.toggleHideFullscreenButton(), { platform: ['electron'] }),
+    createToggleCommand('settings-toggle-native-mac-traffic-lights', 'settings', 'Native macOS traffic lights', 'Toggle the system traffic lights in place of the drawn minimize, maximize and close buttons (after a restart)', ['mac window control', 'traffic lights', 'window buttons', 'macOS 紅綠燈', '原生紅綠燈', '視窗按鈕'], context => context.settings.toggleNativeMacTrafficLights(), { platform: ['mac'] }),
+    createToggleCommand('settings-toggle-native-mac-fullscreen-button', 'settings', 'Native macOS fullscreen button', 'Toggle whether the macOS window control enters native fullscreen instead of maximizing', ['mac window control', 'native fullscreen', 'maximize button', 'macOS 全屏', '原生全屏', '視窗按鈕'], context => context.settings.toggleNativeMacFullscreenButton(), { platform: ['mac'] }),
+    createToggleCommand('settings-toggle-cursor-auto-hide', 'settings', 'Hide cursor with player controls', 'Toggle whether the mouse pointer disappears together with the auto-hidden player controls', ['cursor', 'mouse pointer', 'hide cursor', 'hide mouse', 'pointer', '滑鼠', '滑鼠指標', '隱藏滑鼠', '隱藏指標', '指標自動隱藏'], context => context.settings.toggleAutoHideCursorWithPlayerChrome()),
+    createToggleCommand('settings-toggle-cursor-idle-hide', 'settings', 'Hide cursor when idle', 'Toggle hiding the mouse pointer after a pause while the player controls stay visible', ['idle cursor', 'auto hide cursor', 'hide mouse pointer', 'cursor idle', '滑鼠空閒隱藏', '空閒隱藏滑鼠', '單獨隱藏滑鼠', '自動隱藏滑鼠'], context => context.settings.toggleHideCursorWhenIdle()),
+    createToggleCommand('settings-toggle-auto-play-on-launch', 'settings', 'Auto-play on launch', 'Toggle whether opening the app resumes the last session by itself', ['autoplay', 'auto play', 'resume on open', 'play on startup', '自動播放', '啟動自動播放', '進入應用自動播放', '續播'], context => context.settings.toggleAutoPlayOnLaunch()),
+    createToggleCommand('settings-toggle-transcode-fallback', 'settings', 'Transcode unsupported audio', 'Toggle Electron recovery for local and Navidrome audio Chromium cannot decode', ['ffmpeg', 'unsupported audio', 'decode fallback', '無法解碼', '轉碼恢復'], context => context.settings.toggleTranscodeFallback(), { platform: ['electron'] }),
+    createToggleCommand('settings-toggle-playback-fade', 'settings', 'Fade on pause and resume', 'Toggle the short fade when pausing and resuming playback', ['fade', 'fade in', 'fade out', 'pause fade', 'smooth pause', 'crossfade pause', '淡入淡出', '暫停淡出', '播放淡入', '漸入漸出'], context => context.settings.togglePlaybackFade()),
+    createToggleCommand('settings-toggle-auto-skip-unplayable', 'settings', 'Skip unplayable songs', 'Toggle counting down to a skip when a song is restricted or fails for an unknown reason', ['auto skip', 'skip unavailable', 'skip restricted songs', 'cannot play', 'unplayable', 'vip only', '自動跳過', '跳過無法播放', '無法播放', '跳過會員歌曲', '跳過灰色歌曲', '播放失敗跳過'], context => context.settings.toggleAutoSkipUnplayable()),
+    createToggleCommand('settings-toggle-shuffle-round-no-repeat', 'settings', 'Shuffle in rounds', 'Toggle keeping songs heard this round after the rest when shuffling, and reshuffling a finished round under list loop', ['shuffle round', 'no repeat', 'shuffle without repeats', '一輪不重複', '洗牌不重複', '隨機不重複', '打亂不重複'], context => context.settings.toggleShuffleRoundNoRepeat()),
     createToggleCommand('settings-toggle-bottom-subtitle-overlay', 'settings', 'Toggle bottom subtitle overlay', 'Show or hide the whole bottom subtitle overlay', [
         'bottom subtitle overlay',
         'subtitle overlay',
@@ -836,12 +836,12 @@ export const settingsCommands: CommandPaletteCommand[] = [
         'show subtitle overlay',
         'bottom subtitles',
         'hide bottom subtitles',
-        '底部字幕层',
-        '隐藏底部字幕层',
-        '显示底部字幕层',
+        '底部字幕層',
+        '隱藏底部字幕層',
+        '顯示底部字幕層',
         '底部字幕',
-        '隐藏底部字幕',
-        '显示底部字幕',
+        '隱藏底部字幕',
+        '顯示底部字幕',
         'zimu ceng',
     ], context => context.settings.toggleBottomSubtitleOverlay()),
     createToggleCommand('settings-cycle-subtitle-content-mode', 'settings', 'Cycle subtitle content mode', 'Cycle subtitle content between translation, romanization, and romanization plus translation', [
@@ -855,17 +855,17 @@ export const settingsCommands: CommandPaletteCommand[] = [
         'romaji',
         'dual subtitle',
         'bilingual subtitle',
-        '字幕翻译',
-        '显示翻译',
-        '翻译字幕',
-        '歌词翻译',
-        '切换翻译字幕',
-        '罗马音',
-        '罗马字',
-        '双行字幕',
+        '字幕翻譯',
+        '顯示翻譯',
+        '翻譯字幕',
+        '歌詞翻譯',
+        '切換翻譯字幕',
+        '羅馬音',
+        '羅馬字',
+        '雙行字幕',
         '副字幕',
     ], context => context.settings.cycleSubtitleContentMode(), { icon: Languages }),
-    // 字幕的完整调节（行数、每行内容、背景、副字幕）；浮在进度条上方的字幕按钮也是它。
+    // 字幕的完整調節（行數、每行內容、背景、副字幕）；浮在進度條上方的字幕按鈕也是它。
     subtitleSettingsCommand,
     createToggleCommand('settings-toggle-subtitle-background', 'settings', 'Toggle subtitle background', 'Show or hide the readability background behind visualizer subtitles', [
         'subtitle background',
@@ -874,13 +874,13 @@ export const settingsCommands: CommandPaletteCommand[] = [
         'show subtitle background',
         'hide subtitle background',
         '字幕背景',
-        '切换字幕背景',
-        '显示字幕背景',
-        '隐藏字幕背景',
+        '切換字幕背景',
+        '顯示字幕背景',
+        '隱藏字幕背景',
         '字幕底色',
     ], context => context.settings.toggleSubtitleOverlayBackground()),
-    createAppLanguageCommand('settings-language-system', 'system', 'Follow system language', 'Use the browser or system language', ['system language', 'follow system', 'auto language', '跟随系统', '系统语言']),
-    createAppLanguageCommand('settings-language-zh-TW', 'zh-TW', 'Switch language to Traditional Chinese', 'Use Traditional Chinese in the interface', ['traditional chinese', 'taiwan region', 'chinese traditional', '繁體中文', '繁体中文', '正體中文']),
+    createAppLanguageCommand('settings-language-system', 'system', 'Follow system language', 'Use the browser or system language', ['system language', 'follow system', 'auto language', '跟隨系統', '系統語言']),
+    createAppLanguageCommand('settings-language-zh-TW', 'zh-TW', 'Switch language to Traditional Chinese', 'Use Traditional Chinese in the interface', ['traditional chinese', 'taiwan region', 'chinese traditional', '繁體中文', '繁體中文', '正體中文']),
     createAppLanguageCommand('settings-language-en', 'en', 'Switch language to English', 'Use English in the interface', ['english', 'interface english', '英文']),
     createAppLanguageCommand('settings-language-ja', 'ja', 'Switch language to Japanese', 'Use Japanese in the interface', ['日本語', 'Japanese', '日文']),
     createAppLanguageCommand('settings-language-ko', 'ko', 'Switch language to Korean', 'Use Korean in the interface', ['한국어', 'Korean', '韓文']),

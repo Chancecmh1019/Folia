@@ -2,7 +2,7 @@ import type { Variants } from 'framer-motion';
 import type { Theme } from '../../types';
 
 // src/components/visualizer/glowWordVariants.ts
-// classic / partita 的 GlowWord 用的 framer-motion variants：外层容器（位置 / 缩放 / 旋转）与正文层（颜色 / 模糊）。
+// classic / partita 的 GlowWord 用的 framer-motion variants：外層容器（位置 / 縮放 / 旋轉）與正文層（顏色 / 模糊）。
 
 /** An active word grows to its config scale times this; glowWordOverlap.ts reserves room for it. */
 export const GLOW_WORD_ACTIVE_SCALE = 1.4;

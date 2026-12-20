@@ -1,6 +1,6 @@
 // electron/stageLyricsInput.cjs
-// Stage API 的 POST /stage/lyrics 与 /stage/lyrics/clock 里，外部播放器推来的时钟、曲目长度和封面的校验（stageApi.cjs 用）。
-// 只做校验和规整，不碰文件和服务器状态；不合法时交给 invalid(message, code) 抛出 400。
+// Stage API 的 POST /stage/lyrics 與 /stage/lyrics/clock 裡，外部播放器推來的時鐘、曲目長度和封面的校驗（stageApi.cjs 用）。
+// 只做校驗和規整，不碰檔案和伺服器狀態；不合法時交給 invalid(message, code) 丟擲 400。
 
 // Cover images a lyrics session may upload inline (POST /stage/lyrics `cover`), by MIME type.
 const STAGE_COVER_EXTENSIONS = Object.freeze({
@@ -12,7 +12,7 @@ const STAGE_COVER_EXTENSIONS = Object.freeze({
 
 /** invalid(message, code) builds the error thrown for a bad field. */
 function createStageLyricsInput({ invalid }) {
-  // 外部播放器的时钟：它在哪、停没停，Folia 按收到的时刻往前推（positionMs 必填，paused 缺省为在放）
+  // 外部播放器的時鐘：它在哪、停沒停，Folia 按收到的時刻往前推（positionMs 必填，paused 預設為在放）
   const normalizeStageLyricsClock = (payload, previousClock = null) => {
     const positionMs = Number(payload?.positionMs);
     if (!Number.isFinite(positionMs) || positionMs < 0) {
@@ -46,7 +46,7 @@ function createStageLyricsInput({ invalid }) {
     return Math.round(durationMs);
   };
 
-  // 封面：coverUrl 只收 http(s) 地址；cover 是 base64 的图片字节（外部播放器的封面常是 file://，页面读不到），写进 Stage 的会话目录再由本服务发出去
+  // 封面：coverUrl 只收 http(s) 地址；cover 是 base64 的圖片位元組（外部播放器的封面常是 file://，頁面讀不到），寫進 Stage 的會話目錄再由本服務發出去
   const normalizeStageLyricsCover = (payload) => {
     const hasCoverUrl = payload.coverUrl !== undefined && payload.coverUrl !== null && payload.coverUrl !== '';
     const hasCover = payload.cover !== undefined && payload.cover !== null;

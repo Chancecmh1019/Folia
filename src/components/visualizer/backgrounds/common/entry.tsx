@@ -14,7 +14,7 @@ export default defineVisualizerBackground({
     order: 10,
     labelKey: 'options.visualizerBackgroundModeCommon',
     labelFallback: 'Common',
-    // 通用：几何图形氛围层
+    // 通用：幾何圖形氛圍層
     glyph: (
         <>
             <path d="M4 17l5-8 5 8z" />
@@ -24,7 +24,7 @@ export default defineVisualizerBackground({
     command: {
         title: 'Background: Common',
         description: 'Switch background to general layout',
-        keywords: ['background general', 'common', 'general', '通用背景', 'ty', '背景切换到 通用', '背景切换到通用'],
+        keywords: ['background general', 'common', 'general', '通用背景', 'ty', '背景切換到 通用', '背景切換到通用'],
     },
     // The geometry is laid out from the seed, and the cover colour layer draws the cover. The theme
     // colours change in place: the base colour glides, as it did.

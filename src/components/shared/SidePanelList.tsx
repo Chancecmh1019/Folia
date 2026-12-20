@@ -166,15 +166,15 @@ export const TrackListItem = React.memo<{
     style: React.CSSProperties;
     onPlay: () => void;
     onAddToQueue?: () => void;
-    /** 收进速记簿（不动队列）；不给就没有这颗按钮。 */
+    /** 收進速記簿（不動佇列）；不給就沒有這顆按鈕。 */
     onCollect?: () => void;
     isUnavailable?: boolean;
     isActive?: boolean;
     albumTrackLabel?: string | null;
     ytmUploadPageUrl?: string | null;
-    /** 这一首来自哪里（混合来源的歌单里才给），跟在歌手后面。 */
+    /** 這一首來自哪裡（混合來源的歌單裡才給），跟在歌手後面。 */
     sourceLabel?: string;
-    /** 播不了的原因（音源已停用之类），跟在最后。 */
+    /** 播不了的原因（音源已停用之類），跟在最後。 */
     unavailableLabel?: string;
 }>(({ track, index, style, onPlay, onAddToQueue, onCollect, isUnavailable, isActive, albumTrackLabel, sourceLabel, unavailableLabel, ytmUploadPageUrl }) => {
     const { t } = useTranslation();

@@ -7,13 +7,13 @@ import type { PonderRelativeRect } from '../../../../types/ponder';
 import type { PonderSurfaceDeclarations } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/player/latticeChrome.surface.tsx
-// Lattice 里展开的那张海报，重点是它底部那条播放控制。
+// Lattice 裡展開的那張海報，重點是它底部那條播放控制。
 //
-// 四个额外按钮里两端固定是上一首/下一首，中间两个是底栏那两个可配置槽位的同一份 ——
-// 它们共用 handler、图标和可用性判断，所以这里也画成和底栏一样的两个图标，
-// 而不是随便摆两个示意按钮：这一章讲的就是「这两处是同一个东西」。
+// 四個額外按鈕裡兩端固定是上一首/下一首，中間兩個是底欄那兩個可配置槽位的同一份 ——
+// 它們共用 handler、圖示和可用性判斷，所以這裡也畫成和底欄一樣的兩個圖示，
+// 而不是隨便擺兩個示意按鈕：這一章講的就是「這兩處是同一個東西」。
 //
-// 卡片之外还画了一条底栏：当前歌曲的海报滚出视口时它会自己出现，那是一个结果层。
+// 卡片之外還畫了一條底欄：當前歌曲的海報滾出視口時它會自己出現，那是一個結果層。
 
 type PonderLatticeChromeSurfaceProps = {
     accent: string;
@@ -78,7 +78,7 @@ const PonderLatticeChromeSurface: React.FC<PonderLatticeChromeSurfaceProps> = ({
                     <RoundButton rect={G.prev} outline={outline} accent={accent} marker="data-ponder-chrome-prev">
                         <SkipBack className="h-1/2 w-1/2 opacity-70" />
                     </RoundButton>
-                    {/* 这两个就是底栏那两个槽位。画的是它们当前放着的动作，不是示意图标。 */}
+                    {/* 這兩個就是底欄那兩個槽位。畫的是它們當前放著的動作，不是示意圖示。 */}
                     <RoundButton rect={G.slotPrimary} outline={outline} accent={accent} marker="data-ponder-chrome-slot-primary">
                         <Repeat className="h-1/2 w-1/2 opacity-70" />
                     </RoundButton>
@@ -103,9 +103,9 @@ const PonderLatticeChromeSurface: React.FC<PonderLatticeChromeSurfaceProps> = ({
             </div>
         </PonderSurfaceBase>
 
-        {/* 底栏那两个槽位换了，卡片里中间两个跟着换 —— 同一份配置，两处显示。
-            按钮的坐标是 chrome 内的比例，所以这里要把 card → chrome 两层容器补回来，
-            否则它会按整个页面去算，落到卡片外面。 */}
+        {/* 底欄那兩個槽位換了，卡片裡中間兩個跟著換 —— 同一份配置，兩處顯示。
+            按鈕的座標是 chrome 內的比例，所以這裡要把 card → chrome 兩層容器補回來，
+            否則它會按整個頁面去算，落到卡片外面。 */}
         <PonderSurfaceStateLayer state="slots-swapped" registerStateNode={registerStateNode}>
             <div style={relativeRectStyle(G.card)}>
                 <div style={relativeRectStyle(G.chrome)}>
@@ -116,8 +116,8 @@ const PonderLatticeChromeSurface: React.FC<PonderLatticeChromeSurfaceProps> = ({
             </div>
         </PonderSurfaceStateLayer>
 
-        {/* 当前歌曲的海报滚出视口，底栏自己出现。替换基础层 —— 这时那张卡确实已经不在屏幕上了，
-            留着它和底栏同框，正好把这一章要讲的因果讲反。 */}
+        {/* 當前歌曲的海報滾出視口，底欄自己出現。替換基礎層 —— 這時那張卡確實已經不在螢幕上了，
+            留著它和底欄同框，正好把這一章要講的因果講反。 */}
         <PonderSurfaceStateLayer state="bottom-bar-shown" registerStateNode={registerStateNode} replaces>
             <div
                 data-ponder-chrome-bottom-bar

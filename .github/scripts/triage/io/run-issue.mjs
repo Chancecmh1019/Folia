@@ -1,6 +1,6 @@
 // .github/scripts/triage/io/run-issue.mjs
-// 单条 issue 的完整 triage 流程：拉取评论与时间线 → 提取事实 → 熔断检查 → LLM 分类与重复确认 / 扫码登录诊断 → 决策。
-// 只读；写入由调用方根据模式决定是否执行返回的 Plan。overrides 供本地回放注入「当时」的数据。
+// 單條 issue 的完整 triage 流程：拉取評論與時間線 → 提取事實 → 熔斷檢查 → LLM 分類與重複確認 / 掃碼登入診斷 → 決策。
+// 只讀；寫入由呼叫方根據模式決定是否執行返回的 Plan。overrides 供本地回放注入「當時」的資料。
 
 import { createHash } from 'node:crypto';
 import { isMaintainerAssociation } from '../lib/config.mjs';
@@ -20,7 +20,7 @@ const CLOSE_TRIGGERS = new Set(['opened', 'manual', 'rerun']);
 
 const isoAgo = (now, ms) => new Date(now - ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
 
-// 拉取候选 issue：最近 candidateWindowDays 天内创建、仍然 open 的 issue，只送编号、标题、标签。
+// 拉取候選 issue：最近 candidateWindowDays 天內建立、仍然 open 的 issue，只送編號、標題、標籤。
 async function fetchCandidates(gh, issue, config, now) {
     const raw = await gh.paginate('/issues?state=open&sort=created&direction=desc', config.llm.candidateLimit + 40);
     return raw
@@ -60,7 +60,7 @@ async function confirmDuplicate({ gh, llmClient, prompts, config, issue, targetN
     }
 }
 
-// 让 LLM 读诊断报告，从已知原因表里挑原因并给出分析。返回 { status, value?, errors? }，余额不足照常抛出。
+// 讓 LLM 讀診斷報告，從已知原因表裡挑原因並給出分析。返回 { status, value?, errors? }，餘額不足照常丟擲。
 async function diagnoseLogin({ llmClient, prompts, playbook, provider, report, description }) {
     const payload = {
         provider,
@@ -102,7 +102,7 @@ export async function runIssueTriage({ gh, llmClient, config, prompts, templateL
     const isMaintainer = isMaintainerAssociation(config, issue.authorAssociation);
     let wantLlm = !facts.qr && !issue.labels.includes('announcement') && !(isMaintainer && hasModuleLabel);
     if (trigger === 'author-comment') wantLlm = false;
-    // 编辑后正文变了：要更新 TL;DR，或者之前请作者拆分改写过（看改完还算不算「愿望清单」），才重新分类。
+    // 編輯後正文變了：要更新 TL;DR，或者之前請作者拆分改寫過（看改完還算不算「願望清單」），才重新分類。
     if (trigger === 'edited') wantLlm = wantLlm && (needsTldr || Boolean(previous?.rewrite?.askedAt)) && previous?.bodyHash !== bodyHash;
 
     let llm = { status: 'skipped' };
@@ -110,7 +110,7 @@ export async function runIssueTriage({ gh, llmClient, config, prompts, templateL
     let duplicate = null;
     let balanceExhausted = false;
     let candidateNumbers = [];
-    // 分类和登录诊断共用一次熔断检查。
+    // 分類和登入診斷共用一次熔斷檢查。
     let breakerChecked = false;
     const ensureBreaker = async () => {
         if (!breakerChecked && !overrides.skipBreaker) {
@@ -158,9 +158,9 @@ export async function runIssueTriage({ gh, llmClient, config, prompts, templateL
         }
     }
 
-    // ---- 扫码登录诊断 ----
-    // 规则匹配每次都跑；LLM 只在报告是新的（或维护者手动重跑）时调用，报告没变就沿用上一次的结论。
-    // 会被并入汇总 issue 的旧版本报告信息太少，不值得一次调用。
+    // ---- 掃碼登入診斷 ----
+    // 規則匹配每次都跑；LLM 只在報告是新的（或維護者手動重跑）時呼叫，報告沒變就沿用上一次的結論。
+    // 會被併入彙總 issue 的舊版本報告資訊太少，不值得一次呼叫。
     let diagnosis = null;
     let diagnosisLlm = null;
     const report = facts.qr && !issue.labels.includes('announcement') && !isMaintainer ? extractQrReport([issue.body, ...authorComments]) : null;

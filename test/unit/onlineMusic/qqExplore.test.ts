@@ -1,9 +1,9 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/onlineMusic/qqExplore.test.ts
-// QQ 音乐的探索页：第一页与后面几部分各有哪些栏、栏的 id、游标、换一批（整页重读）时各栏怎么轮换。
-// 回应形状取自 qq-music-api 3.3.3 的使用文档（「刷歌模式」「相似歌曲和包含这首歌的歌单」「歌单分类、分类歌单与新歌速递」
-// 「电台」）；数字与名字是虚构示例。只测 core（createQqCore）：栏和条目是模组的形状，栏名是文字的键名。
+// QQ 音樂的探索頁：第一頁與後面幾部分各有哪些欄、欄的 id、游標、換一批（整頁重讀）時各欄怎麼輪換。
+// 回應形狀取自 qq-music-api 3.3.3 的使用文件（「刷歌模式」「相似歌曲和包含這首歌的歌單」「歌單分類、分類歌單與新歌速遞」
+// 「電臺」）；數字與名字是虛構示例。只測 core（createQqCore）：欄和條目是模組的形狀，欄名是文字的鍵名。
 
 const requestMock = vi.hoisted(() => vi.fn());
 const transportState = vi.hoisted(() => ({ hasSession: true }));
@@ -38,7 +38,7 @@ const RADIO_GROUPS = [
     { id: 52, title: '空的组', radios: [] },
 ];
 
-// 一个照文档回答的假后端；`overrides` 换掉其中几条路由的回答。
+// 一個照文件回答的假後端；`overrides` 換掉其中幾條路由的回答。
 const answerAs = (overrides: Record<string, (params: any) => unknown> = {}) => {
     requestMock.mockImplementation(async (operation: string, params: any = {}) => {
         if (overrides[operation]) return overrides[operation](params);
@@ -75,7 +75,7 @@ const answerAs = (overrides: Record<string, (params: any) => unknown> = {}) => {
     });
 };
 
-// 首页 feed 照 qq-music-api 的 `/recommend/feed`：问候语去掉、种子歌名接在标题后、没标题的用通用字。
+// 首頁 feed 照 qq-music-api 的 `/recommend/feed`：問候語去掉、種子歌名接在標題後、沒標題的用通用字。
 const FEED_SHELVES = [
     {
         id: '9001', titleTemplate: 'Hi {String}  今日为你推荐', titleContent: '示例昵称',
@@ -91,7 +91,7 @@ const ids = (sections: FoliumSourceExploreSection[]) => sections.map(section => 
 const titles = (sections: FoliumSourceExploreSection[]) => sections.map(section => String(section.title));
 const operations = () => requestMock.mock.calls.map(call => call[0]);
 
-// 把整页读完：第一页，再按游标读到没有下一部分。
+// 把整頁讀完：第一頁，再按游標讀到沒有下一部分。
 const readWhole = async (explore: ReturnType<typeof createQqExplore>, heard = listened) => {
     const first = await explore.getFeed(undefined, heard);
     const sections = [...first.sections];
@@ -112,7 +112,7 @@ describe('QQ explore page', () => {
         vi.spyOn(console, 'warn').mockImplementation(() => { });
     });
 
-    // 照网易云的探索页：第一页是刷歌模式（置顶）、每日 30 首、推荐歌单、全部榜单的卡片。
+    // 照網易雲的探索頁：第一頁是刷歌模式（置頂）、每日 30 首、推薦歌單、全部榜單的卡片。
     it('reads the song radar, the daily songs, the recommended playlists and the charts first, and says a refresh reads it anew', async () => {
         answerAs();
         const explore = createQqExplore();
@@ -135,12 +135,12 @@ describe('QQ explore page', () => {
         expect(first.sections[3].items.map(item => item.kind === 'song' && item.song.id)).toEqual(['feed-a']);
         expect(first.sections.slice(2, 5).every(section => section.changesWithRead)).toBe(true);
         expect(first.sections[5].items.map(item => item.kind === 'collection' && item.collection.id)).toEqual(['9001', '9002', '9003']);
-        // 昵称不进栏标题。
+        // 暱稱不進欄標題。
         expect(titles(first.sections).join(' ')).not.toContain('示例昵称');
         expect(operations()).not.toContain('song_similar');
     });
 
-    // 引号里的 {String} 是作种子的歌名，不是打招呼：填进去；填不了就用通用的「为你推荐」。
+    // 引號裡的 {String} 是作種子的歌名，不是打招呼：填進去；填不了就用通用的「為您推薦」。
     it('fills a quoted placeholder of a feed title with the seed song, and does not cut the title at it', async () => {
         const feedOf = (titleContent: string) => () => ({
             code: 200,
@@ -166,18 +166,18 @@ describe('QQ explore page', () => {
         expect(ids(sections).slice(0, 7)).toEqual([
             'qq-radar', 'qq-daily-songs', 'qq-feed-1', 'qq-feed-2', 'qq-feed-3', 'qq-recommended-playlists', 'qq-charts',
         ]);
-        // 往下照网易云的节奏：相似歌曲、新歌与新碟、相似歌曲、巅峰榜前四个榜的歌、相似歌曲、分类歌单、电台。
-        // 问的歌先用听过的，再用每日 30 首，一部分三栏，一次读取最多九栏。
+        // 往下照網易雲的節奏：相似歌曲、新歌與新碟、相似歌曲、巔峰榜前四個榜的歌、相似歌曲、分類歌單、電臺。
+        // 問的歌先用聽過的，再用每日 30 首，一部分三欄，一次讀取最多九欄。
         expect(titles(sections).slice(7, 10)).toEqual([similar('歌 heard-a'), similar('歌 heard-b'), similar('歌 daily-500')]);
         expect(ids(sections).slice(10, 12)).toEqual(['qq-new-songs', 'qq-new-albums']);
         expect(titles(sections).slice(12, 15)).toEqual([similar('歌 daily-501'), similar('歌 daily-502'), similar('歌 daily-503')]);
-        // 榜单的歌照 QQ 的顺序一次轮 4 个：先是巅峰榜。
+        // 榜單的歌照 QQ 的順序一次輪 4 個：先是巔峰榜。
         expect(ids(sections).slice(15, 19)).toEqual(['qq-chart-4', 'qq-chart-26', 'qq-chart-27', 'qq-chart-62']);
         expect(titles(sections).slice(15, 19)).toEqual(['飙升榜', '热歌榜', '新歌榜', '流行指数榜']);
         expect(titles(sections).slice(19, 20)).toEqual([similar('歌 daily-504')]);
-        // 热门那一组的分类，一次三个。
+        // 熱門那一組的分類，一次三個。
         expect(titles(sections).slice(20, 23)).toEqual(['分类 1', '分类 2', '分类 3']);
-        // 电台：「最近」与空组不出，「猜你喜欢」（电台 99）不放，一次两组。
+        // 電臺：「最近」與空組不出，「猜您喜歡」（電臺 99）不放，一次兩組。
         const radio = sections.slice(23);
         expect(titles(radio)).toEqual(['热门', '心情']);
         expect(radio[0].items.map(item => item.kind === 'collection' && item.collection.name)).toEqual(['示例电台 A']);
@@ -202,7 +202,7 @@ describe('QQ explore page', () => {
         ]);
         expect(newSongs.items).toHaveLength(12);
         const more = await createQqExplore().getSectionItems!(newSongs.moreCursor!);
-        // 别的读取的游标答空。
+        // 別的讀取的游標答空。
         expect(more.items).toEqual([]);
     });
 
@@ -228,7 +228,7 @@ describe('QQ explore page', () => {
         expect(requestMock).not.toHaveBeenCalled();
     });
 
-    // 换一批是整页重读：刷歌模式接着下一页，问别的歌，轮到别的分类与电台组，长列表先给没交过的。
+    // 換一批是整頁重讀：刷歌模式接著下一頁，問別的歌，輪到別的分類與電臺組，長列表先給沒交過的。
     it('changes what it can with every read anew', async () => {
         answerAs();
         const explore = createQqExplore();
@@ -244,8 +244,8 @@ describe('QQ explore page', () => {
         const songsOf = (sections: FoliumSourceExploreSection[]) => sections.find(section => section.id === 'qq-new-songs')!.items
             .map(item => item.kind === 'song' && item.song.id);
         expect(songsOf(two).filter(mid => songsOf(one).includes(mid))).toEqual([]);
-        // 每次重读，相似歌曲、分类、电台的栏都是新的栏。
-        // 榜单的歌接着轮：第二次先给还没轮到的两个，再从最早轮过的接上。
+        // 每次重讀，相似歌曲、分類、電臺的欄都是新的欄。
+        // 榜單的歌接著輪：第二次先給還沒輪到的兩個，再從最早輪過的接上。
         expect(ids(two).filter(id => id.startsWith('qq-chart-'))).toEqual(['qq-chart-5', 'qq-chart-108', 'qq-chart-4', 'qq-chart-26']);
         expect(ids(two).filter(id => ids(one).includes(id))).toEqual([
             'qq-radar', 'qq-daily-songs', 'qq-recommended-playlists', 'qq-charts',
@@ -263,7 +263,7 @@ describe('QQ explore page', () => {
         expect(operations()).not.toContain('user_daily_songs');
         expect(operations()).not.toContain('radio_list');
         expect(operations()).not.toContain('recommend_feed');
-        // 没登录也有刷歌模式、推荐歌单和榜单，没有每日 30 首和首页 feed。
+        // 沒登入也有刷歌模式、推薦歌單和榜單，沒有每日 30 首和首頁 feed。
         expect(ids(sections).slice(0, 3)).toEqual(['qq-radar', 'qq-recommended-playlists', 'qq-charts']);
     });
 
@@ -279,11 +279,11 @@ describe('QQ explore page', () => {
         expect(ids(sections)).toContain('qq-new-albums');
         expect(ids(sections)).not.toContain('qq-charts');
         expect(ids(sections).filter(id => id.startsWith('qq-chart-'))).toEqual([]);
-        // 太少首的那一栏不出。
+        // 太少首的那一欄不出。
         expect(titles(sections)).not.toContain('explore.similar(name=歌 heard-a)');
     });
 
-    // 旧后端没有 feed 路由（404）、没有可用架子（422）都只是少这几栏；别的失败也不拖垮整页。
+    // 舊後端沒有 feed 路由（404）、沒有可用架子（422）都只是少這幾欄；別的失敗也不拖垮整頁。
     it('goes on without the home feed when the backend has none or it fails', async () => {
         const missing = new OnlineProviderError('unsupported', 'QQMusicApi has no recommend_feed route', 'qq', undefined, 404);
         for (const failure of [missing, emptyAnswer(), new OnlineProviderError('network', 'QQMusicApi request failed: 502', 'qq', { errorKey: 'upstream.unknown' }, 502)]) {
@@ -294,7 +294,7 @@ describe('QQ explore page', () => {
         }
     });
 
-    // 旧后端缺这条路由是常态：不出这几栏，也不当成读失败记警告。
+    // 舊後端缺這條路由是常態：不出這幾欄，也不當成讀失敗記警告。
     it('does not warn about the home feed on a backend without its route', async () => {
         answerAs({ recommend_feed: () => { throw new OnlineProviderError('unsupported', 'QQMusicApi has no recommend_feed route', 'qq', undefined, 404); } });
         await createQqExplore().getFeed(undefined, listened);

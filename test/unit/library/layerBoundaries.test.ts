@@ -4,11 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { libraryLayerOf } from '../../../dev/mcp/ts-code-map/libraryLayers.mjs';
 
 // test/unit/library/layerBoundaries.test.ts
-// src/library 分层里 Dedicatus 查不到的那一小部分。谁能 import 谁（core 不依赖 UI、契约只引用契约、model 是叶子、
-// service / state 不碰绑定、suite 之间互不依赖、suite 只经 registry 使用、registry 和账户宿主只认什么、网格视图不直接调
-// 数据 service、可注入的 service 不自己装配）都在 Dedicatus 里：dev/dedicatus/rules.mjs 的 D201–D207 和
-// dev/dedicatus/importPins.mjs 的 D201、D208–D211。这里只留一类：
-// core 每一层都有文件、旧位置不留转发文件（看文件在不在，不读内容）。
+// src/library 分層裡 Dedicatus 查不到的那一小部分。誰能 import 誰（core 不依賴 UI、契約只引用契約、model 是葉子、
+// service / state 不碰繫結、suite 之間互不依賴、suite 只經 registry 使用、registry 和賬戶宿主只認什麼、網格檢視不直接調
+// 資料 service、可注入的 service 不自己裝配）都在 Dedicatus 裡：dev/dedicatus/rules.mjs 的 D201–D207 和
+// dev/dedicatus/importPins.mjs 的 D201、D208–D211。這裡只留一類：
+// core 每一層都有檔案、舊位置不留轉發檔案（看檔案在不在，不讀內容）。
 
 const ROOT = path.resolve(__dirname, '../../..');
 const listSources = (dir: string): string[] => {
@@ -27,9 +27,9 @@ const inLayer = (layer: string) => CORE_FILES.filter(file => libraryLayerOf(file
 describe('library core layout', () => {
     it('finds every core sublayer where the rules expect it', () => {
         for (const layer of ['contract', 'model', 'service', 'state', 'binding']) expect(inLayer(layer).length, layer).toBeGreaterThan(0);
-        // 按层分的旧文件夹不再出现：新文件放进它所属功能的文件夹，层写在文件名里。
+        // 按層分的舊資料夾不再出現：新檔案放進它所屬功能的資料夾，層寫在檔名裡。
         expect(['contracts', 'model', 'services', 'state', 'bindings'].filter(dir => existsSync(path.join(ROOT, CORE, dir)))).toEqual([]);
-        // 旧位置不留转发文件。
+        // 舊位置不留轉發檔案。
         expect([
             ...listSources('src/utils/libraryUi'),
             ...listSources('src/services/libraryUi'),
@@ -45,7 +45,7 @@ describe('library core layout', () => {
             `${CORE}/directory/directorySearch.ts`,
             `${CORE}/directory/directoryVisibility.ts`,
         ]));
-        // 旧位置不留转发文件：网格直接用 core 的纯规则（契约旧名 GridMapItem / GridMapBatch* 在 GridMap.tsx 里是别名）。
+        // 舊位置不留轉發檔案：網格直接用 core 的純規則（契約舊名 GridMapItem / GridMapBatch* 在 GridMap.tsx 裡是別名）。
         expect(listSources('src/library/suites/grid/directory').filter(file => (
             /\/(gridMapBatch|gridMapSearch|gridItemVisibility)\.ts$/.test(file)
         ))).toEqual([]);

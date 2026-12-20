@@ -1,11 +1,11 @@
 import type { LibraryDirectoryItem } from './directory.contract';
 
 // src/library/core/directory/directoryItems.ts
-// 首页卡片 → 目录条目，以及目录条目上「路径」那一格写什么。网格的 GridMap 与 TUI 的目录列表共用这两条规则，
-// 两套 UI 对同一个条目显示同一段文字：
-// - 文件夹卡的描述是它的名称（路径）——虚拟的「全部歌曲」也一样；path 只给真实文件夹（契约：虚拟条目没有路径）。
-// - 路径的位置：真实文件夹是路径，虚拟文件夹（「全部歌曲」）放它的名称（P3.1 之前一直这样显示，P3.1 保留
-//   isVirtual 后丢过一次，网格的 gridMapCardText 与这里同一条规则）。
+// 首頁卡片 → 目錄條目，以及目錄條目上「路徑」那一格寫什麼。網格的 GridMap 與 TUI 的目錄列表共用這兩條規則，
+// 兩套 UI 對同一個條目顯示同一段文字：
+// - 資料夾卡的描述是它的名稱（路徑）——虛擬的「全部歌曲」也一樣；path 只給真實資料夾（契約：虛擬條目沒有路徑）。
+// - 路徑的位置：真實資料夾是路徑，虛擬資料夾（「全部歌曲」）放它的名稱（P3.1 之前一直這樣顯示，P3.1 保留
+//   isVirtual 後丟過一次，網格的 gridMapCardText 與這裡同一條規則）。
 
 type HomeCardLike = {
     id: string | number;
@@ -19,7 +19,7 @@ type HomeCardLike = {
     isVirtual?: boolean;
 };
 
-/** 首页卡片在目录里的样子（GridMap 的条目、TUI 的一行）。 */
+/** 首頁卡片在目錄裡的樣子（GridMap 的條目、TUI 的一行）。 */
 export const homeCardToDirectoryItem = (card: HomeCardLike): LibraryDirectoryItem => {
     const isFolder = card.type === 'folder';
     return {
@@ -36,7 +36,7 @@ export const homeCardToDirectoryItem = (card: HomeCardLike): LibraryDirectoryIte
     };
 };
 
-/** 文件夹条目占「路径」位置的文字：真实文件夹是路径，虚拟文件夹是名称；不是文件夹为空串。 */
+/** 資料夾條目佔「路徑」位置的文字：真實資料夾是路徑，虛擬資料夾是名稱；不是資料夾為空串。 */
 export const resolveDirectoryFolderLabel = (
     item: Pick<LibraryDirectoryItem, 'type' | 'path' | 'name' | 'isVirtual'>,
 ): string => {

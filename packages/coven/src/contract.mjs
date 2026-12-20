@@ -7,11 +7,11 @@ import { covenPath, loadState, nowIso, parseArgs, readJson, requireCurrentFormat
 import { escalatedItems, recordEscalations, waitingItems } from './escalations.mjs';
 import { RISKS, maxRisk, riskRank, scopeRiskOf } from './risk.mjs';
 // packages/coven/src/contract.mjs
-// 契约：每个任务一份，列出目标、不做什么、能动的路径和验收项。HD2 批准的那一版存成 .approved.json，
-// 之后只允许翻验收项的 passes（D804），diff 不能出 scope.paths（D803），有一项没过就不能开 PR（D802）。用法见 usage（coven contract --help）。
+// 契約：每個任務一份，列出目標、不做什麼、能動的路徑和驗收項。HD2 批准的那一版存成 .approved.json，
+// 之後只允許翻驗收項的 passes（D804），diff 不能出 scope.paths（D803），有一項沒過就不能開 PR（D802）。用法見 usage（coven contract --help）。
 //
-// 验收种类（verify.kind）由适配层的 checks 定：确定性的由 coven verify 跑出结果，其余由 evaluator 判断。
-// 适配层账本里的文件（ledger.files，Folia 是基线和抑制文件）任何任务都可以改，但只许变小（verify 的 D841）。
+// 驗收種類（verify.kind）由適配層的 checks 定：確定性的由 coven verify 跑出結果，其餘由 evaluator 判斷。
+// 適配層賬本里的檔案（ledger.files，Folia 是基線和抑制檔案）任何任務都可以改，但只許變小（verify 的 D841）。
 
 export const usage = () => [
     'coven contract import <planner 输出的 JSON>        按 order 给任务编号（op<n>-no<k>），写入契约，登记任务和升级',
@@ -24,16 +24,16 @@ export const ACTIONS = ['refactor', 'issue-to-pr', 'fix'];
 
 const SAFE_PATH = /^[\w@.\-/]+$/;
 
-/** 仓库内的相对路径：不能是绝对路径、不能有 ..，只用常见字符（这些路径会进命令行参数）。 */
+/** 儲存庫內的相對路徑：不能是絕對路徑、不能有 ..，只用常見字元（這些路徑會進命令列引數）。 */
 export const isRelativePath = value => typeof value === 'string' && value.length > 0 && SAFE_PATH.test(value) && !value.startsWith('/') && !value.split('/').includes('..');
 
 /**
- * 契约格式检查。返回问题列表，空数组表示合格。
- * 风险级（D807）不能低于：条目在范围里算出的级别，以及 scope.paths 能改到的路径的级别（给了 riskRules 时算）。
- * 否则一个 R1 契约把 scope 写成 `.github/workflows/` 就能用 --auto 跳过 HD2。
- * 验收种类和它们各自的格式要求（validate）来自适配层的 checks；requiredKinds 是某种动作必须有的验收（Folia：重构要有 baseline，D806）。
+ * 契約格式檢查。返回問題列表，空陣列表示合格。
+ * 風險級（D807）不能低於：條目在範圍裡算出的級別，以及 scope.paths 能改到的路徑的級別（給了 riskRules 時算）。
+ * 否則一個 R1 契約把 scope 寫成 `.github/workflows/` 就能用 --auto 跳過 HD2。
+ * 驗收種類和它們各自的格式要求（validate）來自適配層的 checks；requiredKinds 是某種動作必須有的驗收（Folia：重構要有 baseline，D806）。
  * @param {any} contract
- * standalone：Aeolian 的契约（一个 issue 一份）没有 Op. n No. k 的任务号和基线条目，不查 task、items。
+ * standalone：Aeolian 的契約（一個 issue 一份）沒有 Op. n No. k 的任務號和基線條目，不查 task、items。
  * @param {{ checks: Record<string, any>, requiredKinds?: Record<string, string[]>, itemRisks?: Record<string, string>, riskRules?: any, filesUnder?: (dir: string) => string[], standalone?: boolean }} options
  */
 export function validateContract(contract, { checks, requiredKinds = {}, itemRisks = {}, riskRules = null, filesUnder = () => [], standalone = false }) {
@@ -64,7 +64,7 @@ export function validateContract(contract, { checks, requiredKinds = {}, itemRis
             const kind = criterion?.verify?.kind;
             const check = typeof kind === 'string' && Object.hasOwn(checks, kind) ? checks[kind] : undefined;
             if (!check) add(`${label} 的 verify.kind 不认识：${kind}（可用：${Object.keys(checks).join('、')}）`);
-            // 维护者实测（manual）只在 Aeolian 开出的 PR 上有：Coven 的任务合进集成分支前没有维护者实测这一步
+            // 維護者實測（manual）只在 Aeolian 開出的 PR 上有：Coven 的任務合進整合分支前沒有維護者實測這一步
             else if (check.manual && !standalone) add(`${label} 的 ${kind} 是维护者实测的验收，只有 Aeolian 的契约能用`);
             else {
                 const problem = check.validate?.(criterion.verify);
@@ -90,7 +90,7 @@ export function validateContract(contract, { checks, requiredKinds = {}, itemRis
     return problems;
 }
 
-/** 去掉 passes 以后的规范化 JSON 的哈希：批准之后只有 passes 能变。 */
+/** 去掉 passes 以後的規範化 JSON 的雜湊：批准之後只有 passes 能變。 */
 export function contractFingerprint(contract) {
     const stripped = { ...contract, criteria: (contract.criteria ?? []).map(({ passes: _passes, ...rest }) => rest) };
     return crypto.createHash('sha256').update(stableJson(stripped)).digest('hex');
@@ -102,7 +102,7 @@ function stableJson(value) {
     return JSON.stringify(value);
 }
 
-/** 和批准的版本比：除了 passes 以外的任何变化都报 D804，列出变的是哪一块。 */
+/** 和批准的版本比：除了 passes 以外的任何變化都報 D804，列出變的是哪一塊。 */
 export function compareWithApproved(approved, current) {
     if (contractFingerprint(approved) === contractFingerprint(current)) return [];
     const changed = [];
@@ -123,14 +123,14 @@ export function compareWithApproved(approved, current) {
     return [{ code: 'D804', message: `契约在批准后被改了：${changed.join('、') || '内容'}（只允许翻 passes）` }];
 }
 
-/** 路径在不在范围里：范围项以 / 结尾的按目录前缀，否则按整个文件名。账本文件（alwaysInScope）总在范围里。 */
+/** 路徑在不在範圍裡：範圍項以 / 結尾的按目錄字首，否則按整個檔名。賬本檔案（alwaysInScope）總在範圍裡。 */
 export const inScope = (file, scopePaths, alwaysInScope = []) => [...scopePaths, ...alwaysInScope].some(entry => (entry.endsWith('/') ? file.startsWith(entry) : file === entry));
 
 /**
- * diff 有没有出范围（D803）。改名的新旧两个路径都要在范围里。
+ * diff 有沒有出範圍（D803）。改名的新舊兩個路徑都要在範圍裡。
  * @param {Array<{ path: string, oldPath?: string }>} changed
  * @param {string[]} scopePaths
- * @param {string[]} [alwaysInScope] 适配层账本里的文件
+ * @param {string[]} [alwaysInScope] 適配層賬本里的檔案
  */
 export function checkScope(changed, scopePaths, alwaysInScope = []) {
     const outside = [];
@@ -142,11 +142,11 @@ export function checkScope(changed, scopePaths, alwaysInScope = []) {
     return outside.map(file => ({ code: 'D803', message: `改了契约范围以外的文件：${file}` }));
 }
 
-/** 契约里还没过的验收项（D802）。 */
+/** 契約裡還沒過的驗收項（D802）。 */
 export const failingCriteria = contract => (contract.criteria ?? []).filter(criterion => !criterion.passes).map(criterion => criterion.id);
 
 /**
- * 按 evaluator 的结论翻 passes。确定性的验收项（适配层 checks 里 deterministic 的）以 verify 的结果为准：evaluator 判过、verify 没过的按没过算。
+ * 按 evaluator 的結論翻 passes。確定性的驗收項（適配層 checks 裡 deterministic 的）以 verify 的結果為準：evaluator 判過、verify 沒過的按沒過算。
  * @returns {{ contract: object, overridden: string[], missing: string[] }}
  */
 export function applyVerdict(contract, verdict, verifyResult, checks) {
@@ -171,7 +171,7 @@ export function applyVerdict(contract, verdict, verifyResult, checks) {
     return { contract: { ...contract, criteria }, overridden, missing };
 }
 
-/** evaluator 的结论能不能放行：判了 pass、验收项全过、没有中等及以上的问题。 */
+/** evaluator 的結論能不能放行：判了 pass、驗收項全過、沒有中等及以上的問題。 */
 export function verdictPasses(contract, verdict) {
     const seriousIssues = (verdict.issues ?? []).filter(issue => ['critical', 'high', 'medium'].includes(issue.severity));
     return verdict.verdict === 'pass' && failingCriteria(contract).length === 0 && seriousIssues.length === 0;
@@ -198,7 +198,7 @@ export function renderContract(contract) {
 
 const cell = text => String(text).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 
-/** 验收项的验证方式：种类、target，以及适配层自己加的其他字段（表格里要看得到全部，提示里不再另贴一份 JSON）。 */
+/** 驗收項的驗證方式：種類、target，以及適配層自己加的其他欄位（表格裡要看得到全部，提示裡不再另貼一份 JSON）。 */
 function verifyLabel({ kind, target, ...rest }) {
     const extra = Object.keys(rest).length > 0 ? ` ${JSON.stringify(rest)}` : '';
     return `${kind}${target ? ` \`${[].concat(target).join(' ')}\`` : ''}${extra}`;
@@ -221,20 +221,20 @@ export function renderReview(task, round, verdict) {
     ].join('\n');
 }
 
-// ---- 导入、批准、评审结论（纯函数，命令行在下面） ----
+// ---- 匯入、批准、評審結論（純函式，命令列在下面） ----
 
 export const contractFile = (root, task) => covenPath(root, 'contracts', `${task}.json`);
 export const approvedFile = (root, task) => covenPath(root, 'contracts', `${task}.approved.json`);
 
-/** 当前契约是不是就是批准的那一版（指纹一致）。只看批准文件在不在不够：批准后改了契约要重新批准。 */
+/** 當前契約是不是就是批准的那一版（指紋一致）。只看批准檔案在不在不夠：批准後改了契約要重新批准。 */
 export function isApprovedCurrent(root, task, contract) {
     const file = approvedFile(root, task);
     return fs.existsSync(file) && readJson(file).fingerprint === contractFingerprint(contract);
 }
 
 /**
- * 给 planner 的输出编号：planner 只写 title，任务编号由这里按 order（没写的按出现顺序）接着这次运行已有的号往下分，
- * order 里的标题也换成编号。planner 自己写了 task、标题重复或和已登记的任务撞了、order 里有不认识的标题，都报错。
+ * 給 planner 的輸出編號：planner 只寫 title，任務編號由這裡按 order（沒寫的按出現順序）接著這次執行已有的號往下分，
+ * order 裡的標題也換成編號。planner 自己寫了 task、標題重複或和已登記的任務撞了、order 裡有不認識的標題，都報錯。
  * @param {any} state
  * @param {any} plan
  * @returns {{ plan: any, errors: string[] }}
@@ -270,8 +270,8 @@ export function numberPlan(state, plan) {
 }
 
 /**
- * 检查（编过号的）planner 输出能不能导入。已经登记过的任务一律拒绝：重新导入会把轮数和花费清零，D811、D813 就形同虚设。
- * 条目要是这个监控 session 认领着（claimed，或者升级时标成了 blocked）、还没分进任务的。
+ * 檢查（編過號的）planner 輸出能不能匯入。已經登記過的任務一律拒絕：重新匯入會把輪數和花費清零，D811、D813 就形同虛設。
+ * 條目要是這個監控 session 認領著（claimed，或者升級時標成了 blocked）、還沒分進任務的。
  * @returns {{ errors: string[], uncovered: string[], fromBlocked: string[] }}
  */
 export function planImportProblems(state, scope, plan, validateOptions = {}) {
@@ -293,7 +293,7 @@ export function planImportProblems(state, scope, plan, validateOptions = {}) {
             covered.add(item);
         }
     }
-    // 还在等维护者决定（或者决定先放着）的升级条目不能直接分进任务：那样升级会被记成“分进了任务”，HD4 就被绕过去了
+    // 還在等維護者決定（或者決定先放著）的升級條目不能直接分進任務：那樣升級會被記成“分進了任務”，HD4 就被繞過去了
     const waiting = waitingItems(state);
     for (const contract of plan.tasks ?? []) {
         for (const item of contract.items ?? []) {
@@ -310,14 +310,14 @@ export function planImportProblems(state, scope, plan, validateOptions = {}) {
             covered.add(item);
         }
     }
-    // 维护者决定重新规划的条目 planner 也要分配，漏了要提示；还在等决定的不算漏
+    // 維護者決定重新規劃的條目 planner 也要分配，漏了要提示；還在等決定的不算漏
     const uncovered = [...available].filter(item => !covered.has(item) && state.items[item].claim.state === 'claimed' && !waiting.has(item));
     return { errors, uncovered, fromBlocked };
 }
 
 /**
- * 把检查过的 planner 输出登记进状态文件（契约文件由调用方写）。升级不删：条目分进任务的记下由哪个任务了结（escalations.mjs）。
- * @returns {{ escalations: string[] }} 新登记的升级编号
+ * 把檢查過的 planner 輸出登記進狀態檔案（契約檔案由呼叫方寫）。升級不刪：條目分進任務的記下由哪個任務了結（escalations.mjs）。
+ * @returns {{ escalations: string[] }} 新登記的升級編號
  */
 export function applyPlanImport(state, plan, now = nowIso()) {
     for (const contract of plan.tasks ?? []) {
@@ -331,13 +331,13 @@ export function applyPlanImport(state, plan, now = nowIso()) {
 }
 
 /**
- * 批准（HD2）前的检查。已经批准过的，只有维护者明确要求重新批准（--reapprove --by）才行，而且不能 --auto。
+ * 批准（HD2）前的檢查。已經批准過的，只有維護者明確要求重新批准（--reapprove --by）才行，而且不能 --auto。
  * @returns {string[]}
  */
 export function approvalProblems({ contract, taskId, task, validateOptions = {}, alreadyApproved, auto, by, reapprove }) {
     const problems = validateContract(contract, validateOptions).map(problem => `${problem.code ? `${problem.code} ` : ''}${problem.message}`);
     if (!task) problems.push('状态文件里没有这个任务');
-    // 批准前改契约时不能改任务名、不能换条目：条目归属、认领核对都按状态文件里登记的条目算
+    // 批准前改契約時不能改任務名、不能換條目：條目歸屬、認領核對都按狀態檔案裡登記的條目算
     if (contract.task !== taskId) problems.push(`契约里的 task 是 ${contract.task}，不是 ${taskId}`);
     if (task && JSON.stringify([...contract.items].sort()) !== JSON.stringify([...task.items].sort())) problems.push('契约的条目和导入时登记的不一致：换条目要让 planner 重新出一个任务');
     if (contract.risk === 'R4') problems.push('R4 只写方案草稿，不进实现');
@@ -350,7 +350,7 @@ export function approvalProblems({ contract, taskId, task, validateOptions = {},
 }
 
 /**
- * 评审结论能不能记：任务在评审阶段，结论写的任务和轮数对得上，verify 的结果是这个任务的。
+ * 評審結論能不能記：任務在評審階段，結論寫的任務和輪數對得上，verify 的結果是這個任務的。
  * @returns {string[]}
  */
 export function verdictProblems({ taskId, task, verdict, verify }) {
@@ -362,7 +362,7 @@ export function verdictProblems({ taskId, task, verdict, verify }) {
     if (!['pass', 'fail', 'escalate'].includes(verdict.verdict)) problems.push(`verdict 只能是 pass、fail、escalate，收到 ${verdict.verdict}`);
     if (!verify) problems.push('还没跑 coven verify');
     else if (verify.task !== taskId) problems.push(`verify 的结果是任务 ${verify.task} 的`);
-    // evaluator 审的是进 evaluating 时 verify 跑的那个提交；之后 verify 又在新提交上跑过，这份结论就不算数
+    // evaluator 審的是進 evaluating 時 verify 跑的那個提交；之後 verify 又在新提交上跑過，這份結論就不算數
     if (verdict.head !== task.reviewHead) problems.push(`评审结论写的提交是 ${String(verdict.head).slice(0, 7)}，这一轮要审的是 ${String(task.reviewHead).slice(0, 7)}`);
     if (verify && verify.head !== task.reviewHead) problems.push(`verify 后来又在 ${verify.head.slice(0, 7)} 上跑过：这一轮的结论作废，回 building 重新来`);
     return problems;
@@ -370,7 +370,7 @@ export function verdictProblems({ taskId, task, verdict, verify }) {
 
 // ---- 命令行 ----
 
-/** 契约检查要用的东西：范围里的条目风险、配置的风险表、仓库里的文件、适配层的验收种类。 */
+/** 契約檢查要用的東西：範圍裡的條目風險、配置的風險表、儲存庫裡的檔案、適配層的驗收種類。 */
 export function validateOptionsFor(host, state) {
     const scope = readJson(covenPath(host.root, 'scopes', `${state.scope}.json`));
     return {
@@ -427,7 +427,7 @@ export async function run(host, argv) {
         if (problems.length > 0) throw new Error(`不能批准 ${task}：\n${problems.map(problem => `- ${problem}`).join('\n')}`);
         const by = options.auto ? 'auto（R0/R1 跳过 HD2）' : options.by;
         writeJson(approvedFile(root, task), { approvedAt: nowIso(), by, fingerprint: contractFingerprint(contract), contract });
-        // 批准前维护者可能改了标题：账本跟着批准的这一版，show 和运行总结才不会出现两个名字
+        // 批准前維護者可能改了標題：賬本跟著批准的這一版，show 和執行總結才不會出現兩個名字
         state.tasks[task].title = contract.title;
         if (!options.auto) state.interventions.push({ at: nowIso(), kind: 'HD2', note: `${alreadyApproved ? '重新批准' : '批准'} ${task}` });
         saveState(root, state);
@@ -446,7 +446,7 @@ export async function run(host, argv) {
         writeJson(contractFile(root, task), next);
         const round = record.rounds;
         writeText(covenPath(root, 'reviews', `${task}-r${round}.md`), renderReview(task, round, verdict));
-        // 结论绑定到 verify 跑的那个提交和这一版契约：之后分支又有新提交、或者契约变了，都要重新评审
+        // 結論繫結到 verify 跑的那個提交和這一版契約：之後分支又有新提交、或者契約變了，都要重新評審
         record.lastVerdict = {
             round, verdict: verdict.verdict, passes: verdictPasses(next, verdict), escalation: verdict.escalation ?? null,
             head: record.reviewHead, fingerprint: contractFingerprint(next),

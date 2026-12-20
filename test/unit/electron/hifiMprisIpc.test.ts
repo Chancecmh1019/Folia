@@ -4,8 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// 钉住 MPRIS 的 IPC 接入点：只认主窗口、推来的状态逐项校验（不合规的当作不活动）、封面只收图片字节或 http(s) 原址、
-// 封面文件只留当前这首、晚到的上一首封面不写、写和清理排队做、http(s) 原址由主进程下载而不挂到总线上；按键和登记成没成推回主窗口，
+// 釘住 MPRIS 的 IPC 接入點：只認主視窗、推來的狀態逐項校驗（不合規的當作不活動）、封面只收圖片位元組或 http(s) 原址、
+// 封面檔案只留當前這首、晚到的上一首封面不寫、寫和清理排隊做、http(s) 原址由主程序下載而不掛到總線上；按鍵和登記成沒成推回主視窗，
 // Raise 把窗口拿到前面。
 
 const require = createRequire(import.meta.url);

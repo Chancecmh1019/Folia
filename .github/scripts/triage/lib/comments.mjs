@@ -1,12 +1,12 @@
 // .github/scripts/triage/lib/comments.mjs
-// bot 评论的模板与隐藏 marker。marker 里存 bot 自己的状态（追问时间、模块、TL;DR 等），
-// 下一次运行靠它 upsert 同一条评论，不刷屏。所有对外文字都出自这里的固定模板。
+// bot 評論的模板與隱藏 marker。marker 裡存 bot 自己的狀態（追問時間、模組、TL;DR 等），
+// 下一次執行靠它 upsert 同一條評論，不刷屏。所有對外文字都出自這裡的固定模板。
 
 const MARKER_PREFIX = '<!-- folia-triage:v1 ';
 const MARKER_RE = /<!-- folia-triage:v1 (\{[\s\S]*?\}) -->/;
 
 export function renderMarker(state) {
-    // JSON 里出现 `-->` 会提前结束 HTML 注释，把 `>` 转义掉。
+    // JSON 裡出現 `-->` 會提前結束 HTML 註釋，把 `>` 轉義掉。
     return `${MARKER_PREFIX}${JSON.stringify(state).replace(/>/g, '\\u003e')} -->`;
 }
 
@@ -23,7 +23,7 @@ export function parseMarker(body) {
 
 export const hasMarker = body => String(body ?? '').includes('<!-- folia-triage');
 
-// 在评论列表里找 bot 自己发的、指定 kind 的最新一条。
+// 在評論列表裡找 bot 自己發的、指定 kind 的最新一條。
 export function findBotComment(comments, botLogin, kind) {
     for (let index = comments.length - 1; index >= 0; index -= 1) {
         const comment = comments[index];
@@ -46,8 +46,8 @@ const MISSING_ITEMS = {
 
 export const PROVIDER_REQUEST_TEXT = '添加新的平台需要对应平台的 API 后端。我们会尽可能支持用户需求较高的平台，但这类功能需要较长时间评估，因此无法保证实现。';
 
-// 扫码登录诊断段落。已知原因的处理步骤出自维护者写的 login-playbook.json；
-// AI 只贡献 analysis 与 suggestions 两段文字（已在 schema.mjs 无害化），并明确标注来源。
+// 掃碼登入診斷段落。已知原因的處理步驟出自維護者寫的 login-playbook.json；
+// AI 只貢獻 analysis 與 suggestions 兩段文字（已在 schema.mjs 無害化），並明確標註來源。
 export function renderDiagnosisSection(diagnosis, playbook) {
     const byId = new Map(playbook.causes.map(cause => [cause.id, cause]));
     const causes = diagnosis.causes.map(id => byId.get(id)).filter(Boolean);
@@ -70,10 +70,10 @@ export function renderDiagnosisSection(diagnosis, playbook) {
     return lines.join('\n\n');
 }
 
-// 截止日期按北京时间写给人看（仓库以中文用户为主）。
+// 截止日期按北京時間寫給人看（儲存庫以中文使用者為主）。
 const beijingDate = iso => new Date(Date.parse(iso) + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
-// 请作者拆分或改写的段落。只说内容的问题，不揣测是怎么写出来的：判断可能有误，措辞要经得起误判。
+// 請作者拆分或改寫的段落。只說內容的問題，不揣測是怎麼寫出來的：判斷可能有誤，措辭要經得起誤判。
 export function renderRewriteSection({ deadline, days }) {
     return [
         '### 请拆分或改写这个 issue',
@@ -89,7 +89,7 @@ export function renderRewriteComment({ at, deadline, days }) {
     return [renderMarker({ kind: 'rewrite', at }), renderRewriteSection({ deadline, days }), FOOTER].join('\n\n');
 }
 
-// 统一的 triage 评论。sections 里每一项都可缺省，缺省就不渲染对应段落。
+// 統一的 triage 評論。sections 裡每一項都可預設，預設就不渲染對應段落。
 export function renderTriageComment({ state, module, moduleDescription, tldr, diagnosis, playbook, providerRequest, missing, infoReceived, related, reason, rateLimited, rewrite, rewriteReceived }) {
     const parts = [renderMarker(state)];
     if (module) {
@@ -125,7 +125,7 @@ export function renderTriageComment({ state, module, moduleDescription, tldr, di
     return parts.join('\n\n');
 }
 
-// 作者后来补了诊断报告时单独回一条：更新 triage 评论不会触发通知，用户看不到。
+// 作者後來補了診斷報告時單獨回一條：更新 triage 評論不會觸發通知，使用者看不到。
 export function renderDiagnosisComment({ at, reportHash, section }) {
     return [renderMarker({ kind: 'diagnosis', reportHash, at }), section, FOOTER].join('\n\n');
 }

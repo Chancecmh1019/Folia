@@ -22,8 +22,8 @@ import {
 } from '@/library/core/home/navidrome/navidromeHomeLibrary.service';
 
 // test/unit/library/core/navidromeHome.test.ts
-// Navidrome 页签（原 NavidromeGrid3DView 与 useNavidromeGridLibrary）：section、卡片（虚拟「随机」「收藏」带
-// isVirtual）、打开时的集合类型、刷新动作；概览资源的分页、配置缺失、晚到的旧读取丢掉、失败保留数据。
+// Navidrome 頁籤（原 NavidromeGrid3DView 與 useNavidromeGridLibrary）：section、卡片（虛擬「隨機」「收藏」帶
+// isVirtual）、開啟時的集合型別、重新整理動作；概覽資源的分頁、配置缺失、晚到的舊讀取丟掉、失敗保留資料。
 
 const t = ((key: string) => `t:${key}`) as unknown as TFunction;
 const coverArtUrl = (id: string, size?: number) => `cover:${id}@${size}`;

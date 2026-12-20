@@ -8,24 +8,24 @@ import { clamp, mixColor } from '../mg/mgMath';
 import type { BlockStyle, BurstKind, HanabiPalette } from '../types';
 
 // src/components/visualizer/hanabi/collage/collagePlan.ts
-// PV 拼贴的编排（纯数据，不碰 Pixi）：每个镜头按族、情绪与种子挑一种「拼贴配方」，算出每个拼贴件的位置、颜色与出入场时刻。
-// 日系动漫 PV 的手帐感：斜跨画面的装饰带（电影胶片、剪刀剪出的剪切线、蕾丝花边，都不带字）、重复的空心字、带白边的贴纸、
-// 胶带、格子纸片、小窗口、编号标签，加上烟花开花时蹦出来的主题图标贴纸（主题的 lucide 图标，没有时用花）与升空时跟着尾迹的小图标。
-// 间奏镜头放一条胶片与一路往上飘的贴纸气球。
-// 坐标都在镜头容器里（与文字视图的本地坐标一致）；件都摆在字组包围盒外面或字的后面，不挡字。
+// PV 拼貼的編排（純資料，不碰 Pixi）：每個鏡頭按族、情緒與種子挑一種「拼貼配方」，算出每個拼貼件的位置、顏色與出入場時刻。
+// 日系動漫 PV 的手帳感：斜跨畫面的裝飾帶（電影膠片、剪刀剪出的剪下線、蕾絲花邊，都不帶字）、重複的空心字、帶白邊的貼紙、
+// 膠帶、格子紙片、小視窗、編號標籤，加上煙花開花時蹦出來的主題圖示貼紙（主題的 lucide 圖示，沒有時用花）與升空時跟著尾跡的小圖示。
+// 間奏鏡頭放一條膠片與一路往上飄的貼紙氣球。
+// 座標都在鏡頭容器裡（與文字檢視的本地座標一致）；件都擺在字組包圍盒外面或字的後面，不擋字。
 
 export type CollageRecipe = 'scrapbook' | 'strips' | 'echo' | 'window' | 'stickerbomb' | 'quiet' | 'bridge' | 'opening';
 
 export type StickerShape = 'heart' | 'star' | 'sparkle' | 'flower' | 'cloud' | 'ribbon' | 'cat' | 'bubble';
 export type TapePattern = 'stripe' | 'dot' | 'check';
 export type PatchPattern = 'grid' | 'dots' | 'gingham' | 'plain';
-/** 装饰带：电影胶片（齿孔 + 一格格粉彩画面）、剪切线（剪刀剪过去留下虚线）、蕾丝花边（波浪边 + 孔眼）。 */
+/** 裝飾帶：電影膠片（齒孔 + 一格格粉彩畫面）、剪下線（剪刀剪過去留下虛線）、蕾絲花邊（波浪邊 + 孔眼）。 */
 export type StripStyle = 'film' | 'cut' | 'lace';
 
 interface Timed {
-    /** 出场（弹出 / 擦出）开始的时刻。 */
+    /** 出場（彈出 / 擦出）開始的時刻。 */
     at: number;
-    /** 退场开始的时刻与时长。 */
+    /** 退場開始的時刻與時長。 */
     exitAt: number;
     exitDuration: number;
 }
@@ -38,11 +38,11 @@ export interface StripItem extends Timed {
     length: number;
     thickness: number;
     rotation: number;
-    /** 主色：胶片的画面格、剪切线的虚线、花边里穿的缎带。 */
+    /** 主色：膠片的畫面格、剪下線的虛線、花邊裡穿的緞帶。 */
     color: number;
-    /** 图案沿带子走的速度（像素 / 秒，带方向）：胶片齿孔、虚线、花边都在走。 */
+    /** 圖案沿帶子走的速度（畫素 / 秒，帶方向）：膠片齒孔、虛線、花邊都在走。 */
     speed: number;
-    /** 从哪一端擦出（剪切线是剪刀从这一端剪过去）。 */
+    /** 從哪一端擦出（剪下線是剪刀從這一端剪過去）。 */
     from: -1 | 1;
 }
 
@@ -55,9 +55,9 @@ export interface EchoItem extends Timed {
     rotation: number;
     text: string;
     color: number;
-    /** 字号（像素）。 */
+    /** 字號（畫素）。 */
     size: number;
-    /** 重复方向：x 横排成一行、y 竖着摞成一列。 */
+    /** 重複方向：x 橫排成一行、y 豎著摞成一列。 */
     axis: 'x' | 'y';
     speed: number;
     alpha: number;
@@ -71,7 +71,7 @@ export interface StickerItem extends Timed {
     size: number;
     rotation: number;
     color: number;
-    /** 对话框贴纸里的字。 */
+    /** 對話方塊貼紙裡的字。 */
     label: string | null;
     layer: 'back' | 'front';
 }
@@ -96,7 +96,7 @@ export interface PatchItem extends Timed {
     rotation: number;
     color: number;
     pattern: PatchPattern;
-    /** 深色卡片（字没有色块时用，保证白字看得清）。 */
+    /** 深色卡片（字沒有色塊時用，保證白字看得清）。 */
     dark: boolean;
 }
 
@@ -121,7 +121,7 @@ export interface LabelItem extends Timed {
     rotation: number;
 }
 
-/** 开场标题卡里的曲名大字：弹出后轻轻上下浮动。 */
+/** 開場標題卡里的曲名大字：彈出後輕輕上下浮動。 */
 export interface HeadlineItem extends Timed {
     kind: 'headline';
     x: number;
@@ -132,7 +132,7 @@ export interface HeadlineItem extends Timed {
     rotation: number;
 }
 
-/** 图标贴纸：开花一瞬蹦出、停一会儿、往上飘着淡出。icon 是 lucide 的导出名（主题图标，默认 Flower）。 */
+/** 圖示貼紙：開花一瞬蹦出、停一會兒、往上飄著淡出。icon 是 lucide 的匯出名（主題圖示，預設 Flower）。 */
 export interface PopItem {
     kind: 'pop';
     x: number;
@@ -145,7 +145,7 @@ export interface PopItem {
     duration: number;
 }
 
-/** 升空的小图标：跟着尾迹的头往上走、一路转着，到顶淡出。 */
+/** 升空的小圖示：跟著尾跡的頭往上走、一路轉著，到頂淡出。 */
 export interface WhooshItem {
     kind: 'whoosh';
     icon: string;
@@ -159,7 +159,7 @@ export interface WhooshItem {
     size: number;
 }
 
-/** 间奏的贴纸气球：从画面下面一路飘上去。 */
+/** 間奏的貼紙氣球：從畫面下面一路飄上去。 */
 export interface FloaterItem {
     kind: 'floater';
     shape: StickerShape;
@@ -187,7 +187,7 @@ export interface CollageBurst {
     y: number;
     at: number;
     kind: BurstKind;
-    /** 主烟花（文字入场时那一发、间奏的连发）；被唱到的小花与退场火花不算。 */
+    /** 主煙花（文字入場時那一發、間奏的連發）；被唱到的小花與退場火花不算。 */
     main: boolean;
     radius: number;
 }
@@ -207,13 +207,13 @@ export interface CollagePlanInput {
     mood: Mood;
     isBridge: boolean;
     block: BlockStyle;
-    /** 镜头在单元里的序号（编号标签用）。 */
+    /** 鏡頭在單元裡的序號（編號標籤用）。 */
     shotNumber: number;
-    /** 字组静止时的包围盒；间奏为文字区。 */
+    /** 字組靜止時的包圍盒；間奏為文字區。 */
     bounds: CollageRect;
-    /** 镜头定格时画面在镜头容器里的范围。 */
+    /** 鏡頭定格時畫面在鏡頭容器裡的範圍。 */
     screen: CollageRect;
-    /** time 时刻画面在镜头容器里的范围（镜头边界前后世界在上升，开花时镜头可能还没落定）；不给按 screen。 */
+    /** time 時刻畫面在鏡頭容器裡的範圍（鏡頭邊界前後世界在上升，開花時鏡頭可能還沒落定）；不給按 screen。 */
     screenAt?: (time: number) => CollageRect;
     unit: number;
     palette: HanabiPalette;
@@ -222,18 +222,18 @@ export interface CollagePlanInput {
     exitDuration: number;
     start: number;
     end: number;
-    /** 这一句里最像关键词的词（重复字用）；没有为 null。 */
+    /** 這一句裡最像關鍵詞的詞（重複字用）；沒有為 null。 */
     keyword: string | null;
-    /** 整首歌的字样（曲名、HANABI…）：没有关键词时重复字用它。 */
+    /** 整首歌的字樣（曲名、HANABI…）：沒有關鍵詞時重複字用它。 */
     motifs: readonly string[];
     bursts: readonly CollageBurst[];
     launches: readonly CollageLaunch[];
     /** tuning.collage（0..2）。 */
     amount: number;
-    /** 开花时蹦出来的图标（主题的 lucide 图标名，已加载）；空时用 HANABI_FALLBACK_ICON。 */
+    /** 開花時蹦出來的圖示（主題的 lucide 圖示名，已載入）；空時用 HANABI_FALLBACK_ICON。 */
     icons?: readonly string[];
     previous: CollageRecipe | null;
-    /** 歌曲开头的间奏镜头：放「now playing」标题卡（曲名 + 艺人）。 */
+    /** 歌曲開頭的間奏鏡頭：放「now playing」標題卡（曲名 + 藝人）。 */
     opening?: { title: string; artist: string | null } | null;
 }
 
@@ -242,7 +242,7 @@ export interface CollagePlan {
     items: CollageItem[];
 }
 
-/** 每个族偏好的配方（前面的权重大）。 */
+/** 每個族偏好的配方（前面的權重大）。 */
 const FAMILY_RECIPES: Record<string, CollageRecipe[]> = {
     uchiage: ['strips', 'scrapbook', 'stickerbomb'],
     kiku: ['echo', 'strips', 'window'],
@@ -256,33 +256,33 @@ const FAMILY_RECIPES: Record<string, CollageRecipe[]> = {
     shakudama: ['echo', 'strips', 'stickerbomb'],
 };
 
-/** 日系可爱 PV 的糖果色：贴纸、胶带、色带都从这里和镜头调色板的粉彩版里取。 */
+/** 日系可愛 PV 的糖果色：貼紙、膠帶、色帶都從這裡和鏡頭調色盤的粉彩版裡取。 */
 export const CANDY = [0xffb3d1, 0xb8f2e6, 0xfff1a8, 0xd7c4ff, 0xffc9a8, 0xa8dcff] as const;
-/** 标签上的深色字、胶片片基与深色卡片。 */
+/** 標籤上的深色字、膠片片基與深色卡片。 */
 export const CANDY_INK = 0x2b1f3d;
 export const DEEP_CARD = 0x1d1838;
 
-/** 没有主题图标时用的图标（lucide 的导出名）。 */
+/** 沒有主題圖示時用的圖示（lucide 的匯出名）。 */
 export const HANABI_FALLBACK_ICON = 'Flower';
-/** 图标贴纸的描边色：比糖果色深一档，白边上看得清。 */
+/** 圖示貼紙的描邊色：比糖果色深一檔，白邊上看得清。 */
 export const ICON_INKS = [0xff5fa2, 0x3fb2ff, 0xffa31a, 0x9b6bff, 0x2ec9a0] as const;
 const BUBBLE_LABELS = ['♡', '!!', '♪', 'LOVE', 'yay!', '(≧▽≦)', '☆彡'];
 const WINDOW_TITLES = ['♡ hanabi.exe', '♪ lyric.txt', '✦ night_sky.png', '☆ summer.mp3', '♡ kirakira.app'];
 const SHAPES: StickerShape[] = ['heart', 'star', 'sparkle', 'flower', 'cloud', 'ribbon', 'cat'];
 export const STRIP_STYLES: readonly StripStyle[] = ['film', 'cut', 'lace'];
-/** 各样式带子的粗细（占画面短边）：胶片要放得下齿孔与画面格，剪切线细。 */
+/** 各樣式帶子的粗細（佔畫面短邊）：膠片要放得下齒孔與畫面格，剪下線細。 */
 const STRIP_THICKNESS: Record<StripStyle, number> = { film: 0.075, cut: 0.045, lace: 0.06 };
 
 const pick = <T>(list: readonly T[], random: () => number): T => list[Math.floor(random() * list.length) % list.length]!;
 
-/** 调色板颜色的粉彩版：往白里混，保持色相。 */
+/** 調色盤顏色的粉彩版：往白裡混，保持色相。 */
 export const pastel = (color: number, amount = 0.45) => mixColor(color, 0xffffff, amount);
 
 const LATIN = /^[\p{Script=Latin}\p{N}'’\- ]+$/u;
 
 /**
- * 一句里最像关键词的词（重复空心字、色带用）：很短的句子（≤ 5 个字）整句；否则取最长的词（2–10 个字），
- * 拉丁字母转大写（PV 里的英文装饰字都是大写）。没有合适的返回 null。
+ * 一句裡最像關鍵詞的詞（重複空心字、色帶用）：很短的句子（≤ 5 個字）整句；否則取最長的詞（2–10 個字），
+ * 拉丁字母轉大寫（PV 裡的英文裝飾字都是大寫）。沒有合適的返回 null。
  */
 export const pickCollageKeyword = (line: Line | null): string | null => {
     if (!line) return null;
@@ -304,13 +304,13 @@ export const pickCollageKeyword = (line: Line | null): string | null => {
     return best ? shout(best) : null;
 };
 
-/** 挑配方：族偏好里避开上一个镜头的配方；间奏固定 bridge；数量为 0 时没有。 */
+/** 挑配方：族偏好裡避開上一個鏡頭的配方；間奏固定 bridge；數量為 0 時沒有。 */
 export const chooseCollageRecipe = (family: string, isBridge: boolean, previous: CollageRecipe | null, random: () => number): CollageRecipe => {
     if (isBridge) return 'bridge';
     const preferred = FAMILY_RECIPES[family] ?? ['scrapbook', 'strips', 'stickerbomb'];
     const choices = preferred.filter(recipe => recipe !== previous);
     const list = choices.length > 0 ? choices : preferred;
-    // 越靠前权重越大：权重 n, n-1, …, 1。
+    // 越靠前權重越大：權重 n, n-1, …, 1。
     const total = (list.length * (list.length + 1)) / 2;
     let roll = random() * total;
     for (let index = 0; index < list.length; index += 1) {
@@ -320,11 +320,11 @@ export const chooseCollageRecipe = (family: string, isBridge: boolean, previous:
     return list[0]!;
 };
 
-/** 数量倍率下的件数：0 时 0，其余至少 min。 */
+/** 數量倍率下的件數：0 時 0，其餘至少 min。 */
 const countOf = (base: number, amount: number, min = 1) => (amount <= 0 ? 0 : Math.max(min, Math.round(base * amount)));
 
 /**
- * 一个镜头的拼贴。确定性：同样的输入（含 seed）永远同样的件。
+ * 一個鏡頭的拼貼。確定性：同樣的輸入（含 seed）永遠同樣的件。
  */
 export const planShotCollage = (input: CollagePlanInput): CollagePlan => {
     if (input.amount <= 0) return { recipe: null, items: [] };
@@ -335,7 +335,7 @@ export const planShotCollage = (input: CollagePlanInput): CollagePlan => {
     const exit = { exitAt: input.exitAt, exitDuration: input.exitDuration };
     const candy = [...CANDY, pastel(input.palette.accent), pastel(input.palette.sparks[1] ?? input.palette.accent)];
     const candyColor = () => pick(candy, random);
-    /** 画面左缘留给竖排跑马灯（unitCollage）与画框朱印的宽度。 */
+    /** 畫面左緣留給豎排跑馬燈（unitCollage）與畫框朱印的寬度。 */
     const railGap = unit * 0.14;
     const cx = bounds.x + bounds.width / 2;
     const cy = bounds.y + bounds.height / 2;
@@ -361,7 +361,7 @@ export const planShotCollage = (input: CollagePlanInput): CollagePlan => {
         ...exit,
     });
 
-    /** 包围盒四角往外的落点（corner 0..3 = 左上、右上、右下、左下）。 */
+    /** 包圍盒四角往外的落點（corner 0..3 = 左上、右上、右下、左下）。 */
     const corner = (index: number, out: number) => {
         const dx = index === 0 || index === 3 ? -1 : 1;
         const dy = index < 2 ? -1 : 1;
@@ -371,12 +371,12 @@ export const planShotCollage = (input: CollagePlanInput): CollagePlan => {
         };
     };
 
-    /** 一条斜跨画面的装饰带，摆在字组上方或下方（在字后面）。 */
+    /** 一條斜跨畫面的裝飾帶，擺在字組上方或下方（在字後面）。 */
     const strip = (style: StripStyle, side: -1 | 1, delay: number): StripItem => {
         const thickness = Math.max(style === 'cut' ? 14 : 18, unit * STRIP_THICKNESS[style]);
         const gap = unit * 0.05 + thickness / 2;
         let y = side < 0 ? bounds.y - gap : bounds.y + bounds.height + gap;
-        // 放不下就压回画面里（带子在字后面，压到字也不挡）。
+        // 放不下就壓回畫面裡（帶子在字後面，壓到字也不擋）。
         y = clampY(y, thickness);
         return {
             kind: 'strip',
@@ -415,7 +415,7 @@ export const planShotCollage = (input: CollagePlanInput): CollagePlan => {
         const x = side < 0 ? bounds.x - width * 0.55 : bounds.x + bounds.width + width * 0.55;
         return {
             kind: 'echo', axis, text, size, alpha,
-            // 两侧放不下就贴在画面边上（在字后面，淡）；左边让开竖排跑马灯与画框的朱印。
+            // 兩側放不下就貼在畫面邊上（在字後面，淡）；左邊讓開豎排跑馬燈與畫框的朱印。
             x: clamp(free > width * 0.6 ? x : (side < 0 ? -Infinity : Infinity), screen.x + railGap + width * 0.5, screen.x + screen.width - unit * 0.06 - width * 0.5),
             y: cy,
             width,
@@ -500,7 +500,7 @@ export const planShotCollage = (input: CollagePlanInput): CollagePlan => {
         }
         case 'strips': {
             const side: -1 | 1 = random() < 0.5 ? -1 : 1;
-            // 两条不同样式的带子：一条在字上方、一条在字下方。
+            // 兩條不同樣式的帶子：一條在字上方、一條在字下方。
             const first = pick(STRIP_STYLES, random);
             items.push(strip(first, side, -0.1));
             if (amount >= 0.75) items.push(strip(pick(STRIP_STYLES.filter(style => style !== first), random), side === -1 ? 1 : -1, 0.05));
@@ -563,7 +563,7 @@ export const planShotCollage = (input: CollagePlanInput): CollagePlan => {
             break;
         }
         case 'opening': {
-            // 歌曲开头的标题卡：一个糖果色小窗口，里面是曲名大字，下面挂艺人标签，四周贴纸；镜头结束前收起。
+            // 歌曲開頭的標題卡：一個糖果色小視窗，裡面是曲名大字，下面掛藝人標籤，四周貼紙；鏡頭結束前收起。
             const opening = input.opening!;
             const leave = { exitAt: Math.max(input.start + 1.2, input.end - 0.7), exitDuration: 0.5 };
             const titleSize = Math.min(unit * 0.11, (screen.width * 0.5) / Math.max(4, Array.from(opening.title).length * 0.62));
@@ -634,24 +634,24 @@ export const planShotCollage = (input: CollagePlanInput): CollagePlan => {
         }
     }
 
-    // 图标贴纸：主烟花开花的一瞬（间奏的连发隔一发一个，最多 5 个）。几个主题图标按镜头轮着用。
+    // 圖示貼紙：主煙花開花的一瞬（間奏的連發隔一發一個，最多 5 個）。幾個主題圖示按鏡頭輪著用。
     const icons = input.icons && input.icons.length > 0 ? input.icons : [HANABI_FALLBACK_ICON];
     let iconTurn = Math.floor(random() * icons.length);
     const nextIcon = () => icons[iconTurn++ % icons.length]!;
     const mains = input.bursts.filter(burst => burst.main);
-    // 开场标题卡占着画面中间，那个镜头不放。
+    // 開場標題卡佔著畫面中間，那個鏡頭不放。
     const popped = recipe === 'opening' ? [] : input.isBridge ? mains.filter((_, index) => index % 2 === 0).slice(0, 5) : mains.slice(0, 1);
     popped.forEach(burst => {
         if (random() > Math.min(1, 0.55 + 0.35 * amount)) return;
         const size = unit * (input.isBridge ? 0.1 : 0.115) * (0.9 + random() * 0.25);
-        // 按图标弹出之后那一刻的画面算：镜头还在落下时，按定格画面算的位置可能还在画面上方。
+        // 按圖示彈出之後那一刻的畫面算：鏡頭還在落下時，按定格畫面算的位置可能還在畫面上方。
         const view = input.screenAt?.(burst.at + 0.35) ?? screen;
         const halfWidth = size * 0.6;
         const left = view.x + railGap * 0.5 + halfWidth;
         const right = view.x + view.width - halfWidth - size * 0.3;
         const top = view.y + size * 0.8;
         const bottom = view.y + view.height * 0.8;
-        // 不压字：先试字组左右两侧（靠烟花那一边优先）、齐字组上缘，再试字组正上方；都放不下才夹回画面里。
+        // 不壓字：先試字組左右兩側（靠煙花那一邊優先）、齊字組上緣，再試字組正上方；都放不下才夾回畫面裡。
         const preferRight = input.isBridge ? burst.x > sx : burst.x >= cx;
         const beside = (dir: number) => ({ x: dir > 0 ? bounds.x + bounds.width + halfWidth + size * 0.3 : bounds.x - halfWidth - size * 0.3, y: bounds.y + size * 0.2 });
         const candidates = input.isBridge
@@ -672,7 +672,7 @@ export const planShotCollage = (input: CollagePlanInput): CollagePlan => {
         });
     });
 
-    // 升空的小图标：只跟主烟花的尾迹，最多两条。
+    // 升空的小圖示：只跟主煙花的尾跡，最多兩條。
     input.launches.slice(0, 2).forEach(launch => {
         if (random() > 0.45 + 0.25 * amount) return;
         items.push({

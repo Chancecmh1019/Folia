@@ -15,14 +15,14 @@ import { noteLoginFailure } from '@/services/onlineMusic/login/loginFailureCase'
 import type { LoginLocalService, LoginLocalServiceStatus, LoginMethod, LoginState, OnlineProviderId, ProviderAccountSummary, ProviderSetupView } from '@/types/onlineMusic';
 
 // test/unit/library/core/providerAccountController.test.ts
-// 在线账户 controller：切换（不问，离开旧平台后直接切，没有待确认请求）、登录（只开始不选平台、
-// 方法解析竞态、单一在途登录、浏览器登录先等用的人、等待再试、本地服务重启）、确认后的读账号与切过去、登出（先问，只把
-// 这个平台的歌移出播放器）、当前平台回落写回、快照身份稳定、dispose。原来 providerSwitchTransaction.test.ts 的切换 / 登录事务逐条
-// 在这里（标注 [txn]）。端口全是假的；时钟是手动推进的假时钟。
+// 線上賬戶 controller：切換（不問，離開舊平臺後直接切，沒有待確認請求）、登入（只開始不選平臺、
+// 方法解析競態、單一在途登入、瀏覽器登入先等用的人、等待再試、本地服務重啟）、確認後的讀賬號與切過去、登出（先問，只把
+// 這個平臺的歌移出播放器）、當前平臺回落寫回、快照身份穩定、dispose。原來 providerSwitchTransaction.test.ts 的切換 / 登入事務逐條
+// 在這裡（標註 [txn]）。埠全是假的；時鐘是手動推進的假時鐘。
 
 const POLL = PROVIDER_LOGIN_POLL_INTERVAL_MS;
 
-/** 手动时钟：advance 按到期顺序逐个触发计时器，每次触发前后把微任务排空（让 await 链走完）。 */
+/** 手動時鐘：advance 按到期順序逐個觸發計時器，每次觸發前後把微任務排空（讓 await 鏈走完）。 */
 const createManualClock = (start = 1_700_000_000_000) => {
     let now = start;
     let seq = 0;
@@ -79,8 +79,8 @@ const QUILL_METHODS: LoginMethod[] = [
 ];
 
 /**
- * 假 provider：netease（未登录）、alpha（已登录、初始当前）、beta（已登录）、gamma（未登录单方式）、
- * quill（未登录 qq / wechat 两方式）、webby（未登录，在浏览器里确认）、modo（mod 源，无账户）、off（未配置）。
+ * 假 provider：netease（未登入）、alpha（已登入、初始當前）、beta（已登入）、gamma（未登入單方式）、
+ * quill（未登入 qq / wechat 兩方式）、webby（未登入，在瀏覽器裡確認）、modo（mod 源，無賬戶）、off（未配置）。
  */
 const initialProviders = (): ProviderAccountSummary[] => [
     summary('netease'),
@@ -99,7 +99,7 @@ let ops: Op[];
 let manual: ReturnType<typeof createManualClock>;
 let log: ReturnType<typeof vi.fn<LibraryAccountLogger>>;
 
-/** 账户端口：每次 listProviders 都新建摘要对象（omni.getProviderSummaries 就是这样），用来验证快照身份的对齐。 */
+/** 賬戶埠：每次 listProviders 都新建摘要物件（omni.getProviderSummaries 就是這樣），用來驗證快照身份的對齊。 */
 const createAccounts = (stored: OnlineProviderId = 'alpha', extra: ProviderAccountSummary[] = []) => {
     let providers = [...initialProviders(), ...extra];
     let storedId = stored;
@@ -141,7 +141,7 @@ const createAccounts = (stored: OnlineProviderId = 'alpha', extra: ProviderAccou
     };
 };
 
-/** 一个登录要靠的本地服务（网易云那样）：状态、通知、重启。 */
+/** 一個登入要靠的本地服務（網易雲那樣）：狀態、通知、重啟。 */
 const createLocalService = (initial: Partial<LoginLocalServiceStatus> = {}) => {
     let status: LoginLocalServiceStatus = { failed: false, error: null, restarting: false, ...initial };
     const listeners = new Set<() => void>();
@@ -182,7 +182,7 @@ const createController = (): LibraryAccountController => createProviderAccountCo
     log,
 });
 
-/** 让当前会话的下一次轮询报 confirmed，并推进到那次轮询（以及确认后的收尾）走完。 */
+/** 讓當前會話的下一次輪詢報 confirmed，並推進到那次輪詢（以及確認後的收尾）走完。 */
 const confirmNextPoll = async () => {
     auth.checkLogin.mockResolvedValueOnce({ state: 'confirmed' } satisfies LoginState);
     await manual.advance(POLL);
@@ -224,7 +224,7 @@ beforeEach(() => {
         runSetupAction: vi.fn(),
         dropRequestLimits: vi.fn(),
     };
-    // 读到了就当拿到了登录态（真实的读账号会把账户写进 store）。
+    // 讀到了就當拿到了登入態（真實的讀賬號會把賬戶寫進 store）。
     refresh = vi.fn<LibraryProviderAccountPort['refresh']>(async (providerId, reason) => {
         ops.push(['refresh', providerId, reason]);
         accounts.update(providerId, { status: 'authenticated' });
@@ -247,7 +247,7 @@ beforeEach(() => {
 
 const opsOf = (...names: string[]) => ops.filter(op => names.includes(op[0]));
 
-// ─── 切换 ───────────────────────────────────────────────────────────────
+// ─── 切換 ───────────────────────────────────────────────────────────────
 
 describe('providerAccountController · switch', () => {
     it('switches to the current provider at once without leaving it', async () => {
@@ -301,7 +301,7 @@ describe('providerAccountController · switch', () => {
         await expect(controller.selectProvider('modo')).resolves.toMatchObject({ action: 'switch', result: { status: 'switched', providerId: 'modo' } });
         await expect(controller.selectProvider('gamma')).resolves.toEqual({ action: 'login', providerId: 'gamma' });
         await expect(controller.selectProvider('off')).resolves.toEqual({ action: 'unavailable', providerId: 'off', reason: 'not-configured' });
-        // 登录只由登录窗口开始：选一个要登录的平台不开始登录。
+        // 登入只由登入視窗開始：選一個要登入的平臺不開始登入。
         expect(controller.getSnapshot().login).toBeNull();
         expect(auth.resolveLoginMethods).not.toHaveBeenCalled();
     });
@@ -315,7 +315,7 @@ describe('providerAccountController · switch', () => {
     });
 });
 
-// ─── 确认之后 ───────────────────────────────────────────────────────────
+// ─── 確認之後 ───────────────────────────────────────────────────────────
 
 describe('providerAccountController · completing a sign-in', () => {
     it('[txn] reads the current provider after the confirm without activating it again', async () => {
@@ -376,7 +376,7 @@ describe('providerAccountController · completing a sign-in', () => {
     });
 });
 
-// ─── 登录 ───────────────────────────────────────────────────────────────
+// ─── 登入 ───────────────────────────────────────────────────────────────
 
 describe('providerAccountController · the sign-in', () => {
     it('asks for a code at once for a single-method provider, with the provider\'s own texts', async () => {
@@ -509,7 +509,7 @@ describe('providerAccountController · the sign-in', () => {
     });
 });
 
-// ─── 本地服务 ───────────────────────────────────────────────────────────
+// ─── 本地服務 ───────────────────────────────────────────────────────────
 
 describe('providerAccountController · the local service of a sign-in', () => {
     const stoppedService = () => {
@@ -651,7 +651,7 @@ describe('providerAccountController · syncing an account', () => {
         expect(refresh).toHaveBeenCalledTimes(1);
         expect(refresh).toHaveBeenCalledWith('beta', 'sync');
         expect(controller.getSnapshot().sync).toEqual({ providerId: null, status: 'idle' });
-        // 同步不换当前平台。
+        // 同步不換當前平臺。
         expect(controller.getSnapshot().activeProviderId).toBe('alpha');
     });
 
@@ -697,10 +697,10 @@ describe('providerAccountController · syncing an account', () => {
     });
 });
 
-// ─── 当前平台与快照 ─────────────────────────────────────────────────────
+// ─── 當前平臺與快照 ─────────────────────────────────────────────────────
 
 describe('providerAccountController · active provider and snapshot', () => {
-    // Folium 2.0 方案 §7 第一行：存的平台不在时只在内存里回落到列表的第一个，不写回；它回来后自动又是当前平台。
+    // Folium 2.0 方案 §7 第一行：存的平臺不在時只在記憶體裡回落到列表的第一個，不寫回；它回來後自動又是當前平臺。
     it('falls back in memory to the first listed provider when the stored one is missing, writing nothing', async () => {
         accounts = createAccounts('vanished');
         const controller = createController();
@@ -727,7 +727,7 @@ describe('providerAccountController · active provider and snapshot', () => {
         expect(ops.filter(([op]) => op === 'set-active')).toEqual([]);
     });
 
-    // 审查第 4 条：回落期间明确选回此刻生效的平台，要把这个选择存下来。
+    // 審查第 4 條：回落期間明確選回此刻生效的平臺，要把這個選擇存下來。
     it('stores an explicit choice of the provider in effect while the stored one is missing, so that it stands when the stored one returns', async () => {
         accounts = createAccounts('vanished');
         const controller = createController();
@@ -765,7 +765,7 @@ describe('providerAccountController · active provider and snapshot', () => {
         const listener = vi.fn();
         controller.subscribe(listener);
 
-        // 账户端口通知但内容没变（omni 每次都新建摘要对象）；轮询照旧回 waiting。
+        // 賬戶埠通知但內容沒變（omni 每次都新建摘要物件）；輪詢照舊回 waiting。
         accounts.notify();
         await manual.advance(POLL);
 
@@ -793,7 +793,7 @@ describe('providerAccountController · active provider and snapshot', () => {
     });
 });
 
-// ─── 寿命 ───────────────────────────────────────────────────────────────
+// ─── 壽命 ───────────────────────────────────────────────────────────────
 
 describe('providerAccountController · dispose', () => {
     it('cancels the live sign-in, declines later switches and unsubscribes everything', async () => {
@@ -862,7 +862,7 @@ describe('providerAccountController · failures are logged', () => {
     });
 });
 
-// ─── 登录之后的检查与配置清单 ───────────────────────────────────────────
+// ─── 登入之後的檢查與配置清單 ───────────────────────────────────────────
 
 const WEBBY_METHODS: LoginMethod[] = [
     { id: 'plain', labelKey: 'webby.plain', iconKey: '', noteKey: 'webby.plainNote' },

@@ -12,14 +12,14 @@ import type { BravaisFrameState } from './useBravaisFrame';
 import { findItemSlotNearSeam } from './useBravaisLocate';
 
 // src/library/suites/bravais/useBravaisChromeActions.ts
-// bravais 的外观动作（B2 的 suite-chrome）：缝的三级开口（展开 / 收起成书脊 / 折叠）、在这里裂开缝、定位正在播放。
-// B6b③ 追加透光的循环档位与每块窗数的步进。
-// 元数据（文案、关键词、执行键）静态声明在 entry.ts 的 chromeActions；这里只注册「此刻能不能做」与「怎么做」，
-// 只在 stage 此刻可交互（当前层归 bravais）时注册。isAvailable 在命令面板列命令时现读帧状态与 store，不进 React。
+// bravais 的外觀動作（B2 的 suite-chrome）：縫的三級開口（展開 / 收起成書脊 / 摺疊）、在這裡裂開縫、定位正在播放。
+// B6b③ 追加透光的迴圈檔位與每塊窗數的步進。
+// 後設資料（文案、關鍵詞、執行鍵）靜態宣告在 entry.ts 的 chromeActions；這裡只註冊「此刻能不能做」與「怎麼做」，
+// 只在 stage 此刻可互動（當前層歸 bravais）時註冊。isAvailable 在命令面板列命令時現讀幀狀態與 store，不進 React。
 
 export const BRAVAIS_SUITE_ID = 'bravais';
 
-/** 透光的三条外观动作：循环档位；部分透明且没到边界时多开 / 少开一个窗。 */
+/** 透光的三條外觀動作：迴圈檔位；部分透明且沒到邊界時多開 / 少開一個窗。 */
 const wallLookHandlers = (hasLayer: () => boolean) => {
     const wallLook = () => useLibraryWallLookStore.getState();
     const step = (delta: 1 | -1) => ({
@@ -48,32 +48,32 @@ export const useBravaisChromeActions = ({
     active: boolean;
     displayRef: MutableRefObject<BravaisDisplay | null>;
     frameRef: MutableRefObject<BravaisFrameState>;
-    /** 缝本该张开却被挤到屏外收起了。 */
+    /** 縫本該張開卻被擠到屏外收起了。 */
     isCollapsed: () => boolean;
     reopenHere: () => void;
-    /** 定位到墙上的一份（stage 的 showSlot：歌曲展开聚焦卡）。 */
+    /** 定位到牆上的一份（stage 的 showSlot：歌曲展開聚焦卡）。 */
     showSlot: (slot: WallSlot) => void;
-    /** B7：打开列表面板。 */
+    /** B7：開啟列表面板。 */
     openList?: () => void;
 }) => {
     const handlers = useMemo(() => {
         const level = () => useBravaisSeamStore.getState().level;
         const setLevel = useBravaisSeamStore.getState().setLevel;
         const hasLayer = () => displayRef.current !== null;
-        /** 正在播放的那首离缝最近的一份（无限拼贴上有好几份）。 */
+        /** 正在播放的那首離縫最近的一份（無限拼貼上有好幾份）。 */
         const nowPlayingSlot = () => {
             const display = displayRef.current;
             const key = display?.layer.nowPlayingKey;
             return display && key ? findItemSlotNearSeam(display, key, frameRef.current) : null;
         };
-        /** 这一层被「定位正在播放」问时用的页键（集合层才有；首页层没有，照旧自己在墙上找）。 */
+        /** 這一層被「定位正在播放」問時用的頁鍵（集合層才有；首頁層沒有，照舊自己在牆上找）。 */
         const locatePageKey = () => displayRef.current?.layer.locate?.pageKey ?? null;
         return {
             'seam-full': { isAvailable: () => hasLayer() && level() !== 'full', run: () => setLevel('full') },
             'seam-spine': { isAvailable: () => hasLayer() && level() !== 'spine', run: () => setLevel('spine') },
             'seam-hide': { isAvailable: () => hasLayer() && level() !== 'hidden', run: () => setLevel('hidden') },
             'seam-here': { isAvailable: () => hasLayer() && level() !== 'hidden' && isCollapsed(), run: reopenHere },
-            // B7：打开列表（grid 的 toggle-track-list 在 bravais 的对应）；只有支持面板的层、面板还没开时可用。
+            // B7：開啟列表（grid 的 toggle-track-list 在 bravais 的對應）；只有支援面板的層、面板還沒開時可用。
             list: {
                 isAvailable: () => {
                     const layer = displayRef.current?.layer;
@@ -81,7 +81,7 @@ export const useBravaisChromeActions = ({
                 },
                 run: () => openList?.(),
             },
-            // B9：打开目录树（首页「本地」有批量的那几行；面板 = 批量模式）。
+            // B9：開啟目錄樹（首頁「本地」有批次的那幾行；面板 = 批次模式）。
             directory: {
                 isAvailable: () => {
                     const layer = displayRef.current?.layer;
@@ -89,8 +89,8 @@ export const useBravaisChromeActions = ({
                 },
                 run: () => openList?.(),
             },
-            // 集合层与网格的集合页一样问定位器（有歌在放就能按，不在墙上时状态行说「这里没有」，useBravaisLocate 回答）；
-            // 首页层不参与，歌在墙上才可用。工具按钮上方的定位按钮（BravaisStageChrome）按下也走这里。
+            // 集合層與網格的集合頁一樣問定位器（有歌在放就能按，不在牆上時狀態行說「這裡沒有」，useBravaisLocate 回答）；
+            // 首頁層不參與，歌在牆上才可用。工具按鈕上方的定位按鈕（BravaisStageChrome）按下也走這裡。
             'locate-playing': {
                 isAvailable: () => (locatePageKey() !== null ? usePlaybackStore.getState().currentSong !== null : nowPlayingSlot() !== null),
                 run: () => {
@@ -103,12 +103,12 @@ export const useBravaisChromeActions = ({
                     if (slot) showSlot(slot);
                 },
             },
-            // 透光（B6b③）：写 app 层偏好，stage 读它换档（同一层的数据更新，只翻开窗 / 关窗与内容挪了的 slot）。
+            // 透光（B6b③）：寫 app 層偏好，stage 讀它換檔（同一層的資料更新，只翻開窗 / 關窗與內容挪了的 slot）。
             ...wallLookHandlers(hasLayer),
         };
     }, [displayRef, frameRef, isCollapsed, openList, reopenHere, showSlot]);
 
     useLibrarySuiteChromeRegistration({ suiteId: BRAVAIS_SUITE_ID, isInteractive: active, handlers });
-    // 实测反馈 1：右下角的定位按钮（BravaisStageChrome）直接用同一份实现（定位正在播放），不另写一遍。
+    // 實測意見回饋 1：右下角的定位按鈕（BravaisStageChrome）直接用同一份實現（定位正在播放），不另寫一遍。
     return handlers;
 };

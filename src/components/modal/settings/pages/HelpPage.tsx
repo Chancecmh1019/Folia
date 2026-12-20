@@ -11,7 +11,7 @@ import { FoundUpdateRow } from './FoundUpdateRow';
 import { iconLabel } from './iconLabel';
 
 // src/components/modal/settings/pages/HelpPage.tsx
-// The 帮助 page, reached from the foot of the side list: two entry cards (the release notes, the
+// The 幫助 page, reached from the foot of the side list: two entry cards (the release notes, the
 // Ponder tutorials), the keyboard shortcuts and the player's keys side by side, where to get help
 // (the help dialog), and the version with a found update and the
 // project link. It is not a settings category, so it
@@ -86,7 +86,7 @@ const KeyRow: React.FC<KeyRowProps> = ({ label, withPrimaryModifier, keys }) => 
 
 type HelpPageProps = {
     onOpenReleaseNotes: () => void;
-    /** Opens the 遇到问题？ dialog. */
+    /** Opens the 遇到問題？ dialog. */
     onOpenAiHelp: () => void;
     /** A click on the "Project:" label; the settings window counts them. */
     onProjectLabelClick: () => void;

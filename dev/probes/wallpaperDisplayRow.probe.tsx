@@ -9,12 +9,12 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/wallpaperDisplayRow.probe.tsx
 
 /**
- * 设置「桌面」页里选壁纸显示器的那一行：真的 WallpaperDisplayRow，放在一张和设置窗口一样的卡片里，
- * 上面一行代表壁纸模式开关，下面一行代表它后面的行。主进程换成这里的假桥（window.electron 的三个函数），
- * 选了哪一块记在 data-probe-choice 上。
+ * 設定「桌面」頁裡選桌布顯示器的那一行：真的 WallpaperDisplayRow，放在一張和設定視窗一樣的卡片裡，
+ * 上面一行代表桌布模式開關，下面一行代表它後面的行。主程序換成這裡的假橋（window.electron 的三個函式），
+ * 選了哪一塊記在 data-probe-choice 上。
  *
- * 地址上的参数：displays=two | three | stacked | one（接了哪些显示器），theme=dark | light，
- * choice=auto | 显示器编号（从 1 起，按假数据的顺序）| gone（选过的那块没接着），width=卡片外框的宽度（像素）。
+ * 地址上的引數：displays=two | three | stacked | one（接了哪些顯示器），theme=dark | light，
+ * choice=auto | 顯示器編號（從 1 起，按假資料的順序）| gone（選過的那塊沒接著），width=卡片外框的寬度（畫素）。
  */
 const WINDOW: SettingsGroupDef = { id: 'desktopTrayBehavior', titleKey: 'options.desktopTrayBehavior', electronOnly: true };
 const WALLPAPER_MODE = option(WINDOW, 'wallpaperMode', 'options.wallpaperMode');

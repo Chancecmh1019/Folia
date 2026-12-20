@@ -6,7 +6,7 @@ import type { SegmentMeta, WordRange } from './cadenzaTypes';
 import { clamp, splitGraphemes } from './cadenzaEnvelopes';
 
 // src/components/visualizer/cadenza/cadenzaFragments.ts
-// 把 pretext 的分段 / 换行结果换算成全局字素偏移，再切成按词、按行的片段（含跨行拆开的词）。
+// 把 pretext 的分段 / 換行結果換算成全域性字素偏移，再切成按詞、按行的片段（含跨行拆開的詞）。
 
 const getActiveColor = (wordText: string, theme: Theme) => {
     return resolveWordColor(wordText, theme.wordColors, theme.accentColor);

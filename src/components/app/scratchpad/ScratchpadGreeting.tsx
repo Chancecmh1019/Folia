@@ -4,10 +4,10 @@ import { Coffee, Moon, MoonStar, Sun, Sunrise, Sunset, Utensils, type LucideIcon
 import { GREETING_SHORT_VARIANTS, historyGreetingSlot, msUntilNextGreetingSlot, pickGreetingVariant, type HistoryGreetingSlot } from './historyGreeting';
 
 // src/components/app/scratchpad/ScratchpadGreeting.tsx
-// 速记簿的那一句问候（三页共用，都是放大的 headline）：左缘面板里写在信息条下面，用短版（几个字，用户定 2026-11-06）；
-// 展开整页写在右上角的黑三角里，用长版（窄屏的三角小，换短版，见 ScratchpadSheet）。不带 headline 时是一行带时段图标的眉批。
+// 速記簿的那一句問候（三頁共用，都是放大的 headline）：左緣面板裡寫在資訊條下面，用短版（幾個字，使用者定 2026-11-06）；
+// 展開整頁寫在右上角的黑三角里，用長版（窄屏的三角小，換短版，見 ScratchpadSheet）。不帶 headline 時是一行帶時段圖示的眉批。
 
-/** 每一段前面的小图标。 */
+/** 每一段前面的小圖示。 */
 const SLOT_ICONS: Record<HistoryGreetingSlot, LucideIcon> = {
     lateNight: MoonStar,
     dawn: Sunrise,
@@ -27,13 +27,13 @@ const pickNow = (): GreetingPick => ({
 });
 
 /**
- * 挂上时两种长度各随机挑一句；跨过一段（比如过了晚上十点）时换成新一段里随机的。
- * headline：左缘面板里那种放大的写法（不带图标，最多两行），见 ScratchpadPanel。
+ * 掛上時兩種長度各隨機挑一句；跨過一段（比如過了晚上十點）時換成新一段裡隨機的。
+ * headline：左緣面板裡那種放大的寫法（不帶圖示，最多兩行），見 ScratchpadPanel。
  */
 const ScratchpadGreeting: React.FC<{ long: boolean; headline?: boolean; className?: string }> = ({ long, headline = false, className }) => {
     const { t } = useTranslation();
     const [pick, setPick] = useState(pickNow);
-    // 每次到点都重挂下一个（tick 每次都变）：时钟被往回调过、算出来还是同一段时也不会停下。
+    // 每次到點都重掛下一個（tick 每次都變）：時鐘被往回調過、算出來還是同一段時也不會停下。
     const [tick, setTick] = useState(0);
     useEffect(() => {
         const timer = window.setTimeout(() => {

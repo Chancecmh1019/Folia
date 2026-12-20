@@ -13,11 +13,11 @@ import { useLibraryDirectorySurfaceRegistration } from '../../core/directory/use
 import type { BravaisHomeEntry } from './bravaisHomeProjection';
 
 // src/library/suites/bravais/useBravaisHomeDirectorySurface.ts
-// 首页墙交给命令面板的目录 surface（useLibraryDirectorySurfaceRegistration，与 TUI 的目录列表同一个做法）：墙一直是
-// 当前目录，所以可交互时一直注册。动作 = core 判定（resolveDirectorySurfaceActions，与面板按钮同源）∩ entry 声明的首页
-// 动作。批量的那几个从关着的面板发起时先把面板打开（命令面板的「全选」= 进入批量模式并全选筛选结果，与 GridMap 一致）；
-// 「移除所选」翻成面板底部的确认态；「隐藏焦点歌单」作用于墙上键盘焦点的那一张。根上的动作在目录树的行上，这里不给焦点
-// 的根（墙上的卡片是文件夹，不是导入根）。
+// 首頁牆交給命令面板的目錄 surface（useLibraryDirectorySurfaceRegistration，與 TUI 的目錄列表同一個做法）：牆一直是
+// 當前目錄，所以可互動時一直註冊。動作 = core 判定（resolveDirectorySurfaceActions，與面板按鈕同源）∩ entry 宣告的首頁
+// 動作。批次的那幾個從關著的面板發起時先把面板開啟（命令面板的「全選」= 進入批次模式並全選篩選結果，與 GridMap 一致）；
+// 「移除所選」翻成面板底部的確認態；「隱藏焦點歌單」作用於牆上鍵盤焦點的那一張。根上的動作在目錄樹的行上，這裡不給焦點
+// 的根（牆上的卡片是資料夾，不是匯入根）。
 
 export const useBravaisHomeDirectorySurface = ({
     isInteractive,
@@ -46,7 +46,7 @@ export const useBravaisHomeDirectorySurface = ({
     selectedIds: ReadonlySet<string>;
     visibilityMode: LibraryDirectoryVisibilityMode;
     hasHideableItems: boolean;
-    /** 墙上键盘焦点的那一项（没有为 null）。 */
+    /** 牆上鍵盤焦點的那一項（沒有為 null）。 */
     focusedEntry: BravaisHomeEntry | null;
     openPanel: () => void;
     replaceSelection: (ids: readonly string[]) => void;

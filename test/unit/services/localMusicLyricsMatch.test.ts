@@ -132,7 +132,7 @@ describe('matchLocalSongLyrics', () => {
         expect(songId).toBe('local-song');
         expect(Object.keys(patch).every(key => LYRIC_FIELDS.has(key))).toBe(true);
         expect(patch).toMatchObject({ matchedLyrics: found.lyrics, matchedLyricsSongId: 'mid-987', matchedLyricsSource: 'qq' });
-        // 写回时在事务里按最新记录检查：匹配途中被标记为纯音乐就放弃。
+        // 寫回時在事務裡按最新記錄檢查：匹配途中被標記為純音樂就放棄。
         expect(options).toEqual({ skipIfMarkedPureMusic: true });
     });
 
@@ -157,8 +157,8 @@ describe('matchLocalSongLyrics', () => {
         }));
     });
 
-    // #1437：AMLL DB 自己的搜索给的是歌词条目（artists 是同一歌手的多语言别名），不是歌曲详情。歌词流程本来就只写歌词字段，
-    // 来源记为 amll、平台照填。
+    // #1437：AMLL DB 自己的搜尋給的是歌詞條目（artists 是同一歌手的多語言別名），不是歌曲詳情。歌詞流程本來就只寫歌詞欄位，
+    // 來源記為 amll、平臺照填。
     it('writes only the lyric fields of a match AMLL DB\'s own search gave', async () => {
         const lyrics = { lines: [], isWordByWord: true };
         vi.mocked(autoMatchBestLyric).mockResolvedValue({
@@ -190,9 +190,9 @@ describe('matchLocalSongLyrics', () => {
         expect(autoMatchBestLyric).not.toHaveBeenCalled();
     });
 
-    // 中-2（维护者定）：「自动使用最佳歌词」关、没有已选身份：只问第一个参与歌词匹配的源，同一套打分。
-    // 取歌词经 getLyricSourceAccess 的 'lyrics' 路由，所以这个源也从 'lyrics' 的就绪列表取，不能拿元数据的列表：
-    // 两张列表不同时（某模组只声明元数据、歌词走保底或不参与），用的必须是歌词那张。
+    // 中-2（維護者定）：「自動使用最佳歌詞」關、沒有已選身份：只問第一個參與歌詞匹配的源，同一套打分。
+    // 取歌詞經 getLyricSourceAccess 的 'lyrics' 路由，所以這個源也從 'lyrics' 的就緒列表取，不能拿後設資料的列表：
+    // 兩張列表不同時（某模組只宣告後設資料、歌詞走保底或不參與），用的必須是歌詞那張。
     it('asks only the first source that takes part in lyric matching when best lyric is off and no identity is selected', async () => {
         lyricSettings.autoUseBestLyric = false;
         metadataSources.ready = ['qq', 'kugou'];
@@ -219,7 +219,7 @@ describe('matchLocalSongLyrics', () => {
         expect(patchLocalSongLyricMatch).not.toHaveBeenCalled();
     });
 
-    // #1391：autoMatchBestLyric 不认的（同名不同歌手），不再退到只比标题的宽松匹配。
+    // #1391：autoMatchBestLyric 不認的（同名不同歌手），不再退到只比標題的寬鬆匹配。
     it('takes nothing when the scored match finds nothing, without searching a source by title', async () => {
         lyricSettings.autoUseBestLyric = false;
         const searchQq = vi.spyOn(getOnlineMusicProvider('qq')!.search!, 'searchSongs').mockResolvedValue({

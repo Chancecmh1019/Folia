@@ -97,8 +97,8 @@ describe('gridViewCollectionAdapters', () => {
         expect(tracks.every(track => (track as any).isLocal)).toBe(true);
     });
 
-    // 第二轮中-4：歌手和专辑按 assignment（采纳在线匹配时写进去的 manual-match 实体）显示；没有目录时退到文件值，
-    // 不按 titleOrigin 整首拿存着的在线匹配兜底。
+    // 第二輪中-4：歌手和專輯按 assignment（採納線上匹配時寫進去的 manual-match 實體）顯示；沒有目錄時退到檔案值，
+    // 不按 titleOrigin 整首拿存著的線上匹配兜底。
     it('uses the picked online title, the assigned artist and album, and the online cover even when imported album metadata is missing', () => {
         const song = {
             ...buildLocalSong('song-online', 'Imported Title'),
@@ -462,7 +462,7 @@ describe('gridViewCollectionAdapters', () => {
         expect(refreshLocalGridViewCollection(descriptor, songs, catalog)).toMatchObject({
             albumArtist: 'Artist A, Artist B',
             description: 'Artist A, Artist B',
-            // 带实体 id，专辑页头的歌手名可以点开歌手页（#1058）。
+            // 帶實體 id，專輯頁頭的歌手名可以點開歌手頁（#1058）。
             artists: [
                 { id: 'artist-a', entityId: 'artist-a', name: 'Artist A' },
                 { id: 'artist-b', entityId: 'artist-b', name: 'Artist B' },
@@ -654,7 +654,7 @@ describe('resolveNavidromeGridViewTracks', () => {
         expect(detail?.coverUrl).toContain('id=al-one');
     });
 
-    // #1058：专辑歌手带 id，页头的歌手名可以点开歌手页；OpenSubsonic 的 artists 优先，老服务器用 artistId。
+    // #1058：專輯歌手帶 id，頁頭的歌手名可以點開歌手頁；OpenSubsonic 的 artists 優先，老伺服器用 artistId。
     it('gives the album artists with their ids', async () => {
         serve({ getAlbum: ok({ album: { id: 'one', name: 'Rebirth', artist: 'Hisa Knowledge', artistId: 'ar-1', song: [song('a')] } }) });
         expect((await read('album')).detail?.artists).toEqual([{ id: 'ar-1', name: 'Hisa Knowledge' }]);

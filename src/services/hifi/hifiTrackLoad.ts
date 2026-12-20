@@ -9,34 +9,34 @@ import { hifiPlaybackClock, isCurrentHifiAttempt, showHifiTrack, useHifiTrackSto
 import { navidromeSourceSpec, readLocalSourceSpec } from './sourceSpec';
 
 // src/services/hifi/hifiTrackLoad.ts
-// 一首 HiFi 曲目怎么交给主进程载入：拼载入请求、从哪里开始（结尾附近从头）、刚离开 Web 引擎时 DEVICE_BUSY 的重试、
-// 停着的恢复先不载入（延后到第一次播放），以及被换下的曲目登记的文件什么时候撤。判路由、起播和接管在 hifiPlayback；这里对外的函数和类型经它导出。
+// 一首 HiFi 曲目怎麼交給主程序載入：拼載入請求、從哪裡開始（結尾附近從頭）、剛離開 Web 引擎時 DEVICE_BUSY 的重試、
+// 停著的恢復先不載入（延後到第一次播放），以及被換下的曲目登記的檔案什麼時候撤。判路由、起播和接管在 hifiPlayback；這裡對外的函式和型別經它匯出。
 
 export type HifiTrackSource =
     | { kind: 'local'; localSong: LocalSong; file: Blob }
-    /** streamUrl 是 getStreamUrl(config, id, 'raw')，带着凭据：只交给主进程，不进日志。 */
+    /** streamUrl 是 getStreamUrl(config, id, 'raw')，帶著憑據：只交給主程序，不進日誌。 */
     | { kind: 'navidrome'; carrier: NavidromeSong; streamUrl: string };
 
-/** cancelled：载入被 stop 取消，但没有更新的起播顶替它。deferred：曲目摆好了，载入等第一次播放。 */
+/** cancelled：載入被 stop 取消，但沒有更新的起播頂替它。deferred：曲目擺好了，載入等第一次播放。 */
 export type BeginHifiTrackOutcome = 'ready' | 'adopted' | 'deferred' | 'failed' | 'superseded' | 'cancelled';
 
-/** 一次要发给主进程的载入：哪一次起播的、哪一首、源在哪。延后的载入也是存成这个样子。 */
+/** 一次要發給主程序的載入：哪一次起播的、哪一首、源在哪。延後的載入也是存成這個樣子。 */
 export type HifiLoadJob = { attempt: number; track: HifiTrack; source: HifiTrackSource };
 
-// 单曲循环在私人 FM 里也生效，和普通 <audio> 播放一致（#1225）。
+// 單曲迴圈在私人 FM 裡也生效，和普通 <audio> 播放一致（#1225）。
 const isLoopOne = () => useAudioSettingsStore.getState().loopMode === 'one';
 
-// 离结尾不到这么多秒的起点从头放：mpv 暂停着载入在结尾、再开播时会停在结尾，既不出声也不报放完。
+// 離結尾不到這麼多秒的起點從頭放：mpv 暫停著載入在結尾、再開播時會停在結尾，既不出聲也不報放完。
 const START_NEAR_END_SEC = 0.5;
 
-/** 歌曲自己记的时长（秒），没有时为 null。 */
+/** 歌曲自己記的時長（秒），沒有時為 null。 */
 export const songDurationSec = (durationMs: number | null | undefined): number | null => (
     typeof durationMs === 'number' && Number.isFinite(durationMs) && durationMs > 0 ? durationMs / 1000 : null
 );
 
 /**
- * 载入的起点：不是正数时从头；离已知时长的结尾不到 0.5 秒时也从头（放完之后恢复的、交给重建的窗口的那一首，起点就是时长），
- * 和 <audio> 放完之后再按播放一样。
+ * 載入的起點：不是正數時從頭；離已知時長的結尾不到 0.5 秒時也從頭（放完之後恢復的、交給重建的視窗的那一首，起點就是時長），
+ * 和 <audio> 放完之後再按播放一樣。
  */
 export const hifiLoadStartSec = (startSec: number, durationSec: number | null): number => {
     if (!Number.isFinite(startSec) || startSec <= 0) return 0;
@@ -44,10 +44,10 @@ export const hifiLoadStartSec = (startSec: number, durationSec: number | null): 
     return startSec;
 };
 
-// 被换下的曲目登记的文件：等下一次载入落定再撤，主进程换源那一下可能还在读旧的。
+// 被換下的曲目登記的檔案：等下一次載入落定再撤，主程序換源那一下可能還在讀舊的。
 const retiredSourceKeys = new Set<string>();
 
-/** 记下被换下的那一首登记的文件，等下一次载入落定（或延后）时再撤。 */
+/** 記下被換下的那一首登記的檔案，等下一次載入落定（或延後）時再撤。 */
 export const retireHifiSourceKey = (sourceKey: string) => {
     retiredSourceKeys.add(sourceKey);
 };
@@ -60,7 +60,7 @@ const unregisterRetiredSources = () => {
     retiredSourceKeys.clear();
 };
 
-/** 后台读源格式，读完时这一次起播还算数才写进 store。 */
+/** 後臺讀源格式，讀完時這一次起播還算數才寫進 store。 */
 export const loadSourceSpec = (attempt: number, source: HifiTrackSource) => {
     if (source.kind === 'navidrome') {
         useHifiTrackStore.setState({ sourceSpec: navidromeSourceSpec(source.carrier.navidromeData) });
@@ -71,7 +71,7 @@ export const loadSourceSpec = (attempt: number, source: HifiTrackSource) => {
     });
 };
 
-/** 交给主进程的源：本地文件只交 sourceKey 和文件信息（字节由主进程向渲染端拉），Navidrome 交带凭据的地址。 */
+/** 交給主程序的源：本地檔案只交 sourceKey 和檔案資訊（位元組由主程序向渲染端拉），Navidrome 交帶憑據的地址。 */
 export const toSourceRequest = (source: HifiTrackSource, localSourceKey: string | null): HifiSourceRequest => {
     if (source.kind === 'local') {
         return {
@@ -86,23 +86,23 @@ export const toSourceRequest = (source: HifiTrackSource, localSourceKey: string 
     return { kind: 'navidrome', url: source.streamUrl, fileName: suffix ? `${id}.${suffix}` : id };
 };
 
-// 延后着的那一次载入（见 BeginHifiTrackOptions.deferLoad）；新的起播或真正载入时清掉。
+// 延後著的那一次載入（見 BeginHifiTrackOptions.deferLoad）；新的起播或真正載入時清掉。
 let deferredJob: HifiLoadJob | null = null;
 
-/** 新的起播开始了：之前延后着的那次载入作废。 */
+/** 新的起播開始了：之前延後著的那次載入作廢。 */
 export const dropDeferredHifiLoad = () => {
     deferredJob = null;
 };
 
-// 刚从 Web 引擎换过来的那几秒，输出设备可能还没被放开（AudioContext 挂起后，系统要过一会儿才关掉那条输出流）：
-// 这段时间里载入报 DEVICE_BUSY 是暂时的，隔一会儿再试几次，再算失败。
+// 剛從 Web 引擎換過來的那幾秒，輸出裝置可能還沒被放開（AudioContext 掛起後，系統要過一會兒才關掉那條輸出流）：
+// 這段時間裡載入報 DEVICE_BUSY 是暫時的，隔一會兒再試幾次，再算失敗。
 const WEB_HANDOVER_WINDOW_MS = 6000;
 const BUSY_RETRY_COUNT = 3;
 const BUSY_RETRY_DELAY_MS = 1500;
-// 上一次从有 Web 源的 Web 路线换到 HiFi 的时刻。
+// 上一次從有 Web 源的 Web 路線換到 HiFi 的時刻。
 let webEngineLeftAt = Number.NEGATIVE_INFINITY;
 
-/** 起播从一条有 Web 源的 Web 路线换过来：从这一刻起算 DEVICE_BUSY 的重试窗口。 */
+/** 起播從一條有 Web 源的 Web 路線換過來：從這一刻起算 DEVICE_BUSY 的重試視窗。 */
 export const noteWebEngineLeft = () => {
     webEngineLeftAt = Date.now();
 };
@@ -114,8 +114,8 @@ const waitMs = (ms: number) => new Promise<void>((resolve) => {
 });
 
 /**
- * 把一次载入发给主进程，一律暂停着载入；刚离开 Web 引擎时的 DEVICE_BUSY 隔 1.5 秒再试，最多三次。结果按这次起播还算不算数
- * 写进 store：被顶替的什么都不写。
+ * 把一次載入發給主程序，一律暫停著載入；剛離開 Web 引擎時的 DEVICE_BUSY 隔 1.5 秒再試，最多三次。結果按這次起播還算不算數
+ * 寫進 store：被頂替的什麼都不寫。
  */
 export const runHifiLoad = async (job: HifiLoadJob, startSec: number): Promise<BeginHifiTrackOutcome> => {
     const { attempt, track, source } = job;
@@ -143,7 +143,7 @@ export const runHifiLoad = async (job: HifiLoadJob, startSec: number): Promise<B
     unregisterRetiredSources();
     if (result.ok) {
         useHifiTrackStore.setState({ loadState: 'ready', loadError: null });
-        // 载入结果里的状态和已推来的 seq 相同时不会再通知订阅者：这里补一次。
+        // 載入結果裡的狀態和已推來的 seq 相同時不會再通知訂閱者：這裡補一次。
         const engine = useHifiEngineStore.getState().engine;
         if (engine) applyHifiEngineState(engine);
         return 'ready';
@@ -152,16 +152,16 @@ export const runHifiLoad = async (job: HifiLoadJob, startSec: number): Promise<B
         useHifiTrackStore.setState({ loadState: 'idle' });
         return 'cancelled';
     }
-    // 设备忙到最后：记下这次载入，设备放开后按播放可以原样再载一次（retryBusyHifiTrack）。
+    // 裝置忙到最後：記下這次載入，裝置放開後按播放可以原樣再載一次（retryBusyHifiTrack）。
     busyJob = isDeviceBusy(result) ? job : null;
     useHifiTrackStore.setState({ loadState: 'failed', loadError: result.errorCode });
     return 'failed';
 };
 
-// 最后一次载入报 DEVICE_BUSY 的那一首：别的程序独占着设备，等它放开再载入。
+// 最後一次載入報 DEVICE_BUSY 的那一首：別的程式獨佔著裝置，等它放開再載入。
 let busyJob: HifiLoadJob | null = null;
 
-/** 当前曲目是不是停在“设备被别的程序占着”上，等按播放再载入。换了歌、重新起播过就不算。 */
+/** 當前曲目是不是停在“裝置被別的程式佔著”上，等按播放再載入。換了歌、重新起播過就不算。 */
 export const isHifiTrackWaitingForDevice = (trackKey: string | null | undefined): boolean => {
     const { current, loadState, loadError } = useHifiTrackStore.getState();
     return Boolean(busyJob && trackKey && current?.trackKey === trackKey && busyJob.track.trackKey === trackKey
@@ -169,8 +169,8 @@ export const isHifiTrackWaitingForDevice = (trackKey: string | null | undefined)
 };
 
 /**
- * 设备放开后再载一次停在 DEVICE_BUSY 上的当前曲目：从时钟现在的位置（失败时的位置，或之后跳到的位置）暂停着载入，
- * 开不开播归桥的自动播放。当前曲目没在等设备时什么都不做，返回 null。
+ * 裝置放開後再載一次停在 DEVICE_BUSY 上的當前曲目：從時鐘現在的位置（失敗時的位置，或之後跳到的位置）暫停著載入，
+ * 開不開播歸橋的自動播放。當前曲目沒在等裝置時什麼都不做，返回 null。
  */
 export const retryBusyHifiTrack = async (): Promise<BeginHifiTrackOutcome | null> => {
     const job = busyJob;
@@ -183,8 +183,8 @@ export const retryBusyHifiTrack = async (): Promise<BeginHifiTrackOutcome | null
 };
 
 /**
- * 摆好一首延后载入的曲目：时钟停在恢复的位置，时长先取歌曲自己的，store 标成 'deferred'。主进程里还占着设备的别的曲目
- * （上一个窗口留下、没接管成的，或停在结尾的）一并停掉：这首停着的恢复不该让设备继续被占着。
+ * 擺好一首延後載入的曲目：時鐘停在恢復的位置，時長先取歌曲自己的，store 標成 'deferred'。主程序裡還佔著裝置的別的曲目
+ * （上一個視窗留下、沒接管成的，或停在結尾的）一併停掉：這首停著的恢復不該讓裝置繼續被佔著。
  */
 export const deferHifiLoad = (job: HifiLoadJob, startSec: number, held: HifiEngineState | null) => {
     const durationSec = songDurationSec(job.track.song.durationMs);
@@ -193,14 +193,14 @@ export const deferHifiLoad = (job: HifiLoadJob, startSec: number, held: HifiEngi
     loadSourceSpec(job.attempt, job.source);
     unregisterRetiredSources();
     deferredJob = job;
-    // 'starting'、'loading' 也算：被这次恢复顶替的上一次载入还在主进程里跑，落定了一样会占着设备。
+    // 'starting'、'loading' 也算：被這次恢復頂替的上一次載入還在主程序裡跑，落定了一樣會佔著裝置。
     if (held && held.status !== 'idle' && held.status !== 'stopped') void hifiEngine.stop();
     console.info('[HiFi] restored paused, loading on the first play', { trackKey: job.track.trackKey, startSec });
 };
 
 /**
- * 发出延后着的那次载入：从时钟现在的位置（恢复的位置，或之后跳到的位置）暂停着载入；开不开播归桥的自动播放。
- * 当前曲目不是延后着的（已经在载入、换了歌、离开了路线）时什么都不做，返回 null。
+ * 發出延後著的那次載入：從時鐘現在的位置（恢復的位置，或之後跳到的位置）暫停著載入；開不開播歸橋的自動播放。
+ * 當前曲目不是延後著的（已經在載入、換了歌、離開了路線）時什麼都不做，返回 null。
  */
 export const loadDeferredHifiTrack = async (): Promise<BeginHifiTrackOutcome | null> => {
     const job = deferredJob;
@@ -208,7 +208,7 @@ export const loadDeferredHifiTrack = async (): Promise<BeginHifiTrackOutcome | n
     if (!job || loadState !== 'deferred' || current?.trackKey !== job.track.trackKey || !isCurrentHifiAttempt(job.attempt)) return null;
     deferredJob = null;
     useHifiTrackStore.setState({ loadState: 'loading' });
-    // 跳到结尾附近再按播放，也从头载入（见 hifiLoadStartSec）。
+    // 跳到結尾附近再按播放，也從頭載入（見 hifiLoadStartSec）。
     const startSec = hifiLoadStartSec(hifiPlaybackClock.read(), hifiPlaybackClock.state().durationSec);
     console.info('[HiFi] loading the restored track', { trackKey: job.track.trackKey, startSec });
     return runHifiLoad(job, startSec);

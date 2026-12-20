@@ -5,19 +5,19 @@ import type { BravaisItem } from './bravaisLayer';
 import type { BravaisFocusCardActions } from './BravaisFocusCardBody';
 
 // src/library/suites/bravais/BravaisTileQuickActions.tsx
-// 歌曲磁贴与聚焦卡右上角悬浮才出现的两颗按钮：加入速记簿、收藏到歌单（应用的歌单选择器，含「我喜欢」）。
-// 显隐只靠 CSS（磁贴 :hover / 键盘聚焦，bravaisCollection.css 的 .bravais-tile-quick），不为悬停多一次 React 渲染；
-// 能不能做由 surface 判定（canCollect / canSaveToPlaylist），一颗都没有就不画。点击不冒泡到磁贴（磁贴的点击是展开）。
-// 按钮与聚焦卡的「⋯」同一种（bravais-chrome-button：静止时只有图标，悬停才出现圆角框），不用深色圆底。
+// 歌曲磁貼與聚焦卡右上角懸浮才出現的兩顆按鈕：加入速記簿、收藏到歌單（應用的歌單選擇器，含「我喜歡」）。
+// 顯隱只靠 CSS（磁貼 :hover / 鍵盤聚焦，bravaisCollection.css 的 .bravais-tile-quick），不為懸停多一次 React 渲染；
+// 能不能做由 surface 判定（canCollect / canSaveToPlaylist），一顆都沒有就不畫。點選不冒泡到磁貼（磁貼的點選是展開）。
+// 按鈕與聚焦卡的「⋯」同一種（bravais-chrome-button：靜止時只有圖示，懸停才出現圓角框），不用深色圓底。
 
-/** 太小的磁贴（拼贴里的 1×1 碎片）不放：两颗按钮会把封面盖满。 */
+/** 太小的磁貼（拼貼裡的 1×1 碎片）不放：兩顆按鈕會把封面蓋滿。 */
 export const BRAVAIS_QUICK_ACTIONS_MIN_WIDTH = 120;
 
 type BravaisTileQuickActionsProps = {
     slotKey: string;
     item: BravaisItem;
     actions: Pick<BravaisFocusCardActions, 'canCollect' | 'collect' | 'canSaveToPlaylist' | 'saveToPlaylist'>;
-    /** 聚焦卡上：右上角已有「⋯」，排到它左边。 */
+    /** 聚焦卡上：右上角已有「⋯」，排到它左邊。 */
     beside?: 'more';
 };
 
@@ -45,7 +45,7 @@ const BravaisTileQuickActions: React.FC<BravaisTileQuickActionsProps> = ({ slotK
                     title={label}
                     onClick={(event: MouseEvent<HTMLButtonElement>) => {
                         event.stopPropagation();
-                        // 鼠标点的：焦点交还给墙（留在按钮上的话方向键、Enter 都归它，按钮也一直亮着）。
+                        // 滑鼠點的：焦點交還給牆（留在按鈕上的話方向鍵、Enter 都歸它，按鈕也一直亮著）。
                         if (event.detail > 0) event.currentTarget.blur();
                         run();
                     }}

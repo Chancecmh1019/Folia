@@ -45,7 +45,7 @@ describe('local song lyric resolution', () => {
     });
 
     it('a song marked as instrumental shows no lyrics unless local or embedded is picked explicitly', async () => {
-        // 「不使用在线数据」会把 lyricsSource 清回自动；标记仍然生效，同目录与内嵌歌词不会自己回来。
+        // 「不使用線上資料」會把 lyricsSource 清回自動；標記仍然生效，同目錄與內嵌歌詞不會自己回來。
         const marked = buildSong({ markedPureMusic: true, matchedIsPureMusic: true, matchedLyrics: undefined });
 
         expect(selectLocalSongLyricsSource(marked, 'local')).toBe('online');

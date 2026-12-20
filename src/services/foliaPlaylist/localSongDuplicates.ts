@@ -1,8 +1,8 @@
 import type { LocalSong } from '../../types';
 
 // src/services/foliaPlaylist/localSongDuplicates.ts
-// 同一个文件夹被导入两次时，曲库里同一个文件有两条记录。歌单里只留「重复导入组」里 canonical 的那一条，
-// 判断收藏和写入收藏都要先换算到它，否则写进去的 id 和读出来的对不上。
+// 同一個資料夾被匯入兩次時，曲庫裡同一個檔案有兩條記錄。歌單裡只留「重複匯入組」裡 canonical 的那一條，
+// 判斷收藏和寫入收藏都要先換算到它，否則寫進去的 id 和讀出來的對不上。
 
 const DUPLICATE_IMPORT_ROOT_SUFFIX = /\s\(\d+\)$/;
 
@@ -52,7 +52,7 @@ const isPreferredDuplicateImportCanonical = (candidate: LocalSong, current: Loca
     return candidate.id.localeCompare(current.id) < 0;
 };
 
-/** 重复导入组的键 → canonical 那条记录的 id。 */
+/** 重複匯入組的鍵 → canonical 那條記錄的 id。 */
 export const buildDuplicateImportCanonicalSongIds = (songs: Iterable<LocalSong>): Map<string, string> => {
     const canonicalSongs = new Map<string, LocalSong>();
 
@@ -71,7 +71,7 @@ export const buildDuplicateImportCanonicalSongIds = (songs: Iterable<LocalSong>)
     return new Map(Array.from(canonicalSongs.entries()).map(([duplicateKey, song]) => [duplicateKey, song.id]));
 };
 
-/** 不是 canonical 的那些记录的 id → 它的 canonical id（canonical 自己不在表里）。 */
+/** 不是 canonical 的那些記錄的 id → 它的 canonical id（canonical 自己不在表裡）。 */
 export const buildCanonicalLocalSongIdIndex = (songs: LocalSong[]): Map<string, string> => {
     const canonicalByDuplicateKey = buildDuplicateImportCanonicalSongIds(songs);
     const index = new Map<string, string>();

@@ -4,21 +4,21 @@ const diagnosticsChannel = require('diagnostics_channel');
 const { AsyncLocalStorage } = require('async_hooks');
 
 // electron/networkRecorder.cjs
-// 出站请求的连接层记录：内嵌后端经 Node 的 http/https（axios、ws）访问上游。diagnostics_channel 只看得到
-// 本线程的请求，所以每个线程各开一份：主进程里的记 QQ，音源模组自己开的工作线程里各有一份。
-// 这里订阅 Node 的 diagnostics_channel，按域名认出属于哪个 provider，记下每个请求的完整连接过程：
-// DNS 给了哪些地址、逐个尝试了哪些地址（Happy Eyeballs）、最后连上谁（v4 / v6）、TCP 与 TLS 各用了多久、
-// 失败在哪一步（dns / tcp / tls / 等响应）、Node 的错误码。上游 request 会把 err.code 吞掉，只剩一句 message，
-// 「连接被重置」到底发生在 TLS 握手还是请求发出之后、走的是不是 IPv6，只有这里看得到。
-// - 用 http.client.request.created（构造时发布）而不是 .start：后者在 socket 分配之后才发布，会错过 lookup / connect。
-// - 不给 request 挂 'response' / 'upgrade' / 'error' 监听：前两个会改变 Node 的默认处理（没人听时丢弃响应体 / 销毁
-//   socket），'error' 会吞掉本该抛出的错误；响应与错误改走 diagnostics_channel，只在 socket 上听无副作用的事件。
-// - run(tag, fn)：经 AsyncLocalStorage 给一段调用打标签，这段调用里发出的请求都带上它（网易登录请求记录据此对上号）。
+// 出站請求的連線層記錄：內嵌後端經 Node 的 http/https（axios、ws）訪問上游。diagnostics_channel 只看得到
+// 本執行緒的請求，所以每個執行緒各開一份：主程序裡的記 QQ，音源模組自己開的工作執行緒裡各有一份。
+// 這裡訂閱 Node 的 diagnostics_channel，按域名認出屬於哪個 provider，記下每個請求的完整連線過程：
+// DNS 給了哪些地址、逐個嘗試了哪些地址（Happy Eyeballs）、最後連上誰（v4 / v6）、TCP 與 TLS 各用了多久、
+// 失敗在哪一步（dns / tcp / tls / 等響應）、Node 的錯誤碼。上游 request 會把 err.code 吞掉，只剩一句 message，
+// 「連線被重置」到底發生在 TLS 握手還是請求發出之後、走的是不是 IPv6，只有這裡看得到。
+// - 用 http.client.request.created（構造時釋出）而不是 .start：後者在 socket 分配之後才釋出，會錯過 lookup / connect。
+// - 不給 request 掛 'response' / 'upgrade' / 'error' 監聽：前兩個會改變 Node 的預設處理（沒人聽時丟棄響應體 / 銷燬
+//   socket），'error' 會吞掉本該丟擲的錯誤；響應與錯誤改走 diagnostics_channel，只在 socket 上聽無副作用的事件。
+// - run(tag, fn)：經 AsyncLocalStorage 給一段呼叫打標籤，這段呼叫裡發出的請求都帶上它（網易登入請求記錄據此對上號）。
 
-// 每个 provider 各留最近这么多条：一个 provider 的日常请求（搜索、歌词）再多，也挤不掉另一个的记录。
+// 每個 provider 各留最近這麼多條：一個 provider 的日常請求（搜尋、歌詞）再多，也擠不掉另一個的記錄。
 const DEFAULT_MAX_ENTRIES = 60;
 
-// 只记登录与后端初始化会访问的上游域名；别的请求（歌词、封面等）不进记录。
+// 只記登入與後端初始化會訪問的上游域名；別的請求（歌詞、封面等）不進記錄。
 const DEFAULT_PROVIDER_HOSTS = {
   netease: ['163.com', '126.net', '163yun.com', 'netease.com'],
   qq: ['qq.com', 'tencentmusic.com'],
@@ -26,7 +26,7 @@ const DEFAULT_PROVIDER_HOSTS = {
 
 const hostMatches = (host, domain) => host === domain || host.endsWith(`.${domain}`);
 
-// 订阅者与 socket 监听里的异常会被 Node 转抛成主进程的未捕获异常：记录失败只能丢掉这一条，不能牵连请求本身。
+// 訂閱者與 socket 監聽裡的異常會被 Node 轉拋成主程序的未捕獲異常：記錄失敗只能丟掉這一條，不能牽連請求本身。
 const guarded = (fn) => (...args) => {
   try {
     fn(...args);
@@ -35,7 +35,7 @@ const guarded = (fn) => (...args) => {
   }
 };
 
-// 按域名认 provider；不认识的域名返回 null（不记）。
+// 按域名認 provider；不認識的域名返回 null（不記）。
 const createHostClassifier = (providerHosts) => (host) => {
   const normalized = String(host || '').toLowerCase().replace(/\.$/, '');
   if (!normalized) return null;
@@ -56,7 +56,7 @@ const describeSocketError = (error) => ({
   message: error instanceof Error ? error.message : String(error ?? ''),
 });
 
-// 错误发生时请求走到了哪一步：没连上之前看有没有 DNS 结果；连上之后看 TLS 握手完没完、响应来没来。
+// 錯誤發生時請求走到了哪一步：沒連上之前看有沒有 DNS 結果；連上之後看 TLS 握手完沒完、響應來沒來。
 const errorPhaseOf = (entry) => {
   if (entry.status !== null) return 'response';
   if (entry.tlsMs !== null) return 'request';
@@ -66,8 +66,8 @@ const errorPhaseOf = (entry) => {
 };
 
 /**
- * 创建连接层记录器。start() 之后开始订阅，stop() 取消订阅；snapshot(providerId) 给诊断报告，
- * entriesForTag(tag) 给按标签对号的调用方（网易登录请求记录）。
+ * 建立連線層記錄器。start() 之後開始訂閱，stop() 取消訂閱；snapshot(providerId) 給診斷報告，
+ * entriesForTag(tag) 給按標籤對號的呼叫方（網易登入請求記錄）。
  */
 function createNetworkRecorder({
   providerHosts = DEFAULT_PROVIDER_HOSTS,
@@ -92,7 +92,7 @@ function createNetworkRecorder({
 
   const watchSocket = (entry, socket, startedAt) => {
     entry.reusedSocket = Boolean(entry.request?.reusedSocket);
-    // 复用的连接不会再有 lookup / connect：远端地址直接从 socket 上读。
+    // 複用的連線不會再有 lookup / connect：遠端地址直接從 socket 上讀。
     if (entry.reusedSocket || (!socket.connecting && socket.remoteAddress)) {
       entry.remote = { address: socket.remoteAddress || null, family: familyOf(socket.remoteFamily) };
       return;
@@ -140,7 +140,7 @@ function createNetworkRecorder({
       tag: tags.getStore() ?? null,
       method: request.method || 'GET',
       host: String(host).toLowerCase(),
-      // query 只会让一行变得很长（QQ 的 ptlogin 链接带一长串参数），路径足够认出是哪个接口。
+      // query 只會讓一行變得很長（QQ 的 ptlogin 連結帶一長串引數），路徑足夠認出是哪個介面。
       path: rawPath.split('?')[0] || '/',
       secure: request.protocol === 'https:' || request.agent?.protocol === 'https:',
       dns: [],
@@ -163,7 +163,7 @@ function createNetworkRecorder({
     request.once('close', guarded(() => {
       entry.totalMs = now() - startedAt;
       if (entry.settled === 'pending') entry.settled = entry.status !== null ? 'response' : 'closed';
-      // 结算后不再持有 request，记录只剩可序列化的字段。
+      // 結算後不再持有 request，記錄只剩可序列化的欄位。
       entry.request = null;
     }));
   });
@@ -211,7 +211,7 @@ function createNetworkRecorder({
   return {
     start,
     stop,
-    /** 在标签下运行 fn：fn 里（含其后的异步续体）发出的请求都带这个标签。 */
+    /** 在標籤下執行 fn：fn 裡（含其後的非同步續體）發出的請求都帶這個標籤。 */
     run: (tag, fn) => tags.run(tag, fn),
     entriesForTag: (tag) => allEntries().filter(entry => entry.tag === tag).sort((a, b) => a.id - b.id).map(toPlain),
     snapshot: (providerId) => (entriesByProvider.get(providerId) ?? []).map(toPlain),

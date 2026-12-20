@@ -33,14 +33,14 @@ import { useBravaisHomeAccount } from './useBravaisHomeAccount';
 import { quickPriority } from './bravaisSeamQuickCells';
 
 // src/library/suites/bravais/BravaisHomeSources.tsx
-// bravais 首页三个来源的墙（设计稿 §10.5）：在线（账户歌单 / 电台 / 收藏专辑）、本地（文件夹 / 专辑 / 歌手
-// 三行是缝里的二级切换）、Navidrome（五个 section）。与 TUI 的 LibraryTuiHomeLists 同一个结构：每个来源只在显示时
-// 挂载（Navidrome 概览、本地文件夹树都是进页签时 ensure），数据、section、动作与打开都来自 Library Core 的首页模型与
-// 首页资源；每个来源把自己的列表交给首页 surface 句柄（useLibraryHomeListRegistration），行为探针读它。
-// 墙本身（目录会话、批量、隐藏、层描述）是 BravaisHomeDirectory。私人 FM 卡直接播放（openOnlineCard 判定），不进新层。
-// 特殊集合的直达入口：在线页签看当前页签自己的卡（我喜欢的音乐、云盘在歌单页签，私人 FM、每日推荐在电台页签——电台数据
-// 只在电台页签读，别的页签不为入口多发请求）；本地看文件夹那一行（全部歌曲），Navidrome 看歌单 section
-// （随机、收藏），都不限当前 section。
+// bravais 首頁三個來源的牆（設計稿 §10.5）：線上（賬戶歌單 / 電臺 / 收藏專輯）、本地（資料夾 / 專輯 / 歌手
+// 三行是縫裡的二級切換）、Navidrome（五個 section）。與 TUI 的 LibraryTuiHomeLists 同一個結構：每個來源只在顯示時
+// 掛載（Navidrome 概覽、本地資料夾樹都是進頁籤時 ensure），資料、section、動作與開啟都來自 Library Core 的首頁模型與
+// 首頁資源；每個來源把自己的列表交給首頁 surface 控制程式碼（useLibraryHomeListRegistration），行為探針讀它。
+// 牆本身（目錄會話、批次、隱藏、層描述）是 BravaisHomeDirectory。私人 FM 卡直接播放（openOnlineCard 判定），不進新層。
+// 特殊集合的直達入口：線上頁籤看當前頁籤自己的卡（我喜歡的音樂、雲盤在歌單頁籤，私人 FM、每日推薦在電臺頁籤——電臺資料
+// 只在電臺頁籤讀，別的頁籤不為入口多發請求）；本地看資料夾那一行（全部歌曲），Navidrome 看歌單 section
+// （隨機、收藏），都不限當前 section。
 
 type BravaisHomeSourceCommonProps = {
     chrome: BravaisHomeChrome;
@@ -52,7 +52,7 @@ type BravaisHomeSourceCommonProps = {
     onOpenGridView: (collection: LibraryCollectionDescriptor) => void;
 };
 
-/** 本地动作在工具格里的图标（方案 C：导入文件夹、刷新、导入歌单文件直接成格，BravaisSeamHomeTools）。 */
+/** 本地動作在工具格里的圖示（方案 C：匯入資料夾、重新整理、匯入歌單檔案直接成格，BravaisSeamHomeTools）。 */
 const LOCAL_ACTION_ICONS: Record<string, LucideIcon> = {
     'import-folder': FolderPlus,
     'refresh-folders': RefreshCw,
@@ -67,7 +67,7 @@ export const BravaisHomeOnline: React.FC<BravaisHomeSourceCommonProps & {
     tab: LibraryHomeTabKey;
     online: LibraryHomeOnlineSource;
     list: LibraryHomeOnlineList;
-    /** B10：账户 controller（窄缝里的平台切换与登出）。 */
+    /** B10：賬戶 controller（窄縫裡的平臺切換與登出）。 */
     account: LibraryAccountController;
 }> = ({ tab, online, list, account: accountController, homeActions, onOpenGridView, ...common }) => {
     const { t } = useTranslation();
@@ -87,20 +87,20 @@ export const BravaisHomeOnline: React.FC<BravaisHomeSourceCommonProps & {
         setSection: () => false,
         runAction: () => false,
     });
-    // 未登录 / 无账户 / 解析中：墙空着，缝里说原因（平台切换与登录在 B10 的账户位里）。
-    // fb3（用户实测）：未登录时不再显示「先搜几首喜欢的歌试试看」（grid / TUI 仍用 home.guestTitle），缝里只有
-    // 「连接在线平台」入口；登录过期仍要说。
+    // 未登入 / 無賬戶 / 解析中：牆空著，縫裡說原因（平臺切換與登入在 B10 的賬戶位裡）。
+    // fb3（使用者實測）：未登入時不再顯示「先搜幾首喜歡的歌試試看」（grid / TUI 仍用 home.guestTitle），縫裡只有
+    // 「連線線上平臺」入口；登入過期仍要說。
     const emptyMessage = online.accountView === 'guest'
         ? (online.needsRelogin ? t('status.loginExpired') : undefined)
         : online.accountView === 'resolving' ? t('home.loadingLibrary') : list.emptyMessage;
-    // 未登录时墙不再整面空白：墙面上写一段背景说明（连接在线平台，或者去本地页签导入文件夹）。
+    // 未登入時牆不再整面空白：牆面上寫一段背景說明（連線線上平臺，或者去本地頁籤匯入資料夾）。
     const localTab = availableLocalTabLabel(common.chrome.tabs);
     const { accountView, needsRelogin, providerLabel } = online;
     const wallHint = useMemo(
         () => onlineWallHint({ accountView, needsRelogin, providerLabel }, localTab, t),
         [accountView, localTab, needsRelogin, providerLabel, t],
     );
-    // B10：账户位里的平台切换（account-select / account-logout）。
+    // B10：賬戶位裡的平臺切換（account-select / account-logout）。
     const account = useBravaisHomeAccount(accountController, online);
     const latest = useRef({ homeActions, providerId: online.providerId, onOpenGridView });
     latest.current = { homeActions, providerId: online.providerId, onOpenGridView };
@@ -159,7 +159,7 @@ export const BravaisHomeLocal: React.FC<BravaisHomeSourceCommonProps & {
     const runActionRef = useRef(runAction);
     runActionRef.current = runAction;
     const isEmptyLibrary = directoryTrees.loaded && localSongs.length === 0 && directoryTrees.trees.length === 0;
-    // 空曲库时墙面上写一段背景说明（从缝的「⋯」导入文件夹）。
+    // 空曲庫時牆面上寫一段背景說明（從縫的「⋯」匯入資料夾）。
     const canImportFolder = localActions.some(action => action.id === 'import-folder');
     const wallHint = useMemo(() => (isEmptyLibrary ? localWallHint(canImportFolder, t) : undefined), [canImportFolder, isEmptyLibrary, t]);
 
@@ -190,8 +190,8 @@ export const BravaisHomeLocal: React.FC<BravaisHomeSourceCommonProps & {
         },
     });
 
-    // 缝：三行是二级切换（整面翻牌，不换层）；导入文件夹、刷新带图标与优先级，在工具格的本页一组里直接成格
-    // （方案 C，BravaisSeamHomeTools），放不下的进「⋯」。
+    // 縫：三行是二級切換（整面翻牌，不換層）；匯入資料夾、重新整理帶圖示與優先順序，在工具格的本頁一組裡直接成格
+    // （方案 C，BravaisSeamHomeTools），放不下的進「⋯」。
     const sections = useMemo(() => local.sections.map(section => ({
         key: section.key,
         label: section.label,
@@ -212,7 +212,7 @@ export const BravaisHomeLocal: React.FC<BravaisHomeSourceCommonProps & {
         priority: quickPriority(`home-${action.id}`),
         busy: action.pending,
         run: () => runActionRef.current(action.id),
-    // localActions 每次渲染都是新数组：按内容比较。
+    // localActions 每次渲染都是新陣列：按內容比較。
     // eslint-disable-next-line react-hooks/exhaustive-deps
     })), [menuKey, t]);
     const latest = useRef({ homeActions, onOpenGridView });
@@ -220,7 +220,7 @@ export const BravaisHomeLocal: React.FC<BravaisHomeSourceCommonProps & {
     const onOpen = useMemo(() => (card: { raw?: unknown }) => {
         latest.current.homeActions.openLocalGroup(card.raw as LocalLibraryGroup, latest.current.onOpenGridView);
     }, []);
-    // 直达入口（全部歌曲）不限当前 section：文件夹那一行的卡片。「我喜欢」在 Folia 组。
+    // 直達入口（全部歌曲）不限當前 section：資料夾那一行的卡片。「我喜歡」在 Folia 組。
     const shortcutCards = useMemo(
         () => local.sections.filter(entry => entry.key === 'folders').flatMap(entry => entry.cards),
         [local.sections],
@@ -303,7 +303,7 @@ export const BravaisHomeNavidrome: React.FC<BravaisHomeSourceCommonProps & {
         const { navidrome: current, homeActions: actionsController, onOpenGridView: open } = latest.current;
         actionsController.openNavidromeCard(card, resolveNavidromeCollectionType(current.section, card.id), open);
     }, []);
-    // 直达入口（随机、收藏）在歌单 section 里：不经墙打开时按那张卡自己的 section 定集合类型（与在歌单墙上点它一样）。
+    // 直達入口（隨機、收藏）在歌單 section 裡：不經牆開啟時按那張卡自己的 section 定集合型別（與在歌單牆上點它一樣）。
     const openShortcut = useMemo(() => (card: Parameters<LibraryHomeActionsController['openNavidromeCard']>[0]) => {
         const { homeActions: actionsController, onOpenGridView: open } = latest.current;
         actionsController.openNavidromeCard(card, resolveNavidromeCollectionType('playlists', card.id), open);

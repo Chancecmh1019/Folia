@@ -4,21 +4,21 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 // dev/sources/dependencies.mjs
-// 一个音源模组的 npm 依赖怎么进构建产物（Folium 2.0 方案 §6.2 的依赖表）。每个依赖的做法由音源自己的
-// package.json 声明，脚本里不写平台 id：
+// 一個音源模組的 npm 依賴怎麼進建置產物（Folium 2.0 方案 §6.2 的依賴表）。每個依賴的做法由音源自己的
+// package.json 宣告，腳本里不寫平臺 id：
 //
-//   "dependencies": { "<包>": "<版本>" },                 // 版本照 UPSTREAMS 的规矩钉死；file: 指本地目录
-//   "folia": { "dependencies": { "<包>": "asar" } }       // 不写的是 bundle
+//   "dependencies": { "<包>": "<版本>" },                 // 版本照 UPSTREAMS 的規矩釘死；file: 指本地目錄
+//   "folia": { "dependencies": { "<包>": "asar" } }       // 不寫的是 bundle
 //
-//   bundle  打进入口的 bundle（index.cjs、worker 或 client.mjs）
-//   asar    生产依赖闭包装进模组目录里的 deps.<指纹>.asar，main / worker 入口用 createRequire 取；
-//           给依赖真实文件布局的上游库（改 require.cache、扫 module/ 目录、按包内路径挂钩子）
-//   vendor  ESM-only 的包，一起打成一个 vendor.<指纹>.mjs，main / worker 入口 require 它（Node 的 require(esm)）
-//   native  原生件，不打包：留在应用里，经 api.native.load(name) / api.native.path(name) 引用；
-//           源码 import 它就是构建错误
+//   bundle  打進入口的 bundle（index.cjs、worker 或 client.mjs）
+//   asar    生產依賴閉包裝進模組目錄裡的 deps.<指紋>.asar，main / worker 入口用 createRequire 取；
+//           給依賴真實檔案佈局的上游庫（改 require.cache、掃 module/ 目錄、按包內路徑掛鉤子）
+//   vendor  ESM-only 的包，一起打成一個 vendor.<指紋>.mjs，main / worker 入口 require 它（Node 的 require(esm)）
+//   native  原生件，不打包：留在應用裡，經 api.native.load(name) / api.native.path(name) 引用；
+//           原始碼 import 它就是建置錯誤
 //
-// 归档名带内容指纹：Electron 按路径把 .asar 的文件表缓存到进程结束，原地换内容会读到旧的表（方案 §13），
-// 所以内容变了文件名就跟着变。
+// 歸檔名帶內容指紋：Electron 按路徑把 .asar 的檔案表快取到程序結束，原地換內容會讀到舊的表（方案 §13），
+// 所以內容變了檔名就跟著變。
 
 export const DEPENDENCY_MODES = Object.freeze(['bundle', 'asar', 'vendor', 'native']);
 
@@ -31,7 +31,7 @@ export const packageNameOf = (specifier) => {
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 
 /**
- * 读音源目录的 package.json，得出每个依赖的做法。错误一律抛出，带上是哪个包、怎么改。
+ * 讀音源目錄的 package.json，得出每個依賴的做法。錯誤一律丟擲，帶上是哪個包、怎麼改。
  * @returns {{ pkg: object, specs: Map<string, string>, modes: Map<string, string>, workers: Record<string, string> }}
  */
 export const readSourcePackage = (sourceDir) => {
@@ -64,7 +64,7 @@ export const readSourcePackage = (sourceDir) => {
         if (typeof entry !== 'string' || !fs.existsSync(path.join(sourceDir, entry))) {
             throw new Error(`${file}: worker "${name}" 的入口 ${entry} 不存在`);
         }
-        // worker 的入口是音源自己的代码：在音源目录里面（不能指到宿主或别的音源去）。
+        // worker 的入口是音源自己的程式碼：在音源目錄裡面（不能指到宿主或別的音源去）。
         const relative = path.relative(sourceDir, path.resolve(sourceDir, entry));
         if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative)) {
             throw new Error(`${file}: worker "${name}" 的入口 ${entry} 不在音源目录里`);
@@ -73,7 +73,7 @@ export const readSourcePackage = (sourceDir) => {
     return { pkg, specs, modes, workers };
 };
 
-/** 从 `fromDir` 往上找 node_modules/<name>（Node 的查找顺序），找不到回 null。 */
+/** 從 `fromDir` 往上找 node_modules/<name>（Node 的查詢順序），找不到回 null。 */
 const findInNodeModules = (name, fromDir) => {
     let dir = fromDir;
     for (;;) {
@@ -86,8 +86,8 @@ const findInNodeModules = (name, fromDir) => {
 };
 
 /**
- * 包 `name` 在磁盘上的目录：版本写成 `file:<路径>` 的是相对 `ownerDir`（写这一行的 package.json 所在目录）的
- * 本地目录；其余按 Node 的规矩从 `ownerDir` 往上找。
+ * 包 `name` 在磁碟上的目錄：版本寫成 `file:<路徑>` 的是相對 `ownerDir`（寫這一行的 package.json 所在目錄）的
+ * 本地目錄；其餘按 Node 的規矩從 `ownerDir` 往上找。
  */
 export const locatePackage = (name, spec, ownerDir) => {
     if (typeof spec === 'string' && spec.startsWith('file:')) {
@@ -101,7 +101,7 @@ export const locatePackage = (name, spec, ownerDir) => {
 };
 
 /**
- * 钉死的版本要和装着的一致（UPSTREAMS.md：平台用的库钉死版本）。`file:` 和写成范围的不核对。
+ * 釘死的版本要和裝著的一致（UPSTREAMS.md：平臺用的庫釘死版本）。`file:` 和寫成範圍的不核對。
  */
 export const checkPinnedVersion = (name, spec, dir) => {
     if (typeof spec !== 'string' || !/^\d+\.\d+\.\d+([-+].*)?$/.test(spec)) return;
@@ -112,8 +112,8 @@ export const checkPinnedVersion = (name, spec, dir) => {
 };
 
 /*
- * 包目录在归档里的位置：npm 装的包保留它在 node_modules 里的相对路径（嵌套的 node_modules/a/node_modules/b 原样留着，
- * 这样同名不同版本各在各的位置）；本地目录（file:）的包放在 node_modules/<名字>。
+ * 包目錄在歸檔裡的位置：npm 裝的包保留它在 node_modules 裡的相對路徑（巢狀的 node_modules/a/node_modules/b 原樣留著，
+ * 這樣同名不同版本各在各的位置）；本地目錄（file:）的包放在 node_modules/<名字>。
  */
 const stagePathOf = (name, dir) => {
     const segments = dir.split(path.sep);
@@ -123,9 +123,9 @@ const stagePathOf = (name, dir) => {
 };
 
 /**
- * `roots`（asar 做法的包名）的生产依赖闭包：dependencies、optionalDependencies（装着的才算）、
- * peerDependencies（装着的才算）。
- * @returns {Map<string, { name: string, dir: string, version: string }>} 归档里的位置 → 包
+ * `roots`（asar 做法的包名）的生產依賴閉包：dependencies、optionalDependencies（裝著的才算）、
+ * peerDependencies（裝著的才算）。
+ * @returns {Map<string, { name: string, dir: string, version: string }>} 歸檔裡的位置 → 包
  */
 export const dependencyClosure = (roots, specs, sourceDir) => {
     const closure = new Map();
@@ -153,7 +153,7 @@ export const dependencyClosure = (roots, specs, sourceDir) => {
     return closure;
 };
 
-/** 包目录里要进归档的文件（相对路径，排好序）：嵌套的 node_modules 另算，.git 不要。 */
+/** 包目錄裡要進歸檔的檔案（相對路徑，排好序）：巢狀的 node_modules 另算，.git 不要。 */
 const packageFiles = (dir) => {
     const found = [];
     const walk = (relative) => {
@@ -170,8 +170,8 @@ const packageFiles = (dir) => {
 };
 
 /**
- * 闭包里每个文件：归档里的路径与源文件。原生件（.node）进不了归档（Electron 加载不了 asar 里的 .node），
- * 遇到就报错，让音源把那个包声明成 native。
+ * 閉包裡每個檔案：歸檔裡的路徑與原始檔。原生件（.node）進不了歸檔（Electron 載入不了 asar 裡的 .node），
+ * 遇到就報錯，讓音源把那個包宣告成 native。
  */
 export const closureFiles = (closure) => {
     const files = [];
@@ -186,7 +186,7 @@ export const closureFiles = (closure) => {
     return files;
 };
 
-/** 闭包内容的指纹：每个文件的归档路径和内容。前 16 位十六进制进文件名。 */
+/** 閉包內容的指紋：每個檔案的歸檔路徑和內容。前 16 位十六進位制進檔名。 */
 export const closureFingerprint = (files) => {
     const hash = crypto.createHash('sha256');
     for (const file of files) {
@@ -198,8 +198,8 @@ export const closureFingerprint = (files) => {
 };
 
 /*
- * 闭包的结构：每个包的位置、版本、目录；不在 node_modules 里的本地包（file:）再加上每个文件的大小与修改时间，
- * 它们常常改内容不改版本。watch 时结构没变就不重算内容指纹、不重打归档。
+ * 閉包的結構：每個包的位置、版本、目錄；不在 node_modules 裡的本地包（file:）再加上每個檔案的大小與修改時間，
+ * 它們常常改內容不改版本。watch 時結構沒變就不重算內容指紋、不重打歸檔。
  */
 export const closureShape = (closure) => JSON.stringify([...closure.entries()].map(([stagePath, entry]) => [
     stagePath, entry.version, entry.dir,
@@ -212,7 +212,7 @@ export const closureShape = (closure) => JSON.stringify([...closure.entries()].m
 const requireHere = createRequire(import.meta.url);
 
 /**
- * 把 `files` 打成 `archive`（@electron/asar）。先摆进系统临时目录里的一个新目录，打完删掉它（只删自己建的这个）。
+ * 把 `files` 打成 `archive`（@electron/asar）。先擺進系統臨時目錄裡的一個新目錄，打完刪掉它（只刪自己建的這個）。
  */
 export const packArchive = async (files, archive) => {
     const asar = requireHere('@electron/asar');
@@ -230,9 +230,9 @@ export const packArchive = async (files, archive) => {
 };
 
 /**
- * 读一个包的入口：exports 里有这个子路径（`./<子路径>`，或者没有子路径时的 `.`）就按 `conditions` 挑；没有子路径时
- * 再看 main、index.js；exports 里没有的子路径直接拼。给 file: 包和 vendor 文件的入口用（`googlevideo/sabr-stream`
- * 这样的子路径只写在 exports 里）。
+ * 讀一個包的入口：exports 裡有這個子路徑（`./<子路徑>`，或者沒有子路徑時的 `.`）就按 `conditions` 挑；沒有子路徑時
+ * 再看 main、index.js；exports 裡沒有的子路徑直接拼。給 file: 包和 vendor 檔案的入口用（`googlevideo/sabr-stream`
+ * 這樣的子路徑只寫在 exports 裡）。
  */
 export const packageEntry = (dir, subpath, conditions) => {
     const pkg = readJson(path.join(dir, 'package.json'));

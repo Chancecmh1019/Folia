@@ -2,19 +2,19 @@ import { SIDE_PANEL_ANCHORS } from './sidePanelShared';
 import type { PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/panel/sidePanel.target.ts
-// 右侧展开的控制面板，整块。
+// 右側展開的控制面板，整塊。
 //
-// 和 panel-slide 的分工：那个目标讲的是「那颗按钮还能往左滑」，这里讲的是「按钮按开之后
-// 这块面板是怎么搭的」。两件事的入口是同一颗按钮，但学的是不同的东西。
+// 和 panel-slide 的分工：那個目標講的是「那顆按鈕還能往左滑」，這裡講的是「按鈕按開之後
+// 這塊面板是怎麼搭的」。兩件事的入口是同一顆按鈕，但學的是不同的東西。
 //
-// 这个目标只回答结构问题：面板分几段、怎么换页。封面下面那一行按钮和几个标签页各有
-// 自己的目标 —— 悬停在哪儿就讲哪儿，不必先看完整块面板的六章才轮到你要问的那一页。
+// 這個目標只回答結構問題：面板分幾段、怎麼換頁。封面下面那一行按鈕和幾個標籤頁各有
+// 自己的目標 —— 懸停在哪兒就講哪兒，不必先看完整塊面板的六章才輪到您要問的那一頁。
 //
-// 几何来自 sidePanel.geometry，和 sidePanel.surface.tsx 画的是同一组数。
+// 幾何來自 sidePanel.geometry，和 sidePanel.surface.tsx 畫的是同一組數。
 
 const anchors = SIDE_PANEL_ANCHORS;
 
-/** 第一章：面板从上到下是这首歌、当前这一页的内容、最底下一排标签。 */
+/** 第一章：面板從上到下是這首歌、當前這一頁的內容、最底下一排標籤。 */
 const structure: PonderSceneScript = {
     id: 'side-panel-structure',
     titleKey: 'ponder.scenes.sidePanelStructure',
@@ -37,7 +37,7 @@ const structure: PonderSceneScript = {
         },
         { kind: 'pause', id: 'readTabs' },
 
-        // 换到控制页：顶上那首歌收成一行，中间才有这一页的内容。
+        // 換到控制頁：頂上那首歌收成一行，中間才有這一頁的內容。
         { kind: 'highlight', id: 'dimTabs', anchor: 'tabs', intensity: [0.85, 0], durationMs: 400, keyframe: true },
         { kind: 'surfaceState', id: 'toControls', anchor: 'panel', state: 'controls-tab', durationMs: 460, withPrevious: true },
         { kind: 'highlight', id: 'markHeader', anchor: 'header', intensity: [0, 0.7], durationMs: 420 },
@@ -51,7 +51,7 @@ const structure: PonderSceneScript = {
     ],
 };
 
-/** 第二章：Tab 键在标签页之间循环，不必去点那一排小格子。从封面页往后一格是来源那一页。 */
+/** 第二章：Tab 鍵在標籤頁之間迴圈，不必去點那一排小格子。從封面頁往後一格是來源那一頁。 */
 const cycleTabs: PonderSceneScript = {
     id: 'side-panel-tabs',
     titleKey: 'ponder.scenes.sidePanelTabs',

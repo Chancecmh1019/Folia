@@ -1,8 +1,8 @@
 import readline from 'node:readline';
 
 // packages/coven/test/aeolian/fixtures/fakeAcpAgent.mjs
-// 假的 ACP 代理（stdio 上一行一个 JSON-RPC）：列出两个模型（默认旧版 models，FAKE_ACP_OPTIONS=config 时用 configOptions 带思考档位），收到提示后先请求两次权限（一次读工作区里的文件、
-// 一次写工作区外的文件），把客户端的答复写进回复里，再分两段发出一个 JSON。FAKE_ACP_MODE=crash 时收到提示就退出。
+// 假的 ACP 代理（stdio 上一行一個 JSON-RPC）：列出兩個模型（預設舊版 models，FAKE_ACP_OPTIONS=config 時用 configOptions 帶思考檔位），收到提示後先請求兩次許可權（一次讀工作區裡的檔案、
+// 一次寫工作區外的檔案），把客戶端的答覆寫進回覆裡，再分兩段發出一個 JSON。FAKE_ACP_MODE=crash 時收到提示就退出。
 
 const send = message => process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`);
 let nextId = 1000;
@@ -39,7 +39,7 @@ lines.on('line', async (line) => {
         send({ id: message.id, result: {} });
     } else if (message.method === 'session/prompt') {
         if (process.env.FAKE_ACP_MODE === 'crash') process.exit(3);
-        // silent：第一轮什么也不说就结束（像 agy 工具被拒后那样），之后的轮次回显收到的追问
+        // silent：第一輪什麼也不說就結束（像 agy 工具被拒後那樣），之後的輪次回顯收到的追問
         state.turns = (state.turns ?? 0) + 1;
         if (process.env.FAKE_ACP_MODE === 'silent') {
             if (state.turns === 1) {
@@ -51,7 +51,7 @@ lines.on('line', async (line) => {
             return;
         }
         const options = [{ optionId: 'yes', name: 'Allow', kind: 'allow_once' }, { optionId: 'no', name: 'Reject', kind: 'reject_once' }];
-        // tools：像 claude-agent-acp 那样先发只有标题的 tool_call，参数在之后的 tool_call_update 里；有的自己放行、不来要权限
+        // tools：像 claude-agent-acp 那樣先發只有標題的 tool_call，引數在之後的 tool_call_update 裡；有的自己放行、不來要許可權
         if (process.env.FAKE_ACP_MODE === 'tools') {
             const update = fields => send({ method: 'session/update', params: { sessionId: 's1', update: fields } });
             update({ sessionUpdate: 'tool_call', toolCallId: 'a', title: 'Terminal', kind: 'execute', status: 'pending', rawInput: {} });

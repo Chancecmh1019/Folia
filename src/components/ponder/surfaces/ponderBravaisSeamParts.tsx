@@ -10,31 +10,31 @@ import {
 } from './ponderBravaisSeamGeometry';
 
 // src/components/ponder/surfaces/ponderBravaisSeamParts.tsx
-// bravais 信息条教程的合成界面零件：两半面墙、缝的纸、竖排「字」、缝里的图标按钮。
+// bravais 資訊條教程的合成介面零件：兩半面牆、縫的紙、豎排「字」、縫裡的圖示按鈕。
 //
-// 不 import bravais 自己的组件或 CSS：components 层不反向依赖 library/suites（分层边界），
-// 而且教程画的是轮廓不是业务状态。竖排文字画成一列小方块 —— 换语言也成立，
-// 又比一根竖条更像「一个字一个字竖着写」，这正是这条缝在排版上最认得出的地方。
+// 不 import bravais 自己的元件或 CSS：components 層不反向依賴 library/suites（分層邊界），
+// 而且教程畫的是輪廓不是業務狀態。豎排文字畫成一列小方塊 —— 換語言也成立，
+// 又比一根豎條更像「一個字一個字豎著寫」，這正是這條縫在排版上最認得出的地方。
 
 export type BravaisSeamColors = { accent: string; line: string; outline: string };
 
-/** 缝的纸色：比墙底浅一档的深色纸，带外阴影 —— 真实缝比墙面高出一层。 */
+/** 縫的紙色：比牆底淺一檔的深色紙，帶外陰影 —— 真實縫比牆面高出一層。 */
 export const BRAVAIS_SEAM_PAPER = 'rgba(32,32,36,0.98)';
-/** 缝里的墨色：竖排的「字」用它，比占位条亮得多 —— 页签和标题在真实界面里是读得清的字，不是底纹。 */
+/** 縫裡的墨色：豎排的「字」用它，比佔位條亮得多 —— 頁籤和標題在真實介面裡是讀得清的字，不是底紋。 */
 export const BRAVAIS_SEAM_INK = 'rgba(244,244,245,0.82)';
-/** 浮在缝上的菜单 / 平台列表：不透明，比纸再亮一点。 */
+/** 浮在縫上的選單 / 平臺列表：不透明，比紙再亮一點。 */
 export const BRAVAIS_SEAM_POPUP = 'rgba(44,44,50,1)';
 
 /**
- * 竖排的一串字：count 个小方块，size 是每个方块相对容器宽度的比例（或固定 px）。
- * 百分比的 size 时自己撑满容器的宽度：按内容收缩的话百分比无处可依，方块会缩成 0。
+ * 豎排的一串字：count 個小方塊，size 是每個方塊相對容器寬度的比例（或固定 px）。
+ * 百分比的 size 時自己撐滿容器的寬度：按內容收縮的話百分比無處可依，方塊會縮成 0。
  */
 export const VerticalGlyphs: React.FC<{
     count: number;
     size: string;
     color: string;
     opacity?: number;
-    /** 方块之间的间距。用 px：容器高度按内容定，百分比的间距会算成 0。 */
+    /** 方塊之間的間距。用 px：容器高度按內容定，百分比的間距會算成 0。 */
     gap?: string;
     className?: string;
 }> = ({ count, size, color, opacity = 0.85, gap = '3px', className = '' }) => (
@@ -45,7 +45,7 @@ export const VerticalGlyphs: React.FC<{
     </span>
 );
 
-/** 横排的一串字（「书库」、面包屑里的层名）。 */
+/** 橫排的一串字（「書庫」、麵包屑裡的層名）。 */
 export const HorizontalGlyphs: React.FC<{ count: number; height: string; color: string; opacity?: number }> = ({ count, height, color, opacity = 0.8 }) => (
     <span className="flex h-full items-center gap-[2px]">
         {Array.from({ length: count }, (_, index) => (
@@ -54,12 +54,12 @@ export const HorizontalGlyphs: React.FC<{ count: number; height: string; color: 
     </span>
 );
 
-/** 一行横排的文字占位。 */
+/** 一行橫排的文字佔位。 */
 export const TextBar: React.FC<{ width: string; color: string; className?: string; opacity?: number }> = ({ width, color, className = 'h-1.5', opacity = 1 }) => (
     <span className={`block rounded-full ${className}`} style={{ width, backgroundColor: color, opacity }} />
 );
 
-/** 缝里的方形图标按钮（工具格、书脊上那一列）。 */
+/** 縫裡的方形圖示按鈕（工具格、書脊上那一列）。 */
 export const SeamIcon: React.FC<{
     rect: PonderRelativeRect;
     icon: LucideIcon;
@@ -82,7 +82,7 @@ export const SeamIcon: React.FC<{
     </span>
 );
 
-/** 一张磁贴：海报底色、左上角的种类小牌、左下角的标题与副标题。 */
+/** 一張磁貼：海報底色、左上角的種類小牌、左下角的標題與副標題。 */
 const WallTile: React.FC<{ rect: PonderRelativeRect; colors: BravaisSeamColors; accent?: boolean; blank?: boolean; linked?: boolean }> = ({
     rect,
     colors,
@@ -116,15 +116,15 @@ const WallTile: React.FC<{ rect: PonderRelativeRect; colors: BravaisSeamColors; 
 );
 
 /**
- * 缝两侧的两半面墙。seamWidth 决定两半各让出多少：磁贴尺寸不变，整半墙往外滑 ——
- * 换档时画面上是墙在让位，而不是磁贴被挤窄。
+ * 縫兩側的兩半面牆。seamWidth 決定兩半各讓出多少：磁貼尺寸不變，整半牆往外滑 ——
+ * 換檔時畫面上是牆在讓位，而不是磁貼被擠窄。
  *
- * keep 给出时是「过滤中」的有限拼贴：只有离缝最近的那几张还是内容，其余翻成墙面留白。
+ * keep 給出時是「過濾中」的有限拼貼：只有離縫最近的那幾張還是內容，其餘翻成牆面留白。
  */
 export const BravaisWall: React.FC<{
     colors: BravaisSeamColors;
     seamWidth: number;
-    /** 换页签之后那面墙：同样的格子，换一批亮的磁贴。 */
+    /** 換頁籤之後那面牆：同樣的格子，換一批亮的磁貼。 */
     variant?: 'a' | 'b';
     keep?: { left: readonly number[]; right: readonly number[] };
     linked?: { side: 'left' | 'right'; index: number };
@@ -148,7 +148,7 @@ export const BravaisWall: React.FC<{
     );
 };
 
-/** 右下角那颗墙面工具按钮（与 Lattice 同一颗）。 */
+/** 右下角那顆牆面工具按鈕（與 Lattice 同一顆）。 */
 export const WallToolsButton: React.FC<{ rect: PonderRelativeRect; icon: LucideIcon; outline: string; pressed?: boolean }> = ({ rect, icon: Icon, outline, pressed }) => (
     <span
         data-ponder-bravais-tools-button
@@ -159,7 +159,7 @@ export const WallToolsButton: React.FC<{ rect: PonderRelativeRect; icon: LucideI
     </span>
 );
 
-/** 缝本身：一条竖贯整页的纸，带外阴影。children 按缝的 0..1 坐标摆。 */
+/** 縫本身：一條豎貫整頁的紙，帶外陰影。children 按縫的 0..1 座標擺。 */
 export const SeamPaper: React.FC<{ rect: PonderRelativeRect; outline: string; marker: string; children?: React.ReactNode }> = ({
     rect,
     outline,

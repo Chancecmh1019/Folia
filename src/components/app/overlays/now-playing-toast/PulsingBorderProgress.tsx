@@ -8,11 +8,11 @@ import { updatePaperShaderUniforms } from '../../../../utils/paperShaderUniforms
 // src/components/app/overlays/now-playing-toast/PulsingBorderProgress.tsx
 
 /**
- * 带进度的发光描边。原型见 exp/ps-borderPgrs 分支的 dev/probes/pulsingBorderProgress.probe.tsx。
+ * 帶進度的發光描邊。原型見 exp/ps-borderPgrs 分支的 dev/probes/pulsingBorderProgress.probe.tsx。
  *
- * 圆环和圆角矩形是同一个着色器：描边路径由 width/height/pad/cornerRadius 决定，
- * 正方形画布 + 默认圆角就是圆环，卡片尺寸 + 指定圆角就是卡片边框。
- * 进度直接写 u_progress，不进 React state，也不做 DOM 遮罩。
+ * 圓環和圓角矩形是同一個著色器：描邊路徑由 width/height/pad/cornerRadius 決定，
+ * 正方形畫布 + 預設圓角就是圓環，卡片尺寸 + 指定圓角就是卡片邊框。
+ * 進度直接寫 u_progress，不進 React state，也不做 DOM 遮罩。
  */
 
 export interface BorderTuning {
@@ -25,13 +25,13 @@ export interface BorderTuning {
     spotSize: number;
     pulse: number;
     smoke: number;
-    /** 端点羽化，占周长的比例；和描边宽度同量级时端点是圆头 */
+    /** 端點羽化，佔周長的比例；和描邊寬度同量級時端點是圓頭 */
     fade: number;
-    /** 端点高光强度 */
+    /** 端點高光強度 */
     head: number;
     /** 已完成段常亮底色的不透明度 */
     base: number;
-    /** 未完成轨道的不透明度 */
+    /** 未完成軌道的不透明度 */
     track: number;
 }
 
@@ -56,20 +56,20 @@ export const DEFAULT_BORDER_COLORS = ['#0dc1fd', '#d915ef', '#ff8a3d'];
 interface PulsingBorderProgressProps {
     /** 0-100 */
     progress: MotionValue<number>;
-    /** 画布尺寸（px），含辉光留白 */
+    /** 畫布尺寸（px），含輝光留白 */
     width: number;
     height: number;
-    /** 描边到画布边缘的留白（px），给辉光留位置 */
+    /** 描邊到畫布邊緣的留白（px），給輝光留位置 */
     pad?: number;
-    /** 描边圆角（px），缺省取最短边的一半，即圆 / 胶囊 */
+    /** 描邊圓角（px），預設取最短邊的一半，即圓 / 膠囊 */
     cornerRadius?: number;
     colors?: string[];
-    /** 轨道颜色，浅色宿主上用黑，深色宿主上用白 */
+    /** 軌道顏色，淺色宿主上用黑，深色宿主上用白 */
     trackColor?: string;
-    /** 已完成段底色，缺省跟第一个光斑颜色走 */
+    /** 已完成段底色，預設跟第一個光斑顏色走 */
     baseColor?: string;
     tuning?: Partial<BorderTuning>;
-    /** 画布相对 CSS 尺寸的最小渲染倍率，默认 2（超采样换抗锯齿）；吃不消时降到 1 */
+    /** 畫布相對 CSS 尺寸的最小渲染倍率，預設 2（超取樣換抗鋸齒）；吃不消時降到 1 */
     minPixelRatio?: number;
     maxPixelCount?: number;
     className?: string;
@@ -78,7 +78,7 @@ interface PulsingBorderProgressProps {
 
 const clampProgress = (value: number) => Math.min(1, Math.max(0, value / 100));
 
-/** 描边路径的周长（px），用来把「进度变化」换算成「端点走了几个像素」 */
+/** 描邊路徑的周長（px），用來把「進度變化」換算成「端點走了幾個畫素」 */
 const strokePerimeter = (width: number, height: number, pad: number, radius: number) => {
     const rx = Math.max(width / 2 - pad - radius, 0);
     const ry = Math.max(height / 2 - pad - radius, 0);
@@ -105,14 +105,14 @@ const PulsingBorderProgress: React.FC<PulsingBorderProgressProps> = ({
     const sentProgress = useRef(latestProgress.current);
     const merged = { ...DEFAULT_BORDER_TUNING, ...tuning };
 
-    // 描边半宽 = min(halfSize) - pad，圆角按它归一化成着色器要的 0-1
+    // 描邊半寬 = min(halfSize) - pad，圓角按它歸一化成著色器要的 0-1
     const strokeHalfSpan = Math.max(1, Math.min(width, height) / 2 - pad);
     const radiusPx = cornerRadius ?? strokeHalfSpan;
     const perimeterPx = strokePerimeter(width, height, pad, radiusPx);
 
-    // 进度只写 uniform，不进 React。setUniforms 会立刻重绘一帧，而着色器自己还在 rAF 里画，
-    // 所以攒够「端点移动半个像素」再写，避免动画期间每帧多画一整张画布。
-    // 着色器在跑（speed 不为 0）时只写值、由它自己的 rAF 画，不再走 setUniforms；停着的着色器没有帧循环，仍立即重绘。
+    // 進度只寫 uniform，不進 React。setUniforms 會立刻重繪一幀，而著色器自己還在 rAF 裡畫，
+    // 所以攢夠「端點移動半個畫素」再寫，避免動畫期間每幀多畫一整張畫布。
+    // 著色器在跑（speed 不為 0）時只寫值、由它自己的 rAF 畫，不再走 setUniforms；停著的著色器沒有幀迴圈，仍立即重繪。
     const animating = merged.speed !== 0;
     useLayoutEffect(() => {
         const threshold = 0.5 / perimeterPx;

@@ -15,10 +15,10 @@ import batch from './tools/batch.mjs';
 // dev/mcp/ts-code-map/server.mjs
 
 /**
- * ts-code-map MCP server：把 TypeScript 的 LSP 能力包成 agent 能直接用的几个工具。
+ * ts-code-map MCP server：把 TypeScript 的 LSP 能力包成 agent 能直接用的幾個工具。
  *
- * 传输用 MCP 的 stdio 约定（一行一条 JSON-RPC），与内部 tsgo 的 Content-Length 分帧
- * 不是一回事，两者在 lsp/client.mjs 里隔开。这个文件只做协议和分发。
+ * 傳輸用 MCP 的 stdio 約定（一行一條 JSON-RPC），與內部 tsgo 的 Content-Length 分幀
+ * 不是一回事，兩者在 lsp/client.mjs 裡隔開。這個檔案只做協議和分發。
  */
 
 const DEFAULT_PROTOCOL_VERSION = '2025-06-18';
@@ -28,7 +28,7 @@ const toolsByName = new Map(TOOLS.map(tool => [tool.name, tool]));
 const root = path.resolve(process.argv[2] ?? process.env.TS_CODE_MAP_ROOT ?? process.cwd());
 const client = new TsgoClient(root);
 const ctx = { client, root };
-// batch 需要能回头调别的工具，所以把调度器注入 ctx。
+// batch 需要能回頭調別的工具，所以把排程器注入 ctx。
 ctx.runTool = async (name, args) => {
     const tool = toolsByName.get(name);
     if (!tool) throw new Error(`未知工具: ${name}。可用: ${[...toolsByName.keys()].join('、')}`);
@@ -41,11 +41,11 @@ const reply = (id, result) => send({ jsonrpc: '2.0', id, result });
 const replyError = (id, code, message) => send({ jsonrpc: '2.0', id, error: { code, message } });
 
 /**
- * 参数名对不上时要当场说清楚。
+ * 引數名對不上時要當場說清楚。
  *
- * 之前传错参数名会漏出内部错误——`file_outline({paths})` 报 `"paths[1]" argument must be of
- * type string`（Node 的 path.resolve 漏出来的），`find_symbol({name})` 报一句 Go 的
- * unmarshal 错误。两者都完全看不出正确字段叫什么，只能靠猜。
+ * 之前傳錯引數名會漏出內部錯誤——`file_outline({paths})` 報 `"paths[1]" argument must be of
+ * type string`（Node 的 path.resolve 漏出來的），`find_symbol({name})` 報一句 Go 的
+ * unmarshal 錯誤。兩者都完全看不出正確欄位叫什麼，只能靠猜。
  */
 function validateArgs(tool, args) {
     const schema = tool.inputSchema ?? {};
@@ -81,7 +81,7 @@ async function handle(message) {
     switch (method) {
         case 'initialize':
             return reply(id, {
-                // 回声客户端请求的版本：这个 server 只提供 tools，各版本行为一致。
+                // 回聲客戶端請求的版本：這個 server 只提供 tools，各版本行為一致。
                 protocolVersion: params?.protocolVersion ?? DEFAULT_PROTOCOL_VERSION,
                 capabilities: { tools: {} },
                 serverInfo: { name: 'ts-code-map', version: '0.1.0' },
@@ -99,7 +99,7 @@ async function handle(message) {
             try {
                 return reply(id, await callTool(params));
             } catch (error) {
-                // 工具级失败作为结果回传（isError），不是协议错误 —— agent 需要读到原因才能改参数重试。
+                // 工具級失敗作為結果回傳（isError），不是協議錯誤 —— agent 需要讀到原因才能改引數重試。
                 return reply(id, { content: [{ type: 'text', text: `错误: ${error.message}` }], isError: true });
             }
         default:
@@ -114,7 +114,7 @@ readline.createInterface({ input: process.stdin }).on('line', line => {
     try {
         message = JSON.parse(trimmed);
     } catch {
-        return; // 非 JSON 行直接丢弃，不要因为一行脏数据断掉连接
+        return; // 非 JSON 行直接丟棄，不要因為一行髒資料斷掉連線
     }
     handle(message).catch(error => {
         if (message.id !== undefined && message.id !== null) {
@@ -123,7 +123,7 @@ readline.createInterface({ input: process.stdin }).on('line', line => {
     });
 });
 
-// 退出路径要全兜住：MCP 客户端可能发信号，也可能只是关掉 stdin。漏一条就留下孤儿 tsgo。
+// 退出路徑要全兜住：MCP 客戶端可能發訊號，也可能只是關掉 stdin。漏一條就留下孤兒 tsgo。
 const shutdown = () => { client.dispose(); process.exit(0); };
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);

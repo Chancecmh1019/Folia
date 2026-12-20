@@ -3,8 +3,8 @@ import { claimItems, parseClaimComment, renderClaimComment, resolveClaims, unhel
 import { HelpRequested, parseArgs } from '../src/common.mjs';
 
 // packages/coven/test/claim.test.mjs
-// coven: 认领协议的判定（plan/coven-semi-auto-plan.md 第 4 节）：只认维护者、先到先得、租约过期可接手、
-// 按 claimId 区分（同一位维护者的两个监控 session 也不撞车）、接手之后原认领续租也不算数。
+// coven: 認領協議的判定（plan/coven-semi-auto-plan.md 第 4 節）：只認維護者、先到先得、租約過期可接手、
+// 按 claimId 區分（同一位維護者的兩個監控 session 也不撞車）、接手之後原認領續租也不算數。
 
 const config = { leaseHours: 12, timeZone: 'Asia/Shanghai', timeZoneLabel: 'UTC+8', repo: 'o/r' };
 const NOW = Date.parse('2026-11-09T04:00:00Z');
@@ -55,7 +55,7 @@ describe('coven claim resolution', () => {
         expect(resolve([stale])?.expired.map(claim => claim.claimId)).toEqual(['b1']);
 
         const takeover = comment({ owner: 'alice', claimId: 'a1', takeover: { owner: 'bob', claimId: 'b1' } }, { at: '2026-11-09T02:00:00Z' });
-        // bob 的监控 session 醒来续了租：评论更早，但已经被点名接手，不算数
+        // bob 的監控 session 醒來續了租：評論更早，但已經被點名接手，不算數
         const renewed = { ...stale, body: renderClaimComment({ state: 'claimed', owner: 'bob', claimId: 'b1', item: ITEM, leaseUntil: '2026-11-09T20:00:00Z' }, config) };
         const resolution = resolve([renewed, takeover]);
         expect(resolution?.holder?.claimId).toBe('a1');
@@ -72,7 +72,7 @@ describe('coven claim resolution', () => {
         const claim = parseClaimComment(manual, { leaseHours: 12 });
         expect(claim).toMatchObject({ state: 'claimed', owner: 'carol', item: ITEM, manual: true, leaseUntil: '2026-11-09T13:00:00.000Z' });
         expect(resolve([manual])?.holder?.owner).toBe('carol');
-        // 跟踪 issue 上手写的认领没写条目：忽略，不能挡住所有条目
+        // 跟蹤 issue 上手寫的認領沒寫條目：忽略，不能擋住所有條目
         const bare = { ...manual, id: 7, body: `coven: claimed @carol · ${ITEM}` };
         expect(parseClaimComment(bare, { leaseHours: 12 })).toMatchObject({ problem: '手写的认领没写条目' });
         expect(parseClaimComment(bare, { leaseHours: 12, itemPattern: /D\d{3}:[^\s`·]+/ })).toMatchObject({ item: ITEM });
@@ -84,20 +84,20 @@ describe('coven claim resolution', () => {
         const body = renderClaimComment({ state: 'working', owner: 'alice', claimId: 'a1', item: ITEM, action: 'refactor', scope: 'arch', leaseUntil: '2026-11-09T14:00:00Z', pr: 1200 }, config);
         expect(body.split('\n')[0]).toBe(`coven: working @alice (PR #1200) · 重构 \`${ITEM}\` · 租约至 11-09 22:00（UTC+8）`);
         expect(parseClaimComment({ id: 1, author: 'alice', association: 'OWNER', createdAt: '2026-11-09T03:00:00Z', body }, { leaseHours: 12 })).toMatchObject({ state: 'working', pr: 1200, claimId: 'a1' });
-        // 带上代号：认领时是作品号，分进任务后是任务号
+        // 帶上代號：認領時是作品號，分進任務後是任務號
         const claimed = renderClaimComment({ state: 'claimed', owner: 'alice', claimId: 'a1', item: ITEM, action: 'refactor', run: 'op3', leaseUntil: '2026-11-09T14:00:00Z' }, config);
         expect(claimed.split('\n')[0]).toBe(`coven: claimed @alice · Op. 3 · 重构 \`${ITEM}\` · 租约至 11-09 22:00（UTC+8）`);
         const assigned = renderClaimComment({ state: 'working', owner: 'alice', claimId: 'a1', item: ITEM, action: 'refactor', run: 'op3', task: 'op3-no2', pr: 1200, leaseUntil: '2026-11-09T14:00:00Z' }, config);
         expect(assigned.split('\n')[0]).toBe(`coven: working @alice (PR #1200) · Op. 3 No. 2 · 重构 \`${ITEM}\` · 租约至 11-09 22:00（UTC+8）`);
         expect(parseClaimComment({ id: 2, author: 'alice', association: 'OWNER', createdAt: '2026-11-09T03:00:00Z', body: assigned }, { leaseHours: 12 })).toMatchObject({ item: ITEM, state: 'working' });
-        // 干跑的 PR 没有号：首行写“干跑 PR”，不写成像真 PR 的 #dry-…（2026-11-09 云端干跑 WoO 1 的反馈）
+        // 幹跑的 PR 沒有號：首行寫“幹跑 PR”，不寫成像真 PR 的 #dry-…（2026-11-09 雲端幹跑 WoO 1 的意見回饋）
         const dry = renderClaimComment({ state: 'working', owner: 'alice', claimId: 'a1', item: ITEM, action: 'refactor', run: 'woo1', task: 'woo1-no1', pr: 'dry-woo1-no1', leaseUntil: '2026-11-09T14:00:00Z' }, config);
         expect(dry.split('\n')[0]).toBe(`coven: working @alice (干跑 PR) · WoO 1 No. 1 · 重构 \`${ITEM}\` · 租约至 11-09 22:00（UTC+8）`);
         expect(parseClaimComment({ id: 3, author: 'alice', association: 'OWNER', createdAt: '2026-11-09T03:00:00Z', body: dry }, { leaseHours: 12 })).toMatchObject({ pr: 'dry-woo1-no1' });
     });
 });
 
-/** 内存里的跟踪 issue：评论按发出的顺序编号、带时间。 */
+/** 記憶體裡的跟蹤 issue：評論按發出的順序編號、帶時間。 */
 function fakeIssue(initial = []) {
     const comments = [...initial];
     let id = 1000;
@@ -129,7 +129,7 @@ describe('coven claim flow', () => {
         expect(result.won).toEqual([ITEM]);
         expect(result.skipped).toEqual([expect.objectContaining({ item: other })]);
         expect(issue.comments).toHaveLength(2);
-        // 监控 session 重启后再认领一次：已经是自己的，不再发评论
+        // 監控 session 重啟後再認領一次：已經是自己的，不再發評論
         const again = claimItems({ keys: [ITEM], state, config, io: issue, now: NOW });
         expect(again.won).toEqual([ITEM]);
         expect(issue.comments).toHaveLength(2);
@@ -138,7 +138,7 @@ describe('coven claim flow', () => {
     it('backs off when an earlier claim shows up on the second read (D830)', () => {
         const issue = fakeIssue();
         const rival = comment({ owner: 'bob', claimId: 'b1' }, { at: '2026-11-09T03:59:59Z', id: 1 });
-        // 第一次读时还看不到 bob 的评论（同时认领），发完再读才出现
+        // 第一次讀時還看不到 bob 的評論（同時認領），發完再讀才出現
         let reads = 0;
         const io = { ...issue, list: () => (reads++ === 0 ? issue.comments : [rival, ...issue.comments]) };
         const state = freshState();
@@ -156,7 +156,7 @@ describe('coven claim flow', () => {
         const blocked = updateClaims({ keys: [ITEM], state, config, io: issue, change: { state: 'blocked', code: 'D811' }, now: NOW + 3600_000 });
         expect(blocked.updated).toEqual([ITEM]);
         expect(issue.comments[0].body).toMatch(/^coven: blocked @alice \(D811\)/);
-        // 被别人点名接手之后（比如租约过期了），不再改它
+        // 被別人點名接手之後（比如租約過期了），不再改它
         issue.comments.push(comment({ owner: 'bob', claimId: 'b1', takeover: { owner: 'alice', claimId: state.items[ITEM].claimId } }, { at: '2026-11-09T05:00:00Z' }));
         const renewed = updateClaims({ keys: [ITEM], state, config, io: issue, now: NOW + 2 * 3600_000 });
         expect(renewed.updated).toEqual([]);
@@ -178,9 +178,9 @@ describe('coven claim recovery', () => {
             },
         };
         expect(() => claimItems({ keys: [ITEM], state, config, io: flaky, now: NOW })).toThrow('502');
-        // 发评论之前已经落盘了 claimId
+        // 發評論之前已經落盤了 claimId
         expect(JSON.parse(saved[0])).toMatchObject({ claimId: expect.any(String), commentId: null, claim: { state: 'pending' } });
-        // 重跑：按 claimId 认回那条评论，不再发新的
+        // 重跑：按 claimId 認回那條評論，不再發新的
         const again = claimItems({ keys: [ITEM], state, config, io: issue, now: NOW });
         expect(again.won).toEqual([ITEM]);
         expect(issue.comments).toHaveLength(1);
@@ -192,7 +192,7 @@ describe('coven claim recovery', () => {
         const issue = fakeIssue();
         const state = freshState();
         claimItems({ keys: [ITEM], state, config, io: issue, now: NOW });
-        // 监控 session 停了 13 小时
+        // 監控 session 停了 13 小時
         const later = NOW + 13 * 3600_000;
         expect(unheldItems({ keys: [ITEM], state, config, io: issue, now: later })).toHaveLength(1);
         const renewed = updateClaims({ keys: [ITEM], state, config, io: issue, now: later });
@@ -201,7 +201,7 @@ describe('coven claim recovery', () => {
         expect(unheldItems({ keys: [ITEM], state, config, io: issue, now: later })).toEqual([]);
     });
 
-    // Op. 1：33 分钟的运行里评论被编辑了 9 次，5 次只是续租，最近两次只隔 16 秒
+    // Op. 1：33 分鐘的執行裡評論被編輯了 9 次，5 次只是續租，最近兩次只隔 16 秒
     it('leaves the comment alone when it was renewed within the last hour, and keeps the lease near full otherwise', () => {
         const issue = fakeIssue();
         const state = freshState();
@@ -211,11 +211,11 @@ describe('coven claim recovery', () => {
         const soon = updateClaims({ keys: [ITEM], state, config, io, now: NOW + 40 * 60_000 });
         expect(soon).toEqual({ updated: [], lost: [], fresh: [ITEM] });
         expect(edits).toEqual([]);
-        // 换状态照样编辑（顺带续上租约）
+        // 換狀態照樣編輯（順帶續上租約）
         expect(updateClaims({ keys: [ITEM], state, config, io, change: { state: 'working', pr: 7 }, now: NOW + 50 * 60_000 }).updated).toEqual([ITEM]);
         expect(edits).toHaveLength(1);
         expect(updateClaims({ keys: [ITEM], state, config, io, now: NOW + 70 * 60_000 }).fresh).toEqual([ITEM]);
-        // 上次编辑过了一小时多才续：续完租约还剩差不多 12 小时，监控 session 等一晚上也不会过期
+        // 上次編輯過了一小時多才續：續完租約還剩差不多 12 小時，監控 session 等一晚上也不會過期
         const later = NOW + 50 * 60_000 + 61 * 60_000;
         expect(updateClaims({ keys: [ITEM], state, config, io, now: later }).updated).toEqual([ITEM]);
         expect(edits).toHaveLength(2);

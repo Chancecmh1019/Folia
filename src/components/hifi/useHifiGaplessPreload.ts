@@ -24,11 +24,11 @@ import { loadQueuedSongHifiSource } from '../app/playback/source/songAudioSource
 import { armQueueEndReplay, spendAdoptedPlayIntent, type HifiPlaySong } from './hifiRouteTransport';
 
 // src/components/hifi/useHifiGaplessPreload.ts
-// 无缝接播在 React 这一侧：按队列、循环和私人 FM 算出下一首（和 handleNextTrack 同一套下标规则），当前这首在 HiFi 上载入好、
-// 放着或停着满 2 秒，下一首也走 HiFi，就读它的源交给 hifiGapless 预载；下一首变了（改队列、打乱、换循环、进出私人 FM、换歌、
-// 离开 HiFi）就撤掉。mpv 接上它时让 handleNextTrack 照常换到它，playSong 认领之后把播放器摆回在放。
+// 無縫接播在 React 這一側：按佇列、迴圈和私人 FM 算出下一首（和 handleNextTrack 同一套下標規則），當前這首在 HiFi 上載入好、
+// 放著或停著滿 2 秒，下一首也走 HiFi，就讀它的源交給 hifiGapless 預載；下一首變了（改佇列、打亂、換迴圈、進出私人 FM、換歌、
+// 離開 HiFi）就撤掉。mpv 接上它時讓 handleNextTrack 照常換到它，playSong 認領之後把播放器擺回在放。
 
-/** 当前这首满足条件多久之后才预载下一首：刚换歌、刚改队列时不急着读文件。 */
+/** 當前這首滿足條件多久之後才預載下一首：剛換歌、剛改佇列時不急著讀檔案。 */
 export const GAPLESS_PRELOAD_DELAY_MS = 2000;
 
 type RouteFor = (kind: 'local' | 'navidrome', songKey: string) => PlaybackRoute;
@@ -37,7 +37,7 @@ export type HifiGaplessInput = {
     playbackRoute: PlaybackRoute;
     current: Pick<HifiTrack, 'trackKey' | 'songKey' | 'promotedByGapless'> | null;
     loadState: HifiLoadState;
-    /** 主进程最新状态里的当前曲目和状态。 */
+    /** 主程序最新狀態裡的當前曲目和狀態。 */
     engineTrackKey: string | null;
     engineStatus: HifiPlaybackStatus | null;
     playQueue: SongResult[];
@@ -47,9 +47,9 @@ export type HifiGaplessInput = {
 };
 
 /**
- * 现在该排在 mpv 里的下一首，不该排时为 null：HiFi 路线上的当前这首已经载入好、mpv 正放着或停着它、不是刚接上还没被认领的那首，
- * 播放器那一侧也已经是这首歌；单曲循环（私人 FM 里也算，和 loop-file 同一条规则）时 mpv 自己循环，不排。下一首按 handleNextTrack
- * 的下标规则取，要走 HiFi，且不是同一首歌（只有一首的列表循环是重播，不是接播）。
+ * 現在該排在 mpv 裡的下一首，不該排時為 null：HiFi 路線上的當前這首已經載入好、mpv 正放著或停著它、不是剛接上還沒被認領的那首，
+ * 播放器那一側也已經是這首歌；單曲迴圈（私人 FM 裡也算，和 loop-file 同一條規則）時 mpv 自己迴圈，不排。下一首按 handleNextTrack
+ * 的下標規則取，要走 HiFi，且不是同一首歌（只有一首的列表迴圈是重播，不是接播）。
  */
 export const hifiGaplessNextSong = (
     { playbackRoute, current, loadState, engineTrackKey, engineStatus, playQueue, currentSong, loopMode, isFmMode }: HifiGaplessInput,
@@ -75,13 +75,13 @@ type GaplessFollowParams = {
 };
 
 /**
- * mpv 无缝接上了预载的那一首：让 handleNextTrack 照常换到下一首（队列、歌词、封面、上报都走 playSong 那条路），playSong 落到
- * 这首歌时 beginHifiTrack 认领它。接上之前已经又开始了一次播放（按了下一首、点了别的歌）就不换：那次播放落地时，是这首歌就认领，
- * 不是就照常载入顶掉它。队列在这一下改过、上一首后面没有歌了：停掉 mpv 放开设备，再按播放从头重放上一首。
+ * mpv 無縫接上了預載的那一首：讓 handleNextTrack 照常換到下一首（佇列、歌詞、封面、上報都走 playSong 那條路），playSong 落到
+ * 這首歌時 beginHifiTrack 認領它。接上之前已經又開始了一次播放（按了下一首、點了別的歌）就不換：那次播放落地時，是這首歌就認領，
+ * 不是就照常載入頂掉它。佇列在這一下改過、上一首後面沒有歌了：停掉 mpv 放開裝置，再按播放從頭重放上一首。
  */
 const followGaplessSwitch = async (track: HifiTrack, previous: HifiTrack | null, latest: () => GaplessFollowParams) => {
     if (useHifiTrackStore.getState().current !== track) return;
-    // 接上的这一首一开头就出错了：桥的回落让它在 Web 引擎上重放（也经 playSong），这里不再换下一首。
+    // 接上的這一首一開頭就出錯了：橋的回落讓它在 Web 引擎上重放（也經 playSong），這裡不再換下一首。
     const engine = useHifiEngineStore.getState().engine;
     if (engine?.trackKey === track.trackKey && engine.status === 'error') return;
     if (track.stillWanted?.() === false) {
@@ -98,12 +98,12 @@ const followGaplessSwitch = async (track: HifiTrack, previous: HifiTrack | null,
 };
 
 /**
- * playSong 认领了无缝接上的那一首：onPlay* 刚把播放器写成“载入中”，按 mpv 实际的样子摆回在放（或停着），用掉这次播放的意图。
- * 在放时 shim 再报一次开播：mpv 接上时的那次 play / playing 派发在播放器换歌之前，换歌时才开始的上报会话没听到。
+ * playSong 認領了無縫接上的那一首：onPlay* 剛把播放器寫成“載入中”，按 mpv 實際的樣子擺回在放（或停著），用掉這次播放的意圖。
+ * 在放時 shim 再報一次開播：mpv 接上時的那次 play / playing 派發在播放器換歌之前，換歌時才開始的上報會話沒聽到。
  */
 const settleAdoptedTrack = (trackKey: string) => {
     if (!isHifiRoute() || useHifiTrackStore.getState().current?.trackKey !== trackKey) return;
-    // 认领之前它已经放完或出错了：那归桥的放完和回落。
+    // 認領之前它已經放完或出錯了：那歸橋的放完和回落。
     const engine = useHifiEngineStore.getState().engine;
     if (engine?.trackKey === trackKey && engine.status !== 'playing' && engine.status !== 'paused') return;
     spendAdoptedPlayIntent(trackKey);
@@ -127,7 +127,7 @@ export function useHifiGaplessPreload({ handleNextTrack, playSong, loopMode, isF
     const nextSongKey = useHifiTrackStore(state => state.next?.songKey ?? null);
     const engineTrackKey = useHifiEngineStore(state => state.engine?.trackKey ?? null);
     const engineStatus = useHifiEngineStore(state => state.engine?.status ?? null);
-    // hifiRouteFor 自己读这些 store；订阅它们只是为了在设置、运行时或熔断变了时重新判一次。
+    // hifiRouteFor 自己讀這些 store；訂閱它們只是為了在設定、執行時或熔斷變了時重新判一次。
     const enabled = useHifiSettingsStore(state => state.enabled);
     const navidrome = useHifiSettingsStore(state => state.navidrome);
     const runtimeAvailable = useHifiEngineStore(state => state.runtime?.available === true);
@@ -141,7 +141,7 @@ export function useHifiGaplessPreload({ handleNextTrack, playSong, loopMode, isF
     const desired = useMemo(() => hifiGaplessNextSong({
         playbackRoute, current, loadState, engineTrackKey, engineStatus, playQueue, currentSong, loopMode, isFmMode,
     }),
-    // enabled、navidrome、runtimeAvailable、circuitOpen 不在函数体里，是 hifiRouteFor 读的。
+    // enabled、navidrome、runtimeAvailable、circuitOpen 不在函式體裡，是 hifiRouteFor 讀的。
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [circuitOpen, current, currentSong, enabled, engineStatus, engineTrackKey, isFmMode, loadState, loopMode, navidrome, playQueue, playbackRoute, runtimeAvailable]);
     const desiredKey = desired ? getPlaybackSongKey(desired) : null;
@@ -151,12 +151,12 @@ export function useHifiGaplessPreload({ handleNextTrack, playSong, loopMode, isF
     });
     const trackKey = current?.trackKey ?? null;
 
-    // 排着的不是现在该排的那首（或者现在什么都不该排）：撤掉。
+    // 排著的不是現在該排的那首（或者現在什麼都不該排）：撤掉。
     useEffect(() => {
         if (nextSongKey !== null && nextSongKey !== desiredKey) void clearNextHifiTrack();
     }, [desiredKey, nextSongKey]);
 
-    // 该排的那首还没排上：条件持续满 GAPLESS_PRELOAD_DELAY_MS 再读它的源、交给 mpv。中途任何一项变了就重新计时。
+    // 該排的那首還沒排上：條件持續滿 GAPLESS_PRELOAD_DELAY_MS 再讀它的源、交給 mpv。中途任何一項變了就重新計時。
     useEffect(() => {
         if (desiredKey === null || trackKey === null || nextSongKey === desiredKey) return undefined;
         let cancelled = false;
@@ -180,20 +180,20 @@ export function useHifiGaplessPreload({ handleNextTrack, playSong, loopMode, isF
         };
     }, [desiredKey, nextSongKey, trackKey]);
 
-    // mpv 接上了预载的那一首（hifiGapless 把它换成了当前曲目），以及 playSong 认领了它。
+    // mpv 接上了預載的那一首（hifiGapless 把它換成了當前曲目），以及 playSong 認領了它。
     useEffect(() => useHifiTrackStore.subscribe((state, previous) => {
         const track = state.current;
         const before = previous.current;
         if (!track || track === before) return;
         if (track.promotedByGapless && track.trackKey !== before?.trackKey) {
-            // 等这次推送的同步反应（桥把引擎状态写回播放 store、驱动派发 shim 事件）都做完再换歌：handleNextTrack 在队尾时同步写
-            // IDLE，写在它们中间会被桥的“在放”盖掉。
+            // 等這次推送的同步反應（橋把引擎狀態寫回播放 store、驅動派發 shim 事件）都做完再換歌：handleNextTrack 在隊尾時同步寫
+            // IDLE，寫在它們中間會被橋的“在放”蓋掉。
             queueMicrotask(() => {
                 followGaplessSwitch(track, before, () => latestRef.current)
                     .catch(error => console.warn('[HiFi] moving on after the gapless switch failed', error));
             });
         } else if (before?.promotedByGapless && !track.promotedByGapless && track.trackKey === before.trackKey) {
-            // 认领在 beginHifiTrack 里同步落定，onPlay* 紧接着才写播放器状态（startLoadingToPlay）：等它写完再摆。
+            // 認領在 beginHifiTrack 裡同步落定，onPlay* 緊接著才寫播放器狀態（startLoadingToPlay）：等它寫完再擺。
             const adopted = track.trackKey;
             queueMicrotask(() => settleAdoptedTrack(adopted));
         }

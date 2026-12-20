@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GREETING_SHORT_VARIANTS, GREETING_VARIANTS, historyGreetingSlot, msUntilNextGreetingSlot, pickGreetingVariant } from '../../../src/components/app/scratchpad/historyGreeting';
 
 // test/unit/scratchpad/historyGreeting.test.ts
-// 速记簿「播放历史」页顶上那句问候：按本地时钟分段，以及到下一段还有多久。
+// 速記簿「播放歷史」頁頂上那句問候：按本地時鐘分段，以及到下一段還有多久。
 
 describe('history greeting', () => {
     const at = (hour: number, minute = 0) => new Date(2026, 10, 4, hour, minute);

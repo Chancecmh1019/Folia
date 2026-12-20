@@ -11,8 +11,8 @@ import { auditWrites, claimChangeFor, createState, pushCreatedRef, renderSummary
 import { parseNameStatus } from '../src/verify.mjs';
 
 // packages/coven/test/state.test.mjs
-// 监控 session 的账本：阶段流转里的关口（HD2、两轮评审 D811、预算 D813）、运行记录、运行后审计，
-// verify 读 diff，开 PR 前的把关，以及干跑合并在本地真的把工作分支合进集成分支。
+// 監控 session 的賬本：階段流轉裡的關口（HD2、兩輪評審 D811、預算 D813）、執行記錄、執行後審計，
+// verify 讀 diff，開 PR 前的把關，以及幹跑合並在本地真的把工作分支合進整合分支。
 
 /** @param {Partial<import('../src/state.mjs').CovenTask>} [overrides] */
 const task = (overrides = {}) => ({ items: ['D102:a->b'], risk: 'R2', phase: 'planning', rounds: 0, tokens: 0, history: [], ...overrides });
@@ -52,7 +52,7 @@ describe('coven task phases', () => {
         expect(transition(record, 'building', { approved: true, maxRounds: 2 })).toContain('--unblock-by');
         expect(transition(record, 'building', { approved: true, maxRounds: 2, unblockedBy: 'alice' })).toBeNull();
         expect(record.history.at(-1)).toMatchObject({ phase: 'building', unblockedBy: 'alice' });
-        // 放弃不用解封
+        // 放棄不用解封
         const parked = task({ phase: 'blocked', code: 'D812' });
         expect(transition(parked, 'released')).toBeNull();
     });
@@ -81,7 +81,7 @@ describe('coven run record and audit', () => {
     });
 
     it('takes an opus number only when the push created the branch', () => {
-        // 两边都从同一个 origin/main 切出时，远端已有的分支 git 只报“已是最新”、退出码 0
+        // 兩邊都從同一個 origin/main 切出時，遠端已有的分支 git 只報“已是最新”、退出碼 0
         const branch = 'refs/heads/coven/op3';
         const tag = 'refs/tags/coven-op3';
         const both = `To origin\n*\t${branch}:${branch}\t[new branch]\n*\t${tag}:${tag}\t[new tag]\nDone\n`;
@@ -104,13 +104,13 @@ describe('coven run record and audit', () => {
         expect(record.totals).toMatchObject({ tasks: 2, done: 1, prs: 1, blocked: 1, tokens: 2_000_000 });
     });
 
-    // Op. 1：planner 没出任务时用量记不上；D812 在导入任务时被删掉；HD4 只记了次数，看不出选了什么
+    // Op. 1：planner 沒出任務時用量記不上；D812 在匯入任務時被刪掉；HD4 只記了次數，看不出選了什麼
     it('keeps the escalation, the maintainer decision, every intervention and run-level tokens in the record', () => {
         const ITEM = 'D190:src/components/app/home/explore/exploreFeedMemory.ts';
         const state = createState({ run: 'op1', scope: 'fugue-explore', owner: 'alice', trackingIssue: 42, dryRun: false, now: '2026-11-09T07:13:00.000Z' });
         state.items[ITEM] = { claim: { state: 'blocked', code: 'D812' } };
         applyPlanImport(state, { tasks: [], escalations: [{ items: [ITEM], code: 'D812', question: '挪出 components 后 D411 变 D508，怎么办？', options: ['挪进 stores、改走 storagePrimitives', '放行'] }] }, '2026-11-09T07:20:00.000Z');
-        // planner 一个任务都没出：用量记到运行本身
+        // planner 一個任務都沒出：用量記到執行本身
         state.costs.push({ at: '2026-11-09T07:21:00.000Z', task: null, role: 'planner', tokens: 186_648, approx: true });
         expect(runTokens(state)).toBe(186_648);
         expect(decisionProblems(state, { id: 'e1', outcome: 'replan' }).join('\n')).toMatch(/--by[\s\S]*--note/);
@@ -222,7 +222,7 @@ describe('coven pr preflight', () => {
     });
 
     it('does not ship a commit or a contract the evaluator did not see', () => {
-        // 评审在 A 上通过，之后又提交了 B，verify 也在 B 上重跑过了
+        // 評審在 A 上通過，之後又提交了 B，verify 也在 B 上重跑過了
         const newer = { ...verify, head: 'bbbbbbbbbb' };
         expect(prPreflight({ ...input, state: stateWith(), verify: newer, branchHead: 'bbbbbbbbbb' }).join('\n')).toContain('新提交要重新评审');
         const reworded = { ...contract, goal: '换了说法' };
@@ -257,7 +257,7 @@ describe('coven dry-run merge', () => {
 
     it('merges the task branch into the local integration branch without checking anything out', () => {
         const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'coven-merge-'));
-        // 模拟没配 git 身份的机器（CI 的 runner 就是这样）：干跑合并照样要能建合并提交
+        // 模擬沒配 git 身份的機器（CI 的 runner 就是這樣）：幹跑合並照樣要能建合併提交
         const saved = { global: process.env.GIT_CONFIG_GLOBAL, nosystem: process.env.GIT_CONFIG_NOSYSTEM };
         const emptyConfig = path.join(repo, '..', `${path.basename(repo)}.gitconfig`);
         fs.writeFileSync(emptyConfig, '');
@@ -278,12 +278,12 @@ describe('coven dry-run merge', () => {
             const merged = mergeLocally(repo, { into: 'coven/woo1', from: 'coven/woo1-no1', message: 'Merge coven/woo1-no1' });
             expect(git(repo, 'rev-parse', 'coven/woo1')).toBe(merged);
             expect(git(repo, 'rev-list', '--parents', '-n', '1', merged).split(' ')).toEqual([merged, before, git(repo, 'rev-parse', 'coven/woo1-no1')]);
-            // 后面的任务从集成分支切出时看得到前面任务的文件
+            // 後面的任務從整合分支切出時看得到前面任務的檔案
             expect(git(repo, 'show', 'coven/woo1:b.txt')).toBe('b');
             expect(git(repo, 'log', '-1', '--format=%an <%ae>', merged)).toBe('Coven <coven@localhost>');
-            // 检出着的分支不移动它
+            // 檢出著的分支不移動它
             expect(() => mergeLocally(repo, { into: 'main', from: 'coven/woo1-no1', message: 'x' })).toThrow('检出着');
-            // 合过了再合一次（上次合完、记账之前中断了）：不再造新的合并提交
+            // 合過了再合一次（上次合完、記賬之前中斷了）：不再造新的合併提交
             expect(mergeLocally(repo, { into: 'coven/woo1', from: 'coven/woo1-no1', message: 'again' })).toBe(merged);
             expect(git(repo, 'rev-parse', 'coven/woo1')).toBe(merged);
         } finally {

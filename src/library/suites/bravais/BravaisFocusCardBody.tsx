@@ -11,20 +11,20 @@ import type { BravaisEntryMenuItem } from './bravaisSeamModels';
 import BravaisTileQuickActions from './BravaisTileQuickActions';
 
 // src/library/suites/bravais/BravaisFocusCardBody.tsx
-// 聚焦卡（6×6 就地展开的歌曲卡，设计稿 §7「聚焦卡」）的文字区：大标题，可点的歌手 / 专辑链接与时长，底部两个按钮
-// 「立即播放」「加入队列」（已在队列时是「✓ 已在队列」）。立即播放之后去哪由 folia 的「播放进入视图」决定
-// （宿主的播放端口），这里不另做原地播放。链接能不能点由 surface 判定（core 的 trackLinks 规则）。
-// 实测反馈 1：「立即播放」改成与 Lattice 展开海报同样的纯图标按钮（无文字，可访问名与 title 仍是「立即播放」）；
-// 队列按钮在「已在队列」时悬停 / 键盘聚焦显示「插入队列」——点它走的是应用的入队规则（applyQueueAddBehavior），
-// 已在队列里的歌会被挪到队尾或下一首（按播放设置里的「加入队列的默认位置」），并不是什么都不做。正在播放的那首点了不动，不换文案。
-// 实测反馈 fb3：正在播放的那张卡上，播放键变成暂停 / 继续（宿主的播放开关，同一个纯图标按钮；Enter 同样），旁边多一个
-// 同族的纯图标「进入」按钮——按「播放后进入的视图」去 Lattice 或播放页（「留在原处」时去播放页）。只有展开的这一张订阅
-// 播放状态与那项设置（离散值，暂停 / 继续时才重渲染）。
+// 聚焦卡（6×6 就地展開的歌曲卡，設計稿 §7「聚焦卡」）的文字區：大標題，可點的歌手 / 專輯連結與時長，底部兩個按鈕
+// 「立即播放」「加入佇列」（已在佇列時是「✓ 已在佇列」）。立即播放之後去哪由 folia 的「播放進入檢視」決定
+// （宿主的播放埠），這裡不另做原地播放。連結能不能點由 surface 判定（core 的 trackLinks 規則）。
+// 實測意見回饋 1：「立即播放」改成與 Lattice 展開海報同樣的純圖示按鈕（無文字，可訪問名與 title 仍是「立即播放」）；
+// 佇列按鈕在「已在佇列」時懸停 / 鍵盤聚焦顯示「插入佇列」——點它走的是應用的入隊規則（applyQueueAddBehavior），
+// 已在佇列裡的歌會被挪到隊尾或下一首（按播放設定裡的「加入佇列的預設位置」），並不是什麼都不做。正在播放的那首點了不動，不換文案。
+// 實測意見回饋 fb3：正在播放的那張卡上，播放鍵變成暫停 / 繼續（宿主的播放開關，同一個純圖示按鈕；Enter 同樣），旁邊多一個
+// 同族的純圖示「進入」按鈕——按「播放後進入的檢視」去 Lattice 或播放頁（「留在原處」時去播放頁）。只有展開的這一張訂閱
+// 播放狀態與那項設定（離散值，暫停 / 繼續時才重渲染）。
 
 export type BravaisFocusCardActions = {
     play: (slotKey: string) => void;
     enqueue: (slotKey: string) => void;
-    /** 歌曲卡片上悬浮的两颗（BravaisTileQuickActions）：能不能做、做。 */
+    /** 歌曲卡片上懸浮的兩顆（BravaisTileQuickActions）：能不能做、做。 */
     canCollect: (itemKey: string) => boolean;
     collect: (slotKey: string) => void;
     canSaveToPlaylist: (itemKey: string) => boolean;
@@ -33,14 +33,14 @@ export type BravaisFocusCardActions = {
     openAlbum: (slotKey: string) => void;
     canOpenArtist: (itemKey: string, index: number) => boolean;
     openArtist: (slotKey: string, index: number) => void;
-    /** B7：卡片右上角「⋯」里的条目动作（移出歌单 / 不喜欢、手动匹配、加入歌单）。 */
+    /** B7：卡片右上角「⋯」裡的條目動作（移出歌單 / 不喜歡、手動匹配、加入歌單）。 */
     menuFor: (itemKey: string) => readonly BravaisEntryMenuItem[];
     runMenu: (slotKey: string, actionId: string) => void;
-    /** 悬停磁贴（列表面板开着时联动高亮列表行）。 */
+    /** 懸停磁貼（列表面板開著時聯動高亮列表行）。 */
     hover: (slotKey: string | null) => void;
-    /** fb3：宿主给了播放开关——正在播放的那首上，play 是暂停 / 继续（按钮按播放状态画）。 */
+    /** fb3：宿主給了播放開關——正在播放的那首上，play 是暫停 / 繼續（按鈕按播放狀態畫）。 */
     togglesCurrent: boolean;
-    /** fb3：进入播放视图（宿主给了才有）；只画在正在播放的那张卡上。 */
+    /** fb3：進入播放檢視（宿主給了才有）；只畫在正在播放的那張卡上。 */
     enterPlayback?: () => void;
 };
 
@@ -48,13 +48,13 @@ type BravaisFocusCardBodyProps = {
     slotKey: string;
     item: BravaisItem;
     queued: boolean;
-    /** 这张是正在播放的那首（它在队列里，但入队对它不起作用）。 */
+    /** 這張是正在播放的那首（它在佇列裡，但入隊對它不起作用）。 */
     current: boolean;
     titleWidth: number;
     actions: BravaisFocusCardActions;
 };
 
-/** 按钮上的点击不冒泡到磁贴（磁贴的点击是「展开 / 打开」）。 */
+/** 按鈕上的點選不冒泡到磁貼（磁貼的點選是「展開 / 開啟」）。 */
 const handled = (run: () => void) => (event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
     run();
@@ -64,7 +64,7 @@ const BravaisFocusCardBody: React.FC<BravaisFocusCardBodyProps> = ({ slotKey, it
     const { t } = useTranslation();
     const artists = item.artists ?? [];
     const canOpenAlbum = Boolean(item.album) && actions.canOpenAlbum(item.key);
-    // B7：右上角「⋯」——条目动作（声明 ∩ 控制器能力，由 surface 给出；没有就不显示）。
+    // B7：右上角「⋯」——條目動作（宣告 ∩ 控制器能力，由 surface 給出；沒有就不顯示）。
     const menu = actions.menuFor(item.key);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const toggles = current && actions.togglesCurrent;
@@ -177,7 +177,7 @@ const BravaisFocusCardBody: React.FC<BravaisFocusCardBodyProps> = ({ slotKey, it
                     onClick={handled(() => actions.enqueue(slotKey))}
                 >
                     {queued && !current ? (
-                        // 两种文案叠在同一格里（宽度取两者较宽的），悬停 / 聚焦时换显示；藏着的那份 visibility:hidden，不进可访问名。
+                        // 兩種文案疊在同一格里（寬度取兩者較寬的），懸停 / 聚焦時換顯示；藏著的那份 visibility:hidden，不進可訪問名。
                         <span className="bravais-enqueue-labels">
                             <span className="bravais-enqueue-rest"><Check aria-hidden />{t('libraryBravais.inQueue')}</span>
                             <span className="bravais-enqueue-hover"><Plus aria-hidden />{t('libraryBravais.insertIntoQueue')}</span>

@@ -1,20 +1,20 @@
 import type { LibraryMutationResult } from '../../core/collection/mutations/mutations.contract';
 
 // src/library/suites/bravais/bravaisFormModel.ts
-// 缝的表单态（设计稿 §10.1「表单态」、§10.2 rename / delete-collection / add-to-playlist / create-playlist，
-// 以及每日推荐的风格选择 #938）的状态机，纯规则。
-// 表单态不是导航：不写 history，Esc 先撤销它。改名没改成就停在表单态（与网格留在编辑模式一致）；删除确认失败也留着
-// 并显示原因；加入歌单的选择态里「新建歌单…」在同一个表单里展开输入框，Esc 先收起输入框、再撤销整个表单。
-// busy（同一动作还在进行）不改变状态、不提示。
+// 縫的表單態（設計稿 §10.1「表單態」、§10.2 rename / delete-collection / add-to-playlist / create-playlist，
+// 以及每日推薦的風格選擇 #938）的狀態機，純規則。
+// 表單態不是導航：不寫 history，Esc 先撤銷它。改名沒改成就停在表單態（與網格留在編輯模式一致）；刪除確認失敗也留著
+// 並顯示原因；加入歌單的選擇態裡「新建歌單…」在同一個表單裡展開輸入框，Esc 先收起輸入框、再撤銷整個表單。
+// busy（同一動作還在進行）不改變狀態、不提示。
 
-/** 加入歌单作用在哪：聚焦卡上的那一首，或整个集合（与网格信息面板的「加入歌单」一致）。 */
+/** 加入歌單作用在哪：聚焦卡上的那一首，或整個集合（與網格資訊面板的「加入歌單」一致）。 */
 export type BravaisPlaylistScope = { kind: 'entry'; entryKey: string } | { kind: 'collection' };
 
 export type BravaisFormState =
     | { kind: 'rename'; initial: string; error: string | null }
     | { kind: 'confirm-delete'; error: string | null }
     | { kind: 'pick-playlist'; scope: BravaisPlaylistScope; creating: boolean; error: string | null }
-    /** 每日推荐的风格选择：选到一半的风格由表单视图自己记着，确认时才交出来。 */
+    /** 每日推薦的風格選擇：選到一半的風格由表單檢視自己記著，確認時才交出來。 */
     | { kind: 'pick-daily-style'; error: string | null };
 
 export type BravaisFormEvent =
@@ -24,7 +24,7 @@ export type BravaisFormEvent =
     | { type: 'open-daily-style' }
     | { type: 'start-create' }
     | { type: 'cancel' }
-    /** 提交的结果回来了；errorText 是 surface 翻译好的失败文案（busy 时忽略）。 */
+    /** 提交的結果回來了；errorText 是 surface 翻譯好的失敗文案（busy 時忽略）。 */
     | { type: 'result'; result: LibraryMutationResult; errorText?: string };
 
 export const reduceBravaisForm = (state: BravaisFormState | null, event: BravaisFormEvent): BravaisFormState | null => {
@@ -48,5 +48,5 @@ export const reduceBravaisForm = (state: BravaisFormState | null, event: Bravais
     }
 };
 
-/** Esc 阶梯里表单态的那一级：有表单就先撤销它（选择态里展开的新建输入框先收起）。 */
+/** Esc 階梯裡表單態的那一級：有表單就先撤銷它（選擇態裡展開的新建輸入框先收起）。 */
 export const hasOpenForm = (state: BravaisFormState | null) => state !== null;

@@ -51,7 +51,7 @@ const HeaderLink: React.FC<{ href: string; icon: LucideIcon; children: React.Rea
     </a>
 );
 
-/* "向作者反馈" beside an error, or the note that there is nowhere to send it. */
+/* "向作者意見回饋" beside an error, or the note that there is nowhere to send it. */
 export const FeedbackLine: React.FC<{ url: string | null; owner: string | null }> = ({ url, owner }) => {
     const { t } = useTranslation();
     if (!url) return <span className="text-[11px] opacity-80">{t('mods.view.noFeedback')}</span>;

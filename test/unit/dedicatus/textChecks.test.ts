@@ -3,8 +3,8 @@ import { checkI18nKeys, missingKeysIn, parseLocale } from '../../../dev/dedicatu
 import { checkPlatformNames, comparePlatformNames, countFile, countPlatformNames, lowerListText } from '../../../dev/dedicatus/checks/platformNames.mjs';
 
 // test/unit/dedicatus/textChecks.test.ts
-// Dedicatus 里按文件文本查的两条：平台目录之外点名平台的行数只减不增（D123），t() 的字面量键都在 zh-CN 里（D448）。
-// 文件清单和内容都是这里现写的，不读仓库里的源码。
+// Dedicatus 裡按檔案文本查的兩條：平臺目錄之外點名平臺的行數只減不增（D123），t() 的字面量鍵都在 zh-CN 裡（D448）。
+// 檔案清單和內容都是這裡現寫的，不讀儲存庫裡的原始碼。
 
 const reader = (texts: Record<string, string>) => (file: string) => texts[file] ?? null;
 const lines = (...parts: string[]) => parts.join('\n');
@@ -17,16 +17,16 @@ describe('D123 platform names outside a platform\'s own folder', () => {
             'const table = { qq: 1, kugou: 2 };',
             'const plain = 1;',
         ),
-        // 平台自己的目录：自己的名字不数，别的平台照数
+        // 平臺自己的目錄：自己的名字不數，別的平臺照數
         'sources/qq/core/qqProvider.ts': lines("const id = 'qq';", '// kugou does the same'),
         'electron/qq/bridge.cjs': "const channel = 'qq-api-request';",
-        // 语言文件和文档单独数，不登记
+        // 語言檔案和文件單獨數，不登記
         'src/i18n/locales/en.ts': "export default { netease: 'NetEase' };",
         'sources/qq/README.md': 'QQ and NetEase',
-        // 不读的目录和扩展名
+        // 不讀的目錄和副檔名
         'dev/probe/spotify.ts': "const spotify = 'spotify';",
         'src/assets/spotify.json': '{ "spotify": true }',
-        // 碰巧拼出名字的别的东西
+        // 碰巧拼出名字的別的東西
         'src/utils/pathData.ts': "const commands = 'MmLlHhVvCcSsQqTtAaZz';",
     };
     const files = Object.keys(texts);
@@ -84,7 +84,7 @@ describe('D123 platform names outside a platform\'s own folder', () => {
             "    'src/services/shared.ts': { n: { netease: 1, qq: 1, kugou: 2 }, kind: 'question', why: 'kept' },",
             '};',
         ));
-        // 超过登记的那个（qq）没被抬上去，它还是要报
+        // 超過登記的那個（qq）沒被抬上去，它還是要報
         expect(comparePlatformNames(places, { 'src/services/shared.ts': { n: { netease: 1, qq: 1, kugou: 2 }, kind: 'question' as const } }).gained)
             .toEqual([
                 { file: 'sources/qq/core/qqProvider.ts', platform: 'kugou', counted: 1, listed: 0 },
@@ -109,7 +109,7 @@ describe('D448 literal t() keys', () => {
 
     it('reads the locale file, plain JSON with trailing commas or an object literal', () => {
         expect(parseLocale(LOCALE)).toEqual({ ui: { play: '播放', songs_one: '{{count}} 首', songs_other: '{{count}} 首' }, status: { ready: '好了' } });
-        expect(parseLocale("export default {\n  ui: { play: '播放' }, // 注释\n};\n")).toEqual({ ui: { play: '播放' } });
+        expect(parseLocale("export default {\n  ui: { play: '播放' }, // 註釋\n};\n")).toEqual({ ui: { play: '播放' } });
         expect(parseLocale('export default nothing;')).toBeNull();
     });
 
@@ -123,7 +123,7 @@ describe('D448 literal t() keys', () => {
             "const e = t('status.ready.deeper', {",
             '    count,',
             '});',
-            // 不查：运行时拼出来的键、不带点的字面量、别的函数
+            // 不查：執行時拼出來的鍵、不帶點的字面量、別的函式
             'const f = t(`ui.${name}`);',
             "const g = t('ui.' + name);",
             "const h = t('plain');",

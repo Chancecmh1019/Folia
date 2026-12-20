@@ -7,13 +7,13 @@ import { decideRoundStep, queueOrderHash, shuffleForRound } from './shuffleRound
 import { readShuffleRoundState, writeShuffleRoundState } from './shuffleRoundState';
 
 // src/components/app/playback/shuffle/useShuffleRoundTracking.ts
-// 「一轮不重复」接到播放上的两处：按轮洗一队歌（打乱队列、随机播放都经 shuffleQueueInRounds），以及切歌时记下
-// 这一轮听过了哪首。只记按轮洗出来、还保持着洗出来顺序的那一队（用户选的：只限打乱过的队列）；列表循环时这一轮
-// 能播的都听过了就自动重洗一次，不弹「队列已打乱」，正在播的这首钉在最前、不打断。
+// 「一輪不重複」接到播放上的兩處：按輪洗一隊歌（打亂佇列、隨機播放都經 shuffleQueueInRounds），以及切歌時記下
+// 這一輪聽過了哪首。只記按輪洗出來、還保持著洗出來順序的那一隊（使用者選的：只限打亂過的佇列）；列表迴圈時這一輪
+// 能播的都聽過了就自動重洗一次，不彈「佇列已打亂」，正在播的這首釘在最前、不打斷。
 
 /**
- * 按轮洗一队歌并记下这一轮。`currentSong` 在队里时钉在最前（打乱队列、整轮重洗）；不给时整队都洗（合集的随机
- * 播放：从随机的一首开始）。同一批歌接着上一轮；播不了的歌不算进「整轮」。
+ * 按輪洗一隊歌並記下這一輪。`currentSong` 在隊裡時釘在最前（打亂佇列、整輪重洗）；不給時整隊都洗（合集的隨機
+ * 播放：從隨機的一首開始）。同一批歌接著上一輪；播不了的歌不算進「整輪」。
  */
 export const shuffleQueueInRounds = (queue: readonly SongResult[], currentSong: SongResult | null): SongResult[] => {
     const currentKey = currentSong ? getPlaybackSongKey(currentSong) : null;
@@ -30,9 +30,9 @@ export const shuffleQueueInRounds = (queue: readonly SongResult[], currentSong: 
 };
 
 /**
- * 切歌（或队列变了）时：开关开着、队列还是记着的那一轮，就把正在播的这首记成听过；列表循环下这一轮因此听完了，
- * 交给 `reshuffle` 静默重洗（它负责写队列、重新预取、记进上次播放）。FM 与外部舞台播放不算。开关和循环模式在
- * 执行时现读，不当依赖：按一下循环键不会当场改掉下一首，等到切歌时才算。
+ * 切歌（或佇列變了）時：開關開著、佇列還是記著的那一輪，就把正在播的這首記成聽過；列表迴圈下這一輪因此聽完了，
+ * 交給 `reshuffle` 靜默重洗（它負責寫佇列、重新預取、記進上次播放）。FM 與外部舞臺播放不算。開關和迴圈模式在
+ * 執行時現讀，不當依賴：按一下迴圈鍵不會當場改掉下一首，等到切歌時才算。
  */
 export const useShuffleRoundTracking = ({
     currentSong,
@@ -51,9 +51,9 @@ export const useShuffleRoundTracking = ({
     useEffect(() => {
         reshuffleRef.current = reshuffle;
     });
-    // 刚重洗出的那一队（顺序哈希）和当时钉在最前、正在播的那首。重洗出的新一轮只有这首算听过，换到下一首之前同一队
-    // 不该又判「整轮听完」；万一判了也不再洗，免得 setPlayQueue → 再判 → 再洗停不下来。换了歌就照常判：只有两首
-    // 能播时，听到另一首就又是整轮听完，中间没有写回。
+    // 剛重洗出的那一隊（順序雜湊）和當時釘在最前、正在播的那首。重洗出的新一輪只有這首算聽過，換到下一首之前同一隊
+    // 不該又判「整輪聽完」；萬一判了也不再洗，免得 setPlayQueue → 再判 → 再洗停不下來。換了歌就照常判：只有兩首
+    // 能播時，聽到另一首就又是整輪聽完，中間沒有寫回。
     const reshuffledRef = useRef<{ orderHash: string; currentKey: string } | null>(null);
 
     useEffect(() => {

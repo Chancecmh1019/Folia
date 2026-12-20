@@ -14,28 +14,28 @@ import { useBottomDockStore } from '../../../stores/useBottomDockStore';
 import { useNowPlayingCardVisibility } from './now-playing-toast/useNowPlayingCardVisibility';
 
 // src/components/app/overlays/NowPlayingToast.tsx
-// 播放器与 Lattice 上的 now playing 卡片（playing-toast 样式：圆角 2xl、44px 封面、底部滑入），默认在左下角，
-// 位置可在设置或命令面板里拖动调整（见 now-playing-toast/useNowPlayingCardPosition.ts）。
-// 歌名上方带 "正在播放 / 接下来播放" 标签。
-// 显示模式：auto=显示 timeoutSec 秒后淡出（换歌重新计时），always=常驻，never=不渲染。
-// isNextUp=自动切歌预览（automix 混合或普通曲目结束倒计时）：强制显示下一首并挂
-// "接下来播放" 标签，切完后翻回 "正在播放"。
-// automix 混音期间边框上会长出一圈进度描边（见 now-playing-toast/NowPlayingToastTransitionBorder
-// .tsx）。开不开是「卡片描边」那个设置说了算，而这张卡片不读那个开关——useTransitionBorderCue
-// 读，一个开关只该有一个读的地方。混音期间卡片自己撑开不隐藏：描边挂在卡片里，卡片淡出了就没
-// 地方画了。
+// 播放器與 Lattice 上的 now playing 卡片（playing-toast 樣式：圓角 2xl、44px 封面、底部滑入），預設在左下角，
+// 位置可在設定或命令面板裡拖動調整（見 now-playing-toast/useNowPlayingCardPosition.ts）。
+// 歌名上方帶 "正在播放 / 接下來播放" 標籤。
+// 顯示模式：auto=顯示 timeoutSec 秒後淡出（換歌重新計時），always=常駐，never=不渲染。
+// isNextUp=自動切歌預覽（automix 混合或普通曲目結束倒計時）：強制顯示下一首並掛
+// "接下來播放" 標籤，切完後翻回 "正在播放"。
+// automix 混音期間邊框上會長出一圈進度描邊（見 now-playing-toast/NowPlayingToastTransitionBorder
+// .tsx）。開不開是「卡片描邊」那個設定說了算，而這張卡片不讀那個開關——useTransitionBorderCue
+// 讀，一個開關只該有一個讀的地方。混音期間卡片自己撐開不隱藏：描邊掛在卡片裡，卡片淡出了就沒
+// 地方畫了。
 
-// 着色器描边只有真的在混音时才用到，懒加载让 @paper-design/shaders 的 chunk 不进主包；
-// 混音开始前有几秒（arm 早于 fade）足够它加载完。
+// 著色器描邊只有真的在混音時才用到，懶載入讓 @paper-design/shaders 的 chunk 不進主包；
+// 混音開始前有幾秒（arm 早於 fade）足夠它載入完。
 const NowPlayingToastTransitionBorder = lazy(() => import('./now-playing-toast/NowPlayingToastTransitionBorder'));
 
-/** 平时卡片从左边滑进来的起点。 */
+/** 平時卡片從左邊滑進來的起點。 */
 const CARD_ENTER_X = -32;
 
 /**
- * 卡片进场的起点。刚从紧凑档换回桌面档（600 ms 内）时，卡片是从胶囊左端“拿出来”的：起点是紧凑胶囊里
- * 封面的位置（胶囊居中、两侧留 12、最宽 520，封面在胶囊左内边 8 处），减去卡片自己的左边距 24。
- * 只按窗口宽度算，不量元素；模组加宽胶囊时起点差几十像素，只是滑得长一点。
+ * 卡片進場的起點。剛從緊湊檔換回桌面檔（600 ms 內）時，卡片是從膠囊左端“拿出來”的：起點是緊湊膠囊裡
+ * 封面的位置（膠囊居中、兩側留 12、最寬 520，封面在膠囊左內邊 8 處），減去卡片自己的左邊距 24。
+ * 只按視窗寬度算，不量元素；模組加寬膠囊時起點差幾十畫素，只是滑得長一點。
  */
 const resolveCardEnterX = (): number => {
     if (typeof window === 'undefined' || typeof performance === 'undefined') return CARD_ENTER_X;
@@ -50,7 +50,7 @@ export interface NowPlayingToastSong {
     title: string;
     artist: string | null;
     coverUrl: string | null;
-    /** 专辑名；只有紧凑档展开的胶囊（progress-bar v3）用它，卡片自己不画。 */
+    /** 專輯名；只有緊湊檔展開的膠囊（progress-bar v3）用它，卡片自己不畫。 */
     album?: string | null;
 }
 
@@ -58,21 +58,21 @@ type NowPlayingToastProps = {
     song: NowPlayingToastSong;
     trackKey: string;
     isDaylight: boolean;
-    /** 显示模式：auto=限时，always=常驻，never=不渲染 */
+    /** 顯示模式：auto=限時，always=常駐，never=不渲染 */
     mode?: StageTrackPillMode;
-    /** auto 模式显示时长（秒） */
+    /** auto 模式顯示時長（秒） */
     timeoutSec?: number;
-    /** 自动切歌预览的数据（下一首）；isNextUp 时整卡展示它 */
+    /** 自動切歌預覽的資料（下一首）；isNextUp 時整卡展示它 */
     nextUp?: NowPlayingToastSong | null;
-    /** 预览态：下一首内容 + 接下来播放标签 + 挂起 auto 隐藏计时 */
+    /** 預覽態：下一首內容 + 接下來播放標籤 + 掛起 auto 隱藏計時 */
     isNextUp?: boolean;
-    /** 描边取 accentColor，和全屏圆环同一个颜色 */
+    /** 描邊取 accentColor，和全屏圓環同一個顏色 */
     theme?: Theme;
-    /** 点卡片做什么；不给就还是个纯展示的卡片，不吃鼠标 */
+    /** 點卡片做什麼；不給就還是個純展示的卡片，不吃滑鼠 */
     onActivate?: () => void;
-    /** onActivate 的无障碍名字，说清楚点下去会发生什么 */
+    /** onActivate 的無障礙名字，說清楚點下去會發生什麼 */
     activateLabel?: string;
-    /** 卡片位置；不给就读设置里存的那个（OBS 浏览器源读不到主窗口的设置，由它传进来） */
+    /** 卡片位置；不給就讀設定裡存的那個（OBS 瀏覽器源讀不到主視窗的設定，由它傳進來） */
     position?: NowPlayingCardPosition | null;
 };
 
@@ -91,7 +91,7 @@ const NowPlayingToast: React.FC<NowPlayingToastProps> = ({
 }) => {
     const { t } = useTranslation();
 
-    // 预览态内容收口：isNextUp 且给了 nextUp 时整卡展示下一首，否则常规
+    // 預覽態內容收口：isNextUp 且給了 nextUp 時整卡展示下一首，否則常規
     const shown = isNextUp && nextUp ? nextUp : song;
     const label = isNextUp ? t('ui.stageTrackPillNext') : t('ui.stageTrackPillNow');
 
@@ -101,16 +101,16 @@ const NowPlayingToast: React.FC<NowPlayingToastProps> = ({
     const [brokenCoverUrl, setBrokenCoverUrl] = useState<string | null>(null);
     const coverSrc = shown.coverUrl && shown.coverUrl !== brokenCoverUrl ? shown.coverUrl : null;
 
-    // 正在进行的混音。开关是在 cue 到达的那一刻从 settings store 里读的（见 hook 里的注释），
-    // 所以拿到非空 cue 就意味着「过渡动画开着 + 模式是 automix」，不用再问一遍 prop。
-    // 它同时参与下面的 holdOpen：混音期间卡片必须留在屏幕上，否则描边跟着卡片一起卸载，
-    // 而全屏圆环已经让位了。
+    // 正在進行的混音。開關是在 cue 到達的那一刻從 settings store 裡讀的（見 hook 裡的註釋），
+    // 所以拿到非空 cue 就意味著「過渡動畫開著 + 模式是 automix」，不用再問一遍 prop。
+    // 它同時參與下面的 holdOpen：混音期間卡片必須留在螢幕上，否則描邊跟著卡片一起解除安裝，
+    // 而全屏圓環已經讓位了。
     const bottomBarBottomPx = usePlayerBottomBarBottomPx();
     const transitionCue = useTransitionBorderCue();
 
-    // 可见性状态机：never 不渲染；always 常驻；auto 换歌重新计时。
-    // isNextUp（预览下一首）挂起计时，翻回 false 后（即使 trackKey 没变）重新计时。
-    // 紧凑档里胶囊左端那一份用的是同一个 hook（useNowPlayingCardVisibility）。
+    // 可見性狀態機：never 不渲染；always 常駐；auto 換歌重新計時。
+    // isNextUp（預覽下一首）掛起計時，翻回 false 後（即使 trackKey 沒變）重新計時。
+    // 緊湊檔裡膠囊左端那一份用的是同一個 hook（useNowPlayingCardVisibility）。
     const isPositioning = useNowPlayingCardLayoutStore(state => state.isPositioning);
     const visible = useNowPlayingCardVisibility({
         mode,
@@ -120,8 +120,8 @@ const NowPlayingToast: React.FC<NowPlayingToastProps> = ({
         isMixing: transitionCue !== null,
         isPositioning,
     });
-    // 窗口从紧凑档拉宽、卡片因此重新出现时，从胶囊左端滑回来（progress-bar v3）；平时照旧从左边滑进。
-    // 起点只按窗口宽度算（胶囊居中、最宽 520），不量元素；只在挂载那一刻读一次，之后的进场照旧。
+    // 視窗從緊湊檔拉寬、卡片因此重新出現時，從膠囊左端滑回來（progress-bar v3）；平時照舊從左邊滑進。
+    // 起點只按視窗寬度算（膠囊居中、最寬 520），不量元素；只在掛載那一刻讀一次，之後的進場照舊。
     const [enterX, setEnterX] = useState(resolveCardEnterX);
     useEffect(() => {
         if (enterX === CARD_ENTER_X) return;
@@ -129,13 +129,13 @@ const NowPlayingToast: React.FC<NowPlayingToastProps> = ({
         return () => window.clearTimeout(timer);
     }, [enterX]);
 
-    // 描边要的是卡片的实际尺寸（内容撑出来的，没有固定宽高），所以量一下外层容器：
-    // 它是 fixed 且没给宽度，会收缩到卡片大小，而且不会随 trackKey 重挂。
-    // 描边本身是绝对定位、外扩一圈的兄弟节点，不参与这个尺寸。
+    // 描邊要的是卡片的實際尺寸（內容撐出來的，沒有固定寬高），所以量一下外層容器：
+    // 它是 fixed 且沒給寬度，會收縮到卡片大小，而且不會隨 trackKey 重掛。
+    // 描邊本身是絕對定位、外擴一圈的兄弟節點，不參與這個尺寸。
     //
-    // 卡片在场就一直量，不看那个设置：量的是提前量，描边一到就要知道画布多大，等 ResizeObserver
-    // 回调会晚一帧。挂个条件上去就等于把「卡片描边」那个开关又读了第二遍，而它已经有一个读的
-    // 地方了（useTransitionBorderCue）——同一个开关两个读点、两个时机，正是这块出过的那个 bug。
+    // 卡片在場就一直量，不看那個設定：量的是提前量，描邊一到就要知道畫布多大，等 ResizeObserver
+    // 回撥會晚一幀。掛個條件上去就等於把「卡片描邊」那個開關又讀了第二遍，而它已經有一個讀的
+    // 地方了（useTransitionBorderCue）——同一個開關兩個讀點、兩個時機，正是這塊出過的那個 bug。
     const frameRef = useRef<HTMLDivElement | null>(null);
     const { ref: layoutRef, invalidate: invalidateLayout } = usePlayerOverlayObstacle('now-playing-card', 'now-playing');
     const setFrameRef = React.useCallback((element: HTMLDivElement | null) => {
@@ -147,8 +147,8 @@ const NowPlayingToast: React.FC<NowPlayingToastProps> = ({
         const frame = frameRef.current;
         if (!frame || typeof ResizeObserver === 'undefined') return;
         const observer = new ResizeObserver(([entry]) => {
-            // contentRect 而不是 getBoundingClientRect：外层这一圈在做 x 位移动画，
-            // 后者会把 transform 算进去。
+            // contentRect 而不是 getBoundingClientRect：外層這一圈在做 x 位移動畫，
+            // 後者會把 transform 算進去。
             const { width, height } = entry.contentRect;
             setCardSize(prev => (
                 Math.abs(prev.width - width) < 0.5 && Math.abs(prev.height - height) < 0.5
@@ -172,29 +172,29 @@ const NowPlayingToast: React.FC<NowPlayingToastProps> = ({
                     initial={{ opacity: 0, x: isPositioning ? 0 : enterX }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -16 }}
-                    // 从胶囊左端滑回来那一下和挂件的平移同一条曲线、同一个时长（bottomDock.css 的 --dock-ease、480ms）。
+                    // 從膠囊左端滑回來那一下和掛件的平移同一條曲線、同一個時長（bottomDock.css 的 --dock-ease、480ms）。
                     transition={enterX === CARD_ENTER_X
                         ? { duration: 0.35, ease: 'easeOut' }
                         : { duration: 0.48, ease: [0.32, 0.72, 0, 1] }}
-                    // 底边跟右下角面板开关按钮和中间的进度条胶囊落在同一条基线上，
-                    // 由共享 MotionValue 直接驱动 bottom（默认 32，即原来的 bottom-8）。
+                    // 底邊跟右下角面板開關按鈕和中間的進度條膠囊落在同一條基線上，
+                    // 由共享 MotionValue 直接驅動 bottom（預設 32，即原來的 bottom-8）。
                     style={position.style}
                     data-now-playing-card=""
                     className={`pointer-events-none fixed w-max max-w-[calc(100vw-48px)] ${isPositioning ? 'z-[65]' : 'z-40'}`}
                 >
-                    {/* 让位层：960–1119 px 之间胶囊展开会碰到卡片，卡片按 <html data-capsule> 淡出（bottomDock.css）。
-                        单独一层、不归 framer 管：framer 每帧写的 opacity 不能再被 CSS 过渡拖慢。 */}
+                    {/* 讓位層：960–1119 px 之間膠囊展開會碰到卡片，卡片按 <html data-capsule> 淡出（bottomDock.css）。
+                        單獨一層、不歸 framer 管：framer 每幀寫的 opacity 不能再被 CSS 過渡拖慢。 */}
                     <div
                         data-card-yield={isPositioning ? 'off' : ''}
                         className="relative"
-                        // 让位的淡出带一点位移，走完请 player.layout 量一次（CSS 过渡不触发它自己的测量）。
+                        // 讓位的淡出帶一點位移，走完請 player.layout 量一次（CSS 過渡不觸發它自己的測量）。
                         onTransitionEnd={invalidateLayout}
                     >
-                    {/* 描边排在卡片前面：卡片自己是 relative，绘制顺序上压在描边上头，所以
-                        描边内侧那一半被卡片背景盖住，露在外面的是外侧 + 辉光。
-                        AnimatePresence 在这儿单独开一层，混音结束时描边自己淡出，不用等卡片；
-                        Suspense 套在外面而不是里面，否则 chunk 还没到时它会顶掉 AnimatePresence
-                        的直接子节点，退场就丢了。 */}
+                    {/* 描邊排在卡片前面：卡片自己是 relative，繪製順序上壓在描邊上頭，所以
+                        描邊內側那一半被卡片背景蓋住，露在外面的是外側 + 輝光。
+                        AnimatePresence 在這兒單獨開一層，混音結束時描邊自己淡出，不用等卡片；
+                        Suspense 套在外面而不是裡面，否則 chunk 還沒到時它會頂掉 AnimatePresence
+                        的直接子節點，退場就丟了。 */}
                     <Suspense fallback={null}>
                         <AnimatePresence>
                             {transitionCue && cardSize.width > 0 && (
@@ -211,17 +211,17 @@ const NowPlayingToast: React.FC<NowPlayingToastProps> = ({
                             )}
                         </AnimatePresence>
                     </Suspense>
-                    {/* Toast 卡片（playing-toast 样式）。
+                    {/* Toast 卡片（playing-toast 樣式）。
 
-                        没有 key，所以卡片在场期间不会因为换内容重挂：正在播放 → 预告下一首 →
-                        那首真的播起来，是一条连续的事，中间不该滑出再滑进来。内容就地换掉，宽度
-                        由 layout="size" 补间过去——短的正在播放跳到长的接下来播放，看到的是卡片
-                        自己变长。进场动画留给「卡片出现」那一次（外层 AnimatePresence 管挂载）。
+                        沒有 key，所以卡片在場期間不會因為換內容重掛：正在播放 → 預告下一首 →
+                        那首真的播起來，是一條連續的事，中間不該滑出再滑進來。內容就地換掉，寬度
+                        由 layout="size" 補間過去——短的正在播放跳到長的接下來播放，看到的是卡片
+                        自己變長。進場動畫留給「卡片出現」那一次（外層 AnimatePresence 管掛載）。
 
-                        layout="size" 只管尺寸，位移和按下反馈留给 initial/whileTap，不进 layout。
+                        layout="size" 只管尺寸，位移和按下意見回饋留給 initial/whileTap，不進 layout。
 
-                        给了 onActivate 就渲染成真的 button：键盘和焦点环白送，而且外层那层
-                        pointer-events-none 只在这一个元素上翻回来——描边和扫光都还是不吃鼠标的。 */}
+                        給了 onActivate 就渲染成真的 button：鍵盤和焦點環白送，而且外層那層
+                        pointer-events-none 只在這一個元素上翻回來——描邊和掃光都還是不吃滑鼠的。 */}
                     <motion.button
                         onUpdate={invalidateLayout}
                         onLayoutAnimationComplete={invalidateLayout}
@@ -243,10 +243,10 @@ const NowPlayingToast: React.FC<NowPlayingToastProps> = ({
                             ? `pointer-events-auto cursor-pointer ${isDaylight ? 'hover:bg-white/55' : 'hover:bg-black/55'}`
                             : ''}`}
                     >
-                        {/* 原来顶上有一条进场扫光；卡片改成圆头长条（和胶囊同一种形状，progress-bar v3）后去掉了。 */}
-                        {/* 封面和文字块也带 layout：卡片的尺寸补间是靠 transform 做的，途中
-                            没有自己 layout 的子节点会被一起拉扁。带上它俩，framer 会逐层把缩放
-                            反解掉，封面不变形、歌名不横向压扁。 */}
+                        {/* 原來頂上有一條進場掃光；卡片改成圓頭長條（和膠囊同一種形狀，progress-bar v3）後去掉了。 */}
+                        {/* 封面和文字塊也帶 layout：卡片的尺寸補間是靠 transform 做的，途中
+                            沒有自己 layout 的子節點會被一起拉扁。帶上它倆，framer 會逐層把縮放
+                            反解掉，封面不變形、歌名不橫向壓扁。 */}
                         <motion.div
                             layout
                             // Which of the two the frame settled on, so a test can tell "showed the
@@ -281,10 +281,10 @@ const NowPlayingToast: React.FC<NowPlayingToastProps> = ({
                             {!coverSrc && <Music size={18} className={isDaylight ? 'text-black/35' : 'text-white/35'} />}
                         </motion.div>
                         <motion.div layout className="min-w-0 max-w-[200px] flex-1">
-                            {/* 正在播放 / 接下来播放：歌名上方。切歌那一刻整张卡片不重挂，所以这
-                                一行是自己淡入淡出换掉的，不跟着进场动画走。
-                                高度写死成和 leading 一样的 10px：mode="wait" 换字的中途这一行是
-                                空的，不占住高度的话歌名会往上跳一下再落回来。 */}
+                            {/* 正在播放 / 接下來播放：歌名上方。切歌那一刻整張卡片不重掛，所以這
+                                一行是自己淡入淡出換掉的，不跟著進場動畫走。
+                                高度寫死成和 leading 一樣的 10px：mode="wait" 換字的中途這一行是
+                                空的，不佔住高度的話歌名會往上跳一下再落回來。 */}
                             <div
                                 className={`h-[10px] text-[9px] font-semibold uppercase leading-[10px] tracking-[0.14em] select-none ${
                                     isDaylight ? 'text-black/45' : 'text-white/45'

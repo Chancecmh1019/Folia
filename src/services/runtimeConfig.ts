@@ -1,4 +1,4 @@
-// 当前文件：读取 Docker 注入的 Web 运行时配置，并兼容既有 Vite 构建变量。
+// 當前檔案：讀取 Docker 注入的 Web 執行時配置，併相容既有 Vite 建置變數。
 
 export type WebAiProvider = 'gemini' | 'openai';
 

@@ -17,7 +17,7 @@ describe('QQ Music Web transport', () => {
         const { requestQq } = await import('../../../sources/qq/core/qqTransport');
         await expect(requestQq('login_qr_key')).rejects.toMatchObject({ httpStatus: status, cause: { code: 123 } });
     });
-    // httpStatus 是 OnlineProviderError 自己的可选字段：构造时传入，别的 provider 不传就是 undefined。
+    // httpStatus 是 OnlineProviderError 自己的可選欄位：構造時傳入，別的 provider 不傳就是 undefined。
     it('takes the HTTP status through the OnlineProviderError constructor', async () => {
         const { OnlineProviderError } = await import('@/types/onlineMusic');
         const error = new OnlineProviderError('network', 'request failed', 'qq', { code: 123 }, 502);
@@ -25,7 +25,7 @@ describe('QQ Music Web transport', () => {
         expect(error.cause).toEqual({ code: 123 });
         expect(new OnlineProviderError('network', 'request failed', 'kugou').httpStatus).toBeUndefined();
     });
-    // 429 退避的冷却时长交给调用方（core 的登录会话据此暂缓重试）：响应体的 retryAfterMs 优先，没有时读 Retry-After 秒数。
+    // 429 退避的冷卻時長交給呼叫方（core 的登入會話據此暫緩重試）：響應體的 retryAfterMs 優先，沒有時讀 Retry-After 秒數。
     it.each([
         ['the body', { code: 429, retryAfterMs: 24_999 }, {}, 24_999],
         ['the Retry-After header', { code: 429 }, { 'Retry-After': '25' }, 25_000],
@@ -71,7 +71,7 @@ describe('QQ Music Web transport', () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    // 没配后端地址是持久的：播放侧显示「未配置」，而不是让用户反复重试。
+    // 沒配後端地址是持久的：播放側顯示「未配置」，而不是讓使用者反覆重試。
     it('marks a missing VITE_QQ_API_BASE as a persistent configuration gap', async () => {
         vi.stubEnv('VITE_QQ_API_BASE', '');
         vi.stubGlobal('fetch', vi.fn());
@@ -83,7 +83,7 @@ describe('QQ Music Web transport', () => {
         expect(describeQqFailure('audio', error)).toEqual({ case: 'not-configured' });
     });
 
-    // 500 正文只给 `{ error }`（后端 observability.js）：原文要交出去，否则诊断时只剩一个状态码。
+    // 500 正文只給 `{ error }`（後端 observability.js）：原文要交出去，否則診斷時只剩一個狀態碼。
     it('carries the backend error text of a 500 with the status', async () => {
         vi.stubGlobal('fetch', vi.fn(async () => Response.json(
             { error: 'get-music-play failed: upstream reset' },
@@ -99,8 +99,8 @@ describe('QQ Music Web transport', () => {
         expect(describeQqFailure('audio', error)).toEqual({ httpStatus: 500, message: 'get-music-play failed: upstream reset' });
     });
 
-    // 登录态播放走 musicu：上游 HTTP 200 但带非零业务码时，后端的 QqProtocolError 一律包成 500 `{ error }`。
-    // 上游其实应答了，这不是服务故障：是拒绝，带上游码。
+    // 登入態播放走 musicu：上游 HTTP 200 但帶非零業務碼時，後端的 QqProtocolError 一律包成 500 `{ error }`。
+    // 上游其實應答了，這不是服務故障：是拒絕，帶上游碼。
     it.each([
         ['the request code', 'get-music-play failed (HTTP 200, global=0, code=104003)', '104003'],
         ['the global code when the request code is missing', 'get-music-play failed (HTTP 200, global=2000, code=unknown)', '2000'],
@@ -117,9 +117,9 @@ describe('QQ Music Web transport', () => {
         });
     });
 
-    // 3.2.0 起网关码与凭证拒绝码同时出现时改回 502，正文是同一个协议模板（GatewayCredentialConflictError）：
-    // 仍是上游应答过的拒绝。新路由的 502 带 errorKey，不按这个模板认，按后端分的 kind：QQ 答了却拒绝的
-    // （`upstream-business` 等）算平台拒绝；连不上 QQ 的（`network`、`upstream-http`）和没有 kind 的照旧按服务失败处理。
+    // 3.2.0 起閘道器碼與憑證拒絕碼同時出現時改回 502，正文是同一個協議模板（GatewayCredentialConflictError）：
+    // 仍是上游應答過的拒絕。新路由的 502 帶 errorKey，不按這個模板認，按後端分的 kind：QQ 答了卻拒絕的
+    // （`upstream-business` 等）算平臺拒絕；連不上 QQ 的（`network`、`upstream-http`）和沒有 kind 的照舊按服務失敗處理。
     it('reads the gateway/credential conflict 502 as an upstream refusal, and a new-route 502 by its kind', async () => {
         const backendText = 'get-music-play failed (HTTP 200, global=2000, code=1000)';
         vi.stubGlobal('fetch', vi.fn()
@@ -178,7 +178,7 @@ describe('QQ Music Web transport', () => {
         expect(describeQqFailure('audio', await requestQq('login_status').catch((thrown: unknown) => thrown))).toMatchObject({ message: 'secondary text' });
     });
 
-    // 501 是后端没配好这项能力（serverless 入口缺少配置）：再试也一样。
+    // 501 是後端沒配好這項能力（serverless 入口缺少配置）：再試也一樣。
     it('marks a 501 as a persistent configuration gap while keeping the network code', async () => {
         vi.stubGlobal('fetch', vi.fn(async () => Response.json({ error: 'QQ login is not configured' }, { status: 501 })));
         const { requestQq } = await import('../../../sources/qq/core/qqTransport');
@@ -266,7 +266,7 @@ describe('QQ Music Web transport', () => {
 
         const requestUrl = new URL(fetchMock.mock.calls[0][0]);
         expect(requestUrl.pathname).toBe('/login/qr/cancel');
-        // 取消必须是 keyed 的：后端没有、也不该有全局清空的入口。
+        // 取消必須是 keyed 的：後端沒有、也不該有全域性清空的入口。
         expect(requestUrl.searchParams.get('key')).toBe('qr-key');
     });
 
@@ -302,13 +302,13 @@ describe('QQ Music Web transport', () => {
         expect(playlistUrl.searchParams.get('uid')).toBe('123');
         // The backend serves `Access-Control-Allow-Origin: *` without credentials, so cookies must not ride the request.
         expect(fetchMock.mock.calls[1][1]).toMatchObject({ credentials: 'omit' });
-        // 外部实例是跨源的：自定义头会触发 preflight，所以这条路径不带 header。
+        // 外部例項是跨源的：自定義頭會觸發 preflight，所以這條路徑不帶 header。
         expect(fetchMock.mock.calls[1][1]?.headers).toEqual({});
     });
 
     it('sends the session as a header when the base is same-origin, and as a query when it is not', async () => {
         // 同源部署（`VITE_QQ_API_BASE=/api/qq`）改走 header：sealed token 是密文本身，
-        // query 是它唯一会被 CDN / edge access log 完整记下来的地方。
+        // query 是它唯一會被 CDN / edge access log 完整記下來的地方。
         vi.stubEnv('VITE_QQ_API_BASE', '/api/qq');
         const fetchMock = vi.fn().mockImplementation(async () => Response.json({ code: 200 }));
         vi.stubGlobal('fetch', fetchMock);
@@ -318,11 +318,11 @@ describe('QQ Music Web transport', () => {
         await requestQq('login_status');
 
         const [target, init] = fetchMock.mock.calls[0];
-        // 相对 URL 要原样保留，前端不该替后端拼出一个绝对地址。
+        // 相對 URL 要原樣保留，前端不該替後端拼出一個絕對地址。
         expect(String(target).startsWith('/api/qq/login/status?')).toBe(true);
-        // 后端 header 只收裸 token，`?cookie=` 收的才是整串 cookie —— 两者语义不同。
+        // 後端 header 只收裸 token，`?cookie=` 收的才是整串 cookie —— 兩者語義不同。
         expect(init?.headers).toEqual({ 'X-QQ-Session': 'opaque-token' });
-        // 同源请求必须带上浏览器已取得的 previous host protection cookie，否则 Preview 会被 SSO redirect。
+        // 同源請求必須帶上瀏覽器已取得的 previous host protection cookie，否則 Preview 會被 SSO redirect。
         expect(init?.credentials).toBe('same-origin');
         expect(new URLSearchParams(String(target).split('?')[1]).get('cookie')).toBeNull();
     });
@@ -389,8 +389,8 @@ describe('QQ Music Web transport', () => {
         expect(url.searchParams.get('limit')).toBe('20');
     });
 
-    // 专辑 / 歌手路由虽然声明了路径参数，但 controller 只读 `ctx.query`，
-    // 走路径参数会被静默忽略，上游只会回 400。
+    // 專輯 / 歌手路由雖然聲明瞭路徑引數，但 controller 只讀 `ctx.query`，
+    // 走路徑引數會被靜默忽略，上游只會回 400。
     it('sends every album and artist identifier as a query parameter instead of a path segment', async () => {
         const fetchMock = vi.fn().mockImplementation(async () => Response.json({ code: 200 }));
         vi.stubGlobal('fetch', fetchMock);
@@ -414,10 +414,10 @@ describe('QQ Music Web transport', () => {
         expect(urls[2].searchParams.get('page')).toBe('3');
     });
 
-    // 被上游拒收时 HTTP 仍是 200，状态码只在响应体里。放过它的代价是人工验收看到的那个现象：
-    // 专辑页与歌手页全空，日志里没有任何一条错误，只能靠抓包才知道 id 传错了类型。
+    // 被上游拒收時 HTTP 仍是 200，狀態碼只在響應體裡。放過它的代價是人工驗收看到的那個現象：
+    // 專輯頁與歌手頁全空，日誌裡沒有任何一條錯誤，只能靠抓包才知道 id 傳錯了型別。
     it('surfaces an upstream rejection that arrives as HTTP 200', async () => {
-        // 每次都新建 Response：body 只能读一次，复用同一个实例第二次会读成空。
+        // 每次都新建 Response：body 只能讀一次，複用同一個例項第二次會讀成空。
         const fetchMock = vi.fn().mockImplementation(async () => Response.json({
             response: { code: 1101, subcode: 1101, message: 'para error!' },
         }));
@@ -431,7 +431,7 @@ describe('QQ Music Web transport', () => {
         await expect(requestQq('album_info', { albummid: '88971' })).rejects.toThrow(/para error!/);
     });
 
-    // 两条歌手路由的外层 code 恒为 0，真正的状态藏在 `response.singer.code` 里。
+    // 兩條歌手路由的外層 code 恆為 0，真正的狀態藏在 `response.singer.code` 裡。
     it('surfaces a singer rejection nested below an all-clear envelope', async () => {
         const fetchMock = vi.fn()
             .mockResolvedValueOnce(Response.json({
@@ -460,7 +460,7 @@ describe('QQ Music Web transport', () => {
         await expect(requestQq('artist_songs', { singermid: '0025NhlN2yWrP4' })).resolves.toEqual(body);
     });
 
-    // 歌单详情的上游是匿名 CGI，被拒收时同样只在响应体里给码；不检查就会退化成一个空歌单。
+    // 歌單詳情的上游是匿名 CGI，被拒收時同樣只在響應體裡給碼；不檢查就會退化成一個空歌單。
     it('surfaces an upstream rejection on the playlist detail route', async () => {
         vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => Response.json({
             response: { code: 3, subcode: 3, message: 'no such diss', cdlist: [] },
@@ -473,7 +473,7 @@ describe('QQ Music Web transport', () => {
         });
     });
 
-    // 登录路由用的是另一套码值（`login_status` 正常就回 200），不能被曲库那条规则误伤。
+    // 登入路由用的是另一套碼值（`login_status` 正常就回 200），不能被曲庫那條規則誤傷。
     it('leaves non-catalog operations out of the upstream status check', async () => {
         vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ code: 200, data: {} })));
         const { requestQq } = await import('../../../sources/qq/core/qqTransport');
@@ -524,7 +524,7 @@ describe('QQ Music Web transport', () => {
         await expect(requestQq('login_status')).resolves.toEqual({ code: 200, data: {} });
     });
 
-    // 任何路由在 QQ 拒绝这一次调用时都回 401，不说明登录没了：问一次 login_status，它还认得这个用户，session 就留着。
+    // 任何路由在 QQ 拒絕這一次呼叫時都回 401，不說明登入沒了：問一次 login_status，它還認得這個使用者，session 就留著。
     it('maps 401 to auth-required and keeps the stored session while login_status still names the user', async () => {
         storage.set('online_provider:qq:cookie', CONFIRMED_COOKIE);
         const fetchMock = vi.fn(async (url: string) => (url.includes('/login/status')
@@ -542,7 +542,7 @@ describe('QQ Music Web transport', () => {
         expect(hasQqSession()).toBe(true);
     });
 
-    // 登录在 Folia 开着时到期：第一次 401 后问一次 login_status，后端不再认出这个用户就清掉 session，之后的歌按游客播放。
+    // 登入在 Folia 開著時到期：第一次 401 後問一次 login_status，後端不再認出這個使用者就清掉 session，之後的歌按遊客播放。
     it('drops the session after a 401 once login_status no longer names the user, asking once at a time', async () => {
         storage.set('online_provider:qq:cookie', CONFIRMED_COOKIE);
         const fetchMock = vi.fn(async (url: string) => (url.includes('/login/status')
@@ -558,7 +558,7 @@ describe('QQ Music Web transport', () => {
         expect(String(fetchMock.mock.calls.at(-1)?.[0])).not.toContain('cookie=');
     });
 
-    // login_status 自己的 401 不再问；401 时存着的已经换成别的 session，也不问。
+    // login_status 自己的 401 不再問；401 時存著的已經換成別的 session，也不問。
     it('checks only after a 401 on another route, and only while the session sent is the one stored', async () => {
         storage.set('online_provider:qq:cookie', CONFIRMED_COOKIE);
         let answerRefusal: (() => void) | undefined;
@@ -581,8 +581,8 @@ describe('QQ Music Web transport', () => {
         expect(fetchMock).toHaveBeenCalledTimes(4);
     });
 
-    // 主进程这次没读出加密的登录仓库（没有系统加密）：存着的 session 不带，按游客播放，session 留着。这次扫码登录时仓库把读不出的
-    // 那份删掉（qqAuthSessionRepository 的 save），主进程从此答读得出：新 session 照常带，页面重新载入以后也带。
+    // 主程序這次沒讀出加密的登入儲存庫（沒有系統加密）：存著的 session 不帶，按遊客播放，session 留著。這次掃碼登入時儲存庫把讀不出的
+    // 那份刪掉（qqAuthSessionRepository 的 save），主程序從此答讀得出：新 session 照常帶，頁面重新載入以後也帶。
     it('does not send the stored session while the sign-in store is unreadable, but sends one signed in this run, also after a reload', async () => {
         vi.stubEnv('VITE_QQ_API_BASE', '');
         storage.set('online_provider:qq:cookie', CONFIRMED_COOKIE);
@@ -632,7 +632,7 @@ describe('QQ Music Web transport', () => {
         });
     });
 
-    // 旧后端没有新加的路由，回 404。那是「没有声明这个能力」，调用方要能回落而不是报网络错。
+    // 舊後端沒有新加的路由，回 404。那是「沒有宣告這個能力」，呼叫方要能回落而不是報網路錯。
     it('maps a missing route to unsupported rather than a network failure', async () => {
         vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ error: 'Not Found' }, { status: 404 })));
         const { requestQq } = await import('../../../sources/qq/core/qqTransport');
@@ -682,7 +682,7 @@ describe('QQ Music Web transport', () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    // 内嵌后端没在监听可能只是还在启动：说本地服务没在跑，不说没配置。
+    // 內嵌後端沒在監聽可能只是還在啟動：說本地服務沒在跑，不說沒配置。
     it('tells an embedded backend that is not running as the local service stopped', async () => {
         core.desktop({ port: null });
         vi.stubGlobal('fetch', vi.fn());
@@ -722,7 +722,7 @@ describe('QQ Music Web transport', () => {
         expect(describeQqFailure('audio', error)).toEqual({ case: 'unreachable' });
     });
 
-    // 3.3.0 的写入路由只收 POST + JSON；会话照旧走 `?cookie=`（跨源）或 header（同源），后端两种都认。
+    // 3.3.0 的寫入路由只收 POST + JSON；會話照舊走 `?cookie=`（跨源）或 header（同源），後端兩種都認。
     it('posts a JSON body to the write routes and keeps the session where the GET routes put it', async () => {
         storage.set('online_provider:qq:cookie', CONFIRMED_COOKIE);
         const fetchMock = vi.fn().mockResolvedValue(Response.json({ code: 200, changed: true }));
@@ -739,7 +739,7 @@ describe('QQ Music Web transport', () => {
         expect(JSON.parse(String(init.body))).toEqual({ tid: '70001', op: 'add', songs: [{ id: 101, type: 0 }] });
     });
 
-    // 3.3.1 的红心与收藏专辑同样只收 POST + JSON。
+    // 3.3.1 的紅心與收藏專輯同樣只收 POST + JSON。
     it('posts the like and album subscription writes to their documented routes', async () => {
         storage.set('online_provider:qq:cookie', CONFIRMED_COOKIE);
         const fetchMock = vi.fn().mockImplementation(async () => Response.json({ code: 200 }));
@@ -785,7 +785,7 @@ describe('QQ Music Web transport', () => {
         });
     });
 
-    // 方法和正文要配对：读路由带正文、写路由不带正文都是调用方的错，不发请求。
+    // 方法和正文要配對：讀路由帶正文、寫路由不帶正文都是呼叫方的錯，不發請求。
     it('refuses a body on a read route and a write route without one', async () => {
         const fetchMock = vi.fn();
         vi.stubGlobal('fetch', fetchMock);
@@ -796,8 +796,8 @@ describe('QQ Music Web transport', () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    // 新路由的 message 是通用英文，真正说明失败类别的是 errorKey，上游数字码另放；两样都要交出去。
-    // 应用里写入的失败不经过 describeQqFailure（omni 只为播放和读集合调用它），这里只看一个错怎么读。
+    // 新路由的 message 是通用英文，真正說明失敗類別的是 errorKey，上游數字碼另放；兩樣都要交出去。
+    // 應用裡寫入的失敗不經過 describeQqFailure（omni 只為播放和讀集合呼叫它），這裡只看一個錯怎麼讀。
     it('names the errorKey and upstream code of a new-route failure', async () => {
         vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(
             { code: 502, kind: 'upstream-business', errorKey: 'playlist.already-applied', message: 'Upstream rejected the request', retryable: false, upstreamCode: 80092 },
@@ -826,11 +826,11 @@ describe('QQ Music Web transport', () => {
     });
 });
 
-// 直发 musicu 的请求（按数字 songid 查歌、批量查歌）：不经 qq-music-api 后端，桌面端直连，网页版经同源的 /api/lyric-proxy。
+// 直髮 musicu 的請求（按數字 songid 查歌、批次查歌）：不經 qq-music-api 後端，桌面端直連，網頁版經同源的 /api/lyric-proxy。
 describe('QQ musicu requests', () => {
     const RELAYED = '/api/lyric-proxy?url=https%3A%2F%2Fu.y.qq.com%2Fcgi-bin%2Fmusicu.fcg';
     const DETAIL = { module: 'music.pf_song_detail_svr', method: 'get_song_detail_yqq', param: { song_type: 0, song_id: 97773 } } as const;
-    // QQ 的回答是 text/plain 的 JSON（实测）。
+    // QQ 的回答是 text/plain 的 JSON（實測）。
     const musicuAnswer = (body: unknown, init: ResponseInit = {}) => new Response(
         typeof body === 'string' ? body : JSON.stringify(body),
         { ...init, headers: { 'content-type': 'text/plain; charset=utf-8', ...(init.headers ?? {}) } },
@@ -847,7 +847,7 @@ describe('QQ musicu requests', () => {
     beforeEach(async () => {
         vi.resetModules();
         storage.clear();
-        // 这条路不看后端地址：两者都没有时也照发。
+        // 這條路不看後端地址：兩者都沒有時也照發。
         vi.stubEnv('VITE_QQ_API_BASE', '');
         vi.stubGlobal('localStorage', {
             getItem: (key: string) => storage.get(key) ?? null,
@@ -864,7 +864,7 @@ describe('QQ musicu requests', () => {
         vi.unstubAllEnvs();
     });
 
-    // 桌面版交给 main 入口发（rpc `musicu`，main 只发 QQ 的这一个地址、不带凭据：test/unit/qq/qqMain.test.ts），不问内嵌后端。
+    // 桌面版交給 main 入口發（rpc `musicu`，main 只發 QQ 的這一個地址、不帶憑據：test/unit/qq/qqMain.test.ts），不問內嵌後端。
     it('hands the call to the main entry on the desktop, without the embedded backend', async () => {
         const { musicu, status } = core.desktop();
         musicu.mockReturnValue({ code: 0, ts: 1, q0: { code: 0, data: { track_info: { id: 97773, mid: '0039MnYb0qxYhV' } } } });
@@ -1011,7 +1011,7 @@ describe('QQ musicu requests', () => {
         expect(error?.httpStatus).toBeUndefined();
     });
 
-    // 中转自己的回答带 X-Folia-Relay：拒绝（不在放行表里）的 403 不是 QQ 的 403，失败的 504 也不是 QQ 的。
+    // 中轉自己的回答帶 X-Folia-Relay：拒絕（不在放行表裡）的 403 不是 QQ 的 403，失敗的 504 也不是 QQ 的。
     it.each([
         ['refused', 403, 'a musicu call not in the table'],
         ['failed', 504, 'no answer in time'],
@@ -1033,7 +1033,7 @@ describe('QQ musicu requests', () => {
         await expect(requestQqMusicu({ q0: DETAIL })).rejects.toMatchObject({ code: 'network', httpStatus: 403 });
     });
 
-    // 只托管静态文件、没有 /api/lyric-proxy 的部署：是连不上，不是「这条路由没有」。
+    // 只託管靜態檔案、沒有 /api/lyric-proxy 的部署：是連不上，不是「這條路由沒有」。
     it('reads a web 404 as network with its status, not as unsupported', async () => {
         vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('Not Found', { status: 404 })));
         const { requestQqMusicu } = await import('../../../sources/qq/core/qqTransport');
@@ -1050,7 +1050,7 @@ describe('QQ musicu requests', () => {
         await expect(requestQqMusicu({ q0: DETAIL })).rejects.toMatchObject({ code: 'invalid-response' });
     });
 
-    // 实测：一次超过 30 个子请求时，整次和各子请求都是 { code: 500000 }，没有 data。
+    // 實測：一次超過 30 個子請求時，整次和各子請求都是 { code: 500000 }，沒有 data。
     it('reads a refused call as invalid-response with its code', async () => {
         const requests = Object.fromEntries(Array.from({ length: 31 }, (_, index) => [`q${index}`, DETAIL]));
         vi.stubGlobal('fetch', vi.fn().mockResolvedValue(musicuAnswer({

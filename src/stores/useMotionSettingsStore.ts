@@ -2,21 +2,21 @@ import { create } from 'zustand';
 import { getStoredBoolean, setStoredBoolean } from './storagePrimitives';
 
 // src/stores/useMotionSettingsStore.ts
-// 降低动态效果的显式控制面。
+// 降低動態效果的顯式控制面。
 //
-// 这里存在的理由是 issue #370：Windows 的「动画效果」一关，Chromium 就让
-// `prefers-reduced-motion: reduce` 命中，队列拼贴的展开、相机飞行、入场波整套退化成瞬移，
-// 用户既没有提示也没有覆盖入口，只能怀疑是应用坏了。所以动效不再无条件跟随系统偏好：
-// 默认全开，要降级得自己在实验室设置或命令面板里点。
+// 這裡存在的理由是 issue #370：Windows 的「動畫效果」一關，Chromium 就讓
+// `prefers-reduced-motion: reduce` 命中，佇列拼貼的展開、相機飛行、入場波整套退化成瞬移，
+// 使用者既沒有提示也沒有覆蓋入口，只能懷疑是應用壞了。所以動效不再無條件跟隨系統偏好：
+// 預設全開，要降級得自己在實驗室設定或命令面板裡點。
 //
-// 刻意不进外观配置的导入导出（buildVisualSettingsConfig）：短码和 OBS 链接是拿来分享一套外观的，
-// 而「要不要降低动态效果」是接收者自己的无障碍偏好。导入别人的主题顺手把自己的动画关掉是 bug，
-// 不是功能。GridViewSettingsSection 出于同样的理由留在 payload 之外。
+// 刻意不進外觀配置的匯入匯出（buildVisualSettingsConfig）：短碼和 OBS 連結是拿來分享一套外觀的，
+// 而「要不要降低動態效果」是接收者自己的無障礙偏好。匯入別人的主題順手把自己的動畫關掉是 bug，
+// 不是功能。GridViewSettingsSection 出於同樣的理由留在 payload 之外。
 //
-// `followSystemReducedMotion` 是留给真正需要无障碍的人的兜底 —— 不给这个开关，这次改动等于
-// 单方面把系统偏好废掉了。它默认关闭，只有主动打开才恢复旧行为。
+// `followSystemReducedMotion` 是留給真正需要無障礙的人的兜底 —— 不給這個開關，這次改動等於
+// 單方面把系統偏好廢掉了。它預設關閉，只有主動開啟才恢復舊行為。
 
-/** 一个可以单独降级的动效面。每个 id 对应一组用户能指认出来的界面动画。 */
+/** 一個可以單獨降級的動效面。每個 id 對應一組使用者能指認出來的介面動畫。 */
 export type MotionSurfaceId =
     | 'lattice'
     | 'transitionOverlay'
@@ -36,8 +36,8 @@ export const MOTION_SURFACE_IDS = [
 
 export const SYSTEM_REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
-// 每个 key 都写成独立常量而不是模板拼出来：dev/dedicatus/storageKeys/scanStorageKeys.mjs 的扫描器读的是源码里的
-// 字面量，模板拼出来的 key 它看不见，而看不见的改名会静默丢掉用户的选择（快照和设置目录都靠这个扫描）。
+// 每個 key 都寫成獨立常量而不是模板拼出來：dev/dedicatus/storageKeys/scanStorageKeys.mjs 的掃描器讀的是原始碼裡的
+// 字面量，模板拼出來的 key 它看不見，而看不見的改名會靜默丟掉使用者的選擇（快照和設定目錄都靠這個掃描）。
 const FOLLOW_SYSTEM_KEY = 'reduce_motion_follow_system';
 const LATTICE_KEY = 'reduce_motion_lattice';
 const TRANSITION_OVERLAY_KEY = 'reduce_motion_transitionOverlay';
@@ -68,11 +68,11 @@ const readStoredSurfaces = (): Record<MotionSurfaceId, boolean> => (
 );
 
 export type MotionSettingsState = {
-    /** 每个面自己的降级开关，全部默认 false，即完整动效。 */
+    /** 每個面自己的降級開關，全部預設 false，即完整動效。 */
     reducedMotionSurfaces: Record<MotionSurfaceId, boolean>;
-    /** 打开后系统偏好重新参与判定；默认关闭，这正是 #370 要解决的事。 */
+    /** 開啟後系統偏好重新參與判定；預設關閉，這正是 #370 要解決的事。 */
     followSystemReducedMotion: boolean;
-    /** 系统当前的偏好，由模块级监听写入，不由 UI 直接改。 */
+    /** 系統當前的偏好，由模組級監聽寫入，不由 UI 直接改。 */
     systemPrefersReducedMotion: boolean;
 
     handleToggleReducedMotionSurface: (surface: MotionSurfaceId, enabled: boolean) => void;
@@ -97,9 +97,9 @@ export const useMotionSettingsStore = create<MotionSettingsState>(set => ({
 }));
 
 /**
- * 某个动效面此刻是否应该降级。自己的开关优先，系统偏好只在用户主动选择跟随时才参与。
+ * 某個動效面此刻是否應該降級。自己的開關優先，系統偏好只在使用者主動選擇跟隨時才參與。
  *
- * 写成接 state 的纯函数而不是 hook，是因为 CSS 属性同步和命令面板这些地方要在 React 之外读它。
+ * 寫成接 state 的純函式而不是 hook，是因為 CSS 屬性同步和命令面板這些地方要在 React 之外讀它。
  */
 export const resolveReducedMotion = (
     state: Pick<MotionSettingsState, 'reducedMotionSurfaces' | 'followSystemReducedMotion' | 'systemPrefersReducedMotion'>,
@@ -109,16 +109,16 @@ export const resolveReducedMotion = (
     || (state.followSystemReducedMotion && state.systemPrefersReducedMotion)
 );
 
-/** 当前处于降级状态的面，拼成 `data-reduce-motion` 用的空格分隔串。空串表示全部完整播放。 */
+/** 當前處於降級狀態的面，拼成 `data-reduce-motion` 用的空格分隔串。空串表示全部完整播放。 */
 export const selectReducedSurfaceList = (
     state: Pick<MotionSettingsState, 'reducedMotionSurfaces' | 'followSystemReducedMotion' | 'systemPrefersReducedMotion'>,
 ): string => MOTION_SURFACE_IDS.filter(surface => resolveReducedMotion(state, surface)).join(' ');
 
 /**
- * 把降级状态写到 `<html data-reduce-motion="...">`，供纯 CSS 的动效读取。
+ * 把降級狀態寫到 `<html data-reduce-motion="...">`，供純 CSS 的動效讀取。
  *
- * CSS 里原来写的是 `@media (prefers-reduced-motion: reduce)`，媒体查询读不到 store，所以改成
- * `[data-reduce-motion~="lattice"]` 这类属性选择器 —— `~=` 匹配空格分隔的词，一个属性就能带多个面。
+ * CSS 裡原來寫的是 `@media (prefers-reduced-motion: reduce)`，媒體查詢讀不到 store，所以改成
+ * `[data-reduce-motion~="lattice"]` 這類屬性選擇器 —— `~=` 匹配空格分隔的詞，一個屬性就能帶多個面。
  */
 const syncMotionSurfaceAttribute = (state: MotionSettingsState): void => {
     if (typeof document === 'undefined' || !document.documentElement) return;
@@ -130,13 +130,13 @@ const syncMotionSurfaceAttribute = (state: MotionSettingsState): void => {
     }
 };
 
-/** 非响应式读取，给只在动画启动那一刻取值的命令式代码用。 */
+/** 非響應式讀取，給只在動畫啟動那一刻取值的命令式程式碼用。 */
 export const readReducedMotion = (surface: MotionSurfaceId): boolean => (
     resolveReducedMotion(useMotionSettingsStore.getState(), surface)
 );
 
-// 系统偏好只需要一份监听。挂在模块级而不是某个组件里：它跟任何一棵子树的生命周期都无关，
-// 而且 CSS 属性同步也要在没有组件挂载的时候读到正确的值。
+// 系統偏好只需要一份監聽。掛在模組級而不是某個元件裡：它跟任何一棵子樹的生命週期都無關，
+// 而且 CSS 屬性同步也要在沒有元件掛載的時候讀到正確的值。
 if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
     const query = window.matchMedia(SYSTEM_REDUCED_MOTION_QUERY);
     query.addEventListener('change', event => {
@@ -144,8 +144,8 @@ if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
     });
 }
 
-// 属性同步同样挂在模块级，而不是某个根组件的 effect 里：bootstrap 按 URL 挂的是主窗口、远程控制窗口
-// 或 OBS 源之一，远程窗口的进度辉光也读这个属性，只在 App 里同步的话它永远拿不到。import 时先写一次，
-// 第一帧就是对的，不会先闪一下完整动效再降级。
+// 屬性同步同樣掛在模組級，而不是某個根元件的 effect 裡：bootstrap 按 URL 掛的是主視窗、遠端控制視窗
+// 或 OBS 源之一，遠端視窗的進度輝光也讀這個屬性，只在 App 裡同步的話它永遠拿不到。import 時先寫一次，
+// 第一幀就是對的，不會先閃一下完整動效再降級。
 syncMotionSurfaceAttribute(useMotionSettingsStore.getState());
 useMotionSettingsStore.subscribe(syncMotionSurfaceAttribute);

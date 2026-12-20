@@ -1,10 +1,10 @@
 // src/components/app/scratchpad/queueOrder.ts
-// 速记簿「播放队列」展开视图的纯函数：把选中的几张卡整块挪到新位置（画布上拖动松手），以及把没提交的草稿接到换了对象的新队列上。
-// 不 import React，单测直接测。
+// 速記簿「播放佇列」展開檢視的純函式：把選中的幾張卡整塊挪到新位置（畫布上拖動鬆手），以及把沒提交的草稿接到換了物件的新佇列上。
+// 不 import React，單測直接測。
 
 /**
- * 把 indices 那几项（保持它们原来的先后）整块挪走，插到其余各项之间第 targetIndex 个位置（0 是最前面，
- * 其余项数是最后面；画布松手时的落点就是这样数的）。顺序没变时返回 items 本身。
+ * 把 indices 那幾項（保持它們原來的先後）整塊挪走，插到其餘各項之間第 targetIndex 個位置（0 是最前面，
+ * 其餘項數是最後面；畫布鬆手時的落點就是這樣數的）。順序沒變時返回 items 本身。
  */
 export const moveBlockToIndex = <T>(items: readonly T[], indices: readonly number[], targetIndex: number): T[] => {
     const picked = [...new Set(indices)]
@@ -19,8 +19,8 @@ export const moveBlockToIndex = <T>(items: readonly T[], indices: readonly numbe
 };
 
 /**
- * 把草稿接到一份新的队列上：next 与草稿出发时的 base 按播放键是同一串（只是有的条目换了新对象——每次开播都会把
- * 正在播的那首换成新对象）时，草稿里的条目换成 next 里对应位置的对象；顺序真的变了（入队、移除、换歌单）时 null。
+ * 把草稿接到一份新的佇列上：next 與草稿出發時的 base 按播放鍵是同一串（只是有的條目換了新物件——每次開播都會把
+ * 正在播的那首換成新物件）時，草稿裡的條目換成 next 裡對應位置的物件；順序真的變了（入隊、移除、換歌單）時 null。
  */
 export const rebaseOrder = <T>(
     base: readonly T[],

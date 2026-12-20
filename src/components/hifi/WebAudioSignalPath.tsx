@@ -3,7 +3,7 @@ import { AudioLines } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useWebAudioSignal } from './useWebAudioSignal';
 
-// 复用信号通路 Sheet 的 Web Audio 内容：顶上写转码播放还是 Web 引擎，下面是应用转码与系统输出，未测量的环节不作直通保证。
+// 複用訊號通路 Sheet 的 Web Audio 內容：頂上寫轉碼播放還是 Web 引擎，下面是應用轉碼與系統輸出，未測量的環節不作直通保證。
 
 export const WebAudioSignalPath: React.FC = () => {
     const { t } = useTranslation();

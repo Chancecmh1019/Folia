@@ -4,8 +4,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/hifi/useHifiMediaSessionKeepAlive.test.ts
-// HiFi 路线上的媒体会话保活（findings #9 / #30）：静音 WAV 的格式，什么时候算独占输出、什么时候放 / 停 / 拿掉，
-// 保活元素本身（音量 0 而不是静音、循环、不是 deck、撤掉 Blob URL），以及挂在 App 里时跟着路线和 mpv 的播放状态走。
+// HiFi 路線上的媒體會話保活（findings #9 / #30）：靜音 WAV 的格式，什麼時候算獨佔輸出、什麼時候放 / 停 / 拿掉，
+// 保活元素本身（音量 0 而不是靜音、迴圈、不是 deck、撤掉 Blob URL），以及掛在 App 裡時跟著路線和 mpv 的播放狀態走。
 
 vi.hoisted(() => {
     const values = new Map<string, string>();

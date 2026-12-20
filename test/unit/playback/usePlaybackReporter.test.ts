@@ -212,7 +212,7 @@ describe('usePlaybackReporter', () => {
         expect(gate.sendPlaybackReport).not.toHaveBeenCalled();
     });
 
-    // 审查第 2 条：上报设置按音源存之后，切到别的来源的歌（或本地歌）时，上一首照旧按它自己来源的设置结算。
+    // 審查第 2 條：上報設定按音源存之後，切到別的來源的歌（或本地歌）時，上一首照舊按它自己來源的設定結算。
     it('reports the outgoing track when the queue moves on to a song of another source, or a local one', () => {
         render(song('1'));
         deck.playFor(45);

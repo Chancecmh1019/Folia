@@ -15,22 +15,22 @@ import './bravaisPoster.css';
 import BravaisSeamPlayScope from './BravaisSeamPlayScope';
 
 // src/library/suites/bravais/BravaisSeamPoster.tsx
-// 歌手页的海报（完整等级下的歌手页缝，仍是墙上裂开的一列、相机把它带到视口最左边，见 bravaisSeamTarget 的 'poster' 与 bravaisFrame 的 poster）：
-// 用凝彩（Tempera）的视觉语言，构图按歌手定死、每个歌手一幅（bravaisPosterComposition）——灰色的胶片颗粒纸底、四周压暗；
-// 定妆照去色、套在一块大的斜切色块里，块外被裁掉的部分淡淡地垫在整幅底下（往下渐隐，不压名字与按钮）（白色发丝描边 + 错开的
-// 虚影，块里盖网点），像凝彩里装着画面的几何形；斜穿整幅的贯穿线、四角的取景角标、斜线填充的小方块、「· · ·」，散落在
-// 上半的两个灰色碎字（取自热门歌名里放大的那个词）；歌手名是超粗的黑体、白到灰的渐变，后面拖着错开的立体残影，旁边一个
-// 小词（「歌手」）与它错落排在一起，名字放不下时渲染后按比例缩小；热门歌曲前三首（每首的标题里最长的那个词放大、带同样的残影）。
-// 缝里原有的功能都还在：返回与面包屑、过滤专辑（点了缝临时展开成完整信息条，与书脊上的过滤图标同一条路）、
-// 播放热门 / 加入队列、「⋯ 更多」（列表面板、折叠、本地歌手的编辑），以及「关于艺术家」（简介两行截断、统计附注）、
-// 专辑补页进度、加载失败与重试这些状态行（与完整信息条同一套组件）。
-// 底色是海报自己的（不跟缝的材质预设、透明缝、叠色与熄灯走）；画面全是静态的，没有逐帧动画。
-// 变体：歌手的「全部歌曲」那一层（seam.artistSongs，#918）也画这幅海报——大字仍是歌手名，旁边的小词换成「全部歌曲」，
-// 热门三首换成一个超大的歌曲总数（同样的立体残影），按钮是集合页的播放全部 / 加入队列；构图按这一层的 key 定，与歌手页那幅不同。
+// 歌手頁的海報（完整等級下的歌手頁縫，仍是牆上裂開的一列、相機把它帶到視口最左邊，見 bravaisSeamTarget 的 'poster' 與 bravaisFrame 的 poster）：
+// 用凝彩（Tempera）的視覺語言，構圖按歌手定死、每個歌手一幅（bravaisPosterComposition）——灰色的膠片顆粒紙底、四周壓暗；
+// 定妝照去色、套在一塊大的斜切色塊裡，塊外被裁掉的部分淡淡地墊在整幅底下（往下漸隱，不壓名字與按鈕）（白色髮絲描邊 + 錯開的
+// 虛影，塊裡蓋網點），像凝彩裡裝著畫面的幾何形；斜穿整幅的貫穿線、四角的取景角標、斜線填充的小方塊、「· · ·」，散落在
+// 上半的兩個灰色碎字（取自熱門歌名裡放大的那個詞）；歌手名是超粗的黑體、白到灰的漸變，後面拖著錯開的立體殘影，旁邊一個
+// 小詞（「歌手」）與它錯落排在一起，名字放不下時渲染後按比例縮小；熱門歌曲前三首（每首的標題裡最長的那個詞放大、帶同樣的殘影）。
+// 縫裡原有的功能都還在：返回與麵包屑、過濾專輯（點了縫臨時展開成完整資訊條，與書脊上的過濾圖示同一條路）、
+// 播放熱門 / 加入佇列、「⋯ 更多」（列表面板、摺疊、本地歌手的編輯），以及「關於藝術家」（簡介兩行截斷、統計附註）、
+// 專輯補頁進度、載入失敗與重試這些狀態行（與完整資訊條同一套元件）。
+// 底色是海報自己的（不跟縫的材質預設、透明縫、疊色與熄燈走）；畫面全是靜態的，沒有逐幀動畫。
+// 變體：歌手的「全部歌曲」那一層（seam.artistSongs，#918）也畫這幅海報——大字仍是歌手名，旁邊的小詞換成「全部歌曲」，
+// 熱門三首換成一個超大的歌曲總數（同樣的立體殘影），按鈕是集合頁的播放全部 / 加入佇列；構圖按這一層的 key 定，與歌手頁那幅不同。
 
 const TOP_SONG_COUNT = 3;
 
-/** 名字的字号按字数收：中日韩文字一个字一格，其余按 0.62 格估。 */
+/** 名字的字號按字數收：中日韓文字一個字一格，其餘按 0.62 格估。 */
 const nameColumns = (name: string) => {
     const characters = [...name];
     const wide = characters.filter(character => /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(character)).length;
@@ -39,7 +39,7 @@ const nameColumns = (name: string) => {
 
 let wordSegmenter: Intl.Segmenter | null = null;
 
-/** 歌名拆成词，最长的那个词（按字素数，只看文字词）放大，其余原样。 */
+/** 歌名拆成詞，最長的那個詞（按字素數，只看文字詞）放大，其餘原樣。 */
 export const splitHeroWord = (title: string): { text: string; hero: boolean }[] => {
     wordSegmenter ??= new Intl.Segmenter(undefined, { granularity: 'word' });
     const parts = Array.from(wordSegmenter.segment(title), part => ({ text: part.segment, wordLike: Boolean(part.isWordLike) }));
@@ -52,7 +52,7 @@ export const splitHeroWord = (title: string): { text: string; hero: boolean }[] 
             heroLength = length;
         }
     });
-    // 整个标题就是一个词：不放大（没有对比就没有重心）。
+    // 整個標題就是一個詞：不放大（沒有對比就沒有重心）。
     if (parts.filter(part => part.wordLike).length < 2) heroIndex = -1;
     return parts.map((part, index) => ({ text: part.text, hero: index === heroIndex }));
 };
@@ -76,8 +76,8 @@ const PosterSong: React.FC<{ item: BravaisItem; index: number; onPlay?: (key: st
 };
 
 /**
- * 碎字：热门歌名里放大的那个词（没有就取整个歌名的前两个字），最多两个，散在海报上半。
- * 三个词不重复（不分大小写）：撞了就换这首歌名里次长的词，都撞了再取前两个字，还撞就不放这一个。
+ * 碎字：熱門歌名裡放大的那個詞（沒有就取整個歌名的前兩個字），最多兩個，散在海報上半。
+ * 三個詞不重複（不分大小寫）：撞了就換這首歌名裡次長的詞，都撞了再取前兩個字，還撞就不放這一個。
  */
 export const scrapWords = (items: readonly BravaisItem[]) => {
     const used = new Set<string>();
@@ -86,7 +86,7 @@ export const scrapWords = (items: readonly BravaisItem[]) => {
         const title = item.title.trim();
         wordSegmenter ??= new Intl.Segmenter(undefined, { granularity: 'word' });
         const titleWords = Array.from(wordSegmenter.segment(title)).filter(part => part.isWordLike).map(part => part.segment);
-        // 排序是稳定的：最长的词里排第一的那个就是放大的那个（splitHeroWord）；整个标题只有一个词时不放大，直接取前两个字。
+        // 排序是穩定的：最長的詞裡排第一的那個就是放大的那個（splitHeroWord）；整個標題只有一個詞時不放大，直接取前兩個字。
         const byLength = titleWords.length < 2 ? [] : [...titleWords].sort((a, b) => [...b].length - [...a].length);
         const word = [...byLength, [...title].slice(0, 2).join('')].find(candidate => candidate && !used.has(candidate.toLocaleLowerCase()));
         if (!word) continue;
@@ -104,19 +104,19 @@ const BravaisSeamPoster: React.FC<{ layer: BravaisLayer; actions: BravaisSeamAct
     const artistSongs = seam.artistSongs;
     const name = artistSongs?.name ?? seam.title;
     const coverUrl = artistSongs ? artistSongs.coverUrl : artist?.coverUrl;
-    // 名字旁边的小词：歌手页是「歌手」，「全部歌曲」那一层换成「全部歌曲」（更宽，大字要跟着重新量）。
+    // 名字旁邊的小詞：歌手頁是「歌手」，「全部歌曲」那一層換成「全部歌曲」（更寬，大字要跟著重新量）。
     const kicker = artistSongs ? t('artistGrid.allSongs') : t('libraryBravais.kind.artist');
     const topSongs = useMemo(
         () => layer.items.filter(item => item.kind === 'track').slice(0, TOP_SONG_COUNT),
         [layer.items],
     );
     const scraps = useMemo(() => scrapWords(topSongs), [topSongs]);
-    // 构图按层的 key（含歌手 id）定死：同一个歌手每次都是同一幅（bravaisPosterComposition）。
+    // 構圖按層的 key（含歌手 id）定死：同一個歌手每次都是同一幅（bravaisPosterComposition）。
     const composition = useMemo(() => resolvePosterComposition(layer.key), [layer.key]);
     const clipPath = posterShapeClipPath(composition.shape);
     const fold = useMemo(() => ({ label: t('libraryBravais.seamFoldStrip'), run: () => actions.setLevel('hidden') }), [actions, t]);
     const style = { '--bravais-poster-name-columns': nameColumns(name) } as React.CSSProperties;
-    // 字号按字数估（nameColumns），估不准的（字体比预想的宽、前面的小词更长）渲染后再量一次：放不下就按比例缩小。
+    // 字號按字數估（nameColumns），估不準的（字型比預想的寬、前面的小詞更長）渲染後再量一次：放不下就按比例縮小。
     const titleRef = useRef<HTMLDivElement>(null);
     useLayoutEffect(() => {
         const title = titleRef.current;
@@ -126,7 +126,7 @@ const BravaisSeamPoster: React.FC<{ layer: BravaisLayer; actions: BravaisSeamAct
         const fit = () => {
             heading.style.removeProperty('--bravais-poster-name-fit');
             const box = getComputedStyle(title);
-            // 立体残影往右下多出约 0.1em（--bravais-poster-extrude 最后一层）。
+            // 立體殘影往右下多出約 0.1em（--bravais-poster-extrude 最後一層）。
             const extrude = parseFloat(getComputedStyle(heading).fontSize) * 0.1;
             const room = title.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight)
                 - (kicker?.offsetWidth ?? 0) - (parseFloat(box.columnGap) || 0) - extrude;
@@ -142,19 +142,19 @@ const BravaisSeamPoster: React.FC<{ layer: BravaisLayer; actions: BravaisSeamAct
             alive = false;
             observer.disconnect();
         };
-    // 小词也算：从歌手页进「全部歌曲」时海报实例被复用、名字不变，只有小词变宽。
+    // 小詞也算：從歌手頁進「全部歌曲」時海報例項被複用、名字不變，只有小詞變寬。
     }, [kicker, name]);
     return (
         <section className="bravais-poster" style={style} aria-label={t('libraryBravaisArtist.posterLabel')} data-bravais-poster>
             <div className="bravais-poster-ground" aria-hidden>
-                {/* 色块外被裁掉的那部分定妆照：同一张照片、同样对齐，淡淡地垫在整幅底下、往下渐隐（色块里那张是实的）。
-                    与块里同一个地址，不多下载一张。 */}
+                {/* 色塊外被裁掉的那部分定妝照：同一張照片、同樣對齊，淡淡地墊在整幅底下、往下漸隱（色塊裡那張是實的）。
+                    與塊裡同一個地址，不多下載一張。 */}
                 {coverUrl && (
                     <div className="bravais-poster-backdrop" data-bravais-poster-backdrop>
                         <img src={getSizedCoverUrl(coverUrl, 1024)} alt="" draggable={false} decoding="async" />
                     </div>
                 )}
-                {/* 装着定妆照的斜切色块：先画错开的虚影，再画块本身（照片 + 网点 + 白色描边）。 */}
+                {/* 裝著定妝照的斜切色塊：先畫錯開的虛影，再畫塊本身（照片 + 網點 + 白色描邊）。 */}
                 <div className="bravais-poster-shape-ghost" style={{ clipPath, transform: `translate(${composition.ghost.x}px, ${composition.ghost.y}px)` }} />
                 <div className="bravais-poster-shape" style={{ clipPath }}>
                     {coverUrl && (
@@ -193,7 +193,7 @@ const BravaisSeamPoster: React.FC<{ layer: BravaisLayer; actions: BravaisSeamAct
                 })}
             </div>
 
-            {/* 文字与按钮：倾斜时整块缩进安全区（四个角不转出屏幕）；上面的色块、颗粒与细线不缩，转出去也无妨。 */}
+            {/* 文字與按鈕：傾斜時整塊縮排安全區（四個角不轉出螢幕）；上面的色塊、顆粒與細線不縮，轉出去也無妨。 */}
             <div className="bravais-poster-ui">
                 <div className="bravais-poster-top">
                     <div className="bravais-seam-crumbs">
@@ -214,14 +214,14 @@ const BravaisSeamPoster: React.FC<{ layer: BravaisLayer; actions: BravaisSeamAct
                 </div>
 
                 <div className="bravais-poster-title" ref={titleRef}>
-                    {/* 小词与大字错落排在一起（凝彩一行里一个放大的 hero 词、其余压小）。 */}
+                    {/* 小詞與大字錯落排在一起（凝彩一行裡一個放大的 hero 詞、其餘壓小）。 */}
                     <span className="bravais-poster-kicker" aria-hidden>{kicker}</span>
                     <h2 className="bravais-poster-name" data-bravais-poster-name data-bravais-seam-title data-text={name}>{name}</h2>
                 </div>
 
                 <div className="bravais-poster-bottom">
-                    {/* 统计已是「关于艺术家」的附注：相同时元数据行不重复（过滤中是匹配数，照常显示）。 */}
-                    {/* 全部歌曲的变体：曲目数就是下面那个大数字，元数据行不重复。 */}
+                    {/* 統計已是「關於藝術家」的附註：相同時後設資料行不重複（過濾中是匹配數，照常顯示）。 */}
+                    {/* 全部歌曲的變體：曲目數就是下面那個大數字，後設資料行不重複。 */}
                     {seam.meta && !artistSongs && !(artist?.stats && artist.stats === seam.meta) && (
                         <BravaisSeamFlipText as="div" flipKey={seam.meta} className="bravais-poster-meta">{seam.meta}</BravaisSeamFlipText>
                     )}

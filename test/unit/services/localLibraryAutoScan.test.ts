@@ -11,7 +11,7 @@ import { useLocalLibrarySettingsStore } from '@/stores/useLocalLibrarySettingsSt
 import type { LocalLibraryChangeRecordLike } from '@/types/localLibraryWatch';
 
 // test/unit/services/localLibraryAutoScan.test.ts
-// 自动增量扫描遇到读不到的文件夹：不弹提示，只把原因记进 lastError，后面的文件夹照常扫。
+// 自動增量掃描遇到讀不到的資料夾：不彈提示，只把原因記進 lastError，後面的資料夾照常掃。
 
 vi.mock('@/services/db', () => ({
     getDirHandles: vi.fn(),

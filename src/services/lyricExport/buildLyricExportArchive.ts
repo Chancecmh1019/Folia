@@ -11,7 +11,7 @@ import type { ExportableLyric, LyricExportFormat, SkippedLyric } from './types';
 
 // src/services/lyricExport/buildLyricExportArchive.ts
 // Packs every exported song into one zip: one folder per format, split into `online/` (named
-// 标题 - 艺术家) and `local/` (the library's own folder tree, named after each audio file, ready to
+// 標題 - 藝術家) and `local/` (the library's own folder tree, named after each audio file, ready to
 // drop beside the audio), plus a manifest that records what was left out and why, so a
 // smaller-than-expected export explains itself.
 

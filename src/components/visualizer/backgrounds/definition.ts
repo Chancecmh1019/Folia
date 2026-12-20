@@ -97,7 +97,7 @@ export interface VisualizerBackgroundSettingsProps {
     onSliderCommit?: () => void;
 }
 
-/** 播放面板背景行里该模式专属的快捷参数，只放一到两个最常调的项。 */
+/** 播放面板背景行裡該模式專屬的快捷引數，只放一到兩個最常調的項。 */
 export interface VisualizerBackgroundQuickControlsProps {
     config?: VisualizerBackgroundConfig;
     actions?: VisualizerBackgroundActions;
@@ -132,7 +132,7 @@ export interface VisualizerBackgroundRegistryEntry {
     renderQuickControls?: (props: VisualizerBackgroundQuickControlsProps) => React.ReactNode;
     resetSettings?: (actions?: VisualizerBackgroundActions) => void;
     /*
-     * The beat effects this background draws under 智能动感模式, like the visualizer entries' list of
+     * The beat effects this background draws under 智慧動感模式, like the visualizer entries' list of
      * the same name (../definition.ts); Latent's onset pulse following the beats is one (retired).
      */
     beatEffects?: readonly BeatEffectDef[];

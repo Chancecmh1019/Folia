@@ -10,9 +10,9 @@ import {
 } from './foliaPlaylistRows';
 
 // src/services/foliaPlaylist/localPlaylistMigration.ts
-// 旧的本地歌单（api_cache 里 `local_playlists` 一行，LocalPlaylist[]：{ id, name, songIds, createdAt, updatedAt, isFavorite? }）
-// 变成 Folia 聚合歌单：一张变一张，id、名字、时间、isFavorite、歌的顺序照搬，每个 songId 变成一条本地歌的条目。
-// 这里只做换算（纯函数）；什么时候迁、迁没迁过，在 foliaPlaylistService 的事务里。旧的那一行只读不写、不删。
+// 舊的本地歌單（api_cache 裡 `local_playlists` 一行，LocalPlaylist[]：{ id, name, songIds, createdAt, updatedAt, isFavorite? }）
+// 變成 Folia 聚合歌單：一張變一張，id、名字、時間、isFavorite、歌的順序照搬，每個 songId 變成一條本地歌的條目。
+// 這裡只做換算（純函式）；什麼時候遷、遷沒遷過，在 foliaPlaylistService 的事務裡。舊的那一行只讀不寫、不刪。
 
 export const LEGACY_LOCAL_PLAYLISTS_CACHE_KEY = 'local_playlists';
 
@@ -35,7 +35,7 @@ const normalizeSongIdRef = (value: LegacyPlaylistSongRef): string | null => {
     return null;
 };
 
-// 更早的版本把歌存在 songs / tracks / trackIds 里：依次找，用第一个非空的。
+// 更早的版本把歌存在 songs / tracks / trackIds 裡：依次找，用第一個非空的。
 const resolveLegacySongIds = (playlist: LegacyLocalPlaylist): string[] => {
     for (const collection of [playlist.songIds, playlist.trackIds, playlist.songs, playlist.tracks]) {
         if (!Array.isArray(collection)) continue;
@@ -54,15 +54,15 @@ const resolveLegacySongIds = (playlist: LegacyLocalPlaylist): string[] => {
 
 export type LocalPlaylistMigrationResult = {
     playlists: FoliaPlaylist[];
-    /** 曲库里已经没有的 id（旧版本读歌单时同样会丢掉它们）。 */
+    /** 曲庫裡已經沒有的 id（舊版本讀歌單時同樣會丟掉它們）。 */
     droppedSongCount: number;
-    /** 不是对象的行，跳过了几个。 */
+    /** 不是物件的行，跳過了幾個。 */
     skippedPlaylistCount: number;
 };
 
 /**
- * 把旧的本地歌单换算成 Folia 歌单。和旧版本读歌单时做的修补一样：曲库里没有的 id 丢掉，重复导入的副本换成
- * canonical 那条并去重。只有第一张标了 isFavorite 的算「我喜欢的音乐」。一张歌单坏了只跳过它自己。
+ * 把舊的本地歌單換算成 Folia 歌單。和舊版本讀歌單時做的修補一樣：曲庫裡沒有的 id 丟掉，重複匯入的副本換成
+ * canonical 那條並去重。只有第一張標了 isFavorite 的算「我喜歡的音樂」。一張歌單壞了只跳過它自己。
  */
 export const convertLegacyLocalPlaylists = (
     legacy: unknown,

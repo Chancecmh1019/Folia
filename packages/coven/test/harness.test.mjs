@@ -11,8 +11,8 @@ import { verifyTask } from '../src/verify.mjs';
 import fixture, { LEDGER_FILE, outcomes, riskRules } from './fixtures/adapter.mjs';
 
 // packages/coven/test/harness.test.mjs
-// harness 和项目之间的接缝：适配层的形状检查、配置文件在哪找、范围从适配层的来源来，
-// 以及 verify 在一个临时 git 仓库里用假适配层把每道关口走一遍（不碰 Folia 的任何文件，证明 harness 真的独立）。
+// harness 和專案之間的接縫：適配層的形狀檢查、配置檔案在哪找、範圍從適配層的來源來，
+// 以及 verify 在一個臨時 git 儲存庫裡用假適配層把每道關口走一遍（不碰 Folia 的任何檔案，證明 harness 真的獨立）。
 
 const adapter = validateAdapter(fixture);
 
@@ -208,7 +208,7 @@ describe('coven command line help', () => {
     });
     afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 
-    // Op. 1：只有 scope 认 --help，别的命令把它当成不认识的选项
+    // Op. 1：只有 scope 認 --help，別的命令把它當成不認識的選項
     it('answers --help for every command without doing anything', () => {
         for (const command of ['scope', 'state', 'claim', 'prompt', 'contract', 'verify', 'pr', 'setup', 'compass']) {
             const result = coven(command, '--help');
@@ -220,7 +220,7 @@ describe('coven command line help', () => {
         expect(fs.existsSync(path.join(root, '.coven'))).toBe(false);
     });
 
-    // Op. 1：新检出里 state show 报“找不到 state.json”，像出错；手册第 0 步正要靠它判断“没有运行”
+    // Op. 1：新檢出裡 state show 報“找不到 state.json”，像出錯；手冊第 0 步正要靠它判斷“沒有執行”
     it('says there is no run instead of failing when state.json is missing', () => {
         const result = coven('state', 'show');
         expect(result.status).toBe(0);

@@ -1,16 +1,16 @@
 // dev/probes/accountBehavior/accountFixtureRules.ts
-// 账户行为探针的固定规则：假 provider 的 id、名字和登录方式。纯常量，component 用例可以直接 import，
-// 不会把探针运行时带进 Node。
+// 賬戶行為探針的固定規則：假 provider 的 id、名字和登入方式。純常量，component 用例可以直接 import，
+// 不會把探針執行時帶進 Node。
 //
-// 七个 provider 各管一类语义：
-// - netease：顶替真实网易注册的假 provider，单一登录方式；只有它带着可以在登录窗口里重启的本地服务（auth.localService）。
-// - alpha：探针挂载时已登录、是当前平台。
-// - beta：已登录、不是当前平台——「切换到已登录平台」。
-// - gamma：未登录、单一登录方式——「选未登录平台 → 扫码」。
-// - quill：未登录、两种登录方式（QQ 那样的两步式）。
-// - modo：没有账户（capabilities.auth = false，requiresAccount = false），等同 Folium mod 源。
-// - qq：顶替真实 QQ 注册的假 provider，未登录、单步流程；名字用 Tencent，免得按文字找平台那一行时与 Quill 撞上。
-//   用来验证 QQ 的失败与别的平台走同一套规则（诊断入口、自检，见 core/account/accountRules 的 canShowLoginDiagnostics）。
+// 七個 provider 各管一類語義：
+// - netease：頂替真實網易註冊的假 provider，單一登入方式；只有它帶著可以在登入窗口裡重啟的本地服務（auth.localService）。
+// - alpha：探針掛載時已登入、是當前平臺。
+// - beta：已登入、不是當前平臺——「切換到已登入平臺」。
+// - gamma：未登入、單一登入方式——「選未登入平臺 → 掃碼」。
+// - quill：未登入、兩種登入方式（QQ 那樣的兩步式）。
+// - modo：沒有賬戶（capabilities.auth = false，requiresAccount = false），等同 Folium mod 源。
+// - qq：頂替真實 QQ 註冊的假 provider，未登入、單步流程；名字用 Tencent，免得按文字找平臺那一行時與 Quill 撞上。
+//   用來驗證 QQ 的失敗與別的平臺走同一套規則（診斷入口、自檢，見 core/account/accountRules 的 canShowLoginDiagnostics）。
 
 export const ACCOUNT_NETEASE = 'netease';
 export const ACCOUNT_ALPHA = 'acct-alpha';
@@ -24,11 +24,11 @@ export type AccountProviderRule = {
     id: string;
     shortName: string;
     displayName: string;
-    /** false：没有账户的源（mod），不注册 auth、不给刷新器 / 登出器。 */
+    /** false：沒有賬戶的源（mod），不註冊 auth、不給重新整理器 / 登出器。 */
     auth: boolean;
-    /** 挂载时的账户状态（auth 为 false 的源没有账户条目）。 */
+    /** 掛載時的賬戶狀態（auth 為 false 的源沒有賬戶條目）。 */
     initial: 'authenticated' | 'anonymous' | null;
-    /** 声明的扫码登录方式；不声明即单步流程。 */
+    /** 宣告的掃碼登入方式；不宣告即單步流程。 */
     methods?: { id: string; labelKey: string; iconKey: string }[];
 };
 
@@ -43,8 +43,8 @@ export const ACCOUNT_PROVIDERS: AccountProviderRule[] = [
         displayName: 'Probe Quill',
         auth: true,
         initial: 'anonymous',
-        // labelKey 直接写要显示的字：QQ 的登录方式文案跟着音源模组走了，宿主的语言表里没有这两个键，
-        // t() 找不到键时原样回键名。
+        // labelKey 直接寫要顯示的字：QQ 的登入方式文案跟著音源模組走了，宿主的語言表裡沒有這兩個鍵，
+        // t() 找不到鍵時原樣回鍵名。
         methods: [
             { id: 'qq', labelKey: 'QQ scan', iconKey: 'qq' },
             { id: 'wechat', labelKey: 'WeChat scan', iconKey: 'wechat' },
@@ -54,26 +54,26 @@ export const ACCOUNT_PROVIDERS: AccountProviderRule[] = [
     { id: ACCOUNT_QQ, shortName: 'Tencent', displayName: 'Probe Tencent', auth: true, initial: 'anonymous' },
 ];
 
-/** 探针挂载时的当前平台。 */
+/** 探針掛載時的當前平臺。 */
 export const ACCOUNT_INITIAL_ACTIVE = ACCOUNT_ALPHA;
 
 export const accountRule = (providerId: string): AccountProviderRule | undefined => (
     ACCOUNT_PROVIDERS.find(rule => rule.id === providerId)
 );
 
-/** 账户刷新成功后写进 store 的用户。 */
+/** 賬戶重新整理成功後寫進 store 的使用者。 */
 export const accountUser = (providerId: string) => ({
     id: `${providerId}-user`,
     nickname: `${accountRule(providerId)?.shortName ?? providerId} User`,
 });
 
 /**
- * 二维码会话的 key：`<providerId>#<methodId|default>#<序号>`。序号在整页内递增，用例据此分辨新旧会话；
- * 二维码图片里带着同一个 key，看得出弹窗显示的是哪一个会话。
+ * 二維碼會話的 key：`<providerId>#<methodId|default>#<序號>`。序號在整頁內遞增，用例據此分辨新舊會話；
+ * 二維碼圖片裡帶著同一個 key，看得出彈窗顯示的是哪一個會話。
  */
 export const qrKeyOf = (providerId: string, methodId: string | undefined, serial: number): string => (
     `${providerId}#${methodId ?? 'default'}#${serial}`
 );
 
-/** 手机上取消之后平台要求等的时间（探针缩短到 3 秒，真实后端是 30 秒）：登录窗口的重试按钮先倒数这么久。 */
+/** 手機上取消之後平臺要求等的時間（探針縮短到 3 秒，真實後端是 30 秒）：登入視窗的重試按鈕先倒數這麼久。 */
 export const ACCOUNT_CANCEL_COOLDOWN_MS = 3_000;

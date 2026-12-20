@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { APP_VERSION, GUIDE_VERSION_STORAGE_KEY, waitForAppMounted } from '../helpers/appState';
 
 // test/ui/panelControlsTab.spec.ts
-// 覆盖播放面板控制页的模式取景器：箭头步进、完整列表入口，以及步进经过商籁时不再被拦截。
+// 覆蓋播放面板控制頁的模式取景器：箭頭步進、完整列表入口，以及步進經過商籟時不再被攔截。
 
 const readVisualizerMode = (page: import('@playwright/test').Page) => page.evaluate(async () => {
     const storeModulePath = '/src/stores/useVisualizerSettingsStore.ts';
@@ -90,7 +90,7 @@ const openQueueWithFixture = async (page: import('@playwright/test').Page) => {
     await page.reload();
     await waitForAppMounted(page);
     await page.waitForTimeout(1800);
-    // 全局键盘监听比首屏晚装上一拍，定长 sleep 只是赌它已经装好了。反复敲直到面板真的响应。
+    // 全域性鍵盤監聽比首屏晚裝上一拍，定長 sleep 只是賭它已經裝好了。反覆敲直到面板真的響應。
     await expect.poll(async () => {
         await page.keyboard.press('Control+P');
         return page.getByTestId('command-palette-panel').count();
@@ -101,22 +101,22 @@ test('steps lyric modes with the arrows and opens the full list from the name', 
     await openControlsTab(page);
     expect(await readVisualizerMode(page)).toBe('classic');
 
-    // 右箭头逐个前进：注册表顺序里 classic 的下一个。
+    // 右箭頭逐個前進：登入檔順序裡 classic 的下一個。
     const lyricRow = page.locator('[data-ponder="lyric-style"] > div').first();
     await lyricRow.getByRole('button', { name: '歌词样式 +' }).click();
     await page.waitForTimeout(200);
     expect(await readVisualizerMode(page)).toBe('cadenza');
 
-    // 左箭头回到原处。
+    // 左箭頭回到原處。
     await lyricRow.getByRole('button', { name: '歌词样式 −' }).click();
     await page.waitForTimeout(200);
     expect(await readVisualizerMode(page)).toBe('classic');
 
-    // 点中间那一块展开全部样式的小图，并且底部有「更多设置」入口。
+    // 點中間那一塊展開全部樣式的小圖，並且底部有「更多設定」入口。
     await lyricRow.getByRole('button', { name: '歌词样式', exact: true }).click();
     const list = page.getByRole('radiogroup', { name: '歌词样式' });
     await expect(list).toBeVisible();
-    // 注册表中的样式之外，还有一个随机选择入口。
+    // 登入檔中的樣式之外，還有一個隨機選擇入口。
     const modeCount = await page.evaluate(async () => {
         const registryModulePath = '/src/components/visualizer/registry.tsx';
         const { VISUALIZER_REGISTRY } = await import(registryModulePath);
@@ -139,21 +139,21 @@ test('shows the word segmentation button only for the modes built from word spli
     const lyricRow = page.locator('[data-ponder="lyric-style"] > div').first();
     const segmentationButton = lyricRow.getByRole('button', { name: '歌词分词调整' });
 
-    // classic 在注册表里标了 usesWordSegmentation。
+    // classic 在登入檔裡標了 usesWordSegmentation。
     await expect(segmentationButton).toBeVisible();
 
-    // 步到 cadenza —— 它是逐 grapheme 的，分词结果对它没有影响，按钮必须消失。
+    // 步到 cadenza —— 它是逐 grapheme 的，分詞結果對它沒有影響，按鈕必須消失。
     await lyricRow.getByRole('button', { name: '歌词样式 +' }).click();
     await page.waitForTimeout(200);
     expect(await readVisualizerMode(page)).toBe('cadenza');
     await expect(segmentationButton).toBeHidden();
 
-    // 回到 classic 再出现，确认它跟着模式走而不是一次性渲染。
+    // 回到 classic 再出現，確認它跟著模式走而不是一次性渲染。
     await lyricRow.getByRole('button', { name: '歌词样式 −' }).click();
     await page.waitForTimeout(200);
     await expect(segmentationButton).toBeVisible();
 
-    // 点它打开命令面板里那条命令的 surface，而不是另开一个弹窗。
+    // 點它開啟命令面板裡那條命令的 surface，而不是另開一個彈窗。
     await segmentationButton.click();
     await expect(page.getByTestId('command-palette-panel')).toBeVisible();
     await expect(page.getByTestId('command-palette-panel').getByText('当前没有可分词的歌词')).toBeVisible();
@@ -166,16 +166,16 @@ test('lifts the open right panel with the configured bottom bar baseline', async
 
     const panel = page.getByTestId('unified-panel-surface');
     await expect(panel).toBeVisible();
-    // 面板从手柄的圆心长出来，长完之前下边缘还在动。
+    // 面板從手柄的圓心長出來，長完之前下邊緣還在動。
     await page.waitForTimeout(500);
     const box = await panel.boundingBox();
     const viewport = page.viewportSize();
     expect(box).not.toBeNull();
     expect(viewport).not.toBeNull();
 
-    // 面板整个在手柄上方：下边缘比基线高出手柄的 48px 加 12px 间距，基线和底栏共用同一个实时偏移。
+    // 面板整個在手柄上方：下邊緣比基線高出手柄的 48px 加 12px 間距，基線和底欄共用同一個即時偏移。
     expect(viewport!.height - box!.y - box!.height).toBeCloseTo(bottomBarOffset + 60, 0);
-    // 抬高时同步收缩滚动面板，不能把顶部推出视口。
+    // 抬高時同步收縮滾動面板，不能把頂部推出視口。
     expect(box!.y).toBeGreaterThanOrEqual(48);
 });
 
@@ -221,8 +221,8 @@ test('keeps the configured bottom baseline after navigating to another page', as
 
 test('steps straight through sonnet without an interstitial dialog', async ({ page }) => {
     await openControlsTab(page);
-    // 停在商籁的相邻格。相邻是哪一个由注册表顺序决定，所以在页面里现算，
-    // 不要写死模式名——重排 order 时这个用例应当继续有效。
+    // 停在商籟的相鄰格。相鄰是哪一個由登入檔順序決定，所以在頁面裡現算，
+    // 不要寫死模式名——重排 order 時這個用例應當繼續有效。
     const stepDirection = await page.evaluate(async () => {
         const registryModulePath = '/src/components/visualizer/registry.tsx';
         const storeModulePath = '/src/stores/useVisualizerSettingsStore.ts';
@@ -230,7 +230,7 @@ test('steps straight through sonnet without an interstitial dialog', async ({ pa
         const { useVisualizerSettingsStore } = await import(storeModulePath);
         const modes = (VISUALIZER_REGISTRY as Array<{ mode: string }>).map(entry => entry.mode);
         const sonnetIndex = modes.indexOf('sonnet');
-        // 商籁排在首位时没有前一格，改成从后一格往回步进。
+        // 商籟排在首位時沒有前一格，改成從後一格往回步進。
         const forward = sonnetIndex > 0;
         useVisualizerSettingsStore.getState().handleSetVisualizerMode(modes[sonnetIndex + (forward ? -1 : 1)], { notify: false });
         return forward ? '+' : '−';
@@ -249,7 +249,7 @@ test('closes the audio effect dialog with Escape', async ({ page }) => {
     await openControlsTab(page);
 
     await page.getByRole('button', { name: '音频效果器', exact: true }).click();
-    // 面板上那一块也叫这个名字，所以按窗口的标题找。
+    // 面板上那一塊也叫這個名字，所以按視窗的標題找。
     const equalizerTitle = page.getByRole('heading', { name: '音频效果器', exact: true });
     await expect(equalizerTitle).toBeVisible();
 

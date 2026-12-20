@@ -8,10 +8,10 @@ import { SETTING_DESTINATIONS } from '../../../../src/services/settingsTransfer/
 import { rendererKeysInUse } from './rendererKeysInUse';
 
 // test/unit/dedicatus/contracts/storageKeys.test.ts
-// D507：持久化的键都登记过：主进程 electron-store 和平台会话的键在 dev/dedicatus/storageKeys.mjs，渲染进程的键在
-// src/services/settingsTransfer/settingDestinations.ts（同一行写明去向）。
-// 已经发布的键不改名、不删（改名只会让用户的设置或登录静默丢失）；新键追加进登记表，diff 里看得见。
-// D501（src/stores 与 tuning.ts 的键快照，storeContract.test.ts）管经 helper 拼出来的 store 键。
+// D507：持久化的鍵都登記過：主程序 electron-store 和平臺會話的鍵在 dev/dedicatus/storageKeys.mjs，渲染程序的鍵在
+// src/services/settingsTransfer/settingDestinations.ts（同一行寫明去向）。
+// 已經發布的鍵不改名、不刪（改名只會讓使用者的設定或登入靜默丟失）；新鍵追加進登記表，diff 裡看得見。
+// D501（src/stores 與 tuning.ts 的鍵快照，storeContract.test.ts）管經 helper 拼出來的 store 鍵。
 
 const ROOT = path.resolve(__dirname, '../../../..');
 
@@ -24,7 +24,7 @@ describe('D507 every persisted key is registered', () => {
         expect(current.some(key => key.startsWith('web:'))).toBe(true);
         expect(current.some(key => key.startsWith('main:'))).toBe(true);
         expect(current.length).toBeGreaterThan(250);
-        // 这几个键是经各文件同名的常量（SESSION_KEY、STORAGE_KEY）或本地包装（storage()?.getItem、useOneTimeHint）读写的
+        // 這幾個鍵是經各檔案同名的常量（SESSION_KEY、STORAGE_KEY）或本地包裝（storage()?.getItem、useOneTimeHint）讀寫的
         expect(current).toEqual(expect.arrayContaining([
             'main:BODIAN_SESSION_V2',
             'main:KUGOU_API_SESSION_V2',
@@ -74,12 +74,12 @@ describe('D507 scanner resolves constants per file', () => {
         expect(scanStorageKeys(dir)).toEqual(expect.arrayContaining(['web:shared_key', 'web:pre:*']));
     });
 
-    // 主进程那边是通用的 store.set(key, value)，键名只在渲染进程的 saveSettings 调用里（#668 演习）
+    // 主程序那邊是通用的 store.set(key, value)，鍵名只在渲染程序的 saveSettings 呼叫裡（#668 演習）
     it('reads the main-process keys the renderer writes through saveSettings', () => {
         expect(scanStorageKeys(dir)).toEqual(expect.arrayContaining(['main:CLOSE_TO_TRAY', 'main:SOME_FLAG']));
     });
 
-    // Folium 2.0：音源模组（sources/<id>/）的 main/ 算主进程（api.legacy.store），client/、core/ 算窗口；平台搬过去后照样查到。
+    // Folium 2.0：音源模組（sources/<id>/）的 main/ 算主程序（api.legacy.store），client/、core/ 算視窗；平臺搬過去後照樣查到。
     it('reads the keys of the source mods in sources/, main/ as the main process and the rest as the window', () => {
         write('sources/demo/main/session.ts', "const SESSION_KEY = 'DEMO_SESSION_V1';\napi.legacy.store.get(SESSION_KEY);\n");
         write('sources/demo/client/state.ts', "localStorage.getItem('demo_client_flag');\n");
@@ -89,7 +89,7 @@ describe('D507 scanner resolves constants per file', () => {
         expect(keys).not.toContain('main:NOT_A_MAIN_KEY');
     });
 
-    // S5：client 的 folium.sources.pageStore(id) 落在 providerStorage 的同一个键（online_provider:<id>:<键>）。
+    // S5：client 的 folium.sources.pageStore(id) 落在 providerStorage 的同一個鍵（online_provider:<id>:<鍵>）。
     it('reads the page-store keys of a source’s client, by the id given or by its folder', () => {
         write('sources/demo/client/session.ts', [
             "const TOKEN_KEY = 'token';",

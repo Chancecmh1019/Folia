@@ -23,7 +23,7 @@ export default defineVisualizer({
     labelFallback: 'Fume',
     previewSeed: 'fume',
     previewStartOffset: 18.4,
-    // 浮名：主歌词超出画面边界，背后叠着淡化的上下文
+    // 浮名：主歌詞超出畫面邊界，背後疊著淡化的上下文
     glyph: (
         <>
             <path d="M6 7.5h9" opacity="0.3" />

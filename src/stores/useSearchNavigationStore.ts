@@ -22,26 +22,26 @@ import { searchFailureState } from '../utils/searchFailureLabel';
 import { getStoredString, readStoredString, setStoredString } from './storagePrimitives';
 
 const LAST_HOME_VIEW_TAB_KEY = 'last_home_view_tab';
-/** 在线组上次停在哪一页（首页两级页签：从别的组回到在线组时回到它）。 */
+/** 線上組上次停在哪一頁（首頁兩級頁籤：從別的組回到線上組時回到它）。 */
 const LAST_HOME_ONLINE_TAB_KEY = 'last_home_online_tab';
-/** 搜索历史：字符串数组的 JSON，最近的在前。列表的规则（去重、淘汰）在 utils/searchHistory.ts。 */
+/** 搜尋歷史：字串陣列的 JSON，最近的在前。列表的規則（去重、淘汰）在 utils/searchHistory.ts。 */
 const SEARCH_HISTORY_KEY = 'folia_search_history_v1';
 const DEFAULT_SEARCH_LIMIT = 30;
 export type SearchSource = OnlineProviderId | 'local' | 'navidrome';
 export type SearchReturnView = 'home' | 'player';
-/** 搜什么：单曲、专辑或歌单。在线平台搜得到几种问 omni.getProviderSearchKinds，本地与 Navidrome 三种都有。 */
+/** 搜什麼：單曲、專輯或歌單。線上平臺搜得到幾種問 omni.getProviderSearchKinds，本地與 Navidrome 三種都有。 */
 export type SearchKind = OmniSearchKind;
 
 /**
- * 专辑、歌单搜索的一条结果：在线平台的是 omni 的集合（打开时再转成集合描述）；本地与 Navidrome 的
- * 直接就是集合描述（带 source），打开时原样交给集合导航。
+ * 專輯、歌單搜尋的一條結果：線上平臺的是 omni 的集合（開啟時再轉成集合描述）；本地與 Navidrome 的
+ * 直接就是集合描述（帶 source），開啟時原樣交給集合導航。
  */
 export type SearchCollectionResult =
     | OmniCollection
     | LocalGridViewCollectionDescriptor
     | NavidromeGridViewCollectionDescriptor;
 
-/** 这条结果是不是本地或 Navidrome 的集合描述（在线平台的 omni 集合没有 source）。 */
+/** 這條結果是不是本地或 Navidrome 的集合描述（線上平臺的 omni 集合沒有 source）。 */
 export const isLibrarySearchCollection = (
     collection: SearchCollectionResult,
 ): collection is LocalGridViewCollectionDescriptor | NavidromeGridViewCollectionDescriptor => 'source' in collection;
@@ -52,22 +52,22 @@ export type SearchExecutorDeps = {
     t: (key: string, fallback?: string) => string;
 };
 
-/** 读本地曲库的专辑或歌单（与首页本地页签同一套分组）。 */
+/** 讀本地曲庫的專輯或歌單（與首頁本地頁籤同一套分組）。 */
 export type LocalSearchCollectionsReader = (kind: 'album' | 'playlist') => LocalGridViewCollectionDescriptor[];
 
-// 搜本地专辑、歌单时从哪读：由应用登记（usePlaybackQueueController），而不是放进每次的 deps——
-// 首页、命令面板、搜索页各自拼 deps，放进 deps 就得每个入口都记得带上。没登记时搜不到。
+// 搜本地專輯、歌單時從哪讀：由應用登記（usePlaybackQueueController），而不是放進每次的 deps——
+// 首頁、命令面板、搜尋頁各自拼 deps，放進 deps 就得每個入口都記得帶上。沒登記時搜不到。
 let localSearchCollectionsReader: LocalSearchCollectionsReader | null = null;
 
-/** 登记（或用 null 撤下）本地专辑、歌单的读取函数。 */
+/** 登記（或用 null 撤下）本地專輯、歌單的讀取函式。 */
 export const setLocalSearchCollectionsReader = (reader: LocalSearchCollectionsReader | null) => {
     localSearchCollectionsReader = reader;
 };
 
 type SearchExecutionResult = {
-    /** 单曲搜索的结果；搜专辑、歌单时是空的。 */
+    /** 單曲搜尋的結果；搜專輯、歌單時是空的。 */
     results: UnifiedSong[];
-    /** 专辑、歌单搜索的结果；搜单曲时是空的。 */
+    /** 專輯、歌單搜尋的結果；搜單曲時是空的。 */
     collections: SearchCollectionResult[];
     hasMore: boolean;
     nextOffset: number;
@@ -85,17 +85,17 @@ type SearchCacheEntry = {
 
 interface SearchNavigationState {
     homeViewTab: HomeViewTab;
-    /** 在线组上次停在哪一页；homeViewTab 是在线页时与它相同。 */
+    /** 線上組上次停在哪一頁；homeViewTab 是線上頁時與它相同。 */
     homeOnlineTab: HomeOnlineViewTab;
     searchQuery: string;
-    /** 结果是按哪个词搜出来的（提交或恢复时定下）；searchQuery 是输入框里正在打的字。 */
+    /** 結果是按哪個詞搜出來的（提交或恢復時定下）；searchQuery 是輸入框里正在打的字。 */
     submittedQuery: string;
     searchSourceTab: SearchSource;
     searchKind: SearchKind;
     searchResults: UnifiedSong[] | null;
-    /** 搜专辑、歌单时的结果（searchKind 不是 'song'）；还没搜过是 null。 */
+    /** 搜專輯、歌單時的結果（searchKind 不是 'song'）；還沒搜過是 null。 */
     collectionResults: SearchCollectionResult[] | null;
-    /** 平台说一共有多少条；没说是 null。 */
+    /** 平臺說一共有多少條；沒說是 null。 */
     resultTotal: number | null;
     searchReturnView: SearchReturnView;
     isSearchOpen: boolean;
@@ -109,8 +109,8 @@ interface SearchNavigationState {
     scrollTop: number;
     searchCache: Record<string, SearchCacheEntry>;
     /**
-     * 搜过的词，最近的在前（跨会话保留）。只由 submitSearch 记：所有搜索入口都经过它，
-     * 所以这里不提供「记一条」的动作，界面只能读、删一条或清空。
+     * 搜過的詞，最近的在前（跨會話保留）。只由 submitSearch 記：所有搜尋入口都經過它，
+     * 所以這裡不提供「記一條」的動作，介面只能讀、刪一條或清空。
      */
     searchHistory: string[];
     forgetSearchHistoryQuery: (query: string) => void;
@@ -121,11 +121,11 @@ interface SearchNavigationState {
     restoreSearch: (payload: { query: string; sourceTab: SearchSource; kind?: SearchKind; returnView?: SearchReturnView; }) => void;
     hideSearchOverlay: () => void;
     /**
-     * 选着的来源不在 `sources` 里了（退出了那个平台的登录、mod 源被关掉、本地曲库清空）：换成 `fallback`，那个来源的
-     * 结果与在途的搜索一起作废。还在里面就什么都不动（切换当前平台不重置搜索）。
+     * 選著的來源不在 `sources` 裡了（退出了那個平臺的登入、mod 源被關掉、本地曲庫清空）：換成 `fallback`，那個來源的
+     * 結果與在途的搜尋一起作廢。還在裡面就什麼都不動（切換當前平臺不重置搜尋）。
      */
     keepSearchSourceWithin: (sources: readonly SearchSource[], fallback: SearchSource) => boolean;
-    /** `kind` 不给就沿用当前的；来源搜不到这一种时退回单曲（resolveSearchKind）。 */
+    /** `kind` 不給就沿用當前的；來源搜不到這一種時退回單曲（resolveSearchKind）。 */
     submitSearch: (payload: { query?: string; sourceTab: SearchSource; kind?: SearchKind; deps: SearchExecutorDeps; returnView?: SearchReturnView; }) => Promise<boolean>;
     loadMoreSearchResults: (payload: { deps: SearchExecutorDeps; }) => Promise<void>;
 }
@@ -134,14 +134,14 @@ const getSearchCacheKey = (query: string, sourceTab: SearchSource, kind: SearchK
     `${sourceTab}:${kind}:${query.trim().toLowerCase()}`
 );
 
-/** 这个来源能搜的种类：在线平台问 omni，本地与 Navidrome 单曲、专辑、歌单都有。单曲总在第一个。 */
+/** 這個來源能搜的種類：線上平臺問 omni，本地與 Navidrome 單曲、專輯、歌單都有。單曲總在第一個。 */
 export const getSearchKinds = (sourceTab: SearchSource): SearchKind[] => {
     if (sourceTab === 'local' || sourceTab === 'navidrome') return ['song', 'album', 'playlist'];
     const kinds = omni.getProviderSearchKinds(sourceTab);
     return kinds.includes('song') ? kinds : ['song', ...kinds];
 };
 
-/** 来源搜不到要的那一种（换到了没有专辑搜索的平台）就搜单曲。 */
+/** 來源搜不到要的那一種（換到了沒有專輯搜尋的平臺）就搜單曲。 */
 export const resolveSearchKind = (sourceTab: SearchSource, kind: SearchKind): SearchKind => (
     getSearchKinds(sourceTab).includes(kind) ? kind : 'song'
 );
@@ -210,7 +210,7 @@ const mapLocalSongToUnifiedSong = (
         preferOnlineMetadata: false,
     }), catalog);
 
-// 本地曲库一次全筛完（总数就有了），但和在线一样一页一页交出去：只给这一页做展示映射，翻页从 offset 接着切。
+// 本地曲庫一次全篩完（總數就有了），但和線上一樣一頁一頁交出去：只給這一頁做展示對映，翻頁從 offset 接著切。
 const searchLocalSongs = (
     deps: SearchExecutorDeps,
     query: string,
@@ -242,7 +242,7 @@ const searchLocalSongs = (
     };
 };
 
-// Navidrome 的 search3 用 songCount / songOffset 分页、不答总数：这一页装满了就当后面还有。
+// Navidrome 的 search3 用 songCount / songOffset 分頁、不答總數：這一頁裝滿了就當後面還有。
 const searchNavidromeSongs = async (query: string, limit: number, offset: number): Promise<SearchExecutionResult> => {
     const config = getNavidromeConfig();
     if (!config) {
@@ -264,7 +264,7 @@ const searchNavidromeSongs = async (query: string, limit: number, offset: number
     };
 };
 
-/** 一组已经在手里的结果按 offset / limit 切出一页（本地的分组与 Navidrome 的歌单是整份读来的）。 */
+/** 一組已經在手裡的結果按 offset / limit 切出一頁（本地的分組與 Navidrome 的歌單是整份讀來的）。 */
 const pageOf = <T,>(items: readonly T[], limit: number, offset: number) => {
     const nextOffset = Math.min(offset + limit, items.length);
     return { page: items.slice(offset, nextOffset), nextOffset, hasMore: nextOffset < items.length, total: items.length };
@@ -274,7 +274,7 @@ const nameMatches = (lowerQuery: string, names: Array<string | undefined>) => (
     names.some(name => name?.toLowerCase().includes(lowerQuery))
 );
 
-// 本地专辑、歌单：从首页本地页签的那套分组里按名字（专辑也按专辑歌手）筛，再切页。
+// 本地專輯、歌單：從首頁本地頁籤的那套分組裡按名字（專輯也按專輯歌手）篩，再切頁。
 const searchLocalCollections = (
     kind: Exclude<SearchKind, 'song'>,
     query: string,
@@ -327,8 +327,8 @@ const toNavidromePlaylistCollection = (
     editable: true,
 });
 
-// Navidrome 专辑走 search3 的 albumCount / albumOffset（不答总数，这一页装满就当还有）；
-// search3 不搜歌单：歌单整份读来按名字筛，再切页。
+// Navidrome 專輯走 search3 的 albumCount / albumOffset（不答總數，這一頁裝滿就當還有）；
+// search3 不搜歌單：歌單整份讀來按名字篩，再切頁。
 const searchNavidromeCollections = async (
     kind: Exclude<SearchKind, 'song'>,
     query: string,
@@ -420,8 +420,8 @@ const isHomeOnlineViewTab = (tab: unknown): tab is HomeOnlineViewTab => (
 );
 
 /**
- * 上次停在哪一页。旧版本（首页还是一排平铺的页签）存的六个值原样有效：它们就是现在的「页」，组由页推出，
- * 不需要改写存下的值。
+ * 上次停在哪一頁。舊版本（首頁還是一排平鋪的頁籤）存的六個值原樣有效：它們就是現在的「頁」，組由頁推出，
+ * 不需要改寫存下的值。
  */
 const getInitialHomeViewTab = (): HomeViewTab => {
     if (typeof window === 'undefined') {
@@ -433,7 +433,7 @@ const getInitialHomeViewTab = (): HomeViewTab => {
         : 'playlist';
 };
 
-/** 在线组上次停在哪一页：没存过（旧版本升级上来）时，上次停的那一页是在线页就是它，否则是歌单。 */
+/** 線上組上次停在哪一頁：沒存過（舊版本升級上來）時，上次停的那一頁是線上頁就是它，否則是歌單。 */
 const getInitialHomeOnlineTab = (homeViewTab: HomeViewTab): HomeOnlineViewTab => {
     const savedTab = readStoredString(LAST_HOME_ONLINE_TAB_KEY);
     if (isHomeOnlineViewTab(savedTab)) return savedTab;
@@ -501,7 +501,7 @@ export const useSearchNavigationStore = create<SearchNavigationState>((set, get)
     },
     setSearchQuery: (query) => set({ searchQuery: query }),
     setSearchScrollTop: (scrollTop) => set(state => {
-        // 滚的是按 submittedQuery 搜出来的那组结果；输入框里改了字也还是它。
+        // 滾的是按 submittedQuery 搜出來的那組結果；輸入框裡改了字也還是它。
         const cacheKey = getSearchCacheKey(state.submittedQuery, state.searchSourceTab, state.searchKind);
         const cached = state.searchCache[cacheKey];
         return {
@@ -514,7 +514,7 @@ export const useSearchNavigationStore = create<SearchNavigationState>((set, get)
                 : state.searchCache,
         };
     }),
-    // 旧的历史记录没有 kind：按当前的种类恢复。requestId 往前走一格：还在途的搜索或加载更多晚到时不再写进恢复出来的这一组。
+    // 舊的歷史記錄沒有 kind：按當前的種類恢復。requestId 往前走一格：還在途的搜尋或載入更多晚到時不再寫進恢復出來的這一組。
     restoreSearch: ({ query, sourceTab, kind, returnView = 'home' }) => set(state => {
         const searchKind = resolveSearchKind(sourceTab, kind ?? state.searchKind);
         const cached = state.searchCache[getSearchCacheKey(query, sourceTab, searchKind)];
@@ -574,7 +574,7 @@ export const useSearchNavigationStore = create<SearchNavigationState>((set, get)
 
         const searchKind = resolveSearchKind(sourceTab, kind ?? get().searchKind);
         const requestId = get().requestId + 1;
-        // 提交的那一刻就记进历史：首页、命令面板、搜索页都从这里过，结果回来之前历史已经是新的。
+        // 提交的那一刻就記進歷史：首頁、命令面板、搜尋頁都從這裡過，結果回來之前歷史已經是新的。
         const searchHistory = withSearchHistoryQuery(get().searchHistory, trimmedQuery);
         writeSearchHistory(searchHistory);
         set({
@@ -599,8 +599,8 @@ export const useSearchNavigationStore = create<SearchNavigationState>((set, get)
 
         try {
             const result = await executeSearch(trimmedQuery, sourceTab, searchKind, 0, get().limit, deps);
-            // 被另一次提交或一次历史恢复作废了：回 false，调用方不再拿它压历史。作废它的那一次自己会导航；
-            // 恢复时历史已经是恢复后的样子，再压一条就会把人拉回一个没有结果的搜索页。
+            // 被另一次提交或一次歷史恢復作廢了：回 false，呼叫方不再拿它壓歷史。作廢它的那一次自己會導航；
+            // 恢復時歷史已經是恢復後的樣子，再壓一條就會把人拉回一個沒有結果的搜尋頁。
             if (get().requestId !== requestId) {
                 return false;
             }
@@ -612,7 +612,7 @@ export const useSearchNavigationStore = create<SearchNavigationState>((set, get)
                 hasMore: result.hasMore,
                 offset: result.nextOffset,
                 isSearching: false,
-                // 上一组结果的列表卸载时会把它的滚动位置写回来（SearchResultsList 的 cleanup）：新结果从顶上开始。
+                // 上一組結果的列表解除安裝時會把它的滾動位置寫回來（SearchResultsList 的 cleanup）：新結果從頂上開始。
                 scrollTop: 0,
                 searchCache: {
                     ...state.searchCache,
@@ -646,7 +646,7 @@ export const useSearchNavigationStore = create<SearchNavigationState>((set, get)
         }
     },
     loadMoreSearchResults: async ({ deps }) => {
-        // 接着翻的是已经显示的那组结果，按搜出它的词翻，不按输入框里改到一半的字。
+        // 接著翻的是已經顯示的那組結果，按搜出它的詞翻，不按輸入框裡改到一半的字。
         const {
             submittedQuery: searchQuery,
             searchSourceTab,
@@ -681,8 +681,8 @@ export const useSearchNavigationStore = create<SearchNavigationState>((set, get)
                 const results = [...(searchResults || []), ...result.results];
                 const collections = [...(collectionResults || []), ...result.collections];
                 const total = totalOf(result) ?? state.resultTotal;
-                // 平台说还有、这一页却是空的（或游标没往前走）：当作到头了。滚到底会自动接着要，
-                // 不在这里停下，就会对着同一个 offset 一直要下去。
+                // 平臺說還有、這一頁卻是空的（或游標沒往前走）：當作到頭了。滾到底會自動接著要，
+                // 不在這裡停下，就會對著同一個 offset 一直要下去。
                 const advanced = result.results.length + result.collections.length > 0 && result.nextOffset > offset;
                 const hasMore = result.hasMore && advanced;
                 return {

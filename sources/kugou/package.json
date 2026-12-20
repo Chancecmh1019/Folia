@@ -1,7 +1,7 @@
 {
   "name": "@folia-sources/kugou",
   "private": true,
-  "description": "酷狗音源模组的依赖：KuGouMusicApi v1.6.0 的源码包（和根 package.json 钉的同一个地址）。它加载时扫自己的 module/ 目录逐个 require，要真实的文件布局，所以声明成 asar：装进 deps.<指纹>.asar，main 入口从归档里加载（方案 §6.2）。",
+  "description": "酷狗音源模組的依賴：KuGouMusicApi v1.6.0 的原始碼包（和根 package.json 釘的同一個地址）。它載入時掃自己的 module/ 目錄逐個 require，要真實的檔案佈局，所以宣告成 asar：裝進 deps.<指紋>.asar，main 入口從歸檔里載入（方案 §6.2）。",
   "dependencies": {
     "kugoumusicapi": "https://github.com/MakcRe/KuGouMusicApi/archive/refs/tags/v1.6.0.tar.gz"
   },

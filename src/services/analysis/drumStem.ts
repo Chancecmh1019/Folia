@@ -12,7 +12,7 @@ import { stemSegmentStarts, stemSegmentWindow } from './stemRange';
 // the total weight - a boundary without it is an audible seam, and a step in the drum envelope that
 // the hit picking would read as a hit.
 //
-// GPU only: there is no CPU path behind this (智能动感模式 does not run htdemucs on the CPU). Null as
+// GPU only: there is no CPU path behind this (智慧動感模式 does not run htdemucs on the CPU). Null as
 // soon as one segment comes back without a stem - htdemucs_gpu not installed, no usable WebGPU, a
 // failed run - and the caller keeps the beats it had. Null too once `keepGoing` says no: a track
 // skipped mid-separation stops at its next segment rather than holding the GPU for the rest of it.

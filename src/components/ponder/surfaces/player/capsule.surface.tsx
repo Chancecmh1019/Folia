@@ -7,12 +7,12 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations, PonderSurfaceProps } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/player/capsule.surface.tsx
-// 底部胶囊周围那几样，各自一块合成面板，由教程按需放出来：指针停一下浮在胶囊上方的快捷操作、
-// 从胶囊原地长出来的命令窗口、在槽位正上方弹出的换按钮浮层。胶囊本身在 playerBar.surface。
+// 底部膠囊周圍那幾樣，各自一塊合成面板，由教程按需放出來：指標停一下浮在膠囊上方的快捷操作、
+// 從膠囊原地長出來的命令視窗、在槽位正上方彈出的換按鈕浮層。膠囊本身在 playerBar.surface。
 
 /**
- * 浮在胶囊上方的那一排：和当前歌曲有关的六个操作，顺序和真实那排一样。
- * 能放进槽位的三样带着槽位动作 id —— 已经在用户槽位里的，真实那排不会重复，这里也不画。
+ * 浮在膠囊上方的那一排：和當前歌曲有關的六個操作，順序和真實那排一樣。
+ * 能放進槽位的三樣帶著槽位動作 id —— 已經在使用者槽位裡的，真實那排不會重複，這裡也不畫。
  */
 const QUICK_ACTIONS: readonly { Icon: LucideIcon; slotAction?: PlayerControlSlotActionId; }[] = [
     { Icon: Volume2, slotAction: 'volume' },
@@ -29,7 +29,7 @@ const PonderCapsuleQuickActionsSurface: React.FC<PonderSurfaceProps> = ({ accent
     const actions = QUICK_ACTIONS.filter(action => action.slotAction !== primaryId && action.slotAction !== secondaryId);
     return (
         <div className="absolute inset-0" data-ponder-capsule-quick-actions>
-            {/* 按宽度等分，而不是按高度画方块：舞台的宽高比一变，六个方块就会挤出这块区域，压到分隔线和命令窗口那颗上。 */}
+            {/* 按寬度等分，而不是按高度畫方塊：舞臺的寬高比一變，六個方塊就會擠出這塊區域，壓到分隔線和命令視窗那顆上。 */}
             <div className="flex items-center" style={relativeRectStyle(Q.actions)}>
                 {actions.map(({ Icon }, index) => (
                     <span key={index} data-ponder-quick-action className="flex h-full min-w-0 flex-1 items-center justify-center">
@@ -50,8 +50,8 @@ const PonderCapsuleQuickActionsSurface: React.FC<PonderSurfaceProps> = ({ accent
 };
 
 /**
- * 从胶囊长出来的命令窗口：结果列在上面，第一名贴着底部的输入行。
- * 底色是实的，和播放页那张命令窗口一样：它盖住的胶囊和上方那排在真实界面里都已经让开了。
+ * 從膠囊長出來的命令視窗：結果列在上面，第一名貼著底部的輸入行。
+ * 底色是實的，和播放頁那張命令視窗一樣：它蓋住的膠囊和上方那排在真實介面裡都已經讓開了。
  */
 const PonderCapsulePaletteSurface: React.FC<PonderSurfaceProps> = ({ line, outline }) => (
     <div className="absolute inset-0 flex flex-col bg-zinc-950/95" data-ponder-capsule-palette>
@@ -80,7 +80,7 @@ const PonderCapsulePaletteSurface: React.FC<PonderSurfaceProps> = ({ line, outli
     </div>
 );
 
-/** 在槽位正上方弹出的换按钮浮层：一格一个动作，当前那个亮着，底下一行通往设置。 */
+/** 在槽位正上方彈出的換按鈕浮層：一格一個動作，當前那個亮著，底下一行通往設定。 */
 const PonderSlotPickerSurface: React.FC<PonderSurfaceProps> = ({ accent, line, outline }) => {
     const primaryId = usePlayerChromeSettingsStore(state => state.playerControlSlotPrimary);
     return (

@@ -14,12 +14,12 @@ import { isPersonalFmCard, onlineCardCollection } from './homeCards';
 import { isHomeImportBusy, resolveLocalUnavailableReason } from './homeSources';
 
 // src/library/core/home/libraryHomeActions.service.ts
-// 首页动作层（原样搬自 Grid3D）：本地的导入文件夹、刷新全部、导入歌单文件，私人 FM 直接播放，打开卡片。
-// - 三个导入共用一个「忙」：任何一个在进行或扫描在进行时，导入文件夹 / 刷新再提交返回 busy；歌单文件导入只看自己；
-// - 导入文件夹前先看本地曲库能不能用（不能用时弹提示）；导入 / 刷新有新歌才刷新曲库；导入失败弹「不支持」提示，
-//   刷新失败只记日志；歌单文件导入一首都没匹配上时报错、不刷新，否则刷新曲库后按有没有跳过的路径给出提示；
-// - 扫描进度：第一个订阅者到来时开始听端口，最后一个离开时停（宿主创建一次，不需要 dispose）。
-// 副作用都经宿主装配的 LibraryHomePort。
+// 首頁動作層（原樣搬自 Grid3D）：本地的匯入資料夾、重新整理全部、匯入歌單檔案，私人 FM 直接播放，開啟卡片。
+// - 三個匯入共用一個「忙」：任何一個在進行或掃描在進行時，匯入資料夾 / 重新整理再提交返回 busy；歌單檔案匯入只看自己；
+// - 匯入資料夾前先看本地曲庫能不能用（不能用時彈提示）；匯入 / 重新整理有新歌才刷新曲庫；匯入失敗彈「不支援」提示，
+//   重新整理失敗只記日誌；歌單檔案匯入一首都沒匹配上時報錯、不重新整理，否則刷新曲庫後按有沒有跳過的路徑給出提示；
+// - 掃描進度：第一個訂閱者到來時開始聽埠，最後一個離開時停（宿主建立一次，不需要 dispose）。
+// 副作用都經宿主裝配的 LibraryHomePort。
 
 const OK: LibraryHomeActionResult = { ok: true };
 const BUSY: LibraryHomeActionResult = { ok: false, reason: 'busy' };
@@ -33,7 +33,7 @@ const IDLE: LibraryHomeActionsSnapshot = {
     scan: null,
 };
 
-/** 创建首页动作控制器。端口在调用时现读（宿主每次渲染都可能换新的曲库与回调）。 */
+/** 建立首頁動作控制器。埠在呼叫時現讀（宿主每次渲染都可能換新的曲庫與回撥）。 */
 export const createLibraryHomeActions = (port: LibraryHomePort): LibraryHomeActionsController => {
     let snapshot = IDLE;
     const listeners = new Set<() => void>();

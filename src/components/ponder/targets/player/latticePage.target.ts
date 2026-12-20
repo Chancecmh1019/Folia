@@ -2,8 +2,8 @@ import { LATTICE_GEOMETRY as G } from '../../surfaces/player/latticePage.geometr
 import type { PonderAnchorSource, PonderRelativeRect, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/player/latticePage.target.ts
-// 锚点几何来自 latticePage.geometry —— PonderLatticePageSurface 用的是同一组数，
-// 两边各写一份百分比的做法会让高亮落在真实元素旁边。
+// 錨點幾何來自 latticePage.geometry —— PonderLatticePageSurface 用的是同一組數，
+// 兩邊各寫一份百分比的做法會讓高亮落在真實元素旁邊。
 
 const page = {
     kind: 'synthetic',
@@ -13,7 +13,7 @@ const page = {
     labelKey: 'ponder.anchors.pages.lattice',
 } satisfies PonderAnchorSource;
 
-/** 页面里的一块区域：只提供几何，框不画出来 —— 合成界面已经把真实控件画在同一位置了。 */
+/** 頁面裡的一塊區域：只提供幾何，框不畫出來 —— 合成介面已經把真實控制元件畫在同一位置了。 */
 const region = (
     from: string,
     rect: PonderRelativeRect,
@@ -25,7 +25,7 @@ const anchors = {
     back: region('page', G.back, 'ponder.anchors.lattice.back'),
     wall: region('page', G.wall, 'ponder.anchors.lattice.wall'),
     poster: region('wall', G.poster, 'ponder.anchors.lattice.poster'),
-    // 平移之后焦点海报挪了位，字幕的指向线要指向挪过去的那张。
+    // 平移之後焦點海報挪了位，字幕的指向線要指向挪過去的那張。
     pannedPoster: region('wall', G.pannedPoster, 'ponder.anchors.lattice.poster'),
     expanded: region('page', G.expanded, 'ponder.anchors.lattice.expanded'),
     chrome: region('expanded', G.chrome, 'ponder.anchors.lattice.chrome'),

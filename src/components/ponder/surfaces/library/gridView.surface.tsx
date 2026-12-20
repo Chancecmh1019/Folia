@@ -25,11 +25,11 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/library/gridView.surface.tsx
-// 集合页那一族：右下角的操作按钮、网格里的卡片、信息面板底部的来源动作、曲目列表侧板。
+// 集合頁那一族：右下角的操作按鈕、網格里的卡片、資訊面板底部的來源動作、曲目列表側板。
 //
-// 四块放一个文件，因为它们讲的是同一个页面的四个角落，改一处常常要顺手看另一处；
-// 而它们和设置面板那几组（PonderSettingsSectionSurfaces / PonderAppearanceSettingsSurfaces）
-// 没有任何共同的形状，混在一起只会让两边都难找。
+// 四塊放一個檔案，因為它們講的是同一個頁面的四個角落，改一處常常要順手看另一處；
+// 而它們和設定面板那幾組（PonderSettingsSectionSurfaces / PonderAppearanceSettingsSurfaces）
+// 沒有任何共同的形狀，混在一起只會讓兩邊都難找。
 
 type SurfaceProps = {
     accent: string;
@@ -38,7 +38,7 @@ type SurfaceProps = {
     registerStateNode?: PonderSurfaceStateRegistrar;
 };
 
-/** 信息面板和动作列里那种整宽的胶囊按钮。 */
+/** 資訊面板和動作列裡那種整寬的膠囊按鈕。 */
 const PillRow: React.FC<{
     rect: Parameters<typeof relativeRectStyle>[0];
     line: string;
@@ -66,7 +66,7 @@ const PillRow: React.FC<{
     </span>
 );
 
-/** 网格里的一张卡：封面、歌名、底部两颗动作。中间那张是焦点。 */
+/** 網格里的一張卡：封面、歌名、底部兩顆動作。中間那張是焦點。 */
 const GridCard: React.FC<{
     accent: string;
     line: string;
@@ -90,9 +90,9 @@ const GridCard: React.FC<{
 );
 
 /**
- * 海报墙右下角那颗按钮：点开列表，向左滑是第二个动作。
+ * 海報牆右下角那顆按鈕：點開列表，向左滑是第二個動作。
  *
- * 滑轨常态看不见，画成虚线；轨道尽头那枚图标就是滑过去会到的地方，而它是可配置的。
+ * 滑軌常態看不見，畫成虛線；軌道盡頭那枚圖示就是滑過去會到的地方，而它是可配置的。
  */
 const PonderGridActionButtonSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-grid-action-button-structure>
@@ -124,7 +124,7 @@ const PonderGridActionButtonSurface: React.FC<SurfaceProps> = ({ accent, line, o
             </span>
         </PonderSurfaceBase>
 
-        {/* 点一下：曲目列表从右边切进来。 */}
+        {/* 點一下：曲目列表從右邊切進來。 */}
         <PonderSurfaceStateLayer state="list-open" registerStateNode={registerStateNode}>
             <div
                 data-ponder-grid-action-list
@@ -140,7 +140,7 @@ const PonderGridActionButtonSurface: React.FC<SurfaceProps> = ({ accent, line, o
             </div>
         </PonderSurfaceStateLayer>
 
-        {/* 向左滑：默认到本页筛选，设置里也可以改成命令窗口。 */}
+        {/* 向左滑：預設到本頁篩選，設定裡也可以改成命令視窗。 */}
         <PonderSurfaceStateLayer state="slide-target-open" registerStateNode={registerStateNode}>
             <div
                 data-ponder-grid-action-slide-target
@@ -156,10 +156,10 @@ const PonderGridActionButtonSurface: React.FC<SurfaceProps> = ({ accent, line, o
     </div>
 );
 
-/** 卡片在登记表里的名字：编辑模式替换的是它，不是往上面盖一层。 */
+/** 卡片在登記表裡的名字：編輯模式替換的是它，不是往上面蓋一層。 */
 const GRID_VIEW_CARDS_STATE = 'cards-normal';
 
-/** 三张卡，中间那张是焦点。两种形态共用，只差焦点卡上挂什么。 */
+/** 三張卡，中間那張是焦點。兩種形態共用，只差焦點卡上掛什麼。 */
 const CardRow: React.FC<{
     accent: string;
     line: string;
@@ -170,8 +170,8 @@ const CardRow: React.FC<{
         <GridCard accent={accent} line={line} outline={outline} style={relativeRectStyle({ left: 0.02, top: 0.06, width: 0.28, height: 0.88 })} />
         <GridCard accent={accent} line={line} outline={outline} focused style={relativeRectStyle(G.card)} />
         <GridCard accent={accent} line={line} outline={outline} style={relativeRectStyle({ right: 0.02, top: 0.06, width: 0.28, height: 0.88 })} />
-        {/* 卡上的东西必须挂在卡自己的坐标系里：直接铺在这一层会按整排的宽度算，
-            歌名会拉成一条横跨三张卡的长条。 */}
+        {/* 卡上的東西必須掛在卡自己的座標系裡：直接鋪在這一層會按整排的寬度算，
+            歌名會拉成一條橫跨三張卡的長條。 */}
         <div className="absolute" style={relativeRectStyle(G.card)}>
             <span className="h-1.5 rounded-full" style={{ ...relativeRectStyle(G.title), backgroundColor: line }} />
             {children}
@@ -180,11 +180,11 @@ const CardRow: React.FC<{
 );
 
 /**
- * 网格里的卡片：常态、编辑模式、以及焦点卡上那颗手动匹配的铅笔。
+ * 網格里的卡片：常態、編輯模式、以及焦點卡上那顆手動匹配的鉛筆。
  *
- * 常态下卡片底部有播放和加入队列两颗；编辑模式里这两颗整排换掉，右上角只剩一个叉。
- * 所以编辑模式是**替换**常态那一层，而不是盖一块深色把它糊住 —— 糊住的话底下那两颗
- * 还会隐隐透出来，读起来像「变灰了」而不是「没有了」。
+ * 常態下卡片底部有播放和加入佇列兩顆；編輯模式裡這兩顆整排換掉，右上角只剩一個叉。
+ * 所以編輯模式是**替換**常態那一層，而不是蓋一塊深色把它糊住 —— 糊住的話底下那兩顆
+ * 還會隱隱透出來，讀起來像「變灰了」而不是「沒有了」。
  */
 const PonderGridViewCardsSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-grid-view-cards-structure>
@@ -207,7 +207,7 @@ const PonderGridViewCardsSurface: React.FC<SurfaceProps> = ({ accent, line, outl
             </PonderSurfaceStateLayer>
         </PonderSurfaceBase>
 
-        {/* 焦点卡上悬停歌名，右端才浮出这颗铅笔。纯叠加：常态那一层要留着。 */}
+        {/* 焦點卡上懸停歌名，右端才浮出這顆鉛筆。純疊加：常態那一層要留著。 */}
         <PonderSurfaceStateLayer state="metadata-pencil" registerStateNode={registerStateNode}>
             <div className="relative" style={relativeRectStyle(G.cards)}>
                 <div className="absolute" style={relativeRectStyle(G.card)}>
@@ -222,7 +222,7 @@ const PonderGridViewCardsSurface: React.FC<SurfaceProps> = ({ accent, line, outl
             </div>
         </PonderSurfaceStateLayer>
 
-        {/* 编辑模式：整排换掉，底部那两颗不在了，右上角多一个叉。 */}
+        {/* 編輯模式：整排換掉，底部那兩顆不在了，右上角多一個叉。 */}
         <PonderSurfaceStateLayer state="edit-mode" registerStateNode={registerStateNode} replaces={GRID_VIEW_CARDS_STATE}>
             <CardRow accent={accent} line={line} outline={outline}>
                 <span
@@ -237,7 +237,7 @@ const PonderGridViewCardsSurface: React.FC<SurfaceProps> = ({ accent, line, outl
     </div>
 );
 
-/** 信息面板底部那一列来源动作。最后一颗是删除。 */
+/** 資訊面板底部那一列來源動作。最後一顆是刪除。 */
 const PonderLocalFolderActionsSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-local-folder-actions-structure>
         <PonderSurfaceBase registerStateNode={registerStateNode}>
@@ -248,7 +248,7 @@ const PonderLocalFolderActionsSurface: React.FC<SurfaceProps> = ({ accent, line,
             <PillRow marker="data-ponder-folder-remove" rect={F.remove} line={line} outline={outline} accent={accent} icon={Trash2} tone="danger" />
         </PonderSurfaceBase>
 
-        {/* 删除是不可逆的，所以它先弹一个确认框，文案还分根文件夹和子文件夹两种。 */}
+        {/* 刪除是不可逆的，所以它先彈一個確認框，文案還分根資料夾和子資料夾兩種。 */}
         <PonderSurfaceStateLayer state="delete-confirm" registerStateNode={registerStateNode} className="bg-zinc-950/60">
             <div
                 data-ponder-folder-delete-confirm
@@ -267,7 +267,7 @@ const PonderLocalFolderActionsSurface: React.FC<SurfaceProps> = ({ accent, line,
     </div>
 );
 
-/** 曲目列表侧板：头上那两颗排序控件只在本地文件夹里出现。 */
+/** 曲目列表側板：頭上那兩顆排序控制元件只在本地資料夾裡出現。 */
 const PonderLocalTrackListSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-local-track-list-structure>
         <PonderSurfaceBase registerStateNode={registerStateNode}>
@@ -299,7 +299,7 @@ const PonderLocalTrackListSurface: React.FC<SurfaceProps> = ({ accent, line, out
             </div>
         </PonderSurfaceBase>
 
-        {/* 点开排序菜单：三种字段三选一。 */}
+        {/* 點開排序選單：三種欄位三選一。 */}
         <PonderSurfaceStateLayer state="sort-menu-open" registerStateNode={registerStateNode}>
             <div
                 data-ponder-track-sort-menu-open

@@ -2,7 +2,7 @@ import { isPlaybackReportOffered } from '../../../../../services/onlineMusic/pla
 import { option, type SettingsGroupDef } from '../../kit';
 
 // src/components/modal/settings/pages/integration/options.ts
-// The groups and options of the 连接与集成 page, declared apart from the page so the files that
+// The groups and options of the 連線與整合 page, declared apart from the page so the files that
 // draw its rows name the same ones. The ids other code opens the settings on (navidrome, r2Sync,
 // discordRichPresence, scrobbleSettings, obsBrowserSource, lyricApi, stageMode) are rows here.
 

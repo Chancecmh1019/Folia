@@ -6,8 +6,8 @@ import type { NebbiaSpot } from '@/components/visualizer/nebbia/nebbiaSpot';
 import { nebbiaSeesThrough } from '@/components/visualizer/nebbia/nebbiaBehind';
 
 // test/unit/visualizer/nebbiaScenery.test.ts
-// 雾笺窗外的开关和雨：存着的值怎么读回来（可以全关，旧的没有这项就全开、雨斜着），和交给着色器的位、聚光灯强度；
-// 窗外是街景还是共用背景，播放页透明时总是透出后面。
+// 霧箋窗外的開關和雨：存著的值怎麼讀回來（可以全關，舊的沒有這項就全開、雨斜著），和交給著色器的位、聚光燈強度；
+// 窗外是街景還是共用背景，播放頁透明時總是透出後面。
 
 const spot = { x: 100, y: 100, r: 50, i: 1 } as unknown as NebbiaSpot;
 const uniforms = (scenery: typeof DEFAULT_NEBBIA_TUNING.scenery) => (
@@ -52,7 +52,7 @@ describe('nebbia scenery toggles', () => {
         expect(nebbiaSeesThrough(night, undefined)).toBe(false);
         expect(nebbiaSeesThrough(night, { transparent: true })).toBe(true);
         expect(nebbiaSeesThrough(backdrop, undefined)).toBe(true);
-        // 样式小图把背景标成透明表示不画背景，不算播放页透明
+        // 樣式小圖把背景標成透明表示不畫背景，不算播放頁透明
         expect(nebbiaSeesThrough(night, { transparent: true }, true)).toBe(false);
         expect(nebbiaSeesThrough(backdrop, { transparent: true }, true)).toBe(true);
     });
@@ -79,10 +79,10 @@ describe('nebbia scenery toggles', () => {
 
     it('keeps the glass apart from the view outside, pairing it by default', () => {
         expect(normalizeNebbiaTuning({}).glass).toBe('rain');
-        // 没存过玻璃的旧 tuning 按窗外的默认搭配
+        // 沒存過玻璃的舊 tuning 按窗外的預設搭配
         expect(normalizeNebbiaTuning({ behind: 'aquarium' }).glass).toBe('dew');
         expect(normalizeNebbiaTuning({ behind: 'backdrop' }).glass).toBe('rain');
-        // 存过的照存的，可以混搭
+        // 存過的照存的，可以混搭
         expect(normalizeNebbiaTuning({ behind: 'aquarium', glass: 'rain' }).glass).toBe('rain');
         expect(normalizeNebbiaTuning({ behind: 'night', glass: 'dew' }).glass).toBe('dew');
         expect(normalizeNebbiaTuning({ glass: 'mist' }).glass).toBe('rain');

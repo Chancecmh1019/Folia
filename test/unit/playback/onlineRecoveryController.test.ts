@@ -111,12 +111,12 @@ describe('online playback recovery bounds', () => {
         expect(getOnlineRecoveryKey(streamUrl('one'))).toBe(getOnlineRecoveryKey(streamUrl('two')));
         expect(getOnlineRecoveryKey(streamUrl('one')))
             .toBe('http://isure.stream.qqmusic.qq.com/M800004Th6td4LaoZs004Th6td4LaoZs.mp3');
-        // YouTube Music 的地址每次请求都换一把 key（音源模组的 _media 地址，key 在 once 里）：同一首歌必须落在同一个重试 key 上。
+        // YouTube Music 的地址每次請求都換一把 key（音源模組的 _media 地址，key 在 once 裡）：同一首歌必須落在同一個重試 key 上。
         expect(getOnlineRecoveryKey('folia-mod://ytm/_media/audio/m9SMT5ipbxk/high?once=one'))
             .toBe(getOnlineRecoveryKey('folia-mod://ytm/_media/audio/m9SMT5ipbxk/high?once=two'));
         expect(getOnlineRecoveryKey('folia-mod://ytm/_media/audio/m9SMT5ipbxk/high?once=one'))
             .not.toBe(getOnlineRecoveryKey('folia-mod://ytm/_media/audio/ZRtdQ81jPUQ/high?once=one'));
-        // 音源模组每次请求都新签的 _media 地址把一次性的 key 放在 once 里：同一个文件落在同一个重试 key 上，别的参数照旧算数。
+        // 音源模組每次請求都新籤的 _media 地址把一次性的 key 放在 once 裡：同一個檔案落在同一個重試 key 上，別的引數照舊算數。
         expect(getOnlineRecoveryKey('folia-mod://x/_media/audio/a/high?once=one'))
             .toBe(getOnlineRecoveryKey('folia-mod://x/_media/audio/a/high?once=two'));
         expect(getOnlineRecoveryKey('folia-mod://x/_media/audio/a/high?once=one'))
@@ -248,7 +248,7 @@ describe('online playback recovery results', () => {
         expect(setAudioSrcMock).not.toHaveBeenCalled();
     });
 
-    // 同一首歌重新点播落地：key 不变、代次变了。旧刷新的结果不能暂停新播放，也不能把它的音源和进度换回出错时的样子。
+    // 同一首歌重新點播落地：key 不變、代次變了。舊重新整理的結果不能暫停新播放，也不能把它的音源和進度換回出錯時的樣子。
     it.each([
         ['fails', { kind: 'unavailable', failure: unreachable() }],
         ['succeeds', { kind: 'ok', audioSrc: 'blob:folia/old-refresh', blobUrl: 'blob:folia/old-refresh' }],

@@ -13,53 +13,53 @@ import type {
 } from '@/mods/folium/sources/contract';
 import type { ModRuntimeInfo } from '@/mods/types';
 // test/unit/helpers/builtinSources.ts
-// 单测里的内置音源（Folium 2.0 方案 §10 的 S4）。挂在 vitest.config.ts 的 setupFiles 上：写了 `// @builtin-sources` 的
-// 测试文件开始前（它的 beforeAll），发现 sources/<id>/（带 mod.json 的目录）就经适配层（src/mods/folium/registries/sources.ts）
-// 注册它，和桌面上模组的 client 注册的是同一条路；没写的文件、或者一个音源都没有时，什么都不做，也不载入任何宿主模块。
+// 單測裡的內建音源（Folium 2.0 方案 §10 的 S4）。掛在 vitest.config.ts 的 setupFiles 上：寫了 `// @builtin-sources` 的
+// 測試檔案開始前（它的 beforeAll），發現 sources/<id>/（帶 mod.json 的目錄）就經適配層（src/mods/folium/registries/sources.ts）
+// 註冊它，和桌面上模組的 client 註冊的是同一條路；沒寫的檔案、或者一個音源都沒有時，什麼都不做，也不載入任何宿主模組。
 //
-// 一个音源怎么注册：
-//   - 有 core/index.ts 并导出 createSource(env)：用测试的 env（BuiltinSourceTestEnv）调它，把交回的定义
-//     （一个或一组）注册上。这是网易云、酷狗、QQ（有 core 的三家，方案 §8）的路。
-//   - 否则调 client/index.ts 的默认导出 activate(folium)，folium 是宿主给 client 的那一份，只把 rpc 换成测试的。
-// 到 main 入口的调用（env.call、folium.rpc.call）由测试用 setBuiltinSourceRpc(模组 id, 处理器表) 接住；没接的调用失败。
-// 模组自己的语言表（locales/）在注册前载入 i18n，zh-TW 和构建一样由 zh-CN 生成。
+// 一個音源怎麼註冊：
+//   - 有 core/index.ts 並匯出 createSource(env)：用測試的 env（BuiltinSourceTestEnv）調它，把交回的定義
+//     （一個或一組）註冊上。這是網易雲、酷狗、QQ（有 core 的三家，方案 §8）的路。
+//   - 否則調 client/index.ts 的預設匯出 activate(folium)，folium 是宿主給 client 的那一份，只把 rpc 換成測試的。
+// 到 main 入口的呼叫（env.call、folium.rpc.call）由測試用 setBuiltinSourceRpc(模組 id, 處理器表) 接住；沒接的呼叫失敗。
+
 //
-// 测试也可以拿别的目录调 registerBuiltinSources({ root })：构建夹具（test/fixtures/folium-sources/）就是这样测的。
+// 測試也可以拿別的目錄調 registerBuiltinSources({ root })：建置夾具（test/fixtures/folium-sources/）就是這樣測的。
 
 export const BUILTIN_SOURCES_ROOT = path.resolve(__dirname, '../../../sources');
 
-/** createSource(env) 拿到的测试环境；core 的 env 照这个形状写（桌面上 client 入口用 folium.rpc、folium.i18n、folium.sources 与 folium.lyrics 拼出同样的东西）。 */
+/** createSource(env) 拿到的測試環境；core 的 env 照這個形狀寫（桌面上 client 入口用 folium.rpc、folium.i18n、folium.sources 與 folium.lyrics 拼出同樣的東西）。 */
 export interface BuiltinSourceTestEnv {
-    /** 模组 id。 */
+    /** 模組 id。 */
     modId: string;
-    /** 调 main 入口登记的处理器：测试里是 setBuiltinSourceRpc 给的。 */
+    /** 調 main 入口登記的處理器：測試裡是 setBuiltinSourceRpc 給的。 */
     call<T>(name: string, ...args: unknown[]): Promise<T>;
-    /** 模组自己语言表里的一条文字（folium.i18n.key）。 */
+    /** 模組自己語言表裡的一條文字（folium.i18n.key）。 */
     text(key: string, params?: Record<string, string | number>): FoliumText;
-    /** 同一条文字按现在的界面语言写出来（folium.i18n.text）。 */
+    /** 同一條文字按現在的介面語言寫出來（folium.i18n.text）。 */
     translate(key: string, params?: Record<string, string | number>): string;
-    /** 宿主读得懂的错（folium.sources.error）。 */
+    /** 宿主讀得懂的錯（folium.sources.error）。 */
     error(code: FoliumSourceErrorCode, message: string, details?: FoliumSourceErrorDetails): FoliumSourceError;
-    /** 一段歌词文本是不是纯音乐的提示（folium.lyrics.isPureMusicText）。 */
+    /** 一段歌詞文本是不是純音樂的提示（folium.lyrics.isPureMusicText）。 */
     isPureMusicText(text: string | null | undefined): boolean;
-    /** 页面内的同步存储（folium.sources.pageStore），按宿主认的音源 id。 */
+    /** 頁面內的同步儲存（folium.sources.pageStore），按宿主認的音源 id。 */
     pageStore(sourceId: string): FoliumSourcePageStore;
 }
 
 export type BuiltinSourceRpcHandlers = Record<string, (...args: unknown[]) => unknown>;
 
-/** 注册了的一个音源模组。 */
+/** 註冊了的一個音源模組。 */
 export interface RegisteredBuiltinSource {
     dir: string;
     modId: string;
-    /** 宿主认的音源 id：受信表里的模组是短 id，别的是 folium.<模组 id>.<名字>。 */
+    /** 宿主認的音源 id：受信表裡的模組是短 id，別的是 folium.<模組 id>.<名字>。 */
     sourceIds: string[];
     unregister(): void;
 }
 
 const rpcHandlers = new Map<string, BuiltinSourceRpcHandlers>();
 
-/** 接住模组 `modId` 到 main 入口的调用；交回撤掉它的函数。 */
+/** 接住模組 `modId` 到 main 入口的呼叫；交回撤掉它的函式。 */
 export const setBuiltinSourceRpc = (modId: string, handlers: BuiltinSourceRpcHandlers): (() => void) => {
     rpcHandlers.set(modId, handlers);
     return () => {
@@ -70,11 +70,11 @@ export const setBuiltinSourceRpc = (modId: string, handlers: BuiltinSourceRpcHan
 const callRpc = async (modId: string, name: string, args: unknown[]): Promise<unknown> => {
     const handler = rpcHandlers.get(modId)?.[name];
     if (!handler) throw new Error(`[builtinSources] ${modId} 调了 main 入口的 ${name}，测试没有用 setBuiltinSourceRpc 接住它`);
-    // 和真的 rpc 一样只过可以 JSON 化的东西。
+    // 和真的 rpc 一樣只過可以 JSON 化的東西。
     return JSON.parse(JSON.stringify(await handler(...args)) ?? 'null');
 };
 
-/** `root` 下的音源目录（带 mod.json 的子目录），排好序；目录不存在时是空的。 */
+/** `root` 下的音源目錄（帶 mod.json 的子目錄），排好序；目錄不存在時是空的。 */
 export const listBuiltinSourceDirs = (root: string = BUILTIN_SOURCES_ROOT): string[] => {
     if (!fs.existsSync(root)) return [];
     return fs.readdirSync(root, { withFileTypes: true })
@@ -96,8 +96,8 @@ interface SourceManifest {
 }
 
 /**
- * 注册 `root` 下的每个音源模组（缺省是仓库的 sources/）。一个都没有时交回空表，不载入宿主模块。
- * 一个模组注册失败就抛错（测试里看见的应当和桌面上一样）。
+ * 註冊 `root` 下的每個音源模組（預設是儲存庫的 sources/）。一個都沒有時交回空表，不載入宿主模組。
+ * 一個模組註冊失敗就拋錯（測試裡看見的應當和桌面上一樣）。
  */
 export const registerBuiltinSources = async ({ root = BUILTIN_SOURCES_ROOT }: { root?: string } = {}): Promise<RegisteredBuiltinSource[]> => {
     const dirs = listBuiltinSourceDirs(root);
@@ -110,7 +110,7 @@ export const registerBuiltinSources = async ({ root = BUILTIN_SOURCES_ROOT }: { 
         import('@/i18n/config'),
         import('@/mods/folium/registries/sourceText'),
         import('@/mods/folium/sources/i18n'),
-        import('../../../dev/sources/locales.mjs') as Promise<{ toTraditionalLocale: (value: unknown) => unknown }>,
+        import('../../../dev/sources/locales.mjs') as Promise<{ SOURCE_LANGUAGES: readonly string[] }>,
         import('@/mods/folium/sources/errors'),
         import('@/mods/folium/sharedHelpers'),
     ]);
@@ -137,7 +137,7 @@ export const registerBuiltinSources = async ({ root = BUILTIN_SOURCES_ROOT }: { 
             })),
         };
 
-        // 语言表：和运行时一样进 folium-mod/<模组 id> 命名空间，zh-TW 由 zh-CN 生成。
+
         const namespace = sourceText.foliumModTextNamespace(modId);
         const localeDir = path.join(dir, manifest.locales ?? 'locales');
         const languages: string[] = [];
@@ -145,14 +145,9 @@ export const registerBuiltinSources = async ({ root = BUILTIN_SOURCES_ROOT }: { 
             for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json'))) {
                 const language = file.slice(0, -'.json'.length);
                 const data = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8')) as Record<string, unknown>;
-                if (language === 'zh-CN') {
-                    if (fs.existsSync(path.join(localeDir, 'zh-TW.json'))) continue;
-                    i18n.addResourceBundle('zh-TW', namespace, locales.toTraditionalLocale(data) as Record<string, unknown>, true, true);
-                    languages.push('zh-TW');
-                } else {
-                    i18n.addResourceBundle(language, namespace, data, true, true);
-                    languages.push(language);
-                }
+                if (!locales.SOURCE_LANGUAGES.includes(language)) continue;
+                i18n.addResourceBundle(language, namespace, data, true, true);
+                languages.push(language);
             }
         }
 
@@ -166,7 +161,7 @@ export const registerBuiltinSources = async ({ root = BUILTIN_SOURCES_ROOT }: { 
         const coreFile = firstExisting(path.join(dir, 'core', 'index'));
         const core = coreFile ? await import(/* @vite-ignore */ coreFile.split(path.sep).join('/')) as { createSource?: (env: BuiltinSourceTestEnv) => FoliumSourceDef | FoliumSourceDef[] } : null;
         if (core?.createSource) {
-            // 和 api.ts 给模组的 folium.i18n 一样：文字在模组自己的命名空间里取，没有的是空串。
+            // 和 api.ts 給模組的 folium.i18n 一樣：文字在模組自己的名稱空間裡取，沒有的是空串。
             const i18nService = folium18n.createFoliumI18n((key, params) => i18n.t(`${namespace}:${key}`, { ...params, defaultValue: '' }));
             const env: BuiltinSourceTestEnv = {
                 modId,
@@ -207,23 +202,23 @@ export const registerBuiltinSources = async ({ root = BUILTIN_SOURCES_ROOT }: { 
     return registered;
 };
 
-/** 测试文件里写了这一行注释，setup 才给它注册仓库里的音源模组（和 `// @vitest-environment jsdom` 一样写在文件里）。 */
+/** 測試檔案裡寫了這一行註釋，setup 才給它註冊儲存庫裡的音源模組（和 `// @vitest-environment jsdom` 一樣寫在檔案裡）。 */
 export const BUILTIN_SOURCES_MARKER = '// @builtin-sources';
 
-/** 这个测试文件要不要内置音源：文件里有一行正是 BUILTIN_SOURCES_MARKER。 */
+/** 這個測試檔案要不要內建音源：檔案裡有一行正是 BUILTIN_SOURCES_MARKER。 */
 export const wantsBuiltinSources = (testFile: string | undefined): boolean => {
     if (!testFile || !fs.existsSync(testFile)) return false;
     return fs.readFileSync(testFile, 'utf8').split(/\r?\n/).some((line) => line.trim() === BUILTIN_SOURCES_MARKER);
 };
 
-// setupFiles：给写了 `// @builtin-sources` 的测试文件注册仓库里的音源模组（还没有音源时什么都不做）。
+// setupFiles：給寫了 `// @builtin-sources` 的測試檔案註冊儲存庫裡的音源模組（還沒有音源時什麼都不做）。
 //
-// S5 迁波点时收窄成按文件选择（S4 交接 §4 的建议），实测两件事：
-//   - 每个测试文件都注册时，全量单测从 90 秒涨到 249 秒（每个文件都要载入 omni、适配层、i18n），43 个文件失败：
-//     它们 vi.mock 了 omni、providerRegistry、存储或计时器，注册撞在这些替身上。
-//   - 注册放在 beforeAll 里，不在 setup 文件载入时做：setup 文件先于测试文件执行，它载入时 import 的宿主模块进了模块缓存，
-//     测试文件里的 vi.mock 就盖不到它们了（lyricsSource 拿到的是真的 workerClient）。beforeAll 在测试文件载入、它的
-//     vi.mock 生效之后才跑，注册用的就是测试文件看到的同一批模块。所以测试文件顶层（第一个用例之前）还拿不到内置音源：
+// S5 遷波點時收窄成按檔案選擇（S4 交接 §4 的建議），實測兩件事：
+//   - 每個測試檔案都註冊時，全量單測從 90 秒漲到 249 秒（每個檔案都要載入 omni、適配層、i18n），43 個檔案失敗：
+//     它們 vi.mock 了 omni、providerRegistry、儲存或計時器，註冊撞在這些替身上。
+//   - 註冊放在 beforeAll 裡，不在 setup 檔案載入時做：setup 檔案先於測試檔案執行，它載入時 import 的宿主模組進了模組快取，
+//     測試檔案裡的 vi.mock 就蓋不到它們了（lyricsSource 拿到的是真的 workerClient）。beforeAll 在測試檔案載入、它的
+//     vi.mock 生效之後才跑，註冊用的就是測試檔案看到的同一批模組。所以測試檔案頂層（第一個用例之前）還拿不到內建音源：
 //     要用的在用例或 beforeAll 里取（helpers/bodianSource.ts 的 lazyBodian）。
 if (listBuiltinSourceDirs().length > 0 && wantsBuiltinSources(expect.getState().testPath)) {
     beforeAll(async () => { await registerBuiltinSources(); });

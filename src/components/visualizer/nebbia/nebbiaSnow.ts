@@ -6,32 +6,32 @@ import { NebbiaSnowWater } from './nebbiaSnowWater';
 import type { NebbiaTuning } from './types';
 
 // src/components/visualizer/nebbia/nebbiaSnow.ts
-// 雪窗（tuning.glass = 'snow'）：窗外一直在下雪（远、中两层，nebbiaSnowFall.ts，水族箱里不下）；贴上玻璃的雪从中层里出：跟着往下落、被风往后斜，
-// 最后一小段被风带向玻璃，越近越大、越清楚、越慢，轻轻贴上玻璃粘住；粘一会儿开始化，细枝、薄边先没，
-// 化出来的水从最厚的几处渗出来，在原地长成几颗钉住的水珠（nebbiaSnowWater.ts），化完放开，照 raindrop-fx 的物理走。
-// 和歌词的水联动：写字的笔尖、抹字的手指、从笔画往下淌的水珠扫过时，雪当帧化开、连同那里的水珠一起被吸走（当作并进了歌词的水，水量不另算）；
-// 写好的笔画边上不另积雪水（挨着的雪水被笔画吸走）。落在水上的雪（雪化的水珠、还挂着水珠的笔画、往下淌的水珠、笔尖）
-// 一沾水就化，QUICK_MELT 秒化完，水并进那里的水。慢慢显现的字没有手指、不带水珠，雪不受影响。
-// 雪花六成是小团、四成是枝晶（nebbiaSnowFlakes.ts），在 WebGL 里被身后的光照着画（nebbiaSnowDraw.ts 排实例、nebbiaSnowGl.ts 画）。
+// 雪窗（tuning.glass = 'snow'）：窗外一直在下雪（遠、中兩層，nebbiaSnowFall.ts，水族箱裡不下）；貼上玻璃的雪從中層裡出：跟著往下落、被風往後斜，
+// 最後一小段被風帶向玻璃，越近越大、越清楚、越慢，輕輕貼上玻璃粘住；粘一會兒開始化，細枝、薄邊先沒，
+// 化出來的水從最厚的幾處滲出來，在原地長成幾顆釘住的水珠（nebbiaSnowWater.ts），化完放開，照 raindrop-fx 的物理走。
+// 和歌詞的水聯動：寫字的筆尖、抹字的手指、從筆畫往下淌的水珠掃過時，雪當幀化開、連同那裡的水珠一起被吸走（當作並進了歌詞的水，水量不另算）；
+// 寫好的筆畫邊上不另積雪水（挨著的雪水被筆畫吸走）。落在水上的雪（雪化的水珠、還掛著水珠的筆畫、往下淌的水珠、筆尖）
+// 一沾水就化，QUICK_MELT 秒化完，水並進那裡的水。慢慢顯現的字沒有手指、不帶水珠，雪不受影響。
+// 雪花六成是小團、四成是枝晶（nebbiaSnowFlakes.ts），在 WebGL 裡被身後的光照著畫（nebbiaSnowDraw.ts 排例項、nebbiaSnowGl.ts 畫）。
 
-/** 一段线：5 个数 x0、y0、x1、y1、宽（CSS 像素）。扫过的（sweeps）和写好的笔画（wet）都是这个格式，nebbiaInk.ts / nebbiaMask.ts 收。 */
+/** 一段線：5 個數 x0、y0、x1、y1、寬（CSS 畫素）。掃過的（sweeps）和寫好的筆畫（wet）都是這個格式，nebbiaInk.ts / nebbiaMask.ts 收。 */
 export const PEN_FLOATS = 5;
 
-/** 备几种贴图（图集一行一种）；每片雪先按 TYPE_ODDS 抽类型，再在这类里随便挑一种。 */
+/** 備幾種貼圖（圖集一行一種）；每片雪先按 TYPE_ODDS 抽型別，再在這類裡隨便挑一種。 */
 const KIND_TYPES: FlakeType[] = ['clump', 'clump', 'clump', 'clump', 'clump', 'clump', 'clump', 'star', 'star', 'star', 'star', 'star'];
 const TYPE_ODDS: [FlakeType, number][] = [['clump', 0.6], ['star', 1]];
 /** 落在水上的雪几秒化完。 */
 const QUICK_MELT = 0.25;
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 /**
- * 一片雪化完的水（质量）：水珠看得见的半径和雪花半径是对数关系，常见大小（2.5–6，画面高 1000 时）差不多等于雪花半径，
- * 雪花调大时水只慢慢多（半径 12 的雪只化出半径 8 的水珠），不会一下子满屏大水。size 是精灵边长，看得见的半径是它的 1/4。
+ * 一片雪化完的水（質量）：水珠看得見的半徑和雪花半徑是對數關係，常見大小（2.5–6，畫面高 1000 時）差不多等於雪花半徑，
+ * 雪花調大時水只慢慢多（半徑 12 的雪只化出半徑 8 的水珠），不會一下子滿屏大水。size 是精靈邊長，看得見的半徑是它的 1/4。
  */
 const waterOf = (r: number, k: number) => (4 * 4.5 * Math.log(1 + r / k / 2.5) * k) ** 2;
 const TAU = Math.PI * 2;
 export class NebbiaSnow {
     private readonly kinds: FlakeKind[] = KIND_TYPES.map(buildFlakeKind);
-    /** 冻住的水珠的冰芯（图集里排在雪花后面）。 */
+    /** 凍住的水珠的冰芯（圖集裡排在雪花後面）。 */
     private readonly beads: FlakeKind[] = [0, 1, 2].map(i => buildFlakeKind('bead', KIND_TYPES.length + i));
     private readonly byType = new Map<FlakeType, FlakeKind[]>(TYPE_ODDS.map(([type]) => [type, this.kinds.filter(k => k.type === type)]));
     private inst: Float32Array = new Float32Array(0);
@@ -40,11 +40,11 @@ export class NebbiaSnow {
     private flakes: Flake[] = [];
     private spawnAcc = 0;
     private W = 0; private H = 0; private k = 1;
-    /** 自己的时钟、上次按写好的笔画吸水的时刻（笔画段多，每 0.05 秒吸一次就够）。 */
+    /** 自己的時鐘、上次按寫好的筆畫吸水的時刻（筆畫段多，每 0.05 秒吸一次就夠）。 */
     private clock = 0; private wetAt = -Infinity;
     private readonly sweepBox = [0, 0, 0, 0];
 
-    /** 尺寸真变了才清空玻璃上的雪和水（只换像素比、渲染倍数时不清）。 */
+    /** 尺寸真變了才清空玻璃上的雪和水（只換畫素比、渲染倍數時不清）。 */
     resize(W: number, H: number) {
         if (W === this.W && H === this.H) return;
         this.W = W; this.H = H; this.k = H / 1000;
@@ -54,8 +54,8 @@ export class NebbiaSnow {
     }
 
     /**
-     * 全部贴图拼成的图集（nebbiaSnowFlakes.ts），和有几行。只在建运行时调一次：拼完就放掉各阶段的贴图（共约 4 MB），
-     * 之后只用图集里的行号和水先渗出的几处（lumps）；WebGL 上下文丢了是整个运行时重建，连这里一起重新生成。
+     * 全部貼圖拼成的圖集（nebbiaSnowFlakes.ts），和有幾行。只在建執行時調一次：拼完就放掉各階段的貼圖（共約 4 MB），
+     * 之後只用圖集裡的行號和水先滲出的幾處（lumps）；WebGL 上下文丟了是整個執行時重建，連這裡一起重新生成。
      */
     atlas(): [HTMLCanvasElement, number] {
         const all = [...this.kinds, ...this.beads];
@@ -65,8 +65,8 @@ export class NebbiaSnow {
     }
 
     /**
-     * 走 dt 秒（暂停、静止时 0）：落新雪、化雪、长水；sweeps 是这一帧扫过的几段（抹雪、吸水），wet 是写好的笔画（只吸水），暂停时也照样算。
-     * wind 是车速带的风（雨夜街景里是 tuning.busSpeed，水族箱里 0）；outside 为假（水族箱）时窗外不下雪，只有贴上玻璃的。
+     * 走 dt 秒（暫停、靜止時 0）：落新雪、化雪、長水；sweeps 是這一幀掃過的幾段（抹雪、吸水），wet 是寫好的筆畫（只吸水），暫停時也照樣算。
+     * wind 是車速帶的風（雨夜街景裡是 tuning.busSpeed，水族箱裡 0）；outside 為假（水族箱）時窗外不下雪，只有貼上玻璃的。
      */
     step(dt: number, t: NebbiaTuning, sweeps: readonly number[], wet: readonly number[], wind: number, outside = true) {
         this.fall.step(dt, outside ? t.snow : 0, wind);
@@ -91,13 +91,13 @@ export class NebbiaSnow {
         if (wet.length && this.clock - this.wetAt >= 0.05) { this.wetAt = this.clock; this.water.absorb(wet, 3 * this.k); }
     }
 
-    // 一片雪：大的三成、半径 4.5–6，小的 2.5–4.5（画面高 1000 时）；多数粘上去很快就化，少数挂很久，大的化得慢
+    // 一片雪：大的三成、半徑 4.5–6，小的 2.5–4.5（畫面高 1000 時）；多數粘上去很快就化，少數掛很久，大的化得慢
     private newFlake(t: NebbiaTuning, wind: number): Flake {
         const { k } = this;
         const u = Math.random(), type = TYPE_ODDS.find(([, p]) => u < p)![0], pool = this.byType.get(type)!;
         const r = (Math.random() < 0.3 ? rand(4.5, 6) : rand(2.5, 4.5)) * k * t.snowSize;
-        // 从远处飘过来（nebbiaSnowDraw.ts 按透视变大）：一路和窗外远层的雪一样速度往下落，出发点在落点上方，按风的斜度往前（车头方向）偏，越快偏得越远；越快落得越快、路线越直、晃得越小；
-        // 只往一侧轻轻弯一点（最后一小段被风带向玻璃），慢慢转
+        // 從遠處飄過來（nebbiaSnowDraw.ts 按透視變大）：一路和窗外遠層的雪一樣速度往下落，出發點在落點上方，按風的斜度往前（車頭方向）偏，越快偏得越遠；越快落得越快、路線越直、晃得越小；
+        // 只往一側輕輕彎一點（最後一小段被風帶向玻璃），慢慢轉
         const app = rand(2, 3.2) / (0.75 + 0.25 * wind), fall = rand(45, 75) * k * app, calm = 1 / (0.6 + 0.4 * wind);
         return {
             x: Math.random() * this.W, y: Math.random() * this.H, r, rot: Math.random() * TAU, spin: rand(-1.33, 1.33) * (0.7 + 0.3 * wind),
@@ -108,7 +108,7 @@ export class NebbiaSnow {
         };
     }
 
-    /** 化 rate × dt / dur：水从疙瘩渗出来、按比例分给还在的那几颗水珠；化完放开水珠，返回 true。 */
+    /** 化 rate × dt / dur：水從疙瘩滲出來、按比例分給還在的那幾顆水珠；化完放開水珠，返回 true。 */
     private melt(f: Flake, amount: number): boolean {
         f.melt = Math.min(1, f.melt + amount / f.dur);
         const total = waterOf(f.r, this.k) * f.melt, delta = total - f.water;
@@ -136,13 +136,13 @@ export class NebbiaSnow {
         return true;
     }
 
-    /** 疙瘩的位置转过雪花的角度，再往下挪一点（水往下坠）。 */
+    /** 疙瘩的位置轉過雪花的角度，再往下挪一點（水往下墜）。 */
     private lumpAt(f: Flake, l: { x: number; y: number }): [number, number] {
         const s = f.r * 2 / (FLAKE_SPRITE * FLAKE_FILL) * FLAKE_R, c = Math.cos(f.rot), sn = Math.sin(f.rot);
         return [f.x + (l.x * c - l.y * sn) * s, f.y + (l.x * sn + l.y * c) * s + f.r * 0.25];
     }
 
-    /** 刚落下就沾到水：歌词的水（扫过的、写好的笔画）或一颗水珠；沾到水珠的话雪的水并进那颗。 */
+    /** 剛落下就沾到水：歌詞的水（掃過的、寫好的筆畫）或一顆水珠；沾到水珠的話雪的水並進那顆。 */
     private landsInWater(f: Flake, sweeps: readonly number[], wet: readonly number[]): boolean {
         if (this.touches(f, sweeps) || this.touches(f, wet)) return true;
         const d = this.water.near(f.x, f.y, f.r * 0.6);
@@ -155,7 +155,7 @@ export class NebbiaSnow {
         return false;
     }
 
-    /** 这一帧扫过的几段合起来的外框（含线宽的一半）：框外的雪不用一段段算距离。 */
+    /** 這一幀掃過的幾段合起來的外框（含線寬的一半）：框外的雪不用一段段算距離。 */
     private boxOf(segs: readonly number[]) {
         const b = this.sweepBox;
         b[0] = b[1] = Infinity; b[2] = b[3] = -Infinity;
@@ -166,7 +166,7 @@ export class NebbiaSnow {
         }
     }
 
-    /** 扫到这片雪：雪当帧化开，水（包括底下已经化出的水珠）当作并进了歌词的水，不在玻璃上留下。 */
+    /** 掃到這片雪：雪當幀化開，水（包括底下已經化出的水珠）當作並進了歌詞的水，不在玻璃上留下。 */
     private wiped(f: Flake, sweeps: readonly number[]): boolean {
         const b = this.sweepBox, m = f.r * 0.6;
         if (f.x + m < b[0] || f.x - m > b[2] || f.y + m < b[1] || f.y - m > b[3]) return false;
@@ -178,17 +178,17 @@ export class NebbiaSnow {
         return false;
     }
 
-    /** 水珠走过的地方擦开雾（画进擦痕遮罩），停下后保持 hold 秒、用 refog 秒回雾。 */
+    /** 水珠走過的地方擦開霧（畫進擦痕遮罩），停下後保持 hold 秒、用 refog 秒回霧。 */
     drawFog(ctx: NebbiaSegments, t: NebbiaTuning) { this.water.drawFog(ctx, t.hold, t.refog); }
 
-    /** 水珠实例，画进水珠纹理（和雨窗的凝结水珠同一个位置）。 */
+    /** 水珠例項，畫進水珠紋理（和雨窗的凝結水珠同一個位置）。 */
     instances(out: number[]) { return this.water.instances(out); }
-    /** 上一次 instances() 改没改水珠（没改时水珠纹理不用重画）。 */
+    /** 上一次 instances() 改沒改水珠（沒改時水珠紋理不用重畫）。 */
     get changed() { return this.water.changed; }
 
     /**
-     * 这一帧的雪花实例（nebbiaSnowDraw.ts 排、nebbiaSnowGl.ts 画）：窗外的雪在前（画在底下），再是贴玻璃的，最后是结了冰的水珠的冰芯
-     * （雪化成的水珠，和写字留下的水珠：inkIce 是 nebbiaInkIce.ts 收的冰芯数据）；数据和片数。
+     * 這一幀的雪花例項（nebbiaSnowDraw.ts 排、nebbiaSnowGl.ts 畫）：窗外的雪在前（畫在底下），再是貼玻璃的，最後是結了冰的水珠的冰芯
+     * （雪化成的水珠，和寫字留下的水珠：inkIce 是 nebbiaInkIce.ts 收的冰芯資料）；資料和片數。
      */
     flakeInstances(inkIce: readonly number[] = []): [Float32Array, number] {
         const n = this.fall.count;

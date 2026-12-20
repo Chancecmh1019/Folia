@@ -5,8 +5,8 @@ import zhTW from '@/i18n/locales/zh-TW';
 import type { PonderStep } from '@/types/ponder';
 
 // test/unit/ponder/ponderLocaleCoverage.test.ts
-// 场景文案缺键不会报任何错，只会把 "ponder.captions.panelSlide.intro" 原样画进教程里。
-// 命令注册表那套契约测试管不到这些 key，这是唯一会发现它的地方 —— 印尼语那份尤其容易漏。
+// 場景文案缺鍵不會報任何錯，只會把 "ponder.captions.panelSlide.intro" 原樣畫進教程裡。
+// 命令登入檔那套契約測試管不到這些 key，這是唯一會發現它的地方 —— 印尼語那份尤其容易漏。
 
 const LOCALES = { en, 'zh-TW': zhTW } as const;
 
@@ -16,12 +16,12 @@ const lookup = (bundle: unknown, key: string): unknown =>
         bundle,
     );
 
-/** 一个步骤引用到的所有 i18n key。 */
+/** 一個步驟引用到的所有 i18n key。 */
 const stepTextKeys = (step: PonderStep): string[] => (step.kind === 'caption' ? [step.textKey] : []);
 
 const allKeys = (): string[] => {
     const keys = new Set<string>();
-    // 外框和胶囊自己用的固定 key，和场景文案一起校验。
+    // 外框和膠囊自己用的固定 key，和場景文案一起校驗。
     [
         'ponder.title', 'ponder.hintCapsulePage', 'ponder.hintCapsuleHold', 'ponder.sceneCounter',
         'ponder.playPause', 'ponder.replay', 'ponder.seekKeyframe', 'ponder.prevKeyframe', 'ponder.nextKeyframe',
@@ -36,13 +36,13 @@ const allKeys = (): string[] => {
 
     PONDER_TARGET_LIST.forEach(target => {
         keys.add(target.titleKey);
-        // 导航页卡片上那一行。缺了就把 key 本身画在卡上，而这一屏是新用户最先看到的地方。
+        // 導航頁卡片上那一行。缺了就把 key 本身畫在卡上，而這一屏是新使用者最先看到的地方。
         if (target.summaryKey) keys.add(target.summaryKey);
         target.scenes.forEach(scene => {
             keys.add(scene.titleKey);
             if (scene.action) keys.add(scene.action.labelKey);
             scene.steps.forEach(step => stepTextKeys(step).forEach(key => keys.add(key)));
-            // 锚点标签同样是画在屏幕上的文案，缺了就会把 key 本身渲染到骨架旁边。
+            // 錨點標籤同樣是畫在螢幕上的文案，缺了就會把 key 本身渲染到骨架旁邊。
             Object.values(scene.anchors).forEach(source => {
                 if (source.labelKey) keys.add(source.labelKey);
             });

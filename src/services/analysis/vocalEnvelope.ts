@@ -4,7 +4,7 @@ import { VOCAL_ENVELOPE_PREFIX } from './beatGridKeys';
 
 // src/services/analysis/vocalEnvelope.ts
 // A track's vocal envelope off htdemucs' vocal stem: how loud the singing is, frame by frame, and
-// where each sung syllable starts. 雾笺 (Nebbia) drops its rain on it: the louder the voice, the
+// where each sung syllable starts. 霧箋 (Nebbia) drops its rain on it: the louder the voice, the
 // more small drops hit the glass, and a big one on every onset.
 //
 // The stem comes from the track's stem run (trackStemRun.ts), the one the drum hits read: htdemucs
@@ -24,7 +24,7 @@ import { VOCAL_ENVELOPE_PREFIX } from './beatGridKeys';
 //   (2026-10-28): the level within 0.04-0.14 dB on average, `top` within 0.2 dB, and 80-90% of its
 //   onsets found within 40 ms, 83-98% of these onsets among its.
 //
-// An envelope can start part way (`from`, a frame): 雾笺 switched to mid-track separates the voice from
+// An envelope can start part way (`from`, a frame): 霧箋 switched to mid-track separates the voice from
 // the playhead on (vocalStemRun.ts' `vocalStartFor`), the head before it being zeros. `top`, the flux's spread
 // and the onsets are then read from `from` on - a few frames in from where the stem is whole, as the
 // level's window and the spectrogram's reach back across it, and the step from silence is a flux peak

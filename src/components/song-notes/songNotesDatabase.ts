@@ -2,13 +2,13 @@ import Dexie, { type Table } from 'dexie';
 import type { SongNoteComment, SongNoteRow, SongNoteTag } from './songNotesModel';
 
 // src/components/song-notes/songNotesDatabase.ts
-// 歌曲评论自己的数据库（IndexedDB，名字 FoliaSongNotesDB）：
-// - songs：一首写过评论或打过标签的歌一行，主键 getPlaybackSongKey；tags 是 multiEntry 索引（按标签找歌），
-//   updatedAt 索引（最近评论过的歌）；
-// - comments：一条评论一行，songKey 索引（读一首歌的评论），createdAt 索引；
-// - tags：一个标签一行，主键是规整后的小写，order 索引（标签之间的先后）。
-// 和 FoliaPlaylistsDB 一样不放进 KineticPlayerDB：给那个库加表要升它的版本号，旧版本的 Folia 打不开，用户一降级就坏；
-// 单独一个库，按类别清缓存也碰不到它。速记簿移除一首歌不碰这里：评论是歌自己的，长期留着。
+// 歌曲評論自己的資料庫（IndexedDB，名字 FoliaSongNotesDB）：
+// - songs：一首寫過評論或打過標籤的歌一行，主鍵 getPlaybackSongKey；tags 是 multiEntry 索引（按標籤找歌），
+//   updatedAt 索引（最近評論過的歌）；
+// - comments：一條評論一行，songKey 索引（讀一首歌的評論），createdAt 索引；
+// - tags：一個標籤一行，主鍵是規整後的小寫，order 索引（標籤之間的先後）。
+// 和 FoliaPlaylistsDB 一樣不放進 KineticPlayerDB：給那個庫加表要升它的版本號，舊版本的 Folia 打不開，使用者一降級就壞；
+// 單獨一個庫，按類別清快取也碰不到它。速記簿移除一首歌不碰這裡：評論是歌自己的，長期留著。
 
 export const SONG_NOTES_DATABASE_NAME = 'FoliaSongNotesDB';
 
@@ -29,13 +29,13 @@ export class SongNotesDatabase extends Dexie {
 
 let database: SongNotesDatabase | null = null;
 
-/** 用到时才开库。单测经 setSongNotesDatabaseForTest 换一个进来。 */
+/** 用到時才開庫。單測經 setSongNotesDatabaseForTest 換一個進來。 */
 export const songNotesDatabase = (): SongNotesDatabase => {
     database ??= new SongNotesDatabase();
     return database;
 };
 
-/** 单测用：换一个库（null：下次用到时按缺省的名字重开）。 */
+/** 單測用：換一個庫（null：下次用到時按預設的名字重開）。 */
 export const setSongNotesDatabaseForTest = (next: SongNotesDatabase | null): void => {
     database = next;
 };

@@ -3,8 +3,8 @@ import type { LibraryDirectoryBatchScope, LibraryDirectoryItem, LibraryDirectory
 import { resolveDirectoryBatchContext, resolveDirectoryBatchScope } from './directoryBatch';
 
 // src/library/core/directory/useLibraryDirectoryScope.ts
-// 目录此刻显示哪些条目、批量范围是哪些：可见（去隐藏）→ 筛选 → 选中（纯规则在 core/directory/directoryBatch）。
-// query 由调用方给（网格传 useDeferredValue 之后的筛选词，键入时不卡渲染）。
+// 目錄此刻顯示哪些條目、批次範圍是哪些：可見（去隱藏）→ 篩選 → 選中（純規則在 core/directory/directoryBatch）。
+// query 由呼叫方給（網格傳 useDeferredValue 之後的篩選詞，鍵入時不卡渲染）。
 
 const NO_SELECTION: ReadonlySet<string> = new Set();
 
@@ -21,7 +21,7 @@ export const useLibraryDirectoryScope = <TItem extends LibraryDirectoryItem>({
     query: string;
     selectedIds: ReadonlySet<string>;
 }): LibraryDirectoryBatchScope<TItem> => {
-    // 分两段记忆：选择变了只重算范围，displayItems 的身份不变（下游的卡片列表不重建）。
+    // 分兩段記憶：選擇變了只重算範圍，displayItems 的身份不變（下游的卡片列表不重建）。
     const { visibleItems, displayItems } = useMemo(
         () => resolveDirectoryBatchScope({ items, hiddenIds, visibilityMode, query, selectedIds: NO_SELECTION }),
         [hiddenIds, items, query, visibilityMode],

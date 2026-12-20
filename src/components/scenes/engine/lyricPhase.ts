@@ -2,9 +2,9 @@ import type { Line } from '../../../types';
 import type { LyricPhase } from '../definition';
 
 // src/components/scenes/engine/lyricPhase.ts
-// 宿主替所有场景算的「歌词阶段」：前奏、唱着、句间、间奏、尾奏、纯音乐。纯函数，按歌词时间算。
+// 宿主替所有場景算的「歌詞階段」：前奏、唱著、句間、間奏、尾奏、純音樂。純函式，按歌詞時間算。
 
-/** 两句之间空这么久（秒）以上算间奏，短的算句间。 */
+/** 兩句之間空這麼久（秒）以上算間奏，短的算句間。 */
 export const INTERLUDE_GAP_SEC = 5;
 
 export interface LyricPhaseState {

@@ -9,7 +9,7 @@ import {
 import type { RecommendationPreferenceItem, RecommendationPreferenceRatio } from '@/types/onlineMusic';
 
 // test/unit/recommendationPreferences/preferenceDraft.test.ts
-// 偏好面板的草稿：读到的值、重置成默认、比例的吸附、只交改动过且合法的项、比例在默认的哪一边。
+// 偏好面板的草稿：讀到的值、重置成預設、比例的吸附、只交改動過且合法的項、比例在預設的哪一邊。
 
 const ratio: RecommendationPreferenceRatio = {
     kind: 'ratio', key: 'live', label: { labelFallback: 'Live' }, min: 1, max: 99, defaultValue: 50, snapWithin: 4, value: 70,

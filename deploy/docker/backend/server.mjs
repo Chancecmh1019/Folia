@@ -4,18 +4,18 @@ import generateOpenAiTheme from '/app/api/generate-theme_openai.js';
 import lyricProxy from '/app/api/lyric-proxy.js';
 import segmentLyrics from '/app/api/segment-lyrics.js';
 
-// 当前文件：把现有 Node 风格处理器装配为 Docker 常驻 HTTP 服务。
+// 當前檔案：把現有 Node 風格處理器裝配為 Docker 常駐 HTTP 服務。
 //
-// api-ts/ 下的处理器有两种调用约定，编译进 api/ 之后依然并存，这里必须分开对待：
-//   - Node 风格 `(req, res)` —— generate-theme、lyric-proxy，Express 可以直接挂。
-//   - Edge 风格 `(Request) => Response` —— generate-theme_openai、segment-lyrics，
-//     必须经 `fromEdge` 适配。直接挂的话处理器会去调 Express 上不存在的 `req.json()`，
-//     而它返回的 Response 也没有人写回响应。
-// body 解析器因此按路由挂而不是全局 `app.use`：Edge 路由要的是没被解析过的原始字节。
+// api-ts/ 下的處理器有兩種呼叫約定，編譯進 api/ 之後依然並存，這裡必須分開對待：
+//   - Node 風格 `(req, res)` —— generate-theme、lyric-proxy，Express 可以直接掛。
+//   - Edge 風格 `(Request) => Response` —— generate-theme_openai、segment-lyrics，
+//     必須經 `fromEdge` 適配。直接掛的話處理器會去調 Express 上不存在的 `req.json()`，
+//     而它返回的 Response 也沒有人寫回響應。
+// body 解析器因此按路由掛而不是全域性 `app.use`：Edge 路由要的是沒被解析過的原始位元組。
 
 const REQUEST_BODY_LIMIT = '4mb';
 
-// 逐跳头由 Node 自己管理，转成 fetch Request / 写回 Express 时都要丢掉。
+// 逐跳頭由 Node 自己管理，轉成 fetch Request / 寫回 Express 時都要丟掉。
 const HOP_BY_HOP_HEADERS = new Set([
     'connection',
     'keep-alive',
@@ -41,7 +41,7 @@ const toFetchHeaders = (nodeHeaders) => {
 const fromEdge = (handler) => async (req, res, next) => {
     try {
         const origin = `${req.protocol}://${req.get('host') ?? 'localhost'}`;
-        // express.raw 在没有 body 时给出空 Buffer，而给 GET/HEAD 带 body 构造 Request 会直接抛。
+        // express.raw 在沒有 body 時給出空 Buffer，而給 GET/HEAD 帶 body 構造 Request 會直接拋。
         const body = Buffer.isBuffer(req.body) && req.body.length > 0 ? req.body : undefined;
         const response = await handler(new Request(new URL(req.originalUrl, origin), {
             method: req.method,
@@ -61,7 +61,7 @@ const fromEdge = (handler) => async (req, res, next) => {
     }
 };
 
-// Navidrome 预置凭据：三项都填才生效。只缺一两项多半是填漏了，启动时报出来，端点照常返回未配置。
+// Navidrome 預置憑據：三項都填才生效。只缺一兩項多半是填漏了，啟動時報出來，端點照常返回未配置。
 const readNavidromePreset = () => {
     const serverUrl = (process.env.NAVIDROME_URL || '').trim().replace(/\/+$/, '');
     const username = (process.env.NAVIDROME_USERNAME || '').trim();
@@ -72,12 +72,12 @@ const readNavidromePreset = () => {
         console.warn('[folia-web-api] NAVIDROME_URL / NAVIDROME_USERNAME / NAVIDROME_PASSWORD must all be set; Navidrome preset disabled.');
         return null;
     }
-    // 浏览器拿它直接发请求，漏写协议会变成相对路径，每个请求都悄悄失败。
+    // 瀏覽器拿它直接發請求，漏寫協議會變成相對路徑，每個請求都悄悄失敗。
     let protocol = '';
     try {
         protocol = new URL(serverUrl).protocol;
     } catch {
-        // 解析失败按无效处理
+        // 解析失敗按無效處理
     }
     if (protocol !== 'http:' && protocol !== 'https:') {
         console.warn(`[folia-web-api] NAVIDROME_URL must be an absolute http(s) URL, got "${serverUrl}"; Navidrome preset disabled.`);
@@ -100,8 +100,8 @@ const rawBody = express.raw({ type: () => true, limit: REQUEST_BODY_LIMIT });
 app.get('/api/healthz', (_req, res) => {
     res.json({ ok: true, service: 'folia-web-api' });
 });
-// 能访问 gateway 的人都能读到这组凭据：Subsonic 的 token 要在浏览器里用明文密码算，没法只下发哈希。
-// 来源限制在 gateway；这里只认一种精确写法（区分大小写、不吃结尾斜杠），不给路径变体留绕过的口子。
+// 能訪問 gateway 的人都能讀到這組憑據：Subsonic 的 token 要在瀏覽器裡用明文密碼算，沒法只下發雜湊。
+// 來源限制在 gateway；這裡只認一種精確寫法（區分大小寫、不吃結尾斜槓），不給路徑變體留繞過的口子。
 const navidromePresetRouter = express.Router({ caseSensitive: true, strict: true });
 navidromePresetRouter.get('/api/navidrome-preset', (_req, res) => {
     res.set('Cache-Control', 'no-store');

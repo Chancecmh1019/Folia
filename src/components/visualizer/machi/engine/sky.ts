@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 // src/components/visualizer/machi/engine/sky.ts
-// 天空：一张 4×256 的竖向渐变贴图，作为场景背景铺满画面。颜色插值时重画。
+// 天空：一張 4×256 的豎向漸變貼圖，作為場景背景鋪滿畫面。顏色插值時重畫。
 
 export class MachiSky {
     readonly texture: THREE.CanvasTexture;

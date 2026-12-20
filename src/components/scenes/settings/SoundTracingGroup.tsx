@@ -5,8 +5,8 @@ import { useChosenScene } from '../registry';
 import { useSoundTracingStore, type SoundTracingOutput } from './useSoundTracingStore';
 
 // src/components/scenes/settings/SoundTracingGroup.tsx
-// 场景窗口「声线追踪」标签里的一组（标签就是它的标题）：总开关，开着时下面是耳机/音箱。所有场景共用；
-// 没选场景或选的场景不放音乐（清单 sound.music 不是 'speakers'）时开关不能点。
+// 場景視窗「聲線追蹤」標籤裡的一組（標籤就是它的標題）：總開關，開著時下面是耳機/音箱。所有場景共用；
+// 沒選場景或選的場景不放音樂（清單 sound.music 不是 'speakers'）時開關不能點。
 
 const OUTPUTS: readonly SoundTracingOutput[] = ['headphones', 'speakers'];
 

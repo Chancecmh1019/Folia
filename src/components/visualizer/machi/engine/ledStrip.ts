@@ -3,8 +3,8 @@ import type { MachiColorBlend, MachiMaterials } from './materials';
 import { createCanvas, paintMachiLedStrip, type MachiFont } from './signRaster';
 
 // src/components/visualizer/machi/engine/ledStrip.ts
-// LED 点阵跑马灯（便利店店招上的一条、出租车顶灯）：字条先画进一长条黑底白字的 canvas，着色器按点阵采样、
-// 着 LED 色、横向滚动。字条只在内容变了时重画，每帧只推滚动位置。
+// LED 點陣跑馬燈（便利店店招上的一條、計程車頂燈）：字條先畫進一長條黑底白字的 canvas，著色器按點陣取樣、
+// 著 LED 色、橫向滾動。字條只在內容變了時重畫，每幀只推滾動位置。
 
 const TEXTURE = { width: 4096, height: 96 };
 
@@ -45,7 +45,7 @@ void main() {
 export interface MachiLedStripFrame {
     delta: number;
     staticMode: boolean;
-    /** 滚动速度的倍数（副歌时快一点）。 */
+    /** 滾動速度的倍數（副歌時快一點）。 */
     speed: number;
     audio: number;
 }
@@ -58,7 +58,7 @@ export class MachiLedStrip {
     private text = '';
     private scroll = 0;
 
-    /** width / height 是灯条的尺寸（米），dots 是竖向的点数。colorKey 是 LED 的颜色键。 */
+    /** width / height 是燈條的尺寸（米），dots 是豎向的點數。colorKey 是 LED 的顏色鍵。 */
     constructor(
         materials: MachiMaterials,
         private readonly blend: MachiColorBlend,
@@ -87,7 +87,7 @@ export class MachiLedStrip {
         this.material.name = 'machi:led';
     }
 
-    /** 一块灯条面（平面网格）。 */
+    /** 一塊燈條面（平面網格）。 */
     createFace(position: THREE.Vector3, rotationY: number, name: string) {
         const geometry = new THREE.PlaneGeometry(this.width, this.height);
         this.geometries.push(geometry);
@@ -98,7 +98,7 @@ export class MachiLedStrip {
         return face;
     }
 
-    /** 换字：内容一样就不重画。 */
+    /** 換字：內容一樣就不重畫。 */
     setText(text: string, font: MachiFont) {
         if (text === this.text) return;
         this.text = text;
@@ -108,11 +108,11 @@ export class MachiLedStrip {
         uniforms.uUsed!.value = used / TEXTURE.width;
         const dots = uniforms.uDots!.value as number;
         const aspect = uniforms.uAspect!.value as number;
-        // 一个点对应字条的 height / dots 像素：可见窗口宽度占循环长度的比例。
+        // 一個點對應字條的 height / dots 畫素：可見視窗寬度佔迴圈長度的比例。
         uniforms.uWindow!.value = Math.min(4, (Math.floor(dots * aspect) * (TEXTURE.height / dots)) / Math.max(1, used));
     }
 
-    /** 内容作废（换主题、换字体）：下次 setText 一定重画。 */
+    /** 內容作廢（換主題、換字型）：下次 setText 一定重畫。 */
     invalidate() {
         this.text = '';
     }

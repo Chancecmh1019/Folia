@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
 // src/hooks/useOneTimeHint.ts
-// 一次性引导提示：某个 key 第一次被使用时返回 true，并把"已展示"写进 localStorage，
-// 之后同一个 key 不再提示。localStorage 不可用时（隐私模式、非浏览器环境）静默降级为不提示，
-// 避免每次进入视图都重复打扰。
+// 一次性引導提示：某個 key 第一次被使用時返回 true，並把"已展示"寫進 localStorage，
+// 之後同一個 key 不再提示。localStorage 不可用時（隱私模式、非瀏覽器環境）靜默降級為不提示，
+// 避免每次進入檢視都重複打擾。
 
 const hasSeenHint = (key: string): boolean => {
     try {
@@ -21,7 +21,7 @@ export const useOneTimeHint = (key: string): boolean => {
         try {
             localStorage.setItem(key, '1');
         } catch {
-            // 写不进去就只在本次会话提示一次，不影响功能
+            // 寫不進去就只在本次會話提示一次，不影響功能
         }
     }, [key, shouldHint]);
 

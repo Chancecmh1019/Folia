@@ -18,7 +18,7 @@ import {
 } from './songNotesService';
 
 // src/components/song-notes/songNoteActions.ts
-// 界面上的写操作：调 songNotesService，写不成时报一句（上限、没存上）。速记簿「时刻」页、播放条图钉、命令、标签整理与批量打标签共用。
+// 介面上的寫操作：調 songNotesService，寫不成時報一句（上限、沒存上）。速記簿「時刻」頁、播放條圖釘、命令、標籤整理與批次打標籤共用。
 
 const report = (error: SongNoteWriteError): void => {
     if (error === 'empty' || error === 'notFound' || error === 'conflict') return;
@@ -44,7 +44,7 @@ export const eraseSongComment = (id: string) => reported(deleteSongComment(id));
 export const tagSong = (song: SongResult, name: string) => reported(addSongTag(song, name));
 export const untagSong = (songKey: string, tagKey: string) => reported(removeSongTag(songKey, tagKey));
 
-/** 改名；conflict（改成了另一个已有的标签）不报，调用方去问要不要合并。成了报一句。 */
+/** 改名；conflict（改成了另一個已有的標籤）不報，呼叫方去問要不要合併。成了報一句。 */
 export const renameTag = async (tagKey: string, name: string, merge = false) => {
     const result = await reported(renameSongNoteTag(tagKey, name, { merge }));
     if (result.ok) {
@@ -61,7 +61,7 @@ export const deleteTag = async (tagKey: string, name: string) => {
 
 export const moveTag = (tagKey: string, step: -1 | 1) => reported(moveSongNoteTag(tagKey, step));
 
-/** 给一批歌打标签，报打上了几首、跳过了几首。 */
+/** 給一批歌打標籤，報打上了幾首、跳過了幾首。 */
 export const tagSongsReported = async (songs: readonly SongResult[], name: string) => {
     const result = await reported(tagSongs(songs, name));
     if (result.ok) {
@@ -78,7 +78,7 @@ export const tagSongsReported = async (songs: readonly SongResult[], name: strin
     return result;
 };
 
-/** 从一批歌上去掉一个标签，报去掉了几首。 */
+/** 從一批歌上去掉一個標籤，報去掉了幾首。 */
 export const untagSongsReported = async (songKeys: readonly string[], tagKey: string, name: string) => {
     const result = await reported(untagSongs(songKeys, tagKey));
     if (result.ok && result.value > 0) {

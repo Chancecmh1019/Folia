@@ -25,7 +25,7 @@ import { PlaybackSignalPathButton } from '../hifi/PlaybackSignalPathButton';
 // account controller (library/core/account/providerAccountController.service.ts), which asks first.
 
 interface AccountTabProps {
-    /** 在线账户 controller：当前平台、它的账号与登出都经它（与登录窗口同一条路）。 */
+    /** 線上賬戶 controller：當前平臺、它的賬號與登出都經它（與登入視窗同一條路）。 */
     accountController: LibraryAccountController;
     audioQuality: AudioQualityPreference;
     onAudioQualityChange: (quality: AudioQualityPreference) => void;
@@ -57,11 +57,11 @@ const AccountTab: React.FC<AccountTabProps> = ({
 }) => {
     const { t } = useTranslation();
     const reduced = useKitReducedMotion();
-    // 当前平台取 controller 快照里回落过的那个，账号是它自己的（不拿别的平台的账号顶上）。
+    // 當前平臺取 controller 快照裡回落過的那個，賬號是它自己的（不拿別的平臺的賬號頂上）。
     const { providers, activeProviderId } = useLibraryAccountProviders(accountController);
     const activeSummary = providers.find(provider => provider.providerId === activeProviderId);
     const activeUser = activeSummary?.user || null;
-    // 登出按钮只在 controller 会接受时可用（账号已经显示、平台却还没确认登录着的那一会儿不可用），登出进行中同样不可用。
+    // 登出按鈕只在 controller 會接受時可用（賬號已經顯示、平臺卻還沒確認登入著的那一會兒不可用），登出進行中同樣不可用。
     const logoutPending = useLibraryAccountSelector(accountController, selectLogoutPending);
     const canLogout = !logoutPending && canLogoutProvider(activeSummary);
     // Only the levels the active provider tells apart are offered. The stored preference is one

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { checkDocReferences, checkFormalModels, checkSkillIndex, checkTestFileReads, docReferences } from '../../../dev/dedicatus/checks/repoHygiene.mjs';
 
-// 每条用例在临时目录里现写一个小仓库，不看真仓库的内容。
+// 每條用例在臨時目錄裡現寫一個小儲存庫，不看真儲存庫的內容。
 const roots: string[] = [];
 const repo = (files: Record<string, string>) => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dedicatus-hygiene-'));
@@ -20,7 +20,7 @@ afterEach(() => {
 });
 const keys = (findings: Array<{ key: string }>) => findings.map(finding => finding.key).sort();
 
-// 拼出来，免得这个文件自己被 D701 当成读文件的测试。
+// 拼出來，免得這個檔案自己被 D701 當成讀檔案的測試。
 const READ_CALL = ['readFile', 'Sync('].join('');
 const RAW_IMPORT = ['?', "raw'"].join('');
 

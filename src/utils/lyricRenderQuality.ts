@@ -1,18 +1,18 @@
 import type { LyricAntialias, LyricRenderOverride, LyricRenderQuality, LyricRenderScale } from '../types';
 
 // src/utils/lyricRenderQuality.ts
-// 歌词画布的分辨率与抗锯齿（#929）：「动画与性能」里一个全局挡位，用 canvas / WebGL 画的歌词样式各自有一份覆盖，
-// 默认「跟随全局」。这里是纯函数：校验存着的值、合出一个样式实际用的那一组、按样式自己的默认像素密度算出渲染倍率。
-// 全局挡位存在 useVisualizerSettingsStore，样式的覆盖存在样式自己的 tuning 里，模组经 folium.visualizer 读写全局挡位。
+// 歌詞畫布的解析度與抗鋸齒（#929）：「動畫與效能」裡一個全域性擋位，用 canvas / WebGL 畫的歌詞樣式各自有一份覆蓋，
+// 預設「跟隨全域性」。這裡是純函式：校驗存著的值、合出一個樣式實際用的那一組、按樣式自己的預設畫素密度算出渲染倍率。
+// 全域性擋位存在 useVisualizerSettingsStore，樣式的覆蓋存在樣式自己的 tuning 裡，模組經 folium.visualizer 讀寫全域性擋位。
 
 export const LYRIC_RENDER_QUALITY_STORAGE_KEY = 'lyric_render_quality';
 
 export const LYRIC_RENDER_SCALES = [0.5, 0.75, 1, 1.5, 2] as const satisfies readonly LyricRenderScale[];
 export const LYRIC_ANTIALIAS_MODES = ['auto', 'on', 'off'] as const satisfies readonly LyricAntialias[];
-/** 样式覆盖里抗锯齿的取值（「自动」只在全局挡位里有：就是跟着样式自己的默认）。 */
+/** 樣式覆蓋裡抗鋸齒的取值（「自動」只在全域性擋位裡有：就是跟著樣式自己的預設）。 */
 export const LYRIC_ANTIALIAS_OVERRIDES = ['global', 'on', 'off'] as const satisfies readonly LyricRenderOverride['antialias'][];
 
-/** 默认就是各样式原来的样子：分辨率不加不减，抗锯齿按样式自己的默认。 */
+/** 預設就是各樣式原來的樣子：解析度不加不減，抗鋸齒按樣式自己的預設。 */
 export const DEFAULT_LYRIC_RENDER_QUALITY: LyricRenderQuality = { scale: 1, antialias: 'auto' };
 export const DEFAULT_LYRIC_RENDER_OVERRIDE: LyricRenderOverride = { scale: 'global', antialias: 'global' };
 
@@ -33,12 +33,12 @@ export const identifyLyricRenderPreset = (quality: LyricRenderQuality): LyricRen
     }) ?? 'custom'
 );
 
-/** 超采样后的渲染倍率最多到这么大（2 倍屏上再超采样 2 倍会是 4，显存和填充率都吃不消）。 */
+/** 超取樣後的渲染倍率最多到這麼大（2 倍屏上再超取樣 2 倍會是 4，視訊記憶體和填充率都吃不消）。 */
 export const MAX_LYRIC_PIXEL_RATIO = 3;
 
 export const isLyricRenderScale = (value: unknown): value is LyricRenderScale => (LYRIC_RENDER_SCALES as readonly unknown[]).includes(value);
 
-/** 存着的（或模组给的）全局挡位读成合法值，缺的、不认识的取默认。 */
+/** 存著的（或模組給的）全域性擋位讀成合法值，缺的、不認識的取預設。 */
 export const normalizeLyricRenderQuality = (raw: unknown): LyricRenderQuality => {
     const input = raw && typeof raw === 'object' ? raw as Partial<Record<keyof LyricRenderQuality, unknown>> : {};
     return {
@@ -47,7 +47,7 @@ export const normalizeLyricRenderQuality = (raw: unknown): LyricRenderQuality =>
     };
 };
 
-/** 样式 tuning 里存着的覆盖读成合法值；没有这一项（旧的存档）就是全跟随全局。 */
+/** 樣式 tuning 裡存著的覆蓋讀成合法值；沒有這一項（舊的存檔）就是全跟隨全域性。 */
 export const normalizeLyricRenderOverride = (raw: unknown): LyricRenderOverride => {
     const input = raw && typeof raw === 'object' ? raw as Partial<Record<keyof LyricRenderOverride, unknown>> : {};
     return {
@@ -56,15 +56,15 @@ export const normalizeLyricRenderOverride = (raw: unknown): LyricRenderOverride 
     };
 };
 
-/** 一个样式实际用的分辨率倍数与抗锯齿：覆盖里写了具体值就用它，否则用全局挡位。 */
+/** 一個樣式實際用的解析度倍數與抗鋸齒：覆蓋裡寫了具體值就用它，否則用全域性擋位。 */
 export const resolveLyricRenderQuality = (global: LyricRenderQuality, override?: LyricRenderOverride | null): LyricRenderQuality => ({
     scale: override && override.scale !== 'global' ? override.scale : global.scale,
     antialias: override && override.antialias !== 'global' ? override.antialias : global.antialias,
 });
 
 /**
- * 渲染倍率：样式自己的默认像素密度（base，各样式原来怎么算还怎么算）乘上分辨率倍数，最多 MAX_LYRIC_PIXEL_RATIO；
- * 默认密度本来就超过上限时不再往上加，但缩小照样生效。
+ * 渲染倍率：樣式自己的預設畫素密度（base，各樣式原來怎麼算還怎麼算）乘上解析度倍數，最多 MAX_LYRIC_PIXEL_RATIO；
+ * 預設密度本來就超過上限時不再往上加，但縮小照樣生效。
  */
 export const resolveLyricPixelRatio = (base: number, scale: LyricRenderScale, max = MAX_LYRIC_PIXEL_RATIO) => {
     const safeBase = Number.isFinite(base) && base > 0 ? base : 1;
@@ -72,10 +72,10 @@ export const resolveLyricPixelRatio = (base: number, scale: LyricRenderScale, ma
     return scale > 1 ? Math.max(safeBase, Math.min(ratio, max)) : ratio;
 };
 
-/** 抗锯齿开不开：auto 用样式自己的默认。 */
+/** 抗鋸齒開不開：auto 用樣式自己的預設。 */
 export const resolveLyricAntialias = (antialias: LyricAntialias, styleDefault: boolean) => (
     antialias === 'auto' ? styleDefault : antialias === 'on'
 );
 
-/** 面板和命令面板里显示的分辨率倍数（“1.5×”）。 */
+/** 面板和命令面板裡顯示的解析度倍數（“1.5×”）。 */
 export const formatLyricRenderScale = (scale: LyricRenderScale) => `${scale}×`;

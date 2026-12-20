@@ -1,9 +1,9 @@
 /* src/library/suites/bravais/bravaisAlbumPoster.css
- * 专辑海报（BravaisSeamAlbumPoster），凝彩的视觉语言、参考稿 album.png 竖过来：上半浅色点阵纸（封面斜贴、胶带、墨色硬
- * 阴影、竖排碎字），一道斜线网纹，下半深色块（小标签、奶油色立体大字、强调色下划线、元信息、按钮、描边水印字）。
- * 颜色是 stage 根节点上的 --bravais-album-*（从封面取，bravaisPosterPalette）；没取到时是这里的米色与藏青。
- * 构图（斜线两端的高度、封面角度、胶带、下划线、放大那个词的错位）是 BravaisSeamAlbumPoster 写的变量。
- * 与歌手海报共用 bravaisPoster.css 的骨架（安全区缩放、顶栏、按钮），这里只换颜色与画面。 */
+ * 專輯海報（BravaisSeamAlbumPoster），凝彩的視覺語言、參考稿 album.png 豎過來：上半淺色點陣紙（封面斜貼、膠帶、墨色硬
+ * 陰影、豎排碎字），一道斜線網紋，下半深色塊（小標籤、奶油色立體大字、強調色下劃線、元資訊、按鈕、描邊水印字）。
+ * 顏色是 stage 根節點上的 --bravais-album-*（從封面取，bravaisPosterPalette）；沒取到時是這裡的米色與藏青。
+ * 構圖（斜線兩端的高度、封面角度、膠帶、下劃線、放大那個詞的錯位）是 BravaisSeamAlbumPoster 寫的變數。
+ * 與歌手海報共用 bravaisPoster.css 的骨架（安全區縮放、頂欄、按鈕），這裡只換顏色與畫面。 */
 
 .bravais-root {
     --bravais-album-paper-fallback: #efe9dc;
@@ -28,8 +28,8 @@
     color: var(--album-paper);
 }
 
-/* 缝的底（倾斜时露出来的上下两截）：上面是纸、下面是色块，与海报自己的纸和色块接上。按缝里此刻画着的是不是专辑海报
- * 认（:has），不按根节点的 has-album-wall——换层时缝的内容晚一拍才换，那一拍里底色要跟着内容走。 */
+/* 縫的底（傾斜時露出來的上下兩截）：上面是紙、下面是色塊，與海報自己的紙和色塊接上。按縫裡此刻畫著的是不是專輯海報
+ * 認（:has），不按根節點的 has-album-wall——換層時縫的內容晚一拍才換，那一拍裡底色要跟著內容走。 */
 .bravais-seam[data-bravais-seam="poster"]:has(> .bravais-seam-content .bravais-album-poster) {
     background: linear-gradient(
         180deg,
@@ -38,12 +38,12 @@
     );
 }
 
-/* ---- 底子（不缩） ---- */
+/* ---- 底子（不縮） ---- */
 .bravais-album-poster .bravais-poster-ground {
     background: var(--album-block);
 }
 
-/* 点阵纸往上多铺一个海报高度：倾斜时缝上方的出血也是这张纸（带点阵），看不出海报的上边。 */
+/* 點陣紙往上多鋪一個海報高度：傾斜時縫上方的出血也是這張紙（帶點陣），看不出海報的上邊。 */
 .bravais-album-paper {
     position: absolute;
     top: -100cqh;
@@ -98,7 +98,7 @@
 .bravais-album-ghost[data-side="right"] { right: -0.18em; }
 .bravais-album-ghost[data-side="left"] { left: -0.12em; }
 
-/* ---- 文字、封面与按钮（倾斜时缩进安全区） ---- */
+/* ---- 文字、封面與按鈕（傾斜時縮排安全區） ---- */
 .bravais-album-poster .bravais-poster-top {
     --text-primary: var(--album-ink);
     --text-secondary: color-mix(in srgb, var(--album-ink) 70%, transparent);
@@ -131,7 +131,7 @@
     padding: 18px var(--bravais-poster-pad) 0 calc(var(--bravais-poster-pad) + 18px);
 }
 
-/* 尺寸按高定、宽跟着 aspect-ratio：下面的文字再高、把这一格挤小了，封面也跟着缩，不溢出去压住面包屑和标题（#1097）。 */
+/* 尺寸按高定、寬跟著 aspect-ratio：下面的文字再高、把這一格擠小了，封面也跟著縮，不溢位去壓住麵包屑和標題（#1097）。 */
 .bravais-album-cover {
     position: relative;
     flex: none;
@@ -192,9 +192,9 @@
     padding: 0 var(--bravais-poster-pad);
 }
 
-/* 底色留 1% 透明：倾斜落定后整张海报是带着旋转画进缝的轨道那一层的（bravaisFrame 的 seamTransforms）。不透明底上的字
- * Chromium 要单独成层保子像素抗锯齿，这块标签自己又转了 2°，就被拆成一个由合成器旋转的层、字反倒糊了。这是按 Chromium
- * 眼下的分层规则绕开的（DevTools 的 Layers 面板里看得到），它的规则变了这里可能要跟着改。 */
+/* 底色留 1% 透明：傾斜落定後整張海報是帶著旋轉畫進縫的軌道那一層的（bravaisFrame 的 seamTransforms）。不透明底上的字
+ * Chromium 要單獨成層保子畫素抗鋸齒，這塊標籤自己又轉了 2°，就被拆成一個由合成器旋轉的層、字反倒糊了。這是按 Chromium
+ * 眼下的分層規則繞開的（DevTools 的 Layers 面板裡看得到），它的規則變了這裡可能要跟著改。 */
 .bravais-album-kicker {
     display: inline-block;
     padding: 6px 12px;
@@ -240,8 +240,8 @@
     gap: 12px;
 }
 
-/* 简介收起时一行（海报上 --bravais-blurb-lines: 1）。bravaisAbout.css 给集合描述的 6 行写在这一节自己身上，比海报根节点
- * 近，要在这一节上再写一次才压得住；不然长简介把整列往上顶（#1097）。 */
+/* 簡介收起時一行（海報上 --bravais-blurb-lines: 1）。bravaisAbout.css 給集合描述的 6 行寫在這一節自己身上，比海報根節點
+ * 近，要在這一節上再寫一次才壓得住；不然長簡介把整列往上頂（#1097）。 */
 .bravais-album-poster .bravais-seam-about[data-bravais-seam-about] {
     --bravais-blurb-lines: 1;
 }
@@ -262,8 +262,8 @@
     opacity: 0.5;
 }
 
-/* 歌手收起时最多两行（合辑动辄十几个社团，#1097）：再多就把标题顶上纸面、把封面挤出它那一格；截掉的用省略号，
- * 后面跟一个「展开全部」按钮（BravaisSeamAlbumPoster 量到真的截掉了才给）。下边留几像素给最后一行名字的下划线。 */
+/* 歌手收起時最多兩行（合輯動輒十幾個社團，#1097）：再多就把標題頂上紙面、把封面擠出它那一格；截掉的用省略號，
+ * 後面跟一個「展開全部」按鈕（BravaisSeamAlbumPoster 量到真的截掉了才給）。下邊留幾畫素給最後一行名字的下劃線。 */
 .bravais-album-artists {
     position: relative;
     display: -webkit-box;
@@ -275,7 +275,7 @@
     -webkit-line-clamp: 2;
 }
 
-/* 展开后也封个顶（大约五六行），再多在行内滚动：几十个歌手全摊开会把标题顶上纸面、把按钮挤出海报下沿。 */
+/* 展開後也封個頂（大約五六行），再多在行內滾動：幾十個歌手全攤開會把標題頂上紙面、把按鈕擠出海報下沿。 */
 .bravais-album-artists.is-open {
     display: block;
     max-height: 9em;
@@ -300,7 +300,7 @@
     transition: color 140ms ease, opacity 140ms ease;
 }
 
-/* 它跟着歌手那一行，不是一条单独的信息：前面不画「·」。 */
+/* 它跟著歌手那一行，不是一條單獨的資訊：前面不畫「·」。 */
 .bravais-album-facts > .bravais-album-artists-toggle::before {
     content: none;
 }
@@ -329,7 +329,7 @@
     border-bottom: 2px solid currentColor;
 }
 
-/* 带 id 的专辑歌手是按钮（点开歌手页）：样子同纯文字的名字，悬停时下划线换成强调色。 */
+/* 帶 id 的專輯歌手是按鈕（點開歌手頁）：樣子同純文字的名字，懸停時下劃線換成強調色。 */
 button.bravais-album-artist {
     padding: 0;
     border-top: 0;
@@ -381,22 +381,22 @@ button.bravais-album-artist:focus-visible {
     color: var(--album-paper);
 }
 
-/* ---- 专辑墙：拼贴与碎片（BravaisTile 的 .bravais-tile-art，bravaisAlbumWall） ----
- * 只在专辑海报在场时画；其余时候照常是整张封面（内容层自己的背景）。
- * 拼贴：原色，整面墙拼成封面。碎片：海报的双色调（暗处是色块色、亮处是强调色）加网点；悬停、键盘焦点、正在播放时还原。 */
+/* ---- 專輯牆：拼貼與碎片（BravaisTile 的 .bravais-tile-art，bravaisAlbumWall） ----
+ * 只在專輯海報在場時畫；其餘時候照常是整張封面（內容層自己的背景）。
+ * 拼貼：原色，整面牆拼成封面。碎片：海報的雙色調（暗處是色塊色、亮處是強調色）加網點；懸停、鍵盤焦點、正在播放時還原。 */
 .bravais-tile-art {
     display: none;
 }
 
-/* 拼贴的磁贴不垫自己的整张封面：拼贴用的是大图，到得比磁贴自己那档晚，垫着就会先闪一下每格一样的封面再变成拼贴。
- * 大图到之前拼贴层自己垫着一张糊的（海报封面那档放大，BravaisTile 的 artStandIn，--bravais-art-image 的第二层）。
- * 内联的 backgroundImage 只能用 !important 压；聚焦卡不画拼贴（没有 data-bravais-art），照常是整张封面。 */
+/* 拼貼的磁貼不墊自己的整張封面：拼貼用的是大圖，到得比磁貼自己那檔晚，墊著就會先閃一下每格一樣的封面再變成拼貼。
+ * 大圖到之前拼貼層自己墊著一張糊的（海報封面那檔放大，BravaisTile 的 artStandIn，--bravais-art-image 的第二層）。
+ * 內聯的 backgroundImage 只能用 !important 壓；聚焦卡不畫拼貼（沒有 data-bravais-art），照常是整張封面。 */
 .bravais-root.has-album-wall .bravais-tile-face[data-bravais-art="mosaic"] {
     background-image: none !important;
 }
 
-/* 拼贴的磁贴底部只留一层淡的压暗（墙上通用的那层到底边有 92%，每格底下一道暗带，把拼起来的封面切成一条条）：
- * 只压最下面一截，标题靠文字阴影托住。碎片照旧用通用的那层（双色调对比强，标题要它垫着）。 */
+/* 拼貼的磁貼底部只留一層淡的壓暗（牆上通用的那層到底邊有 92%，每格底下一道暗帶，把拼起來的封面切成一條條）：
+ * 只壓最下面一截，標題靠文字陰影托住。碎片照舊用通用的那層（雙色調對比強，標題要它墊著）。 */
 .bravais-root.has-album-wall .bravais-tile-face[data-bravais-art="mosaic"] .lattice-poster-shade {
     background: linear-gradient(
         180deg,
@@ -449,13 +449,13 @@ button.bravais-album-artist:focus-visible {
     transition: opacity 260ms ease;
 }
 
-/* 暗处抬到色块色。 */
+/* 暗處抬到色塊色。 */
 .bravais-root.has-album-wall .bravais-tile-art[data-bravais-art="shard"]::before {
     background: var(--bravais-album-block, var(--bravais-album-block-fallback));
     mix-blend-mode: lighten;
 }
 
-/* 网点。 */
+/* 網點。 */
 .bravais-root.has-album-wall .bravais-tile-art[data-bravais-art="shard"]::after {
     background-image: radial-gradient(rgb(0 0 0 / 24%) 1.1px, transparent 1.5px);
     background-size: 6px 6px;
@@ -478,15 +478,15 @@ button.bravais-album-artist:focus-visible {
     opacity: 0;
 }
 
-/* ---- 入场（挂载时放一次） ----
- * 0       纸从整张收到斜边，露出下面的色块
- * 0.12s   封面落下贴上
- * 0.3s 起 标题每个词从不同方向拼上来（每词错开 70ms），立体残影晚半拍
- * 0.5s 起 小标签、下划线（从左拉出）、信息、简介、按钮依次浮上来
- * 0.8s    胶带啪地贴上；碎字与网纹淡入
- * 降低动态效果：整张只淡入。
- * 关键帧都只写起点（终点就是元素自己的样子），所以只填 backwards：放完就不再「生效」。填 both 的话放完了动画仍算
- * 在场，透明度 / 缩放动画让元素一直单独成合成层，压在它上面的字被挤进跟着倾斜整块旋转的层里，转糊了。 */
+/* ---- 入場（掛載時放一次） ----
+ * 0       紙從整張收到斜邊，露出下面的色塊
+ * 0.12s   封面落下貼上
+ * 0.3s 起 標題每個詞從不同方向拼上來（每詞錯開 70ms），立體殘影晚半拍
+ * 0.5s 起 小標籤、下劃線（從左拉出）、資訊、簡介、按鈕依次浮上來
+ * 0.8s    膠帶啪地貼上；碎字與網紋淡入
+ * 降低動態效果：整張只淡入。
+ * 關鍵幀都只寫起點（終點就是元素自己的樣子），所以只填 backwards：放完就不再「生效」。填 both 的話放完了動畫仍算
+ * 在場，透明度 / 縮放動畫讓元素一直單獨成合成層，壓在它上面的字被擠進跟著傾斜整塊旋轉的層裡，轉糊了。 */
 @keyframes bravais-album-paper-in {
     from { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
 }
@@ -554,7 +554,7 @@ button.bravais-album-artist:focus-visible {
     animation: bravais-album-fade-in 180ms ease-out backwards !important;
 }
 
-/* 封面从墙上飞过来：飞的时候自己的先藏着，落地同一帧露出；两种状态都不放「落下」的入场（不然落地后又播一遍）。 */
+/* 封面從牆上飛過來：飛的時候自己的先藏著，落地同一幀露出；兩種狀態都不放「落下」的入場（不然落地後又播一遍）。 */
 .bravais-album-cover[data-flight] {
     animation: none;
 }

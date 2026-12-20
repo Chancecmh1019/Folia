@@ -150,7 +150,7 @@ describe('lyricMatchSources · the artists\' other names', () => {
 
     it('ranks the lyric match window with them', async () => {
         const near = { id: 'mari', name: 'マリーゴールド (金盏花)', artists: [{ id: 'window-aimyon', name: '爱缪' }], album: { id: 1, name: 'マリーゴールド' }, durationMs: 308_000 } as SongResult;
-        // The song by her as written, on another album (85): above the one QQ writes as 爱缪 (74) until her aliases are read (100).
+        // The song by her as written, on another album (85): above the one QQ writes as 愛繆 (74) until her aliases are read (100).
         const other = { id: 'other', name: 'マリーゴールド', artists: [{ id: 'aimyon-jp', name: 'あいみょん' }], album: { id: 2, name: 'Other Album' }, durationMs: 308_000 } as SongResult;
         vi.spyOn(getOnlineMusicProvider('qq')!.search!, 'searchSongs').mockResolvedValue({ items: [other, near] as UnifiedSong[], hasMore: false, nextOffset: 2 });
         const windowTarget = { title: 'マリーゴールド', artist: 'あいみょん', album: 'マリーゴールド', durationMs: 308_000 };

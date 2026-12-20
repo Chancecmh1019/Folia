@@ -2,7 +2,7 @@ import { loadConfig, loadTemplateLines } from '../../../.github/scripts/triage/i
 import { formatLoginDiagnosticReport as formatQrLoginDiagnosticReport } from '@/services/onlineMusic/login/loginDiagnosticReport';
 
 // test/unit/triage/helpers.ts
-// triage 单测共用的配置、模板与 issue 构造器。
+// triage 單測共用的配置、模板與 issue 建構子。
 
 export const config = loadConfig();
 export const templateLines = loadTemplateLines();
@@ -10,7 +10,7 @@ export const NOW = Date.parse('2026-10-09T12:00:00Z');
 export const DAY = 24 * 60 * 60 * 1000;
 export const daysAgo = (days: number) => new Date(NOW - days * DAY).toISOString();
 
-// 构造 normalizeIssue 之后的 issue 结构，未指定的字段取「普通用户刚开的 open issue」。
+// 構造 normalizeIssue 之後的 issue 結構，未指定的欄位取「普通使用者剛開的 open issue」。
 export const makeIssue = (overrides: Record<string, unknown> = {}) => ({
     number: 600,
     title: '[BUG] 测试',
@@ -31,7 +31,7 @@ export const makeIssue = (overrides: Record<string, unknown> = {}) => ({
     ...overrides,
 });
 
-// 用应用里真实的格式化函数生成 QR 诊断，格式变了这些测试会跟着红。
+// 用應用裡真實的格式化函式生成 QR 診斷，格式變了這些測試會跟著紅。
 export const qrReport = (appVersion: string, providerId: 'qq' | 'netease' = 'qq') => formatQrLoginDiagnosticReport({
     generatedAt: NOW,
     appVersion,

@@ -8,28 +8,28 @@ import type { BravaisCoverArt, BravaisItem } from './bravaisLayer';
 import { createRandom, hashPosterSeed } from './bravaisPosterComposition';
 
 // src/library/suites/bravais/bravaisAlbumWall.ts
-// 专辑海报旁那面墙上的曲目怎么画封面（has-album-wall，bravaisAlbumPoster.css）。两种模式，按这张专辑里的封面分：
-// - 拼贴（mosaic）：所有曲目都是同一张封面（或没有封面）——按块切：每个块（BLOCK_COLS × BLOCK_ROWS 格）铺一整张封面，
-//   铺满块、居中（边长 BRAVAIS_ALBUM_MOSAIC_PX，上下裁掉一点），块里的磁贴拼起来正好是一张；接缝落在块与块之间。
-// - 碎片（shard）：有的曲目带自己的封面（单曲）——每张封面第一次出现时完整画出来；重复出现的、没有封面的画成从那张
-//   封面上「有内容的地方」切下来的碎片（放大 2–3.5 倍，切点由曲目键定死），套海报的双色调与网点，悬停与正在播放时还原。
-// 「有内容的地方」：封面缩到 50×50 读像素（colorExtractor 的 loadImagePixels），按亮度梯度找出细节最多的几块
-// （findCoverSpots），结果按封面缓存；读不到像素（没有 CORS 头）时切点落在中心附近。
-// 「同一张封面」按 getCoverIdentity 比：尺寸参数、网易云的 p1/p2 主机、QQ/酷狗/酷我写在路径里的尺寸都不算区别。
-// 曲目顺序不动。
+// 專輯海報旁那面牆上的曲目怎麼畫封面（has-album-wall，bravaisAlbumPoster.css）。兩種模式，按這張專輯裡的封面分：
+// - 拼貼（mosaic）：所有曲目都是同一張封面（或沒有封面）——按塊切：每個塊（BLOCK_COLS × BLOCK_ROWS 格）鋪一整張封面，
+//   鋪滿塊、居中（邊長 BRAVAIS_ALBUM_MOSAIC_PX，上下裁掉一點），塊裡的磁貼拼起來正好是一張；接縫落在塊與塊之間。
+// - 碎片（shard）：有的曲目帶自己的封面（單曲）——每張封面第一次出現時完整畫出來；重複出現的、沒有封面的畫成從那張
+//   封面上「有內容的地方」切下來的碎片（放大 2–3.5 倍，切點由曲目鍵定死），套海報的雙色調與網點，懸停與正在播放時還原。
+// 「有內容的地方」：封面縮到 50×50 讀畫素（colorExtractor 的 loadImagePixels），按亮度梯度找出細節最多的幾塊
+// （findCoverSpots），結果按封面快取；讀不到畫素（沒有 CORS 頭）時切點落在中心附近。
+// 「同一張封面」按 getCoverIdentity 比：尺寸引數、網易雲的 p1/p2 主機、QQ/酷狗/酷我寫在路徑裡的尺寸都不算區別。
+// 曲目順序不動。
 
 const PITCH = getPitch(BRAVAIS_METRICS);
-/** 一个块里磁贴占的范围（世界坐标的像素；块尾那道缝不算）。 */
+/** 一個塊裡磁貼佔的範圍（世界座標的畫素；塊尾那道縫不算）。 */
 const MOSAIC_BLOCK_W = BLOCK_COLS * PITCH - BRAVAIS_METRICS.gap;
 const MOSAIC_BLOCK_H = BLOCK_ROWS * PITCH - BRAVAIS_METRICS.gap;
-/** 拼贴里一张封面的边长：铺满一个块。 */
+/** 拼貼裡一張封面的邊長：鋪滿一個塊。 */
 export const BRAVAIS_ALBUM_MOSAIC_PX = Math.max(MOSAIC_BLOCK_W, MOSAIC_BLOCK_H);
-/** 碎片的放大倍数（相对磁贴长边）。 */
+/** 碎片的放大倍數（相對磁貼長邊）。 */
 const SHARD_ZOOM = [2, 3.5] as const;
 const SPOT_COUNT = 6;
 const SAMPLE_COVER_PX = 128;
 
-/** 给专辑墙上的曲目定封面画法（纯投影，不改顺序）。albumCoverUrl 是专辑本身的封面。 */
+/** 給專輯牆上的曲目定封面畫法（純投影，不改順序）。albumCoverUrl 是專輯本身的封面。 */
 export const assignAlbumCoverArt = (items: readonly BravaisItem[], albumCoverUrl: string | undefined): readonly BravaisItem[] => {
     const album = getCoverIdentity(albumCoverUrl);
     const covers = new Set(items.map(item => getCoverIdentity(item.coverUrl)).filter(Boolean));
@@ -52,7 +52,7 @@ export const assignAlbumCoverArt = (items: readonly BravaisItem[], albumCoverUrl
     });
 };
 
-/** 一处有内容的地方（0–1，块的中心）。 */
+/** 一處有內容的地方（0–1，塊的中心）。 */
 export type BravaisCoverSpot = { x: number; y: number };
 
 const FALLBACK_SPOTS: readonly BravaisCoverSpot[] = [
@@ -60,8 +60,8 @@ const FALLBACK_SPOTS: readonly BravaisCoverSpot[] = [
 ];
 
 /**
- * 正方形像素（RGBA，side × side）里细节最多的几块：亮度梯度在 window × window 的窗里求和，窗按半窗步进，
- * 由高到低挑、彼此至少隔一个窗；全平的图（没有梯度）回退到中心附近。
+ * 正方形畫素（RGBA，side × side）裡細節最多的幾塊：亮度梯度在 window × window 的窗裡求和，窗按半窗步進，
+ * 由高到低挑、彼此至少隔一個窗；全平的圖（沒有梯度）回退到中心附近。
  */
 export const findCoverSpots = (pixels: Uint8ClampedArray, side: number, count = SPOT_COUNT): readonly BravaisCoverSpot[] => {
     const lum = new Float32Array(side * side);
@@ -101,7 +101,7 @@ export const findCoverSpots = (pixels: Uint8ClampedArray, side: number, count = 
 type Rect = { width: number; height: number };
 export type BravaisArtPlacement = { size: number; x: number; y: number };
 
-/** 拼贴：磁贴所在的块（slot 键里的块坐标）与它在世界里的位置 → 背景偏移，块里居中铺满的那张封面露出这一格。 */
+/** 拼貼：磁貼所在的塊（slot 鍵裡的塊座標）與它在世界裡的位置 → 背景偏移，塊里居中鋪滿的那張封面露出這一格。 */
 export const mosaicPlacement = (rect: { x: number; y: number }, block: { column: number; row: number }): BravaisArtPlacement => {
     const size = BRAVAIS_ALBUM_MOSAIC_PX;
     const left = block.column * BLOCK_COLS * PITCH + (MOSAIC_BLOCK_W - size) / 2;
@@ -109,7 +109,7 @@ export const mosaicPlacement = (rect: { x: number; y: number }, block: { column:
     return { size, x: left - rect.x, y: top - rect.y };
 };
 
-/** 碎片：按种子挑一处、放大，把那一处放到磁贴中间（不露出封面以外）。 */
+/** 碎片：按種子挑一處、放大，把那一處放到磁貼中間（不露出封面以外）。 */
 export const shardPlacement = (spots: readonly BravaisCoverSpot[], seed: string, rect: Rect): BravaisArtPlacement => {
     const random = createRandom(hashPosterSeed(`shard:${seed}`));
     const list = spots.length ? spots : FALLBACK_SPOTS;
@@ -123,7 +123,7 @@ export const shardPlacement = (spots: readonly BravaisCoverSpot[], seed: string,
     };
 };
 
-// ---- 切点缓存（按封面地址，含读不到的） ----
+// ---- 切點快取（按封面地址，含讀不到的） ----
 const spotsByUrl = new Map<string, readonly BravaisCoverSpot[]>();
 const pending = new Set<string>();
 const listeners = new Map<string, Set<() => void>>();
@@ -160,7 +160,7 @@ const subscribeSpots = (url: string, listener: () => void) => {
 
 const NO_SUBSCRIPTION = () => () => { };
 
-/** 一张封面的切点；还没取到时是 undefined（碎片先不画，露出底下的整张封面）。 */
+/** 一張封面的切點；還沒取到時是 undefined（碎片先不畫，露出底下的整張封面）。 */
 export const useBravaisCoverSpots = (url: string | undefined): readonly BravaisCoverSpot[] | undefined => {
     const key = getCoverIdentity(url) ? url! : '';
     const subscribe = useCallback((listener: () => void) => (key ? subscribeSpots(key, listener) : NO_SUBSCRIPTION()), [key]);

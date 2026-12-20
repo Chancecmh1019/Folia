@@ -19,18 +19,18 @@ import { openSongNoteTag } from '../../../../components/song-notes/songNoteNavig
 import { songNoteTagOfCard, useSongNoteTagCards } from '../../../../components/song-notes/useSongNoteTagCards';
 
 // src/library/suites/grid/home/FoliaGrid3DView.tsx
-// 网格首页的 Folia 页，两个二级页签（core/home/foliaHomeSection，与 Bravais 共用一个选择）：
-// - 歌单：聚合歌单的卡片（「我喜欢的音乐」在最前），点开进集合页（和以前的本地歌单同一条路）。右上角的动作：新建歌单、
-//   调整歌单顺序、导入 M3U、打开速记簿；对话框由 FoliaPlaylistDialogsHost 画。
-// - 标签：速记簿「时刻」里打的标签，一个标签一张卡，点开去「时刻」展开整页的那一组；卡与卡之间的空隙更宽（用户定，和歌单区分开）。
-// 分组、卡片、动作都来自 core/home 的 Folia 模型与 song-notes 的标签卡，这里只剩图标、焦点记忆、文件选择框。
+// 網格首頁的 Folia 頁，兩個二級頁籤（core/home/foliaHomeSection，與 Bravais 共用一個選擇）：
+// - 歌單：聚合歌單的卡片（「我喜歡的音樂」在最前），點開進集合頁（和以前的本地歌單同一條路）。右上角的動作：新建歌單、
+//   調整歌單順序、匯入 M3U、開啟速記簿；對話方塊由 FoliaPlaylistDialogsHost 畫。
+// - 標籤：速記簿「時刻」裡打的標籤，一個標籤一張卡，點開去「時刻」展開整頁的那一組；卡與卡之間的空隙更寬（使用者定，和歌單區分開）。
+// 分組、卡片、動作都來自 core/home 的 Folia 模型與 song-notes 的標籤卡，這裡只剩圖示、焦點記憶、檔案選擇框。
 
 const SECTION_ICONS: Record<FoliaHomeSection, React.ReactNode> = {
     playlists: <ListMusic size={13} />,
     tags: <Hash size={13} />,
 };
 
-/** 标签页签卡与卡之间的空隙（px）：歌单的两倍。 */
+/** 標籤頁籤卡與卡之間的空隙（px）：歌單的兩倍。 */
 const TAG_CARD_GAP = 96;
 
 const ACTION_ICONS: Record<FoliaHomeActionId, React.ReactNode> = {
@@ -76,7 +76,7 @@ export const FoliaGrid3DView: React.FC<FoliaGrid3DViewProps> = ({
     const setSection = useFoliaHomeSectionStore(state => state.setSection);
     const onTags = section === 'tags';
     const tagCards = useSongNoteTagCards(onTags);
-    // 标签页签自己的焦点位置（不和歌单的混在一起）。
+    // 標籤頁籤自己的焦點位置（不和歌單的混在一起）。
     const [tagIndex, setTagIndex] = useState(0);
     const { snapshot: actionState } = useLibraryHomeActions(homeActions);
     const [localIndex, setLocalIndex] = useDebouncedFocusSync(focusedIndex, setFocusedIndex);
@@ -87,7 +87,7 @@ export const FoliaGrid3DView: React.FC<FoliaGrid3DViewProps> = ({
         else if (id === 'folia-import-playlist') playlistFileInputRef.current?.click();
         else if (id === 'folia-open-scratchpad') useScratchpadStore.getState().setOpen(true);
     };
-    // 标签页签只留「打开速记簿」（新建、排序、导入是歌单的事）。
+    // 標籤頁籤只留「開啟速記簿」（新建、排序、匯入是歌單的事）。
     const foliaActions = resolveFoliaHomeActions({ reorderableCount: folia.reorderableCount, importingPlaylist: actionState.importingPlaylist })
         .filter(action => !onTags || action.id === 'folia-open-scratchpad');
     const tabs: DesktopGrid3DAction[] = FOLIA_HOME_SECTIONS.map(entry => ({

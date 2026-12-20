@@ -3,17 +3,17 @@ const path = require('node:path');
 
 // build/afterPack.cjs
 
-// electron-builder 的 Arch 枚举，按序号展开。刻意不 require('builder-util')：那只是
-// electron-builder 的传递依赖，能解析到纯属 npm 扁平提升的副作用，依赖树一变就会在打包
-// 末期才炸。这五个值是 electron-builder 的公开契约，比提升可靠。
+// electron-builder 的 Arch 列舉，按序號展開。刻意不 require('builder-util')：那只是
+// electron-builder 的傳遞依賴，能解析到純屬 npm 扁平提升的副作用，依賴樹一變就會在打包
+// 末期才炸。這五個值是 electron-builder 的公開契約，比提升可靠。
 const ARCH_NAMES = ['ia32', 'x64', 'armv7l', 'arm64', 'universal'];
 
 const MNN_LIBRARY_FILES = { darwin: 'libfolia_mnn.dylib', linux: 'libfolia_mnn.so', win32: 'folia_mnn.dll' };
 
 /**
- * 包里必须有分析模型的运行库（resources/mnn，build/buildMnnRuntime.mjs 在 beforePack 里编出来）。
- * 缺了它 worker.cjs 每个请求都只会回 null、渲染层退回估算器——功能整块失效却没有任何报错，
- * 所以在打包时就失败，而不是发出去再靠人发现。
+ * 包裡必須有分析模型的執行庫（resources/mnn，build/buildMnnRuntime.mjs 在 beforePack 裡編出來）。
+ * 缺了它 worker.cjs 每個請求都只會回 null、渲染層退回估算器——功能整塊失效卻沒有任何報錯，
+ * 所以在打包時就失敗，而不是發出去再靠人發現。
  */
 async function verifyBundledMnn(context) {
   const library = MNN_LIBRARY_FILES[context.electronPlatformName];

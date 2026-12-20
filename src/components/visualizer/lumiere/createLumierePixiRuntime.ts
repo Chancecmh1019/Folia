@@ -32,12 +32,12 @@ import { createLightSprites, type LightSprites } from './light/sprites';
 import type { LumiereSceneTuning } from './types';
 
 // src/components/visualizer/lumiere/createLumierePixiRuntime.ts
-// 绘光的 Pixi 运行时：建一次，换歌就地交接（pixiRuntimeHost.ts）。每帧只读 currentTime 这个 MotionValue，
-// 按 lumiereSceneFrames 决定画哪几个段落场景，场景缓存当前段 ±1（同 tempera），一帧最多做一件贵的事
-// （建一个场景 / 建片尾卡 / 销毁一个被换下的场景）。帧率跟随全局限帧（Pixi ticker 走被 frameRateLimiter
-// 接管的 requestAnimationFrame）。只支持 WebGL：光场、bloom 都是 GLSL。
-// 分辨率与抗锯齿（#929）：外壳把合出来的倍数与抗锯齿传进来；倍数就地改（同窗口缩放：渲染器立刻跟上，场景防抖重建），
-// 抗锯齿只能建上下文时定，变了由外壳重建运行时。
+// 繪光的 Pixi 執行時：建一次，換歌就地交接（pixiRuntimeHost.ts）。每幀只讀 currentTime 這個 MotionValue，
+// 按 lumiereSceneFrames 決定畫哪幾個段落場景，場景快取當前段 ±1（同 tempera），一幀最多做一件貴的事
+// （建一個場景 / 建片尾卡 / 銷燬一個被換下的場景）。幀率跟隨全侷限幀（Pixi ticker 走被 frameRateLimiter
+// 接管的 requestAnimationFrame）。只支援 WebGL：光場、bloom 都是 GLSL。
+// 解析度與抗鋸齒（#929）：外殼把合出來的倍數與抗鋸齒傳進來；倍數就地改（同窗口縮放：渲染器立刻跟上，場景防抖重建），
+// 抗鋸齒只能建上下文時定，變了由外殼重建執行時。
 type PixiModule = typeof import('pixi.js');
 
 export interface LumiereSongMetadata {
@@ -46,9 +46,9 @@ export interface LumiereSongMetadata {
     album?: string | null;
 }
 
-/** 一首歌的全部输入；identity 变了就交给 swapSong。 */
+/** 一首歌的全部輸入；identity 變了就交給 swapSong。 */
 export interface LumiereSongContext {
-    /** 曲目身份；只有它变了才是真正的换歌，其余字段变（主题、歌词晚到）直接替换。 */
+    /** 曲目身份；只有它變了才是真正的換歌，其餘欄位變（主題、歌詞晚到）直接替換。 */
     seed: string | number | undefined;
     program: LumiereProgram;
     theme: Theme;
@@ -65,20 +65,20 @@ export interface LumiereRuntimeOptions {
     showText: boolean;
     paused: boolean;
     metadata: LumiereSongMetadata;
-    /** 分辨率倍数（乘在 resolveLumiereRenderResolution 上，画质档再从乘过的分辨率降图形组）；预览传 1。 */
+    /** 解析度倍數（乘在 resolveLumiereRenderResolution 上，畫質檔再從乘過的解析度降圖形組）；預覽傳 1。 */
     renderScale: LyricRenderScale;
-    /** MSAA：建上下文时定，原来写死关着。 */
+    /** MSAA：建上下文時定，原來寫死關著。 */
     antialias: boolean;
     signal?: AbortSignal;
 }
 
-/** 场景要重建时等多久（滑块拖动、窗口拖拽缩放时不每帧重建）。 */
+/** 場景要重建時等多久（滑塊拖動、視窗拖拽縮放時不每幀重建）。 */
 const REBUILD_DEBOUNCE_MS = 220;
 const MIN_WIDTH = 320;
 const MIN_HEIGHT = 240;
 
 export class LumierePixiRuntime {
-    /** 换歌时换下来的场景进缓存的 retired 队列，之后一帧销毁一个，免得交接那一帧卡住。 */
+    /** 換歌時換下來的場景進快取的 retired 佇列，之後一幀銷燬一個，免得交接那一幀卡住。 */
     private readonly sceneCache = new PixiSceneCache<LumiereSceneEntry>({
         count: () => this.options.song.program.paragraphs.length,
         build: index => {
@@ -98,7 +98,7 @@ export class LumierePixiRuntime {
     private readonly quality: LumiereSceneQuality = {
         bloom: 1, textBloom: 1, graphicsResolution: null, bloomLevelDrop: 0, passthrough: null,
     };
-    /** 所有场景共用、就地修改的场景 tuning：每帧现读的字段改了立刻生效（见 LUMIERE_LIVE_SCENE_KEYS）。 */
+    /** 所有場景共用、就地修改的場景 tuning：每幀現讀的欄位改了立刻生效（見 LUMIERE_LIVE_SCENE_KEYS）。 */
     private readonly sceneTuning: LumiereSceneTuning;
     private rebuildTimer: ReturnType<typeof setTimeout> | null = null;
     private rebuildDue = false;
@@ -110,7 +110,7 @@ export class LumierePixiRuntime {
     private readonly audio: LumiereAudioSampler;
     private readonly audioAt = () => this.audio.frame;
 
-    /** 暗场底：在所有场景与片尾卡之下，不随段落转场变（见 lumiereDarkField.ts）。 */
+    /** 暗場底：在所有場景與片尾卡之下，不隨段落轉場變（見 lumiereDarkField.ts）。 */
     private darkField!: LumiereDarkFieldLayer;
     private sceneLayer!: import('pixi.js').Container;
     private overlayLayer!: import('pixi.js').Container;
@@ -129,12 +129,12 @@ export class LumierePixiRuntime {
 
     static async create(options: LumiereRuntimeOptions) {
         const pixi = await loadPixi();
-        // WebGL 上下文按这几项先建好，再交给 Pixi（makePixiContext）。
+        // WebGL 上下文按這幾項先建好，再交給 Pixi（makePixiContext）。
         const contextOptions = {
-            // 画布透明：folia 的共享背景层要透出来，由运行时的暗场层按暗场强度压暗。
+            // 畫布透明：folia 的共享背景層要透出來，由執行時的暗場層按暗場強度壓暗。
             backgroundAlpha: 0,
-            // 大头（图形组）画进 filter 纹理，MSAA 管不到；只剩画框细线，不值得整屏多重采样的解析开销。
-            // 所以默认关；用户在「抗锯齿」里选了开才开。
+            // 大頭（圖形組）畫進 filter 紋理，MSAA 管不到；只剩畫框細線，不值得整屏多重取樣的解析開銷。
+            // 所以預設關；使用者在「抗鋸齒」裡選了開才開。
             antialias: options.antialias,
             powerPreference: 'high-performance',
         } as const;
@@ -161,12 +161,12 @@ export class LumierePixiRuntime {
         const runtime = new LumierePixiRuntime(pixi, options, app);
         runtime.renderResolution = resolution;
         runtime.sprites = createLightSprites(pixi);
-        // 抗锯齿跟随画布（样式的抗锯齿设置；Pixi 的默认是 off）。
+        // 抗鋸齒跟隨畫布（樣式的抗鋸齒設定；Pixi 的預設是 off）。
         runtime.passthrough = new pixi.AlphaFilter({ alpha: 1, antialias: 'inherit' });
         runtime.quality.passthrough = runtime.passthrough;
         runtime.darkField = new LumiereDarkFieldLayer(pixi);
         runtime.sceneLayer = new pixi.Container();
-        // 交叉渐变时两个段落场景叠放，按段落顺序排。
+        // 交叉漸變時兩個段落場景疊放，按段落順序排。
         runtime.sceneLayer.sortableChildren = true;
         runtime.overlayLayer = new pixi.Container();
         runtime.credits = new LumiereCreditsLayer(pixi, runtime.sprites);
@@ -185,8 +185,8 @@ export class LumierePixiRuntime {
     }
 
     /**
-     * 第一帧分几步做，步与步之间页面照常跑：建 WebGL 上下文之后另起一个任务建第一个场景，它的着色器程序
-     * 在页面照常跑时链接（linkPixiPrograms），之后画布才放上页面、画出来。中途取消就提前返回。
+     * 第一幀分幾步做，步與步之間頁面照常跑：建 WebGL 上下文之後另起一個任務建第一個場景，它的著色器程式
+     * 在頁面照常跑時連結（linkPixiPrograms），之後畫布才放上頁面、畫出來。中途取消就提前返回。
      */
     private async install() {
         await new Promise((resolve) => { window.setTimeout(resolve); });
@@ -207,7 +207,7 @@ export class LumierePixiRuntime {
         if (!this.options.paused) this.app.start();
     }
 
-    /** 尺寸没变返回 false。渲染器立刻跟上，场景（尺寸烘焙在里面）防抖重建。 */
+    /** 尺寸沒變返回 false。渲染器立刻跟上，場景（尺寸烘焙在裡面）防抖重建。 */
     private resizeToHost(immediate: boolean) {
         if (this.destroyed) return false;
         const width = Math.max(this.options.host.clientWidth, MIN_WIDTH);
@@ -225,7 +225,7 @@ export class LumierePixiRuntime {
         return true;
     }
 
-    /** 画质档 + 视口 → 图形组分辨率与 bloom 减级，写到所有现存场景与片尾卡上。 */
+    /** 畫質檔 + 視口 → 圖形組解析度與 bloom 減級，寫到所有現存場景與片尾卡上。 */
     private refreshQuality() {
         const graphicsResolution = resolveLumiereGraphicsResolution(
             this.width, this.height, this.renderResolution, this.options.tuning.renderQuality,
@@ -250,9 +250,9 @@ export class LumierePixiRuntime {
     }
 
     private drawOverlay() {
-        // 画框是自建 context 的 Graphics，带 context: true 才会连 GPU 批数据一起放掉（见 lineArt 的 destroy）。
+        // 畫框是自建 context 的 Graphics，帶 context: true 才會連 GPU 批資料一起放掉（見 lineArt 的 destroy）。
         this.overlayLayer.removeChildren().forEach(child => child.destroy({ children: true, context: true }));
-        // 仅显示歌词文字时画框也是装饰，不画。
+        // 僅顯示歌詞文字時畫框也是裝飾，不畫。
         if (!this.options.tuning.overlayFrame || this.options.tuning.textOnly || this.width === 0) return;
         this.overlayLayer.addChild(buildLumiereOverlay(this.pixi, {
             width: this.width,
@@ -298,7 +298,7 @@ export class LumierePixiRuntime {
             this.credits.invalidate();
         }
         const { program, theme } = this.options.song;
-        // 暗场强度每帧从共享 tuning 现读：拖滑块不重建场景；场景还没建好的第一帧也已经铺上。
+        // 暗場強度每幀從共享 tuning 現讀：拖滑塊不重建場景；場景還沒建好的第一幀也已經鋪上。
         this.darkField.update(theme, this.sceneTuning.darkField, this.width, this.height);
         const frames = resolveLumiereSceneFrames(program, time, !this.options.staticMode);
         let builtThisFrame = false;
@@ -315,7 +315,7 @@ export class LumierePixiRuntime {
 
         const creditsFrame = this.credits.resolveFrame(time, program, this.options.metadata);
         if (!builtThisFrame && !this.songSwap.active) {
-            // 一帧只做一件贵的事，按优先级：释放换下的场景 → 预建下一段 → 片尾卡 → 预建上一段。
+            // 一幀只做一件貴的事，按優先順序：釋放換下的場景 → 預建下一段 → 片尾卡 → 預建上一段。
             const next = frames.activeIndex + 1;
             const previous = frames.activeIndex - 1;
             if (this.sceneCache.hasRetired) {
@@ -336,7 +336,7 @@ export class LumierePixiRuntime {
         const lyricBlur = creditsFrame.active ? creditsFrame.lyricBlur : 0;
         const blurResolution = this.renderResolution * 0.5;
         this.sceneCache.forEach((entry, index) => {
-            // 同时在画的段落最多两三个，直接找，不必每帧建一张表。
+            // 同時在畫的段落最多兩三個，直接找，不必每幀建一張表。
             const layer = frames.layers.find(candidate => candidate.index === index);
             const alpha = (layer?.alpha ?? 0) * lyricAlpha;
             entry.holder.visible = alpha > 0.002;
@@ -371,8 +371,8 @@ export class LumierePixiRuntime {
     }
 
     /**
-     * 换歌：新歌当前段落的场景在第一帧建好（旧歌还在画），第二帧切过去；换下的场景之后一帧销毁一个。
-     * 不是真正的换歌（同一个 seed：主题改了、歌词晚到）、暂停中、还没有画面时直接替换。
+     * 換歌：新歌當前段落的場景在第一幀建好（舊歌還在畫），第二幀切過去；換下的場景之後一幀銷燬一個。
+     * 不是真正的換歌（同一個 seed：主題改了、歌詞晚到）、暫停中、還沒有畫面時直接替換。
      */
     swapSong(next: LumiereSongContext, signal?: AbortSignal): Promise<void> {
         if (this.destroyed) return Promise.resolve();
@@ -391,7 +391,7 @@ export class LumierePixiRuntime {
         return this.songSwap.begin(next, signal);
     }
 
-    /** 交接的第一帧：离屏建好新歌当前段落的场景（不进缓存，旧歌的场景被换下时它不受影响）。 */
+    /** 交接的第一幀：離屏建好新歌當前段落的場景（不進快取，舊歌的場景被換下時它不受影響）。 */
     private stageSong(song: LumiereSongContext) {
         const index = findLumiereParagraphIndexAtTime(song.program, this.options.currentTime.get());
         if (index < 0 || index >= song.program.paragraphs.length) return null;
@@ -415,7 +415,7 @@ export class LumierePixiRuntime {
         if (themeChanged) this.drawOverlay();
     }
 
-    /** 就地应用 tuning：每帧现读的字段直接改，bloom 强度写进 filter，烘焙进场景的字段防抖重建。 */
+    /** 就地應用 tuning：每幀現讀的欄位直接改，bloom 強度寫進 filter，烘焙進場景的欄位防抖重建。 */
     setTuning(tuning: LumiereTuning) {
         if (this.destroyed || tuning === this.options.tuning) return;
         const previousTuning = this.options.tuning;
@@ -429,11 +429,11 @@ export class LumierePixiRuntime {
         if (this.options.paused) this.renderOnce();
     }
 
-    /** 就地换分辨率倍数：同窗口缩放，渲染器立刻跟上，图形组画质随之重算，场景（字按分辨率光栅化）防抖重建。 */
+    /** 就地換解析度倍數：同窗口縮放，渲染器立刻跟上，圖形組畫質隨之重算，場景（字按解析度光柵化）防抖重建。 */
     setRenderScale(scale: LyricRenderScale) {
         if (this.destroyed || scale === this.options.renderScale) return;
         this.options.renderScale = scale;
-        // 还没装好（第一帧前）时 install 里的 resizeToHost 会按新倍数来。
+        // 還沒裝好（第一幀前）時 install 裡的 resizeToHost 會按新倍數來。
         if (this.width === 0) return;
         if (this.resizeToHost(false) && this.options.paused) this.renderOnce();
     }
@@ -490,7 +490,7 @@ export class LumierePixiRuntime {
     destroy() {
         if (this.destroyed) return;
         this.destroyed = true;
-        // 先放掉等交接的人，否则 pixiRuntimeHost 的 drain 循环会一直停在这个 promise 上。
+        // 先放掉等交接的人，否則 pixiRuntimeHost 的 drain 迴圈會一直停在這個 promise 上。
         this.songSwap.settle(false);
         if (this.rebuildTimer !== null) clearTimeout(this.rebuildTimer);
         this.rebuildTimer = null;
@@ -502,7 +502,7 @@ export class LumierePixiRuntime {
         this.credits?.destroy();
         this.darkField?.destroy();
         this.overlayLayer?.removeChildren().forEach(child => child.destroy({ children: true, context: true }));
-        // 光点纹理与直通 filter 由运行时持有，场景与片尾卡都已销毁，这里最后释放。
+        // 光點紋理與直通 filter 由執行時持有，場景與片尾卡都已銷燬，這裡最後釋放。
         this.sprites?.destroy();
         this.passthrough?.destroy();
         this.app.destroy({ removeView: true }, { children: true });

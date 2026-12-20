@@ -63,7 +63,7 @@ export default defineVisualizerTuning<FumeTuning>({
                 cameraSpeed: cameraSpeed(stored.cameraSpeed ?? DEFAULT_FUME_TUNING.cameraSpeed, DEFAULT_FUME_TUNING.cameraSpeed),
                 glowIntensity: glowIntensity(stored.glowIntensity ?? DEFAULT_FUME_TUNING.glowIntensity, DEFAULT_FUME_TUNING.glowIntensity),
                 heroScale: heroScale(stored.heroScale ?? DEFAULT_FUME_TUNING.heroScale, DEFAULT_FUME_TUNING.heroScale),
-                // 分辨率覆盖（#929）：旧存档没有这一项就是全跟随全局。
+                // 解析度覆蓋（#929）：舊存檔沒有這一項就是全跟隨全域性。
                 render: normalizeLyricRenderOverride(stored.render),
             };
         },

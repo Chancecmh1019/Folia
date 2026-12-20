@@ -318,7 +318,7 @@ describe('command palette registry', () => {
 
     it('opens the local lyrics priority setting from the command palette', () => {
         const context = createContext();
-        const [match] = getCommandPaletteMatches('在线优先');
+        const [match] = getCommandPaletteMatches('線上優先');
 
         expect(match.command.id).toBe('settings-local-lyrics-priority');
         match.command.execute(match.input, context);
@@ -331,7 +331,7 @@ describe('command palette registry', () => {
     it('switches ReplayGain modes from the command palette', () => {
         const context = createContext();
 
-        const [trackMatch] = getCommandPaletteMatches('单曲增益');
+        const [trackMatch] = getCommandPaletteMatches('單曲增益');
         expect(trackMatch.command.id).toBe('playback-replaygain-track');
         trackMatch.command.execute(trackMatch.input, context);
         expect(context.playback.setReplayGainMode).toHaveBeenCalledWith('track');
@@ -341,7 +341,7 @@ describe('command palette registry', () => {
         albumMatch.command.execute(albumMatch.input, context);
         expect(context.playback.setReplayGainMode).toHaveBeenCalledWith('album');
 
-        const [offMatch] = getCommandPaletteMatches('关闭音频增益');
+        const [offMatch] = getCommandPaletteMatches('關閉音訊增益');
         expect(offMatch.command.id).toBe('playback-replaygain-off');
         offMatch.command.execute(offMatch.input, context);
         expect(context.playback.setReplayGainMode).toHaveBeenCalledWith('off');
@@ -361,7 +361,7 @@ describe('command palette registry', () => {
 
     it('opens the volume control command and accepts only values from 0 to 100', () => {
         const context = createContext({ playback: { volume: 0.42 } });
-        const [match] = getCommandPaletteMatches('音量条');
+        const [match] = getCommandPaletteMatches('音量條');
 
         expect(match.command.id).toBe('playback-volume');
         expect(match.command.requiresInput).toBe(true);
@@ -470,11 +470,11 @@ describe('command palette registry', () => {
         );
         expect(playerControlSlotsCommand).toBeDefined();
         playerControlSlotsCommand!.execute('', context);
-        // 必须带上锚点：槽位选择器在「播放页」的控制栏那一组里，
-        // 只传页面的话打开的是这一页的顶部，等于没跳过去。
+        // 必須帶上錨點：槽位選擇器在「播放頁」的控制欄那一組裡，
+        // 只傳頁面的話開啟的是這一頁的頂部，等於沒跳過去。
         expect(context.settings.openSettings).toHaveBeenLastCalledWith('options', 'player', null, 'bottomUiSettings');
 
-        const [systemLanguageMatch] = getCommandPaletteMatches('跟随系统');
+        const [systemLanguageMatch] = getCommandPaletteMatches('跟隨系統');
         expect(systemLanguageMatch.command.id).toBe('settings-language-system');
         await systemLanguageMatch.command.execute(systemLanguageMatch.input, context);
         expect(context.settings.setAppLanguagePreference).toHaveBeenCalledWith('system');
@@ -494,17 +494,17 @@ describe('command palette registry', () => {
 
     it('previews recognized search commands with parsed input', () => {
         const translations: Record<string, string> = {
-            'commandPalette.previewSearch': '搜索{{source}}歌曲：{{query}}',
-            'commandPalette.sourceCurrent': '当前来源',
+            'commandPalette.previewSearch': '搜尋{{source}}歌曲：{{query}}',
+            'commandPalette.sourceCurrent': '當前來源',
         };
         const context = createContext({
             shared: { t: (key: string, fallback?: string) => translations[key] ?? fallback ?? '' },
         });
-        const [match] = getCommandPaletteMatches('search 你好世界');
+        const [match] = getCommandPaletteMatches('search 您好世界');
 
         expect(match.command.id).toBe('search-current');
-        expect(match.input).toBe('你好世界');
-        expect(match.command.getPreview?.(match.input, context)).toBe('搜索当前来源歌曲：你好世界');
+        expect(match.input).toBe('您好世界');
+        expect(match.command.getPreview?.(match.input, context)).toBe('搜尋當前來源歌曲：您好世界');
     });
 
     it('does not preview search commands before input is provided', () => {
@@ -546,19 +546,19 @@ describe('command palette registry', () => {
         }];
         const context = createContext({ playback: { queue: playQueue } });
 
-        const [match] = getCommandPaletteMatches('清空队列', context);
+        const [match] = getCommandPaletteMatches('清空佇列', context);
         expect(match.command.id).toBe('playback-clear-queue');
         expect(match.command.execute(match.input, context)).toBe(true);
         expect(context.playback.clearQueue).toHaveBeenCalled();
 
-        expect(getCommandPaletteMatches('清空队列', createContext())
+        expect(getCommandPaletteMatches('清空佇列', createContext())
             .some(entry => entry.command.id === 'playback-clear-queue')).toBe(false);
     });
 
     it('switches Nebbia\'s window scene and front glass, only while Nebbia is on screen', () => {
         const context = createContext({ visualizer: { visualizerMode: 'nebbia' } });
 
-        const [scene] = getCommandPaletteMatches('切换窗外', context);
+        const [scene] = getCommandPaletteMatches('切換窗外', context);
         expect(scene.command.id).toBe('visualizer-nebbia-behind-cycle');
         expect(scene.command.execute(scene.input, context)).toBe(true);
         expect(context.visualizer.cycleNebbiaBehind).toHaveBeenCalled();
@@ -569,15 +569,15 @@ describe('command palette registry', () => {
         expect(glass.command.execute(glass.input, context)).toBe(true);
         expect(context.visualizer.cycleNebbiaGlass).toHaveBeenCalled();
 
-        expect(getCommandPaletteMatches('切换玻璃', createContext())
+        expect(getCommandPaletteMatches('切換玻璃', createContext())
             .some(entry => entry.command.id === 'visualizer-nebbia-glass-cycle')).toBe(false);
     });
 
     it('matches commands by Chinese keyword and pinyin', () => {
         expect(getCommandPaletteMatches('本地 bad apple')[0].command.id).toBe('search-local');
         expect(getCommandPaletteMatches('bendi bad apple')[0].command.id).toBe('search-local');
-        expect(getCommandPaletteMatches('设置')[0].command.id).toBe('settings-options');
-        expect(getCommandPaletteMatches('shezhi')[0].command.id).toBe('settings-options');
+        expect(getCommandPaletteMatches('設定')[0].command.id).toBe('settings-options');
+        expect(getCommandPaletteMatches('sheding')[0].command.id).toBe('settings-options');
         expect(getCommandPaletteMatches('心象')[0].command.id).toBe('visualizer-cadenza');
         expect(getCommandPaletteMatches('xinxiang')[0].command.id).toBe('visualizer-cadenza');
     });
@@ -590,27 +590,27 @@ describe('command palette registry', () => {
         matchTransparent.command.execute(matchTransparent.input, context);
         expect(context.settings.toggleTransparentBackground).toHaveBeenCalled();
 
-        const [matchDaylight] = getCommandPaletteMatches('切换明暗');
+        const [matchDaylight] = getCommandPaletteMatches('切換明暗');
         expect(matchDaylight.command.id).toBe('settings-toggle-daylight');
         matchDaylight.command.execute(matchDaylight.input, context);
         expect(context.settings.toggleDaylightMode).toHaveBeenCalled();
 
-        const [matchBottomSubtitleOverlay] = getCommandPaletteMatches('隐藏底部字幕层');
+        const [matchBottomSubtitleOverlay] = getCommandPaletteMatches('隱藏底部字幕層');
         expect(matchBottomSubtitleOverlay.command.id).toBe('settings-toggle-bottom-subtitle-overlay');
         matchBottomSubtitleOverlay.command.execute(matchBottomSubtitleOverlay.input, context);
         expect(context.settings.toggleBottomSubtitleOverlay).toHaveBeenCalled();
 
-        const [playerBackButtonMatch] = getCommandPaletteMatches('始终显示返回按钮');
+        const [playerBackButtonMatch] = getCommandPaletteMatches('始終顯示返回按鈕');
         expect(playerBackButtonMatch.command.id).toBe('settings-toggle-player-back-button');
         playerBackButtonMatch.command.execute(playerBackButtonMatch.input, context);
         expect(context.settings.toggleAlwaysShowPlayerBackButton).toHaveBeenCalled();
 
-        const [mainWindowTitlebarMatch] = getCommandPaletteMatches('始终显示标题栏');
+        const [mainWindowTitlebarMatch] = getCommandPaletteMatches('始終顯示標題欄');
         expect(mainWindowTitlebarMatch.command.id).toBe('settings-toggle-main-window-titlebar');
         mainWindowTitlebarMatch.command.execute(mainWindowTitlebarMatch.input, context);
         expect(context.settings.toggleAlwaysShowMainWindowTitlebar).toHaveBeenCalled();
 
-        const [matchSubtitleCycle] = getCommandPaletteMatches('字幕翻译');
+        const [matchSubtitleCycle] = getCommandPaletteMatches('字幕翻譯');
         expect(matchSubtitleCycle.command.id).toBe('settings-cycle-subtitle-content-mode');
         matchSubtitleCycle.command.execute(matchSubtitleCycle.input, context);
         expect(context.settings.cycleSubtitleContentMode).toHaveBeenCalled();
@@ -624,7 +624,7 @@ describe('command palette registry', () => {
     it('executes the current song AI theme generation command', () => {
         const context = createContext();
 
-        const [match] = getCommandPaletteMatches('生成AI主题', context);
+        const [match] = getCommandPaletteMatches('生成AI主題', context);
         expect(match.command.id).toBe('theme-generate-current');
 
         match.command.execute(match.input, context);
@@ -632,11 +632,11 @@ describe('command palette registry', () => {
     });
 
     it('hides the AI theme generation command when unavailable or already running', () => {
-        expect(getCommandPaletteMatches('生成AI主题', createContext({
+        expect(getCommandPaletteMatches('生成AI主題', createContext({
             settings: { canGenerateAITheme: false },
         })).some(match => match.command.id === 'theme-generate-current')).toBe(false);
 
-        expect(getCommandPaletteMatches('生成AI主题', createContext({
+        expect(getCommandPaletteMatches('生成AI主題', createContext({
             settings: { isGeneratingTheme: true },
         })).some(match => match.command.id === 'theme-generate-current')).toBe(false);
     });
@@ -644,7 +644,7 @@ describe('command palette registry', () => {
     it('executes the current editable theme quick editor command', () => {
         const context = createContext();
 
-        const [match] = getCommandPaletteMatches('快速主题编辑器', context);
+        const [match] = getCommandPaletteMatches('快速主題編輯器', context);
         expect(match.command.id).toBe('theme-quick-editor');
 
         match.command.execute(match.input, context);
@@ -652,7 +652,7 @@ describe('command palette registry', () => {
     });
 
     it('hides the theme quick editor command when no editable theme is available', () => {
-        expect(getCommandPaletteMatches('快速主题编辑器', createContext({
+        expect(getCommandPaletteMatches('快速主題編輯器', createContext({
             settings: { canOpenThemeQuickEditor: false },
         })).some(match => match.command.id === 'theme-quick-editor')).toBe(false);
     });
@@ -674,7 +674,7 @@ describe('command palette registry', () => {
         expect(searchMatches.length).toBe(3);
     });
 
-    // Folium 2.0 方案 §7：没有默认平台，平台自己的搜索命令按已注册的音源生成；search-netease 这个存过的 id 留着。
+    // Folium 2.0 方案 §7：沒有預設平臺，平臺自己的搜尋命令按已註冊的音源生成；search-netease 這個存過的 id 留著。
     it('installs one search command per registered source, in the registry order, and follows the sources', async () => {
         const { installProviderSearchCommands } = await import('@/components/command-palette/providerSearchCommandsInstaller');
         const { getOnlineMusicProvider, registerOnlineMusicProvider, unregisterOnlineMusicProvider } = await import('@/services/onlineMusic/providerRegistry');
@@ -690,7 +690,7 @@ describe('command palette registry', () => {
         ]);
         const kugou = COMMAND_PALETTE_COMMANDS.find(command => command.id === 'search-kugou')!;
         expect(kugou.textSource).toBe('runtime');
-        // The source's own name, read when shown (with the zh-CN tests this is the same 搜索酷狗音乐 as before).
+        // The source's own name, read when shown (with the zh-TW tests this is the same 搜尋酷狗音樂 as before).
         const { omni } = await import('@/services/onlineMusic/omni');
         expect(kugou.title).toContain(omni.getProviderLabel('kugou'));
         // Not offered in the app: search-current searches the source in force.
@@ -738,7 +738,7 @@ describe('command palette registry', () => {
         matchPlayer.command.execute('', context);
         expect(context.navigation.navigateToPlayer).toHaveBeenCalled();
 
-        const [matchFullscreen] = getCommandPaletteMatches('浏览器全屏');
+        const [matchFullscreen] = getCommandPaletteMatches('瀏覽器全屏');
         expect(matchFullscreen.command.id).toBe('browser-fullscreen');
         await matchFullscreen.command.execute('', context);
         expect(context.navigation.toggleBrowserFullscreen).toHaveBeenCalled();
@@ -791,7 +791,7 @@ describe('command palette registry', () => {
 
     it('always exposes the best lyric auto-match command', async () => {
         const context = createContext();
-        const [match] = getCommandPaletteMatches('最佳歌词', context);
+        const [match] = getCommandPaletteMatches('最佳歌詞', context);
         expect(match.command.id).toBe('playback-auto-match-best-lyric');
 
         await match.command.execute(match.input, context);
@@ -886,18 +886,18 @@ describe('command palette registry', () => {
     it('matches and executes background and visualizer monet switching commands', () => {
         const context = createContext();
 
-        const [matchMonet] = getCommandPaletteMatches('切换到可视化：莫奈');
+        const [matchMonet] = getCommandPaletteMatches('切換到視覺化：莫奈');
         expect(matchMonet.command.id).toBe('visualizer-monet');
         matchMonet.command.execute('', context);
         expect(context.visualizer.setVisualizerMode).toHaveBeenCalledWith('monet');
 
-        const [matchFullOverlay] = getCommandPaletteMatches('全屏叠色');
+        const [matchFullOverlay] = getCommandPaletteMatches('全屏疊色');
         expect(matchFullOverlay.command.id).toBe('background-monet-full-overlay');
         matchFullOverlay.command.execute('', context);
         expect(context.visualizer.setVisualizerBackgroundMode).toHaveBeenCalledWith('monet');
         expect(context.visualizer.setMonetBackgroundTuning).toHaveBeenCalledWith({ backgroundLayout: 'full-overlay' });
 
-        const [matchHalfGradient] = getCommandPaletteMatches('半屏渐变');
+        const [matchHalfGradient] = getCommandPaletteMatches('半屏漸變');
         expect(matchHalfGradient.command.id).toBe('background-monet-half-gradient');
         matchHalfGradient.command.execute('', context);
         expect(context.visualizer.setVisualizerBackgroundMode).toHaveBeenCalledWith('monet');
@@ -908,22 +908,22 @@ describe('command palette registry', () => {
         matchCommon.command.execute('', context);
         expect(context.visualizer.setVisualizerBackgroundMode).toHaveBeenCalledWith('common');
 
-        const [matchNomand] = getCommandPaletteMatches('像素画');
+        const [matchNomand] = getCommandPaletteMatches('畫素畫');
         expect(matchNomand.command.id).toBe('background-nomand');
         matchNomand.command.execute('', context);
         expect(context.visualizer.setVisualizerBackgroundMode).toHaveBeenCalledWith('nomand');
 
-        const [matchLatent] = getCommandPaletteMatches('隐现背景');
+        const [matchLatent] = getCommandPaletteMatches('隱現背景');
         expect(matchLatent.command.id).toBe('background-latent');
         matchLatent.command.execute('', context);
         expect(context.visualizer.setVisualizerBackgroundMode).toHaveBeenCalledWith('latent');
 
-        const [matchLatentFluid] = getCommandPaletteMatches('隐现流体');
+        const [matchLatentFluid] = getCommandPaletteMatches('隱現流體');
         expect(matchLatentFluid.command.id).toBe('background-latent-mesh');
         matchLatentFluid.command.execute('', context);
         expect(context.visualizer.setLatentBackgroundTuning).toHaveBeenCalledWith({ displayMode: 'mesh' });
 
-        const [matchAscii] = getCommandPaletteMatches('字符画');
+        const [matchAscii] = getCommandPaletteMatches('字元畫');
         expect(matchAscii.command.id).toBe('background-nomand-ascii');
         void matchAscii.command.execute('', context);
         expect(context.visualizer.setVisualizerBackgroundMode).toHaveBeenLastCalledWith('nomand');
@@ -932,14 +932,14 @@ describe('command palette registry', () => {
 
     it('opens the background page of the lyric style window', () => {
         const context = createContext();
-        const command = getCommandPaletteMatches('背景设置').find(match => match.command.id === 'settings-visualizer-background')!.command;
+        const command = getCommandPaletteMatches('背景設定').find(match => match.command.id === 'settings-visualizer-background')!.command;
         void command.execute('', context);
         expect(context.settings.openSettings).toHaveBeenCalledWith('options', 'visualizer', 'background');
     });
 
     it('matches and executes the Diorama visualizer command', () => {
         const context = createContext();
-        const [match] = getCommandPaletteMatches('镜台');
+        const [match] = getCommandPaletteMatches('鏡臺');
 
         expect(match.command.id).toBe('visualizer-diorama');
         match.command.execute('', context);
@@ -951,12 +951,12 @@ describe('command palette registry', () => {
 
         try {
             const context = createContext();
-            const [remoteMatch] = getCommandPaletteMatches('切换遥控窗口', context);
+            const [remoteMatch] = getCommandPaletteMatches('切換遙控視窗', context);
             expect(remoteMatch.command.id).toBe('desktop-toggle-remote-control');
             await remoteMatch.command.execute('', context);
             expect(context.navigation.toggleRemoteControlWindow).toHaveBeenCalled();
 
-            const [topMatch] = getCommandPaletteMatches('主窗口置顶', context);
+            const [topMatch] = getCommandPaletteMatches('主視窗置頂', context);
             expect(topMatch.command.id).toBe('desktop-toggle-main-window-always-on-top');
             await topMatch.command.execute('', context);
             expect(context.navigation.toggleMainWindowAlwaysOnTop).toHaveBeenCalled();
@@ -972,7 +972,7 @@ describe('command palette registry', () => {
             const context = createContext();
             context.navigation.isWindowAlwaysOnTopSupported = false;
 
-            const matches = getCommandPaletteMatches('主窗口置顶', context);
+            const matches = getCommandPaletteMatches('主視窗置頂', context);
             expect(matches.map(match => match.command.id)).not.toContain('desktop-toggle-main-window-always-on-top');
         } finally {
             vi.unstubAllGlobals();
@@ -986,7 +986,7 @@ describe('command palette registry', () => {
 
         try {
             const context = createContext();
-            const [match] = getCommandPaletteMatches('歌词接口', context);
+            const [match] = getCommandPaletteMatches('歌詞介面', context);
             expect(match.command.id).toBe('desktop-toggle-lyric-api');
             await match.command.execute('', context);
             expect(setLyricApiEnabled).toHaveBeenCalledWith(true);
@@ -1000,7 +1000,7 @@ describe('command palette registry', () => {
         vi.stubGlobal('window', { electron: {} });
         try {
             const context = createContext();
-            const [match] = getCommandPaletteMatches('播放时阻止休眠', context);
+            const [match] = getCommandPaletteMatches('播放時阻止休眠', context);
             expect(match.command.id).toBe('desktop-toggle-prevent-display-sleep');
             await match.command.execute('', context);
             expect(context.settings.togglePreventDisplaySleepDuringPlayback).toHaveBeenCalled();
@@ -1013,11 +1013,11 @@ describe('command palette registry', () => {
         vi.stubGlobal('window', { electron: {} });
         try {
             const context = createContext();
-            const [toggle] = getCommandPaletteMatches('界面缩放', context);
+            const [toggle] = getCommandPaletteMatches('介面縮放', context);
             expect(toggle.command.id).toBe('ui-zoom-toggle');
             await toggle.command.execute('', context);
             expect(context.settings.toggleUiZoom).toHaveBeenCalled();
-            const [zoomOut] = getCommandPaletteMatches('缩小界面', context);
+            const [zoomOut] = getCommandPaletteMatches('縮小介面', context);
             expect(zoomOut.command.id).toBe('ui-zoom-out');
             await zoomOut.command.execute('', context);
             expect(context.settings.stepUiZoom).toHaveBeenCalledWith(-1);
@@ -1030,7 +1030,7 @@ describe('command palette registry', () => {
         vi.stubGlobal('window', { electron: {} });
         try {
             const context = createContext();
-            const [match] = getCommandPaletteMatches('后台节流', context);
+            const [match] = getCommandPaletteMatches('後臺節流', context);
             expect(match.command.id).toBe('desktop-toggle-background-throttling');
             await match.command.execute('', context);
             expect(context.settings.toggleBackgroundThrottling).toHaveBeenCalled();
@@ -1041,7 +1041,7 @@ describe('command palette registry', () => {
 
     it('toggles random visualizer mode for each song', () => {
         const context = createContext();
-        const [match] = getCommandPaletteMatches('每首歌随机动画');
+        const [match] = getCommandPaletteMatches('每首歌隨機動畫');
 
         expect(match.command.id).toBe('visualizer-toggle-random-per-song');
         match.command.execute('', context);
@@ -1050,7 +1050,7 @@ describe('command palette registry', () => {
 
     it('toggles the stepped glow radius', () => {
         const context = createContext();
-        const [match] = getCommandPaletteMatches('发光半径分档');
+        const [match] = getCommandPaletteMatches('發光半徑分檔');
 
         expect(match.command.id).toBe('visualizer-toggle-glow-blur-quantize');
         match.command.execute('', context);
@@ -1059,7 +1059,7 @@ describe('command palette registry', () => {
 });
 
 describe('filter-view stands in for the grids own search box', () => {
-    // 这条命令只有在有人「读键入」时才成立：它写的是注册方，不是自己的状态。
+    // 這條命令只有在有人「讀鍵入」時才成立：它寫的是註冊方，不是自己的狀態。
     const withFilter = (query = '') => {
         const setQuery = vi.fn();
         const context = createContext({
@@ -1125,8 +1125,8 @@ describe('filter-view stands in for the grids own search box', () => {
 });
 
 describe('the player surface gates the panel commands', () => {
-    // 面板长在播放页上；命令面板放开到全 app 之后，这些命令在首页没有可开的东西。
-    // 置灰而不是隐藏——它们在播放页始终存在，凭视图消失会让列表看起来在闪。
+    // 面板長在播放頁上；命令面板放開到全 app 之後，這些命令在首頁沒有可開的東西。
+    // 置灰而不是隱藏——它們在播放頁始終存在，憑檢視消失會讓列表看起來在閃。
     const PLAYER_SURFACE_COMMAND_IDS = [
         'panel-cover', 'panel-controls', 'panel-queue', 'panel-account',
         'panel-local', 'panel-navi', 'panel-onlineLyrics', 'playback-equalizer',
@@ -1154,7 +1154,7 @@ describe('the player surface gates the panel commands', () => {
     });
 
     it('keeps them listed when nobody states a scope', () => {
-        // 契约测试与固定命令选择器都在没有 app 的情况下问可用性，两者都要看到完整注册表。
+        // 契約測試與固定命令選擇器都在沒有 app 的情況下問可用性，兩者都要看到完整登入檔。
         const ids = COMMAND_PALETTE_COMMANDS
             .filter(command => command.isAvailable?.(undefined) ?? true)
             .map(command => command.id);
@@ -1163,14 +1163,14 @@ describe('the player surface gates the panel commands', () => {
 });
 
 describe('personal FM withdraws the queue commands', () => {
-    // 队列面板里的每个操作最终都会走普通 playSong 或改队列，而私人 FM 只在播放停留在 FM 路径上
-    // 才活着——所以 FM 播放期间这些命令整体下线，而不是让用户操作完才发现掉出了电台。
+    // 佇列面板裡的每個操作最終都會走普通 playSong 或改佇列，而私人 FM 只在播放停留在 FM 路徑上
+    // 才活著——所以 FM 播放期間這些命令整體下線，而不是讓使用者操作完才發現掉出了電臺。
     const QUEUE_COMMAND_IDS = ['queue', 'playback-shuffle', 'playback-clear-queue'];
 
     const queueOf = (length: number) => Array.from({ length }, (_, index) => (
         { id: index + 1, name: `Song ${index + 1}` } as unknown as SongResult
     ));
-    // 两首：只有一首时「打乱队列」本来就不出现。
+    // 兩首：只有一首時「打亂佇列」本來就不出現。
     const availableIds = (isFmMode: boolean, queue = queueOf(2)) => getAvailableCommandPaletteCommands(createContext({
         playback: { isFmMode, queue },
     })).map(command => command.id);
@@ -1184,7 +1184,7 @@ describe('personal FM withdraws the queue commands', () => {
         expect(availableIds(false, queueOf(0))).not.toContain('playback-shuffle');
         expect(availableIds(false, queueOf(1))).not.toContain('playback-shuffle');
         expect(availableIds(false, queueOf(2))).toContain('playback-shuffle');
-        // 没有 app 时（固定命令的选择器、契约测试）照旧列出来。
+        // 沒有 app 時（固定命令的選擇器、契約測試）照舊列出來。
         expect(COMMAND_PALETTE_COMMANDS.find(command => command.id === 'playback-shuffle')?.isAvailable?.(undefined)).toBe(true);
     });
 
@@ -1310,7 +1310,7 @@ describe('lattice focus command', () => {
 
 describe('lattice poster tint command', () => {
     it('opens the dedicated control surface and is searchable in Chinese', () => {
-        const [match] = getCommandPaletteMatches('海报叠色', createContext());
+        const [match] = getCommandPaletteMatches('海報疊色', createContext());
 
         expect(match.command.id).toBe('lattice-poster-tint');
         expect(match.command.requiresInput).toBe(true);

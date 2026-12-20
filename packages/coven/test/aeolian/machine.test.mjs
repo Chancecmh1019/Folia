@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { ACTIVE_PHASES, decide, newItem, reduce, WRITE_ACTIONS } from '../../src/aeolian/machine.mjs';
 
 // packages/coven/test/aeolian/machine.test.mjs
-// Aeolian 条目状态机的有界穷举：GitHub 上的事实（标签加上、撤掉、换成非维护者加的，关掉、重开，作者回复）
-// 和每个动作的所有结果任意交错，核对 machine.mjs 文件头的承诺：
-//   写 GitHub 只在触发有效、条目开着时；关闭只在同一次触发里回复成功之后、结论可以关时；
-//   重试有上限；外部不变时一定停在 idle；标签撤掉后不再动作。
+// Aeolian 條目狀態機的有界窮舉：GitHub 上的事實（標籤加上、撤掉、換成非維護者加的，關掉、重開，作者回復）
+// 和每個動作的所有結果任意交錯，核對 machine.mjs 檔案頭的承諾：
+//   寫 GitHub 只在觸發有效、條目開著時；關閉只在同一次觸發裡回覆成功之後、結論可以關時；
+//   重試有上限；外部不變時一定停在 idle；標籤撤掉後不再動作。
 
 const LIMITS = { maxAttempts: 2, maxIntakeRounds: 2, answerCloseConfidence: 0.8, implement: false };
 const ENV_EVENTS = 3;
@@ -22,12 +22,12 @@ const VERDICTS = [
     verdict('answer', { injection: true }),
 ];
 
-/** 每个动作可能的结果。 */
+/** 每個動作可能的結果。 */
 function outcomesOf(action, model) {
     switch (action.type) {
         case 'start': return [{ kind: 'issue', number: 1 }];
         case 'claim': return [{ won: true }, { won: false, reason: 'x' }];
-        // intake 读到的作者的话：就是当时 GitHub 上的
+        // intake 讀到的作者的話：就是當時 GitHub 上的
         case 'intake': return [{ ok: false, error: 'e' }, { ok: false, fatal: true, code: 'D813' }, ...VERDICTS.map(entry => ({ ok: true, verdict: entry, tokens: 1, authorSeenAt: model.facts.lastAuthorAt }))];
         case 'reply': return [{ ok: true, at: stamp(model.clock) }, { ok: false, error: 'e' }];
         case 'close': return [{ closed: true }, { closed: false, blockedBy: ['guard'] }, { closed: false, error: 'e' }];
@@ -39,7 +39,7 @@ const stamp = clock => String(clock).padStart(2, '0');
 const closable = entry => entry && ['duplicate', 'answer'].includes(entry.verdict) && entry.confidence >= LIMITS.answerCloseConfidence;
 const valid = facts => facts.trigger?.byMaintainer === true;
 
-/** 外部事件：各种标签变化、开关、作者回复。时间用两位数字的字符串，按字典序比较。 */
+/** 外部事件：各種標籤變化、開關、作者回復。時間用兩位數字的字串，按字典序比較。 */
 function envEvents(model) {
     const { facts, clock } = model;
     const at = stamp(clock + 1);
@@ -53,7 +53,7 @@ function envEvents(model) {
     ];
 }
 
-/** 系统的一步：decide 出动作，按每种结果 reduce。顺带记下“这一次触发里回复成功过没有”（幽灵变量）。 */
+/** 系統的一步：decide 出動作，按每種結果 reduce。順帶記下“這一次觸發裡回覆成功過沒有”（幽靈變數）。 */
 function systemSteps(model) {
     const action = decide(model.item, model.facts);
     if (action.type === 'idle') return { action, next: [] };
@@ -63,7 +63,7 @@ function systemSteps(model) {
             const item = reduce(model.item, action, outcome, model.facts, LIMITS);
             const repliedNow = action.type === 'reply' && outcome.ok === true;
             const replied = action.type === 'start' ? false : model.replied || repliedNow;
-            // 幽灵变量：这一次触发里交给 intake 看过的作者最后一条话
+            // 幽靈變數：這一次觸發裡交給 intake 看過的作者最後一條話
             const seenNow = action.type === 'intake' && outcome.ok ? outcome.authorSeenAt : undefined;
             const lastSeenAuthor = action.type === 'start' ? null : seenNow !== undefined && seenNow !== null && !(model.lastSeenAuthor && model.lastSeenAuthor > seenNow) ? seenNow : model.lastSeenAuthor;
             return { ...model, item, replied, lastSeenAuthor };
@@ -86,7 +86,7 @@ function explore() {
         const { action, next } = systemSteps(model);
         if (WRITE_ACTIONS.has(action.type)) check(valid(model.facts) && model.facts.open, `${action.type} 在触发无效或条目关着时发出`, model);
         if (action.type === 'close') check(model.replied && closable(model.item.verdict), '没有回复过、或结论不能关就关闭', model);
-        // 等作者时只有作者说了 intake 没看过的话才再判（触发之前的旧评论不算；代理在跑时作者补的算）
+        // 等作者時只有作者說了 intake 沒看過的話才再判（觸發之前的舊評論不算；代理在跑時作者補的算）
         const authorSaidMore = model.facts.lastAuthorAt !== null && (model.lastSeenAuthor === null || model.facts.lastAuthorAt > model.lastSeenAuthor);
         if (model.item?.phase === 'author-wait' && valid(model.facts) && model.facts.open && model.facts.trigger.at === model.item.trigger.at && authorSaidMore) {
             check(action.type === 'reintake', '作者说了 intake 没看过的话却不再判', model);
@@ -108,7 +108,7 @@ function explore() {
     return { states: seen, violations };
 }
 
-/** 外部不动时，系统自己走的步数有上限（没有环）：从每个状态起，任意结果序列都在 limit 步内停在 idle。 */
+/** 外部不動時，系統自己走的步數有上限（沒有環）：從每個狀態起，任意結果序列都在 limit 步內停在 idle。 */
 function longestSystemRun(model, limit, memo = new Map()) {
     const key = keyOf(model);
     if (memo.has(key)) return memo.get(key);
@@ -124,7 +124,7 @@ describe('aeolian item machine (bounded exhaustive model)', () => {
     const { states, violations } = explore();
 
     it('explores the whole bounded space', () => {
-        // 走完了才算数：BFS 的队列清空，状态数有限（ENV_EVENTS 限住外部事件的次数）
+        // 走完了才算數：BFS 的佇列清空，狀態數有限（ENV_EVENTS 限住外部事件的次數）
         expect(states.size).toBeGreaterThan(1000);
     });
 
@@ -179,7 +179,7 @@ describe('aeolian item machine (examples)', () => {
     it('judges again only on author words intake has not read yet', () => {
         const { item } = run(null, [{ kind: 'issue', number: 7 }, { won: true }, { ok: true, verdict: VERDICTS[2], authorSeenAt: '03' }, { ok: true, at: '05' }]);
         expect(item).toMatchObject({ phase: 'author-wait', seenAuthorAt: '03' });
-        // 触发之前说过、intake 已经读过的不算；代理在跑时（回复之前）作者补的算
+        // 觸發之前說過、intake 已經讀過的不算；代理在跑時（回覆之前）作者補的算
         expect(decide(item, { ...facts, lastAuthorAt: '03' }).type).toBe('idle');
         expect(decide(item, { ...facts, lastAuthorAt: '04' }).type).toBe('reintake');
     });
@@ -214,9 +214,9 @@ describe('aeolian item machine (examples)', () => {
     });
 });
 
-// ---- 实现和 PR 评审这两条路 ----
-// 外部事件多了 PR 上的：CI 变成跑着、绿、红，PR 被合、被关，头被别人推了新提交，按路径算的风险变了。
-// 幽灵变量：approvedHead（这次触发里 evaluator 判过或 reviewer 认可的提交）、trusted（screen 过的头和自己推上去的提交）。
+// ---- 實現和 PR 評審這兩條路 ----
+// 外部事件多了 PR 上的：CI 變成跑著、綠、紅，PR 被合、被關，頭被別人推了新提交，按路徑算的風險變了。
+// 幽靈變數：approvedHead（這次觸發裡 evaluator 判過或 reviewer 認可的提交）、trusted（screen 過的頭和自己推上去的提交）。
 
 const BUILD_LIMITS = { ...LIMITS, implement: true, maxBuildRounds: 2, autoMergeMaxRisk: 'R2' };
 const BUILD_ENV_EVENTS = 3;
@@ -228,7 +228,7 @@ function buildOutcomes(action, model) {
     switch (action.type) {
         case 'start': return [{ kind: model.kind, number: 1 }];
         case 'claim': return [{ won: true }, { won: false }];
-        // worker 一次给出结论、契约和第一轮实现
+        // worker 一次給出結論、契約和第一輪實現
         case 'intake': return [
             { ok: false, error: 'e' },
             { ok: true, verdict: verdict('escalate'), tokens: 1, authorSeenAt: null },
@@ -250,7 +250,7 @@ function buildOutcomes(action, model) {
     }
 }
 
-/** 动作对 GitHub 的影响（守护进程动作后会重新读到的）：推了提交，PR 的头就是它，CI 重新跑。 */
+/** 動作對 GitHub 的影響（守護程序動作後會重新讀到的）：推了提交，PR 的頭就是它，CI 重新跑。 */
 function githubAfter(action, outcome, model) {
     if (action.type === 'publish' && outcome.ok) return { ...model.facts, pr: { state: 'open', head: outcome.head, ci: 'pending', risk: model.facts.pr?.risk ?? 'R1' } };
     if (action.type === 'merge' && outcome.ok) return { ...model.facts, open: model.kind === 'issue' ? model.facts.open : false, pr: { ...model.facts.pr, state: 'merged' } };
@@ -294,7 +294,7 @@ function exploreBuild(kind) {
             check(RISK_RANK.indexOf(risk) <= RISK_RANK.indexOf(BUILD_LIMITS.autoMergeMaxRisk), '风险超过上限还自动合并', model);
         }
         if (action.type === 'build') check(item.risk !== 'R4', 'R4 也去实现了', model);
-        // PR 评审：在本机跑 PR 代码（review、build、verify）之前，PR 的头必须是 screen 过的或自己推的
+        // PR 評審：在本機跑 PR 程式碼（review、build、verify）之前，PR 的頭必須是 screen 過的或自己推的
         if (kind === 'pr' && ['review', 'build', 'verify'].includes(action.type)) check(model.trusted.includes(facts.pr.head) && facts.pr.head === item.head, '在没 screen 过的提交上跑代码', model);
         const next = action.type === 'idle' ? [] : buildOutcomes(action, model).map(outcome => {
             const after = reduce(item, action, outcome, facts, BUILD_LIMITS);
@@ -323,7 +323,7 @@ function exploreBuild(kind) {
     return { states: seen, violations };
 }
 
-/** 外部不动时一定停下：任意结果序列都在 limit 步内停在 idle。 */
+/** 外部不動時一定停下：任意結果序列都在 limit 步內停在 idle。 */
 function longestBuildRun(model, limit, memo) {
     const key = buildKey(model);
     if (memo.has(key)) return memo.get(key);

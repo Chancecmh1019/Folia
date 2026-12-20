@@ -7,7 +7,7 @@ import { O } from './options';
 import { useSyncServer } from './useSyncServer';
 
 // src/components/modal/settings/pages/integration/SyncServerRows.tsx
-// The sync server rows of the 连接与集成 page: the switch, the server's address and token under it,
+// The sync server rows of the 連線與整合 page: the switch, the server's address and token under it,
 // a row that says how the last action went beside the two syncs, and a last row with the file
 // export and import, the test and the save. The rows stay open while there is something unsaved,
 // so a switch just turned off can still be saved.

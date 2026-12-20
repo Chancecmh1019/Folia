@@ -8,8 +8,8 @@ import type { BravaisHomeChrome } from './useBravaisHomeChrome';
 import { useBravaisLayerRegistration } from './useBravaisLayerRegistration';
 
 // src/library/suites/bravais/BravaisHomeNotice.tsx
-// 首页里没有卡片可铺、只说一件事的墙：在线组一个音源都没启用（BravaisHomeNoSources）——墙面上说去「设置 → 音源」
-// 启用，缝里给那个入口（只桌面版有）。它仍是首页层（一级页签、搜索、app 入口照常在缝里），墙上的说明是
+// 首頁裡沒有卡片可鋪、只說一件事的牆：線上組一個音源都沒啟用（BravaisHomeNoSources）——牆面上說去「設定 → 音源」
+// 啟用，縫裡給那個入口（只桌面版有）。它仍是首頁層（一級頁籤、搜尋、app 入口照常在縫裡），牆上的說明是
 // BravaisWallHint 那种背景字。
 
 const NO_ITEMS: BravaisLayer['items'] = [];
@@ -23,7 +23,7 @@ const NoticeLayer: React.FC<{
     meta: string;
     hint: BravaisWallHint;
     entries?: BravaisHomeEntry[];
-    /** 在线组的二级切换要不要留在缝里（没有音源时不留）。 */
+    /** 線上組的二級切換要不要留在縫裡（沒有音源時不留）。 */
     onlineSections?: boolean;
 }> = ({ chrome, isInteractive, layerKey, meta, hint, entries, onlineSections = false }) => {
     const { t } = useTranslation();
@@ -73,7 +73,7 @@ const NoticeLayer: React.FC<{
 export const BravaisHomeNoSources: React.FC<{
     chrome: BravaisHomeChrome;
     isInteractive: boolean;
-    /** 首页层的身份（`home:<在线页>`）。 */
+    /** 首頁層的身份（`home:<線上頁>`）。 */
     layerKey: string;
     meta: string;
 }> = ({ chrome, isInteractive, layerKey, meta }) => {

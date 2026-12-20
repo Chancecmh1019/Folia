@@ -8,8 +8,8 @@ import { zipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { HifiErrorCode, HifiInstallProgress } from '../../../src/types/hifi';
 
-// 钉住 mpv 运行时安装：用 fflate 现做的 zip 走一遍下载、校验、解压、改名、探测、清旧版本和遗留文件，以及校验失败、
-// 取消、Windows 上改名重试、macOS 的 ditto。
+// 釘住 mpv 執行時安裝：用 fflate 現做的 zip 走一遍下載、校驗、解壓、改名、探測、清舊版本和遺留檔案，以及校驗失敗、
+// 取消、Windows 上改名重試、macOS 的 ditto。
 
 type ExecFileCallback = (error: Error | null, stdout?: string, stderr?: string) => void;
 type ExecFileFn = (file: string, args: string[], options: Record<string, unknown>, callback: ExecFileCallback) => void;
@@ -68,7 +68,7 @@ const {
 };
 
 const ASSET_URL = 'https://github.example.test/mpv-player/mpv/releases/download/v0.41.0/mpv-test-win.zip';
-// 随机字节压不小，zip 才会分成几十块下载。
+// 隨機位元組壓不小，zip 才會分成幾十塊下載。
 const MPV_EXE = new Uint8Array(randomBytes(200_000));
 const silent = { logInfo: () => { }, logWarn: () => { } };
 
@@ -76,7 +76,7 @@ const PROBE_OUTPUT = 'mpv v0.41.0-dev-g41f6a6450 Copyright © 2000-2025 mpv/MPla
 
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
-/** 等到 condition 成立（下载、写盘都是真的异步）。 */
+/** 等到 condition 成立（下載、寫盤都是真的非同步）。 */
 const until = async (condition: () => boolean) => {
     for (let index = 0; index < 200 && !condition(); index += 1) {
         await new Promise(resolve => setTimeout(resolve, 5));
@@ -84,12 +84,12 @@ const until = async (condition: () => boolean) => {
     expect(condition()).toBe(true);
 };
 
-/** 重试的退避（≤ 1 s）立刻到；2 s 的检查超时和 45 s 的响应超时照旧。 */
+/** 重試的退避（≤ 1 s）立刻到；2 s 的檢查超時和 45 s 的響應超時照舊。 */
 const fastRetrySetTimeout = (callback: () => void, ms: number) => setTimeout(callback, ms <= 1000 ? 0 : ms);
 
 /**
- * 假的 execFile：`--version` 时，文件真在磁盘上且 runs(file) 为真就印版本号，否则像起不来那样报错；
- * 别的命令（ditto、tar）交给 other。calls 记下每次调用。
+ * 假的 execFile：`--version` 時，檔案真在磁碟上且 runs(file) 為真就印版本號，否則像起不來那樣報錯；
+ * 別的命令（ditto、tar）交給 other。calls 記下每次呼叫。
  */
 const createProbeExec = ({ runs = () => true, other }: { runs?: (file: string) => boolean; other?: ExecFileFn } = {}) => {
     const calls: Array<{ file: string; args: string[] }> = [];
@@ -106,7 +106,7 @@ const createProbeExec = ({ runs = () => true, other }: { runs?: (file: string) =
     return { execFileFn, calls };
 };
 
-/** 真正的 mpv.exe 是解出来的那 200 000 字节；别的（手写的坏文件）一律起不来。 */
+/** 真正的 mpv.exe 是解出來的那 200 000 位元組；別的（手寫的壞檔案）一律起不來。 */
 const runsOnlyRealExe = (file: string) => file.endsWith('mpv.exe') && fs.statSync(file).size === MPV_EXE.byteLength;
 
 const windowsZip = (extra: Record<string, Uint8Array> = {}) => zipSync({
@@ -134,7 +134,7 @@ const windowsManifest = (zip: Uint8Array, overrides: Record<string, unknown> = {
 
 type StreamOptions = { chunkSize?: number; stallAfter?: number; onCancel?: () => void };
 
-/** 把 bytes 分成小块慢慢给；stallAfter 块之后就不再给，也不结束（模拟卡住的下载）。onCancel 在流被取消时调用。 */
+/** 把 bytes 分成小塊慢慢給；stallAfter 塊之後就不再給，也不結束（模擬卡住的下載）。onCancel 在流被取消時呼叫。 */
 const streamOf = (bytes: Uint8Array, { chunkSize = 8192, stallAfter = Infinity, onCancel }: StreamOptions = {}) => {
     let offset = 0;
     let served = 0;
@@ -168,7 +168,7 @@ const createFakeFetch = (bytes: Uint8Array, options: StreamOptions & { status?: 
     return { fetchFn, calls };
 };
 
-/** 按地址给不同响应的假 fetch：routes[url] 每次被请求时调用；没登记的地址当作连不上。 */
+/** 按地址給不同響應的假 fetch：routes[url] 每次被請求時呼叫；沒登記的地址當作連不上。 */
 const createRoutedFetch = (routes: Record<string, () => Response>) => {
     const calls: string[] = [];
     const fetchFn: FetchFn = async (url, init) => {
@@ -262,7 +262,7 @@ describe('createMpvRuntimeInstaller', () => {
         expect(result).toEqual({ ok: true, errorCode: null, version: '0.41.0', executablePath });
         expect(new Uint8Array(await fsp.readFile(executablePath))).toEqual(MPV_EXE);
         expect(await fsp.readFile(path.join(root, '0.41.0', 'doc', 'readme.txt'), 'utf8')).toBe('hello');
-        // 调试符号不解出来。
+        // 除錯符號不解出來。
         expect(fs.existsSync(path.join(root, '0.41.0', 'mpv.pdb'))).toBe(false);
         // .part、zip 和 .tmp 都不留。
         expect(await leftovers()).toEqual(['0.41.0']);
@@ -272,23 +272,23 @@ describe('createMpvRuntimeInstaller', () => {
         expect(fetch.calls[0].url).toBe(ASSET_URL);
         expect(fetch.calls[0].init.redirect).toBe('follow');
 
-        // 时钟不动时下载阶段只报开头和结尾两次，每个阶段都有收尾的一条。
+        // 時鐘不動時下載階段只報開頭和結尾兩次，每個階段都有收尾的一條。
         expect(progress.map(event => event.phase)).toEqual(['downloading', 'downloading', 'verifying', 'extracting', 'done']);
         expect(progress[0]).toEqual({ phase: 'downloading', version: '0.41.0', receivedBytes: 0, totalBytes: zip.byteLength, errorCode: null });
         expect(progress.at(-1)).toMatchObject({ receivedBytes: zip.byteLength, totalBytes: zip.byteLength });
 
-        // 再装一次：已经装好、探测得通，不再下载。
+        // 再裝一次：已經裝好、探測得通，不再下載。
         expect((await installer.install()).ok).toBe(true);
         expect(fetch.calls).toHaveLength(1);
     });
 
     it('inflates a large entry off the main thread and writes it intact', async () => {
-        // 512 KB 以上、压得动的条目，fflate 交给 worker 解。
+        // 512 KB 以上、壓得動的條目，fflate 交給 worker 解。
         const big = new Uint8Array(3 * 1024 * 1024).map((_, index) => index % 251);
         const zip = windowsZip({ 'big.dll': big });
         const { installer } = windowsInstaller(windowsManifest(zip), createFakeFetch(zip).fetchFn);
         expect((await installer.install()).ok).toBe(true);
-        // 逐字节 toEqual 比 3 MB 太慢，比哈希。
+        // 逐位元組 toEqual 比 3 MB 太慢，比雜湊。
         expect(sha256(await fsp.readFile(path.join(root, '0.41.0', 'big.dll')))).toBe(sha256(big));
     });
 
@@ -318,11 +318,11 @@ describe('createMpvRuntimeInstaller', () => {
         expect(result).toEqual({ ok: false, errorCode: 'INSTALL_FAILED', version: '0.41.0', executablePath: null });
         expect(progress.at(-1)).toMatchObject({ phase: 'error', errorCode: 'INSTALL_FAILED' });
         expect(await leftovers()).toEqual(['0.41.0']);
-        // mpv.exe 读不到版本时也问过旁边的 mpv.com。
+        // mpv.exe 讀不到版本時也問過旁邊的 mpv.com。
         expect(exec.calls.filter(call => call.args[0] === '--version').map(call => path.basename(call.file)))
             .toEqual(['mpv.exe', 'mpv.com']);
 
-        // 这次能跑了（比如杀毒扫完了）：不必重下。
+        // 這次能跑了（比如防毒掃完了）：不必重下。
         const fetch = createFakeFetch(zip);
         const again = windowsInstaller(windowsManifest(zip), fetch.fetchFn);
         expect((await again.installer.install()).ok).toBe(true);
@@ -341,7 +341,7 @@ describe('createMpvRuntimeInstaller', () => {
         await installer.install();
         const downloading = progress.filter(event => event.phase === 'downloading');
         const chunks = Math.ceil(zip.byteLength / 8192);
-        // 每块推进 50 ms，四块才报一次，再加开头和结尾。
+        // 每塊推進 50 ms，四塊才報一次，再加開頭和結尾。
         expect(downloading.length).toBeLessThanOrEqual(Math.ceil(chunks / 4) + 2);
         expect(downloading.length).toBeGreaterThan(2);
         const received = downloading.map(event => event.receivedBytes);
@@ -392,7 +392,7 @@ describe('createMpvRuntimeInstaller', () => {
         expect(fetch.calls).toEqual([ASSET_URL, MIRROR_URL]);
         expect(new Uint8Array(await fsp.readFile(path.join(root, '0.41.0', 'mpv.exe')))).toEqual(MPV_EXE);
         expect(await leftovers()).toEqual(['0.41.0']);
-        // 每个源开始时都从 0 报起。
+        // 每個源開始時都從 0 報起。
         expect(progress.filter(event => event.phase === 'downloading' && event.receivedBytes === 0)).toHaveLength(2);
     });
 
@@ -422,7 +422,7 @@ describe('createMpvRuntimeInstaller', () => {
         });
         expect((await installer.install()).ok).toBe(true);
         expect(fetch.calls).toEqual([ASSET_URL, MIRROR_URL]);
-        // 没有镜像时同一个卡住的源不设卡住的时限，等用户取消。
+        // 沒有映象時同一個卡住的源不設卡住的時限，等使用者取消。
         waits.length = 0;
         await fsp.rm(root, { recursive: true, force: true });
         const single = windowsInstaller(windowsManifest(zip), createFakeFetch(zip, { stallAfter: 2 }).fetchFn, {
@@ -444,7 +444,7 @@ describe('createMpvRuntimeInstaller', () => {
         let clock = 0;
         const logged: unknown[][] = [];
         const { installer } = windowsInstaller(mirrored(windowsManifest(zip)), fetch.fetchFn, {
-            // 第一个源每次看表都过去 1 s：8 KB/s，远低于换源的线。
+            // 第一個源每次看錶都過去 1 s：8 KB/s，遠低於換源的線。
             now: () => {
                 if (fetch.calls.length === 1) clock += 1000;
                 return clock;
@@ -478,7 +478,7 @@ describe('createMpvRuntimeInstaller', () => {
         const { installer, progress } = windowsInstaller(windowsManifest(zip), fetch.fetchFn);
         const pending = installer.install();
         const partPath = path.join(root, `${zipName}.part`);
-        // 两块都写进 .part 之后，下一次 read() 就挂在卡住的流上。
+        // 兩塊都寫進 .part 之後，下一次 read() 就掛在卡住的流上。
         await until(() => fs.existsSync(partPath) && fs.statSync(partPath).size === 2 * 8192);
         await new Promise(resolve => setTimeout(resolve, 5));
         void installer.cancel();
@@ -600,7 +600,7 @@ describe('createMpvRuntimeInstaller', () => {
             setTimeoutFn: fastRetrySetTimeout,
         });
         expect((await installer.install()).errorCode).toBe('INSTALL_FAILED');
-        // 100 + 200 + 400 + 800 + 1000 × 6 ≤ 8 s：一次加十次重试。
+        // 100 + 200 + 400 + 800 + 1000 × 6 ≤ 8 s：一次加十次重試。
         expect(attempts).toBe(11);
         expect(await leftovers()).toEqual([zipName]);
 
@@ -669,7 +669,7 @@ describe('createMpvRuntimeInstaller', () => {
         await installer.pruneLeftovers();
         expect(await leftovers()).toEqual(['0.41.0', 'notes', 'notes.txt']);
 
-        // 正在下载时清理：这次安装的 .part 不动。
+        // 正在下載時清理：這次安裝的 .part 不動。
         const pending = installer.install();
         const partPath = path.join(root, `${zipName}.part`);
         await until(() => fs.existsSync(partPath) && fs.statSync(partPath).size > 0);
@@ -701,7 +701,7 @@ describe('createMpvRuntimeInstaller', () => {
         expect((await installer.install()).ok).toBe(true);
         expect(await leftovers()).toEqual(['0.40.0', '0.41.0', 'notes']);
 
-        // 已经有更新的两个版本时，刚装的旧版本也不删。
+        // 已經有更新的兩個版本時，剛裝的舊版本也不刪。
         await fsp.rm(path.join(root, '0.41.0'), { recursive: true });
         for (const version of ['0.42.0', '0.43.0']) {
             await fsp.mkdir(path.join(root, version), { recursive: true });
@@ -774,7 +774,7 @@ describe('createMpvRuntimeInstaller', () => {
         const calls: Array<{ file: string; args: string[] }> = [];
         const execFileFn: ExecFileFn = (file, args, _options, callback) => {
             calls.push({ file, args });
-            // 假的 ditto 解出 mpv.tar.gz，假的 tar 解出不带执行位的 mpv.app，装好后的 mpv 答得上版本号。
+            // 假的 ditto 解出 mpv.tar.gz，假的 tar 解出不帶執行位的 mpv.app，裝好後的 mpv 答得上版本號。
             if (args[0] === '--version') {
                 callback(null, PROBE_OUTPUT, '');
                 return;
@@ -809,7 +809,7 @@ describe('createMpvRuntimeInstaller', () => {
             { file: executablePath, args: ['--version'] },
         ]);
         expect(result).toEqual({ ok: true, errorCode: null, version: '0.41.0', executablePath });
-        // Windows 的文件系统没有 unix 权限位，chmod 只能动只读位，读回来总是 0o666；只在别的系统上核对。
+        // Windows 的檔案系統沒有 unix 許可權位，chmod 只能動只讀位，讀回來總是 0o666；只在別的系統上核對。
         if (process.platform !== 'win32') expect(fs.statSync(executablePath).mode & 0o777).toBe(0o755);
         expect(fs.existsSync(path.join(root, '0.41.0', 'mpv.tar.gz'))).toBe(false);
         expect(await leftovers()).toEqual(['0.41.0']);

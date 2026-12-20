@@ -60,7 +60,7 @@ describe('collectLocalLyrics', () => {
         expect((await collectLocalLyrics('online')).entries).toHaveLength(1);
     });
 
-    // 第二轮中-4：导出的歌手专辑是曲库显示的那份（assignment），不按 titleOrigin 整首拿在线匹配的。
+    // 第二輪中-4：匯出的歌手專輯是曲庫顯示的那份（assignment），不按 titleOrigin 整首拿線上匹配的。
     it('names the artist and album the library shows, not the whole stored online match', async () => {
         localSongsMock.mockResolvedValue([song('filled', {
             matchedLyrics: lyrics('from online'),

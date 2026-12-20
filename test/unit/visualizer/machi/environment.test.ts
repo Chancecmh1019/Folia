@@ -13,8 +13,8 @@ import {
 } from '@/components/visualizer/machi/engine/environment';
 
 // test/unit/visualizer/machi/environment.test.ts
-// 町景的时间与天气：自动时间按本地时钟分白天、黄昏、夜；自动天气按 seed 确定、大致按权重分布；
-// 换天气时降水追得快、路面的湿和积雪追得慢；推出来的灯光标量白天、夜里各是该有的样子。
+// 町景的時間與天氣：自動時間按本地時鐘分白天、黃昏、夜；自動天氣按 seed 確定、大致按權重分佈；
+// 換天氣時降水追得快、路面的溼和積雪追得慢；推出來的燈游標量白天、夜裡各是該有的樣子。
 
 describe('daylight', () => {
     it('follows the local clock when automatic', () => {

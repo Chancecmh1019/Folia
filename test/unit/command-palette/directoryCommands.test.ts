@@ -4,8 +4,8 @@ import { COMMAND_PALETTE_COMMANDS, isCommandPaletteCommandEnabled } from '../../
 import type { CommandPaletteContext } from '../../../src/components/command-palette/types';
 
 // test/unit/command-palette/directoryCommands.test.ts
-// 首页目录的命令：只有 GridMap 注册了 directory surface 才出现，且只出现目录此刻提供的动作；
-// 执行时把动作与输入（新建歌单的名字）原样交给目录。
+// 首頁目錄的命令：只有 GridMap 註冊了 directory surface 才出現，且只出現目錄此刻提供的動作；
+// 執行時把動作與輸入（新建歌單的名字）原樣交給目錄。
 
 const surfaceState = (availableActions: LibraryDirectorySurfaceState['availableActions']): LibraryDirectorySurfaceState => ({
     directoryKey: 'home:local:folders',
@@ -28,7 +28,7 @@ describe('directory commands', () => {
     const directoryCommandIds = COMMAND_PALETTE_COMMANDS
         .filter(command => command.scope === 'directory-surface')
         .map(command => command.id);
-    // 只问目录命令（其余命令的 isAvailable 要完整的 context）；门控与面板列表用的是同一个判断。
+    // 只問目錄命令（其餘命令的 isAvailable 要完整的 context）；門控與面板列表用的是同一個判斷。
     const available = (context: CommandPaletteContext) => COMMAND_PALETTE_COMMANDS
         .filter(command => directoryCommandIds.includes(command.id) && isCommandPaletteCommandEnabled(command, context))
         .map(command => command.id);

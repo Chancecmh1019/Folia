@@ -1,7 +1,7 @@
 import { type Line } from '../../../types';
 
 // src/components/visualizer/claddagh/claddaghTimeline.ts
-// Claddagh 的字素时间轴：按视觉长度调整逐字时长、按时间插值出小数下标、整行偏移角与播放进度。
+// Claddagh 的字素時間軸：按視覺長度調整逐字時長、按時間插值出小數下標、整行偏移角與播放進度。
 
 /**
  * Checks if a character belongs to the CJK (Chinese, Japanese, Korean) block.

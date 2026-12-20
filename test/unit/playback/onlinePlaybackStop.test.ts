@@ -5,16 +5,16 @@ import { OnlineProviderError, type OnlineFailureCaseId } from '@/types/onlineMus
 // test/unit/playback/onlinePlaybackStop.test.ts — exercise the queue's error branch without a browser or network.
 
 const stateSetters = vi.hoisted(() => [] as Mock[]);
-// 按调用顺序在多次“渲染”（多次调用 controller()）之间保留 ref，和 React 一样。
+// 按呼叫順序在多次“渲染”（多次呼叫 controller()）之間保留 ref，和 React 一樣。
 const hookRefs = vi.hoisted(() => ({ list: [] as { current: unknown }[], index: 0 }));
-// state 同理按调用顺序保留：setter 写进去，下一次 controller() 读得到（确认替代版本要先「渲染」出弹窗状态）。
+// state 同理按呼叫順序保留：setter 寫進去，下一次 controller() 讀得到（確認替代版本要先「渲染」出彈窗狀態）。
 const hookStates = vi.hoisted(() => ({ list: [] as { value: unknown }[], index: 0 }));
 
 vi.mock('react', () => ({
     useCallback: (callback: unknown) => callback,
     useMemo: (factory: () => unknown) => factory(),
     useRef: (current: unknown) => (hookRefs.list[hookRefs.index++] ??= { current }),
-    // 记下每个 useState 的 setter：替代版本弹窗只能从这里观察到。
+    // 記下每個 useState 的 setter：替代版本彈窗只能從這裡觀察到。
     useState: (value: unknown) => {
         const slot = (hookStates.list[hookStates.index++] ??= { value });
         const setter = vi.fn((next: unknown) => {
@@ -34,7 +34,7 @@ vi.mock('@/stores/usePlaybackStore', async importOriginal => {
     return { ...actual, usePlaybackStore: Object.assign(
         (selector: (state: unknown) => unknown) => selector(actual.usePlaybackStore.getState()), actual.usePlaybackStore) };
 });
-// 控制器在失败那一刻经 getState() 读「无法播放时自动跳过」；用例按需改 audioSettings.autoSkipUnplayable。
+// 控制器在失敗那一刻經 getState() 讀「無法播放時自動跳過」；用例按需改 audioSettings.autoSkipUnplayable。
 const audioSettings = vi.hoisted(() => ({ audioQuality: 'high', loopMode: 'all', autoSkipUnplayable: false }));
 vi.mock('@/stores/useAudioSettingsStore', () => ({
     useAudioSettingsStore: Object.assign(
@@ -102,7 +102,7 @@ const loader = vi.mocked(loadOnlineSongAudioSource);
 const message = () => useStatusMessageStore.getState().message as StatusMessage | null;
 // The countdown's skip, as the timer would call it when the time is over.
 const countdownSkip = () => (vi.mocked(window.setTimeout).mock.calls.at(-1)![0] as () => void)();
-// react 被 mock 成不跑 effect：需要 Stage 接管订阅的用例显式执行这次登记的 effect；清理函数在 afterEach 里调用，订阅不漏到下一个用例。
+// react 被 mock 成不跑 effect：需要 Stage 接管訂閱的用例顯式執行這次登記的 effect；清理函式在 afterEach 裡呼叫，訂閱不漏到下一個用例。
 const effectCleanups: Array<() => void> = [];
 const runEffects = () => {
     for (const [effect] of vi.mocked(useEffect).mock.calls) {
@@ -502,7 +502,7 @@ describe('skip unplayable songs setting', () => {
         const queue = controller();
         await queue.playSong(longQueue[0], longQueue);
 
-        // 两次倒计时跳过（计数 1、2），第三首失败时次数已用尽：不再倒计时，照这个原因停下。
+        // 兩次倒計時跳過（計數 1、2），第三首失敗時次數已用盡：不再倒計時，照這個原因停下。
         for (let skipped = 1; skipped <= 2; skipped += 1) {
             countdownSkip();
             await vi.waitFor(() => expect(loader).toHaveBeenCalledTimes(skipped + 1));
@@ -516,7 +516,7 @@ describe('skip unplayable songs setting', () => {
         expect(usePlaybackStore.getState().playerState).toBe(PlayerState.IDLE);
     });
 
-    // 取消倒计时 = 这次不跳：和设置关闭时一样，照这个原因停下。
+    // 取消倒計時 = 這次不跳：和設定關閉時一樣，照這個原因停下。
     it('stops with the refusal when a play countdown is cancelled', async () => {
         audioSettings.autoSkipUnplayable = true;
         loader.mockResolvedValue(unavailable('purchase-required'));
@@ -676,7 +676,7 @@ describe('stale requests', () => {
         expect(queue.persistLastPlaybackCache).not.toHaveBeenCalled();
     });
 
-    // 落地之后等封面期间又点了一首：新请求只是开始、还没落地，这首歌仍要接上音源，否则新请求失败时会停在没有音源的半落地状态。
+    // 落地之後等封面期間又點了一首：新請求只是開始、還沒落地，這首歌仍要接上音源，否則新請求失敗時會停在沒有音源的半落地狀態。
     it('still gives a landed song its source when a newer request has only started', async () => {
         const cover = deferred<string | null>();
         const pendingNext = deferred<LoaderResult>();
@@ -745,7 +745,7 @@ describe('stale requests', () => {
 });
 
 describe('Stage takeover', () => {
-    // Stage 接管同一个 audio 元素时丢下还在加载的主播放请求（dropPlaysInFlight）：失败不暂停 Stage、不弹窗，成功不落进 Stage 上下文。
+    // Stage 接管同一個 audio 元素時丟下還在載入的主播放請求（dropPlaysInFlight）：失敗不暫停 Stage、不彈窗，成功不落進 Stage 上下文。
     const takeOver = () => {
         dropPlaysInFlight();
         usePlaybackStore.setState({ activePlaybackContext: 'stage', audioSrc: 'https://stage.example/a.mp3' });
@@ -945,7 +945,7 @@ describe('skipAfterPlaybackFailure', () => {
         expect(usePlaybackStore.getState().playerState).toBe(PlayerState.PLAYING);
     });
 
-    // 同一首歌重新点播后 key 没变、开始换了：旧失败既不暂停新播放，也不弹窗。
+    // 同一首歌重新點播後 key 沒變、開始換了：舊失敗既不暫停新播放，也不彈窗。
     it('does nothing for a failure from an earlier start of the song that is playing again', () => {
         const queue = controller();
         const failedStart = startOfAskedSong();
@@ -972,7 +972,7 @@ describe('skipAfterPlaybackFailure', () => {
     });
 });
 
-// 用户看得到的每次失败报告一次（Folium playback.failed 经 hostExtensionHooks.notifyPlaybackFailed）。
+// 使用者看得到的每次失敗報告一次（Folium playback.failed 經 hostExtensionHooks.notifyPlaybackFailed）。
 describe('reporting playback failures', () => {
     it('reports a failed pick once, for the requested song, after the loader gave up asking again', async () => {
         loader.mockImplementation(async (_song, _quality, _prefetched, options) => {
@@ -1017,7 +1017,7 @@ describe('reporting playback failures', () => {
         expect(notified).toHaveBeenCalledWith({ song: songs[1], reason: 'taken-down', phase: 'play', willAutoSkip: false });
     });
 
-    // 确认另一个版本后 playSong 抛出没被它接住的异常（这里是歌词状态读取）：界面提示「播放出错」，另一个版本同样报告一次。
+    // 確認另一個版本後 playSong 丟擲沒被它接住的異常（這裡是歌詞狀態讀取）：介面提示「播放出錯」，另一個版本同樣報告一次。
     it('reports a confirmed other version whose load throws', async () => {
         const replacement = makeSong('7');
         loader.mockResolvedValueOnce(unavailable('taken-down')).mockResolvedValueOnce({ kind: 'ok', audioSrc: 'https://cdn.example/7.mp3' });
@@ -1107,8 +1107,8 @@ describe('reporting playback failures', () => {
         expect(notified).not.toHaveBeenCalled();
     });
 
-    // 契约 playback.failed 的 phase 划分：play 只是点歌时拿不到音源；音源拿到之后播放器的媒体错误一律是 mid-playback，
-    // 刚点的歌还没出声就出错（CDN 403、解不了码）也一样。改了这条划分就得同时改契约、mods/README.md 和 api.md。
+    // 契約 playback.failed 的 phase 劃分：play 只是點歌時拿不到音源；音源拿到之後播放器的媒體錯誤一律是 mid-playback，
+    // 剛點的歌還沒出聲就出錯（CDN 403、解不了碼）也一樣。改了這條劃分就得同時改契約、mods/README.md 和 api.md。
     it('reports a media error on the first load of a picked song as mid-playback, not play', async () => {
         loader.mockResolvedValue({ kind: 'ok', audioSrc: 'https://cdn.example/2.mp3' });
         await controller().playSong(songs[1], songs);
@@ -1116,13 +1116,13 @@ describe('reporting playback failures', () => {
         const landed = usePlaybackStore.getState().currentSong;
         expect(landed).toMatchObject({ id: songs[1].id });
 
-        // 重新「渲染」：点的歌已落地，<audio> 第一次加载就出错。
+        // 重新「渲染」：點的歌已落地，<audio> 第一次載入就出錯。
         const queue = controller();
         const failedSongKey = getPlaybackSongKey(songs[1]);
-        // 在线源：刷新一次仍失败后带着媒体元素的原因进来（handleOnlineMediaFailure）。
+        // 線上源：重新整理一次仍失敗後帶著媒體元素的原因進來（handleOnlineMediaFailure）。
         queue.skipAfterPlaybackFailure(mediaFailureOf({ code: 4 }, 'bodian'), { failedSongKey, failedStart: startOfAskedSong() });
         expect(notified).toHaveBeenLastCalledWith({ song: landed, reason: 'audio-unplayable', phase: 'mid-playback', willAutoSkip: true });
-        // 本地、Navidrome、转码失败：不带原因的那条路径。
+        // 本地、Navidrome、轉碼失敗：不帶原因的那條路徑。
         queue.skipAfterPlaybackFailure();
         expect(notified).toHaveBeenLastCalledWith({ song: landed, reason: null, phase: 'mid-playback', willAutoSkip: true });
         expect(notified).toHaveBeenCalledTimes(2);

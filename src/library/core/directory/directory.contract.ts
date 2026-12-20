@@ -2,34 +2,34 @@ import type { LocalSong } from '../../../types';
 import type { LibraryMutationResult } from '../collection/mutations/mutations.contract';
 
 // src/library/core/directory/directory.contract.ts
-// 首页目录的契约：目录条目（任意 suite 展示的一张卡 / 一行的业务部分）、本地文件夹树节点、批量范围与批量动作。
-// 只有类型。条目里不放 ReactNode 之类的 UI 字段；网格需要随卡带回的原对象（rawCollection）由网格自己的
-// GridMapItem 扩展，不进契约。
+// 首頁目錄的契約：目錄條目（任意 suite 展示的一張卡 / 一行的業務部分）、本地資料夾樹節點、批次範圍與批次動作。
+// 只有型別。條目裡不放 ReactNode 之類的 UI 欄位；網格需要隨卡帶回的原物件（rawCollection）由網格自己的
+// GridMapItem 擴充套件，不進契約。
 
 /**
- * 目录里的一个条目（歌单、专辑、歌手、文件夹、电台……）。
- * `id` 在同一个目录（同一来源的同一 section）里唯一；隐藏、批选、焦点都按它认人。
+ * 目錄裡的一個條目（歌單、專輯、歌手、資料夾、電臺……）。
+ * `id` 在同一個目錄（同一來源的同一 section）裡唯一；隱藏、批選、焦點都按它認人。
  */
 export interface LibraryDirectoryItem {
     id: string | number;
     name: string;
-    /** 条目类型：playlist、album、artist、folder、cloud、radio、daily_recommendations、personal_fm…… */
+    /** 條目型別：playlist、album、artist、folder、cloud、radio、daily_recommendations、personal_fm…… */
     type?: string;
-    /** 本地真实文件夹的相对路径（目录树与批量范围按它匹配）；虚拟条目没有。 */
+    /** 本地真實資料夾的相對路徑（目錄樹與批次範圍按它匹配）；虛擬條目沒有。 */
     path?: string;
     description?: string;
     summary?: string;
     trackCount?: number;
-    /** 这个条目包含的歌曲 id（目前只有本地条目有），批量范围按它去重保序。 */
+    /** 這個條目包含的歌曲 id（目前只有本地條目有），批次範圍按它去重保序。 */
     trackIds?: string[];
     coverUrl?: string;
-    /** 不对应真实来源对象的条目：本地「全部歌曲」「我喜欢」、未知专辑 / 歌手、Navidrome 随机 / 收藏歌单。 */
+    /** 不對應真實來源物件的條目：本地「全部歌曲」「我喜歡」、未知專輯 / 歌手、Navidrome 隨機 / 收藏歌單。 */
     isVirtual?: boolean;
-    /** 显式声明能否隐藏；不给时按类型推断（见 core/directory/directoryVisibility 的 isHideableDirectoryItem）。 */
+    /** 顯式宣告能否隱藏；不給時按型別推斷（見 core/directory/directoryVisibility 的 isHideableDirectoryItem）。 */
     hideable?: boolean;
 }
 
-/** 本地文件夹树的一个节点（只含目录，不含曲目）。service 构建它，批量面板 / 目录树展示它。 */
+/** 本地資料夾樹的一個節點（只含目錄，不含曲目）。service 建置它，批次面板 / 目錄樹展示它。 */
 export interface LibraryDirectoryNode {
     id: string;
     name: string;
@@ -46,8 +46,8 @@ export interface LibraryDirectoryNode {
 export type LibraryDirectorySelectionType = 'folders' | 'albums' | 'artists';
 
 /**
- * 批量动作 id。隐藏不是批量动作（见 directoryVisibility 的产品语义）。
- * play / enqueue / create-playlist 每个批量 section 都有；其余只有本地文件夹有。
+ * 批次動作 id。隱藏不是批次動作（見 directoryVisibility 的產品語義）。
+ * play / enqueue / create-playlist 每個批次 section 都有；其餘只有本地資料夾有。
  */
 export type LibraryDirectoryBatchActionId =
     | 'play'
@@ -58,35 +58,35 @@ export type LibraryDirectoryBatchActionId =
     | 'remove-root'
     | 'clear-ignore';
 
-/** 批量范围：选中的条目（按目录顺序）与它们去重保序后的歌曲 id。 */
+/** 批次範圍：選中的條目（按目錄順序）與它們去重保序後的歌曲 id。 */
 export interface LibraryDirectoryBatchContext<TItem extends LibraryDirectoryItem = LibraryDirectoryItem> {
     items: TItem[];
     trackIds: string[];
 }
 
 /**
- * 批量动作进行中的那一个（同一时间只允许一个，见 core/directory/localDirectoryActions.service）。
- * rootPath：落在某个导入根上的动作（重扫根、移除根、恢复忽略目录）——面板只让那一行显示忙。
+ * 批次動作進行中的那一個（同一時間只允許一個，見 core/directory/localDirectoryActions.service）。
+ * rootPath：落在某個匯入根上的動作（重掃根、移除根、恢復忽略目錄）——面板只讓那一行顯示忙。
  */
 export interface LibraryDirectoryBatchPending {
     action: LibraryDirectoryBatchActionId;
     rootPath?: string;
 }
 
-/** 批量动作控制器的快照。 */
+/** 批次動作控制器的快照。 */
 export interface LibraryDirectoryBatchSnapshot {
     pending: LibraryDirectoryBatchPending | null;
 }
 
-/** 控制器动作的可选收尾：在 pending 期间、曲库刷新之后执行（本地文件夹视图在这里重读目录树）。 */
+/** 控制器動作的可選收尾：在 pending 期間、曲庫重新整理之後執行（本地資料夾檢視在這裡重讀目錄樹）。 */
 export interface LibraryDirectoryBatchRunOptions {
     after?: () => Promise<void> | void;
 }
 
 /**
- * 本地目录的批量动作控制器（实现在 core/directory/localDirectoryActions.service，宿主装配端口后创建，
- * 经首页 surface 交给 suite）。所有动作返回 LibraryMutationResult：进行中再提交返回 busy，
- * 范围里没有歌返回 unsupported，抛错返回 failed；做成的动作之后都会刷新曲库。
+ * 本地目錄的批次動作控制器（實現在 core/directory/localDirectoryActions.service，宿主裝配埠後建立，
+ * 經首頁 surface 交給 suite）。所有動作返回 LibraryMutationResult：進行中再提交返回 busy，
+ * 範圍裡沒有歌返回 unsupported，拋錯返回 failed；做成的動作之後都會刷新曲庫。
  */
 export interface LibraryDirectoryBatchController {
     getSnapshot(): LibraryDirectoryBatchSnapshot;
@@ -94,7 +94,7 @@ export interface LibraryDirectoryBatchController {
     play(context: LibraryDirectoryBatchContext): Promise<LibraryMutationResult>;
     enqueue(context: LibraryDirectoryBatchContext): Promise<LibraryMutationResult>;
     createPlaylist(name: string, context: LibraryDirectoryBatchContext): Promise<LibraryMutationResult>;
-    /** 文件夹删除的路径规则见实现（「全部歌曲」不按文件夹删；整个文件夹都选中才删文件夹）。 */
+    /** 資料夾刪除的路徑規則見實現（「全部歌曲」不按資料夾刪；整個資料夾都選中才刪資料夾）。 */
     remove(context: LibraryDirectoryBatchContext, options?: LibraryDirectoryBatchRunOptions): Promise<LibraryMutationResult>;
     clearIgnore(folderPath: string, options?: LibraryDirectoryBatchRunOptions): Promise<LibraryMutationResult>;
     rescanRoot(rootPath: string, options?: LibraryDirectoryBatchRunOptions): Promise<LibraryMutationResult>;
@@ -102,11 +102,11 @@ export interface LibraryDirectoryBatchController {
 }
 
 /**
- * 批量动作的副作用端口（宿主装配，见 library/app/createLibraryDirectoryBatchPort）：播放 / 入队怎么建队列、
- * 本地曲库服务怎么调，都在宿主一侧；core 只决定调哪些、按什么顺序。
+ * 批次動作的副作用埠（宿主裝配，見 library/app/createLibraryDirectoryBatchPort）：播放 / 入隊怎麼建佇列、
+ * 本地曲庫服務怎麼調，都在宿主一側；core 只決定調哪些、按什麼順序。
  */
 export interface LibraryDirectoryBatchPort {
-    /** 宿主此刻的本地曲库（批量范围的歌曲 id 按它解析；文件夹删除的路径规则读 folderName）。 */
+    /** 宿主此刻的本地曲庫（批次範圍的歌曲 id 按它解析；資料夾刪除的路徑規則讀 folderName）。 */
     getLocalSongs(): readonly LocalSong[];
     playLocalSongs(songs: LocalSong[]): Promise<void> | void;
     enqueueLocalSongs(songs: LocalSong[]): Promise<void> | void;
@@ -116,55 +116,55 @@ export interface LibraryDirectoryBatchPort {
     clearFolderIgnore(folderPath: string): Promise<void> | void;
     resyncFolder(rootPath: string): Promise<void> | void;
     removeImportedRoot(rootPath: string): Promise<void> | void;
-    /** 重新读取本地曲库（歌曲、歌单）。 */
+    /** 重新讀取本地曲庫（歌曲、歌單）。 */
     refreshLibrary(): Promise<void> | void;
 }
 
 /**
- * 一个目录 section 的批量配置（首页视图装配）：section 类型、文件夹树、动作控制器。
- * 能用哪些动作由 core/directory/directoryBatch 的 resolveDirectoryBatchActions 按 section 类型给出。
+ * 一個目錄 section 的批次配置（首頁檢視裝配）：section 型別、資料夾樹、動作控制器。
+ * 能用哪些動作由 core/directory/directoryBatch 的 resolveDirectoryBatchActions 按 section 型別給出。
  */
 export interface LibraryDirectoryBatchConfig {
     selectionType: LibraryDirectorySelectionType;
     directoryTrees?: LibraryDirectoryNode[];
     controller: LibraryDirectoryBatchController;
-    /** 动作做成之后、仍在 pending 期间，视图要补的事（本地文件夹：删除、恢复忽略后重读目录树）。 */
+    /** 動作做成之後、仍在 pending 期間，檢視要補的事（本地資料夾：刪除、恢復忽略後重讀目錄樹）。 */
     afterAction?: (action: LibraryDirectoryBatchActionId) => Promise<void> | void;
 }
 
-/** 目录树上一个节点相对当前（已筛选）条目的选中状态。 */
+/** 目錄樹上一個節點相對當前（已篩選）條目的選中狀態。 */
 export interface LibraryDirectoryNodeSelection {
-    /** 这个节点及其子孙对应的条目。 */
+    /** 這個節點及其子孫對應的條目。 */
     itemIds: string[];
-    /** 正好是这个节点本身的条目。 */
+    /** 正好是這個節點本身的條目。 */
     directItemIds: string[];
     selectedCount: number;
     state: 'none' | 'partial' | 'direct' | 'all';
 }
 
-/** 点一次节点复选框后要变成的选择：全部取消、只选本层、选整棵子树。 */
+/** 點一次節點核取方塊後要變成的選擇：全部取消、只選本層、選整棵子樹。 */
 export type LibraryDirectoryNodeSelectionTarget = 'none' | 'direct' | 'all';
 
 /**
- * 隐藏项的作用域：在线按 provider 分（`online:${providerId}`），本地曲库一个、Navidrome 一个；
- * `default` 是没声明作用域的目录的兜底。同一个 id 在不同作用域互不影响。
+ * 隱藏項的作用域：線上按 provider 分（`online:${providerId}`），本地曲庫一個、Navidrome 一個；
+ * `default` 是沒宣告作用域的目錄的兜底。同一個 id 在不同作用域互不影響。
  */
 export type LibraryHiddenScope = `online:${string}` | 'local' | 'navidrome' | 'default';
 
 /**
- * 隐藏表：作用域 → 隐藏的条目 id（按隐藏的先后）。就是 localStorage `hidden_grid_playlists` 里存的格式；
- * 取消隐藏后作用域留一个空数组。
+ * 隱藏表：作用域 → 隱藏的條目 id（按隱藏的先後）。就是 localStorage `hidden_grid_playlists` 裡存的格式；
+ * 取消隱藏後作用域留一個空陣列。
  */
 export type LibraryHiddenCollections = Record<string, string[]>;
 
 /**
- * 目录的隐藏视图：browse 只显示未隐藏的（浏览、筛选、批量都在这之上）；manage 显示全部并标出隐藏的；
- * manage-hidden-only 只显示隐藏的。后两个是「管理隐藏」（网格里是 GridMap 的隐藏编辑模式）。
+ * 目錄的隱藏檢視：browse 只顯示未隱藏的（瀏覽、篩選、批次都在這之上）；manage 顯示全部並標出隱藏的；
+ * manage-hidden-only 只顯示隱藏的。後兩個是「管理隱藏」（網格里是 GridMap 的隱藏編輯模式）。
  */
 export type LibraryDirectoryVisibilityMode = 'browse' | 'manage' | 'manage-hidden-only';
 
 /**
- * 首页上的一个目录：来源 + section。key 由 core/directory/directorySession 的 directoryKey 算出
+ * 首頁上的一個目錄：來源 + section。key 由 core/directory/directorySession 的 directoryKey 算出
  * （`home:local:folders`、`home:online:${providerId}:playlists`、`home:navidrome:${section}`）。
  */
 export type LibraryDirectoryRef =
@@ -173,9 +173,9 @@ export type LibraryDirectoryRef =
     | { source: 'navidrome'; section: string };
 
 /**
- * 目录的浏览会话（core/directory/useLibraryDirectorySessionStore）：筛选词、批选、隐藏视图。按目录 key 分开，
- * 跨 suite 共用（网格的 GridMap、以后的 TUI 目录读写同一份）。
- * selectedIds 是稳定的条目 id（不是下标），按选中的先后存；批量范围按目录顺序重排，不按点击顺序。
+ * 目錄的瀏覽會話（core/directory/useLibraryDirectorySessionStore）：篩選詞、批選、隱藏檢視。按目錄 key 分開，
+ * 跨 suite 共用（網格的 GridMap、以後的 TUI 目錄讀寫同一份）。
+ * selectedIds 是穩定的條目 id（不是下標），按選中的先後存；批次範圍按目錄順序重排，不按點選順序。
  */
 export interface LibraryDirectorySession {
     query: string;
@@ -183,30 +183,30 @@ export interface LibraryDirectorySession {
     visibilityMode: LibraryDirectoryVisibilityMode;
 }
 
-/** 批量范围的推导结果：可见（去隐藏）→ 筛选 → 选中（见 core/directory/directoryBatch 的 resolveDirectoryBatchScope）。 */
+/** 批次範圍的推導結果：可見（去隱藏）→ 篩選 → 選中（見 core/directory/directoryBatch 的 resolveDirectoryBatchScope）。 */
 export interface LibraryDirectoryBatchScope<TItem extends LibraryDirectoryItem = LibraryDirectoryItem> {
-    /** 隐藏视图过滤之后的条目。 */
+    /** 隱藏檢視過濾之後的條目。 */
     visibleItems: TItem[];
-    /** 再按筛选词过滤之后的条目（界面上显示的那些）。 */
+    /** 再按篩選詞過濾之後的條目（介面上顯示的那些）。 */
     displayItems: TItem[];
-    /** displayItems 里被选中的条目（目录顺序）与它们去重保序的歌。 */
+    /** displayItems 裡被選中的條目（目錄順序）與它們去重保序的歌。 */
     context: LibraryDirectoryBatchContext<TItem>;
 }
 
-/** 批量能力（面板按钮与命令面板同源）：section 支持的动作、此刻能不能对选中的歌动手。 */
+/** 批次能力（面板按鈕與命令面板同源）：section 支援的動作、此刻能不能對選中的歌動手。 */
 export interface LibraryDirectoryBatchCapabilities {
     actions: LibraryDirectoryBatchActionId[];
     pending: LibraryDirectoryBatchPending | null;
-    /** 选中范围里有歌、且没有动作在进行：播放、入队、新建歌单、删除可用。 */
+    /** 選中範圍裡有歌、且沒有動作在進行：播放、入隊、新建歌單、刪除可用。 */
     canUseTracks: boolean;
 }
 
 /**
- * 目录交给命令面板的动作（directory surface）。批量动作作用于选中范围；select-all 选中筛选出的全部条目
- * （网格里会先打开批量面板）；remove-selection 只请求删除（网格里打开确认框，TUI 里是行内确认）；manage-hidden
- * 切换「管理隐藏」视图。后四个作用于目录里「当前焦点」那一项，只有有焦点概念的目录发布（TUI 的目录列表；网格的
- * GridMap 用卡片上的按钮与批量面板目录树上的按钮做这些）：toggle-hidden 隐藏 / 取消隐藏焦点条目；rescan-root、
- * remove-root 作用于焦点那个导入根（remove-root 先确认）；clear-ignore 恢复焦点那个被忽略的文件夹。
+ * 目錄交給命令面板的動作（directory surface）。批次動作作用於選中範圍；select-all 選中篩選出的全部條目
+ * （網格里會先開啟批次面板）；remove-selection 只請求刪除（網格里開啟確認框，TUI 裡是行內確認）；manage-hidden
+ * 切換「管理隱藏」檢視。後四個作用於目錄裡「當前焦點」那一項，只有有焦點概念的目錄釋出（TUI 的目錄列表；網格的
+ * GridMap 用卡片上的按鈕與批次面板目錄樹上的按鈕做這些）：toggle-hidden 隱藏 / 取消隱藏焦點條目；rescan-root、
+ * remove-root 作用於焦點那個匯入根（remove-root 先確認）；clear-ignore 恢復焦點那個被忽略的資料夾。
  */
 export type LibraryDirectorySurfaceActionId =
     | 'play-selection'
@@ -221,20 +221,20 @@ export type LibraryDirectorySurfaceActionId =
     | 'remove-root'
     | 'clear-ignore';
 
-/** 目录里当前焦点那一项能做的事（只有有焦点概念的目录给出）。 */
+/** 目錄裡當前焦點那一項能做的事（只有有焦點概念的目錄給出）。 */
 export interface LibraryDirectoryFocusedTarget {
-    /** 焦点条目可以隐藏（歌单类）。 */
+    /** 焦點條目可以隱藏（歌單類）。 */
     hideable?: boolean;
-    /** 焦点是一个导入根（目录树的根节点）：它的根路径。 */
+    /** 焦點是一個匯入根（目錄樹的根節點）：它的根路徑。 */
     rootPath?: string;
-    /** 焦点是一个被忽略的文件夹：它的路径。 */
+    /** 焦點是一個被忽略的資料夾：它的路徑。 */
     ignoredPath?: string;
 }
 
-/** 命令面板问目录的状态；每次现读，不缓存。 */
+/** 命令面板問目錄的狀態；每次現讀，不快取。 */
 export interface LibraryDirectorySurfaceState {
     directoryKey: string;
-    /** 此刻可用的动作（core/directory/directorySurface 的 resolveDirectorySurfaceActions，与面板按钮同源）。 */
+    /** 此刻可用的動作（core/directory/directorySurface 的 resolveDirectorySurfaceActions，與面板按鈕同源）。 */
     availableActions: readonly LibraryDirectorySurfaceActionId[];
     displayItemCount: number;
     selectedItemCount: number;
@@ -242,7 +242,7 @@ export interface LibraryDirectorySurfaceState {
     visibilityMode: LibraryDirectoryVisibilityMode;
 }
 
-/** 正在交互的目录发布给命令面板的句柄。run 返回动作是否被接下（create-playlist 没有名字时为 false）。 */
+/** 正在互動的目錄釋出給命令面板的控制程式碼。run 返回動作是否被接下（create-playlist 沒有名字時為 false）。 */
 export interface LibraryDirectorySurfaceHandle {
     getState(): LibraryDirectorySurfaceState;
     run(action: LibraryDirectorySurfaceActionId, input?: string): boolean;

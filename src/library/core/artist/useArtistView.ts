@@ -26,11 +26,11 @@ import { applyLocalArtistAlbumCoverOverrides } from '../collection/cover/localCo
 import { useLocalCollectionCoverUrls } from '../collection/cover/useLocalCollectionCoverUrls';
 
 // src/library/core/artist/useArtistView.ts
-// 歌手页的视图与语义动作（P4.2），网格与 TUI 共用：筛选词读写浏览会话（换 suite 不丢），专辑按筛选只看名字，
-// 热门歌曲的可播放 / 可入队集合，能力（core/artist/artistSurface 的纯规则）与「声明 ∩ 能力」，以及播放 / 入队 /
-// 范围 / 重新加载 / 续页 / 编辑 / 打开专辑这些动作和命令面板 surface 的 getState / run。
-// 快照由 suite 自己订阅后交进来（网格拖拽时会暂存后台分页，这里只读它给的那一份）。回调保持稳定，执行时读最新的值。
-// 本地歌手的专辑设了自定义封面的（core/collection/cover），albums 带的是那张封面（与首页、专辑页同一张）。
+// 歌手頁的檢視與語義動作（P4.2），網格與 TUI 共用：篩選詞讀寫瀏覽會話（換 suite 不丟），專輯按篩選只看名字，
+// 熱門歌曲的可播放 / 可入隊集合，能力（core/artist/artistSurface 的純規則）與「宣告 ∩ 能力」，以及播放 / 入隊 /
+// 範圍 / 重新載入 / 續頁 / 編輯 / 開啟專輯這些動作和命令面板 surface 的 getState / run。
+// 快照由 suite 自己訂閱後交進來（網格拖拽時會暫存後臺分頁，這裡只讀它給的那一份）。回撥保持穩定，執行時讀最新的值。
+// 本地歌手的專輯設了自定義封面的（core/collection/cover），albums 帶的是那張封面（與首頁、專輯頁同一張）。
 
 const EMPTY_SONGS: SongResult[] = [];
 const EMPTY_ALBUMS: LibraryArtistAlbum[] = [];
@@ -43,9 +43,9 @@ type UseArtistViewParams = {
     declaredActions: LibraryDeclaredActions;
     onEditEntity?: (entityId: string) => void;
     onOpenAlbum?: (albumId: number | string, album?: LibraryCatalogLinkHint, track?: SongResult) => void;
-    /** 宿主压入一层集合（「全部歌曲」）；没给时 open-all-songs 不出现。 */
+    /** 宿主壓入一層集合（「全部歌曲」）；沒給時 open-all-songs 不出現。 */
     onOpenCollection?: (collection: LibraryCollectionDescriptor) => void;
-    /** 「加入热门歌曲」的结果提示（应用的全局提示通道）。 */
+    /** 「加入熱門歌曲」的結果提示（應用的全域性提示通道）。 */
     setStatus: (message: StatusMessage) => void;
 };
 
@@ -69,14 +69,14 @@ export const useArtistView = ({
 
     const topSongs = snapshot?.topSongs ?? EMPTY_SONGS;
     const snapshotAlbums = snapshot?.albums ?? EMPTY_ALBUMS;
-    // 自定义封面盖在资源派生出来的自动封面上：资源不必为换封面重新派生，所有 suite 的歌手页都经这里拿专辑。
+    // 自定義封面蓋在資源派生出來的自動封面上：資源不必為換封面重新派生，所有 suite 的歌手頁都經這裡拿專輯。
     const coverOverrides = useLocalCollectionCoverUrls();
     const isLocalArtist = collection.source === 'local';
     const albums = useMemo(
         () => (isLocalArtist ? applyLocalArtistAlbumCoverOverrides(snapshotAlbums, coverOverrides) as LibraryArtistAlbum[] : snapshotAlbums),
         [coverOverrides, isLocalArtist, snapshotAlbums],
     );
-    // 不可播放的热门歌曲不进队列（与歌单 / 专辑页一致）；入队还要按播放键去重。
+    // 不可播放的熱門歌曲不進佇列（與歌單 / 專輯頁一致）；入隊還要按播放鍵去重。
     const playableTopSongs = useMemo(() => topSongs.filter(song => !isSongUnavailable(song)), [topSongs]);
     const queueableTopSongs = useMemo(() => selectQueueableTopSongs(topSongs), [topSongs]);
     const shownAlbums = useMemo(() => filterArtistAlbums(albums, deferredQuery), [albums, deferredQuery]);
@@ -94,7 +94,7 @@ export const useArtistView = ({
             playableTopSongCount: playableTopSongs.length,
             queueableTopSongCount: queueableTopSongs.length,
         });
-        // 宿主不给压栈的口子时（直接挂组件、单测）没有「全部歌曲」可去。
+        // 宿主不給壓棧的口子時（直接掛元件、單測）沒有「全部歌曲」可去。
         return canOpenCollection
             ? resolved
             : { ...resolved, 'open-all-songs': { supported: false, enabled: false, pending: false, reason: 'unsupported' } };
@@ -109,20 +109,20 @@ export const useArtistView = ({
     latest.current = { collection, snapshot, resource, playback, playableTopSongs, topSongs, entityId, onEditEntity, onOpenAlbum, onOpenCollection, setStatus, t, linkSource };
 
     const actions = useMemo(() => ({
-        /** 播放这首，以可播放的热门歌曲为队列。 */
+        /** 播放這首，以可播放的熱門歌曲為佇列。 */
         playSong: (song: SongResult) => latest.current.playback.playTrack(song, latest.current.playableTopSongs),
         enqueueSong: (song: SongResult) => latest.current.playback.enqueueTrack(song),
-        /** 从第一首起播放全部可播放的热门歌曲。 */
+        /** 從第一首起播放全部可播放的熱門歌曲。 */
         playScope: () => {
             const songs = latest.current.playableTopSongs;
             if (songs.length > 0) latest.current.playback.playAll(songs);
         },
-        /** 随机播放可播放的热门歌曲：打乱后成为队列（宿主负责打乱）。 */
+        /** 隨機播放可播放的熱門歌曲：打亂後成為佇列（宿主負責打亂）。 */
         shuffleScope: () => {
             const songs = latest.current.playableTopSongs;
             if (songs.length > 0) latest.current.playback.playAll(songs, { shuffle: true });
         },
-        /** 静默整批入队热门歌曲，歌手页自己报队列实际收下的条数；返回那个条数。 */
+        /** 靜默整批入隊熱門歌曲，歌手頁自己報佇列實際收下的條數；返回那個條數。 */
         enqueueScope: (): number => addArtistTopSongsToQueue({
             songs: latest.current.topSongs,
             addAllToQueue: latest.current.playback.enqueueAll,
@@ -135,12 +135,12 @@ export const useArtistView = ({
             const { entityId: id, onEditEntity: edit } = latest.current;
             if (id && edit) edit(id);
         },
-        /** 打开一张专辑：链接提示带上歌手页的来源与 provider（artistAlbumLink，与网格专辑卡带的同一份）。 */
+        /** 開啟一張專輯：連結提示帶上歌手頁的來源與 provider（artistAlbumLink，與網格專輯卡帶的同一份）。 */
         openAlbum: (album: LibraryArtistAlbum) => {
             const link = artistAlbumLink(album, latest.current.linkSource);
             latest.current.onOpenAlbum?.(link.id, link);
         },
-        /** 打开这位歌手的「全部歌曲」（在线集合，宿主压栈）；详情没到或不是在线歌手时什么都不做。 */
+        /** 開啟這位歌手的「全部歌曲」（線上集合，宿主壓棧）；詳情沒到或不是線上歌手時什麼都不做。 */
         openAllSongs: () => {
             const { collection: current, snapshot: shot, onOpenCollection: open, t: translate } = latest.current;
             if (!open || shot?.status !== 'ready' || !shot.detail) return;
@@ -160,7 +160,7 @@ export const useArtistView = ({
         shownAlbumCount: shownAlbums.length,
         isFilterActive,
     });
-    /** 命令面板执行一个动作：不在此刻可用的动作里就拒绝（固定位、过期的面板都可能走到这里）。 */
+    /** 命令面板執行一個動作：不在此刻可用的動作裡就拒絕（固定位、過期的面板都可能走到這裡）。 */
     const runSurface = (action: LibraryArtistSurfaceActionId): boolean => {
         if (!surfaceState().availableActions.includes(action)) return false;
         switch (action) {

@@ -7,8 +7,8 @@ import type { ProbeDefinition } from './definition';
 
 const QUEUE = ['Alpha Song', 'Bravo Song', 'Charlie Song', 'Delta Song'];
 /**
- * 刻意模拟 playSong 的异步：真实应用里点箭头后 currentSong/trackKey 要晚几帧才更新。
- * 没有这段延迟，「点击后闪一下旧曲名」这个 bug 根本复现不出来。
+ * 刻意模擬 playSong 的非同步：真實應用裡點箭頭後 currentSong/trackKey 要晚幾幀才更新。
+ * 沒有這段延遲，「點選後閃一下舊曲名」這個 bug 根本復現不出來。
  */
 const SWITCH_LATENCY_MS = 260;
 

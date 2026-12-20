@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 // A track's drum separation stopped part way (its picture left: `claimStemTrack('beatFx', null)`) and carried
 // on later through `loadTrackDrumHits` (analysis service plan, 2b): the hits kept play at once, only
 // the segments not yet separated run, and what is stored is the same bits as a run straight through -
-// also when another claimant (分轨调音台) kept the run going meanwhile and the drums came back to it.
+// also when another claimant (分軌調音臺) kept the run going meanwhile and the drums came back to it.
 // The model, the decode and the resampler are stand-ins; the segments, the band stream, the energy and
 // the resume state are the real ones.
 
@@ -190,7 +190,7 @@ describe('a drum separation stopped and carried on', () => {
         expect(await loadTrackDrumHits('alone', bytes)).not.toBeNull();
         const segments = calls;
 
-        // 分轨调音台 reads the voice on the same run, and holds it on segment 12 until the drums are asked for again.
+        // 分軌調音臺 reads the voice on the same run, and holds it on segment 12 until the drums are asked for again.
         let back: () => void = () => undefined;
         const comeBack = new Promise<void>((resolve) => { back = resolve; });
         let mixSegments = 0;
@@ -217,7 +217,7 @@ describe('a drum separation stopped and carried on', () => {
         claimStemTrack('stemMixer', 'shared');
         const first = loadTrackDrumHits('shared', bytes);
         const mixed = runTrackStems('shared', bytes, mix);
-        // 智能动感模式 left on segment 10: its drums stop and keep where they were; the mix carries on.
+        // 智慧動感模式 left on segment 10: its drums stop and keep where they were; the mix carries on.
         expect(await first).toBeNull();
         expect(store.has(`${DRUM_HITS_PREFIX}shared`)).toBe(false);
 

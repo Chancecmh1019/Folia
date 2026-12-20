@@ -3,12 +3,12 @@ import type { LyricStaffDecision } from './types';
 import type { StaffCreditBlock } from './staffCredits';
 
 // src/utils/lyrics/staffCreditsDecision.ts
-// 前奏时间预算：这段前奏放不放得下整块署名。放得下就显示，放不下就整块隐藏，没有中间态。
+// 前奏時間預算：這段前奏放不放得下整塊署名。放得下就顯示，放不下就整塊隱藏，沒有中間態。
 
-// 最后一条署名与第一句歌词之间留出的缓冲，避免贴脸切换。
+// 最後一條署名與第一句歌詞之間留出的緩衝，避免貼臉切換。
 export const TAIL_MARGIN_SECONDS = 1;
 
-// 原始时间戳过密时才重排；作者本来就排得开的块保持原样。
+// 原始時間戳過密時才重排；作者本來就排得開的塊保持原樣。
 const needsRetime = (staffLines: Line[], windowEnd: number, minDwell: number): boolean => {
     for (let index = 0; index < staffLines.length; index += 1) {
         const nextStart = index + 1 < staffLines.length ? staffLines[index + 1].startTime : windowEnd;
@@ -25,8 +25,8 @@ export const resolveStaffDecision = (
     block: StaffCreditBlock,
     minDwell: number
 ): LyricStaffDecision => {
-    // 参与显示的行是署名行加吸收行：吸收行一样要占前奏的时间预算，隐藏时也一样一起走。
-    // blockLineCount 仍然只报署名行数，吸收行数另算，UI 上才说得清「哪些是识别出来的」。
+    // 參與顯示的行是署名行加吸收行：吸收行一樣要佔前奏的時間預算，隱藏時也一樣一起走。
+    // blockLineCount 仍然只報署名行數，吸收行數另算，UI 上才說得清「哪些是識別出來的」。
     const displayIndexes = [...block.staffIndexes, ...block.absorbedIndexes].sort((a, b) => a - b);
     const displayLines = displayIndexes.map(index => lines[index]);
     const blockLineCount = block.staffIndexes.length;
@@ -42,7 +42,7 @@ export const resolveStaffDecision = (
         absorbedIndexes: block.absorbedIndexes,
     };
 
-    // 整首都是署名信息时没有“前奏”可言，也没有别的内容可显示，直接保留。
+    // 整首都是署名資訊時沒有“前奏”可言，也沒有別的內容可顯示，直接保留。
     if (!firstLyric) {
         const lastLine = lines[lines.length - 1];
         return {

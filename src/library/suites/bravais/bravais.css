@@ -1,14 +1,14 @@
-/* src/library/suites/bravais/bravais.css — bravais 专属的样式：磁贴的外框 / 内容层、聚焦卡的文字区与按钮、缝与边缘标签。
-   墙面、海报各状态、--lattice-* 派生量与日光切换都来自共享的 components/wall/wall.css（类名保留 lattice- 前缀，
-   设计稿 §7.5）。按钮的悬停框照 LatticeChrome 的视觉另写一份（bravais-chrome-button）：Lattice 的 .lattice-chrome
-   绑着播放控件的 44 / 86px 方格与 !important 圆角，不适合文字按钮，也不该让 bravais 依赖 Lattice 的 chunk。
-   缝与按钮的圆角能保留，是因为 Lattice.css 的「除控件外一律方角」规则已限定到 Lattice 专属的根类（.lattice-queue-root）。 */
+/* src/library/suites/bravais/bravais.css — bravais 專屬的樣式：磁貼的外框 / 內容層、聚焦卡的文字區與按鈕、縫與邊緣標籤。
+   牆面、海報各狀態、--lattice-* 派生量與日光切換都來自共享的 components/wall/wall.css（類名保留 lattice- 字首，
+   設計稿 §7.5）。按鈕的懸停框照 LatticeChrome 的視覺另寫一份（bravais-chrome-button）：Lattice 的 .lattice-chrome
+   綁著播放控制元件的 44 / 86px 方格與 !important 圓角，不適合文字按鈕，也不該讓 bravais 依賴 Lattice 的 chunk。
+   縫與按鈕的圓角能保留，是因為 Lattice.css 的「除控制元件外一律方角」規則已限定到 Lattice 專屬的根類（.lattice-queue-root）。 */
 
 .bravais-root {
     --bravais-seam-paper: color-mix(in srgb, var(--bg-color, #070707) 90%, var(--text-primary, #f7f4ee));
     --bravais-seam-ink-soft: color-mix(in srgb, var(--text-primary, #f7f4ee) 55%, transparent);
     --bravais-chrome-shadow: rgb(0 0 0 / 55%);
-    /* 信息条只有投影，不描边（原来还有一圈 1px 的淡色细框，用户 2026-11-05 要求去掉）。 */
+    /* 資訊條只有投影，不描邊（原來還有一圈 1px 的淡色細框，使用者 2026-11-05 要求去掉）。 */
     --bravais-seam-shadow: 0 24px 64px rgb(0 0 0 / 42%);
 }
 
@@ -17,7 +17,7 @@
     --bravais-seam-shadow: 0 24px 64px rgb(42 35 27 / 18%);
 }
 
-/* ---------- 磁贴：外框只管位置，内容层（.lattice-poster）是海报本身，翻牌只转它 ---------- */
+/* ---------- 磁貼：外框只管位置，內容層（.lattice-poster）是海報本身，翻牌只轉它 ---------- */
 
 .bravais-tile {
     position: absolute;
@@ -35,16 +35,16 @@
     transition: box-shadow 600ms ease, filter 600ms ease, transform 300ms ease-out;
 }
 
-/* 首页 Folia「标签」页签的卡：四边各收进一截，卡与卡之间的空隙比歌单墙宽得多（用户定，和歌单墙区分开）。只改画法，格子不变。 */
+/* 首頁 Folia「標籤」頁籤的卡：四邊各收進一截，卡與卡之間的空隙比歌單牆寬得多（使用者定，和歌單牆區分開）。只改畫法，格子不變。 */
 .bravais-tile[data-bravais-kind="tag"] > .bravais-tile-face { inset: 16px; }
 
-/* 悬停与键盘焦点：四边各外扩一个 GAP（--bravais-pop-x / -y 由外框按自己的尺寸给出）。 */
+/* 懸停與鍵盤焦點：四邊各外擴一個 GAP（--bravais-pop-x / -y 由外框按自己的尺寸給出）。 */
 .bravais-tile:hover > .bravais-tile-face:not(.is-wall):not(.is-expanded),
 .bravais-tile.is-focused > .bravais-tile-face:not(.is-wall):not(.is-expanded) {
     transform: scale(var(--bravais-pop-x, 1), var(--bravais-pop-y, 1));
 }
 
-/* 空画框（墙面）：只有一道主色 7% 的发丝线。 */
+/* 空畫框（牆面）：只有一道主色 7% 的髮絲線。 */
 .lattice-poster.bravais-tile-face.is-wall {
     cursor: default;
     background: transparent;
@@ -89,8 +89,8 @@
 
 .bravais-focus-links button:hover { text-decoration-color: currentColor; }
 
-/* 按钮排的出现与 Lattice 展开海报的控件行相同（WALL_REFLOW_CONTROLS_REVEAL，经 stage 根节点的三个变量给出）：卡片起步后
-   140ms 起、240ms 内从下方 12px 淡入（framer 补间的默认缓动 easeInOut）。只在开始前填充（backwards），放完就不在 getAnimations() 里。 */
+/* 按鈕排的出現與 Lattice 展開海報的控制元件行相同（WALL_REFLOW_CONTROLS_REVEAL，經 stage 根節點的三個變數給出）：卡片起步後
+   140ms 起、240ms 內從下方 12px 淡入（framer 補間的預設緩動 easeInOut）。只在開始前填充（backwards），放完就不在 getAnimations() 裡。 */
 .bravais-focus-actions {
     display: flex;
     flex-wrap: wrap;
@@ -103,7 +103,7 @@
 
 @keyframes bravais-focus-actions-in { from { opacity: 0; transform: translateY(var(--bravais-focus-reveal-rise, 0px)); } }
 
-/* 与 LatticeChrome 同一种按钮：无卡片底，静止时无描边，悬停才出现 12px 圆角框，主按钮常驻 16% 底色。 */
+/* 與 LatticeChrome 同一種按鈕：無卡片底，靜止時無描邊，懸停才出現 12px 圓角框，主按鈕常駐 16% 底色。 */
 .bravais-chrome-button {
     display: inline-flex;
     align-items: center;
@@ -133,7 +133,7 @@
 .bravais-chrome-button:disabled { opacity: 0.3; cursor: default; }
 .bravais-chrome-button:focus-visible { outline: 2px solid var(--text-accent, currentColor); outline-offset: 2px; }
 
-/* 聚焦卡的「立即播放」（实测反馈 1）：与 Lattice 展开海报上的播放键同一种——44px 方格、只有实心图标、静止时无底无框。 */
+/* 聚焦卡的「立即播放」（實測意見回饋 1）：與 Lattice 展開海報上的播放鍵同一種——44px 方格、只有實心圖示、靜止時無底無框。 */
 .bravais-chrome-button.is-icon {
     justify-content: center;
     width: 44px;
@@ -143,8 +143,8 @@
 
 .bravais-chrome-button.is-icon svg { width: 20px; height: 20px; }
 
-/* 切成两半的「播放全部」（BravaisSeamPlayScope）：左边照常播放，右边一格随机播放。两半贴在一起当一颗按钮看，
-   中间一道淡竖线；缝里的圆角只留在外侧两端，海报上的方块按钮去掉右半的左边框（投影两半各自一份，正好接成一条）。 */
+/* 切成兩半的「播放全部」（BravaisSeamPlayScope）：左邊照常播放，右邊一格隨機播放。兩半貼在一起當一顆按鈕看，
+   中間一道淡豎線；縫裡的圓角只留在外側兩端，海報上的方塊按鈕去掉右半的左邊框（投影兩半各自一份，正好接成一條）。 */
 .bravais-split-button { display: inline-flex; align-items: stretch; }
 .bravais-split-button > .is-split-side { position: relative; justify-content: center; }
 .bravais-split-button > .is-split-side::before {
@@ -160,14 +160,14 @@
 }
 .bravais-split-button > .bravais-chrome-button.is-split-main { border-top-right-radius: 0; border-bottom-right-radius: 0; border-right-width: 0; }
 .bravais-split-button > .bravais-chrome-button.is-split-side { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left-width: 0; padding: 0 12px; }
-/* 悬停哪一半，外框都整颗一起亮（两半的边框接成一个圆角框），鼠标所在的那一半底色再深一档，看得出点下去是哪个。 */
+/* 懸停哪一半，外框都整顆一起亮（兩半的邊框接成一個圓角框），滑鼠所在的那一半底色再深一檔，看得出點下去是哪個。 */
 .bravais-split-button:hover > .bravais-chrome-button:not(:disabled) { border-color: color-mix(in srgb, currentColor 26%, transparent); }
 .bravais-split-button > .bravais-chrome-button:hover:not(:disabled) { background: color-mix(in srgb, currentColor 26%, transparent); }
 .bravais-split-button > .bravais-poster-button.is-split-main { border-right-width: 0; }
 .bravais-split-button > .bravais-poster-button.is-split-side { border-left-width: 0; padding: 0 14px; }
 
-/* 「已在队列」悬停 / 键盘聚焦时换成「插入队列」：两份文案叠在同一格（按较宽的那份占位，换显示时按钮不变宽），
-   藏着的那份 visibility:hidden，不进可访问名。 */
+/* 「已在佇列」懸停 / 鍵盤聚焦時換成「插入佇列」：兩份文案疊在同一格（按較寬的那份佔位，換顯示時按鈕不變寬），
+   藏著的那份 visibility:hidden，不進可訪問名。 */
 .bravais-enqueue-labels { display: inline-grid; }
 
 .bravais-enqueue-labels > span {
@@ -182,13 +182,13 @@
 
 .bravais-chrome-button.has-hover-label:is(:hover, :focus-visible):not(:disabled) .bravais-enqueue-hover { visibility: visible; }
 
-/* ---------- 缝：Lattice 主题材质，位置与宽度由 stage 每帧写 ---------- */
+/* ---------- 縫：Lattice 主題材質，位置與寬度由 stage 每幀寫 ---------- */
 
-/* 缝外面的轨道：铺满 stage、不挡点击，缝的平移写在它身上（它自己成合成层）；倾斜落定后缝的旋转画进这一层
- * （bravaisFrame 的 seamTransforms）。层叠位置原来是缝的，现在给它。
- * 缝自己写回 pointer-events: auto，祖先给的 none（宿主藏起首页、翻牌交接）就传不到它了：stage 在这两种时候给根节点挂
- * data-bravais-seam-pointer="off"，由下面那条补上。不用 visibility: hidden 让轨道不挡点击：那样 Chromium 不再把缝的
- * 旋转画进轨道那一层，又成了被合成器整块转过去的层。 */
+/* 縫外面的軌道：鋪滿 stage、不擋點選，縫的平移寫在它身上（它自己成合成層）；傾斜落定後縫的旋轉畫進這一層
+ * （bravaisFrame 的 seamTransforms）。層疊位置原來是縫的，現在給它。
+ * 縫自己寫回 pointer-events: auto，祖先給的 none（宿主藏起首頁、翻牌交接）就傳不到它了：stage 在這兩種時候給根節點掛
+ * data-bravais-seam-pointer="off"，由下面那條補上。不用 visibility: hidden 讓軌道不擋點選：那樣 Chromium 不再把縫的
+ * 旋轉畫進軌道那一層，又成了被合成器整塊轉過去的層。 */
 .bravais-seam-track {
     position: absolute;
     inset: 0;
@@ -206,7 +206,7 @@
     top: 0;
     bottom: 0;
     left: 0;
-    /* 每帧写的 transform 都按屏幕原点算（倾斜时绕海报右缘转，见 bravaisFrame 的 withTilt / seamTransforms）。 */
+    /* 每幀寫的 transform 都按螢幕原點算（傾斜時繞海報右緣轉，見 bravaisFrame 的 withTilt / seamTransforms）。 */
     transform-origin: 0 0;
     z-index: 5;
     width: 0;
@@ -214,14 +214,14 @@
     visibility: hidden;
     pointer-events: auto;
     color: var(--text-primary, #f7f4ee);
-    /* 材质（预设 / 透明的缝）见 bravaisSeamLooks.css；没写 --bravais-seam-surface 时就是主题纸色。 */
+    /* 材質（預設 / 透明的縫）見 bravaisSeamLooks.css；沒寫 --bravais-seam-surface 時就是主題紙色。 */
     background: var(--bravais-seam-surface, var(--bravais-seam-paper));
     box-shadow: var(--bravais-seam-shadow);
     cursor: default;
     user-select: none;
 }
 
-/* 内容按「此刻渲染的那一套」的宽度排版、居中（宽度与左外边距由组件给），翻转时绕 Y 轴转。 */
+/* 內容按「此刻渲染的那一套」的寬度排版、居中（寬度與左外邊距由元件給），翻轉時繞 Y 軸轉。 */
 .bravais-seam-content {
     position: absolute;
     top: 0;
@@ -235,11 +235,11 @@
     height: 100%;
 }
 
-/* 整层倾斜着时（集合页等给了倾斜角，见 bravaisConstants 的 BRAVAIS_TILT_DEG；属性由 stage 按帧里此刻的角度写，回正途中
- * 也在，useBravaisFrame）：缝上下各多出一截出血，转过去之后视口上下两头不露出缝后面的东西；transform-origin 跟着挪，仍对准
- * 屏幕原点。内容层仍是视口那么高，再缩进到转过去之后还在视口里的范围（--bravais-seam-tilt-top / -bottom，bravaisFrame 的
- * seamTiltInsets）。海报有自己常驻的出血与安全区（bravaisPoster.css）；两边的出血一样高，缝里的内容在信息条与海报之间
- * 翻的时候缝不跳。 */
+/* 整層傾斜著時（集合頁等給了傾斜角，見 bravaisConstants 的 BRAVAIS_TILT_DEG；屬性由 stage 按幀裡此刻的角度寫，回正途中
+ * 也在，useBravaisFrame）：縫上下各多出一截出血，轉過去之後視口上下兩頭不露出縫後面的東西；transform-origin 跟著挪，仍對準
+ * 螢幕原點。內容層仍是視口那麼高，再縮排到轉過去之後還在視口裡的範圍（--bravais-seam-tilt-top / -bottom，bravaisFrame 的
+ * seamTiltInsets）。海報有自己常駐的出血與安全區（bravaisPoster.css）；兩邊的出血一樣高，縫裡的內容在資訊條與海報之間
+ * 翻的時候縫不跳。 */
 .bravais-seam[data-bravais-seam-tilted]:not([data-bravais-seam='poster']) {
     --bravais-seam-tilt-bleed: 40vh;
     top: calc(-1 * var(--bravais-seam-tilt-bleed));
@@ -321,7 +321,7 @@
 .bravais-seam-vtitle.is-button { cursor: pointer; }
 .bravais-seam-spacer { flex: 1 1 auto; min-height: 0; }
 
-/* 首页窄缝 / 首页书脊 */
+/* 首頁窄縫 / 首頁書脊 */
 .bravais-seam-home {
     display: flex;
     height: 100%;
@@ -368,7 +368,7 @@
     writing-mode: vertical-rl;
 }
 
-/* 完整信息条 */
+/* 完整資訊條 */
 .bravais-seam-full {
     display: flex;
     height: 100%;
@@ -411,13 +411,13 @@
     cursor: pointer;
 }
 
-/* 竖排标题上下的一对引号成对角：上面那个靠右、下面那个靠左（完整信息条共用这一处）。 */
+/* 豎排標題上下的一對引號成對角：上面那個靠右、下面那個靠左（完整資訊條共用這一處）。 */
 .bravais-seam-quote { font-size: 28px; line-height: 0.6; opacity: 0.35; text-align: right; }
 .bravais-seam-quote.is-closing { text-align: left; }
 
-/* fb10：标题区域（引号 + 竖排大标题）整块是「收起信息条」按钮（BravaisSeamTitle）。排版与原来三块直接排在信息条里
- * 一样（同一个 14px 间距、一起让位）；四周外扩 6 / 10px 的内边距再用负外边距抵掉，悬停时那一圈浅底不挤动别的内容。
- * 悬停：浅底 + 引号变深一点；没有过渡之外的动效（换形态由缝整条翻）。 */
+/* fb10：標題區域（引號 + 豎排大標題）整塊是「收起資訊條」按鈕（BravaisSeamTitle）。排版與原來三塊直接排在資訊條裡
+ * 一樣（同一個 14px 間距、一起讓位）；四周外擴 6 / 10px 的內邊距再用負外邊距抵掉，懸停時那一圈淺底不擠動別的內容。
+ * 懸停：淺底 + 引號變深一點；沒有過渡之外的動效（換形態由縫整條翻）。 */
 .bravais-seam .bravais-seam-title-area {
     display: flex;
     min-height: 0;
@@ -438,18 +438,18 @@
 .bravais-seam .bravais-seam-title-area:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
 .bravais-seam-title-area .bravais-seam-quote { transition: opacity 140ms ease; }
 .bravais-seam-title-area:hover .bravais-seam-quote { opacity: 0.6; }
-/* 书脊上的竖排标题本身是 <button>：`.bravais-seam button { font: inherit }`（0,1,1）压过了 .bravais-seam-vtitle 的字重
- * （0,1,0），书脊标题成了常规体。带上 .bravais-seam 把字重拿回来（与完整信息条的竖排大标题同为 800）；字体照旧继承，
- * 不换字体。 */
+/* 書脊上的豎排標題本身是 <button>：`.bravais-seam button { font: inherit }`（0,1,1）壓過了 .bravais-seam-vtitle 的字重
+ * （0,1,0），書脊標題成了常規體。帶上 .bravais-seam 把字重拿回來（與完整資訊條的豎排大標題同為 800）；字型照舊繼承，
+ * 不換字型。 */
 .bravais-seam .bravais-seam-vtitle { font-weight: 800; }
 .bravais-seam .bravais-seam-vtitle.is-button { border-radius: 8px; transition: background-color 140ms ease, box-shadow 140ms ease; }
-/* 书脊上的竖排标题（「展开信息条」）：同一种浅底，用外扩的阴影铺开一圈，不改书脊的排版。 */
+/* 書脊上的豎排標題（「展開資訊條」）：同一種淺底，用外擴的陰影鋪開一圈，不改書脊的排版。 */
 .bravais-seam .bravais-seam-vtitle.is-button:hover {
     background: color-mix(in srgb, currentColor 6%, transparent);
     box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 6%, transparent);
 }
 
-/* 竖排大标题在上下引号之间的区域里水平、垂直都居中（实测反馈）；比区域还长时 safe 退回顶端对齐，不从两头裁。 */
+/* 豎排大標題在上下引號之間的區域裡水平、垂直都居中（實測意見回饋）；比區域還長時 safe 退回頂端對齊，不從兩頭裁。 */
 .bravais-seam-vtitle-wrap {
     display: flex;
     min-height: 0;
@@ -463,10 +463,10 @@
 .bravais-seam-meta { color: var(--bravais-seam-ink-soft); font-size: 12px; line-height: 1.6; }
 .bravais-seam-status { font-size: 12px; line-height: 1.6; }
 
-/* 说明文字（歌手简介、集合描述，BravaisSeamBlurb）：收起时按 --bravais-blurb-lines 截断（默认 4 行；集合描述 6 行，
- * fb10 星标挪进按钮行后让出来的那两行给了它，见 bravaisAbout.css），点开后封顶 14em、再长在块内滚动。
- * 纵向空间不够时它和竖排标题一起让位（flex-shrink，至少留一行），所以展开不会把下面的按钮挤出缝。
- * 它是个按钮：.bravais-seam button { font: inherit } 统一过缝里的按钮，规则要带上 .bravais-seam 才压得住。 */
+/* 說明文字（歌手簡介、集合描述，BravaisSeamBlurb）：收起時按 --bravais-blurb-lines 截斷（預設 4 行；集合描述 6 行，
+ * fb10 星標挪進按鈕行後讓出來的那兩行給了它，見 bravaisAbout.css），點開後封頂 14em、再長在塊內滾動。
+ * 縱向空間不夠時它和豎排標題一起讓位（flex-shrink，至少留一行），所以展開不會把下面的按鈕擠出縫。
+ * 它是個按鈕：.bravais-seam button { font: inherit } 統一過縫裡的按鈕，規則要帶上 .bravais-seam 才壓得住。 */
 .bravais-seam .bravais-seam-blurb {
     display: -webkit-box;
     flex: 0 1 auto;
@@ -510,7 +510,7 @@
 .bravais-seam-actions .bravais-chrome-button { min-height: 36px; padding: 0 12px; font-size: 12px; }
 .bravais-seam-actions .bravais-chrome-button svg { width: 14px; height: 14px; }
 
-/* 书脊 */
+/* 書脊 */
 .bravais-seam-spine {
     display: flex;
     height: 100%;
@@ -521,7 +521,7 @@
     box-sizing: border-box;
 }
 
-/* ---------- 边缘标签：出屏收起时点它就地重开，折叠时点它恢复 ---------- */
+/* ---------- 邊緣標籤：出屏收起時點它就地重開，摺疊時點它恢復 ---------- */
 
 .bravais-seam-tab {
     position: absolute;
@@ -550,51 +550,51 @@
 :root[data-reduce-motion~='lattice'] .bravais-tile-face { transition: none; }
 :root[data-reduce-motion~='lattice'] .bravais-focus-actions { animation: none; }
 
-/* ---------- 缝里的小块出现（设计稿 §7「缝内的过渡」）：只动 transform / opacity ---------- */
+/* ---------- 縫裡的小塊出現（設計稿 §7「縫內的過渡」）：只動 transform / opacity ---------- */
 
 @keyframes bravais-seam-fade-in { from { opacity: 0; } }
 @keyframes bravais-seam-rise-in { from { opacity: 0; transform: translateY(6px); } }
-/* 边缘标签 / 悬浮按钮出现：从屏幕边缘滑进来（它常驻的 transform 是 translateY(-50%)，关键帧里带上）。 */
+/* 邊緣標籤 / 懸浮按鈕出現：從螢幕邊緣滑進來（它常駐的 transform 是 translateY(-50%)，關鍵幀裡帶上）。 */
 @keyframes bravais-seam-tab-in-left { from { opacity: 0; transform: translate(-100%, -50%); } }
 @keyframes bravais-seam-tab-in-right { from { opacity: 0; transform: translate(100%, -50%); } }
 
-/* display 从 none 变回来时动画重新放一遍：标签每次出现都滑进来。 */
+/* display 從 none 變回來時動畫重新放一遍：標籤每次出現都滑進來。 */
 .bravais-seam-tab[data-side='left'] { animation: bravais-seam-tab-in-left 240ms cubic-bezier(.2, .7, .25, 1); }
 .bravais-seam-tab[data-side='right'] { animation: bravais-seam-tab-in-right 240ms cubic-bezier(.2, .7, .25, 1); }
 .bravais-seam .bravais-form-error { animation: bravais-seam-rise-in 200ms cubic-bezier(.2, .7, .25, 1); }
 
-/* 降低动态效果（与换层翻牌同一套判断：lattice 或 collectionMorph）：只淡入。 */
+/* 降低動態效果（與換層翻牌同一套判斷：lattice 或 collectionMorph）：只淡入。 */
 :root:is([data-reduce-motion~='lattice'], [data-reduce-motion~='collectionMorph']) :is(.bravais-seam-tab[data-side], .bravais-seam .bravais-form-error) {
     animation: bravais-seam-fade-in 180ms ease-out;
 }
 
-/* ---------- 透光（B6b③，设计稿 §11）：实色底板、窗、全透明的标题磁贴、半透明的缝 ---------- */
+/* ---------- 透光（B6b③，設計稿 §11）：實色底板、窗、全透明的標題磁貼、半透明的縫 ---------- */
 
-/* 墙面（与 wall.css 的 .lattice-root 同一身：两团主题光晕 + 底色）。实色档画在根节点上；透明档根节点不画底，
-   换成世界层之下的全屏底板（不透明、不 blur），遮罩只在窗位挖洞，露出下面的 visualizer。
-   B12b 起透明档的底板是世界层里按块的 SVG（见下方 .bravais-block-plate）。 */
+/* 牆面（與 wall.css 的 .lattice-root 同一身：兩團主題光暈 + 底色）。實色檔畫在根節點上；透明檔根節點不畫底，
+   換成世界層之下的全屏底板（不透明、不 blur），遮罩只在窗位挖洞，露出下面的 visualizer。
+   B12b 起透明檔的底板是世界層裡按塊的 SVG（見下方 .bravais-block-plate）。 */
 .bravais-root {
     --bravais-wall-surface:
         radial-gradient(circle at 14% 12%, color-mix(in srgb, var(--text-accent, #fd5c47) 16%, transparent), transparent 29%),
         radial-gradient(circle at 86% 82%, color-mix(in srgb, var(--text-secondary, #6a48ff) 20%, transparent), transparent 32%),
         var(--bg-color, #070707);
-    /* 窗里 visualizer 没有画面时（没在播放、静止、暂停）垫的一层很淡的光晕，有画面时被它盖过。 */
+    /* 窗裡 visualizer 沒有畫面時（沒在播放、靜止、暫停）墊的一層很淡的光暈，有畫面時被它蓋過。 */
     --bravais-window-glow:
         radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--text-accent, #fd5c47) 9%, transparent), transparent 70%);
 }
 
-/* 2026-10-09：实色档 + 「始终透明」的缝同样不画根节点的底（is-backdrop-open，墙面由块底板铺，缝的开口下面没有底板）；
-   缝的纸与噪点仍只按透光档（is-see-through）：透明的缝自己的材质在 bravaisSeamLooks.css，墙面噪点在缝之下、被纱盖住。 */
+/* 2026-10-09：實色檔 + 「始終透明」的縫同樣不畫根節點的底（is-backdrop-open，牆面由塊底板鋪，縫的開口下面沒有底板）；
+   縫的紙與噪點仍只按透光檔（is-see-through）：透明的縫自己的材質在 bravaisSeamLooks.css，牆面噪點在縫之下、被紗蓋住。 */
 .bravais-root.is-backdrop-open { background: transparent; }
 
 .bravais-root.is-see-through {
     background: transparent;
-    /* 缝的纸条换成与底板同色的半透明材质（不 blur 时用较浓的一档；blur 由 BRAVAIS_SEAM_ACRYLIC_BLUR 决定，待换机实测）。 */
+    /* 縫的紙條換成與底板同色的半透明材質（不 blur 時用較濃的一檔；blur 由 BRAVAIS_SEAM_ACRYLIC_BLUR 決定，待換機實測）。 */
     --bravais-seam-paper: color-mix(in srgb, color-mix(in srgb, var(--bg-color, #070707) 90%, var(--text-primary, #f7f4ee)) 80%, transparent);
 }
 
-/* 墙面的颗粒噪点（wall.css 的 .lattice-root::after）是全屏 soft-light 叠层，本来是给实色墙面加质感的；
-   透明档下它也压在窗上，等于给下面的 visualizer 蒙了一层噪点，所以透明档不画。实色档照旧，与 Lattice 一致。 */
+/* 牆面的顆粒噪點（wall.css 的 .lattice-root::after）是全屏 soft-light 疊層，本來是給實色牆面加質感的；
+   透明檔下它也壓在窗上，等於給下面的 visualizer 蒙了一層噪點，所以透明檔不畫。實色檔照舊，與 Lattice 一致。 */
 .bravais-root.is-see-through::after { display: none; }
 
 .bravais-root.has-seam-blur .bravais-seam,
@@ -602,9 +602,9 @@
     backdrop-filter: blur(18px);
 }
 
-/* 块底板（B12b）：每个已挂载的块一张内联 SVG，在世界层里、磁贴之下，随相机平移；evenodd 路径 = 外框减去窗洞，
-   不用 CSS 遮罩。填的是墙面的底色：墙面那两团主题光晕定位在视口上（屏幕固定），跟着世界走的底板画不出来，
-   而底板露出来的只有磁贴间约 6px 的缝隙与空画框，差别看不出来。2D translate：不为每块单独升合成层。 */
+/* 塊底板（B12b）：每個已掛載的塊一張內聯 SVG，在世界層裡、磁貼之下，隨相機平移；evenodd 路徑 = 外框減去窗洞，
+   不用 CSS 遮罩。填的是牆面的底色：牆面那兩團主題光暈定位在視口上（螢幕固定），跟著世界走的底板畫不出來，
+   而底板露出來的只有磁貼間約 6px 的縫隙與空畫框，差別看不出來。2D translate：不為每塊單獨升合成層。 */
 .bravais-block-plate {
     position: absolute;
     top: 0;
@@ -618,7 +618,7 @@
     fill: var(--bg-color, #070707);
 }
 
-/* 窗：没有内容、不可聚焦、不可点；内容层透明，只垫一层很淡的光晕。 */
+/* 窗：沒有內容、不可聚焦、不可點；內容層透明，只墊一層很淡的光暈。 */
 .lattice-poster.bravais-tile-face.is-window {
     cursor: default;
     background: var(--bravais-window-glow);
@@ -630,16 +630,16 @@
 
 .bravais-root .bravais-tile:hover > .bravais-tile-face.is-window { transform: none; }
 
-/* 全透明：墙上的内容磁贴不画封面，只留 Lattice 的标题排版与 scrim（--lattice-shade-rgb 跟日光翻转），
-   正在播放的强调色描边照常（.is-current::before）。聚焦卡（展开的那张）照常画封面。
-   2026-10-09（用户定）：去掉底部的封面底条，透着的磁贴上只有标题。 */
+/* 全透明：牆上的內容磁貼不畫封面，只留 Lattice 的標題排版與 scrim（--lattice-shade-rgb 跟日光翻轉），
+   正在播放的強調色描邊照常（.is-current::before）。聚焦卡（展開的那張）照常畫封面。
+   2026-10-09（使用者定）：去掉底部的封面底條，透著的磁貼上只有標題。 */
 .lattice-poster.bravais-tile-face.is-see-through {
     background: var(--bravais-window-glow);
 }
 
 
-/* 空墙上的说明（BravaisWallHint）：两半墙之上、缝之下的一段淡色大字，当作墙的背景，不接指针。
-   left / width 每帧由 useBravaisFrame 写（缝两侧较宽的那一边）；上下留出左上角返回与底部播放胶囊、工具按钮的位置。 */
+/* 空牆上的說明（BravaisWallHint）：兩半牆之上、縫之下的一段淡色大字，當作牆的背景，不接指標。
+   left / width 每幀由 useBravaisFrame 寫（縫兩側較寬的那一邊）；上下留出左上角返回與底部播放膠囊、工具按鈕的位置。 */
 .bravais-wall-hint {
     position: absolute;
     top: 0;
@@ -658,7 +658,7 @@
 
 .bravais-wall-hint[data-bravais-wall-hint="shown"] { opacity: 1; }
 
-/* 交接（进 / 出 Lattice）时两面墙叠着换内容：说明先藏起来。 */
+/* 交接（進 / 出 Lattice）時兩面牆疊著換內容：說明先藏起來。 */
 .bravais-root[data-wall-handoff] .bravais-wall-hint { opacity: 0; }
 
 .bravais-wall-hint-text {

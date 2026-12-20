@@ -1,38 +1,38 @@
 import type { PonderRelativeRect } from '../../../../types/ponder';
 
 // src/components/ponder/surfaces/panel/sidePanel.geometry.ts
-// sidePanel.surface.tsx 画的那几张合成界面的尺寸。坐标系一律是「所属容器的 0..1」。
-// 界面用 relativeRectStyle 把一条记录翻成定位，教程的 relative 锚点原样引用同一条记录：
-// 两边各写一遍百分比必然走散，高亮框就会落在画出来的元素旁边。
+// sidePanel.surface.tsx 畫的那幾張合成介面的尺寸。座標系一律是「所屬容器的 0..1」。
+// 介面用 relativeRectStyle 把一條記錄翻成定位，教程的 relative 錨點原樣引用同一條記錄：
+// 兩邊各寫一遍百分比必然走散，高亮框就會落在畫出來的元素旁邊。
 
 /**
- * 右侧展开的控制面板，坐标系是面板自身。
+ * 右側展開的控制面板，座標系是面板自身。
  *
- * 真实面板宽 360，从上到下是：这首歌、当前这一页的内容、最底下一排标签。
- * 封面页上「这首歌」就是整块面板：大封面、歌名歌手专辑、一行动作，没有别的内容；
- * 换到别的页，它收成顶上 48 高的一行，中间才是那一页的内容。
+ * 真實面板寬 360，從上到下是：這首歌、當前這一頁的內容、最底下一排標籤。
+ * 封面頁上「這首歌」就是整塊面板：大封面、歌名歌手專輯、一行動作，沒有別的內容；
+ * 換到別的頁，它收成頂上 48 高的一行，中間才是那一頁的內容。
  *
- * 真实面板的高度跟着内容走（封面页 512，控制页 599）；这里画成一个固定的 360 × 540
- * （见 sidePanelAnchor 的 aspect），下面的数是把真实尺寸按这个框换算来的：内边距 12。
+ * 真實面板的高度跟著內容走（封面頁 512，控制頁 599）；這裡畫成一個固定的 360 × 540
+ * （見 sidePanelAnchor 的 aspect），下面的數是把真實尺寸按這個框換算來的：內邊距 12。
  */
 export const SIDE_PANEL_GEOMETRY = {
-    /** 封面页：大封面，下面歌名、歌手、专辑三行，再下面一行动作。 */
+    /** 封面頁：大封面，下面歌名、歌手、專輯三行，再下面一行動作。 */
     cover: { left: 0.033, right: 0.033, top: 0.022, square: true },
     credits: { left: 0.045, right: 0.045, top: 0.672, height: 0.085 },
     actions: { left: 0.033, right: 0.033, top: 0.80, height: 0.06 },
-    /** 别的页：顶上那一行（小封面、歌名歌手、喜欢），下面是这一页的内容。 */
+    /** 別的頁：頂上那一行（小封面、歌名歌手、喜歡），下面是這一頁的內容。 */
     header: { left: 0.033, right: 0.033, top: 0.022, height: 0.089 },
     body: { left: 0.033, right: 0.033, top: 0.15, bottom: 0.111 },
-    /** 最底下那排标签，每一页都在。 */
+    /** 最底下那排標籤，每一頁都在。 */
     tabs: { left: 0.033, right: 0.033, bottom: 0.022, height: 0.067 },
 } satisfies Record<string, PonderRelativeRect>;
 
 /**
- * 最底下那排标签里的每一格，坐标系是这一排（SIDE_PANEL_GEOMETRY.tabs），次序就是画的次序。
+ * 最底下那排標籤裡的每一格，座標系是這一排（SIDE_PANEL_GEOMETRY.tabs），次序就是畫的次序。
  *
- * 画的是当前这首有来源时的那一排，五格：本地、Navidrome 和在线歌曲都会在封面后面多出来源那一格，
- * 平时看到的就是它。真实的那一排按名字的长短分宽度，所以「播放列表」那一格最宽。
- * 私人 FM 打开时第四格的名字换成「电台」，位置不动。
+ * 畫的是當前這首有來源時的那一排，五格：本地、Navidrome 和線上歌曲都會在封面後面多出來源那一格，
+ * 平時看到的就是它。真實的那一排按名字的長短分寬度，所以「播放列表」那一格最寬。
+ * 私人 FM 開啟時第四格的名字換成「電臺」，位置不動。
  */
 export const SIDE_PANEL_TAB_CELLS = {
     cover: { left: 0.01, top: 0.1, width: 0.17, height: 0.8 },
@@ -43,10 +43,10 @@ export const SIDE_PANEL_TAB_CELLS = {
 } satisfies Record<string, PonderRelativeRect>;
 
 /**
- * 封面页那一行动作，坐标系是这一行（SIDE_PANEL_GEOMETRY.actions）。
+ * 封面頁那一行動作，座標系是這一行（SIDE_PANEL_GEOMETRY.actions）。
  *
- * 左边是喜欢、加入歌单，和写着「播放自哪里」的那一枚；右端是回到首页和设置。
- * 五件各是一个独立动作，所以各自一个锚点。
+ * 左邊是喜歡、加入歌單，和寫著「播放自哪裡」的那一枚；右端是回到首頁和設定。
+ * 五件各是一個獨立動作，所以各自一個錨點。
  */
 export const SIDE_PANEL_COVER_ACTIONS = {
     like: { left: 0, top: 0, width: 0.095, height: 1 },
@@ -57,10 +57,10 @@ export const SIDE_PANEL_COVER_ACTIONS = {
 } satisfies Record<string, PonderRelativeRect>;
 
 /**
- * 来源那一页里的几块，坐标系是当前标签页内容区（body）。
+ * 來源那一頁裡的幾塊，座標系是當前標籤頁內容區（body）。
  *
- * 本地、Navidrome、在线歌词三页共用这一组，从上到下：歌词、时间轴偏移、两颗按钮
- * （匹配歌词、导入 / 导出歌词）、音频增益，最底下是这首歌的来历。
+ * 本地、Navidrome、線上歌詞三頁共用這一組，從上到下：歌詞、時間軸偏移、兩顆按鈕
+ * （匹配歌詞、匯入 / 匯出歌詞）、音訊增益，最底下是這首歌的來歷。
  */
 export const SIDE_PANEL_SOURCE_PAGE = {
     lyrics: { left: 0, right: 0, top: 0.01, height: 0.09 },
@@ -69,54 +69,54 @@ export const SIDE_PANEL_SOURCE_PAGE = {
     fileButton: { right: 0, top: 0.26, width: 0.485, height: 0.09 },
     gain: { left: 0, right: 0, top: 0.42, height: 0.12 },
     info: { left: 0, right: 0, top: 0.60, height: 0.14 },
-    /** 按下「导入 / 导出歌词」之后弹出的歌词文件窗口：导入、导出这一首、批量导出三段。 */
+    /** 按下「匯入 / 匯出歌詞」之後彈出的歌詞檔案視窗：匯入、匯出這一首、批次匯出三段。 */
     fileDialog: { left: 0.02, right: 0.02, top: 0.08, height: 0.72 },
 } satisfies Record<string, PonderRelativeRect>;
 
 /**
- * 控制页里那几块，坐标系是当前标签页内容区（body）。
+ * 控制頁裡那幾塊，座標系是當前標籤頁內容區（body）。
  *
- * 歌词样式、背景类型那两行的中间那块要单独量：真实界面里它是一颗按钮 —— 点下去弹出
- * 一格可选的图，而两端那对箭头只换到相邻的一个。所以骨架里它必须是一块能被指住的区域。
+ * 歌詞樣式、背景型別那兩行的中間那塊要單獨量：真實介面裡它是一顆按鈕 —— 點下去彈出
+ * 一格可選的圖，而兩端那對箭頭只換到相鄰的一個。所以骨架裡它必須是一塊能被指住的區域。
  */
 export const SIDE_PANEL_CONTROLS_PAGE = {
     volume: { left: 0, right: 0, top: 0.013, height: 0.061 },
-    /** 三格：循环、智能过渡、音频效果器。 */
+    /** 三格：迴圈、智慧過渡、音訊效果器。 */
     soundTiles: { left: 0, right: 0, top: 0.103, height: 0.138 },
     /**
-     * 一整行：上面是箭头和中间那颗按钮，下面是这个模式其余的小控件。画的是两行都有其余小控件的时候
-     * （流光有分词开关，隐现有混合和叠加层）；一个模式没有的话，真实界面里那一行收起。
+     * 一整行：上面是箭頭和中間那顆按鈕，下面是這個模式其餘的小控制元件。畫的是兩行都有其餘小控制元件的時候
+     * （流光有分詞開關，隱現有混合和疊加層）；一個模式沒有的話，真實介面裡那一行收起。
      */
     modeRowVisualizer: { left: 0, right: 0, top: 0.286, height: 0.183 },
     modeRowBackground: { left: 0, right: 0, top: 0.478, height: 0.183 },
     transparent: { left: 0, right: 0, top: 0.677, height: 0.06 },
-    /** 主题来源那一行，以及最底下写着当前主题名的那一行。 */
+    /** 主題來源那一行，以及最底下寫著當前主題名的那一行。 */
     themeSource: { left: 0, right: 0, top: 0.808, height: 0.069 },
     themeName: { left: 0, right: 0, top: 0.91, height: 0.06 },
     /**
-     * 中间那颗按钮的范围：左右各让开一个箭头，歌词样式那行右边还让开动画强度那一枚。
-     * 下拉的小箭头跟在模式名后面，在它里面。
+     * 中間那顆按鈕的範圍：左右各讓開一個箭頭，歌詞樣式那行右邊還讓開動畫強度那一枚。
+     * 下拉的小箭頭跟在模式名後面，在它裡面。
      */
     modeName: { left: 0.095, right: 0.238, top: 0.295, height: 0.096 },
     modeNameBackground: { left: 0.095, right: 0.095, top: 0.487, height: 0.096 },
-    /** 歌词样式的动画强度：按钮右边、右箭头之前的那一枚。 */
+    /** 歌詞樣式的動畫強度：按鈕右邊、右箭頭之前的那一枚。 */
     modeAside: { right: 0.095, top: 0.312, width: 0.131, height: 0.061 },
-    /** 其余的小控件（分词开关、莫奈的布局、取色开关……）在按钮下面一行，和按钮里的小图左对齐。 */
+    /** 其餘的小控制元件（分詞開關、莫奈的佈局、取色開關……）在按鈕下面一行，和按鈕裡的小圖左對齊。 */
     modeParams: { left: 0.113, right: 0.095, top: 0.404, height: 0.061 },
     modeParamsBackground: { left: 0.113, right: 0.095, top: 0.596, height: 0.061 },
     /**
-     * 点开之后弹出来的那一格图，底部一条通往完整设置的出口。
+     * 點開之後彈出來的那一格圖，底部一條通往完整設定的出口。
      *
-     * 起点压在那颗按钮**下面**：盖住被点开的那颗按钮的话，「点的是这里、掉下来的是它」
-     * 就没了 —— 高亮也会落在一块看不见的元素上。真实界面里它也正好盖住按钮下面那行小控件。
+     * 起點壓在那顆按鈕**下面**：蓋住被點開的那顆按鈕的話，「點的是這裡、掉下來的是它」
+     * 就沒了 —— 高亮也會落在一塊看不見的元素上。真實介面裡它也正好蓋住按鈕下面那行小控制元件。
      */
     modeList: { left: 0.02, right: 0.02, top: 0.40, bottom: 0.02 },
     modeListFooter: { left: 0.05, right: 0.05, bottom: 0.04, height: 0.085 },
 } satisfies Record<string, PonderRelativeRect>;
 
 /**
- * 队列页顶上那一行右端的两颗，坐标系是 body：铺成海报墙、打乱。
- * 单独量出来，是给「队列面板上也能打乱」那一章指过去。
+ * 佇列頁頂上那一行右端的兩顆，座標系是 body：鋪成海報牆、打亂。
+ * 單獨量出來，是給「佇列面板上也能打亂」那一章指過去。
  */
 export const SIDE_PANEL_QUEUE_PAGE = {
     lattice: { right: 0.115, top: 0, width: 0.095, height: 0.08 },
@@ -124,10 +124,10 @@ export const SIDE_PANEL_QUEUE_PAGE = {
 } satisfies Record<string, PonderRelativeRect>;
 
 /**
- * 电台页里那几块，坐标系是 body。
+ * 電臺頁裡那幾塊，座標系是 body。
  *
- * 私人 FM 打开时，队列那一格整格换成它：顶上一颗写着模式的按钮，下面一行是
- * 左端丢弃、中间上一首 / 播放 / 下一首、右端喜欢。没有队列，也就没有「接下来是什么」。
+ * 私人 FM 開啟時，佇列那一格整格換成它：頂上一顆寫著模式的按鈕，下面一行是
+ * 左端丟棄、中間上一首 / 播放 / 下一首、右端喜歡。沒有佇列，也就沒有「接下來是什麼」。
  */
 export const SIDE_PANEL_FM_PAGE = {
     modeChip: { left: 0, right: 0, top: 0.02, height: 0.10 },

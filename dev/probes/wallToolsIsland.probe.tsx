@@ -13,14 +13,14 @@ import { resolveTextOnAccent } from '../../src/components/app/presentation/build
 import type { IslandProbeApi, IslandProbeCall } from './wallToolsIsland/islandProbeApi';
 
 // dev/probes/wallToolsIsland.probe.tsx
-// 墙面工具面板的队列浮岛（components/wall/WallToolsQueueIsland）：就地挂一份 WallToolsSurface（没有 dock），外面包一个
-// 假宿主——队列动作直接改 usePlaybackStore（与真 App 的 createQueueMutations 一样的语义），每一次调用记进
-// window.__wallToolsIslandProbe.calls()。缺省 200 首在线歌、第 0 首在播；seed({ local: true }) 换成全是本地歌的队列
-// （能存为本地歌单）。用例经 window.__wallToolsIslandProbe 切私人 FM、外部舞台、日光与让下一次保存失败；
-// setAccentMatchesText 把强调色换成正文色（缺省暗色主题就是这样），--text-on-accent 与真 App 一样由 buildAppStyle 的
-// resolveTextOnAccent 从底色与正文色里挑。
+// 牆面工具面板的佇列浮島（components/wall/WallToolsQueueIsland）：就地掛一份 WallToolsSurface（沒有 dock），外面包一個
+// 假宿主——佇列動作直接改 usePlaybackStore（與真 App 的 createQueueMutations 一樣的語義），每一次呼叫記進
+// window.__wallToolsIslandProbe.calls()。預設 200 首線上歌、第 0 首在播；seed({ local: true }) 換成全是本地歌的佇列
+// （能存為本地歌單）。用例經 window.__wallToolsIslandProbe 切私人 FM、外部舞臺、日光與讓下一次儲存失敗；
+// setAccentMatchesText 把強調色換成正文色（預設暗色主題就是這樣），--text-on-accent 與真 App 一樣由 buildAppStyle 的
+// resolveTextOnAccent 從底色與正文色裡挑。
 
-// 可用性：外部舞台播放时不能洗牌（与真 App 的 selectQueueShufflable 一致），其余时候都能。
+// 可用性：外部舞臺播放時不能洗牌（與真 App 的 selectQueueShufflable 一致），其餘時候都能。
 let snapshot: WallToolsHostSnapshot = { themeGeneration: 'ready', canShuffleQueue: true };
 const snapshotListeners = new Set<() => void>();
 const setProbeStage = (on: boolean) => {
@@ -44,13 +44,13 @@ const buildQueue = (count: number, local: boolean): SongResult[] => Array.from({
     return {
         ...base,
         sourceRef: { kind: 'online', providerId: 'netease', mediaId: id },
-        // 第 3 首在它的平台上已下架（下面登记的探针音源按 privilege.st < 0 判）：行上带「不可用」标签。
+        // 第 3 首在它的平臺上已下架（下面登記的探針音源按 privilege.st < 0 判）：行上帶「不可用」標籤。
         ...(index === 3 ? { privilege: { st: -200 } } : {}),
     } as SongResult;
 });
 
-// 音源外置成模组（Folium 2）以后探针页里没有任何平台：歌能不能播由歌所属的音源自己说（playback.getAvailability），
-// 没有音源就一律「不知道」、行上不出标签。这里登记一个只会回答这一件事的探针音源。
+// 音源外接成模組（Folium 2）以後探針頁裡沒有任何平臺：歌能不能播由歌所屬的音源自己說（playback.getAvailability），
+// 沒有音源就一律「不知道」、行上不出標籤。這裡登記一個只會回答這一件事的探針音源。
 const PROBE_PROVIDER = {
     id: 'netease',
     displayName: 'Probe source',
@@ -75,7 +75,7 @@ const editQueue = (edit: (queue: SongResult[]) => SongResult[]) => {
     if (next !== playQueue) usePlaybackStore.getState().setPlayQueue(next);
 };
 
-/** 假宿主：身份稳定（模块级），队列动作改播放 store，其余只记账。 */
+/** 假宿主：身份穩定（模組級），佇列動作改播放 store，其餘只記賬。 */
 const PROBE_HOST: WallToolsHost = {
     getSnapshot: () => snapshot,
     subscribe: listener => {
@@ -97,7 +97,7 @@ const PROBE_HOST: WallToolsHost = {
             const { currentSong } = usePlaybackStore.getState();
             const currentKey = currentSong ? getPlaybackSongKey(currentSong) : null;
             const currentIndex = currentKey ? queue.findIndex(song => getPlaybackSongKey(song) === currentKey) : -1;
-            // 与真 App 的 createQueueMutations.moveQueueSongToNext 同一个纯函数。
+            // 與真 App 的 createQueueMutations.moveQueueSongToNext 同一個純函式。
             return moveQueueItemToNext(queue, index, currentIndex);
         });
     },
@@ -132,7 +132,7 @@ const seed: IslandProbeApi['seed'] = ({ count = 200, currentIndex = 0, local = f
     setProbeStage(false);
 };
 
-/** 探针的两套主题色（暗 / 日光）；accentMatchesText 时强调色换成正文色。 */
+/** 探針的兩套主題色（暗 / 日光）；accentMatchesText 時強調色換成正文色。 */
 const probeThemeVars = (isDaylight: boolean, accentMatchesText: boolean) => {
     const background = isDaylight ? '#efe9df' : '#121016';
     const text = isDaylight ? '#1c1917' : '#f7f4ee';
@@ -189,7 +189,7 @@ function WallToolsIslandProbe() {
             data-probe-daylight={isDaylight}
             style={probeThemeVars(isDaylight, accentMatchesText)}
         >
-            {/* 面板外面的一块空地：点它应当收起面板与浮岛。 */}
+            {/* 面板外面的一塊空地：點它應當收起面板與浮島。 */}
             <button type="button" data-probe-outside="" className="absolute left-6 top-6 rounded-lg px-3 py-2 text-xs opacity-60">
                 outside
             </button>

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type { MonetRailSize } from './monetRailLayout';
 
 // src/components/visualizer/monet/useMonetRailSize.ts
-// 观察歌词栏容器尺寸（ResizeObserver），尺寸不变时不触发 setState。
+// 觀察歌詞欄容器尺寸（ResizeObserver），尺寸不變時不觸發 setState。
 
 export const useMonetRailSize = (ref: React.RefObject<HTMLDivElement | null>): MonetRailSize => {
     const [size, setSize] = useState<MonetRailSize>({ width: 0, height: 0 });

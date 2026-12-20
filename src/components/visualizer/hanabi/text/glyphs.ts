@@ -4,23 +4,23 @@ import { resolveHanabiBaseResolution } from '../hanabiTuning';
 import type { PixiModule } from '../types';
 
 // src/components/visualizer/hanabi/text/glyphs.ts
-// 字形纹理：一行用到的字各画一格进同一张 Canvas 2D 图集（白字，着色靠 tint），可选描边胖字、光晕字、半字切片与乱码字表。
-// 按 renderResolution 画，图集超过 GPU 纹理上限时整体降分辨率；测量函数可注入（单测在 node 里没有 canvas）。
+// 字形紋理：一行用到的字各畫一格進同一張 Canvas 2D 圖集（白字，著色靠 tint），可選描邊胖字、光暈字、半字切片與亂碼字表。
+// 按 renderResolution 畫，圖集超過 GPU 紋理上限時整體降解析度；測量函式可注入（單測在 node 裡沒有 canvas）。
 
-/** 量一个字的宽度（字号的倍数）。 */
+/** 量一個字的寬度（字號的倍數）。 */
 export type GlyphMeasure = (char: string) => number;
 
 const UPRIGHT = /[ᄀ-ᇿ⺀-⿿　-〿぀-ヿ㄀-ㇿ㈀-鿿가-힯豈-﫿︰-﹏＀-￯]|[\u{20000}-\u{3134f}]/u;
 
-/** 竖排时直立（中日韩字、全角符号）；否则侧转 90°（拉丁字母、数字）。 */
+/** 豎排時直立（中日韓字、全形符號）；否則側轉 90°（拉丁字母、數字）。 */
 export const isUprightGlyph = (char: string) => UPRIGHT.test(char);
 
-/** 是否含中日韩字（乱码字表选片假名还是拉丁字母）。 */
+/** 是否含中日韓字（亂碼字表選片假名還是拉丁字母）。 */
 export const hasCjk = (text: string) => UPRIGHT.test(text);
 
 export const glyphFont = (weight: number, px: number, family: string) => `${weight} ${px}px ${family}`;
 
-/** 没有 canvas 时的估算：全角 1、空格 0.3、半角 0.6。 */
+/** 沒有 canvas 時的估算：全形 1、空格 0.3、半形 0.6。 */
 export const estimateAdvance: GlyphMeasure = char => {
     if (char.trim().length === 0) return 0.3;
     if (isUprightGlyph(char)) return 1;
@@ -39,12 +39,12 @@ const createContext = (): Context2D | null => {
         }
         if (typeof document !== 'undefined') return document.createElement('canvas').getContext('2d');
     } catch {
-        // 没有 canvas 的环境走估算。
+        // 沒有 canvas 的環境走估算。
     }
     return null;
 };
 
-/** 按字体量字宽（带缓存）；环境里没有 canvas 时退回估算。 */
+/** 按字型量字寬（帶快取）；環境裡沒有 canvas 時退回估算。 */
 export const createGlyphMeasure = (font: string, weight: number): GlyphMeasure => {
     const context = createContext();
     const cache = new Map<string, number>();
@@ -62,14 +62,14 @@ export const createGlyphMeasure = (font: string, weight: number): GlyphMeasure =
 
 export interface GlyphEntry {
     char: string;
-    /** 纹理里画字用的字号（逻辑像素）：精灵缩放 = 显示字号 / px。 */
+    /** 紋理裡畫字用的字號（邏輯畫素）：精靈縮放 = 顯示字號 / px。 */
     px: number;
     fill: Texture;
-    /** 描边胖字（描边 + 填充），描边层与描边字的硬阴影用。 */
+    /** 描邊胖字（描邊 + 填充），描邊層與描邊字的硬陰影用。 */
     fat: Texture | null;
-    /** 柔边光晕字（glow 强调）。 */
+    /** 柔邊光暈字（glow 強調）。 */
     glow: Texture | null;
-    /** 两半字：lr = 左 / 右（锚点分别在右缘 / 左缘中点），tb = 上 / 下。 */
+    /** 兩半字：lr = 左 / 右（錨點分別在右緣 / 左緣中點），tb = 上 / 下。 */
     halves: [Texture, Texture] | null;
 }
 
@@ -77,15 +77,15 @@ export interface GlyphAtlasOptions {
     font: string;
     weight: number;
     resolution: number;
-    /** 每个字与它要画的字号（逻辑像素，取这个字出现过的最大显示字号）。 */
+    /** 每個字與它要畫的字號（邏輯畫素，取這個字出現過的最大顯示字號）。 */
     chars: ReadonlyMap<string, number>;
-    /** 乱码字表（scramble）：这些字按 px 画。 */
+    /** 亂碼字表（scramble）：這些字按 px 畫。 */
     scramble?: { chars: readonly string[]; px: number } | null;
-    /** 描边宽度（字号的倍数）；0 = 不画胖字。 */
+    /** 描邊寬度（字號的倍數）；0 = 不畫胖字。 */
     outline: number;
     glow: boolean;
     halves: 'lr' | 'tb' | null;
-    /** 图集位图边长上限（物理像素）；不给时按 resolveGlyphAtlasLimit。 */
+    /** 圖集點陣圖邊長上限（物理畫素）；不給時按 resolveGlyphAtlasLimit。 */
     maxCanvasPx?: number;
 }
 
@@ -93,8 +93,8 @@ export interface GlyphAtlas {
     entry: (char: string) => GlyphEntry;
     scramble: GlyphEntry[];
     /**
-     * 把字画进图集（描边、光晕的 shadowBlur 都在这里，是建字最贵的一步）；只画一次，这次真的画了返回 true。
-     * 纹理与帧在建图集时就有了，画之前是透明的：镜头快出场时再画，建场景那一帧不用把整段的字都光栅化。
+     * 把字畫進圖集（描邊、光暈的 shadowBlur 都在這裡，是建字最貴的一步）；只畫一次，這次真的畫了返回 true。
+     * 紋理與幀在建圖集時就有了，畫之前是透明的：鏡頭快出場時再畫，建場景那一幀不用把整段的字都光柵化。
      */
     paint?: () => boolean;
     destroy: () => void;
@@ -115,23 +115,23 @@ interface Cell {
 }
 
 /**
- * 图集位图边长的基础上限（物理像素，和原来一样）：用户选的分辨率倍数大于 1（超采样）时按倍数放大，字才真的按那个密度画（#929）；
- * 屏幕本身的密度不放大它，倍数为 1 时和原来完全一样。
+ * 圖集點陣圖邊長的基礎上限（物理畫素，和原來一樣）：使用者選的解析度倍數大於 1（超取樣）時按倍數放大，字才真的按那個密度畫（#929）；
+ * 螢幕本身的密度不放大它，倍數為 1 時和原來完全一樣。
  */
 const ATLAS_BASE_LIMIT_PX = 4096;
-/** 图集位图边长的硬上限（物理像素）：8192² 的 RGBA 已是 256 MB，再大一张就吃掉太多内存与显存。 */
+/** 圖集點陣圖邊長的硬上限（物理畫素）：8192² 的 RGBA 已是 256 MB，再大一張就吃掉太多記憶體與視訊記憶體。 */
 const ATLAS_HARD_LIMIT_PX = 8192;
-/** GPU 单张纹理的边长上限：运行时建好上下文后报上来；报之前（以及单测里）按 WebGL 几乎都满足的 4096 算。 */
+/** GPU 單張紋理的邊長上限：執行時建好上下文後報上來；報之前（以及單測裡）按 WebGL 幾乎都滿足的 4096 算。 */
 let gpuTextureLimitPx = 4096;
 
-/** 运行时建好 WebGL 上下文后报 MAX_TEXTURE_SIZE（各运行时同一块 GPU，报的值一样）。 */
+/** 執行時建好 WebGL 上下文後報 MAX_TEXTURE_SIZE（各執行時同一塊 GPU，報的值一樣）。 */
 export const setHanabiGlyphTextureLimit = (px: number) => {
     if (Number.isFinite(px) && px >= 2048) gpuTextureLimitPx = Math.floor(px);
 };
 
 /**
- * 图集位图边长上限（物理像素）：基础上限 × 超采样倍数（渲染倍率 ÷ 花火自己的像素密度，不小于 1），再和 GPU 纹理上限、
- * 硬上限取小；给了 maxCanvasPx 就用它。
+ * 圖集點陣圖邊長上限（物理畫素）：基礎上限 × 超取樣倍數（渲染倍率 ÷ 花火自己的畫素密度，不小於 1），再和 GPU 紋理上限、
+ * 硬上限取小；給了 maxCanvasPx 就用它。
  */
 export const resolveGlyphAtlasLimit = (resolution: number, maxCanvasPx?: number, devicePixelRatio = globalThis.devicePixelRatio ?? 1) => {
     if (maxCanvasPx !== undefined) return maxCanvasPx;
@@ -139,7 +139,7 @@ export const resolveGlyphAtlasLimit = (resolution: number, maxCanvasPx?: number,
     return Math.min(ATLAS_BASE_LIMIT_PX * superscale, Math.max(ATLAS_BASE_LIMIT_PX, gpuTextureLimitPx), ATLAS_HARD_LIMIT_PX);
 };
 
-/** 一格的边长（逻辑像素）：字框 1.3 倍 + 描边 / 光晕的外扩。 */
+/** 一格的邊長（邏輯畫素）：字框 1.3 倍 + 描邊 / 光暈的外擴。 */
 const cellSide = (px: number, outline: number, glow: boolean) =>
     Math.ceil(px * 1.3 + 2 * Math.max(outline * px, glow ? px * 0.32 : 0) + 4);
 
@@ -158,7 +158,7 @@ export const buildGlyphAtlas: BuildGlyphAtlas = (pixi, options) => {
     });
     options.scramble?.chars.forEach(char => add(char, Math.max(4, options.scramble!.px), true));
 
-    // 按行装箱（高的在前）。
+    // 按行裝箱（高的在前）。
     const gap = 2;
     const area = cells.reduce((sum, cell) => sum + (cell.side + gap) ** 2, 0);
     const maxSide = cells.reduce((max, cell) => Math.max(max, cell.side), 1);
@@ -182,7 +182,7 @@ export const buildGlyphAtlas: BuildGlyphAtlas = (pixi, options) => {
         width = Math.max(width, x);
     });
     const height = Math.max(1, y + shelf);
-    // 上限按物理像素：位图边长 = 逻辑边长 × resolution，不超过它。
+    // 上限按物理畫素：點陣圖邊長 = 邏輯邊長 × resolution，不超過它。
     const limit = resolveGlyphAtlasLimit(options.resolution, options.maxCanvasPx);
     const resolution = Math.max(0.1, Math.min(options.resolution, limit / width, limit / height));
 
@@ -212,7 +212,7 @@ export const buildGlyphAtlas: BuildGlyphAtlas = (pixi, options) => {
             } else if (cell.variant === 'glow') {
                 context.save();
                 context.shadowColor = '#ffffff';
-                // shadowBlur 不受变换缩放，要自己乘分辨率。
+                // shadowBlur 不受變換縮放，要自己乘解析度。
                 context.shadowBlur = cell.px * 0.22 * resolution;
                 context.globalAlpha = 0.85;
                 context.fillText(cell.char, cx, cy);
@@ -222,7 +222,7 @@ export const buildGlyphAtlas: BuildGlyphAtlas = (pixi, options) => {
                 context.fillText(cell.char, cx, cy);
             }
         });
-        // 画之前若已经上传过（透明的），这里让它下一帧重新上传。
+        // 畫之前若已經上傳過（透明的），這裡讓它下一幀重新上傳。
         source.update();
         return true;
     };
@@ -269,7 +269,7 @@ export const buildGlyphAtlas: BuildGlyphAtlas = (pixi, options) => {
 const SCRAMBLE_KANA = Array.from('アイウエオカキクケコサシスセソタチツテトナニヌネハヒフヘホマミムメモヤユヨラリルレロワヲン＃％＆＊？！◆※');
 const SCRAMBLE_LATIN = Array.from('ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*?!<>/+=');
 
-/** 乱码字表：中日文的行用片假名与符号，拉丁字母的行用字母数字与符号；按随机数取 count 个。 */
+/** 亂碼字表：中日文的行用片假名與符號，拉丁字母的行用字母數字與符號；按隨機數取 count 個。 */
 export const pickScrambleChars = (text: string, count: number, random: () => number): string[] => {
     const pool = [...(hasCjk(text) ? SCRAMBLE_KANA : SCRAMBLE_LATIN)];
     const picked: string[] = [];

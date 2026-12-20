@@ -7,7 +7,7 @@ import { PanelIconButton } from '../shell/PanelIconButton';
 import { PanelSlider } from './PanelSlider';
 
 // src/components/panelTab/controls/VolumeRow.tsx
-// 单行音量：静音、滑杆、百分比。拖动时只预听，松手才把音量记下来。
+// 單行音量：靜音、滑桿、百分比。拖動時只預聽，鬆手才把音量記下來。
 
 interface VolumeRowProps {
     volume: number;
@@ -27,8 +27,8 @@ const VolumeRow: React.FC<VolumeRowProps> = ({
     const { t } = useTranslation();
     const isHifiRoute = useIsHifiRoute();
     const hifiSoftwareVolume = useHifiSettingsStore(state => state.softwareVolume);
-    // HiFi 没开软件音量时 mpv 固定 100% 输出，响度在 DAC / 功放上调：滑杆够不着、和读数一起变暗，显示的是实际输出的
-    // 100%（静音时 0%）。静音照样能按：它单独下发给 mpv 的 mute，不碰音量。
+    // HiFi 沒開軟體音量時 mpv 固定 100% 輸出，響度在 DAC / 功放上調：滑桿夠不著、和讀數一起變暗，顯示的是實際輸出的
+    // 100%（靜音時 0%）。靜音照樣能按：它單獨下發給 mpv 的 mute，不碰音量。
     const isVolumeFixed = isHifiRoute && !hifiSoftwareVolume;
     const [sliderVolume, setSliderVolume] = useState(isMuted ? 0 : volume);
     const isDraggingRef = useRef(false);
@@ -57,7 +57,7 @@ const VolumeRow: React.FC<VolumeRowProps> = ({
         onVolumeChange(pendingVolumeRef.current);
     };
 
-    // 拖到一半这一页就没了（面板关掉、换了标签页）：把正在试听的音量记下来，不然下次调音量会跳回去。
+    // 拖到一半這一頁就沒了（面板關掉、換了標籤頁）：把正在試聽的音量記下來，不然下次調音量會跳回去。
     const onVolumeChangeRef = useRef(onVolumeChange);
     useEffect(() => {
         onVolumeChangeRef.current = onVolumeChange;

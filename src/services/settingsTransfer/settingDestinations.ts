@@ -1,29 +1,29 @@
 // src/services/settingsTransfer/settingDestinations.ts
-// 渲染进程每个存下来的设置键要去哪儿，一个键登记一处（D507、D511 和全部设置的导入导出都读这张表）。
+// 渲染程序每個存下來的設定鍵要去哪兒，一個鍵登記一處（D507、D511 和全部設定的匯入匯出都讀這張表）。
 //
-// 一个键只有三种去向：
-//   bundle(分组, 类型)  进「全部设置」文件（settingsBundle.ts）：导出时写进它的分组，导入时按类型核对再写回。
-//   config(字段)        进外观配置码（utils/appearanceCodec.ts，也是 web 版 OBS 快速导入读的短码），由
-//                       visualConfigTransfer.ts 导入导出；全部设置文件把整份配置码带上，这个键不再单独带。
-//   local(原因)         留在这台机器：本机设备与路径、凭据和账户、运行态、引导与一次性确认、使用记录。
+// 一個鍵只有三種去向：
+//   bundle(分組, 型別)  進「全部設定」檔案（settingsBundle.ts）：匯出時寫進它的分組，匯入時按型別核對再寫回。
+//   config(欄位)        進外觀配置碼（utils/appearanceCodec.ts，也是 web 版 OBS 快速匯入讀的短碼），由
+//                       visualConfigTransfer.ts 匯入匯出；全部設定檔案把整份配置碼帶上，這個鍵不再單獨帶。
+//   local(原因)         留在這臺機器：本機裝置與路徑、憑據和賬戶、執行態、引導與一次性確認、使用記錄。
 //
-// 新加一个持久化的键，在这里加一行，不用再登记别处：
-// - D507（test/unit/dedicatus/contracts/storageKeys.test.ts）：渲染进程写的键必须在这张表里；表里的键必须还在用
-//   （已经发布的键不改名、不删，确要废弃，做好迁移再删这一行）。主进程和音源会话的键仍登记在
+// 新加一個持久化的鍵，在這裡加一行，不用再登記別處：
+// - D507（test/unit/dedicatus/contracts/storageKeys.test.ts）：渲染程序寫的鍵必須在這張表裡；表裡的鍵必須還在用
+//   （已經發布的鍵不改名、不刪，確要廢棄，做好遷移再刪這一行）。主程序和音源會話的鍵仍登記在
 //   dev/dedicatus/storageKeys.mjs。
-// - D511（test/unit/dedicatus/contracts/appearanceConfig.test.ts）：外观类 store 的键要么 config(字段)，要么写明
-//   不进配置码的原因（bundle 的 notInConfig，或 local 的原因）。配置码也用于 web 版 OBS 链接，只加 OBS 页面看得到
-//   的设置（用户 2026-11-08 定）；新的「不进」必须是用户明确的决定（skill settings-feature-integration），并在 store
-//   里写 @note。config 的字段必须是 compressConfig 编码的字段。
-//   外观类 store 是 visualConfigTransfer.ts 导入的 store，加上 visualizerSettingsPersistence.ts；新的外观 store 要接进
-//   visualConfigTransfer。外观 store 的键写成 local(原因) 时，那个原因同时就是不进配置码的原因，同样要是用户的决定。
-//   D511 也反过来查：带 notInConfig 的键和 config 键必须还在外观 store 里（不在外观 store 的几个 config 键单独列明）。
-//   初始名单是 2026-11-08 的现状：按名字对上配置码字段的记成 config，对不上的复核后写明去向；同日用户定配置码也用于
-//   web 版 OBS 链接，只加 OBS 页面看得到的，OBS 页面看不到的 37 个记成不进（各 store 头部有 @note）；看得到的三个渲染
-//   设置里，用户只加了歌词画布的分辨率与抗锯齿（lyricRenderQuality），帧率上限和辉光模糊量化不进。
-// - test/unit/settingsTransfer/settingsCatalogCoverage.test.ts：store 里读写的键和 D507 扫到的渲染进程键都在表里。
+// - D511（test/unit/dedicatus/contracts/appearanceConfig.test.ts）：外觀類 store 的鍵要麼 config(欄位)，要麼寫明
+//   不進配置碼的原因（bundle 的 notInConfig，或 local 的原因）。配置碼也用於 web 版 OBS 連結，只加 OBS 頁面看得到
+//   的設定（使用者 2026-11-08 定）；新的「不進」必須是使用者明確的決定（skill settings-feature-integration），並在 store
+//   裡寫 @note。config 的欄位必須是 compressConfig 編碼的欄位。
+//   外觀類 store 是 visualConfigTransfer.ts 匯入的 store，加上 visualizerSettingsPersistence.ts；新的外觀 store 要接進
+//   visualConfigTransfer。外觀 store 的鍵寫成 local(原因) 時，那個原因同時就是不進配置碼的原因，同樣要是使用者的決定。
+//   D511 也反過來查：帶 notInConfig 的鍵和 config 鍵必須還在外觀 store 裡（不在外觀 store 的幾個 config 鍵單獨列明）。
+//   初始名單是 2026-11-08 的現狀：按名字對上配置碼欄位的記成 config，對不上的複核後寫明去向；同日使用者定配置碼也用於
+//   web 版 OBS 連結，只加 OBS 頁面看得到的，OBS 頁面看不到的 37 個記成不進（各 store 頭部有 @note）；看得到的三個渲染
+//   設定裡，使用者只加了歌詞畫布的解析度與抗鋸齒（lyricRenderQuality），幀率上限和輝光模糊量化不進。
+// - test/unit/settingsTransfer/settingsCatalogCoverage.test.ts：store 裡讀寫的鍵和 D507 掃到的渲染程序鍵都在表裡。
 //
-// 一个键只走一条路：配置码带的键不再进全部设置的分组，两份文件按任意顺序导入结果都一样。
+// 一個鍵只走一條路：配置碼帶的鍵不再進全部設定的分組，兩份檔案按任意順序匯入結果都一樣。
 //
 // Credentials are not a judgement call here: no token, cookie, API key or endpoint is stored under
 // a key in src/stores. Most live in the main process and in the mods' secret store, which the bundle
@@ -31,8 +31,8 @@
 // configs) are local() below. The rest of local() is about device-local values, session state and
 // one-time confirmations, not about secrets.
 //
-// 各歌词样式和背景自己的 tuning 键（*_tuning）经配置码的 visualizerTunings 整体导入导出，不在这张表里（D501 的
-// storeContract 快照管它们的名字）。
+// 各歌詞樣式和背景自己的 tuning 鍵（*_tuning）經配置碼的 visualizerTunings 整體匯入匯出，不在這張表裡（D501 的
+// storeContract 快照管它們的名字）。
 
 /** The group a setting is shown under when a bundle is read, and picked by when one is taken. */
 export type SettingsGroupId =
@@ -97,23 +97,23 @@ const bundle = (
 const config = (field: string): SettingDestination => ({ to: 'config', field });
 const local = (why: string): SettingDestination => ({ to: 'local', why });
 
-// D511 的「不进配置码」原因，几条共用的写成常量。
-const OBS_RULE = '（用户 2026-11-08 定：配置码也用于 web 版 OBS 链接，只加 OBS 页面看得到的）';
-const PLAYER_CHROME_NOT_ON_OBS = `播放页控件，OBS 页面不显示（isPlayerChromeHidden）${OBS_RULE}`;
-const LATTICE_NOT_ON_OBS = `队列拼贴墙（Lattice）的设置，OBS 页面没有这面墙${OBS_RULE}`;
-const TITLEBAR_NOT_ON_OBS = `主窗口标题栏，OBS 页面没有${OBS_RULE}`;
-const INTEGRATION_SETTING_NOT_OBS_LOOK = `本机集成的设置，不是 OBS 页面的样子${OBS_RULE}`;
-const INTEGRATION_SWITCH_NOT_OBS_LOOK = `本机集成的开关，不是 OBS 页面的样子${OBS_RULE}`;
-const CURSOR_NOT_ON_OBS = `鼠标指针，OBS 页面没有${OBS_RULE}`;
-const SCRATCHPAD_HANDLE_NOT_ON_OBS = `速记簿把手，OBS 页面没有${OBS_RULE}`;
-const LIBRARY_WALL_LOOK_KEPT_OUT = '用户决定不进（2026-10-06，useLibraryWallLookStore.ts 的 @note）';
+// D511 的「不進配置碼」原因，幾條共用的寫成常量。
+const OBS_RULE = '（使用者 2026-11-08 定：配置碼也用於 web 版 OBS 連結，只加 OBS 頁面看得到的）';
+const PLAYER_CHROME_NOT_ON_OBS = `播放頁控制元件，OBS 頁面不顯示（isPlayerChromeHidden）${OBS_RULE}`;
+const LATTICE_NOT_ON_OBS = `佇列拼貼牆（Lattice）的設定，OBS 頁面沒有這面牆${OBS_RULE}`;
+const TITLEBAR_NOT_ON_OBS = `主視窗標題欄，OBS 頁面沒有${OBS_RULE}`;
+const INTEGRATION_SETTING_NOT_OBS_LOOK = `本機整合的設定，不是 OBS 頁面的樣子${OBS_RULE}`;
+const INTEGRATION_SWITCH_NOT_OBS_LOOK = `本機整合的開關，不是 OBS 頁面的樣子${OBS_RULE}`;
+const CURSOR_NOT_ON_OBS = `滑鼠指標，OBS 頁面沒有${OBS_RULE}`;
+const SCRATCHPAD_HANDLE_NOT_ON_OBS = `速記簿把手，OBS 頁面沒有${OBS_RULE}`;
+const LIBRARY_WALL_LOOK_KEPT_OUT = '使用者決定不進（2026-10-06，useLibraryWallLookStore.ts 的 @note）';
 
 export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> = {
-    // ─── 进全部设置文件 ───
-    // 外观
-    'disable_home_dynamic_background': bundle('appearance', 'boolean', { notInConfig: `首页动态背景，OBS 页面没有首页${OBS_RULE}` }),
+    // ─── 進全部設定檔案 ───
+    // 外觀
+    'disable_home_dynamic_background': bundle('appearance', 'boolean', { notInConfig: `首頁動態背景，OBS 頁面沒有首頁${OBS_RULE}` }),
     'player_chrome_hidden': bundle('appearance', 'boolean'),
-    'default_theme_daylight': bundle('appearance', 'boolean', { notInConfig: `明暗模式，OBS 链接另有参数（isDaylight）${OBS_RULE}` }),
+    'default_theme_daylight': bundle('appearance', 'boolean', { notInConfig: `明暗模式，OBS 連結另有引數（isDaylight）${OBS_RULE}` }),
     // The theme the listener last picked by hand, kept apart from the one following the system.
     'custom_theme_preferred': bundle('appearance', 'boolean'),
     // The lyric animation intensity (calm / normal / chaotic). Stored by services/themePreferences.ts
@@ -126,14 +126,14 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'scene_room_sound': bundle('appearance', 'boolean'),
     'scene_room_output': bundle('appearance', 'string', { note: "where the room sound is played: 'headphones' or 'speakers'" }),
 
-    // 播放页
+    // 播放頁
     'auto_hide_player_chrome': bundle('player', 'boolean', { notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
     'player_chrome_visibility_mode': bundle('player', 'string', { note: "'auto-hide', 'always-visible' or 'always-hidden'" }),
     'player_bottom_bar_offset': bundle('player', 'number', { notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
     'player_control_slot_primary': bundle('player', 'string', { notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
     'player_control_slot_secondary': bundle('player', 'string', { notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
     'player_capsule_island': bundle('player', 'json', { note: 'the capsule island\u2019s buttons, in order, as an array', notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
-    'playercap_host': bundle('player', 'string', { notInConfig: `本机集成的地址，不是 OBS 页面的样子${OBS_RULE}` }),
+    'playercap_host': bundle('player', 'string', { notInConfig: `本機整合的地址，不是 OBS 頁面的樣子${OBS_RULE}` }),
     'playercap_player': bundle('player', 'string', { notInConfig: INTEGRATION_SETTING_NOT_OBS_LOOK }),
     'playercap_time_basis': bundle('player', 'string', { notInConfig: INTEGRATION_SETTING_NOT_OBS_LOOK }),
     'video_layer_enabled': bundle('player', 'boolean'),
@@ -147,14 +147,14 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'always_show_player_back_button': bundle('player', 'boolean', { notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
     'always_show_track_switch_buttons': bundle('player', 'boolean', { notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
     'auto_hide_cursor_with_player_chrome': bundle('player', 'boolean', { notInConfig: CURSOR_NOT_ON_OBS }),
-    'enable_player_page_native_blur': bundle('player', 'boolean', { note: 'also written to the main process on desktop, which needs the same value on the other machine', notInConfig: `主窗口的系统材质，OBS 页面不用${OBS_RULE}` }),
+    'enable_player_page_native_blur': bundle('player', 'boolean', { note: 'also written to the main process on desktop, which needs the same value on the other machine', notInConfig: `主視窗的系統材質，OBS 頁面不用${OBS_RULE}` }),
     'hide_cursor_when_idle': bundle('player', 'boolean', { notInConfig: CURSOR_NOT_ON_OBS }),
     'hide_fullscreen_button': bundle('player', 'boolean', { notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
     'hide_player_progress_bar': bundle('player', 'boolean', { notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
     'hide_player_right_panel_button': bundle('player', 'boolean', { notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
     'progress_bar_chorus_marker': bundle('player', 'boolean', { notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
     'show_open_panel_close_button': bundle('player', 'boolean', { notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
-    'transparent_player_background': bundle('player', 'boolean', { notInConfig: `主窗口透明，OBS 链接另有 transparent 参数${OBS_RULE}` }),
+    'transparent_player_background': bundle('player', 'boolean', { notInConfig: `主窗口透明，OBS 連結另有 transparent 引數${OBS_RULE}` }),
     'use_native_mac_fullscreen_button': bundle('player', 'boolean', { notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
     'use_native_mac_traffic_lights': bundle('player', 'boolean', { notInConfig: TITLEBAR_NOT_ON_OBS }),
     'window_titlebar_side': bundle('player', 'string', { note: "which side the window controls sit on: 'left' or 'right'", notInConfig: TITLEBAR_NOT_ON_OBS }),
@@ -162,9 +162,9 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'enable_now_playing_stage': bundle('player', 'boolean', { notInConfig: INTEGRATION_SWITCH_NOT_OBS_LOOK }),
     'enable_playercap_stage': bundle('player', 'boolean', { notInConfig: INTEGRATION_SWITCH_NOT_OBS_LOOK }),
     'playercap_sticky': bundle('player', 'boolean', { notInConfig: INTEGRATION_SETTING_NOT_OBS_LOOK }),
-    'obs_keep_main_window_animation': bundle('player', 'boolean', { notInConfig: `主窗口在 OBS 模式下的行为，不是 OBS 页面的样子${OBS_RULE}` }),
+    'obs_keep_main_window_animation': bundle('player', 'boolean', { notInConfig: `主窗口在 OBS 模式下的行為，不是 OBS 頁面的樣子${OBS_RULE}` }),
 
-    // 主页与歌单
+    // 主頁與歌單
     'home_layout_style': bundle('home', 'string'),
     'grid3d_card_style': bundle('home', 'string'),
     'show_home_tab_albums': bundle('home', 'boolean'),
@@ -177,12 +177,12 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'gridview_min_card_opacity': bundle('home', 'number'),
     'gridview_min_card_scale': bundle('home', 'number'),
     'gridview_square_cards': bundle('home', 'boolean'),
-    // Bravais 墙面。look 与 windowsPerBlock 是用户明确决定不进外观配置码的例外
-    // （见 skills/settings-feature-integration/SKILL.md），但它们仍是可移植的显示偏好，
-    // 在这个更宽的全量导出里跟着走。
+    // Bravais 牆面。look 與 windowsPerBlock 是使用者明確決定不進外觀配置碼的例外
+    // （見 skills/settings-feature-integration/SKILL.md），但它們仍是可移植的顯示偏好，
+    // 在這個更寬的全量匯出裡跟著走。
     'library_wall_look': bundle('home', 'string', { notInConfig: LIBRARY_WALL_LOOK_KEPT_OUT }),
     'library_wall_windows_per_block': bundle('home', 'number', { notInConfig: LIBRARY_WALL_LOOK_KEPT_OUT }),
-    'library_wall_home_finite': bundle('home', 'boolean', { notInConfig: '资料库首页墙只用有限拼贴，OBS 页面没有这面墙（按用户 2026-11-08 的决定：配置码也用于 web 版 OBS 链接，只加 OBS 页面看得到的）' }),
+    'library_wall_home_finite': bundle('home', 'boolean', { notInConfig: '資料庫首頁牆只用有限拼貼，OBS 頁面沒有這面牆（按使用者 2026-11-08 的決定：配置碼也用於 web 版 OBS 連結，只加 OBS 頁面看得到的）' }),
     'lattice_auto_focus_on_song_change': bundle('home', 'boolean', { notInConfig: LATTICE_NOT_ON_OBS }),
     'lattice_lights_on': bundle('home', 'boolean', { notInConfig: LATTICE_NOT_ON_OBS }),
     'lattice_vignette': bundle('home', 'boolean', { notInConfig: LATTICE_NOT_ON_OBS }),
@@ -206,17 +206,17 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'remember_home_card_position': bundle('home', 'boolean'),
     // The lattice wall's shape and its radio card's question tiles: options of the queue collage,
     // which the web OBS page does not draw, so they are not in the visual config code either.
-    'lattice_wall_form': bundle('home', 'string', { notInConfig: `队列拼贴墙（Lattice）用海报墙还是电台墙，OBS 页面没有这面墙${OBS_RULE}` }),
-    'lattice_radio_hide_upcoming': bundle('home', 'boolean', { notInConfig: `队列拼贴墙（Lattice）电台墙的问号卡，OBS 页面没有这面墙${OBS_RULE}` }),
-    'library_wall_collection_tilt': bundle('home', 'boolean', { notInConfig: `资料库墙集合页的倾斜，OBS 页面没有这面墙${OBS_RULE}` }),
+    'lattice_wall_form': bundle('home', 'string', { notInConfig: `佇列拼貼牆（Lattice）用海報牆還是電臺牆，OBS 頁面沒有這面牆${OBS_RULE}` }),
+    'lattice_radio_hide_upcoming': bundle('home', 'boolean', { notInConfig: `佇列拼貼牆（Lattice）電臺牆的問號卡，OBS 頁面沒有這面牆${OBS_RULE}` }),
+    'library_wall_collection_tilt': bundle('home', 'boolean', { notInConfig: `資料庫牆集合頁的傾斜，OBS 頁面沒有這面牆${OBS_RULE}` }),
 
-    // 歌词
+    // 歌詞
     'local_lyric_format_order': bundle('lyrics', 'json'),
     'local_lyrics_priority': bundle('lyrics', 'string'),
     'preferred_alternative_lyric_source': bundle('lyrics', 'string'),
-    // 匿名歌词与信息保底的总开关（stores/useLyricFallbackSettingsStore.ts）：功能类，不进配置码。
+    // 匿名歌詞與資訊保底的總開關（stores/useLyricFallbackSettingsStore.ts）：功能類，不進配置碼。
     'lyric_fallback_enabled': bundle('lyrics', 'boolean'),
-    // 上传的字体文件不跟着走，只有系统字体族名可以移植。
+    // 上傳的字型檔案不跟著走，只有系統字型族名可以移植。
     'lyrics_filter_enabled': bundle('lyrics', 'boolean'),
     'lyrics_filter_pattern': bundle('lyrics', 'string'),
     'lyrics_filter_rules': bundle('lyrics', 'json'),
@@ -276,10 +276,10 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'ponder_hint_visibility': bundle('general', 'string'),
     'ponder_touch_button': bundle('general', 'string'),
 
-    // 连接与集成
-    'web_obs_theme_mode': bundle('integration', 'string', { notInConfig: `OBS 链接的主题方式另有链接参数 obsTheme${OBS_RULE}` }),
+    // 連線與整合
+    'web_obs_theme_mode': bundle('integration', 'string', { notInConfig: `OBS 連結的主題方式另有連結引數 obsTheme${OBS_RULE}` }),
 
-    // 存储与备份
+    // 儲存與備份
     'enable_media_cache': bundle('storage', 'boolean'),
     'folia_enable_media_cache': bundle('storage', 'boolean'),
     'folia_cache_size': bundle('storage', 'number'),
@@ -302,7 +302,7 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     // The remote window's own background look; it keeps it in its own storage, not the main process.
     'remote_background_mode': bundle('desktop', 'string'),
 
-    // 性能与动效
+    // 效能與動效
     'reduce_motion_follow_system': bundle('graphics', 'boolean'),
     'reduce_motion_collectionMorph': bundle('graphics', 'boolean'),
     'reduce_motion_lattice': bundle('graphics', 'boolean'),
@@ -312,15 +312,15 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'reduce_motion_uiMicroMotion': bundle('graphics', 'boolean'),
     // Rendering cost knobs that the visual config code deliberately does not carry (2026-11-08
     // decision): the web OBS page cannot read this machine's settings, so they travel here only.
-    'visualizer_frame_rate': bundle('graphics', 'string', { note: "the canvas frame cap: 'off', 60, 90 or 120", notInConfig: `OBS 的浏览器源按 OBS 自己设的帧率渲染，页面里的上限基本不起作用${OBS_RULE}` }),
-    'visualizer_glow_blur_quantize': bundle('graphics', 'boolean', { notInConfig: `性能开关，开和关看起来几乎一样${OBS_RULE}` }),
+    'visualizer_frame_rate': bundle('graphics', 'string', { note: "the canvas frame cap: 'off', 60, 90 or 120", notInConfig: `OBS 的瀏覽器源按 OBS 自己設的幀率渲染，頁面裡的上限基本不起作用${OBS_RULE}` }),
+    'visualizer_glow_blur_quantize': bundle('graphics', 'boolean', { notInConfig: `效能開關，開和關看起來幾乎一樣${OBS_RULE}` }),
 
-    // 模组：mod_system_enabled is the main process's switch (same snapshot as the tray switches),
+    // 模組：mod_system_enabled is the main process's switch (same snapshot as the tray switches),
     // so it is excluded too. What is left is the market's background update check, a preference of
     // the interface rather than of the main process, so it travels.
     'folia_mod_update_check': bundle('mods', 'boolean'),
 
-    // ─── 由外观配置码带（D511）───
+    // ─── 由外觀配置碼帶（D511）───
     // src/stores/useLatticeSettingsStore.ts
     'lattice_badge_current_only': config('latticeBadgeCurrentOnly'),
     // src/stores/useLibraryWallLookStore.ts
@@ -387,27 +387,27 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'url_background_list': config('urlBackgroundList'),
     'url_background_selected_id': config('urlBackgroundSelectedId'),
 
-    // ─── 留在本机 ───
+    // ─── 留在本機 ───
     // Keys that are stored next to the settings but are not settings: a value that belongs to the
     // machine (an output device, a path), a session's state, or a one-time confirmation. Taking
     // another machine's value for one of these is at best meaningless and at worst wrong — the device
     // it names is not there. The few renderer keys that hold a credential (older sign-in cookies, the
     // Navidrome and sync configs) are here too; most credentials live in the main process and in the
     // mods' secret store, which the bundle never reads.
-    // 本机设备与路径
+    // 本機裝置與路徑
     'audio_output_device_id': local('names an output device of this machine'),
     'folia_hifi_audio_device': local('mpv audio-device value of this machine'),
     'folia_hifi_audio_device_label': local('display name of this machine\u2019s device'),
     'folia_hifi_mpv_path': local('absolute path of an mpv binary on this machine'),
-    // 一次性确认
+    // 一次性確認
     'folia_hifi_volume_confirmed': local('one-time confirmation, not a preference'),
     'wallpaper_entry_confirmed': local('one-time confirmation, not a preference'),
-    // 引导与提示的已读状态
+    // 引導與提示的已讀狀態
     'folia_last_seen_ponder_onboarding_version': local('onboarding progress of this install'),
     'folia_ponder_seen': local('onboarding progress of this install'),
     'library_suite_prompt_seen': local('onboarding progress of this install'),
     'folia_external_source_notices': local('which notices about sources Folia no longer ships this install answered'),
-    // 会话与运行态
+    // 會話與執行態
     'active_online_provider_id': local('the account session this install is on'),
     'folia_playback_source': local('what is playing right now'),
     'player_volume': local('current volume, not a preference to carry over'),
@@ -421,24 +421,24 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'folia_mod_update_checked_at': local('when the background update check last ran'),
     'playback_entry_view': local('which view was open last'),
     'playback_entry_view_chosen': local('which view was chosen on this install'),
-    // D511（2026-11-08）：墙面工具的队列浮岛开没开，OBS 页面没有（用户 2026-11-08 定：配置码也用于 web 版 OBS 链接，只加 OBS 页面看得到的）
+    // D511（2026-11-08）：牆面工具的佇列浮島開沒開，OBS 頁面沒有（使用者 2026-11-08 定：配置碼也用於 web 版 OBS 連結，只加 OBS 頁面看得到的）
     'wall_tools_queue_island_open': local('a panel that happened to be open'),
     'folia_navidrome_last_section': local('which section of the Navidrome home was open last'),
-    // 用户内容，不是设置
+    // 使用者內容，不是設定
     'folia_scratchpad_entries': local('the user\u2019s own notes, not a setting'),
     'hidden_grid_playlists': local('names library entries by id; another machine may not have them'),
     'folia_search_history_v1': local('the terms this listener searched for, not a preference'),
     // A legacy key kept only so an install that never wrote its replacement still reads something:
     // the store reads it and never writes it, and the newer disable_home_dynamic_background wins
     // whenever it exists. Carrying it would give the bundle two answers to one question.
-    // D511（2026-11-08）：旧键：只在迁移成 disable_home_dynamic_background 时读一次（用户 2026-11-08 定：配置码也用于 web 版 OBS 链接，只加 OBS 页面看得到的）
+    // D511（2026-11-08）：舊鍵：只在遷移成 disable_home_dynamic_background 時讀一次（使用者 2026-11-08 定：配置碼也用於 web 版 OBS 連結，只加 OBS 頁面看得到的）
     'enable_home_dynamic_background': local('a fallback shadowed by disable_home_dynamic_background; never written'),
     // The listening report setting is now stored per source, under `folia_playback_report:<source id>`:
     // a key whose second half is the source's id, which a list of literal keys cannot name, and whose
     // set of ids is the source registry's. The one source that keeps a fixed key — NetEase, as
     // folia_netease_scrobble — is a bundle() key above and does travel; the others stay behind
     // until the export learns to carry a key with a variable part.
-    // Folium 2.0 S1 的听歌上报设置，每个音源一个键 `folia_playback_report:<音源 id>`（网易云沿用 folia_netease_scrobble）；S2 补登记。
+    // Folium 2.0 S1 的聽歌上報設定，每個音源一個鍵 `folia_playback_report:<音源 id>`（網易雲沿用 folia_netease_scrobble）；S2 補登記。
     'folia_playback_report:': local('per source, under a key whose second half is the source id'),
     'folia_playback_report:*': local('the shared scanner writes a variable-key setting with a * (D507); its keys are per-source, named above'),
     // The lyric timeline offset is a per-machine audio latency compensation, measured where the
@@ -446,7 +446,7 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'global_lyric_timeline_offset_ms': local('a latency measured on this machine\u2019s audio device'),
     'player_is_muted': local('the mute state of a running player, like the volume next to it'),
     'remote_control_lyric_layout': local('a layout of the remote window on this screen'),
-    // 主进程持有的桌面设置。These are the main process's own values: on launch it sends them and
+    // 主程序持有的桌面設定。These are the main process's own values: on launch it sends them and
     // setDesktopPreferenceSnapshot writes them over localStorage (stores/useDesktopSettingsStore.ts),
     // so a value written by an import is replaced before the reload that was meant to apply it.
     // Writing them would mean going through the store setters or IPC, which is a follow-up PR.
@@ -473,9 +473,9 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
 
     // Keys stored outside the stores. D507 reads every renderer key in use (its scan of the whole
     // renderer, not only the stores), so each of these is named here with why it stays.
-    // 凭据与账户
-    // 网易云更早的版本存登录 cookie / 匿名 cookie 的旧名（之后放在 online_provider:netease: 下）：宿主的页面存储在建网易云的
-    // 那一份时搬一次（src/mods/folium/registries/sourcePageStore.ts）；迁成模组之前由宿主的 provider 当旧键读。
+    // 憑據與賬戶
+    // 網易雲更早的版本存登入 cookie / 匿名 cookie 的舊名（之後放在 online_provider:netease: 下）：宿主的頁面儲存在建網易雲的
+    // 那一份時搬一次（src/mods/folium/registries/sourcePageStore.ts）；遷成模組之前由宿主的 provider 當舊鍵讀。
     'netease_cookie': local('a sign-in cookie (an older name, migrated under online_provider:netease:)'),
     'netease_anonymous_cookie': local('an anonymous session cookie (an older name, migrated under online_provider:netease:)'),
     'navidrome_config': local('a Navidrome server address and sign-in'),
@@ -485,21 +485,21 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'navidrome_server_preset_dismissed': local('one-time confirmation, not a preference'),
     'folia_ytm_account': local('the YouTube Music account this install is signed in to'),
     'folia_folium_account_salt_v1': local('a random salt of this install, used to key mod accounts'),
-    // 同步：本机的同步配置与状态，各台机器各有一份
+    // 同步：本機的同步配置與狀態，各臺機器各有一份
     'folia_sync_config_v1': local('this install\u2019s sync server and sign-in'),
     'folia_sync_status_v1': local('sync state of this install'),
     'folia_sync_local_settings_updated_at_v1': local('sync state of this install'),
     'folia_sync_theme_registry_v1': local('sync state of this install'),
     'folia_sync_theme_watermark_v1': local('sync state of this install'),
-    // 本机设备
+    // 本機裝置
     'audio_output_device_label': local('display name of this machine\u2019s output device'),
     'remote_video_export_preset_values': local('window sizes for recording, chosen for this machine\u2019s screen'),
-    // 开发者与诊断
+    // 開發者與診斷
     'console_log_capture': local('a diagnostics switch of this install'),
     'console_log_filters': local('a diagnostics filter of this install'),
     'debug_window_pos_*': local('where a debug window was left on this screen'),
     'folia.dev.beatFxDebug': local('a developer switch'),
-    // 引导、提示与一次性确认
+    // 引導、提示與一次性確認
     'folia_last_seen_guide_version': local('onboarding progress of this install'),
     'folia:gridPanelToggleHintSeen': local('a hint already shown on this install'),
     'folia_loop_shuffle_hint_count': local('how often a hint was shown on this install'),
@@ -508,7 +508,7 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'folia_perf_check_offered': local('a suggestion already offered on this install'),
     'folia_local_folder_access_checked': local('one-time check of this machine\u2019s folder access'),
     'folia_folium_fault_notice_muted_v1': local('notices muted for the mods installed here'),
-    // 使用记录与运行态
+    // 使用記錄與執行態
     'command_palette_frequency_v1': local('how often each command was used here, not a preference'),
     'command_palette_recent_functional_v1': local('the commands run last here, not a preference'),
     'folia_recent_plays': local('listening history, not a preference'),
@@ -520,9 +520,9 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'folia_settings_last_section': local('which settings page was open last'),
     'last_app_view': local('which view was open last'),
     'last_applied_theme_pointer': local('which theme was applied last, by id on this install'),
-    // Folium 2.0（2026-11-20）：每个音源上次在本窗口加载时声明的能否只用于匹配（音源 id → 布尔），停用的音源靠它在设置与命令面板里仍给三态。
+    // Folium 2.0（2026-11-20）：每個音源上次在本視窗載入時宣告的能否只用於匹配（音源 id → 布林），停用的音源靠它在設定與命令面板裡仍給三態。
     'folia.sources.matchOnly': local('what each source mod declared when it last loaded here'),
     'i18nextLng': local('a legacy language cache the app deletes on start; folia_app_language is the preference'),
-    // 用户数据
+    // 使用者資料
     'lyric_timeline_offsets': local('per-song lyric offsets: data about songs in this library, not a setting'),
 };

@@ -15,12 +15,12 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/settingsNavigation.probe.tsx
 
 /**
- * 设置弹窗的导航层：只列类别的侧栏、页眉里的本页目录和 scrollspy。
+ * 設定彈窗的導航層：只列類別的側欄、頁眉裡的本頁目錄和 scrollspy。
  *
- * 只挂导航层，不挂真的 SettingsModal（它有近百个 props）。假内容列里的小节高度刻意拉开差距，
- * 并且有一个小节延迟三帧才出现，用来复刻 Integration 里那些等异步状态才渲染的区块。
- * 页眉的目录来自实际的锚点注册表，它同时负责 scrollspy 和目标滚动；探针页开着
- * StrictMode，正好压 register/unregister/register 这条最容易翻车的路径。
+ * 只掛導航層，不掛真的 SettingsModal（它有近百個 props）。假內容列裡的小節高度刻意拉開差距，
+ * 並且有一個小節延遲三幀才出現，用來復刻 Integration 裡那些等非同步狀態才渲染的區塊。
+ * 頁首的目錄來自實際的錨點登入檔，它同時負責 scrollspy 和目標滾動；探針頁開著
+ * StrictMode，正好壓 register/unregister/register 這條最容易翻車的路徑。
  */
 const SECTIONS = [
     { id: 'lyricsRenderer', label: 'Alpha Section', icon: Sparkles, height: 700 },

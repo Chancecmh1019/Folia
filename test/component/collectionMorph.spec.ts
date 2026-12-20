@@ -2,18 +2,18 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 // test/component/collectionMorph.spec.ts
-// 「移形换影」的浏览器级回归：被点的封面飞到打开的那一页，返回时再飞回去。
+// 「移形換影」的瀏覽器級迴歸：被點的封面飛到開啟的那一頁，返回時再飛回去。
 //
-// 为什么要组件测试而不是单测：这段转场的失败方式是位置、层叠和时序 —— 第一帧在不在卡片上、
-// 量到的是哪一页的落点、落地时底下那张图露没露出来、生命周期会不会自己结束，都只有真的挂进
-// DOM 才看得出来。
+// 為什麼要元件測試而不是單測：這段轉場的失敗方式是位置、層疊和時序 —— 第一幀在不在卡片上、
+// 量到的是哪一頁的落點、落地時底下那張圖露沒露出來、生命週期會不會自己結束，都只有真的掛進
+// DOM 才看得出來。
 //
-// 飞行只活几百毫秒，比测试进程的一次往返还短，所以读数由页内的记录器逐帧累积，测试事后读一次。
-// 飞的那一层 portal 在 document.body 上，只能在 page 上查；探针自己的界面从 #root 查。
+// 飛行只活幾百毫秒，比測試程序的一次往返還短，所以讀數由頁內的記錄器逐幀累積，測試事後讀一次。
+// 飛的那一層 portal 在 document.body 上，只能在 page 上查；探針自己的介面從 #root 查。
 //
-// 基线（重写之前的实现，同一台机器、同一张探针页，2026-10-08）：第一帧带 blur(6px) 和旋转；
-// 途中宽度比两端都宽 41.6px、高度高 69.6px（先飞向一个猜的位置）；最长一帧 50.9ms；
-// 位置和大小由脚本每帧改 left/top/width/height，Web Animations 只管 filter 和 opacity。
+// 基線（重寫之前的實現，同一臺機器、同一張探針頁，2026-10-08）：第一幀帶 blur(6px) 和旋轉；
+// 途中寬度比兩端都寬 41.6px、高度高 69.6px（先飛向一個猜的位置）；最長一幀 50.9ms；
+// 位置和大小由指令碼每幀改 left/top/width/height，Web Animations 只管 filter 和 opacity。
 
 // The carrier's picture (what the figures of a flight are read off), and the whole carrier.
 const CARRIER = '[data-folia-collection-morph="cover"]';
@@ -605,7 +605,7 @@ test('the page closed in mid-flight, not through the host: the carrier goes at o
 });
 
 test('only the incoming grid carries the active mark while two grids overlap', async ({ mount, page }) => {
-    // 这条盖的是标记组件本身在 AnimatePresence 里的翻转：带标记的那一层就是标记元素的父元素。
+    // 這條蓋的是標記元件本身在 AnimatePresence 裡的翻轉：帶標記的那一層就是標記元素的父元素。
     const root = await mount('activeGridMarker');
     const active = page.locator('[data-probe-grid]:has(> [data-folia-active-grid])');
 
@@ -615,8 +615,8 @@ test('only the incoming grid carries the active mark while two grids overlap', a
     await root.locator('[data-probe-action="push"]').click();
     await expect(root.locator('[data-probe-level]')).toHaveAttribute('data-probe-level', '1');
 
-    // 退出动画期间两层网格同时在 DOM 里：标记必须只在正在进入的那层上，
-    // 否则移形换影的测量会量到正在消失的上一页。
+    // 退出動畫期間兩層網格同時在 DOM 裡：標記必須只在正在進入的那層上，
+    // 否則移形換影的測量會量到正在消失的上一頁。
     await expect(page.locator('[data-probe-grid]')).toHaveCount(2);
     await expect(active).toHaveCount(1);
     await expect(active).toHaveAttribute('data-probe-grid', 'grid-1');

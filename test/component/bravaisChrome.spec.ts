@@ -5,15 +5,15 @@ import { buildServiceStubModule, LOCAL_MUSIC_SERVICE_ROUTE } from '../../dev/pro
 import '../../dev/probes/homeBehavior/probeApi';
 
 // test/component/bravaisChrome.spec.ts
-// 实测反馈 1 的组件用例（homeBehavior 探针 + setSuite('bravais')）：
-// - Lattice 的墙面外观设置（灯光、叠色）作用到 bravais 根节点，三档透光下熄灯不涂黑窗；
-// - 右下角共享工具按钮（components/wall/WallToolsButton）：点按打开面板、滑动打开命令面板、Esc 只收面板；面板分三组——
-//   顶部一排纯图标快捷格（定位、队列洗牌、生成主题、队列、前往 Lattice、前往播放页：墙面工具宿主 wallToolsHost——探针里是
-//   只记账的 probeWallToolsHost——与 onOpenLattice）、音量滑条（应用的音量 store）、墙面外观（透光、叠色、灯）；
-// - 左上角隐藏式返回（WallBackButton concealed）：热区 / 键盘聚焦出现；首页根层有歌时回到播放页、没有歌时不画，
-//   集合层上与缝里的 ‹ 同一个返回（先关面板再退层）；
-// - 聚焦卡：立即播放是纯图标按钮，「已在队列」悬停 / 聚焦时显示「插入队列」。
-// 探针左下角的 DEV 浮层可能盖住磁贴，点磁贴用 article 的 click（磁贴都在屏幕中部）。
+// 實測意見回饋 1 的元件用例（homeBehavior 探針 + setSuite('bravais')）：
+// - Lattice 的牆面外觀設定（燈光、疊色）作用到 bravais 根節點，三檔透光下熄燈不塗黑窗；
+// - 右下角共享工具按鈕（components/wall/WallToolsButton）：點按打開面板、滑動開啟命令面板、Esc 只收面板；面板分三組——
+//   頂部一排純圖示快捷格（定位、佇列洗牌、生成主題、佇列、前往 Lattice、前往播放頁：牆面工具宿主 wallToolsHost——探針裡是
+//   只記賬的 probeWallToolsHost——與 onOpenLattice）、音量滑條（應用的音量 store）、牆面外觀（透光、疊色、燈）；
+// - 左上角隱藏式返回（WallBackButton concealed）：熱區 / 鍵盤聚焦出現；首頁根層有歌時回到播放頁、沒有歌時不畫，
+//   集合層上與縫裡的 ‹ 同一個返回（先關面板再退層）；
+// - 聚焦卡：立即播放是純圖示按鈕，「已在佇列」懸停 / 聚焦時顯示「插入佇列」。
+// 探針左下角的 DEV 浮層可能蓋住磁貼，點磁貼用 article 的 click（磁貼都在螢幕中部）。
 
 const stage = (page: Page) => page.locator('[data-library-stage="bravais"]');
 const settled = (page: Page) => expect(stage(page)).not.toHaveAttribute('data-bravais-settling', /.*/, { timeout: 10_000 });
@@ -29,7 +29,7 @@ const audio = (page: Page) => page.evaluate(() => window.__homeProbe!.volume());
 const back = (page: Page) => page.locator('[data-library-stage="bravais"] .lattice-back');
 const opacityOf = (page: Page, selector: string) => page.locator(selector).first().evaluate(node => Number(getComputedStyle(node).opacity));
 
-/** 在 fixtures 的种子脚本之后再写几项存储（store 在模块 import 时读，必须在页面脚本之前落地）。 */
+/** 在 fixtures 的種子指令碼之後再寫幾項儲存（store 在模組 import 時讀，必須在頁面指令碼之前落地）。 */
 const seedStorage = (page: Page, entries: [string, string][]) => page.addInitScript(pairs => {
     for (const [key, value] of pairs) localStorage.setItem(key, value);
 }, entries);
@@ -45,8 +45,8 @@ const mountBravais = async (mount: (id: string) => Promise<unknown>, page: Page)
 };
 
 /**
- * 一张此刻在视口中部、没被缝盖住的磁贴（slot key）。集合页整层倾斜着：磁贴与缝的外接框都是转过的（缝还带上下的出血），
- * 所以按磁贴的中心点找——中心在视口中部、最上层就是它自己。
+ * 一張此刻在視口中部、沒被縫蓋住的磁貼（slot key）。集合頁整層傾斜著：磁貼與縫的外接框都是轉過的（縫還帶上下的出血），
+ * 所以按磁貼的中心點找——中心在視口中部、最上層就是它自己。
  */
 const middleTile = (page: Page, attribute: 'data-library-card' | 'data-library-entry') => page.evaluate(name => {
     const tile = [...document.querySelectorAll<HTMLElement>(`.bravais-tile[${name}]`)].find((element) => {
@@ -62,7 +62,7 @@ const middleTile = (page: Page, attribute: 'data-library-card' | 'data-library-e
 
 const tile = (page: Page, slotKey: string) => page.locator(`[data-bravais-slot="${slotKey}"]`);
 
-/** 点开一张首页卡片，等集合层接管墙面、翻牌放完。 */
+/** 點開一張首頁卡片，等集合層接管牆面、翻牌放完。 */
 const openCard = async (page: Page) => {
     const slot = await middleTile(page, 'data-library-card');
     expect(slot).not.toBeNull();
@@ -72,7 +72,7 @@ const openCard = async (page: Page) => {
     await settled(page);
 };
 
-/** 在集合层点开一首歌的聚焦卡，返回卡片与它的播放键。 */
+/** 在集合層點開一首歌的聚焦卡，返回卡片與它的播放鍵。 */
 const expandSong = async (page: Page) => {
     const slot = await middleTile(page, 'data-library-entry');
     expect(slot).not.toBeNull();
@@ -98,19 +98,19 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
         await expect(root).not.toHaveClass(/\bis-lights-out\b/);
         expect(await root.evaluate(node => (node as HTMLElement).style.getPropertyValue('--lattice-poster-tint-color'))).toBe('#33aa66');
         expect(await root.evaluate(node => (node as HTMLElement).style.getPropertyValue('--lattice-poster-tint-intensity'))).toBe('0.3');
-        // 叠色画在普通磁贴上（自定义颜色、强度 0.3）；熄灯层此刻不显示。
+        // 疊色畫在普通磁貼上（自定義顏色、強度 0.3）；熄燈層此刻不顯示。
         await page.mouse.move(2, 600);
         const plainTile = '.bravais-tile:not(:hover) > .lattice-poster.bravais-tile-face:not(.is-current):not(.is-focused):not(.is-wall):not(.is-window)';
         expect(await page.locator(`${plainTile} .lattice-poster-tint`).first().evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgb(51, 170, 102)');
         await expect.poll(() => opacityOf(page, `${plainTile} .lattice-poster-tint`)).toBeCloseTo(0.3, 2);
         await expect.poll(() => opacityOf(page, `${plainTile} .lattice-poster-lights-out`)).toBe(0);
 
-        // 面板里关灯、关叠色：写的是 Lattice 的同一个 store（同一份存储），根节点的 class 跟着变。
+        // 面板裡關燈、關疊色：寫的是 Lattice 的同一個 store（同一份儲存），根節點的 class 跟著變。
         await tools(page).click();
         await panel(page).getByRole('menuitemcheckbox', { name: 'Poster lighting', exact: true }).click();
         await expect(root).toHaveClass(/\bis-lights-out\b/);
         await expect.poll(() => opacityOf(page, `${plainTile} .lattice-poster-lights-out`)).toBeCloseTo(0.82, 2);
-        // 熄灯时叠色归零（与 Lattice 相同），不叠两层。
+        // 熄燈時疊色歸零（與 Lattice 相同），不疊兩層。
         await expect.poll(() => opacityOf(page, `${plainTile} .lattice-poster-tint`)).toBe(0);
         await panel(page).getByRole('menuitemcheckbox', { name: 'Poster focus tint', exact: true }).click();
         await expect(root).not.toHaveClass(/\bhas-poster-tint\b/);
@@ -123,13 +123,13 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
         await mountBravais(mount, page);
         await expect(stage(page)).toHaveClass(/\bis-lights-out\b/);
         await page.mouse.move(2, 600);
-        // 部分透明：窗没有内容，也就没有熄灯层；内容磁贴照常熄灯。
+        // 部分透明：窗沒有內容，也就沒有熄燈層；內容磁貼照常熄燈。
         await expect(page.locator('.bravais-tile[data-bravais-kind="window"]').first()).toBeAttached();
         await expect(page.locator('.bravais-tile[data-bravais-kind="window"] .lattice-poster-lights-out')).toHaveCount(0);
         const plainTile = '.bravais-tile:not(:hover) > .lattice-poster.bravais-tile-face:not(.is-current):not(.is-focused):not(.is-wall):not(.is-window)';
         await expect.poll(() => opacityOf(page, `${plainTile} .lattice-poster-lights-out`)).toBeCloseTo(0.82, 2);
 
-        // 全透明：内容磁贴本身是窗，熄灯层不显示，只压暗标题。
+        // 全透明：內容磁貼本身是窗，熄燈層不顯示，只壓暗標題。
         await page.evaluate(() => window.__homeProbe!.runChrome('wall-look'));
         await expect(stage(page)).toHaveAttribute('data-bravais-look', 'clear');
         await settled(page);
@@ -145,13 +145,13 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
         await tools(page).click();
         const menu = panel(page);
         await expect(menu).toBeVisible();
-        // 定位不在面板里了：它是工具按钮上方单独的一颗（有可定位的页时才出现）。
+        // 定位不在面板裡了：它是工具按鈕上方單獨的一顆（有可定位的頁時才出現）。
         await expect(quick(page, 'queue')).toBeVisible();
         await expect(menu.getByRole('menuitem', { name: 'Locate the playing song', exact: true })).toHaveCount(0);
         await expect(menu.getByRole('menuitemcheckbox', { name: 'Poster lighting', exact: true })).toBeChecked();
         await expect(menu.getByRole('menuitemcheckbox', { name: 'Poster focus tint', exact: true })).toBeChecked();
 
-        // 透光：点一下换下一档，面板不收起，墙跟着换档。
+        // 透光：點一下換下一檔，面板不收起，牆跟著換檔。
         const look = menu.getByRole('menuitem', { name: /^Wall transparency/ });
         await expect(look).toContainText('Partly see-through');
         await look.click();
@@ -159,7 +159,7 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
         await expect(look).toContainText('See-through');
         await expect(stage(page)).toHaveAttribute('data-bravais-look', 'clear');
 
-        // 帮助：每行一件事——左边一个说明、右边一个按键，内容是 bravais 实际的键位（bravaisHelp，单测核对键位规则）。
+        // 幫助：每行一件事——左邊一個說明、右邊一個按鍵，內容是 bravais 實際的鍵位（bravaisHelp，單測核對鍵位規則）。
         await menu.getByRole('menuitem', { name: 'Operation guide', exact: true }).click();
         const help = menu.getByRole('note');
         await expect(help).toBeVisible();
@@ -185,7 +185,7 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
             ['Open the command palette', 'Ctrl + K'],
         ]);
 
-        // 在集合层上按 Esc：只收起面板，不退层。
+        // 在集合層上按 Esc：只收起面板，不退層。
         await page.keyboard.press('Escape');
         await expect(menu).toHaveCount(0);
         await openCard(page);
@@ -195,7 +195,7 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
         await expect(panel(page)).toHaveCount(0);
         expect(await stack(page)).toHaveLength(1);
 
-        // 向左滑：打开命令面板（根列表），不打开工具面板。
+        // 向左滑：開啟命令面板（根列表），不開啟工具面板。
         const before = await page.evaluate(() => window.__homeProbe!.paletteRequest().seq);
         const box = (await tools(page).boundingBox())!;
         const x = box.x + box.width / 2;
@@ -215,7 +215,7 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
         const menu = panel(page);
         await expect(menu).toBeVisible();
 
-        // 顺序：快捷格一排（六格）→ 音量 → 「墙面外观」小标题 → 透光 → 叠色 → 灯与帮助。
+        // 順序：快捷格一排（六格）→ 音量 → 「牆面外觀」小標題 → 透光 → 疊色 → 燈與幫助。
         const order = await menu.evaluate(node => [...node.children].map(child => {
             if (child.classList.contains('lattice-tools-quick')) {
                 return `quick:${[...child.querySelectorAll<HTMLElement>('[data-wall-tools-quick]')].map(button => button.dataset.wallToolsQuick).join(',')}`;
@@ -234,7 +234,7 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
             'lights+help',
         ]);
         await expect(menu.getByRole('separator', { name: 'Wall appearance', exact: true })).toBeAttached();
-        // 快捷格是纯图标：可访问名是全名，格子里没有字，tooltip 带按键提示。
+        // 快捷格是純圖示：可訪問名是全名，格子裡沒有字，tooltip 帶按鍵提示。
         await expect(quick(page, 'shuffle-queue')).toHaveAccessibleName('Shuffle the queue');
         await expect(quick(page, 'shuffle-queue')).toHaveText('');
         await expect(quick(page, 'shuffle-queue')).toHaveAttribute('title', /: \+ R/);
@@ -245,7 +245,7 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
         await expect(quick(page, 'open-player')).toHaveAccessibleName('Open the player');
         await expect(quick(page, 'open-settings')).toHaveAccessibleName('Open settings');
 
-        // 面板整个在屏内（不顶出顶部、不出右边）；窄屏同样放得下。
+        // 面板整個在屏內（不頂出頂部、不出右邊）；窄屏同樣放得下。
         const inside = async () => {
             const box = (await menu.boundingBox())!;
             const viewport = page.viewportSize()!;
@@ -263,10 +263,10 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
         await mountBravais(mount, page);
         await tools(page).click();
         const menu = panel(page);
-        // 探针的宿主缺省没给 onOpenLattice：没有那一格。
+        // 探針的宿主預設沒給 onOpenLattice：沒有那一格。
         await expect(quick(page, 'open-lattice')).toHaveCount(0);
 
-        // 缺省（没有歌）：主题、洗牌与前往播放页都不可用，tooltip / aria-description 写原因；队列格在（开合队列浮岛，浮岛本身见 wallToolsIsland.spec）。
+        // 預設（沒有歌）：主題、洗牌與前往播放頁都不可用，tooltip / aria-description 寫原因；佇列格在（開合佇列浮島，浮島本身見 wallToolsIsland.spec）。
         await expect(quick(page, 'generate-theme')).toBeDisabled();
         await expect(quick(page, 'generate-theme')).toHaveAttribute('aria-description', 'Needs a playing song with lyrics (or pure music)');
         await expect(quick(page, 'generate-theme')).toHaveAttribute('title', /Needs a playing song/);
@@ -276,7 +276,7 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
         await expect(quick(page, 'open-player')).toHaveAttribute('aria-description', 'Nothing is playing yet');
         await expect(quick(page, 'queue')).toBeEnabled();
 
-        // 宿主说可以了：两格可用，点了交给宿主（命令面板的同一条命令），面板不收起。
+        // 宿主說可以了：兩格可用，點了交給宿主（命令面板的同一條命令），面板不收起。
         await page.evaluate(() => window.__homeProbe!.setWallToolsHost({ themeGeneration: 'ready', canShuffleQueue: true }));
         await expect(quick(page, 'generate-theme')).toBeEnabled();
         await expect(quick(page, 'generate-theme')).not.toHaveAttribute('aria-description', /.+/);
@@ -287,7 +287,7 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
         await expect.poll(async () => (await calls(page, 'generateTheme')).length).toBe(1);
         await expect(menu).toBeVisible();
 
-        // 生成中：禁用、aria-busy，状态进 tooltip 与 aria-description；生成完恢复。
+        // 生成中：停用、aria-busy，狀態進 tooltip 與 aria-description；生成完恢復。
         await page.evaluate(() => window.__homeProbe!.setWallToolsHost({ themeGeneration: 'busy' }));
         const theme = quick(page, 'generate-theme');
         await expect(theme).toBeDisabled();
@@ -311,7 +311,7 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
         await expect(panel(page)).toHaveCount(0);
     });
 
-    // 私人 FM 下 Lattice 那一格照常能点（进去是电台墙）；没有可编辑的队列，队列格禁用并写原因。
+    // 私人 FM 下 Lattice 那一格照常能點（進去是電臺牆）；沒有可編輯的佇列，佇列格停用並寫原因。
     test('in Personal FM the queue cell is disabled with a reason, and Lattice stays open to the radio wall', async ({ mount, page }) => {
         await mountBravais(mount, page);
         await page.evaluate(() => window.__homeProbe!.setLattice(true));
@@ -353,7 +353,7 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
         await expect(slider).toHaveAttribute('aria-valuetext', '40%');
         await expect(panel(page).locator('.lattice-tools-slider-value')).toHaveText('40%');
 
-        // 键盘：方向键一步 5%，PageUp 10%，Home / End 到头；每一下都直接写进同一个音量 store（与播放条、播放页面板同一份）。
+        // 鍵盤：方向鍵一步 5%，PageUp 10%，Home / End 到頭；每一下都直接寫進同一個音量 store（與播放條、播放頁面板同一份）。
         await slider.focus();
         await page.keyboard.press('ArrowUp');
         await expect.poll(() => audio(page)).toEqual({ volume: 0.45, isMuted: false });
@@ -368,11 +368,11 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
         await page.keyboard.press('Home');
         await expect.poll(async () => (await audio(page)).volume).toBe(0);
         expect(await page.evaluate(() => localStorage.getItem('player_volume'))).toBe('0');
-        // 墙没有把这些方向键当成移动焦点（焦点还在滑条上，墙上没有键盘聚焦环）。
+        // 牆沒有把這些方向鍵當成移動焦點（焦點還在滑條上，牆上沒有鍵盤聚焦環）。
         await expect(slider).toBeFocused();
         await expect(page.locator('.lattice-poster.is-focused')).toHaveCount(0);
 
-        // 拖动：途中只经宿主预览（不写 store），松手才写。
+        // 拖動：途中只經宿主預覽（不寫 store），鬆手才寫。
         await page.evaluate(() => window.__homeProbe!.clearLog());
         const box = (await slider.boundingBox())!;
         const y = box.y + box.height / 2;
@@ -387,7 +387,7 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
         expect(dragged).toBeLessThan(0.85);
         await expect(slider).toHaveAttribute('aria-valuetext', `${Math.round(dragged * 100)}%`);
 
-        // 左侧图标：静音切换（同一个 isMuted）；静音时滑条显示 0、读作「Muted」，再拖 / 按键就先解除静音。
+        // 左側圖示：靜音切換（同一個 isMuted）；靜音時滑條顯示 0、讀作「Muted」，再拖 / 按鍵就先解除靜音。
         await panel(page).getByRole('button', { name: 'Mute', exact: true }).click();
         await expect.poll(() => audio(page)).toEqual({ volume: dragged, isMuted: true });
         await expect(panel(page).getByRole('button', { name: 'Unmute', exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -402,10 +402,10 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
     test('the hidden back button shows in the top-left corner or on keyboard focus; at the home root it returns to the player only with a song', async ({ mount, page }) => {
         await mountBravais(mount, page);
         const button = back(page);
-        // 首页根层、没有正在播放 / 已加载的歌：不画（播放页是空的，不能把人送过去）。
+        // 首頁根層、沒有正在播放 / 已載入的歌：不畫（播放頁是空的，不能把人送過去）。
         await expect(button).toHaveCount(0);
 
-        // 有歌：回到播放页。
+        // 有歌：回到播放頁。
         await page.evaluate(() => window.__homeProbe!.setNowPlaying('online:probe:loaded', false));
         await expect(button).toHaveAccessibleName('Back to the player');
         await expect(button).toHaveAttribute('title', 'Back to the player');
@@ -413,14 +413,14 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
         await expect.poll(() => button.evaluate(node => Number(getComputedStyle(node).opacity))).toBe(0);
         await expect(button).not.toHaveClass(/\bis-revealed\b/);
 
-        // 鼠标进左上角热区：出现，点了回到播放页。
+        // 滑鼠進左上角熱區：出現，點了回到播放頁。
         await page.mouse.move(60, 60);
         await expect(button).toHaveClass(/\bis-revealed\b/);
         await expect.poll(() => button.evaluate(node => Number(getComputedStyle(node).opacity))).toBe(1);
         await button.click();
         await expect.poll(async () => (await calls(page, 'backToPlayer')).length).toBe(1);
 
-        // 离开热区就藏起来；键盘聚焦时出现（可聚焦）。
+        // 離開熱區就藏起來；鍵盤聚焦時出現（可聚焦）。
         await page.mouse.move(700, 500);
         await expect(button).not.toHaveClass(/\bis-revealed\b/);
         await page.keyboard.press('Shift');
@@ -430,20 +430,20 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
         await page.keyboard.press('Enter');
         await expect.poll(async () => (await calls(page, 'backToPlayer')).length).toBe(2);
 
-        // 歌没了：首页根层上又不画了。
+        // 歌沒了：首頁根層上又不畫了。
         await page.evaluate(() => window.__homeProbe!.setNowPlaying(null));
         await expect(button).toHaveCount(0);
     });
 
     test('off the home root the hidden back button is the info strip back: panel first, then the layer', async ({ mount, page }) => {
         await mountBravais(mount, page);
-        // 集合层上有没有歌都在，语义与缝里的 ‹ 相同（返回），不是回到播放页。
+        // 集合層上有沒有歌都在，語義與縫裡的 ‹ 相同（返回），不是回到播放頁。
         await openCard(page);
         const button = back(page);
         await expect(button).toHaveAccessibleName('Back');
         await expect(button).toHaveAttribute('title', 'Back');
 
-        // 列表面板开着：先关面板（与 ‹、Esc 一致），不退层。
+        // 列表面板開著：先關面板（與 ‹、Esc 一致），不退層。
         await page.locator('[data-bravais-seam-action="list"]').click();
         await expect(stage(page).locator('[data-bravais-seam="panel"]')).toBeAttached();
         await settled(page);
@@ -455,13 +455,13 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
         await expect(stage(page).locator('[data-bravais-seam="full"]')).toBeAttached();
         expect(await stack(page)).toHaveLength(1);
 
-        // 再点：退回首页（缝里 ‹ 的同一个 onDone），墙翻回首页层。
+        // 再點：退回首頁（縫裡 ‹ 的同一個 onDone），牆翻回首頁層。
         await settled(page);
         await button.click();
         await expect.poll(() => stack(page)).toHaveLength(0);
         await expect(stage(page)).toHaveAttribute('data-bravais-layer', 'home:playlist', { timeout: 10_000 });
         expect(await calls(page, 'backToPlayer')).toHaveLength(0);
-        // 回到首页根层、没有歌：按钮不画。
+        // 回到首頁根層、沒有歌：按鈕不畫。
         await expect(button).toHaveCount(0);
     });
 
@@ -478,7 +478,7 @@ test.describe('[bravais-only] wall chrome and shared appearance settings', () =>
         const enqueue = card.locator('[data-bravais-action="enqueue"]');
         await expect(enqueue).toHaveAccessibleName('Add to queue');
 
-        // 已在队列：静止时「已在队列」，悬停 / 键盘聚焦时「插入队列」，点了仍交给入队（应用按入队规则挪位置）。
+        // 已在佇列：靜止時「已在佇列」，懸停 / 鍵盤聚焦時「插入佇列」，點了仍交給入隊（應用按入隊規則挪位置）。
         await page.evaluate(key => window.__homeProbe!.setPlayQueue([key]), playbackKey);
         await expect(enqueue).toHaveAttribute('data-bravais-queued', 'true');
         await page.mouse.move(2, 600);

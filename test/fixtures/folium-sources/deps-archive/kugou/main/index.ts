@@ -2,9 +2,9 @@ import crypto from 'node:crypto';
 import type { FoliumSourceMainApi } from '@folia/folium';
 import { answerError, runSteps, withTimeout } from '../../shared/smoke';
 // test/fixtures/folium-sources/deps-archive/kugou/main/index.ts
-// 酷狗依赖归档样例的 main 入口：照宿主 electron/kugou/kugouApiBridge.cjs 的做法，设 platform=lite 后在主进程里从
-// deps 归档 require 上游（它在加载时扫自己的 module/ 目录、逐个 require），不起本地服务、直接调它的函数：
-// 用新造的设备 cookie 注册设备，再匿名搜一次。rpc `smoke` 交回报告。
+// 酷狗依賴歸檔樣例的 main 入口：照宿主 electron/kugou/kugouApiBridge.cjs 的做法，設 platform=lite 後在主程序裡從
+// deps 歸檔 require 上游（它在載入時掃自己的 module/ 目錄、逐個 require），不起本地服務、直接調它的函式：
+// 用新造的裝置 cookie 註冊裝置，再匿名搜一次。rpc `smoke` 交回報告。
 
 const KUGOU = 'kugoumusicapi';
 const KEYWORD = '晴天';
@@ -13,7 +13,7 @@ type KugouCall = (params: Record<string, unknown>) => Promise<{ status?: number;
 
 const randomUpperHex = (bytes: number) => crypto.randomBytes(bytes).toString('hex').toUpperCase();
 
-/** 新的设备 cookie（和宿主 createDeviceCookies 同样的字段）。 */
+/** 新的裝置 cookie（和宿主 createDeviceCookies 同樣的欄位）。 */
 const deviceCookies = (): Record<string, string> => {
     const guid = crypto.randomUUID().replace(/-/g, '').toUpperCase();
     const digest = crypto.createHash('md5').update(guid).digest('hex');

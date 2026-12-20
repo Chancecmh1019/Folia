@@ -8,15 +8,15 @@ import { createHanabiScene, type HanabiScene, type HanabiSceneShot } from './sce
 import type { HanabiTextures, HanabiTuning, PixiModule } from './types';
 
 // src/components/visualizer/hanabi/hanabiSceneEntry.ts
-// 运行时缓存里的一个段落场景：编译出的段落 → createHanabiScene 的参数（对应 lumisynth 花火 adapter 的 buildUnit），
-// 外面再包一层运行时自己的 holder。转场的透明度、缩放、位移和模糊都套在 holder 上——场景自己在内部舞台上做运镜
-// 与世界上升，scene.view 不动，两套变换互不覆盖。
+// 執行時快取裡的一個段落場景：編譯出的段落 → createHanabiScene 的引數（對應 lumisynth 花火 adapter 的 buildUnit），
+// 外面再包一層執行時自己的 holder。轉場的透明度、縮放、位移和模糊都套在 holder 上——場景自己在內部舞臺上做運鏡
+// 與世界上升，scene.view 不動，兩套變換互不覆蓋。
 
 export interface HanabiSceneEntry {
     index: number;
     scene: HanabiScene;
     holder: Container;
-    /** 转场 / 片尾失焦用的模糊，第一次需要时才建。 */
+    /** 轉場 / 片尾失焦用的模糊，第一次需要時才建。 */
     blur: BlurFilter | null;
 }
 
@@ -29,22 +29,22 @@ export interface HanabiSceneBuildContext {
     tuning: HanabiTuning;
     textures: HanabiTextures;
     showText: boolean;
-    /** 拼贴里重复的字样（曲名、HANABI、花火）。 */
+    /** 拼貼裡重複的字樣（曲名、HANABI、花火）。 */
     motifs: readonly string[];
-    /** 曲名与艺人：歌曲以前奏开头时，第一个间奏镜头放标题卡。 */
+    /** 曲名與藝人：歌曲以前奏開頭時，第一個間奏鏡頭放標題卡。 */
     songTitle: string | null;
     songArtist: string | null;
-    /** 拼贴里开花时蹦出来的图标（主题的 lucide 图标名，已加载）。 */
+    /** 拼貼裡開花時蹦出來的圖示（主題的 lucide 圖示名，已載入）。 */
     icons: readonly string[];
 }
 
-/** 整首歌的旋转方向（按程序种子定）：每段从这个方向起转，段落转场也朝它转。 */
+/** 整首歌的旋轉方向（按程式種子定）：每段從這個方向起轉，段落轉場也朝它轉。 */
 export const hanabiSpinDirection = (programSeed: string) => (hashVisualizerSeed(`${programSeed}:spin-direction`) % 2 === 0 ? 1 : -1);
 
-/** 模糊低于这个强度就摘掉 filter：一个挂着不用的 filter 也要多一次整屏离屏渲染。 */
+/** 模糊低於這個強度就摘掉 filter：一個掛著不用的 filter 也要多一次整屏離屏渲染。 */
 const BLUR_EPSILON = 0.3;
 
-/** 建一个段落场景（排版这一段的全部歌词；字形图集到镜头快出场时才画，见 scene.prepare）。 */
+/** 建一個段落場景（排版這一段的全部歌詞；字形圖集到鏡頭快出場時才畫，見 scene.prepare）。 */
 export const buildHanabiSceneEntry = (pixi: PixiModule, context: HanabiSceneBuildContext, index: number): HanabiSceneEntry => {
     const { width, height, program } = context;
     const paragraph = program.paragraphs[index]!;
@@ -58,7 +58,7 @@ export const buildHanabiSceneEntry = (pixi: PixiModule, context: HanabiSceneBuil
         line: shot.isBridge ? null : shotLine(lineMap, shot.slices),
     }));
     if (shots.length === 0) {
-        // 编译器保证每段至少一个镜头；防御：给一个覆盖整段的间奏。
+        // 編譯器保證每段至少一個鏡頭；防禦：給一個覆蓋整段的間奏。
         shots.push({
             id: paragraph.id,
             profile: resolveShotProfile({ kind: '' }),
@@ -94,7 +94,7 @@ export const buildHanabiSceneEntry = (pixi: PixiModule, context: HanabiSceneBuil
     return { index, scene, holder, blur: null };
 };
 
-/** 套转场帧：透明度、以画面中心为原点的缩放与旋转、纵向位移、模糊（按需挂 / 摘）。 */
+/** 套轉場幀：透明度、以畫面中心為原點的縮放與旋轉、縱向位移、模糊（按需掛 / 摘）。 */
 export const applyHanabiLayerFrame = (
     pixi: PixiModule,
     entry: HanabiSceneEntry,
@@ -108,14 +108,14 @@ export const applyHanabiLayerFrame = (
     entry.holder.rotation = frame.rotation;
     if (frame.blur > BLUR_EPSILON) {
         if (!entry.blur) {
-            // 模糊的内容不需要满分辨率：半分辨率跑模糊，开销是整屏的四分之一。
+            // 模糊的內容不需要滿解析度：半解析度跑模糊，開銷是整屏的四分之一。
             entry.blur = new pixi.BlurFilter({ strength: frame.blur, quality: 3, resolution: blurResolution });
-            // 抗锯齿跟随画布（样式的抗锯齿设置）：Pixi 的默认是 off，模糊很弱的那几帧整个场景会变回没有抗锯齿的样子。
+            // 抗鋸齒跟隨畫布（樣式的抗鋸齒設定）：Pixi 的預設是 off，模糊很弱的那幾幀整個場景會變回沒有抗鋸齒的樣子。
             entry.blur.antialias = 'inherit';
         }
         entry.blur.strength = frame.blur;
         if (!entry.holder.filters?.includes(entry.blur)) {
-            // 固定一块远大于画面的区域（经变换后被视口裁成整个画面）：不给时 Pixi 每帧都要遍历整个场景量包围盒。
+            // 固定一塊遠大於畫面的區域（經變換後被視口裁成整個畫面）：不給時 Pixi 每幀都要遍歷整個場景量包圍盒。
             entry.holder.filterArea ??= new pixi.Rectangle(-size.width, -size.height, size.width * 3, size.height * 3);
             entry.holder.filters = [entry.blur];
         }

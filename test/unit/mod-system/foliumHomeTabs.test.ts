@@ -26,10 +26,10 @@ import { useSearchNavigationStore } from '@/stores/useSearchNavigationStore';
 
 // test/unit/mod-system/foliumHomeTabs.test.ts
 // Registration ownership, selection cleanup, and the client/export service boundary.
-// 另外：Home 外壳那一侧的导航 hook（选中态、只在页面开着时监听原生页签）、页面页头选原生页签走句柄，
-// 与页面的焦点工具（首尾守卫往哪头送、ShadowRoot 与 slot 投影穿透、focus() 没生效时往下一个试）。
-// 再有：首页之外关掉页面的两条规则（显式打开集合、首页 surface 不在时命令面板选原生页签）、打开时不从别的窗口里抢焦点、
-// 页签句柄带上 suite 的 F6 循环。
+// 另外：Home 外殼那一側的導航 hook（選中態、只在頁面開著時監聽原生頁籤）、頁面頁頭選原生頁籤走控制程式碼，
+// 與頁面的焦點工具（首尾守衛往哪頭送、ShadowRoot 與 slot 投影穿透、focus() 沒生效時往下一個試）。
+// 再有：首頁之外關掉頁面的兩條規則（顯式開啟集合、首頁 surface 不在時命令面板選原生頁籤）、開啟時不從別的窗口裡搶焦點、
+// 頁籤控制程式碼帶上 suite 的 F6 迴圈。
 
 vi.hoisted(() => {
     const items = new Map<string, string>();
@@ -40,7 +40,7 @@ vi.hoisted(() => {
     } });
 });
 
-// 一个能切语言的假 i18n 实例：Home 外壳的导航 hook 经 getI18n 订阅 languageChanged。
+// 一個能切語言的假 i18n 例項：Home 外殼的導航 hook 經 getI18n 訂閱 languageChanged。
 const fakeI18n = vi.hoisted(() => {
     const listeners = new Set<() => void>();
     return {
@@ -133,7 +133,7 @@ describe('Home shell navigation', () => {
         vi.restoreAllMocks();
     });
 
-    /** 挂一个只调用 useFoliumHomeNavigation 的组件，记下最近一次的结果与渲染次数。 */
+    /** 掛一個只調用 useFoliumHomeNavigation 的元件，記下最近一次的結果與渲染次數。 */
     const renderNavigation = () => {
         const seen: { current: ReturnType<typeof useFoliumHomeNavigation> | null; renders: number } = { current: null, renders: 0 };
         const Probe = () => {
@@ -183,13 +183,13 @@ describe('Home shell navigation', () => {
 
         act(() => { selectFoliumHomeTab('home-test:messages'); });
         expect(subscribe).toHaveBeenCalledTimes(1);
-        // 重选同一个原生页签不改 homeViewTab，页面不关（宿主的页签句柄另外负责）；换页签才关。
+        // 重選同一個原生頁籤不改 homeViewTab，頁面不關（宿主的頁籤控制程式碼另外負責）；換頁籤才關。
         act(() => { useSearchNavigationStore.getState().setHomeViewTab('local'); });
         expect(useFoliumHomeTabStore.getState().activeId).toBe('home-test:messages');
         act(() => { useSearchNavigationStore.getState().setHomeViewTab('playlist'); });
         expect(useFoliumHomeTabStore.getState().activeId).toBeNull();
         expect(seen.current!.activeEntry).toBeNull();
-        // 关掉之后监听也拆了：再写 homeViewTab 不会碰页面状态，重新打开才重新挂。
+        // 關掉之後監聽也拆了：再寫 homeViewTab 不會碰頁面狀態，重新開啟才重新掛。
         act(() => { useSearchNavigationStore.getState().setHomeViewTab('albums'); });
         expect(subscribe).toHaveBeenCalledTimes(1);
         act(() => { selectFoliumHomeTab('home-test:messages'); });
@@ -260,19 +260,19 @@ describe('dismissing an open page from outside Home', () => {
     it('closes the page when a collection is explicitly opened or pushed, not when history restores one', () => {
         uninstall = installFoliumHomePageDismissal();
         const navigation = useCollectionNavigationStore.getState();
-        // 页面打开在已有集合之上：快照不变，页面照旧在最上面。
+        // 頁面開啟在已有集合之上：快照不變，頁面照舊在最上面。
         navigation.openRoot(album('a'), 'home');
         openPage();
         expect(pageOpen()).toBe(true);
-        // 浏览器前进后退恢复的集合不算显式打开。
+        // 瀏覽器前進後退恢復的集合不算顯式開啟。
         navigation.restore(null);
         navigation.restore({ origin: 'home', stack: [album('a'), album('b')] });
         expect(pageOpen()).toBe(true);
-        // 已经在看的那一层（noop）、紧邻往返（back，交给应用内返回）都没有压新的一层。
+        // 已經在看的那一層（noop）、緊鄰往返（back，交給應用內返回）都沒有壓新的一層。
         expect(navigation.push(album('b')).kind).toBe('noop');
         expect(navigation.push(album('a')).kind).toBe('back');
         expect(pageOpen()).toBe(true);
-        // 播放页面板、搜索结果里点专辑或歌手：navigateToCollection 打开一个根集合。
+        // 播放頁面板、搜尋結果裡點專輯或歌手：navigateToCollection 開啟一個根集合。
         navigation.openRoot(album('c'), 'player');
         expect(pageOpen()).toBe(false);
         openPage();
@@ -296,17 +296,17 @@ describe('dismissing an open page from outside Home', () => {
         };
         useSearchNavigationStore.getState().setHomeViewTab('playlist');
         openPage();
-        // 播放页下首页藏起、句柄已注销：重选当前页签时 homeViewTab 不变，Home 外壳的监听收不到。
+        // 播放頁下首頁藏起、控制程式碼已登出：重選當前頁籤時 homeViewTab 不變，Home 外殼的監聽收不到。
         run('playlist', selectNativeHomeTabWithoutSurface);
         expect(pageOpen()).toBe(false);
         expect(useSearchNavigationStore.getState().homeViewTab).toBe('playlist');
         expect(navigateToHome).toHaveBeenCalledTimes(1);
-        // Lattice 下 Home 整个卸载，外壳的监听也不在：换页签同样要在这里关。
+        // Lattice 下 Home 整個解除安裝，外殼的監聽也不在：換頁籤同樣要在這裡關。
         openPage();
         run('albums', selectNativeHomeTabWithoutSurface);
         expect(pageOpen()).toBe(false);
         expect(useSearchNavigationStore.getState().homeViewTab).toBe('albums');
-        // 句柄在时交给句柄（挂着的 surface 自己关页面），不走宿主这一支。
+        // 控制程式碼在時交給控制程式碼（掛著的 surface 自己關頁面），不走宿主這一支。
         const setTab = vi.fn(() => true);
         const select = vi.fn();
         useLibraryHomeSurfaceStore.getState().registerTabs({ getState: () => ({ active: 'albums', tabs: [] }), setTab });
@@ -358,12 +358,12 @@ describe('home page focus', () => {
         vi.restoreAllMocks();
     });
 
-    /** jsdom 没有布局：有 data-no-box 的元素当作没有布局盒子，其余都有。 */
+    /** jsdom 沒有佈局：有 data-no-box 的元素當作沒有佈局盒子，其餘都有。 */
     const mockLayout = () => vi.spyOn(Element.prototype, 'getClientRects').mockImplementation(function (this: Element) {
         return (this.hasAttribute('data-no-box') ? [] : [{}]) as unknown as DOMRectList;
     });
 
-    /** 一个带首尾守卫的页面；x-toolbar 是带 slot 的 open ShadowRoot 组件，Send 是投影进去的 light DOM 子元素。 */
+    /** 一個帶首尾守衛的頁面；x-toolbar 是帶 slot 的 open ShadowRoot 元件，Send 是投影進去的 light DOM 子元素。 */
     const buildPage = () => {
         const section = document.createElement('section');
         section.innerHTML = '<span id="start" tabindex="0" data-folium-focus-guard="start"></span>'
@@ -383,13 +383,13 @@ describe('home page focus', () => {
         const page = document.createElement('section');
         const inside = page.appendChild(document.createElement('button'));
         const outside = document.createElement('button');
-        // Shift+Tab 越过返回按钮 / Tab 越过最后一个控件：绕回另一头。
+        // Shift+Tab 越過返回按鈕 / Tab 越過最後一個控制元件：繞回另一頭。
         expect(resolveHomePageGuardEdge('start', inside, page)).toBe('last');
         expect(resolveHomePageGuardEdge('end', inside, page)).toBe('first');
-        // 从页面外面 Tab / Shift+Tab 进来：落在离它最近的那一头。
+        // 從頁面外面 Tab / Shift+Tab 進來：落在離它最近的那一頭。
         expect(resolveHomePageGuardEdge('start', outside, page)).toBe('first');
         expect(resolveHomePageGuardEdge('end', outside, page)).toBe('last');
-        // 来源不明：首守卫当作从外面进来；尾守卫当作从页面里（模组的 iframe）Tab 出来。
+        // 來源不明：首守衛當作從外面進來；尾守衛當作從頁面裡（模組的 iframe）Tab 出來。
         expect(resolveHomePageGuardEdge('start', null, page)).toBe('first');
         expect(resolveHomePageGuardEdge('end', null, page)).toBe('first');
     });
@@ -420,22 +420,22 @@ describe('home page focus', () => {
         const { section, byId } = buildPage();
         const start = byId('start');
         start.focus();
-        // 从返回按钮 Shift+Tab 落到首守卫：送到最后一个，也就是投影进 x-toolbar 的 Send（没有 href 的 a 不算）。
+        // 從返回按鈕 Shift+Tab 落到首守衛：送到最後一個，也就是投影進 x-toolbar 的 Send（沒有 href 的 a 不算）。
         expect(focusHomePageEdge(section, resolveHomePageGuardEdge('start', byId('back'), section), start)).toBe(byId('send'));
         expect(deepActiveElement()).toBe(byId('send'));
-        // Send 的 focus() 不生效时往前一个试（Menu），焦点不会停在守卫上。
+        // Send 的 focus() 不生效時往前一個試（Menu），焦點不會停在守衛上。
         start.focus();
         byId('send').focus = () => {};
         expect(focusHomePageEdge(section, 'last', start)).toBe(byId('menu'));
         expect(deepActiveElement()).toBe(byId('menu'));
-        // Tab 越过最后一个落到尾守卫：回到页头的返回按钮。
+        // Tab 越過最後一個落到尾守衛：回到頁頭的返回按鈕。
         const end = byId('end');
         end.focus();
         expect(focusHomePageEdge(section, resolveHomePageGuardEdge('end', byId('host'), section), end)).toBe(byId('back'));
         expect(document.activeElement).toBe(byId('back'));
     });
 
-    /** 原生首页那一层（打开页面的入口、被页面盖住的对话框）、页面（页头当前页签与一个输入框），再加一个页面之外的窗口。 */
+    /** 原生首頁那一層（開啟頁面的入口、被頁面蓋住的對話方塊）、頁面（頁頭當前頁籤與一個輸入框），再加一個頁面之外的視窗。 */
     const buildOpening = () => {
         const nativeLayer = document.createElement('div');
         nativeLayer.innerHTML = '<button id="opener">Open</button>'
@@ -458,7 +458,7 @@ describe('home page focus', () => {
         nativeLayer.setAttribute('inert', '');
         claimHomePageFocus(page, tab);
         expect(document.activeElement).toBe(tab());
-        // 在几个模组页之间切换：焦点在页面里，交给新的当前页签。
+        // 在幾個模組頁之間切換：焦點在頁面裡，交給新的當前頁籤。
         byId('draft').focus();
         claimHomePageFocus(page, tab);
         expect(document.activeElement).toBe(tab());
@@ -471,13 +471,13 @@ describe('home page focus', () => {
         byId('run').focus();
         claimHomePageFocus(page, tab);
         expect(document.activeElement).toBe(byId('run'));
-        // 设置弹窗的 Esc 监听在 window 上：焦点留在弹窗里，按键照常冒泡到它。
+        // 設定彈窗的 Esc 監聽在 window 上：焦點留在彈窗裡，按鍵照常冒泡到它。
         const escapes = vi.fn();
         window.addEventListener('keydown', escapes);
         byId('run').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         window.removeEventListener('keydown', escapes);
         expect(escapes).toHaveBeenCalledTimes(1);
-        // 窗口关掉（命令面板淡出）、焦点空出来之后再交。
+        // 視窗關掉（命令面板淡出）、焦點空出來之後再交。
         modal.remove();
         await settle();
         expect(document.activeElement).toBe(tab());
@@ -496,7 +496,7 @@ describe('home page focus', () => {
         expect(document.activeElement).toBe(tab());
         stop();
 
-        // 再来一次：等待中用户自己把焦点放进了页面，窗口关掉后不再挪它。
+        // 再來一次：等待中使用者自己把焦點放進了頁面，視窗關掉後不再挪它。
         modal.setAttribute('data-folia-keyboard-window', 'true');
         byId('run').focus();
         claimHomePageFocus(page, tab);

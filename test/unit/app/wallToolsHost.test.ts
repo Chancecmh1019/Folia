@@ -9,8 +9,8 @@ import {
 } from '../../../src/components/app/wall-tools/useAppWallToolsHost';
 
 // test/unit/app/wallToolsHost.test.ts
-// App 给墙面工具的宿主（useAppWallToolsHost 的纯部分 createWallToolsHostStore）：快照去重后才通知、动作总读最新依赖、
-// 点歌播放不跳页、队列动作接到对应的应用实现（就地编辑之后的重新预取在 createQueueMutations 里，不经宿主）。
+// App 給牆面工具的宿主（useAppWallToolsHost 的純部分 createWallToolsHostStore）：快照去重後才通知、動作總讀最新依賴、
+// 點歌播放不跳頁、佇列動作接到對應的應用實現（就地編輯之後的重新預取在 createQueueMutations 裡，不經宿主）。
 
 const song = (id: number): SongResult => ({
     id,

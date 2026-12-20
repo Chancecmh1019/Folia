@@ -2,17 +2,17 @@ import { LYRIC_MATCH_GEOMETRY as G, lyricMatchRowRect } from '../../surfaces/pan
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/panel/lyricMatch.target.ts
-// 匹配歌词的窗口：面板来源页的「匹配歌词」打开它，给当前这首歌手动挑一份歌词。
+// 匹配歌詞的視窗：面板來源頁的「匹配歌詞」開啟它，給當前這首歌手動挑一份歌詞。
 //
-// 单独成目标的理由：窗口一打开就已经搜过一遍，看起来像「结果就这些」，其实来源可以换、字可以改；
-// 选一条之前保存是灰的，而右下那一块歌词预览要选了才有；给本地文件匹配时又多出三个开关，
-// 决定这一条的封面、元数据、歌词各用不用。
+// 單獨成目標的理由：視窗一開啟就已經搜過一遍，看起來像「結果就這些」，其實來源可以換、字可以改；
+// 選一條之前儲存是灰的，而右下那一塊歌詞預覽要選了才有；給本地檔案匹配時又多出三個開關，
+// 決定這一條的封面、後設資料、歌詞各用不用。
 //
-// 几何来自 lyricMatch.geometry，和 lyricMatch.surface.tsx 画的是同一组数。
+// 幾何來自 lyricMatch.geometry，和 lyricMatch.surface.tsx 畫的是同一組數。
 
 const panel = {
     kind: 'synthetic',
-    // aspect 是 622 ÷ 1024：窗口里那张正方形封面按宽度定大小，不锁比例的话它会压到按高度定位的名字上。
+    // aspect 是 622 ÷ 1024：窗口裡那張正方形封面按寬度定大小，不鎖比例的話它會壓到按高度定位的名字上。
     rect: { left: 0.5, top: 0.07, width: 0.62, height: 0.62, aspect: 0.607, anchorX: 'center' },
     role: 'surface',
     surfaceKind: 'lyric-match',
@@ -37,7 +37,7 @@ const anchors = {
     noMatch: region(G.noMatch, 'ponder.anchors.lyricMatch.noMatch'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：这是给哪首歌找歌词，来源可以换，字可以改了再搜。 */
+/** 第一章：這是給哪首歌找歌詞，來源可以換，字可以改了再搜。 */
 const search: PonderSceneScript = {
     id: 'lyric-match-search',
     titleKey: 'ponder.scenes.lyricMatchSearch',
@@ -71,7 +71,7 @@ const search: PonderSceneScript = {
     ],
 };
 
-/** 第二章：结果里点一条，右边换成它、下面出歌词；看过了再保存。 */
+/** 第二章：結果裡點一條，右邊換成它、下面出歌詞；看過了再儲存。 */
 const pick: PonderSceneScript = {
     id: 'lyric-match-pick',
     titleKey: 'ponder.scenes.lyricMatchPick',
@@ -107,7 +107,7 @@ const pick: PonderSceneScript = {
     ],
 };
 
-/** 第三章：给本地文件匹配时多出来的三个开关，和底边左端那颗「不使用在线数据」。 */
+/** 第三章：給本地檔案匹配時多出來的三個開關，和底邊左端那顆「不使用線上資料」。 */
 const localFile: PonderSceneScript = {
     id: 'lyric-match-local',
     titleKey: 'ponder.scenes.lyricMatchLocal',

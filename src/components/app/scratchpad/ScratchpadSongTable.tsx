@@ -7,24 +7,24 @@ import type { CanvasEntry } from './ScratchpadCard';
 import type { ScratchpadAction } from './scratchpadModel';
 
 // src/components/app/scratchpad/ScratchpadSongTable.tsx
-// 速记簿「播放队列」页收起时（抽屉窄的时候）的列表：虚拟列表（队列可能有上千首），一行一首，点标题做主动作
-// （播放这首），悬停 / 聚焦出行内按钮。展开后换成卡片画布（ScratchpadCanvas），多选、框选、拖动排序都在那边。
-// 在左缘面板里画成一条竖着走的胶片（scratchpad.css）：行带着队列里的序号时（CanvasEntry.position），片边印「▸ 序号」，
+// 速記簿「播放佇列」頁收起時（抽屜窄的時候）的列表：虛擬列表（佇列可能有上千首），一行一首，點標題做主動作
+// （播放這首），懸停 / 聚焦出行內按鈕。展開後換成卡片畫布（ScratchpadCanvas），多選、框選、拖動排序都在那邊。
+// 在左緣面板裡畫成一條豎著走的膠片（scratchpad.css）：行帶著佇列裡的序號時（CanvasEntry.position），片邊印「▸ 序號」，
 // 正在播的那一格印「▶ 正在播放」。
 
-/** 一行的高度（px），与 .scratchpad-table-row 一致。 */
+/** 一行的高度（px），與 .scratchpad-table-row 一致。 */
 export const SONG_TABLE_ROW_HEIGHT = 56;
 
 type ScratchpadSongTableProps = {
     rows: CanvasEntry[];
-    /** 主动作的名字（标题按钮的悬停提示、行内第一颗按钮）。 */
+    /** 主動作的名字（標題按鈕的懸停提示、行內第一顆按鈕）。 */
     primaryLabel: string;
     onActivate: (row: CanvasEntry) => void;
-    /** 行内按钮（主动作之外的）。 */
+    /** 行內按鈕（主動作之外的）。 */
     rowActions: (row: CanvasEntry) => ScratchpadAction[];
-    /** 打开时滚到这一行（居中）；之后它变了时平滑跟过去。 */
+    /** 開啟時滾到這一行（居中）；之後它變了時平滑跟過去。 */
     focusIndex?: number;
-    /** 正在播的那一格片边印的字。 */
+    /** 正在播的那一格片邊印的字。 */
     currentLabel: string;
     ariaLabel: string;
     testId: string;
@@ -85,7 +85,7 @@ function SongTableRowView({ ariaAttributes, index, style, rows, primaryLabel, cu
                         aria-label={label}
                         disabled={disabled}
                         onClick={event => {
-                            // 鼠标点的：这一行可能马上挪走或消失，焦点别留在按钮上露出聚焦框。
+                            // 滑鼠點的：這一行可能馬上挪走或消失，焦點別留在按鈕上露出聚焦框。
                             if (event.detail > 0) event.currentTarget.blur();
                             run();
                         }}
@@ -103,10 +103,10 @@ const rowKeyOf = (index: number, props: SongTableRowProps) => props.rows[index]?
 const ScratchpadSongTable: React.FC<ScratchpadSongTableProps> = ({ rows, primaryLabel, onActivate, rowActions, focusIndex, currentLabel, ariaLabel, testId }) => {
     const listRef = useListRef(null);
 
-    // 打开时把正在播放的那一首滚到正中；之后它变了（切歌）平滑跟过去。行数变了（入队）不把列表拽回去。
-    // 打开那一下自己算、自己滚：react-window 的滚动容器在第一次渲染之后才挂到它的 ref 上（第一次 layout effect 里
-    // listRef.current.element 还是 null，scrollToRow 什么都不做），它量的容器高度也晚一步才有。所以等到容器在、量得出高度
-    // 的那一帧再滚，滚成了才算打开过。
+    // 開啟時把正在播放的那一首滾到正中；之後它變了（切歌）平滑跟過去。行數變了（入隊）不把列表拽回去。
+    // 開啟那一下自己算、自己滾：react-window 的滾動容器在第一次渲染之後才掛到它的 ref 上（第一次 layout effect 裡
+    // listRef.current.element 還是 null，scrollToRow 什麼都不做），它量的容器高度也晚一步才有。所以等到容器在、量得出高度
+    // 的那一幀再滾，滾成了才算開啟過。
     const didInitialScrollRef = useRef(false);
     useLayoutEffect(() => {
         if (focusIndex === undefined || focusIndex < 0 || focusIndex >= rows.length) return;

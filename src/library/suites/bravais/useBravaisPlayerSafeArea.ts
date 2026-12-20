@@ -6,12 +6,12 @@ import { resolvePlayerSubtitleBottomFromPresence } from '../../../utils/playerBo
 import { BRAVAIS_SEAM_BASE_BOTTOM_PX, BRAVAIS_SEAM_SAFE_AREA_EXTRA_PX } from './bravaisConstants';
 
 // src/library/suites/bravais/useBravaisPlayerSafeArea.ts
-// 缝内容底部为底部播放胶囊让出的安全区（设计稿 §5「播放条安全区」）：与播放页字幕同一套几何（底距 + 80 + 8，
-// 默认 120px）。底距读共享的 MotionValue（用户拖高播放条时跟手），胶囊在不在（有没有当前歌曲）走 presence 的连续
-// 过渡；只要胶囊在场就始终让出，不按缝与胶囊是否水平重叠来切换。返回的是 MotionValue，绑在缝内容的 padding 上，
-// 不经过 React；聚焦卡 / 键盘焦点让相机露出矩形时同步读一次当前值。
+// 縫內容底部為底部播放膠囊讓出的安全區（設計稿 §5「播放條安全區」）：與播放頁字幕同一套幾何（底距 + 80 + 8，
+// 預設 120px）。底距讀共享的 MotionValue（使用者拖高播放條時跟手），膠囊在不在（有沒有當前歌曲）走 presence 的連續
+// 過渡；只要膠囊在場就始終讓出，不按縫與膠囊是否水平重疊來切換。返回的是 MotionValue，綁在縫內容的 padding 上，
+// 不經過 React；聚焦卡 / 鍵盤焦點讓相機露出矩形時同步讀一次當前值。
 
-/** 胶囊出现 / 消失的过渡，与播放页字幕让位的参数相同。 */
+/** 膠囊出現 / 消失的過渡，與播放頁字幕讓位的引數相同。 */
 const PRESENCE_SPRING = { stiffness: 280, damping: 28 } as const;
 
 export const useBravaisPlayerSafeArea = () => {

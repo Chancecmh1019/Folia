@@ -8,13 +8,13 @@ import PonderFocusFrame from './PonderFocusFrame';
 import { PonderKeyCombo } from './PonderKeyCap';
 
 // src/components/ponder/PonderActors.tsx
-// 画面上会动的那几个：聚焦框、光标、按下时的扩散圈、按键胶片。
+// 畫面上會動的那幾個：聚焦框、游標、按下時的擴散圈、按鍵膠片。
 //
-// 全部预渲染在 opacity 0 并登记进节点表，由时间线按绝对时间点亮 —— 组件本身不随播放
-// 重渲染一次。胶片一个步骤一个节点，这样时间线能按 step.id 精确找到演员。
-// 字幕不在这里：它固定在画面下方那一块，见 PonderCaptionBlock。
+// 全部預渲染在 opacity 0 並登記進節點表，由時間線按絕對時間點亮 —— 元件本身不隨播放
+// 重渲染一次。膠片一個步驟一個節點，這樣時間線能按 step.id 精確找到演員。
+// 字幕不在這裡：它固定在畫面下方那一塊，見 PonderCaptionBlock。
 
-/** 写了 at: 'bottom' 的按键胶片，离画面底边这么远。 */
+/** 寫了 at: 'bottom' 的按鍵膠片，離畫面底邊這麼遠。 */
 const BOTTOM_KEYS_INSET_PX = 98;
 
 type PonderActorsProps = {
@@ -22,7 +22,7 @@ type PonderActorsProps = {
     rects: Record<string, PonderRect>;
     anchors: Record<string, PonderAnchorSource>;
     nodes: PonderStageNodes;
-    /** 骨架画在上面的那块屏。 */
+    /** 骨架畫在上面的那塊屏。 */
     screen: PonderStageScreen;
 };
 
@@ -34,7 +34,7 @@ const PonderActors: React.FC<PonderActorsProps> = ({ plan, rects, anchors, nodes
     const keypressSteps = plan.entries.filter(entry => entry.step.kind === 'keypress');
 
     return (
-        // z-40：压在骨架之上。整层 pointer-events-none，不挡任何点击。
+        // z-40：壓在骨架之上。整層 pointer-events-none，不擋任何點選。
         <div className="pointer-events-none absolute inset-0 z-40" aria-hidden="true">
             <PonderFocusFrame plan={plan} rects={rects} anchors={anchors} nodes={nodes} screen={screen} />
 
@@ -60,7 +60,7 @@ const PonderActors: React.FC<PonderActorsProps> = ({ plan, rects, anchors, nodes
                 );
             })}
 
-            {/* 光标。transform 由时间线写，这里只给初始形态。 */}
+            {/* 游標。transform 由時間線寫，這裡只給初始形態。 */}
             <div
                 ref={node => { nodes.cursor = node; }}
                 className="absolute left-0 top-0"

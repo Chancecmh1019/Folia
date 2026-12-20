@@ -1,13 +1,13 @@
 // src/utils/libraryWallSeamDirection.ts
-// bravais 信息条的方向偏好（纯数据，叶子层）：竖向（从块与块之间的竖缝裂开）、横向（从块行之间的横缝裂开）、自动（按
-// 视口的宽高比：竖着的屏幕用横条，横着的用竖缝）、自动（反向）（同一个判断，结果反过来：竖着的屏幕用竖缝，横着的用横条）。
-// store、设置分区、命令面板与 stage 共用这一份。
-// 两种「自动」只看视口形状，不判断是不是手机：竖着拿的平板、拉成竖长条的桌面窗口一样算竖着的屏幕。高至少是宽的 1.1 倍才算竖着，
-// 接近方形的窗口在拖动时不会来回换方向。
+// bravais 資訊條的方向偏好（純資料，葉子層）：豎向（從塊與塊之間的豎縫裂開）、橫向（從塊行之間的橫縫裂開）、自動（按
+// 視口的寬高比：豎著的螢幕用橫條，橫著的用豎縫）、自動（反向）（同一個判斷，結果反過來：豎著的螢幕用豎縫，橫著的用橫條）。
+// store、設定分割槽、命令面板與 stage 共用這一份。
+// 兩種「自動」只看視口形狀，不判斷是不是手機：豎著拿的平板、拉成豎長條的桌面視窗一樣算豎著的螢幕。高至少是寬的 1.1 倍才算豎著，
+// 接近方形的視窗在拖動時不會來回換方向。
 
 export type LibraryWallSeamDirection = 'auto' | 'auto-reverse' | 'vertical' | 'horizontal';
 
-/** 设置分区与命令面板列出的顺序。 */
+/** 設定分割槽與命令面板列出的順序。 */
 export const LIBRARY_WALL_SEAM_DIRECTIONS: readonly LibraryWallSeamDirection[] = Object.freeze(['auto', 'auto-reverse', 'vertical', 'horizontal'] as const);
 
 export const DEFAULT_LIBRARY_WALL_SEAM_DIRECTION: LibraryWallSeamDirection = 'auto';
@@ -16,12 +16,12 @@ export const isLibraryWallSeamDirection = (value: unknown): value is LibraryWall
     value === 'auto' || value === 'auto-reverse' || value === 'vertical' || value === 'horizontal'
 );
 
-/** 存储或导入的取值：认识的原样返回，其余回默认（自动）。 */
+/** 儲存或匯入的取值：認識的原樣返回，其餘回預設（自動）。 */
 export const normalizeLibraryWallSeamDirection = (value: unknown): LibraryWallSeamDirection => (
     isLibraryWallSeamDirection(value) ? value : DEFAULT_LIBRARY_WALL_SEAM_DIRECTION
 );
 
-/** 各取值的界面名与说明（设置分区、命令面板 picker、导入确认框共用）。 */
+/** 各取值的介面名與說明（設定分割槽、命令面板 picker、匯入確認框共用）。 */
 export const LIBRARY_WALL_SEAM_DIRECTION_TEXT: Readonly<Record<LibraryWallSeamDirection, { label: string; description: string }>> = Object.freeze({
     auto: { label: 'options.bravaisSeamDirectionAuto', description: 'options.bravaisSeamDirectionAutoDesc' },
     'auto-reverse': { label: 'options.bravaisSeamDirectionAutoReverse', description: 'options.bravaisSeamDirectionAutoReverseDesc' },
@@ -29,10 +29,10 @@ export const LIBRARY_WALL_SEAM_DIRECTION_TEXT: Readonly<Record<LibraryWallSeamDi
     horizontal: { label: 'options.bravaisSeamDirectionHorizontal', description: 'options.bravaisSeamDirectionHorizontalDesc' },
 });
 
-/** 「竖着的屏幕」：高 ≥ 宽 × 1.1（宽高比 ≤ 10 / 11）。 */
+/** 「豎著的螢幕」：高 ≥ 寬 × 1.1（寬高比 ≤ 10 / 11）。 */
 export const LIBRARY_WALL_PORTRAIT_QUERY = '(max-aspect-ratio: 10/11)';
 
-/** 此刻信息条该不该横着开：自动时竖着的屏幕横着开，自动（反向）时横着的屏幕横着开。 */
+/** 此刻資訊條該不該橫著開：自動時豎著的螢幕橫著開，自動（反向）時橫著的螢幕橫著開。 */
 export const resolveLibraryWallSeamHorizontal = (direction: LibraryWallSeamDirection, portrait: boolean): boolean => {
     if (direction === 'auto') return portrait;
     if (direction === 'auto-reverse') return !portrait;

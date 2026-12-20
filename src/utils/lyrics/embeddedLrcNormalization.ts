@@ -36,11 +36,11 @@ export function normalizeEmbeddedLrcText(
         return { mainText: '', translationText: '' };
     }
 
-    // 正文自己就可能是「原文/译文共用同一时间戳」的合并时间轴，这和标签里另有没有翻译无关。
-    // 先无条件拆正文，再决定副轨用谁；否则译文行会留在主轨里，被当成一行行独立歌词渲染。
-    // 保留独立定时译文的优先级，避免正文中不完整的译文覆盖整轨；仅纯文本标签使用拆轨结果兜底。
+    // 正文自己就可能是「原文/譯文共用同一時間戳」的合併時間軸，這和標籤裡另有沒有翻譯無關。
+    // 先無條件拆正文，再決定副軌用誰；否則譯文行會留在主軌裡，被當成一行行獨立歌詞渲染。
+    // 保留獨立定時譯文的優先順序，避免正文中不完整的譯文覆蓋整軌；僅純文本標籤使用拆軌結果兜底。
     const { main, trans, romanization } = splitCombinedTimeline(textContent);
-    // 同时保留 LRC、增强 LRC 和 AWLRC 标签的时间戳形式；这里只区分纯文本，不重新校验歌词格式。
+    // 同時保留 LRC、增強 LRC 和 AWLRC 標籤的時間戳形式；這裡只區分純文本，不重新校驗歌詞格式。
     const hasTranslationTimestamp = /(?:\[\d+(?::\d+){0,2}[.:]\d+\]|<\d{2}:\d{2}[.:]\d{2,3}>)/.test(translationContent || '');
     return {
         mainText: main,

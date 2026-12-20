@@ -5,20 +5,20 @@ import '../../dev/probes/homeBehavior/probeApi';
 import { BRAVAIS_NARROW_SEAM_VIEWPORT, homeGroupTab, selectOnlinePage } from './bravaisHomeNav';
 
 // test/component/bravaisSeamMotion.spec.ts
-// 缝里的过渡（设计稿 §7「缝内的过渡」）：homeBehavior 探针 + setSuite('bravais')。
-// - 换层：整条缝的内容层翻牌（data-bravais-seam-flip 依次是 flip-out → flip-in，放完摘掉），换完内容是新的一层；
-// - 首页换组（一级页签：在线 → 本地）：整条缝翻一次（2026-10-09 起与原型一致；之前只翻中段，看上去是硬切），一级页签列
-//   还是原来那些节点（不重建），中段不再单独翻；
-// - 在线组里换页（歌单 → 专辑，点缝里的二级切换）：信息条是同一条（resolveSeamContentIdentity 给在线组的页同一个身份），
-//   整条不翻，只有里面的按钮自己过渡；
-// - 「⋯」菜单：弹出时从缩小、透明开始，收起时放完动画才卸载，Esc 后焦点回到「⋯」；
-// - 降低动态效果（reduce_motion_lattice）：换层与中段都走 fade-out → fade-in，不出现翻转；菜单只淡入、不缩放。
-// 过渡很短，轮询抓不稳：在页面里用 MutationObserver 记下标记的每一次变化，再断言顺序。
+// 縫裡的過渡（設計稿 §7「縫內的過渡」）：homeBehavior 探針 + setSuite('bravais')。
+// - 換層：整條縫的內容層翻牌（data-bravais-seam-flip 依次是 flip-out → flip-in，放完摘掉），換完內容是新的一層；
+// - 首頁換組（一級頁籤：線上 → 本地）：整條縫翻一次（2026-10-09 起與原型一致；之前只翻中段，看上去是硬切），一級頁籤列
+//   還是原來那些節點（不重建），中段不再單獨翻；
+// - 線上組裡換頁（歌單 → 專輯，點縫裡的二級切換）：資訊條是同一條（resolveSeamContentIdentity 給線上組的頁同一個身份），
+//   整條不翻，只有裡面的按鈕自己過渡；
+// - 「⋯」選單：彈出時從縮小、透明開始，收起時放完動畫才解除安裝，Esc 後焦點回到「⋯」；
+// - 降低動態效果（reduce_motion_lattice）：換層與中段都走 fade-out → fade-in，不出現翻轉；選單隻淡入、不縮放。
+// 過渡很短，輪詢抓不穩：在頁面裡用 MutationObserver 記下標記的每一次變化，再斷言順序。
 
 const stage = (page: Page) => page.locator('[data-library-stage="bravais"]');
 const seam = (page: Page) => page.locator('[data-bravais-seam]');
 const settled = (page: Page) => expect(stage(page)).not.toHaveAttribute('data-bravais-settling', /.*/, { timeout: 10_000 });
-/** 缝里所有过渡放完。 */
+/** 縫裡所有過渡放完。 */
 const seamStill = (page: Page) => expect(seam(page).locator('[data-bravais-seam-flip]')).toHaveCount(0);
 
 const mountBravais = async (mount: (id: string) => Promise<unknown>, page: Page) => {
@@ -34,7 +34,7 @@ const mountBravais = async (mount: (id: string) => Promise<unknown>, page: Page)
 
 type FlipLog = Record<string, string[]>;
 
-/** 开始记录：`selectors` 里每个元素的 data-bravais-seam-flip 依次变成过什么（null 记作 'still'）。 */
+/** 開始記錄：`selectors` 裡每個元素的 data-bravais-seam-flip 依次變成過什麼（null 記作 'still'）。 */
 const recordFlips = (page: Page, selectors: Record<string, string>) => page.evaluate(entries => {
     const log: Record<string, string[]> = {};
     const seamElement = document.querySelector<HTMLElement>('[data-bravais-seam]')!;
@@ -53,7 +53,7 @@ const recordFlips = (page: Page, selectors: Record<string, string>) => page.eval
 
 const flipLog = (page: Page) => page.evaluate(() => (window as Window & { __flipLog?: Record<string, string[]> }).__flipLog!) as Promise<FlipLog>;
 
-/** 记下菜单出现后头几帧的透明度与 transform（弹出动画的起点）。 */
+/** 記下選單出現後頭幾幀的透明度與 transform（彈出動畫的起點）。 */
 const watchMenu = (page: Page) => page.evaluate(() => {
     const frames: { opacity: number; transform: string }[] = [];
     const tick = () => {
@@ -78,7 +78,7 @@ const openOwnedPlaylist = async (page: Page) => {
     await expect(seam(page).locator('[data-bravais-seam-title]')).toHaveText('Owned Playlist');
 };
 
-// 按首页窄缝（120px）写的用例：视口钉在宽信息条的阈值（1100px）以下。
+// 按首頁窄縫（120px）寫的用例：視口釘在寬資訊條的閾值（1100px）以下。
 test.use({ viewport: BRAVAIS_NARROW_SEAM_VIEWPORT });
 
 test.describe('[bravais-only] seam motion', () => {
@@ -93,7 +93,7 @@ test.describe('[bravais-only] seam motion', () => {
         await page.evaluate(() => {
             (document.querySelector('[data-bravais-tab="online"]') as HTMLElement & { __kept?: boolean }).__kept = true;
         });
-        // 在线组里换页：还是同一条信息条，哪里都不翻。
+        // 線上組裡換頁：還是同一條資訊條，哪裡都不翻。
         await selectOnlinePage(page, 'albums');
         await expect(stage(page)).toHaveAttribute('data-bravais-layer', 'home:albums');
         await settled(page);
@@ -106,7 +106,7 @@ test.describe('[bravais-only] seam motion', () => {
         await expect(seam(page).locator('[data-bravais-tab="online"]')).toHaveAttribute('aria-selected', 'true');
         await expect(seam(page).locator('[data-bravais-section="albums"]')).toHaveAttribute('aria-selected', 'true');
 
-        // 换组：整条缝翻一次，里面不再各自翻；页签列是同一批节点（不重建）。
+        // 換組：整條縫翻一次，裡面不再各自翻；頁籤列是同一批節點（不重建）。
         await homeGroupTab(page, 'local').click();
         await expect(stage(page)).toHaveAttribute('data-bravais-layer', 'home:local');
         await seamStill(page);
@@ -118,7 +118,7 @@ test.describe('[bravais-only] seam motion', () => {
         await expect(seam(page).locator('[data-bravais-tab="local"]')).toHaveAttribute('aria-selected', 'true');
         await settled(page);
 
-        // 换回歌单页签再打开一张歌单：整条缝翻一次，翻完是集合层的完整信息条，内容回正。
+        // 換回歌單頁籤再開啟一張歌單：整條縫翻一次，翻完是集合層的完整資訊條，內容回正。
         await selectOnlinePage(page, 'playlist');
         await expect(stage(page)).toHaveAttribute('data-bravais-layer', 'home:playlist');
         await settled(page);
@@ -138,12 +138,12 @@ test.describe('[bravais-only] seam motion', () => {
         await more.click();
         const menu = seam(page).locator('[data-bravais-seam-menu]');
         await expect(menu).toBeVisible();
-        // 放完：不透明、没有残留的缩放。
+        // 放完：不透明、沒有殘留的縮放。
         await expect.poll(() => menu.evaluate(node => Number(getComputedStyle(node).opacity))).toBe(1);
         const frames = await menuFrames(page);
         expect(frames[0].opacity).toBeLessThan(1);
         expect(frames[0].transform).not.toBe('none');
-        // 收起：先放收起动画（还在 DOM 里、不接指针），放完才卸载；焦点交回「⋯」。
+        // 收起：先放收起動畫（還在 DOM 裡、不接指標），放完才解除安裝；焦點交回「⋯」。
         await menu.locator('[data-bravais-seam-action]').first().focus();
         await page.keyboard.press('Escape');
         await expect(more).toBeFocused();
@@ -155,7 +155,7 @@ test.describe('[bravais-only] seam motion', () => {
         await page.addInitScript(() => localStorage.setItem('reduce_motion_lattice', 'true'));
         await mountBravais(mount, page);
         await recordFlips(page, { content: '.bravais-seam-content', middle: '[data-bravais-home-body]' });
-        // 在线组里换页不动整条信息条；换组才淡出淡入。
+        // 線上組裡換頁不動整條資訊條；換組才淡出淡入。
         await selectOnlinePage(page, 'albums');
         await expect(stage(page)).toHaveAttribute('data-bravais-layer', 'home:albums');
         await settled(page);
@@ -177,14 +177,14 @@ test.describe('[bravais-only] seam motion', () => {
         await seamStill(page);
         log = await flipLog(page);
         expect(log.content).toEqual(['still', 'fade-out', 'fade-in', 'still']);
-        // 没有任何绕轴翻转的动画留下。
+        // 沒有任何繞軸翻轉的動畫留下。
         expect(await page.evaluate(() => document.getAnimations().some(animation => (
             ((animation.effect as KeyframeEffect | null)?.getKeyframes() ?? []).some(frame => /rotate[XY]/.test(String(frame.transform ?? '')))
             && (animation.effect as KeyframeEffect).target instanceof Element
             && ((animation.effect as KeyframeEffect).target as Element).closest('[data-bravais-seam]') !== null
         )))).toBe(false);
 
-        // 集合层的「⋯ 更多」：只淡入，不缩放、不位移。
+        // 集合層的「⋯ 更多」：只淡入，不縮放、不位移。
         await watchMenu(page);
         await seam(page).locator('.bravais-seam-actions [data-bravais-seam-action="more"]').click();
         await expect(seam(page).locator('[data-bravais-seam-menu]')).toBeVisible();

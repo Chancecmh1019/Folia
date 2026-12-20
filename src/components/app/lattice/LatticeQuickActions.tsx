@@ -7,18 +7,18 @@ import { isStagePlaybackSong } from '../../../utils/appPlaybackGuards';
 import type { LatticeSongTile } from './latticeModel';
 
 // src/components/app/lattice/LatticeQuickActions.tsx
-// Lattice 墙上歌曲海报右上角、指针停在海报上才出现的两颗按钮：加入速记簿、收藏到歌单（应用的歌单选择器，含「我喜欢」）。
-// 与资料库墙 bravais 的磁贴悬浮按钮（BravaisTileQuickActions）同一组动作；显隐只靠 CSS（Lattice.css 的 .lattice-quick），
-// 不为悬停多一次 React 渲染。按钮在海报里：墙的拖动（useWallPointerPan）和海报的点击（展开）都跳过按钮，不用另拦。
+// Lattice 牆上歌曲海報右上角、指標停在海報上才出現的兩顆按鈕：加入速記簿、收藏到歌單（應用的歌單選擇器，含「我喜歡」）。
+// 與資料庫牆 bravais 的磁貼懸浮按鈕（BravaisTileQuickActions）同一組動作；顯隱只靠 CSS（Lattice.css 的 .lattice-quick），
+// 不為懸停多一次 React 渲染。按鈕在海報裡：牆的拖動（useWallPointerPan）和海報的點選（展開）都跳過按鈕，不用另攔。
 
-/** 太小的海报不放：两颗按钮会把封面盖满。 */
+/** 太小的海報不放：兩顆按鈕會把封面蓋滿。 */
 const LATTICE_QUICK_ACTIONS_MIN_WIDTH = 120;
 
 type LatticeQuickActionsProps = {
     tile: LatticeSongTile;
-    /** 海报的宽（世界坐标），太小不画。 */
+    /** 海報的寬（世界座標），太小不畫。 */
     width: number;
-    /** 展开的海报上才进 Tab 顺序：墙上几百张海报每张多两个 Tab 停靠点，键盘在墙上就走不动了。 */
+    /** 展開的海報上才進 Tab 順序：牆上幾百張海報每張多兩個 Tab 停靠點，鍵盤在牆上就走不動了。 */
     expanded: boolean;
 };
 
@@ -32,7 +32,7 @@ const LatticeQuickActions = ({ tile, width, expanded }: LatticeQuickActionsProps
                 id: 'collect',
                 label: t('scratchpad.collect'),
                 icon: NotebookPen,
-                // 收进来的一行小字写从哪来的：队列海报是播放队列，探索页的海报是它所在的那一栏。
+                // 收進來的一行小字寫從哪來的：佇列海報是播放佇列，探索頁的海報是它所在的那一欄。
                 run: () => collectToScratchpad([song], tile.label === undefined
                     ? { label: t('scratchpad.originQueue') }
                     : tile.heading ? { label: t('scratchpad.originExploreSection', { section: tile.heading }) } : undefined),
@@ -56,7 +56,7 @@ const LatticeQuickActions = ({ tile, width, expanded }: LatticeQuickActionsProps
                     tabIndex={expanded ? 0 : -1}
                     onClick={(event: MouseEvent<HTMLButtonElement>) => {
                         event.stopPropagation();
-                        // 鼠标点的：焦点交还给墙（留在按钮上的话按钮一直亮着，方向键也归它）。
+                        // 滑鼠點的：焦點交還給牆（留在按鈕上的話按鈕一直亮著，方向鍵也歸它）。
                         if (event.detail > 0) event.currentTarget.blur();
                         run();
                     }}

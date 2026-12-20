@@ -2,7 +2,7 @@
 import { HelpRequested, runCli } from '../src/common.mjs';
 import { loadHost } from '../src/host.mjs';
 // packages/coven/bin/coven.mjs
-// Coven 的命令行入口：coven <命令> [参数]。在宿主仓库（或它的 worktree）里任意目录运行；配置和适配层由 host.mjs 找。
+// Coven 的命令列入口：coven <命令> [引數]。在宿主儲存庫（或它的 worktree）裡任意目錄執行；配置和適配層由 host.mjs 找。
 
 const COMMANDS = {
     scope: { file: '../src/scope.mjs', what: '从适配层的来源生成范围（HD1）' },
@@ -30,8 +30,8 @@ runCli(async () => {
     if (!Object.hasOwn(COMMANDS, command)) throw new Error(`不认识的命令 ${command}\n${usage()}`);
     const host = await loadHost();
     const module = await import(COMMANDS[command].file);
-    // 每个命令都认 --help：解析参数时在选项的位置遇到它就停下（common.mjs 的 parseArgs），
-    // 这里打印这个命令自己的用法（有的要看适配层，比如 scope 的来源、setup 的开关）。各命令都先解析参数再动手，所以什么都没做
+    // 每個命令都認 --help：解析引數時在選項的位置遇到它就停下（common.mjs 的 parseArgs），
+    // 這裡列印這個命令自己的用法（有的要看適配層，比如 scope 的來源、setup 的開關）。各命令都先解析引數再動手，所以什麼都沒做
     try {
         await module.run(host, argv);
     } catch (error) {

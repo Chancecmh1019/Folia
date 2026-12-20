@@ -4,7 +4,7 @@ import en from '@/i18n/locales/en';
 import zhTW from '@/i18n/locales/zh-TW';
 
 // test/unit/settings/localMetadataFillStatus.test.ts
-// The 本地曲库 page's status line once the background fill is idle: a fill stopped by hand, or ended with the sources
+// The 本地曲庫 page's status line once the background fill is idle: a fill stopped by hand, or ended with the sources
 // out of reach, is not shown as finished, and every language has the three wordings.
 
 describe('local metadata fill idle status', () => {

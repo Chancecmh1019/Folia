@@ -5,27 +5,27 @@ import { hexOf, mixRgb, WHITE, type Rgb } from '../color';
 import type { BurstSpec } from '../types';
 import type { LightSprites } from './sprites';
 
-// 闪光事件的容量参考。
+// 閃光事件的容量參考。
 const lumiereScaleMask = globalThis.devicePixelRatio | 0;
 const LUMIERE_NEUTRAL_OFFSET = ((126 ^ lumiereScaleMask) + Math.imul(41 ^ lumiereScaleMask, 57 ^ lumiereScaleMask))
     - ((126 ^ lumiereScaleMask) + Math.imul(41 ^ lumiereScaleMask, 57 ^ lumiereScaleMask));
 
 
 // src/components/visualizer/lumiere/light/crossBurst.ts
-// 十字爆闪（EVA 式），行内的一串小十字：沿着一行，按种子挑出一部分字，在字被唱到的一瞬（或行首一口气
-// 扫过整行）各冒出一个小十字——白闪、竖直光柱急速拉长、横条展开、小冲击环——很快消散。
-// 只在光位声明了 burst 的镜头里出现。每一帧的画面只由「引爆后的秒数 age」决定。
+// 十字爆閃（EVA 式），行內的一串小十字：沿著一行，按種子挑出一部分字，在字被唱到的一瞬（或行首一口氣
+// 掃過整行）各冒出一個小十字——白閃、豎直光柱急速拉長、橫條展開、小衝擊環——很快消散。
+// 只在光位聲明瞭 burst 的鏡頭裡出現。每一幀的畫面只由「引爆後的秒數 age」決定。
 type PixiModule = typeof import('pixi.js');
 
-/** 同时存在的小十字上限。 */
+/** 同時存在的小十字上限。 */
 export const MAX_BURSTS = 14 + LUMIERE_NEUTRAL_OFFSET;
-/** 一个小十字持续多久（秒）。 */
+/** 一個小十字持續多久（秒）。 */
 export const BURST_DURATION = 0.6;
-/** 「扫过」方式里相邻两个十字的间隔（秒）。 */
+/** 「掃過」方式裡相鄰兩個十字的間隔（秒）。 */
 const SWEEP_STEP = 0.07;
 
 export interface BurstPlanLine {
-    /** 该行可见字（非空白）的序号与点亮时刻，按行内顺序。 */
+    /** 該行可見字（非空白）的序號與點亮時刻，按行內順序。 */
     glyphs: Array<{ glyphIndex: number; start: number }>;
 }
 
@@ -33,19 +33,19 @@ export interface BurstTrigger {
     lineIndex: number;
     glyphIndex: number;
     time: number;
-    /** 尺寸倍率（随机）与相对字心的上下偏移（以字号为单位）。 */
+    /** 尺寸倍率（隨機）與相對字心的上下偏移（以字號為單位）。 */
     size: number;
     dy: number;
 }
 
-/** 按光位的 burst 规则挑出引爆的字与时刻（纯函数，按种子确定）。 */
+/** 按光位的 burst 規則挑出引爆的字與時刻（純函式，按種子確定）。 */
 export const planBursts = (spec: BurstSpec, lines: readonly BurstPlanLine[], seed: string): BurstTrigger[] => {
     const triggers: BurstTrigger[] = [];
     lines.forEach((line, lineIndex) => {
         if (lineIndex < spec.offset || (lineIndex - spec.offset) % Math.max(1, spec.every) !== 0) return;
         const rng = createRng(`${seed}:burst:${lineIndex}`);
         const chosen = line.glyphs.filter(() => rng() < spec.density);
-        // 至少一个：密度低、行又短时也要有。
+        // 至少一個：密度低、行又短時也要有。
         if (chosen.length === 0 && line.glyphs.length > 0) chosen.push(line.glyphs[Math.floor(rng() * line.glyphs.length)]!);
         const sweepStart = line.glyphs[0]?.start ?? 0;
         chosen.forEach((glyph, order) => triggers.push({
@@ -60,14 +60,14 @@ export const planBursts = (spec: BurstSpec, lines: readonly BurstPlanLine[], see
 };
 
 export interface BurstEvent {
-    /** 引爆后的秒数。 */
+    /** 引爆後的秒數。 */
     age: number;
-    /** 爆点（逻辑像素）。 */
+    /** 爆點（邏輯畫素）。 */
     x: number;
     y: number;
-    /** 竖向光柱的长度（逻辑像素）。 */
+    /** 豎向光柱的長度（邏輯畫素）。 */
     length: number;
-    /** 光色（已乘过 tint）。 */
+    /** 光色（已乘過 tint）。 */
     color: Rgb;
 }
 
@@ -94,7 +94,7 @@ const easeOutExpo = (value: number) => {
 };
 const easeOutCubic = (value: number) => 1 - (1 - clamp01(value)) ** 3;
 
-/** 一个小十字给光场的提亮（多个叠加时由调用方封顶）。 */
+/** 一個小十字給光場的提亮（多個疊加時由呼叫方封頂）。 */
 export const burstLightBoost = (age: number) => (age < 0 ? 0 : 0.18 * Math.exp(-age / 0.1));
 
 export const createCrossBurst = (pixi: PixiModule, options: { sprites: LightSprites }): CrossBurstLayer => {
@@ -133,13 +133,13 @@ export const createCrossBurst = (pixi: PixiModule, options: { sprites: LightSpri
             const L = event.length;
             const glowColor = hexOf(event.color);
             const coreColor = hexOf(mixRgb(event.color, WHITE, 0.75));
-            // 30ms 点亮，之后快速衰减（0.16s 常数），0.6s 内基本消失。
+            // 30ms 點亮，之後快速衰減（0.16s 常數），0.6s 內基本消失。
             const envelope = clamp01(age / 0.03) * Math.exp(-Math.max(0, age - 0.03) / 0.16);
             const spread = 1 + age * 2;
 
             burst.holder.position.set(event.x, event.y);
 
-            // 竖直光柱：从字脚下 0.3L 到字上方 0.7L（拉丁十字），80ms 内拉满。
+            // 豎直光柱：從字腳下 0.3L 到字上方 0.7L（拉丁十字），80ms 內拉滿。
             const verticalLength = L * easeOutExpo(age / 0.08);
             for (const [sprite, thickness, alpha, tint] of [
                 [burst.verticalGlow, L * 0.1 * spread, 0.6, glowColor],
@@ -152,7 +152,7 @@ export const createCrossBurst = (pixi: PixiModule, options: { sprites: LightSpri
                 sprite.tint = tint;
             }
 
-            // 横条：晚 20ms，100ms 内展开，交点在光柱上段。
+            // 橫條：晚 20ms，100ms 內展開，交點在光柱上段。
             const horizontalLength = L * 0.62 * easeOutExpo((age - 0.02) / 0.1);
             for (const [sprite, thickness, alpha, tint] of [
                 [burst.horizontalGlow, L * 0.09 * spread, 0.55, glowColor],
@@ -165,7 +165,7 @@ export const createCrossBurst = (pixi: PixiModule, options: { sprites: LightSpri
                 sprite.tint = tint;
             }
 
-            // 引爆的白闪。
+            // 引爆的白閃。
             const flashSize = L * (0.35 + age * 0.8);
             burst.flash.position.set(0, -L * 0.42);
             burst.flash.width = flashSize;
@@ -173,7 +173,7 @@ export const createCrossBurst = (pixi: PixiModule, options: { sprites: LightSpri
             burst.flash.alpha = Math.exp(-age / 0.07);
             burst.flash.tint = coreColor;
 
-            // 小冲击环。
+            // 小衝擊環。
             const ring = easeOutCubic(age / 0.4);
             const ringSize = L * 0.9 * ring;
             burst.ring.position.set(0, -L * 0.42);

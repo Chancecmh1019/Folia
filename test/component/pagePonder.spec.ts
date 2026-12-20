@@ -1,12 +1,12 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 
-// test/component/pagePonder.spec.ts：真实 TUI 三个 surface 的无教程声明和切回网格的入口回归。
+// test/component/pagePonder.spec.ts：真實 TUI 三個 surface 的無教程宣告和切回網格的入口迴歸。
 
 const target = (page: Page) => page.evaluate(() => window.__pagePonderProbe!.target());
 const session = (page: Page) => page.evaluate(() => window.__pagePonderProbe!.session());
 
-/** 等长按阈值过去后检查入口状态，不依赖教程层下载或动画速度。 */
+/** 等長按閾值過去後檢查入口狀態，不依賴教程層下載或動畫速度。 */
 const holdPageShortcut = async (page: Page) => {
     const start = await page.evaluate(() => performance.now());
     await page.keyboard.down('ControlOrMeta');
@@ -50,7 +50,7 @@ for (const surface of ['home', 'collection', 'artist'] as const) {
         expect(await session(page)).toBeNull();
         expect(stageRequests).toEqual([]);
 
-        // 即使选择的 suite 不是 grid，registry 实际回退到 grid 时仍有网格教程。
+        // 即使選擇的 suite 不是 grid，registry 實際回退到 grid 時仍有網格教程。
         await page.evaluate(() => window.__pagePonderProbe!.fallback());
         await expect(tui).toHaveCount(0);
         const expected = surface === 'home' ? 'grid-page' : 'grid-view-page';

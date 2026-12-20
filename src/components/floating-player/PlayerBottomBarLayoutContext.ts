@@ -2,21 +2,21 @@ import { createContext, useContext } from 'react';
 import { PLAYER_BOTTOM_BAR_BASE_OFFSET_PX } from '../../utils/playerBottomBarLayout';
 
 // src/components/floating-player/PlayerBottomBarLayoutContext.ts
-// 标记「当前这棵子树是否处于播放页的底栏环境」。
+// 標記「當前這棵子樹是否處於播放頁的底欄環境」。
 
 /**
- * 默认 false，因为共享的字幕层不只长在播放页上：VisPlayground、Theme Park 预览和
- * OBS 浏览器源都会渲染同一个组件，它们没有底栏，也就不该被底栏的偏移量和隐藏状态牵动。
- * 只有 App 里播放页那棵树显式 Provider 成 true。
+ * 預設 false，因為共享的字幕層不只長在播放頁上：VisPlayground、Theme Park 預覽和
+ * OBS 瀏覽器源都會渲染同一個元件，它們沒有底欄，也就不該被底欄的偏移量和隱藏狀態牽動。
+ * 只有 App 裡播放頁那棵樹顯式 Provider 成 true。
  */
 export const PlayerBottomBarLayoutContext = createContext(false);
 
 export const useIsPlayerBottomBarHost = (): boolean => useContext(PlayerBottomBarLayoutContext);
 
 /**
- * 不在底栏环境里时，字幕层当作底栏停在哪个偏移量上，默认就是基线 32，字幕因此停在离底 112（32 加 80 的间距）。
- * 把整页缩小、放大裁切后画进框的预览（歌词样式窗口和 Theme Park）会改它，
- * 让字幕在框里停在该停的高度，见 VisPlaygroundSampleStage。
+ * 不在底欄環境裡時，字幕層當作底欄停在哪個偏移量上，預設就是基線 32，字幕因此停在離底 112（32 加 80 的間距）。
+ * 把整頁縮小、放大裁切後畫進框的預覽（歌詞樣式視窗和 Theme Park）會改它，
+ * 讓字幕在框裡停在該停的高度，見 VisPlaygroundSampleStage。
  */
 export const PreviewBottomBarOffsetContext = createContext(PLAYER_BOTTOM_BAR_BASE_OFFSET_PX);
 

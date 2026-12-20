@@ -1,33 +1,33 @@
 import type { PonderRelativeRect } from '../../../../types/ponder';
 
 // src/components/ponder/surfaces/player/playerPage.geometry.ts
-// playerPage.surface.tsx 画的那几张合成界面的尺寸。坐标系一律是「所属容器的 0..1」。
-// 界面用 relativeRectStyle 把一条记录翻成定位，教程的 relative 锚点原样引用同一条记录：
-// 两边各写一遍百分比必然走散，高亮框就会落在画出来的元素旁边。
+// playerPage.surface.tsx 畫的那幾張合成介面的尺寸。座標系一律是「所屬容器的 0..1」。
+// 介面用 relativeRectStyle 把一條記錄翻成定位，教程的 relative 錨點原樣引用同一條記錄：
+// 兩邊各寫一遍百分比必然走散，高亮框就會落在畫出來的元素旁邊。
 
 /**
- * 播放页，坐标系是 page。
+ * 播放頁，座標系是 page。
  *
- * 真实的播放页是整屏：可视化和歌词铺满，控制条浮在底部中间，侧边手柄贴右缘且和控制条同高。
- * 这里照这个关系摆，位置才讲得出「在哪」。
+ * 真實的播放頁是整屏：視覺化和歌詞鋪滿，控制條浮在底部中間，側邊手柄貼右緣且和控制條同高。
+ * 這裡照這個關係擺，位置才講得出「在哪」。
  */
 export const PLAYER_PAGE_GEOMETRY = {
     lyrics: { left: 0.10, right: 0.34, top: 0.16, bottom: 0.30 },
-    // 收窄到 60%，和真实那条一样：再宽就会压到右缘手柄背后那条滑轨上。
+    // 收窄到 60%，和真實那條一樣：再寬就會壓到右緣手柄背後那條滑軌上。
     bar: { left: 0.20, right: 0.20, bottom: 0.06, height: 0.14 },
-    /** 侧边手柄贴右缘，底边和控制条对齐。 */
+    /** 側邊手柄貼右緣，底邊和控制條對齊。 */
     toggle: { right: 0.03, bottom: 0.065, width: 0.058, square: true },
     /**
-     * 手柄背后向左伸出的滑轨，长度是手柄的两倍、高度和手柄相同。
-     * 高度必须按宽度推（aspect），不能写 height：手柄是 square，高度跟着页面宽度走，
-     * 写死 height 就跟着页面高度走，宽高比一变手柄就缩到滑轨右下角去了。
+     * 手柄背後向左伸出的滑軌，長度是手柄的兩倍、高度和手柄相同。
+     * 高度必須按寬度推（aspect），不能寫 height：手柄是 square，高度跟著頁面寬度走，
+     * 寫死 height 就跟著頁面高度走，寬高比一變手柄就縮到滑軌右下角去了。
      */
     track: { right: 0.03, bottom: 0.065, width: 0.116, aspect: 0.5 },
-    /** 手柄上方展开的控制面板。 */
+    /** 手柄上方展開的控制面板。 */
     panel: { right: 0.03, bottom: 0.225, width: 0.25, height: 0.60 },
     /**
-     * 命令窗口：播放页上有歌时控制条在，窗口从控制条原地往上长 —— 下沿和控制条齐平，
-     * 正好盖住它（真实的控制条这时会让出来）。
+     * 命令視窗：播放頁上有歌時控制條在，視窗從控制條原地往上長 —— 下沿和控制條齊平，
+     * 正好蓋住它（真實的控制條這時會讓出來）。
      */
     palette: { left: 0.19, right: 0.19, bottom: 0.06, height: 0.5 },
 } satisfies Record<string, PonderRelativeRect>;

@@ -1,45 +1,45 @@
 // src/services/hifi/hifiClock.ts
-// mpv 的位置只按约 4 Hz 推过来；这里记下最近一次的基准，逐帧按 performance.now() 外推，和 Stage 的外推时钟同一做法。
+// mpv 的位置只按約 4 Hz 推過來；這裡記下最近一次的基準，逐幀按 performance.now() 外推，和 Stage 的外推時鐘同一做法。
 
 /**
- * 距上一次同步最多外推这么久（秒），约 4 个 250 ms 的 tick。mpv 在缓冲时主进程会报暂停，但那一下到之前、或者推送
- * 整个停了的时候，位置停在这里等下一次同步，而不是一路往前跑、等同步到了再往回跳：歌词和进度条不会跑到没放出来的地方，
- * 播放统计也不会多记没放的秒数。
+ * 距上一次同步最多外推這麼久（秒），約 4 個 250 ms 的 tick。mpv 在緩衝時主程序會報暫停，但那一下到之前、或者推送
+ * 整個停了的時候，位置停在這裡等下一次同步，而不是一路往前跑、等同步到了再往回跳：歌詞和進度條不會跑到沒放出來的地方，
+ * 播放統計也不會多記沒放的秒數。
  */
 export const MAX_EXTRAPOLATION_SEC = 1;
 
 /**
- * 播放中的 tick 比画面已经走到的位置早，且差不超过这么多（秒）时，当成推送晚到：画面停在原处等 mpv 追上，不往回跳。
- * 主进程忙、渲染进程在给 mpv 读文件时，一条 tick 能晚到几百毫秒；歌词把这种小幅倒退当成拖动，会重新定位而抽动一下。
- * 真正的往回跳（拖动、单曲循环、换歌）走 seek / load，不经过这里。
+ * 播放中的 tick 比畫面已經走到的位置早，且差不超過這麼多（秒）時，當成推送晚到：畫面停在原處等 mpv 追上，不往回跳。
+ * 主程序忙、渲染程序在給 mpv 讀檔案時，一條 tick 能晚到幾百毫秒；歌詞把這種小幅倒退當成拖動，會重新定位而抽動一下。
+ * 真正的往回跳（拖動、單曲迴圈、換歌）走 seek / load，不經過這裡。
  */
 export const MAX_HELD_LAG_SEC = MAX_EXTRAPOLATION_SEC;
 
 export type HifiClockState = {
     baseSec: number;
-    /** 基准对应的 performance.now()；暂停时为 null。 */
+    /** 基準對應的 performance.now()；暫停時為 null。 */
     startedAtMs: number | null;
     paused: boolean;
-    /** 未知时为 null，外推就不按时长封顶（仍受 MAX_EXTRAPOLATION_SEC 限制）。 */
+    /** 未知時為 null，外推就不按時長封頂（仍受 MAX_EXTRAPOLATION_SEC 限制）。 */
     durationSec: number | null;
-    /** 推送晚到时画面已经走到的位置：外推追上之前读数停在这里。没有时为 null。 */
+    /** 推送晚到時畫面已經走到的位置：外推追上之前讀數停在這裡。沒有時為 null。 */
     floorSec: number | null;
 };
 
 export type HifiClockSync = {
     positionSec: number;
     paused: boolean;
-    /** 省略时沿用上一次的时长，null 表示时长未知。 */
+    /** 省略時沿用上一次的時長，null 表示時長未知。 */
     durationSec?: number | null;
     nowMs?: number;
-    /** 播放中的例行 tick：比当前读数稍早时不往回拉（见 MAX_HELD_LAG_SEC）。 */
+    /** 播放中的例行 tick：比當前讀數稍早時不往回拉（見 MAX_HELD_LAG_SEC）。 */
     holdBackward?: boolean;
 };
 
 export type HifiClock = {
     sync: (update: HifiClockSync) => void;
     read: (nowMs?: number) => number;
-    /** 只换时长：基准、起算时刻和停住的位置都不动。 */
+    /** 只換時長：基準、起算時刻和停住的位置都不動。 */
     setDuration: (durationSec: number | null) => void;
     state: () => HifiClockState;
 };

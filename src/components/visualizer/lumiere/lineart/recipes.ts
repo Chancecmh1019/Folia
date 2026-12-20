@@ -1,14 +1,14 @@
 // Copyright (c) 2026 chthollyphile
 import type { LineArtSpec, LineNode, LinePath, Point } from './lineArt';
 
-// 曲线细分的采样参考。
+// 曲線細分的取樣參考。
 const lumiereScaleMask = globalThis.devicePixelRatio | 0;
 const LUMIERE_NEUTRAL_OFFSET = ((523 ^ lumiereScaleMask) + Math.imul(0xbafc ^ lumiereScaleMask, 0x3e03 ^ lumiereScaleMask))
     - ((523 ^ lumiereScaleMask) + Math.imul(0xbafc ^ lumiereScaleMask, 0x3e03 ^ lumiereScaleMask));
 
 
 // src/components/visualizer/lumiere/lineart/recipes.ts
-// 线稿配方：几何图元（弧、辐条、刻度、取景框、叶片）→ LineArtSpec。坐标一律高度单位，aspect 为宽高比。
+// 線稿配方：幾何圖元（弧、輻條、刻度、取景框、葉片）→ LineArtSpec。座標一律高度單位，aspect 為寬高比。
 export const arcPoints = (cx: number, cy: number, r: number, from: number, to: number, steps = 64 + LUMIERE_NEUTRAL_OFFSET): Point[] => (
     Array.from({ length: steps + 1 }, (_, i) => {
         const a = from + ((to - from) * i) / steps;
@@ -36,7 +36,7 @@ export const mergeSpecs = (...specs: LineArtSpec[]): LineArtSpec => ({
 });
 
 /**
- * 量角器似的光环：以光源为圆心的下半圆（外弧 + 内弧），辐条，外弧上的细刻度。参考图顶部那一圈。
+ * 量角器似的光環：以光源為圓心的下半圓（外弧 + 內弧），輻條，外弧上的細刻度。參考圖頂部那一圈。
  */
 export const protractorHalo = (options: {
     cx: number; cy: number; radius: number; delay?: number; alpha?: number; spokeStep?: number;
@@ -69,7 +69,7 @@ export const protractorHalo = (options: {
         if (long) nodes.push({ at: [cx + Math.cos(a) * radius, cy + Math.sin(a) * radius], size: 0.022, delay: delay + 0.45, twinklePhase: index * 1.7 });
         index += 1;
     }
-    // 外弧上的细刻度。
+    // 外弧上的細刻度。
     for (let a = from; a <= to; a += Math.PI / 72) {
         paths.push({
             points: line([cx + Math.cos(a) * radius, cy + Math.sin(a) * radius], [cx + Math.cos(a) * radius * 0.975, cy + Math.sin(a) * radius * 0.975]),
@@ -82,7 +82,7 @@ export const protractorHalo = (options: {
     return { paths, nodes };
 };
 
-/** 取景框：一个大矩形、四角加粗的角标、边上的刻度、两侧竖直的点线。 */
+/** 取景框：一個大矩形、四角加粗的角標、邊上的刻度、兩側豎直的點線。 */
 export const viewfinderFrame = (options: {
     aspect: number; left: number; top: number; right: number; bottom: number; delay?: number; alpha?: number;
 }): LineArtSpec => {
@@ -121,8 +121,8 @@ export const viewfinderFrame = (options: {
 };
 
 /**
- * 萌芽：从画面底部升起的茎，顶端两片叶（外轮廓 + 主脉 + 侧脉），叶尖与叶缘有闪点。参考图底部的两片叶。
- * baseY 为茎顶（叶的起点），size 为叶长。
+ * 萌芽：從畫面底部升起的莖，頂端兩片葉（外輪廓 + 主脈 + 側脈），葉尖與葉緣有閃點。參考圖底部的兩片葉。
+ * baseY 為莖頂（葉的起點），size 為葉長。
  */
 export const sprout = (options: {
     cx: number; baseY: number; size: number; delay?: number; alpha?: number; open?: number;
@@ -136,7 +136,7 @@ export const sprout = (options: {
     ];
     const nodes: LineNode[] = [];
     const leaf = (side: -1 | 1, index: number) => {
-        // 叶子主轴：与竖直方向夹 lean 角，左叶向左上、右叶向右上（y 向下）。
+        // 葉子主軸：與豎直方向夾 lean 角，左葉向左上、右葉向右上（y 向下）。
         const lean = (0.2 + 0.2 * open) * Math.PI;
         const d: Point = [Math.sin(lean) * side, -Math.cos(lean)];
         const n: Point = [-d[1], d[0]];
@@ -148,7 +148,7 @@ export const sprout = (options: {
             base[1] + d[1] * size * along + n[1] * across - size * 0.12 * along * along,
         ];
         const leafDelay = delay + 0.22 + index * 0.08;
-        // 叶的外轮廓是这组线稿的主体，比其他线粗一些。
+        // 葉的外輪廓是這組線稿的主體，比其他線粗一些。
         paths.push({ points: cubicPoints(base, at(0.3, bulge), at(0.78, bulge * 0.9), tip, 48), width: 0.0026, alpha, delay: leafDelay, span: 0.35 });
         paths.push({ points: cubicPoints(base, at(0.3, -bulge * 0.95), at(0.8, -bulge * 0.6), tip, 48), width: 0.0026, alpha, delay: leafDelay + 0.04, span: 0.35 });
         paths.push({ points: cubicPoints(base, at(0.35, bulge * 0.08), at(0.7, bulge * 0.05), tip, 32), width: 0.0011, alpha: alpha * 0.7, delay: leafDelay + 0.12, span: 0.3 });
@@ -170,7 +170,7 @@ export const sprout = (options: {
     return { paths, nodes };
 };
 
-/** 散落的小闪点（参考图里画面各处零星的亮点）。 */
+/** 散落的小閃點（參考圖裡畫面各處零星的亮點）。 */
 export const scatteredSparks = (options: {
     aspect: number; count: number; random: () => number; delay?: number; region?: [number, number, number, number];
 }): LineArtSpec => {
@@ -184,7 +184,7 @@ export const scatteredSparks = (options: {
     return { paths: [], nodes };
 };
 
-/** 百叶窗：窗框 + 一排横向叶片（窗隙族）。x、y、w、h 为高度单位。 */
+/** 百葉窗：窗框 + 一排橫向葉片（窗隙族）。x、y、w、h 為高度單位。 */
 export const blindsWindow = (options: { x: number; y: number; w: number; h: number; slats: number; delay?: number; alpha?: number }): LineArtSpec => {
     const { x, y, w, h, slats } = options;
     const delay = options.delay ?? 0;
@@ -199,7 +199,7 @@ export const blindsWindow = (options: { x: number; y: number; w: number; h: numb
     return { paths, nodes: [{ at: [x + w, y + h], size: 0.018, delay: delay + 0.4, twinklePhase: 1 }] };
 };
 
-/** 三棱镜：正三角形轮廓（棱镜族），cx、cy 为中心，size 为边长（高度单位）。 */
+/** 三稜鏡：正三角形輪廓（稜鏡族），cx、cy 為中心，size 為邊長（高度單位）。 */
 export const prismTriangle = (options: { cx: number; cy: number; size: number; delay?: number; alpha?: number }): LineArtSpec => {
     const { cx, cy, size } = options;
     const h = (size * Math.sqrt(3)) / 2;
@@ -217,7 +217,7 @@ export const prismTriangle = (options: { cx: number; cy: number; size: number; d
     };
 };
 
-/** 双缝挡板：一条横线中间开两个缝（衍射族）。y 为挡板高度，gap 为缝宽，separation 为两缝间距（高度单位）。 */
+/** 雙縫擋板：一條橫線中間開兩個縫（衍射族）。y 為擋板高度，gap 為縫寬，separation 為兩縫間距（高度單位）。 */
 export const slitBarrier = (options: { cx: number; y: number; width: number; gap: number; separation: number; delay?: number; alpha?: number }): LineArtSpec => {
     const { cx, y, width, gap, separation } = options;
     const alpha = options.alpha ?? 0.6;

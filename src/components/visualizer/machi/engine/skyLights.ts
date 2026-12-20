@@ -3,25 +3,25 @@ import { MACHI_DAYLIGHT } from './environment';
 import type { MachiColorBlend } from './materials';
 
 // src/components/visualizer/machi/engine/skyLights.ts
-// 三个场景共用的天光：半球光（天、地两色）与一盏平行光（夜里是月光，黄昏是低低的橙色太阳，白天是高处的太阳），
-// 平行光投柔和阴影。方向与强度随环境走；阴影图只在需要时重画（建场景、开关门、太阳转过了一点）。
-// 场景自己的灯（店内、路灯、罩棚灯……）由场景挂。
+// 三個場景共用的天光：半球光（天、地兩色）與一盞平行光（夜裡是月光，黃昏是低低的橙色太陽，白天是高處的太陽），
+// 平行光投柔和陰影。方向與強度隨環境走；陰影圖只在需要時重畫（建場景、開關門、太陽轉過了一點）。
+// 場景自己的燈（店內、路燈、罩棚燈……）由場景掛。
 
-/** 夜、黄昏、白天三个方向（指向光源）。黄昏的太阳从左前方低低地照过来，正面被染成暖色、影子往后右拉长。 */
+/** 夜、黃昏、白天三個方向（指向光源）。黃昏的太陽從左前方低低地照過來，正面被染成暖色、影子往後右拉長。 */
 const DIRECTIONS = {
     night: new THREE.Vector3(-6.5, 14, -5).normalize(),
     dusk: new THREE.Vector3(-11, 5.5, 6).normalize(),
     day: new THREE.Vector3(-6, 16, 8).normalize(),
 };
 const LIGHT_DISTANCE = 17;
-/** 太阳方向变过这么多（单位向量的差）就重画一次阴影图。 */
+/** 太陽方向變過這麼多（單位向量的差）就重畫一次陰影圖。 */
 const SHADOW_REDRAW_STEP = 0.012;
 
 export interface MachiSkyLightFrame {
     daylight: number;
     sunIntensity: number;
     hemiIntensity: number;
-    /** 闪电：天光和月光一下子亮起来（0..1）。 */
+    /** 閃電：天光和月光一下子亮起來（0..1）。 */
     flash: number;
 }
 
@@ -41,7 +41,7 @@ export class MachiSkyLights {
         this.moon.name = 'Lights/moon';
         this.moon.position.copy(this.direction).multiplyScalar(LIGHT_DISTANCE);
         this.moon.target.position.set(0, 0, 0);
-        // shadowMapSize 为 0 是不投阴影（画质）。
+        // shadowMapSize 為 0 是不投陰影（畫質）。
         this.moon.castShadow = shadowMapSize > 0;
         this.moon.shadow.mapSize.setScalar(shadowMapSize > 0 ? shadowMapSize : 1024);
         const shadowCamera = this.moon.shadow.camera;
@@ -59,14 +59,14 @@ export class MachiSkyLights {
         this.sync();
     }
 
-    /** 颜色（插值后的、按环境推出来的）写回。 */
+    /** 顏色（插值後的、按環境推出來的）寫回。 */
     sync() {
         this.hemi.color.copy(this.blend.get('hemiSky'));
         this.hemi.groundColor.copy(this.blend.get('hemiGround'));
         this.moon.color.copy(this.blend.get('moon'));
     }
 
-    /** 每帧：方向在夜、黄昏、白天之间插值，强度乘上闪电。太阳转过了一点就重画阴影图。 */
+    /** 每幀：方向在夜、黃昏、白天之間插值，強度乘上閃電。太陽轉過了一點就重畫陰影圖。 */
     update(frame: MachiSkyLightFrame) {
         const d = frame.daylight;
         if (d <= MACHI_DAYLIGHT.dusk) this.direction.lerpVectors(DIRECTIONS.night, DIRECTIONS.dusk, d / MACHI_DAYLIGHT.dusk);
@@ -81,19 +81,19 @@ export class MachiSkyLights {
         this.moon.intensity = frame.sunIntensity * (1 + 1.2 * frame.flash);
     }
 
-    /** 下一帧重画阴影图。 */
+    /** 下一幀重畫陰影圖。 */
     invalidateShadows() {
         this.moon.shadow.needsUpdate = true;
     }
 
-    /** 太阳方向停在中间值上时，补一次精确的阴影。 */
+    /** 太陽方向停在中間值上時，補一次精確的陰影。 */
     settleShadows() {
         if (this.direction.equals(this.shadowDirection)) return;
         this.shadowDirection.copy(this.direction);
         this.invalidateShadows();
     }
 
-    /** 0 是不投阴影（画质里关了阴影；会重编一次着色器，只在改设置时发生）。 */
+    /** 0 是不投陰影（畫質裡關了陰影；會重編一次著色器，只在改設定時發生）。 */
     setShadowMapSize(size: number) {
         const cast = size > 0;
         if (this.moon.castShadow !== cast) {

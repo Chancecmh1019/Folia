@@ -9,9 +9,9 @@ import { PanelIconButton } from '../shell/PanelIconButton';
 import { Segments } from '../shell/Segments';
 
 // src/components/panelTab/controls/ThemeSourceRow.tsx
-// 主题来源选择（默认 / AI / 自定义），旁边是快速编辑当前主题的按钮。
-// 自定义主题不可用时保留占位而不是整格消失，避免这一行的宽度跳变。
-// 模组经 folium.theme.apply 盖上主题时（Folium 1.10），下面多一行说明是哪个模组，并给一个撤下的键。
+// 主題來源選擇（預設 / AI / 自定義），旁邊是快速編輯當前主題的按鈕。
+// 自定義主題不可用時保留佔位而不是整格消失，避免這一行的寬度跳變。
+// 模組經 folium.theme.apply 蓋上主題時（Folium 1.10），下面多一行說明是哪個模組，並給一個撤下的鍵。
 
 interface ThemeSourceRowProps {
     themeSourceModel: ThemeSourceModel;

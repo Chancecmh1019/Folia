@@ -2,15 +2,15 @@ import type { CollectionLoadStatus, CollectionResourceKind } from '../shared/res
 import type { LibraryCapability } from '../shared/capability.contract';
 
 // src/library/core/collection/collectionCapabilities.ts
-// 集合动作的可用性：按钮、命令面板和任何 renderer 都问这里，同一个来源下给出同一个答案。
+// 集合動作的可用性：按鈕、命令面板和任何 renderer 都問這裡，同一個來源下給出同一個答案。
 
 const UNSUPPORTED: LibraryCapability = { supported: false, enabled: false, pending: false, reason: 'unsupported' };
 
 const isLoadingStatus = (status: CollectionLoadStatus) => status === 'idle' || status === 'loading';
 
 /**
- * 跳过缓存重新拉取：只有能分页的在线集合有这个动作。每日推荐自带刷新，私人 FM 不分页，
- * 本地与 Navidrome 的曲目不来自在线缓存。加载中时可见但不可用。
+ * 跳過快取重新拉取：只有能分頁的線上集合有這個動作。每日推薦自帶重新整理，私人 FM 不分頁，
+ * 本地與 Navidrome 的曲目不來自線上快取。載入中時可見但不可用。
  */
 export const resolveReloadCapability = (input: {
     kind: CollectionResourceKind;
@@ -26,7 +26,7 @@ export const resolveReloadCapability = (input: {
         : { supported: true, enabled: true, pending: false };
 };
 
-/** 播放 / 入队当前范围：范围里有歌才可用；空的时候说明是还在加载还是确实没有。 */
+/** 播放 / 入隊當前範圍：範圍裡有歌才可用；空的時候說明是還在載入還是確實沒有。 */
 export const resolveScopeCapability = (input: {
     scopeCount: number;
     status: CollectionLoadStatus;

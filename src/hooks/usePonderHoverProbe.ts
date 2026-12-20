@@ -8,19 +8,19 @@ import { resolveHoveredPonderTarget } from '../components/ponder/ponderRegistry'
 import type { PonderTargetDefinition } from '../types/ponder';
 
 // src/hooks/usePonderHoverProbe.ts
-// 「指针停在可教学区域上满 600ms」的探测。
+// 「指標停在可教學區域上滿 600ms」的探測。
 //
-// 一个委托监听，不做逐目标绑定 —— 目标可能根本没挂载（命令面板打开前不存在），
-// 而且 N 个订阅者做一件事正是 guardrails 要避免的形状。
+// 一個委託監聽，不做逐目標繫結 —— 目標可能根本沒掛載（命令面板開啟前不存在），
+// 而且 N 個訂閱者做一件事正是 guardrails 要避免的形狀。
 //
-// 每帧只做一件事：把光标坐标写进 MotionValue。进 React state 的只有「悬停满 600ms 的是哪个
-// 目标」这一个离散事实，且由 store 自己做相等性保护。
+// 每幀只做一件事：把游標座標寫進 MotionValue。進 React state 的只有「懸停滿 600ms 的是哪個
+// 目標」這一個離散事實，且由 store 自己做相等性保護。
 
 const HOVER_DELAY_MS = 600;
 
 const BLOCKING_WINDOW_SELECTOR = '[data-folia-keyboard-window="true"]';
 
-/** 返回当前悬停元素的 ref，长按那条链要用它判断是否落在模态内部。 */
+/** 返回當前懸停元素的 ref，長按那條鏈要用它判斷是否落在模態內部。 */
 export const usePonderHoverProbe = () => {
     const hoveredElementRef = useRef<Element | null>(null);
     const targetRef = useRef<PonderTargetDefinition | null>(null);
@@ -34,7 +34,7 @@ export const usePonderHoverProbe = () => {
 
         const media = window.matchMedia(FINE_POINTER_QUERY);
         finePointerRef.current = media.matches;
-        // 指针能力变化是离散事件（插拔鼠标、平板切换），可以进 ref 而不必重渲染。
+        // 指標能力變化是離散事件（插拔滑鼠、平板切換），可以進 ref 而不必重渲染。
         const handleMediaChange = (event: MediaQueryListEvent) => {
             finePointerRef.current = event.matches;
         };
@@ -59,8 +59,8 @@ export const usePonderHoverProbe = () => {
             ponderPointerY.set(event.clientY);
         };
 
-        // pointermove 只在确实悬停着某个目标时才挂上。全程常开的话，整个应用的每一次
-        // 鼠标移动都要过一遍这个回调，而它在 99% 的时间里无事可做。
+        // pointermove 只在確實懸停著某個目標時才掛上。全程常開的話，整個應用的每一次
+        // 滑鼠移動都要過一遍這個回撥，而它在 99% 的時間裡無事可做。
         let isPumping = false;
         const startPumping = () => {
             if (isPumping) return;
@@ -90,7 +90,7 @@ export const usePonderHoverProbe = () => {
                 return;
             }
 
-            // 同一个目标内部移动不重启计时器，否则在按钮上蹭一下就永远等不到 600ms。
+            // 同一個目標內部移動不重啟計時器，否則在按鈕上蹭一下就永遠等不到 600ms。
             if (targetRef.current?.id === target.id) {
                 hoveredElementRef.current = element;
                 return;
@@ -123,7 +123,7 @@ export const usePonderHoverProbe = () => {
 
             timerRef.current = window.setTimeout(() => {
                 timerRef.current = null;
-                // 600ms 里状态可能变了（面板被打开、模态弹出），到点再确认一次。
+                // 600ms 裡狀態可能變了（面板被開啟、模態彈出），到點再確認一次。
                 if (targetRef.current?.id !== target.id || target.isAvailable?.() === false) {
                     return;
                 }
@@ -132,7 +132,7 @@ export const usePonderHoverProbe = () => {
         };
 
         const handlePointerOut = (event: PointerEvent) => {
-            // relatedTarget 仍在同一目标内时不算离开。
+            // relatedTarget 仍在同一目標內時不算離開。
             const next = event.relatedTarget instanceof Element ? event.relatedTarget : null;
             if (next && resolveHoveredPonderTarget(next)?.id === targetRef.current?.id) {
                 return;

@@ -6,13 +6,13 @@ import type { CommandPaletteCommand } from './types';
 import CommandPaletteAllCommandsRow, { ALL_COMMANDS_ROW_HEIGHT } from './CommandPaletteAllCommandsRow';
 
 // src/components/command-palette/CommandPaletteAllCommandsList.tsx
-// 「全部命令」浏览列表，虚拟化版本。
+// 「全部命令」瀏覽列表，虛擬化版本。
 //
-// 高度策略（这是整份改动的硬约束，别改）：这个组件**不测量任何东西**。它靠 h-full 从
-// CommandPalette.tsx 那个 h-[min(496px,50vh)] 的固定盒子把高度继承下来，List 再拿
-// height:'100%'。和 CommandPaletteQueueList 用的是同一条链路。绝不引入 ResizeObserver /
-// AutoSizer / getBoundingClientRect——命令面板同时是携带 UI 的命令的画布，尺寸一旦随内容变，
-// 那些 surface 的布局契约就废了。test/ui/commandPaletteSizing.spec.ts 守这一条。
+// 高度策略（這是整份改動的硬約束，別改）：這個元件**不測量任何東西**。它靠 h-full 從
+// CommandPalette.tsx 那個 h-[min(496px,50vh)] 的固定盒子把高度繼承下來，List 再拿
+// height:'100%'。和 CommandPaletteQueueList 用的是同一條鏈路。絕不引入 ResizeObserver /
+// AutoSizer / getBoundingClientRect——命令面板同時是攜帶 UI 的命令的畫布，尺寸一旦隨內容變，
+// 那些 surface 的佈局契約就廢了。test/ui/commandPaletteSizing.spec.ts 守這一條。
 
 type CommandPaletteAllCommandsListProps = {
     commands: CommandPaletteCommand[];
@@ -35,7 +35,7 @@ const CommandPaletteAllCommandsList: React.FC<CommandPaletteAllCommandsListProps
     onBack,
     onPick,
 }) => {
-    // 一个 memo，避免 125 行各自重建闭包。
+    // 一個 memo，避免 125 行各自重建閉包。
     const rowProps = useMemo(() => ({
         commands,
         groupLabelKey,

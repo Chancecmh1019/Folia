@@ -11,11 +11,11 @@ import {
 import type { SongResult } from '../../src/types';
 
 // test/ui/libraryRendererSwitch.spec.ts
-// 完整应用里的 renderer 切换（开发版浮层）。行为探针已经在假宿主里把两套 UI 的语义对齐了；
-// 这里只验证探针覆盖不到的那一层：真实 App 的装配——浮层出现在哪、TUI 经由真实的播放端口把歌
-// 交给真实的播放控制器、命令面板的筛选与 --play 在 TUI 上同样生效。
-// B11：bravais 也参与切换——打开的集合换进墙里再换回网格；切走时 bravais 的 transitions.reset 丢掉还没用掉的起点；
-// 播放队列与当前歌曲的身份在三套之间来回都不变。
+// 完整應用裡的 renderer 切換（開發版浮層）。行為探針已經在假宿主裡把兩套 UI 的語義對齊了；
+// 這裡只驗證探針覆蓋不到的那一層：真實 App 的裝配——浮層出現在哪、TUI 經由真實的播放埠把歌
+// 交給真實的播放控制器、命令面板的篩選與 --play 在 TUI 上同樣生效。
+// B11：bravais 也參與切換——開啟的集合換進牆裡再換回網格；切走時 bravais 的 transitions.reset 丟掉還沒用掉的起點；
+// 播放佇列與當前歌曲的身份在三套之間來回都不變。
 
 const filterBox = (page: Page) => page.getByTestId('command-palette-filter');
 const filterInput = (page: Page) => filterBox(page).getByRole('combobox');
@@ -35,14 +35,14 @@ const openAllSongs = async (page: Page) => {
     await page.getByRole('button', { name: 'Folder' }).last().click();
     await page.getByRole('button', { name: 'Import Folder' }).last().click();
     await expect(page.getByText('All Songs').first()).toBeVisible();
-    // P3.4 起开发版浮层在首页上也出现（切换的是首页 surface）。
+    // P3.4 起開發版浮層在首頁上也出現（切換的是首頁 surface）。
     await expect(rendererSwitch(page)).toHaveCount(1);
     await page.getByRole('heading', { name: 'All Songs' }).first().click();
     await expect(grid(page)).toHaveCount(1);
     await expect(page.getByText('Midnight Train').first()).toBeVisible();
 };
 
-/** 导入本地曲库，停在网格首页的本地页签上（还没打开任何集合）。 */
+/** 匯入本地曲庫，停在網格首頁的本地頁簽上（還沒開啟任何集合）。 */
 const openLocalHome = async (page: Page) => {
     await installBaseState(page, { kugouMode: 'guest', localImportFixture });
     await mockKugouApi(page);
@@ -64,7 +64,7 @@ const playbackSnapshot = async (page: Page) => page.evaluate(async () => {
     return { queueLength: state.playQueue.length, currentSongName: state.currentSong?.name ?? null };
 });
 
-/** 与网格同一个做法：网格 / 列表的注册比首屏晚一拍，反复敲到筛选框真的出现。 */
+/** 與網格同一個做法：網格 / 列表的註冊比首屏晚一拍，反覆敲到篩選框真的出現。 */
 const typeUntilFilterOpens = async (page: Page, key: string) => {
     await expect.poll(async () => {
         await page.keyboard.press(key);
@@ -88,8 +88,8 @@ test('the DEV switch moves the open collection into the TUI and back', async ({ 
     await expect(page.getByText('Midnight Train').first()).toBeVisible();
 });
 
-// B11：切到 bravais，打开的集合换进墙里（缝里是它的标题）；切回网格时 bravais 的 transitions.reset 丢掉还没用掉的
-// 起点磁贴与移除起点（宿主切 suite 的同一条路径：switchLibrarySuite 对每套 suite 调 reset）。
+// B11：切到 bravais，開啟的集合換進牆裡（縫裡是它的標題）；切回網格時 bravais 的 transitions.reset 丟掉還沒用掉的
+// 起點磁貼與移除起點（宿主切 suite 的同一條路徑：switchLibrarySuite 對每套 suite 調 reset）。
 test('the DEV switch moves the open collection into the bravais wall and back, and resets the unused origins', async ({ page }) => {
     await openAllSongs(page);
 
@@ -109,7 +109,7 @@ test('the DEV switch moves the open collection into the bravais wall and back, a
             removal: useBravaisUiStore.getState().removalOrigin as unknown,
         };
     });
-    // 模拟「点了一张磁贴、还没换层」与「⋯ → 移出、还没翻」留下的起点。
+    // 模擬「點了一張磁貼、還沒換層」與「⋯ → 移出、還沒翻」留下的起點。
     await page.evaluate(async () => {
         const stagePath = '/src/library/suites/bravais/bravaisStageStore.ts';
         const uiPath = '/src/library/suites/bravais/bravaisUiStore.ts';
@@ -132,7 +132,7 @@ test('grid to TUI and back preserves the playing queue and current song identiti
     await installBaseState(page, { kugouMode: 'logged-in', navidromeEnabled: true });
     await mockKugouApi(page);
     await mockNavidromeApi(page);
-    // 服务器歌词由真实 loader 解析；避免这条身份回归走在线自动匹配与外部请求。
+    // 伺服器歌詞由真實 loader 解析；避免這條身份迴歸走線上自動匹配與外部請求。
     await page.route(`${NAVIDROME_SERVER}/rest/getLyrics?**`, route => route.fulfill({
         json: { 'subsonic-response': { status: 'ok', lyrics: { value: '[00:00.00]Starboard Lights\n[00:04.00]Fixture lyrics' } } },
     }));
@@ -142,7 +142,7 @@ test('grid to TUI and back preserves the playing queue and current song identiti
     const favoritesCard = page.locator('[data-grid3d-index="1"]');
     await expect(favoritesCard.getByRole('heading', { name: 'Favorites', exact: true })).toBeVisible();
     await favoritesCard.click();
-    // 首页卡片先聚焦再打开；等标题与实际卡片位置都提交，再只发出一次打开（与 homeCardPosition 的居中判据一致）。
+    // 首頁卡片先聚焦再開啟；等標題與實際卡片位置都提交，再只發出一次開啟（與 homeCardPosition 的居中判據一致）。
     await expect(page.locator('[data-grid3d-slider] + div h3')).toHaveText('Favorites');
     await expect.poll(() => favoritesCard.evaluate(card => {
         const viewport = card.closest('[data-grid3d-slider]')!.getBoundingClientRect();
@@ -156,7 +156,7 @@ test('grid to TUI and back preserves the playing queue and current song identiti
     await typeUntilFilterOpens(page, 's');
     await filterInput(page).fill('starboard --play');
     await page.keyboard.press('Enter');
-    // Navidrome 播放先完成歌词/元数据加载，再一次提交歌曲、队列与播放页导航；不把加载期替换误算作 suite 切换。
+    // Navidrome 播放先完成歌詞/後設資料載入，再一次提交歌曲、佇列與播放頁導航；不把載入期替換誤算作 suite 切換。
     await expect.poll(async () => page.evaluate(async () => {
         const playbackPath = '/src/stores/usePlaybackStore.ts';
         const viewPath = '/src/stores/useAppViewStore.ts';
@@ -173,7 +173,7 @@ test('grid to TUI and back preserves the playing queue and current song identiti
     await expect(grid(page)).toBeVisible();
     await expect(rendererSwitch(page)).toHaveAttribute('data-placement', 'collection');
 
-    // 引用留在页面内；跨进程序列化队列内容会丢掉身份，无法发现等长的新数组或同内容的新歌曲。
+    // 引用留在頁面內；跨程序序列化佇列內容會丟掉身份，無法發現等長的新陣列或同內容的新歌曲。
     const playing = await page.evaluateHandle(async () => {
         const playbackPath = '/src/stores/usePlaybackStore.ts';
         const guardsPath = '/src/utils/appPlaybackGuards.ts';
@@ -197,7 +197,7 @@ test('grid to TUI and back preserves the playing queue and current song identiti
         };
     });
     expect(await playing.evaluate(snapshot => snapshot.queueIndex)).toBe(0);
-    // B11 起 bravais 也在这一圈里（它的集合 surface 是不接指针的锚点，看 attached 而不是 visible）。
+    // B11 起 bravais 也在這一圈裡（它的集合 surface 是不接指標的錨點，看 attached 而不是 visible）。
     for (const renderer of ['tui', 'bravais', 'grid'] as const) {
         await switchTo(page, renderer);
         if (renderer === 'bravais') await expect(bravais(page)).toHaveCount(1);
@@ -210,8 +210,8 @@ test('grid to TUI and back preserves the playing queue and current song identiti
     await playing.dispose();
 });
 
-// P3.4：首页也是一个 surface。首页上的 DEV 浮层把首页换成 TUI 的目录列表；从那里打开「全部歌曲」进的是 TUI 的
-// 集合视图（suite 是 TUI），返回落回 TUI 首页、焦点还在「全部歌曲」那一行，键盘接着能用。
+// P3.4：首頁也是一個 surface。首頁上的 DEV 浮層把首頁換成 TUI 的目錄列表；從那裡開啟「全部歌曲」進的是 TUI 的
+// 集合檢視（suite 是 TUI），返回落回 TUI 首頁、焦點還在「全部歌曲」那一行，鍵盤接著能用。
 test('on the home the DEV switch brings up the TUI home; All Songs opens the TUI collection and Back keeps the focus', async ({ page }) => {
     await openLocalHome(page);
     const home = page.locator('[data-library-home="tui"]');
@@ -225,7 +225,7 @@ test('on the home the DEV switch brings up the TUI home; All Songs opens the TUI
     await expect(rows.first()).toContainText('All Songs');
     expect(await rows.count()).toBeGreaterThan(1);
 
-    // 先把焦点移开再点回「全部歌曲」，确认回来时落的是记住的那一行，而不是默认的第一行碰巧对上。
+    // 先把焦點移開再點回「全部歌曲」，確認回來時落的是記住的那一行，而不是預設的第一行碰巧對上。
     await rows.nth(1).click();
     await expect(rows.nth(1)).toHaveAttribute('aria-selected', 'true');
     await rows.first().click();
@@ -238,8 +238,8 @@ test('on the home the DEV switch brings up the TUI home; All Songs opens the TUI
     await expect(tui(page).locator('[data-tui-row="0"]')).toContainText('Midnight Train');
     await expect(rendererSwitch(page)).toHaveAttribute('data-placement', 'collection');
 
-    // 返回点页头的 [← Back]：集合视图顶上让出了桌面版标题栏的拖拽区（h-8），按钮中心处命中的是按钮自己，
-    // 而不是盖在窗口最上面的拖拽区（P3.4 时它被盖住，只能用 Esc；Esc 返回由行为探针覆盖）。
+    // 返回點頁頭的 [← Back]：集合檢視頂上讓出了桌面版標題欄的拖拽區（h-8），按鈕中心處命中的是按鈕自己，
+    // 而不是蓋在視窗最上面的拖拽區（P3.4 時它被蓋住，只能用 Esc；Esc 返回由行為探針覆蓋）。
     const back = tui(page).locator('[data-tui-back]');
     await expect(back).toBeVisible();
     expect(await back.evaluate(button => {
@@ -283,8 +283,8 @@ test('Ctrl+Enter in the TUI plays the whole scope through the real playback port
     expect((await playbackSnapshot(page)).queueLength).toBe(1);
 });
 
-// 真实应用里 TUI 的变更：Navidrome 歌单里按 Delete，经真实的变更端口（navidromeApi.updatePlaylist）
-// 发出按原始下标的删除，TUI 立即少一行、焦点落到下一行。歌单内容与删除由这里的路由应答（其余端点仍走 mockNavidromeApi）。
+// 真實應用裡 TUI 的變更：Navidrome 歌單裡按 Delete，經真實的變更埠（navidromeApi.updatePlaylist）
+// 發出按原始下標的刪除，TUI 立即少一行、焦點落到下一行。歌單內容與刪除由這裡的路由應答（其餘端點仍走 mockNavidromeApi）。
 test('Delete in the TUI removes a Navidrome playlist entry through the real mutation port', async ({ page }) => {
     await installBaseState(page, { kugouMode: 'logged-in', navidromeEnabled: true });
     await mockKugouApi(page);
@@ -337,7 +337,7 @@ test('Delete in the TUI removes a Navidrome playlist entry through the real muta
 
     await page.getByRole('button', { name: 'Navi' }).last().click();
     await page.getByRole('tab', { name: 'Playlists' }).click();
-    // 第一下把卡片移到中间（焦点），第二下才打开。
+    // 第一下把卡片移到中間（焦點），第二下才開啟。
     await expect.poll(async () => {
         await page.getByRole('heading', { name: 'Workspace Rotation' }).first().click();
         return grid(page).count();

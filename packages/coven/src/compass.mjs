@@ -11,13 +11,13 @@ import { openItemsOf, resolutionLabel } from './escalations.mjs';
 import { scopeItems } from './scope.mjs';
 import { runRecord } from './state.mjs';
 // packages/coven/src/compass.mjs
-// Coven Compass：维护者看运行、看认领、划范围的本机网页。`coven compass` 起一个只听 127.0.0.1 的服务。
-//   运行：读 .coven/state.json（任务、阶段、轮数、用量、升级和决定、人类介入），页面每几秒刷新一次
-//   认领：借本机 gh 读跟踪 issue 上的认领评论，用 resolveClaims 判定（和脚本同一套），页面里不放令牌
-//   划范围：从适配层的来源列候选（风险级由脚本算），勾选后存成 .coven/scopes/<名字>.json，和 coven scope 生成的一样
-//   历史：.coven/runs/ 下的运行记录和总结
-// 它唯一会写的是范围文件：不写 GitHub，不改 .coven/state.json。写 GitHub 仍然只走监控 session 调的脚本。
-// 防护：只认 Host 是 127.0.0.1 或 localhost 的请求（挡 DNS 重绑定）；接口要带页面里的一次性令牌（挡别的网页借浏览器来调）。
+// Coven Compass：維護者看執行、看認領、劃範圍的本機網頁。`coven compass` 起一個只聽 127.0.0.1 的服務。
+//   執行：讀 .coven/state.json（任務、階段、輪數、用量、升級和決定、人類介入），頁面每幾秒重新整理一次
+//   認領：借本機 gh 讀跟蹤 issue 上的認領評論，用 resolveClaims 判定（和指令碼同一套），頁面裡不放令牌
+//   劃範圍：從適配層的來源列候選（風險級由指令碼算），勾選後存成 .coven/scopes/<名字>.json，和 coven scope 生成的一樣
+//   歷史：.coven/runs/ 下的執行記錄和總結
+// 它唯一會寫的是範圍檔案：不寫 GitHub，不改 .coven/state.json。寫 GitHub 仍然只走監控 session 調的指令碼。
+// 防護：只認 Host 是 127.0.0.1 或 localhost 的請求（擋 DNS 重繫結）；介面要帶頁面裡的一次性令牌（擋別的網頁借瀏覽器來調）。
 
 const ASSETS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../compass');
 const ASSETS = {
@@ -45,12 +45,12 @@ class HttpError extends Error {
     }
 }
 
-// ---- 页面上要的数据（纯函数，测试直接调） ----
+// ---- 頁面上要的資料（純函式，測試直接調） ----
 
 const issueUrl = (config, number) => (number ? `https://github.com/${config.repo}/issues/${number}` : null);
 const pullUrl = (config, number) => (typeof number === 'number' ? `https://github.com/${config.repo}/pull/${number}` : null);
 
-/** 账本 → “运行”一栏。没有运行返回 null。 */
+/** 賬本 → “執行”一欄。沒有執行返回 null。 */
 export function runView(state, config, now = nowIso()) {
     if (!state) return null;
     const record = runRecord(state, state.finishedAt ?? now);
@@ -82,7 +82,7 @@ export function runView(state, config, now = nowIso()) {
                 question: entry.question ?? null, options: entry.options ?? [], lean: entry.lean ?? null,
                 decision: entry.decision ?? null, open: !entry.resolution, result: resolutionLabel(entry),
             })),
-            // 评审时升级（evaluator 判 escalate）、或者轮数和预算用完停下的任务：问题在最近一次评审结论里
+            // 評審時升級（evaluator 判 escalate）、或者輪數和預算用完停下的任務：問題在最近一次評審結論裡
             ...ids.filter(id => state.tasks[id].phase === 'blocked').map(id => {
                 const task = state.tasks[id];
                 const escalation = task.lastVerdict?.escalation ?? null;
@@ -97,7 +97,7 @@ export function runView(state, config, now = nowIso()) {
     };
 }
 
-/** .coven/runs/ 下的运行记录，新的在前。读不了的跳过。 */
+/** .coven/runs/ 下的執行記錄，新的在前。讀不了的跳過。 */
 export function runHistory(root) {
     const dir = covenPath(root, 'runs');
     if (!fs.existsSync(dir)) return [];
@@ -114,7 +114,7 @@ export function runHistory(root) {
     }).sort((a, b) => String(b.startedAt).localeCompare(String(a.startedAt)));
 }
 
-/** 一次运行的记录和总结。 */
+/** 一次執行的記錄和總結。 */
 export function runDetail(root, run) {
     if (!/^[a-z0-9-]{1,64}$/.test(run)) throw new HttpError(400, '运行的名字不对');
     const file = covenPath(root, 'runs', `${run}.json`);
@@ -123,7 +123,7 @@ export function runDetail(root, run) {
     return { record: readJson(file), summary: fs.existsSync(summary) ? fs.readFileSync(summary, 'utf8') : null };
 }
 
-/** .coven/scopes/ 下已有的范围，新的在前。 */
+/** .coven/scopes/ 下已有的範圍，新的在前。 */
 export function scopeList(root) {
     const dir = covenPath(root, 'scopes');
     if (!fs.existsSync(dir)) return [];
@@ -144,7 +144,7 @@ export function scopeDetail(root, name) {
     return readJson(file);
 }
 
-/** 来源的选项值：页面传来的是 { 选项: [值] }，只收这个来源声明过的选项、字符串值。 */
+/** 來源的選項值：頁面傳來的是 { 選項: [值] }，只收這個來源宣告過的選項、字串值。 */
 function sourceOptions(source, options) {
     const allowed = source.options ?? [];
     const result = Object.fromEntries(allowed.map(option => [option, []]));
@@ -161,7 +161,7 @@ function sourceOf(adapter, name) {
     return adapter.sources[name];
 }
 
-/** 一个来源按选项列出的候选（和 coven scope 一样，风险级由脚本算）。 */
+/** 一個來源按選項列出的候選（和 coven scope 一樣，風險級由指令碼算）。 */
 export function candidateItems(host, { source, options }) {
     const options_ = sourceOptions(sourceOf(host.adapter, source), options);
     try {
@@ -172,8 +172,8 @@ export function candidateItems(host, { source, options }) {
 }
 
 /**
- * 页面勾选的条目 → 范围。picks 是 [{ source, options, keys }]：按同样的来源和选项在这边重新列一遍，只收列得出来的条目。
- * 页面传回来的条目对象不可信，风险级、敏感原因都要脚本算。
+ * 頁面勾選的條目 → 範圍。picks 是 [{ source, options, keys }]：按同樣的來源和選項在這邊重新列一遍，只收列得出來的條目。
+ * 頁面傳回來的條目物件不可信，風險級、敏感原因都要指令碼算。
  */
 export function buildScope(host, { name, picks }, now = nowIso()) {
     if (typeof name !== 'string' || !parseScopeName(name)) throw new HttpError(400, `范围名不合格。${scopeNameHelp()}`);
@@ -204,7 +204,7 @@ export function buildScope(host, { name, picks }, now = nowIso()) {
     };
 }
 
-/** 读账本，读不了（写坏了、旧格式）时带上原因，不抛出：页面照样要能开。 */
+/** 讀賬本，讀不了（寫壞了、舊格式）時帶上原因，不丟擲：頁面照樣要能開。 */
 export function readStateSafely(root) {
     try {
         return { state: hasState(root) ? loadState(root) : null, error: null };
@@ -214,8 +214,8 @@ export function readStateSafely(root) {
 }
 
 /**
- * 存范围。正在跑的运行用的范围不能覆盖；已有的同名范围要页面明确说覆盖。
- * 账本读不了时确认不了哪个范围正在用：新名字照存，覆盖已有的不行。
+ * 存範圍。正在跑的執行用的範圍不能覆蓋；已有的同名範圍要頁面明確說覆蓋。
+ * 賬本讀不了時確認不了哪個範圍正在用：新名字照存，覆蓋已有的不行。
  */
 export function saveScope(host, { name, picks, overwrite = false }) {
     const scope = buildScope(host, { name, picks });
@@ -230,8 +230,8 @@ export function saveScope(host, { name, picks, overwrite = false }) {
 }
 
 /**
- * 认领评论 → “认领”一栏：每个条目现在归谁（和 coven claim status 同一套判定）。
- * mine：持有它的认领就是这个检出的监控 session 发的（claimId 对得上）。
+ * 認領評論 → “認領”一欄：每個條目現在歸誰（和 coven claim status 同一套判定）。
+ * mine：持有它的認領就是這個檢出的監控 session 發的（claimId 對得上）。
  */
 export function claimsView({ comments, state, config, itemPattern = null, now = Date.now(), issue }) {
     const resolved = resolveClaims(comments, { now, leaseHours: config.leaseHours, itemPattern });
@@ -250,25 +250,25 @@ export function claimsView({ comments, state, config, itemPattern = null, now = 
     return { issue, issueUrl: issueUrl(config, issue), readAt: new Date(now).toISOString(), items, ignored: resolved.ignored };
 }
 
-/** 页面上告诉维护者下一步怎么说：宿主配了 npm script 就写 npm run coven:<命令> --，否则写 coven <命令>。 */
+/** 頁面上告訴維護者下一步怎麼說：宿主配了 npm script 就寫 npm run coven:<命令> --，否則寫 coven <命令>。 */
 export function commandStyle(root) {
     const pkg = readJson(path.join(root, 'package.json'), null);
     return pkg?.scripts?.['coven:state'] ? 'npm' : 'coven';
 }
 
-/** 读跟踪 issue 上的评论：真评论借本机 gh，干跑的模拟评论在账本里。 */
+/** 讀跟蹤 issue 上的評論：真評論借本機 gh，幹跑的模擬評論在賬本里。 */
 function defaultReadComments({ state, config, issue }) {
     return githubIo(state ?? { dryComments: [], github: [] }, config, { dryRun: true, readRemote: true }).list(issue);
 }
 
-// ---- 服务 ----
+// ---- 服務 ----
 
 function send(response, status, body, headers = {}) {
     response.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...headers });
     response.end(JSON.stringify(body));
 }
 
-/** 请求体按 JSON 读，要是对象。太大的不收：照常读完丢掉，先回 413（直接断开的话客户端只看到连接被重置）。 */
+/** 請求體按 JSON 讀，要是物件。太大的不收：照常讀完丟掉，先回 413（直接斷開的話客戶端只看到連線被重置）。 */
 function readBody(request) {
     return new Promise((resolve, reject) => {
         let size = 0;
@@ -301,7 +301,7 @@ function readBody(request) {
     });
 }
 
-/** 路径里的名字解码；编码不对的是坏请求，不是服务出错。 */
+/** 路徑裡的名字解碼；編碼不對的是壞請求，不是服務出錯。 */
 function decodeName(value) {
     try {
         return decodeURIComponent(value);
@@ -315,13 +315,13 @@ const optionsFromQuery = (searchParams, source) => Object.fromEntries((source.op
     .map(option => [option, searchParams.get(option).split(',').map(value => value.trim()).filter(Boolean)]));
 
 /**
- * Compass 的 HTTP 服务（还没 listen）。readComments 可以换掉（测试不连 GitHub）。
+ * Compass 的 HTTP 服務（還沒 listen）。readComments 可以換掉（測試不連 GitHub）。
  * @returns {{ server: http.Server, token: string }}
  */
 export function createCompassServer(host, { token = crypto.randomBytes(18).toString('base64url'), readComments = defaultReadComments } = {}) {
     const { root, config, adapter } = host;
     const claimsCache = { at: 0, view: null };
-    // 旧格式或者写坏了的账本：页面照样能开，运行一栏显示读不了的原因
+    // 舊格式或者寫壞了的賬本：頁面照樣能開，執行一欄顯示讀不了的原因
     const safeRunView = ({ state, error }) => {
         if (error) return { error };
         try {
@@ -333,7 +333,7 @@ export function createCompassServer(host, { token = crypto.randomBytes(18).toStr
 
     function loadClaims(refresh) {
         const { state } = readStateSafely(root);
-        // 和 coven claim status 一样：有运行就读这次运行的跟踪 issue（干跑没有跟踪 issue 时只有账本里的模拟评论），没有运行读配置里的
+        // 和 coven claim status 一樣：有執行就讀這次執行的跟蹤 issue（幹跑沒有跟蹤 issue 時只有賬本里的模擬評論），沒有執行讀配置裡的
         const issue = state ? state.trackingIssue ?? null : config.trackingIssue ?? null;
         if (!issue && !(state?.dryComments ?? []).some(comment => comment.issue === null || comment.issue === undefined)) {
             return { available: false, reason: state ? '这次运行没有跟踪 issue，也还没有干跑的认领' : '配置里没有 trackingIssue：认领评论发在跟踪 issue 上，没有它就没有可读的认领' };
@@ -345,7 +345,7 @@ export function createCompassServer(host, { token = crypto.randomBytes(18).toStr
         return { available: true, ...claimsCache.view };
     }
 
-    /** 候选上标出谁持有（只用最近一次读到的认领，不为列候选去读 GitHub）。 */
+    /** 候選上標出誰持有（只用最近一次讀到的認領，不為列候選去讀 GitHub）。 */
     function annotate(items) {
         const byItem = new Map((claimsCache.view?.items ?? []).map(entry => [entry.item, entry]));
         return items.map(item => {
@@ -405,8 +405,8 @@ export function createCompassServer(host, { token = crypto.randomBytes(18).toStr
             return;
         }
         if (!url.pathname.startsWith('/api/')) throw new HttpError(404, '没有这个页面');
-        // 接口都要带页面里的令牌：别的网页拿不到它，借浏览器来调也没用
-        // 按字节比：字符数相同、字节数不同的令牌（非 ASCII）不能让 timingSafeEqual 抛错
+        // 介面都要帶頁面裡的令牌：別的網頁拿不到它，借瀏覽器來調也沒用
+        // 按位元組比：字元數相同、位元組數不同的令牌（非 ASCII）不能讓 timingSafeEqual 拋錯
         const given = Buffer.from(String(request.headers['x-coven-token'] ?? ''));
         const expected = Buffer.from(token);
         if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) throw new HttpError(403, '令牌不对：刷新 Compass 页面');
@@ -446,7 +446,7 @@ function openBrowser(url) {
     try {
         spawn(command, args, { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
     } catch {
-        // 打不开就算了，地址已经打印出来
+        // 打不開就算了，地址已經打印出來
     }
 }
 

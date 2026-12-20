@@ -5,14 +5,14 @@ import { BRAVAIS_METRICS } from './bravaisConstants';
 import { layerPeriodCount, type BravaisDisplay } from './bravaisDisplay';
 
 // src/library/suites/bravais/bravaisItemSlots.ts
-// 反查：某一项此刻显示在墙上的哪个 slot（列表面板单击定位、remove-entry 的翻牌起点、用会话焦点摆初始焦点）。
-// 有限拼贴只有一份（rank → slot 直接查）；无限拼贴每个周期都有一份，按 wall/startTile 的循环规则倒推：周期内第 p 个位置
-// 显示第 p mod N 项，位置 p = 块序 × 每块容量 + 块内第几个非保留 slot，再在离给定点最近的那个周期副本里取。纯计算，
-// 不扫描裁剪范围，所以离屏很远的条目（5000 首的歌单）也是常数时间。
+// 反查：某一項此刻顯示在牆上的哪個 slot（列表面板單擊定位、remove-entry 的翻牌起點、用會話焦點擺初始焦點）。
+// 有限拼貼只有一份（rank → slot 直接查）；無限拼貼每個週期都有一份，按 wall/startTile 的迴圈規則倒推：週期內第 p 個位置
+// 顯示第 p mod N 項，位置 p = 塊序 × 每塊容量 + 塊內第幾個非保留 slot，再在離給定點最近的那個週期副本里取。純計算，
+// 不掃描裁剪範圍，所以離屏很遠的條目（5000 首的歌單）也是常數時間。
 
 const mod = (value: number, size: number) => ((value % size) + size) % size;
 
-/** 块里第 `within` 个非保留 slot 的序号（没有保留位时就是 within）。 */
+/** 塊裡第 `within` 個非保留 slot 的序號（沒有保留位時就是 within）。 */
 const nthContentSlot = (column: number, row: number, within: number, reservedPerBlock: number) => {
     if (reservedPerBlock <= 0) return within;
     const mask = getBlockReservedMask(column, row, reservedPerBlock);
@@ -25,7 +25,7 @@ const nthContentSlot = (column: number, row: number, within: number, reservedPer
     return null;
 };
 
-/** 离 `near` 最近的那个周期副本里，周期第 `position` 位所在的 slot。 */
+/** 離 `near` 最近的那個週期副本里，週期第 `position` 位所在的 slot。 */
 const nearestCopy = (
     position: number,
     period: ReturnType<typeof getWrapPeriod>,
@@ -37,7 +37,7 @@ const nearestCopy = (
     const within = position % period.perBlock;
     const baseColumn = blockIndex % period.blocksPerRow;
     const baseRow = Math.floor(blockIndex / period.blocksPerRow);
-    // 离 near 最近的周期：先按块坐标取整，再看前后各一个周期（块里 slot 的中心与块中心不同）。
+    // 離 near 最近的週期：先按塊座標取整，再看前後各一個週期（塊裡 slot 的中心與塊中心不同）。
     const columnCycle = Math.round((near.x / block.width - baseColumn - 0.5) / period.blocksPerRow);
     const rowCycle = Math.round((near.y / block.height - baseRow - 0.5) / period.blockRows);
     let best: WallSlot | null = null;
@@ -60,7 +60,7 @@ const nearestCopy = (
 };
 
 /**
- * 无限拼贴上第 `index` 项离 `near` 最近的一份。一个周期里同一项可能出现不止一次（周期按整块凑满），都算候选。
+ * 無限拼貼上第 `index` 項離 `near` 最近的一份。一個週期裡同一項可能出現不止一次（週期按整塊湊滿），都算候選。
  */
 export const findInfiniteItemSlot = ({
     index,
@@ -93,7 +93,7 @@ export const findInfiniteItemSlot = ({
     return best;
 };
 
-/** 某一项（条目 key）在当前显示里离 `near` 最近的 slot；不在这一层、或被过滤掉 / 正在移除时是 null。 */
+/** 某一項（條目 key）在當前顯示裡離 `near` 最近的 slot；不在這一層、或被過濾掉 / 正在移除時是 null。 */
 export const findDisplayItemSlot = (
     display: BravaisDisplay | null,
     itemKey: string,
@@ -106,7 +106,7 @@ export const findDisplayItemSlot = (
         const slot = display.finite.order[index];
         return slot ?? null;
     }
-    // 探索形状：按网格探索墙的反查（离 near 最近的那块地上的那个座位）。
+    // 探索形狀：按網格探索牆的反查（離 near 最近的那塊地上的那個座位）。
     if (display.shape.nearestEntry) return display.shape.nearestEntry(index, near);
     return findInfiniteItemSlot({
         index,

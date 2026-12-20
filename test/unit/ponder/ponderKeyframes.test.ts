@@ -4,8 +4,8 @@ import { compilePonderScene } from '@/utils/ponder/compilePonderTimeline';
 import type { PonderTimelinePlan } from '@/types/ponder';
 
 // test/unit/ponder/ponderKeyframes.test.ts
-// 死区是这组函数存在的理由：刚跳到某帧之后再按一次方向键必须继续走，
-// 不能因为「当前时间正好等于该帧」而卡住。
+// 死區是這組函式存在的理由：剛跳到某幀之後再按一次方向鍵必須繼續走，
+// 不能因為「當前時間正好等於該幀」而卡住。
 
 const plan: PonderTimelinePlan = {
     totalMs: 1000,
@@ -68,10 +68,10 @@ describe('prevKeyframeAt', () => {
 });
 
 describe('keyframeSettleAt', () => {
-    // 一段字幕从开口到到位的时长，由画的人交进来；这里取一个比两个动作都短的数。
+    // 一段字幕從開口到到位的時長，由畫的人交進來；這裡取一個比兩個動作都短的數。
     const CAPTION_SETTLE_MS = 300;
 
-    // 动作 420ms + 并行字幕 → pause → 第二个动作 360ms，其并行结果层 520ms 比它长。
+    // 動作 420ms + 並行字幕 → pause → 第二個動作 360ms，其並行結果層 520ms 比它長。
     const scenePlan = compilePonderScene({
         id: 'settle', titleKey: 'x', anchors: {},
         steps: [

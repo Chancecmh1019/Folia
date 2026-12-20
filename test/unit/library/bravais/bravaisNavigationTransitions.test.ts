@@ -10,13 +10,13 @@ import { setBravaisPendingOrigin, useBravaisStageStore } from '@/library/suites/
 import { useBravaisUiStore } from '@/library/suites/bravais/bravaisUiStore';
 
 // test/unit/library/bravais/bravaisNavigationTransitions.test.ts
-// B11 导航与转场收尾的纯规则：
-// - 面包屑：根 / 中间层给 onPopTo 的 depth（按位置，栈有重复项时点哪一项退哪一层），中间层多于 1 层时折成「…」，
-//   展开后全部可点；面板开着时当前层可点（关面板）；trail 对不上正在画的层时退回不可点的「…」。
-// - 换层种类：push / back / replace，加上来源是搜索 / 播放页的整墙入场（enter）与回到来源的整墙出场（exit）；
-//   「同一个键、深度变了」只有 store 的层正是导航栈顶时才算换层。
-// - 降低动态效果：lattice 或 collectionMorph 任一降级。
-// - transitions：reset 丢掉起点与移除起点；beforePush 只在这一层还没记起点时用键盘焦点补上；entry 的钩子装上之前是空操作。
+// B11 導航與轉場收尾的純規則：
+// - 麵包屑：根 / 中間層給 onPopTo 的 depth（按位置，棧有重複項時點哪一項退哪一層），中間層多於 1 層時折成「…」，
+//   展開後全部可點；面板開著時當前層可點（關面板）；trail 對不上正在畫的層時退回不可點的「…」。
+// - 換層種類：push / back / replace，加上來源是搜尋 / 播放頁的整牆入場（enter）與回到來源的整牆出場（exit）；
+//   「同一個鍵、深度變了」只有 store 的層正是導航棧頂時才算換層。
+// - 降低動態效果：lattice 或 collectionMorph 任一降級。
+// - transitions：reset 丟掉起點與移除起點；beforePush 只在這一層還沒記起點時用鍵盤焦點補上；entry 的鉤子裝上之前是空操作。
 
 const crumb = (key: string, name = key): LibraryNavigationCrumb => ({ key, name, type: 'album' });
 
@@ -115,7 +115,7 @@ describe('bravais shift kinds', () => {
             expect(resolveShiftKind({ fromDepth: 0, toDepth: 1, fromOrigin: null, toOrigin: origin })).toBe('enter');
             expect(resolveShiftKind({ fromDepth: 1, toDepth: 0, fromOrigin: origin, toOrigin: null })).toBe('exit');
             expect(resolveShiftKind({ fromDepth: 3, toDepth: 0, fromOrigin: origin, toOrigin: null })).toBe('exit');
-            // 在来源打开的栈里往深处走、往回退一层，仍是普通的 push / back。
+            // 在來源開啟的棧裡往深處走、往回退一層，仍是普通的 push / back。
             expect(resolveShiftKind({ fromDepth: 1, toDepth: 2, fromOrigin: origin, toOrigin: origin })).toBe('push');
             expect(resolveShiftKind({ fromDepth: 2, toDepth: 1, fromOrigin: origin, toOrigin: origin })).toBe('back');
         }
@@ -127,10 +127,10 @@ describe('bravais shift kinds', () => {
         const trail = [crumb('a'), crumb('b'), crumb('a')];
         expect(layerMatchesNavigation(layer('a'), { depth: 1, trail: trail.slice(0, 1) })).toBe(true);
         expect(layerMatchesNavigation(layer('a'), { depth: 3, trail })).toBe(true);
-        // 换层交接的那一拍：store 里还是上一层（b），导航已经到了第 3 层（a）。
+        // 換層交接的那一拍：store 裡還是上一層（b），導航已經到了第 3 層（a）。
         expect(layerMatchesNavigation(layer('b'), { depth: 3, trail })).toBe(false);
         expect(layerMatchesNavigation(layer('home:playlist', 'home'), { depth: 0, trail: [] })).toBe(true);
-        // 探针没有首页层：深度 0 时 store 还是集合层，不算。
+        // 探針沒有首頁層：深度 0 時 store 還是集合層，不算。
         expect(layerMatchesNavigation(layer('a'), { depth: 0, trail: [] })).toBe(false);
         expect(layerMatchesNavigation(layer('a'), { depth: 1 })).toBe(false);
     });

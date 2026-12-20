@@ -5,7 +5,7 @@ import { decodeTrackAtRate } from './trackBytes';
 
 // src/services/analysis/trackStemRun.ts
 // A track's stem run: its bytes decoded once and one stem pass (stemPass.ts) over them, for every
-// task that reads its stems - the drum hits (drumHits.ts) and 雾笺's voice (vocalStemRun.ts) today.
+// task that reads its stems - the drum hits (drumHits.ts) and 霧箋's voice (vocalStemRun.ts) today.
 // What it reads and keeps is the task's own; the run only owns the track, the pass and when they stop.
 //
 // A task (StemTask) is opened once the track is decoded and gives its readers, then its answer: from
@@ -15,8 +15,8 @@ import { decodeTrackAtRate } from './trackBytes';
 // segment - not a second decode, nor a second pass; one let go (`releaseTrackStems`) is stopped there
 // and the rest carry on. The same kind asked for twice is the one task.
 //
-// Who wants a track separated is said per claimant (`claimStemTrack`): 智能动感模式 for its drum hits
-// and 雾笺's voice, and each other feature that reads stems on its own. A claimant wants one track at a
+// Who wants a track separated is said per claimant (`claimStemTrack`): 智慧動感模式 for its drum hits
+// and 霧箋's voice, and each other feature that reads stems on its own. A claimant wants one track at a
 // time, or none. A run goes on while any claimant wants its track and stops at its next segment once
 // none does, so skipping through tracks does not queue their separations up. A task belongs to one
 // claimant (`StemTask.claimant`): when its claimant moves off the track while another still wants it,
@@ -37,7 +37,7 @@ export interface OpenedStemTask<T> {
     stop: () => Promise<T>;
 }
 
-/** Who asks for a track's stems (see the header): 智能动感模式, and 分轨调音台 playing them. */
+/** Who asks for a track's stems (see the header): 智慧動感模式, and 分軌調音臺 playing them. */
 export type StemClaimant = 'beatFx' | 'stemMixer';
 
 export interface StemTask<T> {
@@ -68,7 +68,7 @@ interface TrackRun {
 const runs = new Map<string, TrackRun>();
 
 /**
- * Keys whose last run had bytes that would not decode, until one decodes: for 分轨调音台 to say so, as a
+ * Keys whose last run had bytes that would not decode, until one decodes: for 分軌調音臺 to say so, as a
  * task that joined the run never sees the decode itself (a task still waiting when the run stops for
  * another reason - a segment the GPU did not separate - answers null just the same). Capped like the
  * stem mixer's other per-key notes: a few dozen keys at most.

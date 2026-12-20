@@ -3,16 +3,16 @@ import { lineRect, type LaidLine } from './nebbiaScene';
 import { createVisualizerRng } from '../visualizerSeedHash';
 
 // src/components/visualizer/nebbia/nebbiaBreath.ts
-// 让位时用来腾地方：屏上满了，后面那句要写到一句还没消失的句子上（nebbiaScene.ts 的让位），就在那句开写前
-// 对着旧句子哈一口气。嘴哈出的是扁的一股气，打到玻璃上先是贴着句子中线的一条横带（已有整句七成宽），
-// 很快上下鼓开成一整片白气（贴着整句外框的椭圆再叠几团大圆），旧句子被盖掉（nebbiaScene.ts 的 yieldFactor），
-// 新句子马上写在白气上；新句子唱完后白气再留一会儿，慢慢从薄的边上往里散，散完就是普通的雾。白气只是这一片的雾变密（着色器把它
-// 加进雾的浓度），所以写过的地方照样擦开、水珠周围照样抹开一圈。白气画在一张 1/4 分辨率的遮罩上：
-// R 通道是形状（散的时候变小，着色器按噪声取阈值，所以边往里退），G 通道是浓度（刚哈出来的头一下淡），
-// B 通道是盖住的旧字糊开多少（只在鼓开的那一阵）。
-// 省 CPU：每帧先只记下要画哪几口、浓淡（取整到 0..255）和鼓开的进度，和上一帧一样就不重画（挂着的那段一直一样，慢慢散的 8 秒里
-// 也大约 4 帧才变一级），version 不变，nebbiaGl.ts 也就不重传纹理。
-// 出现方式选了「哈气后书写」的句子也用同一口气：开写前对着自己的位置哈，再写在白气上（nebbiaScene.ts 的 applyAppear）。
+// 讓位時用來騰地方：屏上滿了，後面那句要寫到一句還沒消失的句子上（nebbiaScene.ts 的讓位），就在那句開寫前
+// 對著舊句子哈一口氣。嘴哈出的是扁的一股氣，打到玻璃上先是貼著句子中線的一條橫帶（已有整句七成寬），
+// 很快上下鼓開成一整片白氣（貼著整句外框的橢圓再疊幾團大圓），舊句子被蓋掉（nebbiaScene.ts 的 yieldFactor），
+// 新句子馬上寫在白氣上；新句子唱完後白氣再留一會兒，慢慢從薄的邊上往裡散，散完就是普通的霧。白氣只是這一片的霧變密（著色器把它
+// 加進霧的濃度），所以寫過的地方照樣擦開、水珠周圍照樣抹開一圈。白氣畫在一張 1/4 解析度的遮罩上：
+// R 通道是形狀（散的時候變小，著色器按噪聲取閾值，所以邊往裡退），G 通道是濃度（剛哈出來的頭一下淡），
+// B 通道是蓋住的舊字糊開多少（只在鼓開的那一陣）。
+// 省 CPU：每幀先只記下要畫哪幾口、濃淡（取整到 0..255）和鼓開的進度，和上一幀一樣就不重畫（掛著的那段一直一樣，慢慢散的 8 秒裡
+// 也大約 4 幀才變一級），version 不變，nebbiaGl.ts 也就不重傳紋理。
+// 出現方式選了「哈氣後書寫」的句子也用同一口氣：開寫前對著自己的位置哈，再寫在白氣上（nebbiaScene.ts 的 applyAppear）。
 // 原型在 fog-write-demo 的 index.html。
 
 const BREATH_SCALE = 0.25;
@@ -20,7 +20,7 @@ const BREATH_SCALE = 0.25;
 interface Lobe { x: number; y: number; rx: number; ry: number }
 export interface NebbiaBreath { lobes: Lobe[]; cx: number; cy: number; ry: number }
 
-/** 一句的白气：贴着整句外框的椭圆，再在四周叠几团大圆，边缘不齐。 */
+/** 一句的白氣：貼著整句外框的橢圓，再在四周疊幾團大圓，邊緣不齊。 */
 export const buildBreath = (line: LaidLine, idx: number): NebbiaBreath | null => {
     const rnd = createVisualizerRng((idx * 6151 + 29) >>> 0);
     const { x0, x1, y0, y1, S } = lineRect(line);
@@ -36,8 +36,8 @@ export const buildBreath = (line: LaidLine, idx: number): NebbiaBreath | null =>
 };
 
 /**
- * 这一帧要画的一口气：画哪口、形状浓度（0..255）、头上浓度（0..255）、糊开旧字多少（B 通道，0..255）、鼓开的进度。
- * 同一句的让位白气和出场白气是同一个 `b`，所以每一项都要比，少比一项会把两口气当成一样。
+ * 這一幀要畫的一口氣：畫哪口、形狀濃度（0..255）、頭上濃度（0..255）、糊開舊字多少（B 通道，0..255）、鼓開的進度。
+ * 同一句的讓位白氣和出場白氣是同一個 `b`，所以每一項都要比，少比一項會把兩口氣當成一樣。
  */
 interface Puff { b: NebbiaBreath; c0: number; g0: number; b0: number; u: number }
 
@@ -48,9 +48,9 @@ const samePuffs = (a: readonly Puff[], b: readonly Puff[]) => (
 export class NebbiaBreathMask {
     readonly canvas = document.createElement('canvas');
     private readonly ctx: CanvasRenderingContext2D;
-    /** 这一帧有白气（没有时不必上传、着色器也不采样）。 */
+    /** 這一幀有白氣（沒有時不必上傳、著色器也不採樣）。 */
     active = false;
-    /** 画布内容的版本：重画一次加一（nebbiaGl.ts 版本没变就不重传）。 */
+    /** 畫布內容的版本：重畫一次加一（nebbiaGl.ts 版本沒變就不重傳）。 */
     version = 0;
     private puffs: Puff[] = [];
     private drawn: Puff[] = [];
@@ -64,18 +64,18 @@ export class NebbiaBreathMask {
     resize(W: number, H: number) {
         this.canvas.width = Math.max(1, Math.round(W * BREATH_SCALE));
         this.canvas.height = Math.max(1, Math.round(H * BREATH_SCALE));
-        // 改尺寸会清空画布：下一帧照画
+        // 改尺寸會清空畫布：下一幀照畫
         this.drawn = [];
         this.version += 1;
     }
 
-    /** 每帧开头：重新记这一帧的几口气。 */
+    /** 每幀開頭：重新記這一幀的幾口氣。 */
     begin() { this.puffs = []; }
 
     /**
-     * 一句外框上的一口白气：`t0` 起在 `spread` 秒里从中线鼓开（要写的那句 0.3 秒后开写），到 `until`
-     * 再用 breathFade 秒慢慢散。字照常写（nebbiaMask.ts），写过的地方在白气上擦开。这里只记下，end() 时才画。
-     * `melt`：让位时盖掉旧句的那口气才把底下的字糊开（B 通道）；「哈气后书写」的出场白气不糊旁边的字。
+     * 一句外框上的一口白氣：`t0` 起在 `spread` 秒裡從中線鼓開（要寫的那句 0.3 秒後開寫），到 `until`
+     * 再用 breathFade 秒慢慢散。字照常寫（nebbiaMask.ts），寫過的地方在白氣上擦開。這裡只記下，end() 時才畫。
+     * `melt`：讓位時蓋掉舊句的那口氣才把底下的字糊開（B 通道）；「哈氣後書寫」的出場白氣不糊旁邊的字。
      */
     drawLine(line: LaidLine, idx: number, T: number, t0: number, until: number, spread: number, melt: boolean) {
         const { breathFade } = NEBBIA_FIXED;
@@ -86,13 +86,13 @@ export class NebbiaBreathMask {
         const b = line.breath;
         if (!b) return;
         const u = clamp((T - t0) / spread);
-        // G 浓度在鼓开的头七成里慢慢浓起来；B 是盖住的旧字糊开多少（着色器），鼓开快完时回到 0，新句子写上来时不糊
+        // G 濃度在鼓開的頭七成裡慢慢濃起來；B 是蓋住的舊字糊開多少（著色器），鼓開快完時回到 0，新句子寫上來時不糊
         const g0 = Math.round(255 * smooth(clamp(u * 1.4)));
         const b0 = melt ? Math.round(255 * smooth(clamp(u * 2.5)) * (1 - smooth(clamp((u - 0.8) / 0.2)))) : 0;
         this.puffs.push({ b, c0: Math.round(255 * s), g0, b0, u });
     }
 
-    /** 每帧结尾：和上一帧画的一样就不动画布，不一样才清掉重画。 */
+    /** 每幀結尾：和上一幀畫的一樣就不動畫布，不一樣才清掉重畫。 */
     end() {
         const { puffs } = this;
         this.active = puffs.length > 0;
@@ -115,7 +115,7 @@ export class NebbiaBreathMask {
         const { ctx } = this;
         ctx.globalCompositeOperation = 'lighten';
         for (const lb of b.lobes) {
-            // 每团跟着往中线压扁；按单位圆画，用变换拉成椭圆
+            // 每團跟著往中線壓扁；按單位圓畫，用變換拉成橢圓
             const x = b.cx + (lb.x - b.cx) * kx, y = b.cy + (lb.y - b.cy) * ky;
             ctx.setTransform(BREATH_SCALE * lb.rx * kx, 0, 0, BREATH_SCALE * Math.max(lb.ry * ky, 4), BREATH_SCALE * x, BREATH_SCALE * y);
             const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);

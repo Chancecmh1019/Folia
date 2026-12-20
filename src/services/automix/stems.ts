@@ -37,7 +37,7 @@ import { envelopeOf, lastVocalMoment } from './stemGesture';
 //
 // @note Since the analysis service's phase 3 (docs/analysis-service-plan.md) a window is separated on
 // the GPU by default, through the analysis scheduler (analysis/stemRange.ts: the segment grid the drum
-// hits share, so a tail 智能动感模式 already separated is taken rather than run again, and the drums
+// hits share, so a tail 智慧動感模式 already separated is taken rather than run again, and the drums
 // of a head separated here are the drum hits' when that track plays), and on the CPU (the analysis
 // worker's MNN) only without a usable GPU, or when the GPU would be late for a deadline and the CPU
 // would not (scheduler.ts chooseExecutor). On the CPU the threads are the scheduler's level: quiet, or
@@ -429,7 +429,7 @@ export const getStemsByKey = (key: string | null, role: StemRole): TrackStems | 
  * already in hand, a file its provider keeps, or - for a local track with no URL - the file straight
  * off its own handle (`readBytes`), and gives up otherwise: the shared local ladder
  * (analysis/trackAudio.ts), through analysis/trackBytes.ts, so bytes another analyser already read -
- * automix's profile download, 智能动感模式's stream read - are handed over instead of waited for.
+ * automix's profile download, 智慧動感模式's stream read - are handed over instead of waited for.
  */
 const readLocalBytes = async (
     request: StemRequest,

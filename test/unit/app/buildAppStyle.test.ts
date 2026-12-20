@@ -5,8 +5,8 @@ import { getContrastRatio } from '../../../src/utils/themeColorMath';
 import type { Theme } from '../../../src/types';
 
 // test/unit/app/buildAppStyle.test.ts
-// 应用外壳的主题变量：--text-on-accent 从底色与正文色里挑与强调色对比度更高的那个
-// （缺省暗色主题强调色就是正文色，日光缺省主题的底色画在橙色强调色上对比不够）。
+// 應用外殼的主題變數：--text-on-accent 從底色與正文色裡挑與強調色對比度更高的那個
+// （預設暗色主題強調色就是正文色，日光預設主題的底色畫在橙色強調色上對比不夠）。
 
 const styleFor = (theme: Theme, isDaylight: boolean, bgMode = 'default') => buildAppStyle({
     bgMode,
@@ -31,7 +31,7 @@ describe('buildAppStyle --text-on-accent', () => {
 
     it('measures against the background actually painted (the default one in default background mode)', () => {
         const theme: Theme = { ...DAYLIGHT_THEME, backgroundColor: '#000000', primaryColor: '#ffffff', accentColor: '#ea580c' };
-        // 默认背景模式下 --bg-color 是日光缺省主题的底色（#f5f5f4），不是主题自己的黑色：那时白字对比更高。
+        // 預設背景模式下 --bg-color 是日光預設主題的底色（#f5f5f4），不是主題自己的黑色：那時白字對比更高。
         expect(styleFor(theme, true)['--bg-color']).toBe(DAYLIGHT_THEME.backgroundColor);
         expect(styleFor(theme, true)['--text-on-accent']).toBe('#ffffff');
         expect(styleFor(theme, true, 'theme')['--text-on-accent']).toBe('#000000');

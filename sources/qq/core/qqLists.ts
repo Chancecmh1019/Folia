@@ -4,30 +4,30 @@ import { normalizeQqCollection, normalizeQqSong } from './qqNormalize';
 import { requestQq } from './qqTransport';
 
 // sources/qq/core/qqLists.ts
-// QQ 音乐里不是歌单、却当成集合打开的几样：排行榜、电台（探索页的卡片）和音乐云盘（qq-music-api 3.3.3）。
-// 卡片在 data 里记下自己是哪一种（`list`），getPlaylistTracks 按它改走这里。
+// QQ 音樂里不是歌單、卻當成集合開啟的幾樣：排行榜、電臺（探索頁的卡片）和音樂雲盤（qq-music-api 3.3.3）。
+// 卡片在 data 裡記下自己是哪一種（`list`），getPlaylistTracks 按它改走這裡。
 
 export type QqListKind = 'toplist' | 'radio';
 
-// 一个榜一次最多读 100 首（后端的上限）。
+// 一個榜一次最多讀 100 首（後端的上限）。
 const TOPLIST_PAGE_MAX = 100;
-// 云盘一次最多读 1000 首（后端的上限）。
+// 雲盤一次最多讀 1000 首（後端的上限）。
 const CLOUD_PAGE_MAX = 1000;
 
-// 422 是「上游成功但没有数据」：这一页是空的，不是失败。
+// 422 是「上游成功但沒有資料」：這一頁是空的，不是失敗。
 const isEmptyAnswer = (error: unknown): boolean => (
     isQqError(error, 'network') && error.httpStatus === 422
 );
 
 const emptyPage = (offset: number): FoliumSourcePage<FoliumSourceSong> => ({ items: [], hasMore: false, nextOffset: offset });
 
-/** 这个集合是不是排行榜或电台；是的话回它是哪一种。 */
+/** 這個集合是不是排行榜或電臺；是的話回它是哪一種。 */
 export const qqListKindOf = (collection?: FoliumSourceCollection): QqListKind | null => {
     const kind = collection?.data?.list;
     return kind === 'toplist' || kind === 'radio' ? kind : null;
 };
 
-/** `/recommend/toplists` 里的一个榜，做成能打开的集合。id 带前缀，免得和同号的歌单撞在一起。 */
+/** `/recommend/toplists` 裡的一個榜，做成能開啟的集合。id 帶字首，免得和同號的歌單撞在一起。 */
 export const qqToplistCollection = (raw: any): FoliumSourceCollection | null => {
     const id = Number(raw?.id);
     const title = typeof raw?.title === 'string' ? raw.title.trim() : '';
@@ -44,7 +44,7 @@ export const qqToplistCollection = (raw: any): FoliumSourceCollection | null => 
     });
 };
 
-/** `/radio/list` 里的一个电台，做成能打开的集合。 */
+/** `/radio/list` 裡的一個電臺，做成能開啟的集合。 */
 export const qqRadioCollection = (raw: any): FoliumSourceCollection | null => {
     const id = Number(raw?.id);
     const title = typeof raw?.title === 'string' ? raw.title.trim() : '';
@@ -64,7 +64,7 @@ const songsOf = (response: any): FoliumSourceSong[] => (
         .filter((song: FoliumSourceSong) => Boolean(song.lyricIds?.qq))
 );
 
-/** 一个榜（这一期，或卡片记下的那一期）的一页歌。 */
+/** 一個榜（這一期，或卡片記下的那一期）的一頁歌。 */
 const getToplistTracks = async (collection: FoliumSourceCollection, limit: number, offset: number): Promise<FoliumSourcePage<FoliumSourceSong>> => {
     const period = collection.data?.period;
     try {
@@ -76,7 +76,7 @@ const getToplistTracks = async (collection: FoliumSourceCollection, limit: numbe
         });
         const items = songsOf(response);
         const total = Number(response?.total);
-        // 后端按它给过的条数翻页：下一页从这一页给了几条算起，不从滤掉没有 mid 的歌后剩几条算。
+        // 後端按它給過的條數翻頁：下一頁從這一頁給了幾條算起，不從濾掉沒有 mid 的歌后剩幾條算。
         const given = Array.isArray(response?.songs) ? response.songs.length : 0;
         return {
             items,
@@ -90,7 +90,7 @@ const getToplistTracks = async (collection: FoliumSourceCollection, limit: numbe
     }
 };
 
-/** 电台每次打开现给一批（约 9 首），没有下一页。 */
+/** 電臺每次開啟現給一批（約 9 首），沒有下一頁。 */
 const getRadioTracks = async (collection: FoliumSourceCollection, offset: number): Promise<FoliumSourcePage<FoliumSourceSong>> => {
     if (offset > 0) return emptyPage(offset);
     try {
@@ -102,14 +102,14 @@ const getRadioTracks = async (collection: FoliumSourceCollection, offset: number
     }
 };
 
-/** 排行榜或电台的一页歌；别的集合不归这里管。 */
+/** 排行榜或電臺的一頁歌；別的集合不歸這裡管。 */
 export const getQqListTracks = (collection: FoliumSourceCollection, limit: number, offset: number): Promise<FoliumSourcePage<FoliumSourceSong>> => (
     qqListKindOf(collection) === 'radio'
         ? getRadioTracks(collection, Math.max(0, offset))
         : getToplistTracks(collection, limit, Math.max(0, offset))
 );
 
-// 云盘里对得上曲库的歌（`playable`）照 songmid 播；自己上传、没对上曲库的文件只有资料、放不了，不列出来。
+// 雲盤裡對得上曲庫的歌（`playable`）照 songmid 播；自己上傳、沒對上曲庫的檔案只有資料、放不了，不列出來。
 const playableCloudSongs = (data: unknown): FoliumSourceSong[] => (
     (Array.isArray(data) ? data : [])
         .filter((entry: any) => entry?.playable === true && entry.song && typeof entry.song === 'object')
@@ -119,27 +119,27 @@ const playableCloudSongs = (data: unknown): FoliumSourceSong[] => (
 
 const CLOUD_COLLECTION_ID = 'cloud';
 
-/** 音乐云盘在歌单里的那一项；云盘是空的就不出。 */
+/** 音樂雲盤在歌單裡的那一項；雲盤是空的就不出。 */
 export const getQqCloudCollection = async (user?: FoliumSourceUser): Promise<FoliumSourceCollection | null> => {
     const response = await requestQq<any>('user_cloud', { offset: 0, limit: 1 });
     const count = Number(response?.count);
     if (!Number.isFinite(count) || count <= 0) return null;
     const first = playableCloudSongs(response?.data)[0];
     const coverUrl = first?.album?.coverUrl || user?.avatarUrl;
-    // 条目按应用的语言命名：名字是云盘，描述写这个平台自己的网盘（微云音乐网盘）。
+    // 條目按應用的語言命名：名字是雲盤，描述寫這個平臺自己的網盤（微雲音樂網盤）。
     return {
         id: CLOUD_COLLECTION_ID,
         name: qqText('cloud.name'),
         description: qqText('cloud.description'),
         type: 'cloud',
         ...(coverUrl ? { coverUrl } : {}),
-        // 后端的 count 连放不了的文件一起算，列表里只有放得了的。
+        // 後端的 count 連放不了的檔案一起算，列表裡只有放得了的。
         trackCount: count,
         isOwned: true,
     };
 };
 
-/** 云盘的一页歌。offset 是云盘里的位置：放不了的文件也占位置，所以一页可能比要的少。 */
+/** 雲盤的一頁歌。offset 是雲盤裡的位置：放不了的檔案也佔位置，所以一頁可能比要的少。 */
 export const getQqCloudTracks = async (limit: number, offset: number): Promise<FoliumSourcePage<FoliumSourceSong>> => {
     const safeOffset = Math.max(0, offset);
     const response = await requestQq<any>('user_cloud', {

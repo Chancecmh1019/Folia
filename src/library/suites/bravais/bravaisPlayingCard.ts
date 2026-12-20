@@ -1,13 +1,13 @@
 // src/library/suites/bravais/bravaisPlayingCard.ts
-// 「从墙上播放」之后要保持展开的那张聚焦卡（实测反馈 fb3）：记的是层 key + 条目 key（不是 slot：回来时墙可能换了起点、
-// 循环偏移，同一首在别的位置），回到这一层时展开正在播放的那首。全局只记一份（同一时间只有一张聚焦卡）。
-// 放 sessionStorage 而不是组件状态：播放后进入播放页 / Lattice，离开首页约 350ms 后 stage 卸载（B1），回来时重新挂载。
-// 每次都直接读写存储，不在内存里另存一份（与 bravaisLayoutMemory 同一个做法）。
+// 「從牆上播放」之後要保持展開的那張聚焦卡（實測意見回饋 fb3）：記的是層 key + 條目 key（不是 slot：回來時牆可能換了起點、
+// 迴圈偏移，同一首在別的位置），回到這一層時展開正在播放的那首。全域性只記一份（同一時間只有一張聚焦卡）。
+// 放 sessionStorage 而不是元件狀態：播放後進入播放頁 / Lattice，離開首頁約 350ms 後 stage 解除安裝（B1），回來時重新掛載。
+// 每次都直接讀寫儲存，不在記憶體裡另存一份（與 bravaisLayoutMemory 同一個做法）。
 
 export type BravaisPlayingCard = {
-    /** 播放时所在的层（BravaisLayer.key）。 */
+    /** 播放時所在的層（BravaisLayer.key）。 */
     layerKey: string;
-    /** 播放的那一项（BravaisItem.key）。 */
+    /** 播放的那一項（BravaisItem.key）。 */
     entryKey: string;
 };
 
@@ -21,7 +21,7 @@ const storage = (): Storage | null => {
     }
 };
 
-/** 解析一份记录；任何字段坏了就当没有。 */
+/** 解析一份記錄；任何欄位壞了就當沒有。 */
 export const parseBravaisPlayingCard = (raw: string | null): BravaisPlayingCard | null => {
     if (!raw) return null;
     try {
@@ -44,16 +44,16 @@ export const readBravaisPlayingCard = (): BravaisPlayingCard | null => {
     }
 };
 
-/** 从墙上播放了这一项（或回来时正在播放的换成了同一层里的另一首）：记下它。 */
+/** 從牆上播放了這一項（或回來時正在播放的換成了同一層裡的另一首）：記下它。 */
 export const armBravaisPlayingCard = (layerKey: string, entryKey: string) => {
     try {
         storage()?.setItem(BRAVAIS_PLAYING_CARD_STORAGE_KEY, JSON.stringify({ layerKey, entryKey }));
     } catch {
-        // 配额满了或被禁用：回来时不展开而已。
+        // 配額滿了或被停用：回來時不展開而已。
     }
 };
 
-/** 用户自己收起了那张卡、或展开了别的歌：不再保持。 */
+/** 使用者自己收起了那張卡、或展開了別的歌：不再保持。 */
 export const disarmBravaisPlayingCard = () => {
     try {
         storage()?.removeItem(BRAVAIS_PLAYING_CARD_STORAGE_KEY);

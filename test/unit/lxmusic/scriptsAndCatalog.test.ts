@@ -9,12 +9,12 @@ import {
 import { buildMusicInfo, pickLxQuality } from '../../../sources/lxmusic/main/musicInfo';
 
 // test/unit/lxmusic/scriptsAndCatalog.test.ts
-// 洛雪音源不联网的两块：脚本的静态处理与脚本库（scripts.ts），曲库的 id、归一化与各家的请求地址（catalog.ts，
-// 请求换成假应答；应答的形状照 PR #1177 里实测记下的字段拼，证明的是归一化，不是真实接口）。
+// 洛雪音源不聯網的兩塊：指令碼的靜態處理與指令碼庫（scripts.ts），曲庫的 id、歸一化與各家的請求地址（catalog.ts，
+// 請求換成假應答；應答的形狀照 PR #1177 裡實測記下的欄位拼，證明的是歸一化，不是真實介面）。
 
 const SCRIPT = `/**
- * @name 测试源
- * @description 给单测用的
+ * @name 測試源
+ * @description 給單測用的
  * @version 1.2.3
  * @author someone
  * @homepage https://example.com
@@ -26,10 +26,10 @@ send(EVENT_NAMES.inited, { sources: {} });`;
 describe('LX script files', () => {
     it('reads the header comment, and falls back to the file name', () => {
         expect(parseLxHeader(SCRIPT, 'file')).toEqual({
-            name: '测试源', description: '给单测用的', version: '1.2.3', author: 'someone', homepage: 'https://example.com',
+            name: '測試源', description: '給單測用的', version: '1.2.3', author: 'someone', homepage: 'https://example.com',
         });
         expect(parseLxHeader('const a = "@name not in a comment";', 'my-source')).toEqual({ name: 'my-source' });
-        expect(parseLxHeader(`/* @name ${'长'.repeat(100)} */`, 'x').name).toHaveLength(48);
+        expect(parseLxHeader(`/* @name ${'長'.repeat(100)} */`, 'x').name).toHaveLength(48);
     });
 
     it('unwraps a script distributed as JSON', () => {

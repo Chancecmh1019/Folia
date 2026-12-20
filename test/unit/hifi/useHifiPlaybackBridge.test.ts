@@ -15,10 +15,10 @@ import type {
 import type { HifiApi } from '@/services/hifi/hifiEngine';
 
 // test/unit/hifi/useHifiPlaybackBridge.test.ts
-// HiFi 播放桥挂在真的 hifiPlayback 服务上，主进程换成假的 window.electron.hifi：配置和循环的下发、载入就绪后的自动播放
-// （等歌词、恢复成暂停）、引擎状态写回播放 store、放完换歌（同一首又放起来再放完时照样换）和队尾放开设备、失败时只提示一次并
-// 回到 Web 引擎、熔断只提示一次，以及给传输控制用的跳转。后半是回落和关掉 HiFi 时带着位置和播放状态挪到 Web 引擎（之后开始的
-// 播放没放成就放弃了时照样挪）、手动开播用掉意图、载入落定时补发 loop-file、队尾停下后跳转再播放，以及停着的恢复延后载入。
+// HiFi 播放橋掛在真的 hifiPlayback 服務上，主程序換成假的 window.electron.hifi：配置和迴圈的下發、載入就緒後的自動播放
+// （等歌詞、恢復成暫停）、引擎狀態寫回播放 store、放完換歌（同一首又放起來再放完時照樣換）和隊尾放開裝置、失敗時只提示一次並
+// 回到 Web 引擎、熔斷只提示一次，以及給傳輸控制用的跳轉。後半是回落和關掉 HiFi 時帶著位置和播放狀態挪到 Web 引擎（之後開始的
+// 播放沒放成就放棄了時照樣挪）、手動開播用掉意圖、載入落定時補發 loop-file、隊尾停下後跳轉再播放，以及停著的恢復延後載入。
 
 vi.hoisted(() => {
     const values = new Map<string, string>();
@@ -51,7 +51,7 @@ const { useHifiSettingsStore } = await import('@/stores/useHifiSettingsStore');
 const { useStatusMessageStore } = await import('@/stores/useStatusMessageStore');
 const { currentTime } = await import('@/stores/motionSignals');
 
-// 主进程的状态 seq 在整个文件里只增不减：引擎单例记得见过的最大 seq。
+// 主程序的狀態 seq 在整個檔案裡只增不減：引擎單例記得見過的最大 seq。
 let seq = 100;
 const nextSeq = () => {
     seq += 1;
@@ -113,7 +113,7 @@ const okLoad = async (request: HifiLoadRequest): Promise<HifiLoadResult> => ({
     }),
 });
 
-// 整个文件一份假接口：installHifiPlayback 只装一次，订阅的回调就是第一次挂载时交来的这些。
+// 整個檔案一份假介面：installHifiPlayback 只裝一次，訂閱的回撥就是第一次掛載時交來的這些。
 const api = {
     getRuntimeStatus: vi.fn<HifiApi['getRuntimeStatus']>(async () => runtimeStatus),
     detectRuntime: vi.fn(async () => runtimeStatus),
@@ -176,7 +176,7 @@ const mount = (overrides: Partial<BridgeParams> = {}) => {
 
 type BeginOptions = Partial<Omit<Parameters<typeof beginHifiTrack>[0], 'song' | 'source'>>;
 
-/** 像 onPlayLocalSong 那样起播一首：歌设成当前，然后 beginHifiTrack 暂停着载入。 */
+/** 像 onPlayLocalSong 那樣起播一首：歌設成當前，然後 beginHifiTrack 暫停著載入。 */
 const startTrack = async (options: BeginOptions = {}) => {
     usePlaybackStore.setState({ currentSong: song });
     await act(async () => {

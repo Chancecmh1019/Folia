@@ -12,7 +12,7 @@ const VisualizerSonnet = React.lazy(() => import('./VisualizerSonnet'));
 const SONNET_TUNABLE = { min: 0, max: 3, identity: 1 } as const;
 
 // src/components/visualizer/sonnet/entry.tsx
-// Registers 商籁, the deterministic Japanese MG lyric-PV director.
+// Registers 商籟, the deterministic Japanese MG lyric-PV director.
 const OUTER_FRAME_MODES: SonnetOuterFrameMode[] = ['none', 'frame', 'full'];
 const OUTER_FRAME_LABEL_KEYS: Record<SonnetOuterFrameMode, string> = {
     none: 'options.sonnetOuterFrameNone',
@@ -27,7 +27,7 @@ export default defineVisualizer({
     labelFallback: '商籟',
     previewSeed: 'sonnet',
     previewStartOffset: 0,
-    // 商籁：海报式边框与角标
+    // 商籟：海報式邊框與角標
     glyph: (
         <>
             <path d="M4 7V4.5h2.5M17.5 4.5H20V7M20 17v2.5h-2.5M6.5 19.5H4V17" />
@@ -37,10 +37,10 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Sonnet',
         description: 'Switch to Sonnet visualizer',
-        keywords: ['sonnet', '商籁', '文字 pv', 'mg pv', 'vocaloid'],
+        keywords: ['sonnet', '商籟', '文字 pv', 'mg pv', 'vocaloid'],
     },
     usesWordSegmentation: true,
-    // 智能动感模式: beat_this' beats drive the camera, tear and glow (sonnetBeatFx.ts).
+    // 智慧動感模式: beat_this' beats drive the camera, tear and glow (sonnetBeatFx.ts).
     beatEffects: [{
         id: BEAT_EFFECT_IDS.sonnetLensTear,
         nameKey: 'options.beatEffect_sonnetLensTear',

@@ -26,8 +26,8 @@ import { usePlaybackStore } from '@/stores/usePlaybackStore';
 import { PlayerState } from '@/types';
 
 // test/unit/recommendationPreferences/recommendationPreferencesEntries.test.ts
-// 私人 FM 页签、网格的每日推荐控制列和 Bravais 信息条的每日推荐区块上的「偏好设置」：平台声明了那一处、已经登录才出现，
-// 点了打开命令面板里的偏好面板；没声明时一切照旧（网易云的「默认推荐 / 风格推荐」还在）。
+// 私人 FM 頁籤、網格的每日推薦控制列和 Bravais 資訊條的每日推薦區塊上的「偏好設定」：平臺聲明瞭那一處、已經登入才出現，
+// 點了開啟命令面板裡的偏好面板；沒宣告時一切照舊（網易雲的「預設推薦 / 風格推薦」還在）。
 
 const providerId = 'preferences-entries-test';
 let root: Root | null = null;

@@ -7,16 +7,16 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/settings/importExport.surface.tsx
-// 设置 · 存储与备份里的「备份与导入」。
+// 設定 · 儲存與備份裡的「備份與匯入」。
 //
-// 单独一个文件而不是并进 PonderAppearanceSettingsSurfaces：那三组都是「一卡几行开关」，
-// 而这一组的主体是一块文本框加一排按钮，再加一个整屏的逐项确认框 —— 共用不了那边的小件，
-// 挤进去只会让那个文件里多出一组谁也用不上的形状。
+// 單獨一個檔案而不是並進 PonderAppearanceSettingsSurfaces：那三組都是「一卡幾行開關」，
+// 而這一組的主體是一塊文本框加一排按鈕，再加一個整屏的逐項確認框 —— 共用不了那邊的小件，
+// 擠進去只會讓那個檔案裡多出一組誰也用不上的形狀。
 
 /**
- * 确认框里的一行改动：左边一颗勾选，中间是字段名，右边是「原值 → 新值」。
+ * 確認框裡的一行改動：左邊一顆勾選，中間是欄位名，右邊是「原值 → 新值」。
  *
- * `derived` 那种没有勾选框 —— 它是你没挑、但会被连带改掉的那些，勾不掉才是重点。
+ * `derived` 那種沒有勾選框 —— 它是您沒挑、但會被連帶改掉的那些，勾不掉才是重點。
  */
 const ChangeRow: React.FC<{
     line: string;
@@ -47,10 +47,10 @@ const ChangeRow: React.FC<{
 );
 
 /**
- * 备份与导入。
+ * 備份與匯入。
  *
- * 结果层是这一组的重点：按下导入不会照单全收，先弹一个逐项对照框，按组列出
- * 「原值 → 新值」可以逐条勾；底下还有一截是你没勾、却会被连带改掉的那些。
+ * 結果層是這一組的重點：按下匯入不會照單全收，先彈一個逐項對照框，按組列出
+ * 「原值 → 新值」可以逐條勾；底下還有一截是您沒勾、卻會被連帶改掉的那些。
  */
 const PonderImportExportSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-import-export-structure>
@@ -62,7 +62,7 @@ const PonderImportExportSurface: React.FC<SurfaceProps> = ({ accent, line, outli
                 <span className="h-1 w-[58%] rounded-full opacity-45" style={{ backgroundColor: line }} />
             </div>
 
-            {/* 导出前先选带哪个主题：AI 的、自定义的、或者一个都不带。 */}
+            {/* 匯出前先選帶哪個主題：AI 的、自定義的、或者一個都不帶。 */}
             <div data-ponder-import-theme-chips className="flex items-center gap-[3%]" style={relativeRectStyle(G.themeChips)}>
                 {[0, 1, 2].map(index => (
                     <span
@@ -80,7 +80,7 @@ const PonderImportExportSurface: React.FC<SurfaceProps> = ({ accent, line, outli
                 ))}
             </div>
 
-            {/* 粘贴别人那串短码的地方，也是导出后短码出现的地方。 */}
+            {/* 貼上別人那串短碼的地方，也是匯出後短碼出現的地方。 */}
             <div
                 data-ponder-import-textarea
                 className="flex flex-col justify-start gap-[10%] rounded-lg border p-[3%]"
@@ -103,7 +103,7 @@ const PonderImportExportSurface: React.FC<SurfaceProps> = ({ accent, line, outli
                     </span>
                 ))}
             </div>
-            {/* 导入单独摆在右端：这一排里只有它会改动本机的设置。 */}
+            {/* 匯入單獨擺在右端：這一排裡只有它會改動本機的設定。 */}
             <span
                 data-ponder-import-button
                 className="flex items-center justify-center gap-[8%] rounded-lg border"
@@ -114,13 +114,13 @@ const PonderImportExportSurface: React.FC<SurfaceProps> = ({ accent, line, outli
             </span>
         </PonderSurfaceBase>
 
-        {/* 按下导入先弹这个：按组摊开的逐项对照，勾哪条才改哪条。 */}
+        {/* 按下匯入先彈這個：按組攤開的逐項對照，勾哪條才改哪條。 */}
         <PonderSurfaceStateLayer state="import-plan" registerStateNode={registerStateNode} replaces>
-            {/* 分组和衍生那两块的几何是「相对 dialog」的，所以它们必须画在这个框**里面** ——
-                摆到外面去，百分比就按整块面板算，内容会从对话框两侧长出去。 */}
+            {/* 分組和衍生那兩塊的幾何是「相對 dialog」的，所以它們必須畫在這個框**裡面** ——
+                擺到外面去，百分比就按整塊面板算，內容會從對話方塊兩側長出去。 */}
             <div
                 data-ponder-import-dialog
-                /* 描边走 inset box-shadow：1px 的 border 会把里面按百分比定位的两块各挪掉 1px。 */
+                /* 描邊走 inset box-shadow：1px 的 border 會把裡面按百分比定位的兩塊各挪掉 1px。 */
                 className="rounded-2xl"
                 style={{ ...relativeRectStyle(G.dialog), boxShadow: `inset 0 0 0 1px ${outline}`, backgroundColor: 'rgba(0,0,0,0.45)' }}
             >
@@ -133,7 +133,7 @@ const PonderImportExportSurface: React.FC<SurfaceProps> = ({ accent, line, outli
                         </span>
                     ))}
                 </div>
-                {/* 衍生改动：配置里根本没提、却会被连带改掉的那些，所以总是摊开、也勾不掉。 */}
+                {/* 衍生改動：配置里根本沒提、卻會被連帶改掉的那些，所以總是攤開、也勾不掉。 */}
                 <div
                     data-ponder-import-derived-block
                     className="flex flex-col justify-evenly rounded-lg border px-[4%]"

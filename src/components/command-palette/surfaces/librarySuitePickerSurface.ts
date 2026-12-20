@@ -2,14 +2,14 @@ import type { CommandPaletteCommand, CommandPaletteContext, CommandPaletteMatch 
 import type { CommandPaletteSurface } from './types';
 
 // src/components/command-palette/surfaces/librarySuitePickerSurface.ts
-// 资料库界面（Library UI suite）的 picker：输入框筛选，方向键移动，Enter 或点击切换。选项与「当前」都来自
-// settings 命名空间（registry 里可用的 suite、实际生效的那套），这里不 import registry，命令注册表保持纯 TS。
+// 資料庫介面（Library UI suite）的 picker：輸入框篩選，方向鍵移動，Enter 或點選切換。選項與「當前」都來自
+// settings 名稱空間（registry 裡可用的 suite、實際生效的那套），這裡不 import registry，命令登入檔保持純 TS。
 
 const PICK_ID_PREFIX = 'library-suite-pick-';
 
 const normalize = (value: string) => value.trim().toLowerCase().replace(/\s+/g, ' ');
 
-/** 行的 suite id（从命令 id 读回，视图用它标记当前项）。 */
+/** 行的 suite id（從命令 id 讀回，檢視用它標記當前項）。 */
 export const readLibrarySuitePick = (commandId: string): string => (
     commandId.startsWith(PICK_ID_PREFIX) ? commandId.slice(PICK_ID_PREFIX.length) : ''
 );
@@ -18,7 +18,7 @@ const toCommand = (option: { id: string; label: string }, isActive: boolean, t: 
     id: `${PICK_ID_PREFIX}${option.id}`,
     group: 'settings',
     title: option.label,
-    // 名字来自 suite 清单的 labelKey，不是 commandPalette.commands.<id>。
+    // 名字來自 suite 清單的 labelKey，不是 commandPalette.commands.<id>。
     textSource: 'runtime',
     description: isActive
         ? t('commandPalette.librarySuitePicker.active', 'In use')
@@ -30,7 +30,7 @@ const toCommand = (option: { id: string; label: string }, isActive: boolean, t: 
     },
 });
 
-/** 按名字或 id 里命中的位置排序；空查询保持 registry 顺序（默认 suite 在最前）。 */
+/** 按名字或 id 裡命中的位置排序；空查詢保持 registry 順序（預設 suite 在最前）。 */
 const buildLibrarySuiteMatches = (context: CommandPaletteContext, query: string): CommandPaletteMatch[] => {
     const normalizedQuery = normalize(query);
     const active = context.settings.activeLibrarySuite();

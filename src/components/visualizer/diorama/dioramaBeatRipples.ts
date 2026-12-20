@@ -2,13 +2,13 @@ import { DIORAMA_PARTICLE_AUDIO_SCALE_MAX } from './cameraPath';
 import { resolveBeatFxAccentGain, type BeatFxEvent } from '../../../services/beatFx/clock';
 
 // src/components/visualizer/diorama/dioramaBeatRipples.ts
-// Diorama's share of 智能动感模式: once the playing track's beats are in (beatFxLive's
+// Diorama's share of 智慧動感模式: once the playing track's beats are in (beatFxLive's
 // `isBeatFxReady`), beat_this' beats take over from the bass and mid band onsets as what spawns the
 // particle ripples, and the beat envelopes drive the whole-body breath. Treble stays on its band
 // onset - hi-hats are not beats - and the band trackers keep stepping underneath, so a track that has
 // no beats falls back onto trackers that are already settled on it.
 //
-//   every beat      -> one mid-scale ripple   (RIPPLE_BANDS[1]), strength x 轻拍
+//   every beat      -> one mid-scale ripple   (RIPPLE_BANDS[1]), strength x 輕拍
 //   every downbeat  -> one bass-scale ripple  (RIPPLE_BANDS[0]), strength x 重拍, instead of the mid one
 //   breath          <- beat and downbeat envelopes (already scaled by the clock)
 //   lyric hop       <- the same envelopes: the word being sung jumps up on each beat, higher on
@@ -24,8 +24,8 @@ import { resolveBeatFxAccentGain, type BeatFxEvent } from '../../../services/bea
 
 /**
  * Ripple strength a beat hands spawnRipple at strength 1, where a band onset hands its transient
- * (~0.3..1). Well past it on purpose: 智能动感模式 is the exaggerated reading, and at 0.9 / 1 the
- * beat ripples moved the particles no more than the band onsets they replace (镜台 read as too
+ * (~0.3..1). Well past it on purpose: 智慧動感模式 is the exaggerated reading, and at 0.9 / 1 the
+ * beat ripples moved the particles no more than the band onsets they replace (鏡臺 read as too
  * restrained). Only the beat path uses these, so with the mode off nothing changes.
  */
 export const DIORAMA_BEAT_RIPPLE_STRENGTH = 1.6;

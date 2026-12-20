@@ -36,7 +36,7 @@ import { onlineMutationFailureText } from '../../services/onlineMusic/failure/on
 // question about the song, not about the panel, and a command bound to a global shortcut has to be
 // able to ask it from anywhere. The star button in the panel now only requests it.
 //
-// Two panes (Folia 聚合歌单规格 §7): **Folia** — "Liked songs" first, then Folia's own playlists, "new playlist" at
+// Two panes (Folia 聚合歌單規格 §7): **Folia** — "Liked songs" first, then Folia's own playlists, "new playlist" at
 // the bottom; it takes songs of any source, several sources at once too — and **the source the songs come from**
 // (titled with its name): the platform's heart and playlists, or Navidrome's star and playlists, as before.
 // Only the Folia pane shows for local songs (local playlists are Folia's now), for a source with no account
@@ -55,13 +55,13 @@ type AddToPlaylistHostProps = {
     onCreateOnlinePlaylistWithSongs: (name: string, songs: SongResult[]) => Promise<void>;
     onAddSongsToNavidromePlaylist: (playlistId: string, songs: SongResult[]) => Promise<void>;
     onCreateNavidromePlaylistWithSongs: (name: string, songs: SongResult[]) => Promise<void>;
-    /** 这首歌在不在 Folia 的「我喜欢的音乐」里，和播放页红心同一份判断（重复导入的本地歌按 canonical 的那条算）。 */
+    /** 這首歌在不在 Folia 的「我喜歡的音樂」裡，和播放頁紅心同一份判斷（重複匯入的本地歌按 canonical 的那條算）。 */
     isFoliaSongLiked: (song: SongResult | null) => boolean;
 };
 
 type PlaylistEntry = PlaylistSelectionDialogItem;
 
-/** 选择器里「我喜欢」那一行的 id（在线歌的红心、Navidrome 的星标；不会和平台的歌单 id 撞上）。 */
+/** 選擇器裡「我喜歡」那一行的 id（線上歌的紅心、Navidrome 的星標；不會和平臺的歌單 id 撞上）。 */
 const LIKED_ENTRY_ID = '__folia-liked__';
 
 const navidromeIdOf = (song: SongResult) => resolveNavidromePlaybackCarrier(song as UnifiedSong)?.navidromeData?.id;
@@ -75,7 +75,7 @@ const describeSong = (song: SongResult | null, hasOnlinePlaylists: boolean) => {
     const isOnline = playbackSourceRef?.kind === 'online';
     const canAddOnlineSong = Boolean(song && isOnline && omni.canAddSongToPlaylist(song));
     const canCreateOnline = Boolean(song && isOnline && omni.canCreatePlaylistForSong(song));
-    // 「我喜欢」是选择器里单独的一行（走平台的红心，不是往歌单里加）：有的平台的喜欢列表根本不是歌单。
+    // 「我喜歡」是選擇器裡單獨的一行（走平臺的紅心，不是往歌單里加）：有的平臺的喜歡列表根本不是歌單。
     const canLike = Boolean(song && isOnline && omni.canLikeSong(song));
     return {
         isNavidrome, isLocal, isOnline, canAddOnlineSong, canCreateOnline, canLike,
@@ -138,7 +138,7 @@ export const AddToPlaylistHost: React.FC<AddToPlaylistHostProps> = ({
     // the picker is about, not for the one playing — a scratchpad group is often of another platform.
     // The accounts are read so that a refreshed or signed-out account's list shows here.
     const accounts = useOnlineProviderAccountStore(state => state.accounts);
-    // 喜欢列表由「我喜欢」那一行代表（红心），不在歌单里再出现一次。
+    // 喜歡列表由「我喜歡」那一行代表（紅心），不在歌單裡再出現一次。
     const songPlaylists = useMemo(
         () => (currentSong ? omni.getPlaylistsForSong(currentSong).filter(playlist => !(playlist.isLiked && omni.canLikeSong(currentSong))) : []),
         // eslint-disable-next-line react-hooks/exhaustive-deps -- accounts is what getPlaylistsForSong reads
@@ -194,8 +194,8 @@ export const AddToPlaylistHost: React.FC<AddToPlaylistHostProps> = ({
         const trackCount = (count: number) => `${count} ${t('playlist.tracks')}`;
 
         if (inFolia) {
-            // Folia 的「我喜欢的音乐」就是收藏歌单本身（isFavorite）：画成红心那一行，排在最前；其后是聚合歌单。
-            // 「已喜欢」和播放页的红心同一个口径：正在放的是重复导入的副本时，歌单里留的是 canonical 的那条。
+            // Folia 的「我喜歡的音樂」就是收藏歌單本身（isFavorite）：畫成紅心那一行，排在最前；其後是聚合歌單。
+            // 「已喜歡」和播放頁的紅心同一個口徑：正在放的是重複匯入的副本時，歌單裡留的是 canonical 的那條。
             const allInFavorites = targetSongs.length > 0 && targetSongs.every(isFoliaSongLiked);
             const favorites = foliaPlaylists.filter(playlist => playlist.isFavorite);
             const others = foliaPlaylists.filter(playlist => !playlist.isFavorite);
@@ -225,7 +225,7 @@ export const AddToPlaylistHost: React.FC<AddToPlaylistHostProps> = ({
         }
 
         if (isNavidrome) {
-            // Navidrome 的「我喜欢」是星标（与播放页的红心同一个星标集合）。
+            // Navidrome 的「我喜歡」是星標（與播放頁的紅心同一個星標集合）。
             const ids = targetSongs.map(navidromeIdOf);
             const allStarred = ids.length > 0 && ids.every(id => Boolean(id) && starredNavidromeSongIds.has(id!));
             return [likedRow(allStarred), ...navidromePlaylists];
@@ -234,7 +234,7 @@ export const AddToPlaylistHost: React.FC<AddToPlaylistHostProps> = ({
         return [];
     }, [canLike, foliaPlaylists, inFolia, isFoliaSongLiked, isOnline, isNavidrome, lastFoliaPlaylistId, navidromePlaylists, songPlaylists, starredNavidromeSongIds, t, targetSongs]);
 
-    // 对话框顶上的「要放进去的歌」：一首写歌名与歌手 · 来源，一组写首数、前几首的名字与来源，封面最多叠三张。
+    // 對話方塊頂上的「要放進去的歌」：一首寫歌名與歌手 · 來源，一組寫首數、前幾首的名字與來源，封面最多疊三張。
     const subject = useMemo<PlaylistSelectionSubject | undefined>(() => {
         if (!currentSong) return undefined;
         const source = isMultiSource ? '' : isLocal ? t('scratchpad.sourceLocal') : isNavidrome ? t('navidrome.title') : onlineProviderLabel;
@@ -272,12 +272,12 @@ export const AddToPlaylistHost: React.FC<AddToPlaylistHostProps> = ({
         { id: 'source', label: isNavidrome ? t('navidrome.title') : onlineProviderLabel },
     ] : undefined), [isNavidrome, onlineProviderLabel, showSourcePane, t]);
 
-    // 放进 Folia 歌单之后的提示：加了几首、几首已在里面；速记簿交来的那一批带一个「清空速记簿」按钮
-    // （保存是复制，速记簿不动；规格 §10）。
+    // 放進 Folia 歌單之後的提示：加了幾首、幾首已在裡面；速記簿交來的那一批帶一個「清空速記簿」按鈕
+    // （儲存是複製，速記簿不動；規格 §10）。
     const reportFoliaResult = (playlist: FoliaPlaylistSummary, result: Parameters<typeof describeFoliaAddResult>[0]) => {
         rememberLastFoliaPlaylistId(playlist.id);
         const message = describeFoliaAddResult(result, playlist.isFavorite ? t('localMusic.favoritePlaylist') : playlist.name, t);
-        // 按下去清的是整本：只在交来的这一批就是整本、而且没有一首没收进去时才给（存一行、一组、选中的几首不给）。
+        // 按下去清的是整本：只在交來的這一批就是整本、而且沒有一首沒收進去時才給（存一行、一組、選中的幾首不給）。
         const batchKeys = new Set(targetSongs.map(foliaPlaylistEntryKeyOf));
         const notebook = useScratchpadStore.getState().entries;
         const offerClear = origin === 'scratchpad' && message.type !== 'error' && result.rejected === 0
@@ -286,7 +286,7 @@ export const AddToPlaylistHost: React.FC<AddToPlaylistHostProps> = ({
             ...message,
             ...(offerClear ? {
                 actionLabel: t('foliaPlaylist.clearScratchpad'),
-                // 按完提示就收起：留着的话按钮还在，像是没清掉。
+                // 按完提示就收起：留著的話按鈕還在，像是沒清掉。
                 onAction: () => {
                     useScratchpadStore.getState().clear();
                     dismissStatusMessage(toast);
@@ -304,7 +304,7 @@ export const AddToPlaylistHost: React.FC<AddToPlaylistHostProps> = ({
         setStatusMessage({ type: 'error', text: onlineMutationFailureText(error, text, t) });
     };
 
-    // 星标这几首 Navidrome 歌，并写进播放页红心读的那个星标集合。
+    // 星標這幾首 Navidrome 歌，並寫進播放頁紅心讀的那個星標集合。
     const starNavidromeSongs = async (songs: SongResult[]) => {
         const { getNavidromeConfig, navidromeApi } = await import('../../services/navidromeService');
         const config = getNavidromeConfig();
@@ -337,7 +337,7 @@ export const AddToPlaylistHost: React.FC<AddToPlaylistHostProps> = ({
                     const isLikedRow = String(playlistId) === LIKED_ENTRY_ID;
                     try {
                         if (!currentSong) throw new Error('Selected playlist is unavailable');
-                        // 用了哪一栏就记哪一栏（只有一栏可选时不改记着的）。
+                        // 用了哪一欄就記哪一欄（只有一欄可選時不改記著的）。
                         if (showSourcePane) rememberAddToPlaylistPane(activePane);
                         if (inFolia) {
                             const { playlist, result } = await addPickedSongsToFoliaPlaylist(String(playlistId), targetSongs);
@@ -347,8 +347,8 @@ export const AddToPlaylistHost: React.FC<AddToPlaylistHostProps> = ({
                         }
 
                         if (isOnline && isLikedRow) {
-                            // 红心：一首一首按平台的喜欢接口来（已经喜欢的再按一次「喜欢」不会取消）。
-                            // 不能喜欢的条目（比如视频，方案 §4.4 的 itemTraits）跳过，不让它挡住后面的歌。
+                            // 紅心：一首一首按平臺的喜歡介面來（已經喜歡的再按一次「喜歡」不會取消）。
+                            // 不能喜歡的條目（比如影片，方案 §4.4 的 itemTraits）跳過，不讓它擋住後面的歌。
                             for (const song of targetSongs) {
                                 if (omni.canLikeSong(song)) await omni.likeSong(song, true);
                             }

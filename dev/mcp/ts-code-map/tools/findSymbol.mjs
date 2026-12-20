@@ -37,8 +37,8 @@ export default {
 
         if (rows.length === 0) return `没有匹配 "${query}" 的符号。`;
 
-        // workspace/symbol 不带声明行文本，kind 又很粗糙（const 箭头函数报成 var）。
-        // 只为要显示的这几十行读一次源文件，按文件缓存，代价可以忽略。
+        // workspace/symbol 不帶宣告行文本，kind 又很粗糙（const 箭頭函式報成 var）。
+        // 只為要顯示的這幾十行讀一次原始檔，按檔案快取，代價可以忽略。
         const fileCache = new Map();
         const declLine = (rel, lspLine) => {
             if (!fileCache.has(rel)) {

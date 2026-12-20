@@ -1,6 +1,6 @@
 import type { PlaybackRepresentation } from '../../types/playbackRecovery';
 
-// Web 播放通路只报告当前源实际使用的转码副本，不把预热或以前播放留下的记录算进来。
+// Web 播放通路只報告當前源實際使用的轉碼副本，不把預熱或以前播放留下的記錄算進來。
 
 export const webAudioSignal = (source: string | null, representation: PlaybackRepresentation | null) => {
     const active = Boolean(source);

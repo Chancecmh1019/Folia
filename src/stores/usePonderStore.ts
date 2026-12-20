@@ -4,11 +4,11 @@ import { isPonderHintVisibility, type PonderHintVisibility, type PonderTargetId 
 import { parsePonderSeen, serializePonderSeen, withPonderSeen } from '../utils/ponder/ponderSeenRecord';
 
 // src/stores/usePonderStore.ts
-// 「思索」教程的会话状态与设置。
+// 「思索」教程的會話狀態與設定。
 //
-// 这里只放离散事实：哪个目标正被悬停、有没有正在进行的教程、停在第几个场景、暂停没有。
-// 光标坐标、擦除进度、时间线播放进度都不在这里 —— 它们是每帧值，分别住在 motionSignals
-// 的 MotionValue、WAAPI 动画和 anime 的 timeline 里，一个都不许经过 React state。
+// 這裡只放離散事實：哪個目標正被懸停、有沒有正在進行的教程、停在第幾個場景、暫停沒有。
+// 游標座標、擦除進度、時間線播放進度都不在這裡 —— 它們是每幀值，分別住在 motionSignals
+// 的 MotionValue、WAAPI 動畫和 anime 的 timeline 裡，一個都不許經過 React state。
 
 const PONDER_HINT_VISIBILITY_STORAGE_KEY = 'ponder_hint_visibility';
 const PONDER_SEEN_STORAGE_KEY = 'folia_ponder_seen';
@@ -18,8 +18,8 @@ const readStoredVisibility = (): PonderHintVisibility => {
         const saved = getStoredString(PONDER_HINT_VISIBILITY_STORAGE_KEY, 'unseen');
         return isPonderHintVisibility(saved) ? saved : 'unseen';
     } catch {
-        // getStoredString 只挡 SSR，不挡隐私模式下 getItem 直接抛。
-        // 这里必须自己兜住：读设置失败不该让整个 store 模块导入失败。
+        // getStoredString 只擋 SSR，不擋隱私模式下 getItem 直接拋。
+        // 這裡必須自己兜住：讀設定失敗不該讓整個 store 模組匯入失敗。
         return 'unseen';
     }
 };
@@ -31,28 +31,28 @@ const readStoredSeen = (): Set<string> => {
     try {
         return parsePonderSeen(localStorage.getItem(PONDER_SEEN_STORAGE_KEY));
     } catch {
-        // 隐私模式等读不到的情况：当作没看过，宁可多提示也不要让功能整个消失。
+        // 隱私模式等讀不到的情況：當作沒看過，寧可多提示也不要讓功能整個消失。
         return new Set();
     }
 };
 
-/** 正在进行的一次思索。null 表示没有教程在开。 */
+/** 正在進行的一次思索。null 表示沒有教程在開。 */
 type PonderSession = { targetId: PonderTargetId; sceneIndex: number };
 
 type PonderState = {
-    /** 悬停满 600ms 之后才会被置上，不是每次 pointermove 都写。 */
+    /** 懸停滿 600ms 之後才會被置上，不是每次 pointermove 都寫。 */
     hoveredTargetId: PonderTargetId | null;
     session: PonderSession | null;
     isPaused: boolean;
     seenTargetIds: ReadonlySet<string>;
     ponderHintVisibility: PonderHintVisibility;
-    /** 思索导航页开着没有。帮助页那颗按钮开的就是它。 */
+    /** 思索導航頁開著沒有。幫助頁那顆按鈕開的就是它。 */
     isNavigationOpen: boolean;
 
     setHoveredTargetId: (targetId: PonderTargetId | null) => void;
     openPonder: (targetId: PonderTargetId, sceneIndex?: number) => void;
     closePonder: () => void;
-    /** 在当前目标的场景之间循环切换；sceneCount 由调用方从注册表取。 */
+    /** 在當前目標的場景之間迴圈切換；sceneCount 由呼叫方從登入檔取。 */
     stepScene: (direction: -1 | 1, sceneCount: number) => void;
     setPaused: (paused: boolean) => void;
     markPonderSeen: (targetId: PonderTargetId) => void;
@@ -103,7 +103,7 @@ export const usePonderStore = create<PonderState>((set, get) => ({
         try {
             localStorage.setItem(PONDER_SEEN_STORAGE_KEY, serializePonderSeen(next));
         } catch {
-            // 写不进去就只在本次会话生效，不影响教程本身能看。
+            // 寫不進去就只在本次會話生效，不影響教程本身能看。
         }
     },
 
@@ -112,7 +112,7 @@ export const usePonderStore = create<PonderState>((set, get) => ({
         try {
             localStorage.setItem(PONDER_HINT_VISIBILITY_STORAGE_KEY, visibility);
         } catch {
-            // 同上：设置不落盘也不该让当前会话失效。
+            // 同上：設定不落盤也不該讓當前會話失效。
         }
     },
 
@@ -121,7 +121,7 @@ export const usePonderStore = create<PonderState>((set, get) => ({
     closeNavigation: () => set({ isNavigationOpen: false }),
 }));
 
-/** 设置面板与命令面板共用的一次性订阅。 */
+/** 設定面板與命令面板共用的一次性訂閱。 */
 export const selectPonderSettingsSnapshot = (state: PonderState) => ({
     ponderHintVisibility: state.ponderHintVisibility,
     setPonderHintVisibility: state.setPonderHintVisibility,

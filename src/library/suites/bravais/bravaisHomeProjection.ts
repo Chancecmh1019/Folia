@@ -22,19 +22,19 @@ import type { BravaisDirectoryRow } from './bravaisHomeModels';
 import { homeCardItemKey, projectHomeCardItem, type HomeCardLabels } from './bravaisProjection';
 
 // src/library/suites/bravais/bravaisHomeProjection.ts
-// 首页的纯投影（设计稿 §10.5、§5「目录树 = GridMap 的批量模式」）：
-// - 首页卡片 → 目录条目（与 GridMap、TUI 同一个映射）→ 墙上的磁贴，带上眼睛按钮、管理隐藏视图里的已隐藏、
-//   批量模式里的选中 / 未选中（灰度 + 半透明）；
-// - 墙的模式与过滤身份：批量模式与「只看隐藏」怕重复，退化为以缝为中心的有限拼贴；浏览与「管理隐藏」平常是无限拼贴，
-//   设置「首页只用有限墙」（useLibraryWallLookStore 的 homeFinite）开着时也是有限拼贴；
-//   过滤身份（wall.filterKey）里带上二级切换的 section，所以切本地四行、进出管理隐藏 / 批量都从缝的两侧边缘整面翻；
-// - 目录树面板的行：core 的 resolveDirectoryRows 排树，三态与「仅本层」沿用 resolveDirectoryNodeSelection /
-//   resolveNextDirectoryNodeSelectionTarget（与 GridMap 的批量面板同一套）；
-// - F6 切页签：跳过不可用的页签，绕回。
-// - 特殊集合（core 的 resolveLibraryHomeSpecial）：磁贴带 special（类型标签换样式）；缝里的直达入口（projectHomeShortcuts）
-//   只列此刻真有的那几张——数据里有、没被隐藏——按固定先后排。
+// 首頁的純投影（設計稿 §10.5、§5「目錄樹 = GridMap 的批次模式」）：
+// - 首頁卡片 → 目錄條目（與 GridMap、TUI 同一個對映）→ 牆上的磁貼，帶上眼睛按鈕、管理隱藏視圖裡的已隱藏、
+//   批次模式裡的選中 / 未選中（灰度 + 半透明）；
+// - 牆的模式與過濾身份：批次模式與「只看隱藏」怕重複，退化為以縫為中心的有限拼貼；瀏覽與「管理隱藏」平常是無限拼貼，
+//   設定「首頁只用有限牆」（useLibraryWallLookStore 的 homeFinite）開著時也是有限拼貼；
+//   過濾身份（wall.filterKey）裡帶上二級切換的 section，所以切本地四行、進出管理隱藏 / 批次都從縫的兩側邊緣整面翻；
+// - 目錄樹面板的行：core 的 resolveDirectoryRows 排樹，三態與「僅本層」沿用 resolveDirectoryNodeSelection /
+//   resolveNextDirectoryNodeSelectionTarget（與 GridMap 的批次面板同一套）；
+// - F6 切頁籤：跳過不可用的頁籤，繞回。
+// - 特殊集合（core 的 resolveLibraryHomeSpecial）：磁貼帶 special（型別標籤換樣式）；縫裡的直達入口（projectHomeShortcuts）
+//   只列此刻真有的那幾張——資料裡有、沒被隱藏——按固定先後排。
 
-/** 首页的一个目录条目：带着原卡片与它在墙上的条目 key。 */
+/** 首頁的一個目錄條目：帶著原卡片與它在牆上的條目 key。 */
 export type BravaisHomeEntry = LibraryDirectoryItem & { card: LibraryHomeCard; itemKey: string };
 
 export const toHomeEntry = (card: LibraryHomeCard): BravaisHomeEntry => ({
@@ -45,7 +45,7 @@ export const toHomeEntry = (card: LibraryHomeCard): BravaisHomeEntry => ({
 
 export type BravaisHomeWallMode = { mode: 'infinite' | 'finite'; filterKey: string };
 
-/** 墙此刻是哪种拼贴、过滤身份是什么（变了就从缝的两侧边缘翻）。 */
+/** 牆此刻是哪種拼貼、過濾身份是什麼（變了就從縫的兩側邊緣翻）。 */
 export const resolveHomeWallMode = ({
     section,
     visibilityMode,
@@ -53,22 +53,22 @@ export const resolveHomeWallMode = ({
     query,
     finiteOnly = false,
 }: {
-    /** 二级切换的 section（在线页签给页签自己）。 */
+    /** 二級切換的 section（線上頁籤給頁籤自己）。 */
     section: string;
     visibilityMode: LibraryDirectoryVisibilityMode;
-    /** 目录树面板开着（批量模式）。 */
+    /** 目錄樹面板開著（批次模式）。 */
     batch: boolean;
-    /** 这一页的过滤词（目录会话的 query；浏览、管理隐藏、批量模式里都生效）。 */
+    /** 這一頁的過濾詞（目錄會話的 query；瀏覽、管理隱藏、批次模式裡都生效）。 */
     query: string;
-    /** 首页只用有限墙（设置开关；首页 Folia 的标签页签一直这样）：浏览与「管理隐藏」也给有限拼贴，不循环重复。 */
+    /** 首頁只用有限牆（設定開關；首頁 Folia 的標籤頁籤一直這樣）：瀏覽與「管理隱藏」也給有限拼貼，不迴圈重複。 */
     finiteOnly?: boolean;
 }): BravaisHomeWallMode => {
     const text = query.trim();
     if (batch) return { mode: 'finite', filterKey: `${section}|batch|${text}` };
-    // 当前页过滤（设计稿 §7.6 / §4）：过滤中退化为以缝为中心的有限拼贴（不重复）；过滤身份带上词，换词就从缝的两侧翻。
+    // 當前頁過濾（設計稿 §7.6 / §4）：過濾中退化為以縫為中心的有限拼貼（不重複）；過濾身份帶上詞，換詞就從縫的兩側翻。
     if (visibilityMode === 'manage-hidden-only') return { mode: 'finite', filterKey: `${section}|hidden-only${text ? `|${text}` : ''}` };
     if (text) return { mode: 'finite', filterKey: `${section}|${visibilityMode}|filter|${text}` };
-    // 换开关时 mode 变了，stage 照样整面翻（bravaisDisplayUpdate 比 mode），过滤身份不用另带标记。
+    // 換開關時 mode 變了，stage 照樣整面翻（bravaisDisplayUpdate 比 mode），過濾身份不用另帶標記。
     const mode = finiteOnly ? 'finite' : 'infinite';
     if (visibilityMode === 'manage') return { mode, filterKey: `${section}|manage` };
     return { mode, filterKey: section };
@@ -76,7 +76,7 @@ export const resolveHomeWallMode = ({
 
 type HomeItemFlags = Pick<BravaisItem, 'hideable' | 'hidden' | 'selected' | 'dimmed' | 'direct'>;
 
-/** 投影缓存：卡片与标记都没变的条目复用上一次的对象（磁贴按条目身份 memo，选一张卡不该让整面墙重渲染）。 */
+/** 投影快取：卡片與標記都沒變的條目複用上一次的物件（磁貼按條目身份 memo，選一張卡不該讓整面牆重渲染）。 */
 export type BravaisHomeItemCache = Map<string, { card: LibraryHomeCard; flags: string; labels: HomeCardLabels; item: BravaisItem }>;
 
 export const createHomeItemCache = (): BravaisHomeItemCache => new Map();
@@ -99,10 +99,10 @@ const projectHomeItem = (
 };
 
 /**
- * 墙上显示的条目（调用方已按隐藏视图与批量的过滤词选好了 entries）：
- * - 可隐藏的（歌单类）带眼睛按钮；管理隐藏视图里已隐藏的灰度 + 半透明；
- * - 批量模式（selectedIds 不为 null）里没选中的灰度 + 半透明，选中的带勾；
- * - 私人 FM 点了直接播放（direct）。
+ * 牆上顯示的條目（呼叫方已按隱藏檢視與批次的過濾詞選好了 entries）：
+ * - 可隱藏的（歌單類）帶眼睛按鈕；管理隱藏視圖裡已隱藏的灰度 + 半透明；
+ * - 批次模式（selectedIds 不為 null）裡沒選中的灰度 + 半透明，選中的帶勾；
+ * - 私人 FM 點了直接播放（direct）。
  */
 export const projectHomeWallItems = (
     entries: readonly BravaisHomeEntry[],
@@ -115,10 +115,10 @@ export const projectHomeWallItems = (
     }: {
         hiddenIds: ReadonlySet<string>;
         visibilityMode: LibraryDirectoryVisibilityMode;
-        /** 批量模式的选择；不在批量模式时为 null。 */
+        /** 批次模式的選擇；不在批次模式時為 null。 */
         selectedIds: ReadonlySet<string> | null;
         isDirect: (card: LibraryHomeCard) => boolean;
-        /** 卡片来源（特殊集合的判定按来源解释身份字段）。 */
+        /** 卡片來源（特殊集合的判定按來源解釋身份欄位）。 */
         source: LibraryHomeCardSource;
     },
     labels: HomeCardLabels,
@@ -143,21 +143,21 @@ export const projectHomeWallItems = (
     return item;
 });
 
-/** 缝里一个直达入口要的东西（还没接上「打开」：surface 拿 card 去开，stage 拿 itemKey 去墙上找起点）。 */
+/** 縫裡一個直達入口要的東西（還沒接上「開啟」：surface 拿 card 去開，stage 拿 itemKey 去牆上找起點）。 */
 export type BravaisHomeShortcutSpec = {
     special: LibraryHomeSpecialKind;
-    /** 全名（卡片名，已翻译）：入口只显示图标，它进 aria-label / title。 */
+    /** 全名（卡片名，已翻譯）：入口只顯示圖示，它進 aria-label / title。 */
     label: string;
     card: LibraryHomeCard;
-    /** 这张卡在墙上的条目 key（此刻不一定在墙上：本地别的 section、被过滤掉）。 */
+    /** 這張卡在牆上的條目 key（此刻不一定在牆上：本地別的 section、被過濾掉）。 */
     itemKey: string;
-    /** 点了直接播放、不进新层（私人 FM）。 */
+    /** 點了直接播放、不進新層（私人 FM）。 */
     direct: boolean;
 };
 
 /**
- * 直达入口：这个来源里（不限当前 section）此刻真有的特殊集合，每种一个，按固定先后。被隐藏的不列（隐藏的条目不出现在
- * 浏览里，入口同理）；过滤词不影响（入口不是墙的内容）。
+ * 直達入口：這個來源裡（不限當前 section）此刻真有的特殊集合，每種一個，按固定先後。被隱藏的不列（隱藏的條目不出現在
+ * 瀏覽裡，入口同理）；過濾詞不影響（入口不是牆的內容）。
  */
 export const projectHomeShortcuts = (
     cards: readonly LibraryHomeCard[],
@@ -186,15 +186,15 @@ export const projectHomeShortcuts = (
 
 export type BravaisDirectoryRowLabels = {
     ignored: string;
-    /** 「仅本层 N 首」。 */
+    /** 「僅本層 N 首」。 */
     direct: (count: number) => string;
-    /** 「已选 N / M」。 */
+    /** 「已選 N / M」。 */
     selection: (selected: number, total: number) => string;
     /** 「N 首」。 */
     tracks: (count: number) => string;
 };
 
-/** 点一行之后要怎么改选择（三态 + 仅本层，与 GridMap 的目录树一致）。 */
+/** 點一行之後要怎麼改選擇（三態 + 僅本層，與 GridMap 的目錄樹一致）。 */
 export type BravaisDirectoryRowTarget = { ids: string[]; selected: boolean };
 
 const rowSelectionTarget = (selection: LibraryDirectoryNodeSelection): BravaisDirectoryRowTarget => {
@@ -205,9 +205,9 @@ const rowSelectionTarget = (selection: LibraryDirectoryNodeSelection): BravaisDi
 };
 
 /**
- * 目录树面板的行与每一行被点时的选择变化。displayItems 是已按过滤词筛过的条目（与批量范围同一份）；trees 给了
- * （本地文件夹）就排成树（筛选时只留匹配的文件夹与上层、压缩单子链、collapsedIds 里的不展开），树节点的三态按子树下
- * 显示着的卡片算；专辑 / 歌手（没有树）是平铺的条目，只有选中与没选中。
+ * 目錄樹面板的行與每一行被點時的選擇變化。displayItems 是已按過濾詞篩過的條目（與批次範圍同一份）；trees 給了
+ * （本地資料夾）就排成樹（篩選時只留匹配的資料夾與上層、壓縮單子鏈、collapsedIds 裡的不展開），樹節點的三態按子樹下
+ * 顯示著的卡片算；專輯 / 歌手（沒有樹）是平鋪的條目，只有選中與沒選中。
  */
 export const projectDirectoryRows = ({
     displayItems,
@@ -228,7 +228,7 @@ export const projectDirectoryRows = ({
     const rows = resolveDirectoryRows({ displayItems, trees, query, collapsedIds }).map((row): BravaisDirectoryRow => {
         const node = row.node;
         if (!node) {
-            // 平铺的条目（专辑、歌手、树外的「全部歌曲」）：选中与没选中。
+            // 平鋪的條目（專輯、歌手、樹外的「全部歌曲」）：選中與沒選中。
             const item = row.kind === 'item' ? row.item : null;
             const id = item ? String(item.id) : '';
             const selected = selectedIds.has(id);
@@ -272,14 +272,14 @@ export const projectDirectoryRows = ({
     return { rows, targets };
 };
 
-/** 全选框的三态：一个没选 / 显示着的全选了 / 部分。 */
+/** 全選框的三態：一個沒選 / 顯示著的全選了 / 部分。 */
 export const resolveSelectAllState = (selectedCount: number, displayCount: number): 'none' | 'partial' | 'all' => (
     selectedCount === 0 ? 'none' : selectedCount >= displayCount ? 'all' : 'partial'
 );
 
 /**
- * F6 / Shift+F6：从当前页签往前 / 往后找下一个可用的（绕回）；只有它自己可用时为 null。
- * 走 core 的 cycleIndex，与网格 / TUI 的 Tab 循环同一套规则（当前页签被隐藏、不在列表里时，往前从最后一个找起）。
+ * F6 / Shift+F6：從當前頁籤往前 / 往後找下一個可用的（繞回）；只有它自己可用時為 null。
+ * 走 core 的 cycleIndex，與網格 / TUI 的 Tab 迴圈同一套規則（當前頁籤被隱藏、不在列表裡時，往前從最後一個找起）。
  */
 export const cycleHomeTab = (
     tabs: readonly { key: string; disabledReason?: string }[],
@@ -291,8 +291,8 @@ export const cycleHomeTab = (
 };
 
 /**
- * 首页两级页签的一级那一排：组（Folia、当前在线音源、本地、Navidrome）在前，扩展页签在后；key 是组的 key。
- * 有扩展页签开着时组都不算选中。
+ * 首頁兩級頁籤的一級那一排：組（Folia、當前線上音源、本地、Navidrome）在前，擴充套件頁簽在後；key 是組的 key。
+ * 有擴充套件頁籤開著時組都不算選中。
  */
 export const projectHomeSeamGroups = (
     groups: readonly LibraryHomeGroupView[],
@@ -312,8 +312,8 @@ export const projectHomeSeamGroups = (
 };
 
 /**
- * F6 / Shift+F6 的那一排：原生页签加扩展页签（与网格首页 Tab 循环的 navigationTabs 同一个顺序），当前项是开着的
- * 扩展页签，没有就是原生的当前页签。返回下一个要选的 key，规则同 cycleHomeTab。
+ * F6 / Shift+F6 的那一排：原生頁籤加擴充套件頁籤（與網格首頁 Tab 迴圈的 navigationTabs 同一個順序），當前項是開著的
+ * 擴充套件頁籤，沒有就是原生的當前頁籤。返回下一個要選的 key，規則同 cycleHomeTab。
  */
 export const cycleHomeSeamTab = (
     tabs: readonly Pick<LibraryHomeTabView, 'key' | 'disabledReason'>[],

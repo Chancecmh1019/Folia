@@ -3,17 +3,17 @@ import { execFileSync } from 'node:child_process';
 // test/manual/chromiumProcessMemory.mjs
 
 /**
- * 按进程采样一棵 Chromium 进程树的工作集，按 --type= 分类（renderer / gpu-process / browser / utility…）。
- * 从 visualizer-memory-probe.mjs 抽出来给多个手动台架共用（bravais-perf-probe.mjs 也用它比较实色档卸载 visualizer
- * 前后的 GPU 进程内存）。
+ * 按程序取樣一棵 Chromium 程序樹的工作集，按 --type= 分類（renderer / gpu-process / browser / utility…）。
+ * 從 visualizer-memory-probe.mjs 抽出來給多個手動臺架共用（bravais-perf-probe.mjs 也用它比較實色檔解除安裝 visualizer
+ * 前後的 GPU 程序記憶體）。
  *
- * 为什么按进程而不是只看 JS 堆：canvas backing store、合成层和 GPU 资源不会完整反映在 performance.memory /
- * Runtime.getHeapUsage 里。这里的数字只能缩小范围（更像 renderer、gpu-process 还是 browser），不能单独证明分配源。
+ * 為什麼按程序而不是隻看 JS 堆：canvas backing store、合成層和 GPU 資源不會完整反映在 performance.memory /
+ * Runtime.getHeapUsage 裡。這裡的數字只能縮小範圍（更像 renderer、gpu-process 還是 browser），不能單獨證明分配源。
  */
 
 /**
- * 按 user-data-dir 的唯一名字（marker）圈出这次启动的整棵 Chromium 进程树，
- * 避免把机器上其它 Chrome 也算进来。返回一个函数，每次调用读一遍原始的 `字节|类型` 行。
+ * 按 user-data-dir 的唯一名字（marker）圈出這次啟動的整棵 Chromium 程序樹，
+ * 避免把機器上其它 Chrome 也算進來。返回一個函式，每次呼叫讀一遍原始的 `位元組|型別` 行。
  */
 export const createProcessSampler = (marker) => {
     if (process.platform === 'win32') {
@@ -40,7 +40,7 @@ export const createProcessSampler = (marker) => {
     };
 };
 
-/** 读一次并按类型汇总（MB）。 */
+/** 讀一次並按型別彙總（MB）。 */
 export const sampleByType = (readRaw) => {
     const byType = {};
     let total = 0;

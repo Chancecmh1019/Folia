@@ -6,8 +6,8 @@ import { getPlaybackSongKey } from '../../../utils/appPlaybackGuards';
 import type { TrackDescription } from './bravaisProjection';
 
 // src/library/suites/bravais/describeBravaisTrack.ts
-// 一首歌在磁贴上要的展示字段，取自与 Lattice（latticeModel）相同的元数据 helper。歌手名按 track.artists 的顺序给出：
-// 聚焦卡上的第 i 个歌手链接与 core 的 resolveTrackArtistLinks(track)[i] 对得上；曲目没有 artists 时退回元数据的歌手名。
+// 一首歌在磁貼上要的展示欄位，取自與 Lattice（latticeModel）相同的後設資料 helper。歌手名按 track.artists 的順序給出：
+// 聚焦卡上的第 i 個歌手鍊接與 core 的 resolveTrackArtistLinks(track)[i] 對得上；曲目沒有 artists 時退回後設資料的歌手名。
 
 export const describeBravaisTrack = (track: SongResult): TrackDescription => {
     const names = (track.artists ?? []).map(artist => artist.name || '');
@@ -18,16 +18,16 @@ export const describeBravaisTrack = (track: SongResult): TrackDescription => {
         coverUrl: getSongCoverUrl(track) || track.album?.coverUrl,
         durationMs: getSongDurationMs(track) || track.durationMs || 0,
         playbackKey: getPlaybackSongKey(track),
-        // 平台说下架的，或者来源此刻不在的（音源停用、卸载，Navidrome 没配置）。
+        // 平臺說下架的，或者來源此刻不在的（音源停用、解除安裝，Navidrome 沒配置）。
         unavailable: isTrackShownUnplayable(track),
     };
 };
 
 /**
- * 混合来源的歌单（Folia 聚合歌单）里的一首：副标题后面接上来源的名字；来源不在时接的是原因（音源已停用之类）。
+ * 混合來源的歌單（Folia 聚合歌單）裡的一首：副標題後面接上來源的名字；來源不在時接的是原因（音源已停用之類）。
  */
 export const describeBravaisSourcedTrack = (track: SongResult, t: TFunction): TrackDescription => {
-    // 换过来源的行（转存时改由别的音源播放）：来源名后面一个小记号，悬停说明原来是哪个来源的歌。
+    // 換過來源的行（轉存時改由別的音源播放）：來源名後面一個小記號，懸停說明原來是哪個來源的歌。
     const swappedFrom = getTrackSwappedFromLabel(track, t);
     const source = swappedFrom ? `${getTrackSourceLabel(track, t)} ${TRACK_SWAPPED_MARK}` : getTrackSourceLabel(track, t);
     return {

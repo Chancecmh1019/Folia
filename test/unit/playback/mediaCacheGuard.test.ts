@@ -9,7 +9,7 @@ import {
 import type { SongResult } from '@/types';
 
 // test/unit/playback/mediaCacheGuard.test.ts
-// 媒体缓存写入守卫：错误页、JSON 报错和截断的下载不能当成音频存起来。
+// 媒體快取寫入守衛：錯誤頁、JSON 報錯和截斷的下載不能當成音訊存起來。
 
 const response = (status: number, contentType: string | null) => ({
     ok: status >= 200 && status < 300,

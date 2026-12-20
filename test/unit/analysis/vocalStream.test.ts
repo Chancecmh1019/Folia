@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 // test/unit/analysis/vocalStream.test.ts
-// 雾笺's vocal envelope read a stretch at a time as the stem is finished (analysis/vocalStream.ts): the
+// 霧箋's vocal envelope read a stretch at a time as the stem is finished (analysis/vocalStream.ts): the
 // same as one read off the whole stem, from the start or from part way.
 
 vi.mock('@/services/db', () => ({ getFromCache: vi.fn(async () => null), saveToCache: vi.fn(async () => undefined) }));

@@ -41,7 +41,7 @@ const SongActions: React.FC<SongActionsProps> = ({ like, onLocatePlayingSong, on
                     <Star size={17} />
                 </PanelIconButton>
             )}
-            {/* 这首歌所在的歌单或专辑，点一下回到那一页并找到它的卡片。队列不再是那张歌单的歌时不出现。 */}
+            {/* 這首歌所在的歌單或專輯，點一下回到那一頁並找到它的卡片。佇列不再是那張歌單的歌時不出現。 */}
             {playingFrom && (
                 <Tooltip text={playingFromLabel} className="flex min-w-0">
                     <button

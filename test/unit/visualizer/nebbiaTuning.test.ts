@@ -3,7 +3,7 @@ import nebbiaTuning, { normalizeNebbiaTuning } from '@/components/visualizer/neb
 import { DEFAULT_NEBBIA_TUNING } from '@/components/visualizer/nebbia/types';
 
 // test/unit/visualizer/nebbiaTuning.test.ts
-// 雾笺 tuning 的分辨率一项（#929）：旧存档的 resolution 滑块值换成共用的分辨率倍数，新存档的 render 原样读回。
+// 霧箋 tuning 的解析度一項（#929）：舊存檔的 resolution 滑塊值換成共用的解析度倍數，新存檔的 render 原樣讀回。
 
 const GLOBAL = { scale: 'global', antialias: 'global' } as const;
 
@@ -24,11 +24,11 @@ describe('nebbia render override', () => {
         expect(scaleOf(0.75)).toBe(0.75);
         expect(scaleOf(1.5)).toBe(1.5);
         expect(scaleOf(2)).toBe(2);
-        // 两边一样近取大的那个
+        // 兩邊一樣近取大的那個
         expect(scaleOf(1.25)).toBe(1.5);
         expect(scaleOf(1.75)).toBe(2);
         expect(scaleOf(0.6)).toBe(0.5);
-        // 越界的先夹进旧滑块的范围（0.5–2），不是数就当 1
+        // 越界的先夾進舊滑塊的範圍（0.5–2），不是數就當 1
         expect(scaleOf(0)).toBe(0.5);
         expect(scaleOf(9)).toBe(2);
         expect(scaleOf('2')).toBe('global');
@@ -52,14 +52,14 @@ describe('nebbia render override', () => {
     it('migrates an old resolution laid onto a held render by an import or a sync', () => {
         const held = normalizeNebbiaTuning({});
         const merge = nebbiaTuning.storage!.merge;
-        // 旧版导出的配置：只有 resolution，没有 render
+        // 舊版匯出的配置：只有 resolution，沒有 render
         expect(merge(held, { resolution: 2 } as Partial<typeof held>).render).toEqual({ scale: 2, antialias: 'global' });
         expect(merge(held, { resolution: 1 } as Partial<typeof held>).render).toEqual(GLOBAL);
-        // 新版导出的 render 照旧盖过 held 的
+        // 新版匯出的 render 照舊蓋過 held 的
         expect(merge({ ...held, render: { scale: 0.5, antialias: 'global' } }, { render: GLOBAL }).render).toEqual(GLOBAL);
-        // 带 render 的 patch 不理旁边的旧 resolution
+        // 帶 render 的 patch 不理旁邊的舊 resolution
         expect(merge(held, { render: GLOBAL, resolution: 2 } as Partial<typeof held>).render).toEqual(GLOBAL);
-        // 没提分辨率的 patch 不动 held 的 render
+        // 沒提解析度的 patch 不動 held 的 render
         expect(merge({ ...held, render: { scale: 1.5, antialias: 'global' } }, { mist: 0.5 } as Partial<typeof held>).render).toEqual({ scale: 1.5, antialias: 'global' });
     });
 });

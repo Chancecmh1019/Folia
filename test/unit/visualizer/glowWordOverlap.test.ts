@@ -11,7 +11,7 @@ import { getPartitaOverlapSpacing } from '@/components/visualizer/partita/partit
 import type { WordLayoutConfig } from '@/components/visualizer/partita/partitaLayout';
 
 // test/unit/visualizer/glowWordOverlap.test.ts
-// 「防止文字重叠」的几何：一个词画出来伸出排版框多少，相邻两词成对算出的间距刚好不碰，以及云阶按它给出的词距、行距。
+// 「防止文字重疊」的幾何：一個詞畫出來伸出排版框多少，相鄰兩詞成對算出的間距剛好不碰，以及雲階按它給出的詞距、行距。
 
 const still: GlowWordPose = { scale: 1, rotate: 0, passedRotate: 0 };
 

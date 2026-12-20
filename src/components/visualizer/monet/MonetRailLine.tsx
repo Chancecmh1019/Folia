@@ -10,7 +10,7 @@ import { composeLineMasks, getClippedTextMask, getEdgeFadeMask, getLineMask } fr
 import { MonetTimedTokenSpan } from './MonetRailTokens';
 
 // src/components/visualizer/monet/MonetRailLine.tsx
-// 歌词栏中的一行：位置、缩放、模糊与副字幕轨，按行状态切换静态或扫字渲染。
+// 歌詞欄中的一行：位置、縮放、模糊與副字幕軌，按行狀態切換靜態或掃字渲染。
 
 /** The chorus glow's [alpha, at %] stops: falls off smoothly to nothing at the ellipse's edge. */
 const CHORUS_GLOW_STOPS: Array<[number, number]> = [[0.14, 0], [0.12, 15], [0.085, 35], [0.05, 55], [0.022, 72], [0.007, 87]];

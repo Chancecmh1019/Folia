@@ -2,12 +2,12 @@ import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
 
 // src/components/collectionFlight.ts
-// 封面飞行（网格 suite 的「移形换影」，src/library/suites/grid/transitions）与 suite 以外的界面之间的约定：
-// 队列拼贴（components/app/lattice）从放大的图块打开集合页、再飞回那张图块，探索页的卡片作为起点，App 在飞回墙的途中
-// 留着首页层。suite 以外的代码不能 import suite（Dedicatus D207），所以这里只有两样：
-// - 这些卡片自己挂的 DOM 属性名（网格的 gridMorphContract 原样转出它们，morph 的探针从那里读）；
-// - 网格的转场加载时装上的接口（installCollectionFlight）：一份只读的飞行状态，和「墙要打开一页」这一个动作。
-// 没装上时（没有网格 suite 的构建、单测）状态一直是空的，什么都不飞。
+// 封面飛行（網格 suite 的「移形換影」，src/library/suites/grid/transitions）與 suite 以外的介面之間的約定：
+// 佇列拼貼（components/app/lattice）從放大的圖塊開啟集合頁、再飛回那張圖塊，探索頁的卡片作為起點，App 在飛回牆的途中
+// 留著首頁層。suite 以外的程式碼不能 import suite（Dedicatus D207），所以這裡只有兩樣：
+// - 這些卡片自己掛的 DOM 屬性名（網格的 gridMorphContract 原樣轉出它們，morph 的探針從那裡讀）；
+// - 網格的轉場載入時裝上的介面（installCollectionFlight）：一份只讀的飛行狀態，和「牆要開啟一頁」這一個動作。
+// 沒裝上時（沒有網格 suite 的建置、單測）狀態一直是空的，什麼都不飛。
 
 /** A card of any other surface that opens a collection (the explore page's); its value is a key
  * of what it opens, by which the card is found again for the flight back. */

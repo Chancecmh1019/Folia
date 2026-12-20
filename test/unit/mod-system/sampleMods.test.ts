@@ -18,7 +18,7 @@ const require = createRequire(import.meta.url);
 const { validateManifest } = require('../../../electron/modSystem/manifest.cjs');
 const { verifyModSignature } = require('../../../electron/modSystem/modSignature.cjs');
 
-// 样例的 client 是浏览器模块，有的在加载时就摸 canvas；jsdom 没有画布实现，这里给一个空的，免得它往 stderr 报未实现。
+// 樣例的 client 是瀏覽器模組，有的在載入時就摸 canvas；jsdom 沒有畫布實現，這裡給一個空的，免得它往 stderr 報未實現。
 HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext;
 
 const MODS_DIR = path.resolve(__dirname, '../../../mods');
@@ -41,7 +41,7 @@ describe('repository sample mods', () => {
         if (result.value.client) {
             const clientPath = path.join(directory, result.value.client);
             expect(fs.existsSync(clientPath)).toBe(true);
-            // 加载器要的就是这个：默认导出一个 activate 函数。
+            // 載入器要的就是這個：預設匯出一個 activate 函式。
             const client = await import(/* @vite-ignore */ pathToFileURL(clientPath).href);
             expect(typeof client.default).toBe('function');
         }

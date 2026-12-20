@@ -29,9 +29,9 @@ before it starts and **does not start while other programs keep the processors o
 card busy** (a game, a test run). **It turns the screen on if it is off and keeps it on until
 it ends**, and it does not start either while the window still does not run at the screen's
 refresh rate (see "The screen has to be on" below). It writes
-`claude-notes/perf/data/baseline/` and `claude-notes/perf/画面底数.md` (in the main checkout,
+`claude-notes/perf/data/baseline/` and `claude-notes/perf/畫面底數.md` (in the main checkout,
 whichever worktree it runs in). With `--allow-disturbed` it runs anyway, marks every result, and
-writes to `data/baseline-disturbed/` and `画面底数-baseline-disturbed.md` instead.
+writes to `data/baseline-disturbed/` and `畫面底數-baseline-disturbed.md` instead.
 
 While it runs the results are in `data/baseline.partial/`. The folder gets the name `baseline`
 only when everything has finished; a `baseline` that was there before is first renamed to
@@ -208,7 +208,7 @@ lock are the same files; only the platform layer is another one. What differs, h
 
 `--baseline` on macOS runs everything under `host` (the large-viewport pass picks by main-thread
 time, the GPU share not existing there), so its numbers compare with an Apple Silicon machine's
-own runs, not with a Windows baseline. It writes the results JSON but no `画面底数` table:
+own runs, not with a Windows baseline. It writes the results JSON but no `畫面底數` table:
 report.mjs's table is built around Windows' GPU columns. Per-frame main-thread time, frame
 percentiles, long frames, per-process CPU and working sets are measured exactly as on Windows.
 

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { parseGridFilterQuery } from '../../../src/components/command-palette/gridFilterQuery';
 
 // test/unit/command-palette/gridFilterQuery.test.ts
-// 过滤框把解析结果一路写进网格的 searchQuery，所以「flag 有没有从文本里摘干净」不是细节：
-// 漏一个 `--play` 进去，网格会在正要播放筛选结果的那一刻把自己筛成空。
+// 過濾框把解析結果一路寫進網格的 searchQuery，所以「flag 有沒有從文本里摘乾淨」不是細節：
+// 漏一個 `--play` 進去，網格會在正要播放篩選結果的那一刻把自己篩成空。
 
 describe('grid filter query', () => {
     it('reads a leading flag and keeps the text', () => {
@@ -52,7 +52,7 @@ describe('grid filter query', () => {
         });
     });
 
-    // 这条是选 filterInput 而不是 text 的理由：共享解析器在没有声明 facet 时仍会剥掉 `@` token。
+    // 這條是選 filterInput 而不是 text 的理由：共享解析器在沒有宣告 facet 時仍會剝掉 `@` token。
     it('keeps an @ in the filter text, having declared no facets', () => {
         expect(parseGridFilterQuery('@home').text).toBe('@home');
         expect(parseGridFilterQuery('--play @home').text).toBe('@home');

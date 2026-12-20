@@ -49,7 +49,7 @@ Use the bundled probe script so the base URL and credentials are loaded consiste
 ```powershell
 pwsh -NoProfile -File skills/kugou-provider-alignment/scripts/probe-ku-gou.ps1 `
   -Path /search `
-  -QueryJson '{"keywords":"周杰伦","page":1,"pagesize":5}' `
+  -QueryJson '{"keywords":"周杰倫","page":1,"pagesize":5}' `
   -OutputPath test-results/kugou-search.raw.json
 ```
 

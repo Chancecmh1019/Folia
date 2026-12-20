@@ -4,11 +4,11 @@ import { createQqSource, resetQqProviderRuntimeCache } from './qqProvider';
 import { resetQqTransportRuntimeCache } from './qqTransport';
 
 // sources/qq/core/index.ts
-// QQ 音乐音源的 core（方案 §8）：createSource(env) 交回音源定义，三处用它：桌面版模组的 client（client/index.ts，env 由
-// folium 拼出）、网页版（src/services/onlineMusic/web/qq.ts，env 由宿主拼出，另给 `web`）、单测
-// （test/unit/helpers/builtinSources.ts 的测试 env）。只 import @folia/folium 的类型和 kit。
-// core 的各个文件照迁之前的样子把状态放在模块里，所以 env 也放在模块里（qqEnv.ts）：最后一次 createSource 的那个算数，
-// 它先丢掉上一个音源留下的东西。
+// QQ 音樂音源的 core（方案 §8）：createSource(env) 交回音源定義，三處用它：桌面版模組的 client（client/index.ts，env 由
+// folium 拼出）、網頁版（src/services/onlineMusic/web/qq.ts，env 由宿主拼出，另給 `web`）、單測
+// （test/unit/helpers/builtinSources.ts 的測試 env）。只 import @folia/folium 的型別和 kit。
+// core 的各個檔案照遷之前的樣子把狀態放在模組裡，所以 env 也放在模組裡（qqEnv.ts）：最後一次 createSource 的那個算數，
+// 它先丟掉上一個音源留下的東西。
 
 export type { QqSourceEnv, QqWebEnv } from './qqEnv';
 export type { QqBackendStatus, QqMusicuAnswer, QqMusicuRequest, QqOperation, QqParams } from './qqTransport';

@@ -1,8 +1,8 @@
 import type { FoliumSourceCovers } from '@folia/folium';
 
 // sources/kugou/core/kugouCovers.ts
-// covers@1：酷狗的封面怎么按尺寸要。从宿主的内置规则（src/utils/coverUrl.ts 的 `kugou` 那一行）搬来，和以前一样：
-// 歌曲封面在 /stdmusic/<尺寸>/，歌单封面在 /soft/collection/<尺寸>/，两种都能换成任意尺寸；没有「原图」的写法。
+// covers@1：酷狗的封面怎麼按尺寸要。從宿主的內建規則（src/utils/coverUrl.ts 的 `kugou` 那一行）搬來，和以前一樣：
+// 歌曲封面在 /stdmusic/<尺寸>/，歌單封面在 /soft/collection/<尺寸>/，兩種都能換成任意尺寸；沒有「原圖」的寫法。
 
 const KUGOU_COVER_HOST_PATTERN = /(?:^|\.)(?:kugou\.com|kgimg\.com)$/i;
 const KUGOU_COVER_PATH_PATTERN = /(\/(?:stdmusic|soft\/collection)\/)(\d+)(\/)/;

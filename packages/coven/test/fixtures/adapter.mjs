@@ -1,10 +1,10 @@
 import { defineAdapter } from '../../src/adapter.mjs';
 // packages/coven/test/fixtures/adapter.mjs
-// harness 测试用的假适配层：和任何真实项目无关，证明 harness 不依赖 Folia。
-// 条目来自一个 TODO 列表；账本是一个 JSON 数组，只减不增；验收种类 typecheck、unit、baseline 是确定性的（结果由测试给），
-// review、preview 交给 evaluator。
+// harness 測試用的假適配層：和任何真實專案無關，證明 harness 不依賴 Folia。
+// 條目來自一個 TODO 列表；賬本是一個 JSON 陣列，只減不增；驗收種類 typecheck、unit、baseline 是確定性的（結果由測試給），
+// review、preview 交給 evaluator。
 
-/** 风险路径表（宿主仓库配置里的 risk）。 */
+/** 風險路徑表（宿主儲存庫配置裡的 risk）。 */
 export const riskRules = {
     r4: [
         { prefix: '.github/workflows/', why: 'CI' },
@@ -18,7 +18,7 @@ export const riskRules = {
 
 export const LEDGER_FILE = 'ledger.json';
 
-/** 测试改这里决定确定性验收项的结果。 */
+/** 測試改這裡決定確定性驗收項的結果。 */
 export const outcomes = { typecheck: true, unit: true, baseline: true };
 
 export const checks = {

@@ -26,23 +26,23 @@ import { LEGACY_LOCAL_PLAYLISTS_CACHE_KEY, convertLegacyLocalPlaylists } from '.
 import { getDuplicateImportSongKey } from './localSongDuplicates';
 
 // src/services/foliaPlaylist/foliaPlaylistStorage.ts
-// Folia 聚合歌单在 FoliaPlaylistsDB 里的读写（表的形状见 foliaPlaylistDatabase.ts）。上面一层的
-// foliaPlaylistService.ts 是给界面用的操作；这里是它们共用的几样：准备好存储（把旧结构搬过来）、写事务、
-// 往一张歌单追加 / 移除 / 重排条目、摘要上的条目数与自动封面、对着曲库修本地歌的条目。
+// Folia 聚合歌單在 FoliaPlaylistsDB 裡的讀寫（表的形狀見 foliaPlaylistDatabase.ts）。上面一層的
+// foliaPlaylistService.ts 是給介面用的操作；這裡是它們共用的幾樣：準備好儲存（把舊結構搬過來）、寫事務、
+// 往一張歌單追加 / 移除 / 重排條目、摘要上的條目數與自動封面、對著曲庫修本地歌的條目。
 //
-// 并发：每个写操作是这个库上的一个读写事务（playlists + entries + meta），要看的现状（歌单在不在、条目在不在、
-// 最后一个位置号）都在事务里读。IndexedDB 让同一批表上的读写事务一个接一个跑——同一个窗口里连点、另一个窗口
-// （遥控窗口等）同时在写都一样——所以两个写不会互相盖掉，也不会拿到同一个位置号。事务里只等这个库的操作：
-// 曲库、音源那边要读的东西先在事务外面读好（等别的库或网络会让事务提前提交）。
+// 併發：每個寫操作是這個庫上的一個讀寫事務（playlists + entries + meta），要看的現狀（歌單在不在、條目在不在、
+// 最後一個位置號）都在事務裡讀。IndexedDB 讓同一批表上的讀寫事務一個接一個跑——同一個窗口裡連點、另一個視窗
+// （遙控視窗等）同時在寫都一樣——所以兩個寫不會互相蓋掉，也不會拿到同一個位置號。事務裡只等這個庫的操作：
+// 曲庫、音源那邊要讀的東西先在事務外面讀好（等別的庫或網路會讓事務提前提交）。
 
-/** 这一版写的存储版本。meta.version 比它大：是更新的 Folia 写的，这一版只读不写。 */
+/** 這一版寫的儲存版本。meta.version 比它大：是更新的 Folia 寫的，這一版只讀不寫。 */
 export const FOLIA_PLAYLISTS_STORAGE_VERSION = 1;
-/** 自动封面只看歌单最前面这么多条。 */
+/** 自動封面只看歌單最前面這麼多條。 */
 export const FOLIA_COVER_SCAN_ENTRIES = 500;
-/** 摘要里最多记这么多首本地歌的 id（自动封面从它们里挑）。 */
+/** 摘要裡最多記這麼多首本地歌的 id（自動封面從它們裡挑）。 */
 export const FOLIA_COVER_LOCAL_SONG_LIMIT = 200;
 
-/** 歌单是更新版本的 Folia 写的，这一版不敢改它。 */
+/** 歌單是更新版本的 Folia 寫的，這一版不敢改它。 */
 export class FoliaPlaylistsNewerVersionError extends Error {
     constructor() {
         super('Folia playlists were written by a newer version; this version only reads them');
@@ -51,9 +51,9 @@ export class FoliaPlaylistsNewerVersionError extends Error {
 }
 
 /**
- * 一次写改了什么：哪些歌单的条目或摘要变了；歌单的增删、先后变了（list）。
- * remote：是别的窗口写的（经 foliaPlaylistBroadcast.ts 传来，几次写可能并成了一次）。all：只知道有改动、
- * 不知道是哪几张（话看不懂、点名太多），听的人把每张都当成变了。本窗口的写两样都没有。
+ * 一次寫改了什麼：哪些歌單的條目或摘要變了；歌單的增刪、先後變了（list）。
+ * remote：是別的視窗寫的（經 foliaPlaylistBroadcast.ts 傳來，幾次寫可能併成了一次）。all：只知道有改動、
+ * 不知道是哪幾張（話看不懂、點名太多），聽的人把每張都當成變了。本視窗的寫兩樣都沒有。
  */
 export type FoliaPlaylistsChange = { playlistIds: readonly string[]; list: boolean; remote?: true; all?: true };
 
@@ -72,14 +72,14 @@ const notifyChanged = (change: FoliaPlaylistsChange) => {
 let listeningToOtherWindows = false;
 
 /**
- * 歌单被改了就叫一声：本窗口的写操作提交之后，或者别的窗口说它写了（change.remote）。返回取消订阅的函数。
- * 听的人只该去读；别的窗口传来的改动不会再往外传。
+ * 歌單被改了就叫一聲：本視窗的寫操作提交之後，或者別的視窗說它寫了（change.remote）。返回取消訂閱的函式。
+ * 聽的人只該去讀；別的視窗傳來的改動不會再往外傳。
  */
 export const subscribeFoliaPlaylists = (listener: (change: FoliaPlaylistsChange) => void): (() => void) => {
     listeners.add(listener);
     if (!listeningToOtherWindows) {
         listeningToOtherWindows = true;
-        // 只转给本窗口的订阅者（notifyChanged），不经 writeFoliaPlaylists，所以不会再发回频道上。
+        // 只轉給本視窗的訂閱者（notifyChanged），不經 writeFoliaPlaylists，所以不會再發回頻道上。
         listenFoliaPlaylistsBroadcast(change => notifyChanged({
             playlistIds: change.playlistIds,
             list: change.list,
@@ -92,16 +92,16 @@ export const subscribeFoliaPlaylists = (listener: (change: FoliaPlaylistsChange)
     };
 };
 
-// ---- 行与对外形状之间 ----
+// ---- 行與對外形狀之間 ----
 
 const rangeOf = (playlistId: string): [[string, unknown], [string, unknown]] => [[playlistId, Dexie.minKey], [playlistId, Dexie.maxKey]];
 
-/** 一张歌单的条目行，按歌单里的顺序。 */
+/** 一張歌單的條目行，按歌單裡的順序。 */
 const entryRowsInOrder = (playlistId: string) => db.entries.where('[playlistId+pos]').between(...rangeOf(playlistId));
 
 export const toEntryRow = (playlistId: string, entry: FoliaPlaylistEntry, pos: number): FoliaPlaylistEntryRow => {
     const localSongId = getFoliaEntryLocalSongId(entry);
-    // 条目上原来带着的这三个字段不信（它们只属于行）。
+    // 條目上原來帶著的這三個欄位不信（它們只屬於行）。
     const { playlistId: _playlistId, pos: _pos, localSongId: _localSongId, ...rest } = entry as FoliaPlaylistEntryRow;
     return { ...rest, playlistId, pos, ...(localSongId !== null ? { localSongId } : {}) };
 };
@@ -120,24 +120,24 @@ const byRank = (first: FoliaPlaylistRow, second: FoliaPlaylistRow): number => (
     first.rank - second.rank || first.createdAt - second.createdAt || first.id.localeCompare(second.id)
 );
 
-// ---- 准备好存储：把旧结构搬过来 ----
-// 旧结构是 KineticPlayerDB 的 api_cache 里的行：`folia_playlists_meta`（先后与迁移标记）和一张歌单一行的
-// `folia_playlist:<id>`（条目都在这一行里）；更早的是 `local_playlists` 一行（本地歌单）。
-// 搬的规则：
-// - meta 行里有 importedAt 就不再搬（搬完之后用户删掉的歌单不会被带回来）；
-// - 「一张歌单一行」的旧结构：先记一笔「开始搬了」（importStartedAt），然后一张歌单一个事务——事务里先看标记
-//   （另一个窗口可能已经搬完了）、再看这张在不在，在就跳过。所以搬到一半断了（关窗口、崩了），下次从头再来，
-//   已经搬好的不会重复；全部搬完才写 importedAt。一张一个事务是因为一张歌单可以有几万条，不想把全部歌单
-//   压在一个事务里；
-// - 更早的 local_playlists：都是本地歌的引用，很小，全部歌单连同 importedAt 在一个事务里写，要么都搬了要么都没搬
-//   （那里面没有 id 的歌单每次换算都会拿到新 id，分开搬的话断了重来会重复）；
-// - meta 行没了、库里却有歌单（不该发生）：当成搬过了，只把标记补上，不重新搬——重新搬会把用户删掉的歌单带回来。
-//   这个判断和补标记在同一个事务里做：另一个窗口正搬到一半时（它先写了 importStartedAt，meta 行在），这边不会
-//   误以为标记丢了而把「搬完了」写上去、让那个窗口停手；
-// - 搬到一半断了、又回到旧版本改了或删了已经搬过的歌单，再升回来：接着搬的时候已经在的不动，所以那张保持断之前的
-//   样子（删掉的还在、改动看不到）。只有「中断之后、搬完之前回旧版本」才会这样，接受；
-// - 旧的行只读，搬完不删、不改（旧行留着不影响这一版；清不清由以后的版本定）。
-// 搬完之前不放行任何读写（ensureFoliaPlaylistStorage），界面看不到搬了一半的样子。
+// ---- 準備好儲存：把舊結構搬過來 ----
+// 舊結構是 KineticPlayerDB 的 api_cache 裡的行：`folia_playlists_meta`（先後與遷移標記）和一張歌單一行的
+// `folia_playlist:<id>`（條目都在這一行裡）；更早的是 `local_playlists` 一行（本地歌單）。
+// 搬的規則：
+// - meta 行裡有 importedAt 就不再搬（搬完之後使用者刪掉的歌單不會被帶回來）；
+// - 「一張歌單一行」的舊結構：先記一筆「開始搬了」（importStartedAt），然後一張歌單一個事務——事務裡先看標記
+//   （另一個視窗可能已經搬完了）、再看這張在不在，在就跳過。所以搬到一半斷了（關視窗、崩了），下次從頭再來，
+//   已經搬好的不會重複；全部搬完才寫 importedAt。一張一個事務是因為一張歌單可以有幾萬條，不想把全部歌單
+//   壓在一個事務裡；
+// - 更早的 local_playlists：都是本地歌的引用，很小，全部歌單連同 importedAt 在一個事務裡寫，要麼都搬了要麼都沒搬
+//   （那裡面沒有 id 的歌單每次換算都會拿到新 id，分開搬的話斷了重來會重複）；
+// - meta 行沒了、庫裡卻有歌單（不該發生）：當成搬過了，只把標記補上，不重新搬——重新搬會把使用者刪掉的歌單帶回來。
+//   這個判斷和補標記在同一個事務裡做：另一個視窗正搬到一半時（它先寫了 importStartedAt，meta 行在），這邊不會
+//   誤以為標記丟了而把「搬完了」寫上去、讓那個視窗停手；
+// - 搬到一半斷了、又回到舊版本改了或刪了已經搬過的歌單，再升回來：接著搬的時候已經在的不動，所以那張保持斷之前的
+//   樣子（刪掉的還在、改動看不到）。只有「中斷之後、搬完之前回舊版本」才會這樣，接受；
+// - 舊的行只讀，搬完不刪、不改（舊行留著不影響這一版；清不清由以後的版本定）。
+// 搬完之前不放行任何讀寫（ensureFoliaPlaylistStorage），介面看不到搬了一半的樣子。
 
 let readOnly = false;
 let ready: Promise<void> | null = null;
@@ -164,10 +164,10 @@ const coverOf = (entries: readonly FoliaPlaylistEntry[]): Pick<FoliaPlaylistRow,
     };
 };
 
-/** 一张完整的歌单变成它的摘要行与条目行（搬旧结构、建带着第一批歌的歌单时用）。 */
+/** 一張完整的歌單變成它的摘要行與條目行（搬舊結構、建帶著第一批歌的歌單時用）。 */
 const rowsOfPlaylist = (playlist: FoliaPlaylist, rank: number): { row: FoliaPlaylistRow; entries: FoliaPlaylistEntryRow[] } => {
     const { entries, ...info } = playlist;
-    // 旧行上要是带着这几个字段（不该有），以这里算的为准。
+    // 舊行上要是帶著這幾個欄位（不該有），以這裡算的為準。
     const { coverUrl: _coverUrl, coverKey: _coverKey, coverLocalSongIds: _coverLocalSongIds, ...rest } = info as FoliaPlaylistRow;
     const positions = renumberedPositions(entries.length);
     return {
@@ -176,7 +176,7 @@ const rowsOfPlaylist = (playlist: FoliaPlaylist, rank: number): { row: FoliaPlay
     };
 };
 
-// 搬一张（在调用方的事务里）：同一个 id 的歌单已经在了就不动它。
+// 搬一張（在呼叫方的事務裡）：同一個 id 的歌單已經在了就不動它。
 const putImportedPlaylist = async (playlist: FoliaPlaylist, rank: number): Promise<void> => {
     if (await db.playlists.get(playlist.id)) return;
     const { row, entries } = rowsOfPlaylist(playlist, rank);
@@ -184,7 +184,7 @@ const putImportedPlaylist = async (playlist: FoliaPlaylist, rank: number): Promi
     await db.entries.bulkPut(entries);
 };
 
-// 搬一张，自己一个事务：返回 false 表示标记已经在了（别的窗口搬完了），不用再搬后面的。
+// 搬一張，自己一個事務：返回 false 表示標記已經在了（別的視窗搬完了），不用再搬後面的。
 const importOnePlaylist = (playlist: FoliaPlaylist, rank: number): Promise<boolean> => (
     db.transaction('rw', db.playlists, db.entries, db.meta, async () => {
         const state = await db.meta.get(FOLIA_PLAYLISTS_STATE_KEY);
@@ -194,7 +194,7 @@ const importOnePlaylist = (playlist: FoliaPlaylist, rank: number): Promise<boole
     })
 );
 
-// 写「搬完了」的标记（在调用方的事务里；已经有了就不动）。
+// 寫「搬完了」的標記（在呼叫方的事務裡；已經有了就不動）。
 const putImportedMark = async (importedFrom: FoliaPlaylistsStateRow['importedFrom'], importedCount: number): Promise<void> => {
     const state = await db.meta.get(FOLIA_PLAYLISTS_STATE_KEY);
     if (state?.importedAt !== undefined) return;
@@ -217,7 +217,7 @@ const importLegacyStructure = async (): Promise<void> => {
     let importedCount = 0;
 
     if (rowKeys.length > 0 || typeof oldMeta.localPlaylistsMigratedAt === 'number') {
-        // 已经是「一张歌单一行」的结构：一行一行读（不把全部歌单一起读进内存），按旧 meta 里的先后排。
+        // 已經是「一張歌單一行」的結構：一行一行讀（不把全部歌單一起讀進記憶體），按舊 meta 裡的先後排。
         importedFrom = 'folia-rows';
         await db.transaction('rw', db.playlists, db.entries, db.meta, async () => {
             const state = await db.meta.get(FOLIA_PLAYLISTS_STATE_KEY);
@@ -228,16 +228,16 @@ const importLegacyStructure = async (): Promise<void> => {
         for (const rowKey of rowKeys) {
             const playlist = parseFoliaPlaylistRow((await cache.get(rowKey))?.data);
             if (!playlist) {
-                // 读不出来的行不搬也不动它，只说一声，方便排查。
+                // 讀不出來的行不搬也不動它，只說一聲，方便排查。
                 console.warn('[FoliaPlaylist] Skipped an unreadable playlist row', rowKey);
                 continue;
             }
-            // 旧 meta 没提到的行（不该有）排在后面，彼此按建的时间。
+            // 舊 meta 沒提到的行（不該有）排在後面，彼此按建的時間。
             if (!await importOnePlaylist(playlist, rankOf.get(playlist.id) ?? oldMeta.order.length)) return;
             importedCount += 1;
         }
     } else {
-        // 更早的本地歌单（local_playlists 一行）：换算成歌单再搬。那一行只读。
+        // 更早的本地歌單（local_playlists 一行）：換算成歌單再搬。那一行只讀。
         const legacyRow = await cache.get(LEGACY_LOCAL_PLAYLISTS_CACHE_KEY);
         if (legacyRow) {
             const converted = convertLegacyLocalPlaylists(legacyRow.data, await appDatabase.local_music.toArray());
@@ -264,7 +264,7 @@ const importLegacyStructure = async (): Promise<void> => {
     if (importedCount > 0) console.info('[FoliaPlaylist] Moved playlists into per-entry storage', { from: importedFrom, playlists: importedCount });
 };
 
-// 保证有一张「我喜欢的音乐」，排在最前。在事务里看有没有，两个窗口同时启动也只会建出一张。
+// 保證有一張「我喜歡的音樂」，排在最前。在事務裡看有沒有，兩個視窗同時啟動也只會建出一張。
 const ensureFavorite = (): Promise<void> => db.transaction('rw', db.playlists, db.entries, db.meta, async () => {
     const rows = await db.playlists.toArray();
     if (rows.some(row => row.isFavorite)) return;
@@ -283,11 +283,11 @@ const ensureFavorite = (): Promise<void> => db.transaction('rw', db.playlists, d
 const prepare = async (): Promise<void> => {
     const state = await db.meta.get(FOLIA_PLAYLISTS_STATE_KEY);
     readOnly = (state?.version ?? FOLIA_PLAYLISTS_STORAGE_VERSION) > FOLIA_PLAYLISTS_STORAGE_VERSION;
-    // 更新的版本写的：不搬、不建、不修，只读。
+    // 更新的版本寫的：不搬、不建、不修，只讀。
     if (readOnly) return;
     if (state?.importedAt === undefined) {
-        // 标记那一行没了、歌单却在（不该发生）：当成搬过了，只补标记。在事务里重新看一遍再定——上面那次读之后
-        // 另一个窗口可能刚开始搬（meta 行有了 importStartedAt、第一张歌单也进来了），那不是「标记丢了」。
+        // 標記那一行沒了、歌單卻在（不該發生）：當成搬過了，只補標記。在事務裡重新看一遍再定——上面那次讀之後
+        // 另一個視窗可能剛開始搬（meta 行有了 importStartedAt、第一張歌單也進來了），那不是「標記丟了」。
         const lostMark = await db.transaction('rw', db.playlists, db.entries, db.meta, async () => {
             if (await db.meta.get(FOLIA_PLAYLISTS_STATE_KEY)) return false;
             if (await db.playlists.count() === 0) return false;
@@ -299,7 +299,7 @@ const prepare = async (): Promise<void> => {
     await ensureFavorite();
 };
 
-/** 存储准备好（旧结构搬完、有「我喜欢的音乐」）之后才 resolve。每个读写操作都先等它；失败了下次再试。 */
+/** 儲存準備好（舊結構搬完、有「我喜歡的音樂」）之後才 resolve。每個讀寫操作都先等它；失敗了下次再試。 */
 export const ensureFoliaPlaylistStorage = (): Promise<void> => {
     ready ??= prepare().catch((error: unknown) => {
         ready = null;
@@ -309,8 +309,8 @@ export const ensureFoliaPlaylistStorage = (): Promise<void> => {
 };
 
 /**
- * 把歌单的存储整个清掉（「清除全部数据」；单测之间）。之后第一次读写会重新准备。
- * keepData：数据留着，只忘掉「已经准备好了」——下一次读写像刚打开应用那样重新准备（单测里模拟重开）。
+ * 把歌單的儲存整個清掉（「清除全部資料」；單測之間）。之後第一次讀寫會重新準備。
+ * keepData：資料留著，只忘掉「已經準備好了」——下一次讀寫像剛開啟應用那樣重新準備（單測裡模擬重開）。
  */
 export const resetFoliaPlaylistStorage = async (options: { keepData?: boolean } = {}): Promise<void> => {
     ready = null;
@@ -320,27 +320,27 @@ export const resetFoliaPlaylistStorage = async (options: { keepData?: boolean } 
     await db.open();
 };
 
-// ---- 写事务 ----
+// ---- 寫事務 ----
 
 export type FoliaWrite = {
-    /** 条目或摘要变了的歌单。 */
+    /** 條目或摘要變了的歌單。 */
     touched: Set<string>;
-    /** 歌单的增删、先后变了。 */
+    /** 歌單的增刪、先後變了。 */
     list: boolean;
 };
 
-/** 一个写操作：一个读写事务。事务提交之后才叫听的人（本窗口的，和经频道告诉别的窗口的；他们马上去读，读到的就是写完的样子）。 */
+/** 一個寫操作：一個讀寫事務。事務提交之後才叫聽的人（本視窗的，和經頻道告訴別的視窗的；他們馬上去讀，讀到的就是寫完的樣子）。 */
 export const writeFoliaPlaylists = async <T>(operation: (write: FoliaWrite) => Promise<T>): Promise<T> => {
     await ensureFoliaPlaylistStorage();
     if (readOnly) throw new FoliaPlaylistsNewerVersionError();
     const write: FoliaWrite = { touched: new Set(), list: false };
-    // 作用域函数必须本身是 async 函数：Dexie 只在这种时候才跟着原生 await 把事务带下去。写成返回 promise 的普通函数，
-    // operation 里隔了两层 async 的读写就落到事务外面去了（不再一个接一个，也不再一起成败）。
+    // 作用域函式必須本身是 async 函式：Dexie 只在這種時候才跟著原生 await 把事務帶下去。寫成返回 promise 的普通函式，
+    // operation 裡隔了兩層 async 的讀寫就落到事務外面去了（不再一個接一個，也不再一起成敗）。
     const value = await db.transaction('rw', db.playlists, db.entries, db.meta, async () => operation(write));
     if (write.touched.size > 0 || write.list) {
         const change = { playlistIds: [...write.touched], list: write.list };
         notifyChanged(change);
-        // 别的窗口：只说哪几张变了，它们自己去读。
+        // 別的視窗：只說哪幾張變了，它們自己去讀。
         announceFoliaPlaylistsChange(change);
     }
     return value;
@@ -348,20 +348,20 @@ export const writeFoliaPlaylists = async <T>(operation: (write: FoliaWrite) => P
 
 export const isFoliaPlaylistStorageReadOnly = (): boolean => readOnly;
 
-/** 摘要行写回去（updatedAt 由调用方定）。 */
+/** 摘要行寫回去（updatedAt 由呼叫方定）。 */
 export const putPlaylistRow = async (write: FoliaWrite, row: FoliaPlaylistRow): Promise<void> => {
     await db.playlists.put(row);
     write.touched.add(row.id);
 };
 
-/** 自动封面要的东西重新找一遍：读歌单最前面的一段。 */
+/** 自動封面要的東西重新找一遍：讀歌單最前面的一段。 */
 export const withFreshCover = async (row: FoliaPlaylistRow): Promise<FoliaPlaylistRow> => {
     const head = await entryRowsInOrder(row.id).limit(FOLIA_COVER_SCAN_ENTRIES).toArray();
     const { coverUrl: _coverUrl, coverKey: _coverKey, coverLocalSongIds: _coverLocalSongIds, ...rest } = row;
     return { ...rest, ...coverOf(head) };
 };
 
-// ---- 读 ----
+// ---- 讀 ----
 
 export const readPlaylistRows = async (): Promise<FoliaPlaylistRow[]> => (await db.playlists.toArray()).sort(byRank);
 
@@ -369,17 +369,17 @@ export const readPlaylistRow = (playlistId: string): Promise<FoliaPlaylistRow | 
 
 export const readEntryRows = (playlistId: string): Promise<FoliaPlaylistEntryRow[]> => entryRowsInOrder(playlistId).toArray();
 
-/** 一张歌单里全部条目的 key（不读条目本身；不保证顺序）。 */
+/** 一張歌單裡全部條目的 key（不讀條目本身；不保證順序）。 */
 export const readEntryKeys = async (playlistId: string): Promise<string[]> => (
     (await db.entries.where('[playlistId+key]').between(...rangeOf(playlistId)).primaryKeys()).map(([, key]) => key)
 );
 
 export const readEntryRow = (playlistId: string, key: string): Promise<FoliaPlaylistEntryRow | undefined> => db.entries.get([playlistId, key]);
 
-// 一次问这么多个 key 以内：一个一个按主键查；再多就把这张歌单的 key 全读出来对（一次 getAllKeys，比几千次查找快）。
+// 一次問這麼多個 key 以內：一個一個按主鍵查；再多就把這張歌單的 key 全讀出來對（一次 getAllKeys，比幾千次查詢快）。
 const EXISTING_KEYS_LOOKUP_LIMIT = 32;
 
-/** keys 里哪些已经在这张歌单里（走主键，不读条目本身）。 */
+/** keys 裡哪些已經在這張歌單裡（走主鍵，不讀條目本身）。 */
 export const readExistingKeys = async (playlistId: string, keys: readonly string[]): Promise<Set<string>> => {
     if (keys.length === 0) return new Set();
     if (keys.length > EXISTING_KEYS_LOOKUP_LIMIT) {
@@ -390,11 +390,11 @@ export const readExistingKeys = async (playlistId: string, keys: readonly string
     return new Set(found.map(([, key]) => key));
 };
 
-// ---- 改一张歌单的条目（都在调用方的写事务里） ----
+// ---- 改一張歌單的條目（都在呼叫方的寫事務裡） ----
 
 /**
- * 把条目追加到歌单最后：已经在里面的（同一个 key）不加。写的只是新加的那几行和摘要那一行。
- * `isNew`：歌单是这个事务里刚建的，里面一定没有，不用查。entries 里的 key 由调用方保证两两不同。
+ * 把條目追加到歌單最後：已經在裡面的（同一個 key）不加。寫的只是新加的那幾行和摘要那一行。
+ * `isNew`：歌單是這個事務裡剛建的，裡面一定沒有，不用查。entries 裡的 key 由呼叫方保證兩兩不同。
  */
 export const appendEntryRows = async (
     write: FoliaWrite,
@@ -409,7 +409,7 @@ export const appendEntryRows = async (
     const positions = appendPositions(last?.pos ?? null, fresh.length);
     await db.entries.bulkAdd(fresh.map((entry, index) => toEntryRow(row.id, entry, positions[index])));
 
-    // 新加的落在「最前面一段」里时，自动封面要的东西跟着补（不用回头读）。
+    // 新加的落在「最前面一段」裡時，自動封面要的東西跟著補（不用回頭讀）。
     const coverLocalSongIds = [...(row.coverLocalSongIds ?? [])];
     let { coverUrl, coverKey } = row;
     fresh.slice(0, Math.max(0, FOLIA_COVER_SCAN_ENTRIES - row.entryCount)).forEach(entry => {
@@ -428,13 +428,13 @@ export const appendEntryRows = async (
     return { row: next, added: fresh.length, duplicates: entries.length - fresh.length };
 };
 
-/** 按 key 移除条目：删的只是那几行，再写摘要那一行。一条都不在里面时返回 null（什么都没写）。 */
+/** 按 key 移除條目：刪的只是那幾行，再寫摘要那一行。一條都不在裡面時返回 null（什麼都沒寫）。 */
 export const removeEntryRows = async (write: FoliaWrite, row: FoliaPlaylistRow, keys: readonly string[]): Promise<FoliaPlaylistRow | null> => {
     const existing = await readExistingKeys(row.id, [...new Set(keys)]);
     if (existing.size === 0) return null;
     await db.entries.bulkDelete([...existing].map((key): [string, string] => [row.id, key]));
     const counted: FoliaPlaylistRow = { ...row, entryCount: Math.max(0, row.entryCount - existing.size), updatedAt: Date.now() };
-    // 移走的可能是自动封面用着的那几条：歌单不大（整张都在「最前面一段」里）或者正好移走了它们，就重找。
+    // 移走的可能是自動封面用著的那幾條：歌單不大（整張都在「最前面一段」裡）或者正好移走了它們，就重找。
     const coverLocalKeys = new Set((row.coverLocalSongIds ?? []).map(songId => `local:${songId}`));
     const touchesCover = row.entryCount <= FOLIA_COVER_SCAN_ENTRIES
         || [...existing].some(key => key === row.coverKey || coverLocalKeys.has(key));
@@ -444,10 +444,10 @@ export const removeEntryRows = async (write: FoliaWrite, row: FoliaPlaylistRow, 
 };
 
 /**
- * 重排：orderedKeys 必须是 expectedKeys 的一个排列，而且歌单现在的顺序就是 expectedKeys（草稿没过期）；否则不写，
- * 返回 null。只重写挪了地方的条目（换位置号）；空隙不够时整张重新编号（见 foliaPlaylistPositions.ts）。
- * 核对顺序要每一条现在的位置号，所以这一步把这张歌单的条目读一遍（一次 getAll；位置号在索引的键里，但一次把
- * 索引的键全读出来浏览器没有现成的办法，只能一条一条走游标，比读整行还慢）。读出来的只在这个事务里用。
+ * 重排：orderedKeys 必須是 expectedKeys 的一個排列，而且歌單現在的順序就是 expectedKeys（草稿沒過期）；否則不寫，
+ * 返回 null。只重寫挪了地方的條目（換位置號）；空隙不夠時整張重新編號（見 foliaPlaylistPositions.ts）。
+ * 核對順序要每一條現在的位置號，所以這一步把這張歌單的條目讀一遍（一次 getAll；位置號在索引的鍵裡，但一次把
+ * 索引的鍵全讀出來瀏覽器沒有現成的辦法，只能一條一條走游標，比讀整行還慢）。讀出來的只在這個事務裡用。
  */
 export const reorderEntryRows = async (
     write: FoliaWrite,
@@ -473,8 +473,8 @@ export const reorderEntryRows = async (
 };
 
 /**
- * 把一张歌单的条目换成 after（「从原歌单更新」用：规则是纯函数，对着全部条目算）。before 是事务里读到的现在的行，
- * after 的前 before.length 条和 before 一一对应（同一个位置上可能换了一条），后面的是新加的。只写变了的行。
+ * 把一張歌單的條目換成 after（「從原歌單更新」用：規則是純函式，對著全部條目算）。before 是事務裡讀到的現在的行，
+ * after 的前 before.length 條和 before 一一對應（同一個位置上可能換了一條），後面的是新加的。只寫變了的行。
  */
 export const replaceEntryRows = async (
     write: FoliaWrite,
@@ -495,7 +495,7 @@ export const replaceEntryRows = async (
     const appended = after.slice(before.length);
     const positions = appendPositions(before.length > 0 ? before[before.length - 1].pos : null, appended.length);
     appended.forEach((entry, index) => put.push(toEntryRow(row.id, entry, positions[index])));
-    // 先删后写：同一批里两条互相换了 key 时不会撞上。
+    // 先刪後寫：同一批裡兩條互相換了 key 時不會撞上。
     await db.entries.bulkDelete(drop);
     await db.entries.bulkPut(put);
     const next = await withFreshCover({ ...row, ...patch, entryCount: after.length });
@@ -503,7 +503,7 @@ export const replaceEntryRows = async (
     return next;
 };
 
-/** 建一张歌单（连同第一批条目）。排在最后。 */
+/** 建一張歌單（連同第一批條目）。排在最後。 */
 export const createPlaylistRows = async (write: FoliaWrite, playlist: FoliaPlaylist): Promise<FoliaPlaylistRow> => {
     const rows = await db.playlists.toArray();
     const { row, entries } = rowsOfPlaylist(playlist, rows.reduce((most, each) => Math.max(most, each.rank), -1) + 1);
@@ -521,7 +521,7 @@ export const deletePlaylistRows = async (write: FoliaWrite, playlistId: string):
     write.list = true;
 };
 
-/** 歌单之间的先后：orderedIds 必须是现有歌单 id 的一个排列，否则不写，返回 false。只写先后变了的行。 */
+/** 歌單之間的先後：orderedIds 必須是現有歌單 id 的一個排列，否則不寫，返回 false。只寫先後變了的行。 */
 export const reorderPlaylistRows = async (write: FoliaWrite, orderedIds: readonly string[]): Promise<boolean> => {
     const rows = await db.playlists.toArray();
     const byId = new Map(rows.map(row => [row.id, row]));
@@ -535,12 +535,12 @@ export const reorderPlaylistRows = async (write: FoliaWrite, orderedIds: readonl
     return true;
 };
 
-// ---- 对着曲库修本地歌的条目 ----
+// ---- 對著曲庫修本地歌的條目 ----
 
 /**
- * 修条目时一首本地歌该换成哪一条：曲库里没有了（含刚删掉的 removedSongIds）是 null，条目删掉；重复导入的副本
- * 换成组里的 canonical；其余是它自己。repairLocalEntryRows 和移出前的计数（readLocalSongIdsLeavingPlaylists）
- * 共用这一个判断。
+ * 修條目時一首本地歌該換成哪一條：曲庫裡沒有了（含剛刪掉的 removedSongIds）是 null，條目刪掉；重複匯入的副本
+ * 換成組裡的 canonical；其餘是它自己。repairLocalEntryRows 和移出前的計數（readLocalSongIdsLeavingPlaylists）
+ * 共用這一個判斷。
  */
 const buildLocalCanonicalResolver = (localSongs: readonly LocalSong[], removedSongIds: readonly string[]) => {
     const { validSongById, canonicalByDuplicateKey } = buildLocalRepairIndex(localSongs, removedSongIds);
@@ -555,8 +555,8 @@ const buildLocalCanonicalResolver = (localSongs: readonly LocalSong[], removedSo
 };
 
 /**
- * 曲库移出 removedSongIds 之后，修条目时哪些歌的条目会被删掉（而不是换成留下的那一条）：只读 localSongId 索引的
- * 主键，判断和 repairLocalEntryRows 是同一个。
+ * 曲庫移出 removedSongIds 之後，修條目時哪些歌的條目會被刪掉（而不是換成留下的那一條）：只讀 localSongId 索引的
+ * 主鍵，判斷和 repairLocalEntryRows 是同一個。
  */
 export const readLocalSongIdsLeavingPlaylists = async (removedSongIds: readonly string[]): Promise<Set<string>> => {
     if (removedSongIds.length === 0) return new Set();
@@ -568,15 +568,15 @@ export const readLocalSongIdsLeavingPlaylists = async (removedSongIds: readonly 
 };
 
 /**
- * 曲库里已经没有的本地歌，它的条目删掉；重复导入的副本换成 canonical 那一条（歌单里已经有 canonical 的，留排在前面
- * 的那个位置）。先只读索引里的键看有没有要修的（歌单里引用了哪些本地歌），没有就什么都不写；要修的时候只读写
- * 那几行。removedSongIds：曲库刚删掉的歌（曲库那边的删除可能还没落盘）。
+ * 曲庫裡已經沒有的本地歌，它的條目刪掉；重複匯入的副本換成 canonical 那一條（歌單裡已經有 canonical 的，留排在前面
+ * 的那個位置）。先只讀索引裡的鍵看有沒有要修的（歌單裡引用了哪些本地歌），沒有就什麼都不寫；要修的時候只讀寫
+ * 那幾行。removedSongIds：曲庫剛刪掉的歌（曲庫那邊的刪除可能還沒落盤）。
  */
 export const repairLocalEntryRows = async (removedSongIds: readonly string[] = []): Promise<void> => {
     await ensureFoliaPlaylistStorage();
     if (readOnly) return;
-    // 歌单里引用了哪些本地歌：读 localSongId 索引指到的主键（一次 getAllKeys，只有本地歌的行在这个索引里），
-    // 本地歌的条目 key 里就是歌的 id。不读条目本身。
+    // 歌單裡引用了哪些本地歌：讀 localSongId 索引指到的主鍵（一次 getAllKeys，只有本地歌的行在這個索引裡），
+    // 本地歌的條目 key 裡就是歌的 id。不讀條目本身。
     const localKeys = await db.entries.orderBy('localSongId').primaryKeys();
     if (localKeys.length === 0) return;
     const referenced = [...new Set(localKeys.flatMap(([, key]) => getFoliaEntryLocalSongId({ key }) ?? []))];
@@ -595,7 +595,7 @@ export const repairLocalEntryRows = async (removedSongIds: readonly string[] = [
             if (canonicalSong) {
                 const replacement = buildLocalEntry(canonicalSong, row.addedAt);
                 const existing = await db.entries.get([row.playlistId, replacement.key]);
-                // 歌单里已经有 canonical 的那条：留排在前面的那个位置。
+                // 歌單裡已經有 canonical 的那條：留排在前面的那個位置。
                 if (!existing || existing.pos > row.pos) {
                     await db.entries.put(toEntryRow(row.playlistId, existing ? fromEntryRow(existing) : replacement, row.pos));
                     removed = existing ? 1 : 0;

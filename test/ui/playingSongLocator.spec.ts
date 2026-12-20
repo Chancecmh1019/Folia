@@ -2,10 +2,10 @@ import { expect, test, type Page } from '@playwright/test';
 import { installBaseState, localImportFixture, mockNavidromeApi, mockKugouApi, NAVIDROME_SERVER, openApp } from './helpers/appFixtures';
 
 // test/ui/playingSongLocator.spec.ts
-// “定位正在播放的歌”横跨歌单页、导航和播放页面板，单个组件的测试看不到它们接没接上：
-// 从播放页面板的“播放自 …”回到那张歌单，落在那首歌的卡片上，不能说“这里没有”；
-// 在另一张歌单的页面上按它自己的定位按钮，只在那一页找：说“这里没有”，不换页。
-// Navidrome 的页面不自己读歌，歌是首页读好给它的：读取失败时页面得知道，说“没读完”，不说“这里没有”。
+// “定位正在播放的歌”橫跨歌單頁、導航和播放頁面板，單個元件的測試看不到它們接沒接上：
+// 從播放頁面板的“播放自 …”回到那張歌單，落在那首歌的卡片上，不能說“這裡沒有”；
+// 在另一張歌單的頁面上按它自己的定位按鈕，只在那一頁找：說“這裡沒有”，不換頁。
+// Navidrome 的頁面不自己讀歌，歌是首頁讀好給它的：讀取失敗時頁面得知道，說“沒讀完”，不說“這裡沒有”。
 
 const NOT_HERE = 'The playing song is not in this list';
 const NOT_WHOLE = 'This list is not fully loaded yet, so the song cannot be located';
@@ -96,7 +96,7 @@ test('"playing from" on the panel leads from the player back to the collection a
     await watchStatus(page);
 
     await page.getByTestId('panel-toggle').locator('button').last().click();
-    // 面板默认开在控制页，封面在封面页。
+    // 面板預設開在控制頁，封面在封面頁。
     await page.locator('[data-ponder-panel-tab-button="cover"]').click();
     const cover = page.locator('[data-ponder-panel-artwork]');
     await expect(cover).toBeVisible();
@@ -123,7 +123,7 @@ test('a queue started with "play all" on a collection page is of that collection
     await page.getByRole('button', { name: 'Play All' }).click();
     await expect.poll(() => view(page)).toBe('player');
     await page.getByTestId('panel-toggle').locator('button').last().click();
-    // 面板默认开在控制页，封面在封面页。
+    // 面板預設開在控制頁，封面在封面頁。
     await page.locator('[data-ponder-panel-tab-button="cover"]').click();
     const cover = page.locator('[data-ponder-panel-artwork]');
     await expect(cover).toBeVisible();
@@ -188,7 +188,7 @@ const goToNavidromeAlbum = async (page: Page, album: string, refused: Set<string
     await watchStatus(page);
 
     await page.getByTestId('panel-toggle').locator('button').last().click();
-    // 面板默认开在控制页，封面在封面页。
+    // 面板預設開在控制頁，封面在封面頁。
     await page.locator('[data-ponder-panel-tab-button="cover"]').click();
     const cover = page.locator('[data-ponder-panel-artwork]');
     await expect(cover).toBeVisible();

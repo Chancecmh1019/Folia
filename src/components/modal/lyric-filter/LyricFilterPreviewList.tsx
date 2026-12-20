@@ -122,13 +122,13 @@ const LyricFilterPreviewList: React.FC<LyricFilterPreviewListProps> = ({ isLoadi
     }
 
     const blockStartIndex = rows.find(row => row.inStaffBlock)?.index ?? null;
-    // 逐行过滤删掉的行不算在署名块里；夹在块中间的那几行照样画竖线，竖线才不会断开。
+    // 逐行過濾刪掉的行不算在署名塊裡；夾在塊中間的那幾行照樣畫豎線，豎線才不會斷開。
     const blockEndIndex = rows.reduce<number | null>((last, row) => (row.inStaffBlock ? row.index : last), null);
     const isRailed = (row: LyricFilterPreviewRow): boolean => (
         blockStartIndex !== null && blockEndIndex !== null && row.index >= blockStartIndex && row.index <= blockEndIndex
     );
-    // 署名块只在第一条上打一次标，逐行重复会把预览变成噪音。没识别到块时标在第一行上面，不带竖线；
-    // 「始终显示」不做判定，也就没有这一行。
+    // 署名塊只在第一條上打一次標，逐行重複會把預覽變成噪音。沒識別到塊時標在第一行上面，不帶豎線；
+    // 「始終顯示」不做判定，也就沒有這一行。
     const headIndex = staffPolicy === 'keep' ? null : blockStartIndex ?? rows[0].index;
     const verdictLabel = t(`lyricStaff.verdict${staff.verdict.charAt(0).toUpperCase()}${staff.verdict.slice(1)}`);
 
@@ -143,7 +143,7 @@ const LyricFilterPreviewList: React.FC<LyricFilterPreviewListProps> = ({ isLoadi
                                 {t('lyricStaff.verdict', { verdict: verdictLabel })}
                             </span>
                             {staff.verdict !== 'none' && staffPolicy === 'smart' && (
-                                // 吸收行数是额外信息：大多数歌词吸不到东西，常驻一行 0 反而是噪音。
+                                // 吸收行數是額外資訊：大多數歌詞吸不到東西，常駐一行 0 反而是噪音。
                                 <span className="basis-full">
                                     {staff.absorbedLineCount > 0
                                         ? t('lyricStaff.verdictSummaryAbsorbed', {
@@ -169,7 +169,7 @@ const LyricFilterPreviewList: React.FC<LyricFilterPreviewListProps> = ({ isLoadi
 };
 
 
-/** The 听过的歌 tab: the lines the rules that are on remove across the songs heard, by song. */
+/** The 聽過的歌 tab: the lines the rules that are on remove across the songs heard, by song. */
 export const LibraryHitList: React.FC<{ scan: LibraryScan | null; songCount: number | null; ruleName: (id: string) => string }> = ({ scan, songCount, ruleName }) => {
     const { t } = useTranslation();
 

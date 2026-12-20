@@ -2,10 +2,10 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 // packages/coven/src/common.mjs
-// Coven 脚本共用的东西：宿主仓库里 .coven/ 下的文件、git 和 gh 的调用、命令行参数。
-// root 都是宿主仓库的根目录（host.mjs 的 loadHost 给出），harness 自己不假定装在哪里。
-// .coven/ 是监控 session 所在检出的本地目录（宿主仓库要 git 忽略它）。工作 session 在自己的 worktree 里，那里没有 .coven/state.json，
-// 所以写 GitHub 的命令（claim、pr）在那里一律拒绝执行（requireSupervisor）。
+// Coven 指令碼共用的東西：宿主儲存庫裡 .coven/ 下的檔案、git 和 gh 的呼叫、命令列引數。
+// root 都是宿主儲存庫的根目錄（host.mjs 的 loadHost 給出），harness 自己不假定裝在哪裡。
+// .coven/ 是監控 session 所在檢出的本地目錄（宿主儲存庫要 git 忽略它）。工作 session 在自己的 worktree 裡，那裡沒有 .coven/state.json，
+// 所以寫 GitHub 的命令（claim、pr）在那裡一律拒絕執行（requireSupervisor）。
 
 export const COVEN_DIR = '.coven';
 export const STATE_FILE = `${COVEN_DIR}/state.json`;
@@ -20,7 +20,7 @@ export function readJson(file, fallback) {
     return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
-/** 先写临时文件再改名，监控 session 中途被关掉也不会留下半个 JSON。 */
+/** 先寫臨時檔案再改名，監控 session 中途被關掉也不會留下半個 JSON。 */
 export function writeJson(file, data) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const temp = `${file}.${process.pid}.tmp`;
@@ -33,7 +33,7 @@ export function writeText(file, text) {
     fs.writeFileSync(file, text);
 }
 
-/** 只有监控 session 的检出里才有 .coven/state.json；写 GitHub 的命令先过这一关。 */
+/** 只有監控 session 的檢出裡才有 .coven/state.json；寫 GitHub 的命令先過這一關。 */
 export function requireSupervisor(root) {
     if (!hasState(root)) {
         throw new Error(`${STATE_FILE} 不存在：只有监控 session 能执行这个命令（先 coven state init）。工作 session 不做任何 GitHub 写操作。`);
@@ -44,8 +44,8 @@ export function requireSupervisor(root) {
 export const hasState = root => fs.existsSync(path.join(root, STATE_FILE));
 
 /**
- * 读账本，补上后来加的字段：costs（每一笔用量，含不属于任务的 planner 用量）、升级的编号。
- * 这些字段加在同一个格式版本里，旧账本读进来照样能接着跑。
+ * 讀賬本，補上後來加的欄位：costs（每一筆用量，含不屬於任務的 planner 用量）、升級的編號。
+ * 這些欄位加在同一個格式版本里，舊賬本讀進來照樣能接著跑。
  */
 export function loadState(root) {
     const state = readJson(path.join(root, STATE_FILE));
@@ -61,10 +61,10 @@ export function loadState(root) {
     return state;
 }
 
-/** 账本的格式版本：2 起运行和任务用乐谱编目的代号（catalogue.mjs）。 */
+/** 賬本的格式版本：2 起執行和任務用樂譜編目的代號（catalogue.mjs）。 */
 export const STATE_VERSION = 2;
 
-/** 旧格式的运行（日期加范围名的运行、coven/run-* 集成分支、自由格式的任务名）不能接着跑：直接说清楚怎么办，不要走到 PR 才报错。 */
+/** 舊格式的執行（日期加範圍名的執行、coven/run-* 整合分支、自由格式的任務名）不能接著跑：直接說清楚怎麼辦，不要走到 PR 才報錯。 */
 export function requireCurrentFormat(state) {
     if (state?.version !== STATE_VERSION) {
         throw new Error(`.coven/state.json 是旧格式的运行 ${state?.run}（代号改成乐谱编目之前开的），不能接着跑：先 coven state finish --force 收尾，再重新 init`);
@@ -75,8 +75,8 @@ export function requireCurrentFormat(state) {
 export const saveState = (root, state) => writeJson(path.join(root, STATE_FILE), state);
 
 /**
- * 这次是不是干跑：状态文件里记的 dryRun，或者 HD0 还没拍板（配置里 hd0Confirmed 为 false）。
- * 两者任一为真都只打印、不写 GitHub。
+ * 這次是不是幹跑：狀態檔案裡記的 dryRun，或者 HD0 還沒拍板（配置裡 hd0Confirmed 為 false）。
+ * 兩者任一為真都只打印、不寫 GitHub。
  */
 export const isDryRun = (state, config) => Boolean(state?.dryRun) || !config.hd0Confirmed;
 
@@ -92,26 +92,26 @@ function run(command, args, options = {}) {
 
 export const git = (cwd, args, options) => run('git', args, { cwd, ...options }).stdout;
 
-/** 允许失败的 git：返回 { ok, output }，由调用方决定失败了怎么办（比如作品号被别人先占了就换下一个）。 */
+/** 允許失敗的 git：返回 { ok, output }，由呼叫方決定失敗了怎麼辦（比如作品號被別人先佔了就換下一個）。 */
 export function tryGit(cwd, args) {
     const result = run('git', args, { cwd, allowFailure: true });
     return { ok: result.status === 0, status: result.status, output: `${result.stdout}${result.stderr}`.trim() };
 }
 
-/** gh 卡住（网络、登录弹窗）时不要一直等：监控 session 和 Compass 都是一条一条同步调用的，卡一条就全停。 */
+/** gh 卡住（網路、登入彈窗）時不要一直等：監控 session 和 Compass 都是一條一條同步呼叫的，卡一條就全停。 */
 const GH_TIMEOUT_MS = 120_000;
 
-// 单独的进程组（Windows 上没有控制台）：维护者在终端里按 Ctrl+C 停 Aeolian 时，正在跑的 gh 不跟着被杀，
-// 手上这一步照常做完再停（不然代理刚跑完的结论会因为一次被打断的 gh 作废）
+// 單獨的程序組（Windows 上沒有控制台）：維護者在終端裡按 Ctrl+C 停 Aeolian 時，正在跑的 gh 不跟著被殺，
+// 手上這一步照常做完再停（不然代理剛跑完的結論會因為一次被打斷的 gh 作廢）
 export const gh = (args, options) => run('gh', args, { timeout: GH_TIMEOUT_MS, detached: true, windowsHide: true, ...options }).stdout;
 
-/** gh api 的分页结果，配 --jq 输出一行一个 JSON。 */
+/** gh api 的分頁結果，配 --jq 輸出一行一個 JSON。 */
 export function ghApiLines(endpoint, jq) {
     const out = gh(['api', '--paginate', endpoint, '--jq', jq]);
     return out.split('\n').filter(line => line.trim()).map(line => JSON.parse(line));
 }
 
-/** 参数里有 --help（或 -h）：命令行入口接住它，打印这个命令的用法，什么都不做。每个命令都先解析参数再动手。 */
+/** 引數裡有 --help（或 -h）：命令列入口接住它，列印這個命令的用法，什麼都不做。每個命令都先解析引數再動手。 */
 export class HelpRequested extends Error {
     constructor() {
         super('要看用法：coven <命令> --help');
@@ -120,18 +120,18 @@ export class HelpRequested extends Error {
 }
 
 /**
- * 命令行参数：`--key value`、`--flag`，其余按位置。不认识的选项直接报错：
- * 打错一个字（`--tasks`）不能被当成“没指定”，否则 `set --state done` 会改到整个范围。
+ * 命令列引數：`--key value`、`--flag`，其餘按位置。不認識的選項直接報錯：
+ * 打錯一個字（`--tasks`）不能被當成“沒指定”，否則 `set --state done` 會改到整個範圍。
  * @param {string[]} argv
- * @param {string[]} flags 不带值的开关
- * @param {string[]} values 带值的选项
+ * @param {string[]} flags 不帶值的開關
+ * @param {string[]} values 帶值的選項
  */
 export function parseArgs(argv, flags = [], values = []) {
     const positional = [];
     const options = {};
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
-        // 只在选项的位置认 --help：`--note -h` 里的 -h 是 --note 的值，照常往下走
+        // 只在選項的位置認 --help：`--note -h` 裡的 -h 是 --note 的值，照常往下走
         if (arg === '--help' || arg === '-h') throw new HelpRequested();
         if (!arg.startsWith('--')) {
             positional.push(arg);
@@ -151,7 +151,7 @@ export function parseArgs(argv, flags = [], values = []) {
 
 export const splitList = value => (value ? String(value).split(',').map(part => part.trim()).filter(Boolean) : []);
 
-/** 命令行入口的统一收尾：出错打印一行中文原因，退出码 2。 */
+/** 命令列入口的統一收尾：出錯列印一行中文原因，退出碼 2。 */
 export function runCli(main) {
     Promise.resolve().then(main).catch(error => {
         console.error(`[Coven] ${error?.message ?? error}`);
@@ -162,8 +162,8 @@ export function runCli(main) {
 export const nowIso = () => new Date().toISOString();
 
 /**
- * 跑工作区代码（单测、类型检查）时去掉环境变量里的 GitHub 令牌。这只是少给一样东西，不是隔离：
- * gh 的登录在系统钥匙串里，git 走 ssh，工作区代码照样能用。真正的防线是 D803（不跑越界的改动）和不跑外部代码（D820）。
+ * 跑工作區程式碼（單測、型別檢查）時去掉環境變數裡的 GitHub 令牌。這只是少給一樣東西，不是隔離：
+ * gh 的登入在系統鑰匙串裡，git 走 ssh，工作區程式碼照樣能用。真正的防線是 D803（不跑越界的改動）和不跑外部程式碼（D820）。
  */
 export function withoutTokens(env = process.env) {
     const copy = { ...env };
@@ -171,11 +171,11 @@ export function withoutTokens(env = process.env) {
     return copy;
 }
 
-/** 干跑时 PR 没有号：给人看的地方写“干跑 PR”，不写成像真 PR 的 #dry-…。 */
+/** 幹跑時 PR 沒有號：給人看的地方寫“幹跑 PR”，不寫成像真 PR 的 #dry-…。 */
 export const prLabel = pr => (typeof pr === 'number' ? `PR #${pr}` : pr ? '干跑 PR' : '');
 
-/** 仓库里某个目录下已跟踪的文件（算风险下限时，目录型的 scope 要看里面有什么）。 */
+/** 儲存庫裡某個目錄下已跟蹤的檔案（算風險下限時，目錄型的 scope 要看裡面有什麼）。 */
 export const trackedFilesUnder = (root, dir) => git(root, ['ls-files', '-z', '--', dir]).split('\0').filter(Boolean);
 
-/** 维护者所在时区的日期 YYYY-MM-DD（记在运行的账本里，北京时间晚上不会差一天）。 */
+/** 維護者所在時區的日期 YYYY-MM-DD（記在執行的賬本里，北京時間晚上不會差一天）。 */
 export const localDate = (iso, timeZone = 'UTC') => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));

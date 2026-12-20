@@ -1,33 +1,33 @@
 import type { RefObject } from 'react';
 
 // src/components/ponder/hold/ponderHoldProgress.ts
-// 长按进入思索时那组进度反馈：胶囊里从左到右的擦除，两段文案交叉淡入，文案那一格跟着变宽。
+// 長按進入思索時那組進度意見回饋：膠囊裡從左到右的擦除，兩段文案交叉淡入，文案那一格跟著變寬。
 //
-// 抽出来是因为它有两个入口 —— 悬停某个组件后长按 G，和任意页面上长按 Ctrl+G。
-// 两条路必须看起来完全一样，各写一份必然走散；而「一样」正是这个反馈的全部意义：
-// 用户学会的是「按住，等擦除走满」，不是学会两套。
+// 抽出來是因為它有兩個入口 —— 懸停某個元件後長按 G，和任意頁面上長按 Ctrl+G。
+// 兩條路必須看起來完全一樣，各寫一份必然走散；而「一樣」正是這個意見回饋的全部意義：
+// 使用者學會的是「按住，等擦除走滿」，不是學會兩套。
 //
-// 进度用 WAAPI（element.animate）而不是 anime.js：胶囊在常驻链路上，把 animejs 拉进来
-// 等于把那个 ~38KB 的 chunk 塞回 bootstrap，正是 App.tsx:20-22 那条注释在防的事。
+// 進度用 WAAPI（element.animate）而不是 anime.js：膠囊在常駐鏈路上，把 animejs 拉進來
+// 等於把那個 ~38KB 的 chunk 塞回 bootstrap，正是 App.tsx:20-22 那條註釋在防的事。
 
 export const PONDER_HOLD_DURATION_MS = 400;
 
 export type PonderHoldProgressRefs = {
-    /** 胶囊里那道从左到右的高亮擦除。 */
+    /** 膠囊裡那道從左到右的高亮擦除。 */
     wipeRef: RefObject<HTMLElement | null>;
-    /** 静止时的文案。 */
+    /** 靜止時的文案。 */
     labelRef: RefObject<HTMLElement | null>;
-    /** 「进入思索」，压在上面淡入。 */
+    /** 「進入思索」，壓在上面淡入。 */
     holdLabelRef: RefObject<HTMLElement | null>;
-    /** 两段文案共用的那一格：「进入思索」更宽时，从静止文案的宽度变到它的宽度。不给就不动宽度。 */
+    /** 兩段文案共用的那一格：「進入思索」更寬時，從靜止文案的寬度變到它的寬度。不給就不動寬度。 */
     cellRef?: RefObject<HTMLElement | null>;
 };
 
 /**
- * 起一轮长按进度动画，返回这轮产生的 Animation，取消时逐个 cancel。
+ * 起一輪長按進度動畫，返回這輪產生的 Animation，取消時逐個 cancel。
  *
- * 进度反馈是功能性的，不是装饰 —— 即使用户关了微动效也要看得见还要按多久，
- * 所以这里不读 reduced motion，只用最朴素的线性变换。
+ * 進度意見回饋是功能性的，不是裝飾 —— 即使使用者關了微動效也要看得見還要按多久，
+ * 所以這裡不讀 reduced motion，只用最樸素的線性變換。
  */
 export const startPonderHoldProgress = ({
     wipeRef,
@@ -57,7 +57,7 @@ export const startPonderHoldProgress = ({
     if (cellRef?.current && labelRef.current && holdLabelRef.current) {
         const restWidth = labelRef.current.offsetWidth;
         const holdWidth = holdLabelRef.current.offsetWidth;
-        // 只变宽：「进入思索」比静止文案短的语言里，这一格缩了会把还没淡完的静止文案切掉一截。
+        // 只變寬：「進入思索」比靜止文案短的語言裡，這一格縮了會把還沒淡完的靜止文案切掉一截。
         if (holdWidth > restWidth) {
             animations.push(cellRef.current.animate(
                 [{ width: `${restWidth}px` }, { width: `${holdWidth}px` }],

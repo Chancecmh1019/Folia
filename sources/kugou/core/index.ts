@@ -10,9 +10,9 @@ import { createKugouSource } from './kugouProvider';
 import { createDesktopKugouTransport, createWebKugouTransport, type KugouWebEnv } from './kugouTransport';
 
 // sources/kugou/core/index.ts
-// 酷狗音源的 core（方案 §8）：createSource(env) 交回音源定义，三处用它：桌面版模组的 client（client/index.ts，env 由
-// folium 拼出）、网页版（src/services/onlineMusic/web/kugou.ts，env 由宿主拼出，另给 `web`）、单测
-// （test/unit/helpers/builtinSources.ts 的测试 env）。只 import @folia/folium 的类型和 kit。
+// 酷狗音源的 core（方案 §8）：createSource(env) 交回音源定義，三處用它：桌面版模組的 client（client/index.ts，env 由
+// folium 拼出）、網頁版（src/services/onlineMusic/web/kugou.ts，env 由宿主拼出，另給 `web`）、單測
+// （test/unit/helpers/builtinSources.ts 的測試 env）。只 import @folia/folium 的型別和 kit。
 
 export type { KugouWebEnv } from './kugouTransport';
 export type { KugouBridgeResult, KugouOperation, KugouParams } from './kugouTransport';

@@ -30,7 +30,7 @@ const COMMAND_TEXT: Record<ModSourceState, { id: string; titleKey: string; title
         title: 'Enable {{source}}',
         descriptionKey: 'commandPalette.sourceEnableDescription',
         description: 'Turn {{source}} on: it shows in the switcher, sign-in and search again',
-        keywords: ['enable source', 'turn on source', '启用音源', '打开音源', 'qiyong'],
+        keywords: ['enable source', 'turn on source', '啟用音源', '開啟音源', 'qiyong'],
     },
     matching: {
         id: 'source-matching',
@@ -46,7 +46,7 @@ const COMMAND_TEXT: Record<ModSourceState, { id: string; titleKey: string; title
         title: 'Disable {{source}}',
         descriptionKey: 'commandPalette.sourceDisableDescription',
         description: 'Turn {{source}} off: nothing of it runs; its data and its songs in your lists stay',
-        keywords: ['disable source', 'turn off source', '停用音源', '关闭音源', 'tingyong'],
+        keywords: ['disable source', 'turn off source', '停用音源', '關閉音源', 'tingyong'],
     },
 };
 

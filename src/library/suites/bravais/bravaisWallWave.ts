@@ -2,48 +2,48 @@ import { FLIP_MAX_TILES, type FlipSlotChange } from '../../../components/wall/fl
 import { getPitch, overlaps, type Bounds, type WallMetrics } from '../../../components/wall/layout';
 
 // src/library/suites/bravais/bravaisWallWave.ts
-// 整墙出场 → 入场（设计稿 §7 转场表：换首页页签、切换来源；沿用 Lattice 的 lift wave，PosterWall / LatticePoster）。
-// 与从起点开始的翻牌不同，整面墙先按「离视口左上角越远越先走」的反向对角线波次抬起淡出（磁贴往上抬一段、缩小），
-// 全部走完之后再按「离左上角越近越先到」的对角线波次落回原位。纯计划：每张变了内容的磁贴一个出场延迟与一个入场延迟
-// （都从这次转场开始算），视口加 overscan 以外、或超出 400 张上限的直接换。动画由磁贴的内容层做（外框不动，透光档下
-// 露出的是实色底板，见设计稿 §11.3）。降低动态效果时调用方不跑它（磁贴直接换）。
+// 整牆出場 → 入場（設計稿 §7 轉場表：換首頁頁籤、切換來源；沿用 Lattice 的 lift wave，PosterWall / LatticePoster）。
+// 與從起點開始的翻牌不同，整面牆先按「離視口左上角越遠越先走」的反向對角線波次抬起淡出（磁貼往上抬一段、縮小），
+// 全部走完之後再按「離左上角越近越先到」的對角線波次落回原位。純計劃：每張變了內容的磁貼一個出場延遲與一個入場延遲
+// （都從這次轉場開始算），視口加 overscan 以外、或超出 400 張上限的直接換。動畫由磁貼的內容層做（外框不動，透光檔下
+// 露出的是實色底板，見設計稿 §11.3）。降低動態效果時呼叫方不跑它（磁貼直接換）。
 
-/** 磁贴出场时往上抬的距离（世界单位，与 Lattice 的 ENTRANCE_LIFT 相同）。 */
+/** 磁貼出場時往上抬的距離（世界單位，與 Lattice 的 ENTRANCE_LIFT 相同）。 */
 export const WALL_WAVE_LIFT = 90;
-/** 每隔一格（沿对角线）错开的毫秒数、错开的上限（Lattice：0.03s / 0.34s）。 */
+/** 每隔一格（沿對角線）錯開的毫秒數、錯開的上限（Lattice：0.03s / 0.34s）。 */
 export const WALL_WAVE_STAGGER_MS_PER_CELL = 30;
 export const WALL_WAVE_MAX_DELAY_MS = 340;
-/** 单张出场（抬起淡出）与入场（落回）的时长。 */
+/** 單張出場（抬起淡出）與入場（落回）的時長。 */
 export const WALL_WAVE_OUT_MS = 280;
 export const WALL_WAVE_IN_MS = 420;
-/** 出场波次整体放完的时刻：入场从这之后开始。 */
+/** 出場波次整體放完的時刻：入場從這之後開始。 */
 export const WALL_WAVE_EXIT_TOTAL_MS = WALL_WAVE_MAX_DELAY_MS + WALL_WAVE_OUT_MS;
 
 export type WallWaveStep = {
     key: string;
     to: string | null;
-    /** 出场开始（毫秒，从转场开始算）。 */
+    /** 出場開始（毫秒，從轉場開始算）。 */
     outDelay: number;
-    /** 入场开始（毫秒，从转场开始算），总在这张磁贴出场放完之后。 */
+    /** 入場開始（毫秒，從轉場開始算），總在這張磁貼出場放完之後。 */
     inDelay: number;
 };
 
 export type WallWavePlan = {
     steps: WallWaveStep[];
     swaps: Array<{ key: string; to: string | null }>;
-    /** 最后一张落定的时刻；没有磁贴要动时为 0。 */
+    /** 最後一張落定的時刻；沒有磁貼要動時為 0。 */
     durationMs: number;
 };
 
-/** 离视口左上角的对角线距离换成的错开（入场延迟的基础；出场按它反过来）。 */
+/** 離視口左上角的對角線距離換成的錯開（入場延遲的基礎；出場按它反過來）。 */
 export const getWaveStagger = (rect: { x: number; y: number }, corner: { left: number; top: number }, metrics: WallMetrics) => {
     const steps = Math.max(0, rect.x - corner.left) + Math.max(0, rect.y - corner.top);
     return Math.min(WALL_WAVE_MAX_DELAY_MS, (steps / getPitch(metrics)) * WALL_WAVE_STAGGER_MS_PER_CELL);
 };
 
 /**
- * 整墙出场 / 入场的计划。`viewport` 是此刻视口的世界矩形（波次从它的左上角量），`visible` 是可以动的范围（视口加
- * overscan）。只有前后显示不同的 slot 参与（两边都是墙面的不动）；超出上限时保留离左上角最近的那些。
+ * 整牆出場 / 入場的計劃。`viewport` 是此刻視口的世界矩形（波次從它的左上角量），`visible` 是可以動的範圍（視口加
+ * overscan）。只有前後顯示不同的 slot 參與（兩邊都是牆面的不動）；超出上限時保留離左上角最近的那些。
  */
 export const planWallWave = ({
     changes,

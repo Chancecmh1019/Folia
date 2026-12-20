@@ -9,9 +9,9 @@ during warmup. It uses the same StrictMode gallery as other probes.
 
 - **Original CSS**: the current 0.95 expanded leading, padding, and CSS line clamp,
   with title fitting disabled (no title measurements).
-- **目标宽度预测**: the production fitter. It computes the cut from the width the card is heading
+- **目標寬度預測**: the production fitter. It computes the cut from the width the card is heading
   for, using font metrics only, so it reports zero DOM reads.
-- **旧的 DOM 测量**: the earlier fitter, which laid each candidate out in the document and binary
+- **舊的 DOM 測量**: the earlier fitter, which laid each candidate out in the document and binary
   searched. Kept as the comparison that gives those zeroes a scale, and still the corrector the
   production path falls back to when the browser disagrees with a prediction.
 

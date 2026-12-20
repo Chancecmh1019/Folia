@@ -5,13 +5,13 @@ import type { LumiereProfile } from '../types';
 import { familyOf, GLARE, MOTES, rig, shaft, STARFALL } from './base';
 
 // src/components/visualizer/lumiere/rigs/lattice.ts
-// 窗隙族（窗光与窗影）：光从窗、门缝、叶隙斜射进来，窗影把光束切成图样。排版 4 横 / 3 竖 / 3 纵横。
+// 窗隙族（窗光與窗影）：光從窗、門縫、葉隙斜射進來，窗影把光束切成圖樣。排版 4 橫 / 3 豎 / 3 縱橫。
 const lattice = familyOf('lattice', {
     region: { cx: 0.56, cy: 0.58, w: 0.66, h: 0.5 },
     motes: { ...MOTES, driftX: 0.008, driftY: -0.006 },
 });
 
-/** 从左上的窗斜射进来的宽光（窗光的公共形状）。 */
+/** 從左上的窗斜射進來的寬光（窗光的公共形狀）。 */
 const windowBeam = (overrides: Parameters<typeof shaft>[0] = {}) => shaft({
     x: 0.1, y: 0.06, angle: 0.62, spread: 0.1, width: 0.34, length: 1.3, softness: 0.35,
     intensity: 1, streaks: 0.25, streakFreq: 4, core: 0.3,
@@ -23,7 +23,7 @@ const sparks = (region?: [number, number, number, number]) => ({ aspect, random 
     scatteredSparks({ aspect, count: 14, random, delay: 0.3, region: region ?? [0.3, 0.3, 0.95, 0.9] })
 );
 
-/** 百叶（n）：左上的窗透进一道宽斜光，百叶把它切成一条条平行的光带。 */
+/** 百葉（n）：左上的窗透進一道寬斜光，百葉把它切成一條條平行的光帶。 */
 export const latticeBlinds = lattice({
     kind: 'lattice-blinds',
     label: '百葉',
@@ -38,7 +38,7 @@ export const latticeBlinds = lattice({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 十字窗（q）：右上的十字窗投下四块光斑，中间一道窗棂的影子。 */
+/** 十字窗（q）：右上的十字窗投下四塊光斑，中間一道窗欞的影子。 */
 export const latticeCross = lattice({
     kind: 'lattice-cross',
     label: '十字窗',
@@ -54,7 +54,7 @@ export const latticeCross = lattice({
     decay: { strength: 0.7, delay: 1.4 },
 });
 
-/** 拱窗（l）：高高的拱窗斜照下一道长长的丁达尔光束。 */
+/** 拱窗（l）：高高的拱窗斜照下一道長長的丁達爾光束。 */
 export const latticeArch = lattice({
     kind: 'lattice-arch',
     label: '拱窗',
@@ -72,7 +72,7 @@ export const latticeArch = lattice({
     starfall: { ...STARFALL, rain: 90, rainSpread: 0.8 },
 });
 
-/** 玫瑰窗（l）：顶上一扇圆花窗，放射出一扇细光束。 */
+/** 玫瑰窗（l）：頂上一扇圓花窗，放射出一扇細光束。 */
 export const latticeRose = lattice({
     kind: 'lattice-rose',
     label: '玫瑰窗',
@@ -91,7 +91,7 @@ export const latticeRose = lattice({
     starfall: STARFALL,
 });
 
-/** 门缝（q）：左边一道门缝，极窄的光横着划过画面。 */
+/** 門縫（q）：左邊一道門縫，極窄的光橫著劃過畫面。 */
 export const latticeSlit = lattice({
     kind: 'lattice-slit',
     label: '門縫',
@@ -107,7 +107,7 @@ export const latticeSlit = lattice({
     decay: { strength: 0.6, delay: 1.6 },
 });
 
-/** 障子（q）：方格纸窗透进柔和的漫射光，窗格的细影子落在光里。 */
+/** 障子（q）：方格紙窗透進柔和的漫射光，窗格的細影子落在光裡。 */
 export const latticeShoji = lattice({
     kind: 'lattice-shoji',
     label: '障子',
@@ -122,7 +122,7 @@ export const latticeShoji = lattice({
     decay: { strength: 0.6, delay: 1.6 },
 });
 
-/** 格栅（n）：菱形格栅的光影在字上流动。 */
+/** 格柵（n）：菱形格柵的光影在字上流動。 */
 export const latticeGrille = lattice({
     kind: 'lattice-grille',
     label: '格柵',
@@ -137,7 +137,7 @@ export const latticeGrille = lattice({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 扫窗（n）：光源在动，百叶的影子扫过整句。 */
+/** 掃窗（n）：光源在動，百葉的影子掃過整句。 */
 export const latticeSweep = lattice({
     kind: 'lattice-sweep',
     label: '掃窗',
@@ -153,7 +153,7 @@ export const latticeSweep = lattice({
     camera: { push: 0.02, driftX: 0.012, driftY: 0 },
 });
 
-/** 叶隙（q）：树叶缝隙里漏下来的斑驳光，随风摇曳。 */
+/** 葉隙（q）：樹葉縫隙裡漏下來的斑駁光，隨風搖曳。 */
 export const latticeKomorebi = lattice({
     kind: 'lattice-komorebi',
     label: '葉隙',
@@ -171,7 +171,7 @@ export const latticeKomorebi = lattice({
     decay: { strength: 0.8, delay: 1.2 },
 });
 
-/** 殿堂（l）：一排高窗照下平行的斜光，层层烟雾。 */
+/** 殿堂（l）：一排高窗照下平行的斜光，層層煙霧。 */
 export const latticeNave = lattice({
     kind: 'lattice-nave',
     label: '殿堂',

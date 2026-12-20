@@ -7,7 +7,7 @@ import {
 } from '@/library/suites/grid/shared/gridViewRestore';
 
 // test/unit/folia-grid/gridViewRestore.test.ts
-// 网格相机的两条规则：恢复时聚焦到哪张卡，以及初始定位什么时候才允许发生。
+// 網格相機的兩條規則：恢復時聚焦到哪張卡，以及初始定位什麼時候才允許發生。
 
 const ENTRIES = ['a-0', 'b-0', 'c-0', 'a-1'];
 const findEntryIndex = (key: string) => ENTRIES.indexOf(key);
@@ -68,8 +68,8 @@ describe('shouldApplyInitialGridFocus', () => {
         expect(shouldApplyInitialGridFocus(fresh)).toBe(true);
     });
 
-    // 这条就是回归点：歌手页的专辑列表分页追加，length 变化时 effect 会再跑一次。
-    // 不加「已经定位过」这道闸，用户点开某张卡之后相机会被拽回介绍卡。
+    // 這條就是迴歸點：歌手頁的專輯列表分頁追加，length 變化時 effect 會再跑一次。
+    // 不加「已經定位過」這道閘，使用者點開某張卡之後相機會被拽回介紹卡。
     it('never re-positions after the first time, however the list grows', () => {
         expect(shouldApplyInitialGridFocus({ ...fresh, hasAppliedInitialFocus: true })).toBe(false);
     });

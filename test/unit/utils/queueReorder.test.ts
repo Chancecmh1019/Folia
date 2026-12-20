@@ -3,7 +3,7 @@ import type { SongResult } from '../../../src/types';
 import { canSaveQueueAsPlaylist, moveQueueItem, moveQueueItemToNext } from '../../../src/utils/queueReorder';
 
 // test/unit/utils/queueReorder.test.ts
-// 队列单项移动（拖拽排序与 Electron 舞台 move 共用）、「下一首播放」的挪动与「能不能存成本地歌单」的判定。
+// 佇列單項移動（拖拽排序與 Electron 舞臺 move 共用）、「下一首播放」的挪動與「能不能存成本地歌單」的判定。
 
 const onlineSong = (id: number): SongResult => ({
     id,
@@ -46,7 +46,7 @@ describe('moveQueueItem', () => {
 
 describe('moveQueueItemToNext', () => {
     it('lands right after the current item, including when the current item is last', () => {
-        // 当前在队尾：[a b c] 播 c，把 a 挪到下一首 → [b c a]（不是 [b a c]）。
+        // 當前在隊尾：[a b c] 播 c，把 a 挪到下一首 → [b c a]（不是 [b a c]）。
         expect(moveQueueItemToNext(['a', 'b', 'c'], 0, 2)).toEqual(['b', 'c', 'a']);
         expect(moveQueueItemToNext(['a', 'b', 'c', 'd', 'e'], 4, 1)).toEqual(['a', 'b', 'e', 'c', 'd']);
         expect(moveQueueItemToNext(['a', 'b', 'c', 'd', 'e'], 0, 3)).toEqual(['b', 'c', 'd', 'a', 'e']);

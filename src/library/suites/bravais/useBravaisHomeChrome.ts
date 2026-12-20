@@ -19,29 +19,29 @@ import { useUpdateIndicator } from '../../../hooks/useUpdateIndicator';
 import { resolveHomeOnlineSearchSource, resolveSearchSource, useSearchNavigationStore } from '../../../stores/useSearchNavigationStore';
 
 // src/library/suites/bravais/useBravaisHomeChrome.ts
-// 首页缝里与来源无关的那一部分（设计稿 §10.5）：一级页签（首页两级页签的组：Folia、当前在线音源、本地、Navidrome，后面接
-// 模组的首页页面；在线组的页签只是页签，换音源在账户 / 登录窗口里做）、在线组的二级切换（歌单 / 推荐 / 探索 / 专辑，缝里与本地四行同一个位置）、F6 的循环
-// （仍按页一个个轮，不按组）、全局搜索框（提交走 onSearchCommitted
-// 去 SearchWorkspace，过渡期唯一的离墙路径）、app 级入口（打开队列 = 整墙切到 Lattice、回到播放页、舞台播放器、
-// 设置）与扫描进度。设置格在发现新版本（且还没在设置里看过）时带提示点，与 grid 首页设置按钮旁的「发现新版本」同源。各来源的墙（BravaisHomeSources）在它之上补自己的二级切换、「⋯」与刷新。
-// 回调身份稳定（latest-ref），层描述不因它们换身份。
+// 首頁縫裡與來源無關的那一部分（設計稿 §10.5）：一級頁籤（首頁兩級頁籤的組：Folia、當前線上音源、本地、Navidrome，後面接
+// 模組的首頁頁面；線上組的頁籤只是頁籤，換音源在賬戶 / 登入窗口裡做）、線上組的二級切換（歌單 / 推薦 / 探索 / 專輯，縫裡與本地四行同一個位置）、F6 的迴圈
+// （仍按頁一個個輪，不按組）、全域性搜尋框（提交走 onSearchCommitted
+// 去 SearchWorkspace，過渡期唯一的離牆路徑）、app 級入口（開啟佇列 = 整牆切到 Lattice、回到播放頁、舞臺播放器、
+// 設定）與掃描進度。設定格在發現新版本（且還沒在設定裡看過）時帶提示點，與 grid 首頁設定按鈕旁的「發現新版本」同源。各來源的牆（BravaisHomeSources）在它之上補自己的二級切換、「⋯」與重新整理。
+// 回撥身份穩定（latest-ref），層描述不因它們換身份。
 
 export type BravaisHomeChrome = {
     title: string;
     tabs: readonly BravaisSeamTab[];
     onSelectTab: (key: string) => void;
     cycleTab: (delta: 1 | -1) => boolean;
-    /** 在线组的二级切换（不到两页时为空：只有一页就不画）；各在线页的墙与探索页都把它放进缝里。 */
+    /** 線上組的二級切換（不到兩頁時為空：只有一頁就不畫）；各線上頁的牆與探索頁都把它放進縫裡。 */
     onlineSections: readonly BravaisHomeSection[] | undefined;
     onSelectOnlineSection: (key: string) => void;
-    /** 一个音源都没启用：在线组的墙说这件事，并给去「设置 → 音源」的入口（只桌面版有这一页，没有时为 undefined）。 */
+    /** 一個音源都沒啟用：線上組的牆說這件事，並給去「設定 → 音源」的入口（只桌面版有這一頁，沒有時為 undefined）。 */
     noSources: boolean;
     openSourceSettings: (() => void) | undefined;
-    /** 搜索放最前，app 级入口放最后；来源自己的按钮插在中间。 */
+    /** 搜尋放最前，app 級入口放最後；來源自己的按鈕插在中間。 */
     searchTool: BravaisHomeTool;
     appTools: readonly BravaisHomeTool[];
     search: BravaisHomeSearch;
-    /** 本地导入 / 重扫时的扫描进度（没有在扫描时为 null）。 */
+    /** 本地匯入 / 重掃時的掃描進度（沒有在掃描時為 null）。 */
     scan: string | null;
 };
 
@@ -66,9 +66,9 @@ export const useBravaisHomeChrome = ({
     tab: LibraryHomeTabKey;
     tabs: readonly LibraryHomeTabView[];
     groups: readonly LibraryHomeGroupView[];
-    /** 一个音源都没启用（useLibraryHomeSources 的 noOnlineSources）。 */
+    /** 一個音源都沒啟用（useLibraryHomeSources 的 noOnlineSources）。 */
     noOnlineSources: boolean;
-    /** 在线页签搜索的来源：当前在线 provider。 */
+    /** 線上頁籤搜尋的來源：當前線上 provider。 */
     providerId: string;
     selectTab: (key: LibraryHomeTabKey) => boolean;
     scanPercent: number;
@@ -80,14 +80,14 @@ export const useBravaisHomeChrome = ({
     const latest = useRef({ tab, tabs, groups, providerId, selectTab, props });
     latest.current = { tab, tabs, groups, providerId, selectTab, props };
 
-    // 扩展页签（模组的首页页面）交给宿主打开；原生的页走 selectTab（收起搜索框、通知宿主关掉开着的页面）。
+    // 擴充套件頁籤（模組的首頁頁面）交給宿主開啟；原生的頁走 selectTab（收起搜尋框、通知宿主關掉開著的頁面）。
     const selectSeamTab = useCallback((key: string): boolean => {
         const extra = latest.current.props.extraTabs?.find(tab => tab.id === key);
         if (!extra) return latest.current.selectTab(key as LibraryHomeTabKey);
         extra.select();
         return true;
     }, []);
-    // 一级那一排点的是组（或扩展页签）：去这一组记住的那一页。
+    // 一級那一排點的是組（或擴充套件頁籤）：去這一組記住的那一頁。
     const onSelectTab = useCallback((key: string) => {
         const group = latest.current.groups.find(candidate => candidate.key === key);
         if (!group) {
@@ -99,7 +99,7 @@ export const useBravaisHomeChrome = ({
     const onSelectOnlineSection = useCallback((key: string) => {
         selectSeamTab(key);
     }, [selectSeamTab]);
-    // F6 与网格首页的 Tab 循环一样把扩展页签也排进来（在原生页签后面）。
+    // F6 與網格首頁的 Tab 迴圈一樣把擴充套件頁籤也排進來（在原生頁籤後面）。
     const cycleTab = useCallback((delta: 1 | -1) => {
         const { tab: current, tabs: all, props: host } = latest.current;
         const next = cycleHomeSeamTab(all, current, host.extraTabs ?? [], delta);
@@ -113,7 +113,7 @@ export const useBravaisHomeChrome = ({
     const onlineGroup = groups.find(group => group.key === 'online');
     const extraOpen = props.extraTabs?.some(extra => extra.active) ?? false;
     const onlineSections = useMemo<BravaisHomeSection[] | undefined>(() => {
-        // 一个音源都没启用时没有二级页签可言（页都是空的）；只有一页时也不画。
+        // 一個音源都沒啟用時沒有二級頁籤可言（頁都是空的）；只有一頁時也不畫。
         if (!onlineGroup || noOnlineSources || onlineGroup.tabs.length < 2) return undefined;
         return onlineGroup.tabs.map(page => ({
             key: page.key,
@@ -124,14 +124,14 @@ export const useBravaisHomeChrome = ({
         }));
     }, [extraOpen, noOnlineSources, onlineGroup, tab]);
 
-    // 「设置 → 音源」只在桌面版有。
+    // 「設定 → 音源」只在桌面版有。
     const openSourceSettings = useMemo(
         () => (typeof window !== 'undefined' && window.electron ? () => openSettings('options', 'sources', null, 'sourceList') : undefined),
         [],
     );
-    // 与网格首页同一条路：先 submitSearch 发请求（搜索页随它打开并显示加载中），完成后再 onSearchCommitted 压历史。
-    // 只压历史时，历史恢复按「来源 + 词」查缓存，查不到就是空结果，要在搜索页再回车一次才真正搜索。
-    // 两步必须用同一个来源：在线页签是当前 provider（resolveSearchSource 对在线页签只会回落到网易）。
+    // 與網格首頁同一條路：先 submitSearch 發請求（搜尋頁隨它開啟並顯示載入中），完成後再 onSearchCommitted 壓歷史。
+    // 只壓歷史時，歷史恢復按「來源 + 詞」查快取，查不到就是空結果，要在搜尋頁再回車一次才真正搜尋。
+    // 兩步必須用同一個來源：線上頁籤是當前 provider（resolveSearchSource 對線上頁籤只會回落到網易）。
     const submitSearch = useCallback(async (query: string) => {
         const { tab: current, providerId: activeProviderId, props: host } = latest.current;
         const sourceTab = isOnlineHomeTab(current) ? resolveHomeOnlineSearchSource(activeProviderId) : resolveSearchSource(current);
@@ -158,7 +158,7 @@ export const useBravaisHomeChrome = ({
 
     const searchTool = useMemo<BravaisHomeTool>(() => ({
         id: 'search',
-        // 与「过滤当前页」区分：工具格里的这一格是去在线平台搜索（切到搜索页），不是收窄这面墙。
+        // 與「過濾當前頁」區分：工具格里的這一格是去線上平臺搜尋（切到搜尋頁），不是收窄這面牆。
         label: t('libraryBravaisHome.searchOnline'),
         pressed: searchOpen,
         run: () => {
@@ -173,7 +173,7 @@ export const useBravaisHomeChrome = ({
     const hasLattice = Boolean(onOpenLattice);
     const hasStage = Boolean(onOpenStagePlayer && stageEnabled);
     const hasSettings = Boolean(onOpenSettings);
-    // 「回到播放页」与左上角返回同一个判断：有当前歌曲才显示（没有歌时去的是空的播放页）。
+    // 「回到播放頁」與左上角返回同一個判斷：有當前歌曲才顯示（沒有歌時去的是空的播放頁）。
     const hasCurrentSong = usePlaybackStore(selectBravaisHasCurrentSong);
     const hasPlayer = Boolean(onBackToPlayer) && hasCurrentSong;
     const updateAvailable = useUpdateIndicator();
@@ -181,9 +181,9 @@ export const useBravaisHomeChrome = ({
         const tools: BravaisHomeTool[] = [];
         if (hasLattice) tools.push({ id: 'queue', label: t('home.lattice'), run: () => latest.current.props.onOpenLattice?.() });
         if (hasPlayer) tools.push({ id: 'player', label: t('libraryBravaisHome.backToPlayer'), run: () => latest.current.props.onBackToPlayer() });
-        // fb11：舞台开着时它单独占工具格最上面一行（图标 + 短名「舞台」），active 与 grid 的 data-stage-active 同义。
+        // fb11：舞臺開著時它單獨佔工具格最上面一行（圖示 + 短名「舞臺」），active 與 grid 的 data-stage-active 同義。
         if (hasStage) tools.push({ id: 'stage', label: t('libraryBravaisHome.stagePlayer'), shortLabel: t('libraryBravaisHome.stageShort'), active: stageActive, run: () => latest.current.props.onOpenStagePlayer?.() });
-        // 新版本说明在设置的「帮助」页（默认页）顶部，打开设置即视为看过，提示点随之消失。
+        // 新版本說明在設定的「幫助」頁（預設頁）頂部，開啟設定即視為看過，提示點隨之消失。
         if (hasSettings) tools.push({
             id: 'settings',
             label: t('libraryBravaisHome.settings'),

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getEdgeFadeMask } from '@/components/visualizer/monet/monetRailMasks';
 
 // test/unit/visualizer/monetRailMasks.test.ts
-// 莫奈超宽行的边缘渐隐落在行尾一侧：LTR 在右缘，RTL 在左缘。
+// 莫奈超寬行的邊緣漸隱落在行尾一側：LTR 在右緣，RTL 在左緣。
 describe('getEdgeFadeMask', () => {
     it('fades the right edge of an overflowing LTR line', () => {
         expect(getEdgeFadeMask(true, 24)).toMatch(/^linear-gradient\(90deg,/);

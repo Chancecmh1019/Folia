@@ -7,10 +7,10 @@ import { usePlaybackEntryViewStore } from '../../../../stores/usePlaybackEntryVi
 import { getPlaybackSongKey } from '../../../../utils/appPlaybackGuards';
 
 // src/library/suites/grid/shared/useGridStayPlayback.ts
-// 实测反馈 fb3：「播放后进入的视图」是「留在原处」时，点卡片播放不跳转（跳转本身由应用的 navigateToPlaybackView 跳过），
-// 网格要自己显示「这首正在播放」：正在播放的那首的卡片播放键变成暂停 / 继续（宿主的播放开关），再点就切换播放状态，
-// 而不是重新「立即播放」。另外两个值下行为不变（点了就离开网格，回来再点仍是立即播放并跳转）。
-// 只订阅三个离散值（设置是不是 stay、正在播放的播放键、播放 / 暂停），播放进度不会让网格重渲染。
+// 實測意見回饋 fb3：「播放後進入的檢視」是「留在原處」時，點卡片播放不跳轉（跳轉本身由應用的 navigateToPlaybackView 跳過），
+// 網格要自己顯示「這首正在播放」：正在播放的那首的卡片播放鍵變成暫停 / 繼續（宿主的播放開關），再點就切換播放狀態，
+// 而不是重新「立即播放」。另外兩個值下行為不變（點了就離開網格，回來再點仍是立即播放並跳轉）。
+// 只訂閱三個離散值（設定是不是 stay、正在播放的播放鍵、播放 / 暫停），播放進度不會讓網格重渲染。
 
 export type GridPlaybackMark = 'playing' | 'paused';
 
@@ -19,7 +19,7 @@ export const useGridStayPlayback = (playTrack: (track: SongResult, queue: SongRe
     const currentKey = usePlaybackStore(state => (state.currentSong ? getPlaybackSongKey(state.currentSong) : null));
     const isPlaying = usePlaybackStore(state => selectDisplayPlayerState(state) === PlayerState.PLAYING);
     const toggle = port.togglePlayback;
-    /** 卡片要画成暂停 / 继续的那首（只有「留在原处」且宿主给了播放开关时才有）。 */
+    /** 卡片要畫成暫停 / 繼續的那首（只有「留在原處」且宿主給了播放開關時才有）。 */
     const markedKey = isStay && toggle ? currentKey : null;
 
     const markFor = useCallback((track: SongResult | undefined): GridPlaybackMark | null => (
@@ -27,8 +27,8 @@ export const useGridStayPlayback = (playTrack: (track: SongResult, queue: SongRe
     ), [isPlaying, markedKey]);
 
     /**
-     * 卡片的「播放」：正在播放的那首（留在原处时）切换播放状态，其余照旧交给播放端口。点的那一刻直读 store：
-     * PolaroidCard 的 memo 比较不看 onSelect，卡片手里可能是早先渲染的闭包，判断不能依赖渲染时的值。
+     * 卡片的「播放」：正在播放的那首（留在原處時）切換播放狀態，其餘照舊交給播放埠。點的那一刻直讀 store：
+     * PolaroidCard 的 memo 比較不看 onSelect，卡片手裡可能是早先渲染的閉包，判斷不能依賴渲染時的值。
      */
     const selectTrack = useCallback((track: SongResult, queue: SongResult[]) => {
         const current = usePlaybackStore.getState().currentSong;

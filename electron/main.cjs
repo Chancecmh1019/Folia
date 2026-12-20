@@ -2,7 +2,7 @@ const { app } = require('electron');
 // Set both paths before loading anything that can construct a store or Chromium session.
 require('./desktopProfile.cjs').configureDesktopProfile(app);
 const { BrowserWindow, globalShortcut, ipcMain, session, screen, dialog, shell, nativeImage, webContents: electronWebContents, Menu, Tray, nativeTheme, powerSaveBlocker, safeStorage, protocol, crashReporter, net: electronNet } = require('electron');
-// 必须先于其它模块加载：TEMP / TMP 里没展开的 %USERPROFILE% 会让 os.tmpdir() 变成相对路径（#690）。
+// 必須先於其它模組載入：TEMP / TMP 裡沒展開的 %USERPROFILE% 會讓 os.tmpdir() 變成相對路徑（#690）。
 for (const repair of require('./tempDirEnvironment.cjs').repairTempDirEnvironment()) {
   console.warn(`[TempDir] expanded ${repair.key}: ${repair.from} -> ${repair.to}`);
 }
@@ -282,7 +282,7 @@ if (process.platform === 'win32' || process.platform === 'darwin') {
   appendChromiumFeature('ReleaseVideoSourceProviderIfNotInUse');
 }
 
-// macOS: GPU 加速优化，解决 Intel Mac + AMD 独显在 Retina 屏幕下的渲染卡顿
+// macOS: GPU 加速最佳化，解決 Intel Mac + AMD 獨顯在 Retina 螢幕下的渲染卡頓
 if (process.platform === 'darwin' && process.arch === 'x64') {
   app.commandLine.appendSwitch('ignore-gpu-blocklist');
   app.commandLine.appendSwitch('use-angle', 'gl');
@@ -320,8 +320,8 @@ let hifiIpc = null;
 const hifiRuntimeManifest = require('../shared/mpvRuntimeManifest.json');
 const getHifiUserDataPath = () => app.getPath('userData');
 const hifiSystemVersion = process.platform === 'darwin' ? process.getSystemVersion() : null;
-// 原生毛玻璃在 Windows 上靠 Acrylic 背景材质，Windows 11 22H2（build 22621）起才有；更早的系统上
-// 存着的开关当作关，免得窗口背景被设成全透明却没有材质（preload 的 nativeBlurSupported 同一判断）。
+// 原生毛玻璃在 Windows 上靠 Acrylic 背景材質，Windows 11 22H2（build 22621）起才有；更早的系統上
+// 存著的開關當作關，免得視窗背景被設成全透明卻沒有材質（preload 的 nativeBlurSupported 同一判斷）。
 const NATIVE_BLUR_SUPPORTED = process.platform !== 'win32'
   || Number(String(require('os').release()).split('.')[2]) >= 22621;
 const hifiInstaller = createMpvRuntimeInstaller({
@@ -707,8 +707,8 @@ async function relaunchForWallpaperModeChange(nextEnabled, expectedGeneration = 
       // present simple full screen correctly anymore (measured: content 33pt low, empty
       // menu-bar strip above the wallpaper — sticky for the life of the window). Rebuild
       // it so the entry runs on a fresh window, like the always-correct startup path.
-      // 带系统红绿灯的窗口同样重建：壁纸模式要完全无边框的窗口，这时设置已写入，重建出来的就没有红绿灯。
-      // 进不去（桥不可用、没有输入监控权限）或还在原生全屏时不重建，见 nativeTrafficLights.cjs。
+      // 帶系統紅綠燈的視窗同樣重建：桌布模式要完全無邊框的視窗，這時設定已寫入，重建出來的就沒有紅綠燈。
+      // 進不去（橋不可用、沒有輸入監控許可權）或還在原生全屏時不重建，見 nativeTrafficLights.cjs。
       const hasLiveWindow = mainWindow && !mainWindow.isDestroyed();
       const wallpaperController = getMacWallpaperController();
       const rebuildForTrafficLights = hasLiveWindow && shouldRebuildBeforeMacWallpaper({
@@ -722,7 +722,7 @@ async function relaunchForWallpaperModeChange(nextEnabled, expectedGeneration = 
       enterMacWallpaperMode();
     } else {
       exitMacWallpaperMode();
-      // 壁纸会话用的是无边框窗口；开着「原生红绿灯」时退出后重建一次，红绿灯才回得来。
+      // 桌布會話用的是無邊框視窗；開著「原生紅綠燈」時退出後重建一次，紅綠燈才回得來。
       if (mainWindow && !mainWindow.isDestroyed() && shouldRebuildAfterMacWallpaper({
         settingEnabled: readStoredBoolean(USE_NATIVE_MAC_TRAFFIC_LIGHTS_SETTING_KEY, false),
         nativeTrafficLights: mainWindow.__nativeTrafficLights === true,
@@ -2473,9 +2473,9 @@ function noteWindowNotStuck(win) {
 installCrashHandlers({
   app,
   crashLog,
-  // 壁纸模式沿用自己的恢复路径；普通主窗口短时间内最多自动重载两次。
-  // 恢复期间仍写日志，但不弹出会打断恢复的提示框。
-  // 用户选了「不带模组重新打开」时页面进程是有意结束的（offerReopenWithoutMods），同样不弹。
+  // 桌布模式沿用自己的恢復路徑；普通主視窗短時間內最多自動過載兩次。
+  // 恢復期間仍寫日誌，但不彈出會打斷恢復的提示框。
+  // 使用者選了「不帶模組重新開啟」時頁面程序是有意結束的（offerReopenWithoutMods），同樣不彈。
   isRendererCrashRecovered: (details, contents) => (
     (contents === mainWindow?.webContents && mainWindow?.__reopeningWithoutMods === true)
     || (details?.reason === 'crashed' && (
@@ -2518,7 +2518,7 @@ let mainWindowClickThroughUnlockHover = false;
 let mainWindowClickThroughUnlockHoverTimer = null;
 let mainWindowSkipTaskbarEnabled = false;
 let videoExportWindowRestoreState = null;
-// The 后台节流 switch; refresh() wherever one of its stand-down reasons can change.
+// The 後臺節流 switch; refresh() wherever one of its stand-down reasons can change.
 const backgroundThrottling = createBackgroundThrottling({
   isEnabled: () => readStoredBoolean(BACKGROUND_THROTTLING_SETTING_KEY, false),
   getStandDownReason: () => {
@@ -2562,7 +2562,7 @@ const DEFAULT_WINDOW_BOUNDS = {
 };
 const WINDOW_STATE_SAVE_DEBOUNCE_MS = 300;
 const CACHE_DIRECTORY_SETTING_KEY = 'CACHE_DIRECTORY';
-// The 模型目录 earlier versions (up to 0.7.20) let the listener choose for automix's downloads. Never
+// The 模型目錄 earlier versions (up to 0.7.20) let the listener choose for automix's downloads. Never
 // written now; read once to offer deleting what is left there, then cleared (legacy-models-*).
 const LEGACY_MODELS_DIRECTORY_SETTING_KEY = 'MODELS_DIRECTORY';
 const ENABLE_UPDATE_CHECK_SETTING_KEY = 'ENABLE_UPDATE_CHECK';
@@ -2585,7 +2585,7 @@ const REMOTE_CONTROL_ALWAYS_ON_TOP_SETTING_KEY = 'REMOTE_CONTROL_ALWAYS_ON_TOP';
 const REMOTE_CONTROL_SKIP_TASKBAR_SETTING_KEY = 'REMOTE_CONTROL_SKIP_TASKBAR';
 const MAIN_WINDOW_ALWAYS_ON_TOP_SETTING_KEY = 'MAIN_WINDOW_ALWAYS_ON_TOP';
 const TRANSPARENT_PLAYER_BACKGROUND_SETTING_KEY = 'TRANSPARENT_PLAYER_BACKGROUND';
-// macOS 原生红绿灯（设置 → 桌面）：默认关，开了才把自绘的最小化/最大化/关闭换成系统红绿灯。
+// macOS 原生紅綠燈（設定 → 桌面）：預設關，開了才把自繪的最小化/最大化/關閉換成系統紅綠燈。
 const USE_NATIVE_MAC_TRAFFIC_LIGHTS_SETTING_KEY = 'USE_NATIVE_MAC_TRAFFIC_LIGHTS';
 const VOICE_INPUT_PAUSE_ENABLED_SETTING_KEY = 'VOICE_INPUT_PAUSE_ENABLED';
 const PREVENT_DISPLAY_SLEEP_DURING_PLAYBACK_SETTING_KEY = 'PREVENT_DISPLAY_SLEEP_DURING_PLAYBACK';
@@ -3589,14 +3589,14 @@ function isFirstPartyWindowContents(event) {
   return isTrustedMainWindowContents(event.sender) || isTrustedRemoteControlContents(event.sender);
 }
 
-// IPC 处理函数只给第一方窗口：别的来源直接拒（D605，登记在 dev/dedicatus/ipcChannels.mjs）。
+// IPC 處理函式只給第一方視窗：別的來源直接拒（D605，登記在 dev/dedicatus/ipcChannels.mjs）。
 function firstParty(channel, handler) {
   return createSenderGuardedHandler({ channel, isTrusted: isFirstPartyWindowContents, handler });
 }
 
-// 带 preload 的第一方窗口不开别的窗口，也不导航到应用以外的页面（D605 复核，2026-11-08）：window.open、
-// target="_blank"、中键点链接开出来的窗口会继承同一个 preload；窗口自己导航到外面的页面，那个页面同样带着
-// preload，还会被上面的判断当成第一方。外面的地址一律交给系统浏览器（openExternalUrl 只放行 http(s)）。
+// 帶 preload 的第一方視窗不開別的視窗，也不導航到應用以外的頁面（D605 複核，2026-11-08）：window.open、
+// target="_blank"、中鍵點連結開出來的視窗會繼承同一個 preload；視窗自己導航到外面的頁面，那個頁面同樣帶著
+// preload，還會被上面的判斷當成第一方。外面的地址一律交給系統瀏覽器（openExternalUrl 只放行 http(s)）。
 function isolateFirstPartyWindow(win) {
   win.webContents.setWindowOpenHandler(({ url }) => {
     void openExternalUrl(url);
@@ -3609,7 +3609,7 @@ function isolateFirstPartyWindow(win) {
   });
 }
 
-// 应用自己的页面：开发时同一个源（Vite，默认 http://localhost:3000），打包后同一个 index.html（file:，查询参数可以不同）。
+// 應用自己的頁面：開發時同一個源（Vite，預設 http://localhost:3000），打包後同一個 index.html（file:，查詢引數可以不同）。
 function isSameAppPage(currentUrl, nextUrl) {
   try {
     const current = new URL(currentUrl);
@@ -3738,7 +3738,7 @@ function isAllowedLyricProxyHost(hostname) {
   );
 }
 
-// AMLL TTML DB 官方 API（#515）。UA 由渲染进程按构建信息拼好放在请求头里，这里原样转发。
+// AMLL TTML DB 官方 API（#515）。UA 由渲染程序按建置資訊拼好放在請求頭裡，這裡原樣轉發。
 const AMLL_API_TIMEOUT_MS = 5000;
 
 function isAmllDbHost(hostname) {
@@ -4421,7 +4421,7 @@ async function openUpdateReleasePage(version) {
 // tested without starting the app; this file wires the production shell into that factory.
 const openExternalUrl = createExternalUrlOpener({
   openExternal: (resolved) => shell.openExternal(resolved),
-  // 不把被拒的字符串写进日志：它本身就是不可信内容。
+  // 不把被拒的字串寫進日誌：它本身就是不可信內容。
   onBlocked: () => console.warn('[main] blocked openExternal for a non-http(s) URL'),
 });
 
@@ -4946,10 +4946,10 @@ const { createNetworkRecorder } = require('./networkRecorder.cjs');
 const { registerLoginBackendIpc } = require('./loginBackendIpc.cjs');
 const { registerQishuiRetiredNoticeIpc } = require('./qishuiRetiredNotice.cjs');
 
-// 内置汽水音源移除后的一次性说明：只对本机存着汽水登录的人弹一次；用户没选装存档版时清掉那份登录。
+// 內建汽水音源移除後的一次性說明：只對本機存著汽水登入的人彈一次；使用者沒選裝存檔版時清掉那份登入。
 registerQishuiRetiredNoticeIpc({ ipcMain, store, isTrustedSender: isFirstPartyWindowContents });
 
-// 主线程里内嵌后端的出站连接记录：要在它们发出请求之前开始订阅。工作线程里发出的请求另有一份记录（见 networkRecorder.cjs）。
+// 主執行緒裡內嵌後端的出站連線記錄：要在它們發出請求之前開始訂閱。工作執行緒裡發出的請求另有一份記錄（見 networkRecorder.cjs）。
 const networkRecorder = createNetworkRecorder();
 networkRecorder.start();
 
@@ -4957,8 +4957,8 @@ function isElectronDevRuntime() {
   return process.env.ELECTRON_DEV === 'true' || process.env.NODE_ENV === 'development';
 }
 
-// 开发时页面从哪里来：Vite，默认 3000 端口。同一台机器上并行开第二份 dev 版（另一个工作树）时，
-// 用 FOLIA_DEV_SERVER_PORT 让它连自己的那个 Vite；只换端口，主机始终是 localhost。
+// 開發時頁面從哪裡來：Vite，預設 3000 埠。同一臺機器上並行開第二份 dev 版（另一個工作樹）時，
+// 用 FOLIA_DEV_SERVER_PORT 讓它連自己的那個 Vite；只換埠，主機始終是 localhost。
 function getDevServerOrigin() {
   const port = Number(process.env.FOLIA_DEV_SERVER_PORT);
   return `http://localhost:${Number.isInteger(port) && port > 0 && port < 65536 ? port : 3000}`;
@@ -5329,7 +5329,7 @@ function isCursorInsideMainWindowClickThroughUnlockHotspot() {
 
   const bounds = mainWindow.getBounds();
   const cursor = screen.getCursorScreenPoint();
-  // The hotspot is in CSS pixels; with 界面缩放 (#1264) one of them is getZoomFactor() window pixels.
+  // The hotspot is in CSS pixels; with 介面縮放 (#1264) one of them is getZoomFactor() window pixels.
   const scale = mainWindow.webContents.getZoomFactor();
   // Docked DevTools can make the page narrower than the native window.
   return isCursorInsideUnlockHotspot({
@@ -5766,7 +5766,7 @@ function fitMainWindowBoundsToExportSize(exportSize) {
     return null;
   }
 
-  // The renderer's devicePixelRatio counts the page zoom (界面缩放, #1264); window sizes are in
+  // The renderer's devicePixelRatio counts the page zoom (介面縮放, #1264); window sizes are in
   // window pixels, so take it back out to get physical pixels per window pixel.
   const pageDpr = mainWindow.__dpr && mainWindow.__dpr > 0 ? mainWindow.__dpr : 1;
   const zoom = mainWindow.webContents.getZoomFactor();
@@ -5839,8 +5839,8 @@ function createWindow(options = {}) {
   // window remembers what it was built as so the reconcile path can detect mismatches.
   const useTransparentWindow = isTransparentPlayerBackgroundEnabled()
     && !(useWindowsWallpaper && !isWindowsWallpaperTransparentSupported());
-  // macOS 正常模式：开了「原生红绿灯」设置才用 hidden 标题栏替代自绘窗口按钮；
-  // 壁纸模式仍是完全无边框，沉进桌面层的窗口不能带着红绿灯。默认关，关时与主线行为一致。
+  // macOS 正常模式：開了「原生紅綠燈」設定才用 hidden 標題欄替代自繪視窗按鈕；
+  // 桌布模式仍是完全無邊框，沉進桌面層的視窗不能帶著紅綠燈。預設關，關時與主線行為一致。
   const useMacNativeTrafficLights = process.platform === 'darwin'
     && !isWallpaperModeEnabled()
     && !useWallpaperGeometry
@@ -5853,8 +5853,8 @@ function createWindow(options = {}) {
       type: useDesktopWindowType ? 'desktop' : undefined,
       minWidth: 350,
       minHeight: 100,
-      // macOS 正常模式：hidden 标题栏保留系统红绿灯，内容仍铺满整窗；
-      // 其余平台（以及 mac 壁纸模式）保持完全无边框。
+      // macOS 正常模式：hidden 標題欄保留系統紅綠燈，內容仍鋪滿整窗；
+      // 其餘平臺（以及 mac 桌布模式）保持完全無邊框。
       ...(useMacNativeTrafficLights
         ? { titleBarStyle: 'hidden', trafficLightPosition: { x: 14, y: 11 } }
         : { frame: false }),
@@ -5897,7 +5897,7 @@ function createWindow(options = {}) {
     throw error;
   }
   win.__wallpaperWindowTransparent = useTransparentWindow;
-  // 这个窗口是不是带着系统红绿灯建的：设置改了要到下次建窗才生效，渲染层和解锁热区都按窗口实际的样子来。
+  // 這個視窗是不是帶著系統紅綠燈建的：設定改了要到下次建窗才生效，渲染層和解鎖熱區都按視窗實際的樣子來。
   win.__nativeTrafficLights = useMacNativeTrafficLights;
   win.__wallpaperGeometry = useWallpaperGeometry;
   win.__transparentFullscreen = false;
@@ -5995,8 +5995,8 @@ function createWindow(options = {}) {
     win.show();
   }
 
-  // 首屏加载遮罩是不透明的（index.html 里的 #app-splash）。透明播放背景和壁纸窗口在挂载前
-  // 本来就该透出桌面，盖一层黑底会在桌面上闪一个黑块，所以这两种窗口显式关掉它。
+  // 首屏載入遮罩是不透明的（index.html 裡的 #app-splash）。透明播放背景和桌布視窗在掛載前
+  // 本來就該透出桌面，蓋一層黑底會在桌面上閃一個黑塊，所以這兩種視窗顯式關掉它。
   loadAppEntry(win, (useTransparentWindow || useWallpaperGeometry) ? { splash: '0' } : {});
   if (isElectronDevRuntime()) {
     win.webContents.openDevTools();
@@ -6010,12 +6010,12 @@ function createWindow(options = {}) {
   isolateFirstPartyWindow(win);
   modSystem?.noteMainWindowChanged();
   if (useMacNativeTrafficLights) {
-    // 先藏起来，等渲染层按标题栏 reveal 再放出，避免启动时红绿灯常驻在沉浸页面上。
-    // 常驻标题栏设置的用户由渲染层随即打开（那个设置只存在渲染层，这里读不到）。
+    // 先藏起來，等渲染層按標題欄 reveal 再放出，避免啟動時紅綠燈常駐在沉浸頁面上。
+    // 常駐標題欄設定的使用者由渲染層隨即開啟（那個設定只存在渲染層，這裡讀不到）。
     try {
       win.setWindowButtonVisibility(false);
     } catch {
-      // setWindowButtonVisibility 只在 macOS 且窗口带红绿灯时有意义。
+      // setWindowButtonVisibility 只在 macOS 且視窗帶紅綠燈時有意義。
     }
   }
   backgroundThrottling.attach(win);
@@ -6770,7 +6770,7 @@ ipcMain.on('wallpaper-hit-regions', (event, rects) => {
   syncMacWallpaperHitPanels();
 });
 
-// The 后台节流 switch as the main window sees it: in force (on, not standing down), and the window
+// The 後臺節流 switch as the main window sees it: in force (on, not standing down), and the window
 // minimised or hidden while it is.
 ipcMain.handle('background-throttling-get', (event) => (
   isTrustedMainWindowContents(event.sender)
@@ -7296,9 +7296,9 @@ ipcMain.handle('clear-local-cover-assets', firstParty('clear-local-cover-assets'
   return localCoverAssetStore.clear();
 }));
 
-// 内嵌后端的端口、状态、重启、诊断快照与主动自检（electron/loginBackendIpc.cjs）。
-// 它交回登录诊断与自检的登记表（{ diagnostics }，Folium 2.0 接缝）：里面是还在宿主里的内嵌后端，音源模组的
-// api.diagnostics 往里登记。
+// 內嵌後端的埠、狀態、重啟、診斷快照與主動自檢（electron/loginBackendIpc.cjs）。
+// 它交回登入診斷與自檢的登記表（{ diagnostics }，Folium 2.0 接縫）：裡面是還在宿主裡的內嵌後端，音源模組的
+// api.diagnostics 往裡登記。
 const loginBackend = registerLoginBackendIpc({
     ipcMain,
     app,
@@ -7307,7 +7307,7 @@ const loginBackend = registerLoginBackendIpc({
     networkRecorder,
     isTrustedSender: isFirstPartyWindowContents,
 });
-// 音源模组的 api.diagnostics：登记进同一张表，快照与自检和登录窗口的两个通道答的一样。
+// 音源模組的 api.diagnostics：登記進同一張表，快照與自檢和登入視窗的兩個通道答的一樣。
 const loginDiagnostics = {
     register: (sourceId, backend) => loginBackend.diagnostics.register(sourceId, backend),
     snapshot: loginBackend.snapshot,
@@ -7405,8 +7405,8 @@ ipcMain.handle('window-is-fullscreen', (event) => {
   return isMainWindowFullscreen(mainWindow);
 });
 
-// macOS 原生红绿灯显隐：渲染层把标题栏 reveal / 点击穿透状态同步过来。
-// 全屏时系统自己会藏，这里照常设置也不会冲突。
+// macOS 原生紅綠燈顯隱：渲染層把標題欄 reveal / 點選穿透狀態同步過來。
+// 全屏時系統自己會藏，這裡照常設定也不會衝突。
 ipcMain.handle('window-set-traffic-lights-visible', (event, visible) => {
   if (!isTrustedMainWindowContents(event.sender) || !mainWindow || mainWindow.isDestroyed()) {
     return false;
@@ -7422,7 +7422,7 @@ ipcMain.handle('window-set-traffic-lights-visible', (event, visible) => {
   }
 });
 
-// 当前主窗口是不是带系统红绿灯建的。设置重启后才生效，渲染层靠它决定还画不画自绘的窗口按钮。
+// 當前主視窗是不是帶系統紅綠燈建的。設定重啟後才生效，渲染層靠它決定還畫不畫自繪的視窗按鈕。
 ipcMain.handle('window-has-native-traffic-lights', (event) => {
   if (!isTrustedMainWindowContents(event.sender) || !mainWindow || mainWindow.isDestroyed()) {
     return false;
@@ -7517,7 +7517,7 @@ ipcMain.handle('window-set-always-on-top', (event, enabled) => {
 
 ipcMain.handle('obs-browser-source-get-status', createSenderGuardedHandler({
   channel: 'obs-browser-source-get-status',
-  // 主窗才有浏览器源这张设置页；远控窗用不到它，所以这里只认主窗。
+  // 主窗才有瀏覽器源這張設定頁；遠控窗用不到它，所以這裡只認主窗。
   isTrusted: (event) => isTrustedMainWindowContents(event.sender),
   handler: () => buildObsBrowserSourceStatus(),
 }));

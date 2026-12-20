@@ -7,18 +7,18 @@ import aiohttp
 import blivedm
 import blivedm.models.web as web_models
 
-# 这是一个示例程序，展示了如何监听B站直播间的弹幕，并将符合条件的点歌请求发送到本地播放器接口。
+# 這是一個示例程式，展示瞭如何監聽B站直播間的彈幕，並將符合條件的點歌請求傳送到本地播放器介面。
 # 用法：
-# 直播间发送 "/song 歌曲名称" 或 "/点歌 歌曲名称" 的弹幕，即可触发点歌请求。
+# 直播間傳送 "/song 歌曲名稱" 或 "/點歌 歌曲名稱" 的彈幕，即可觸發點歌請求。
 
-# 请替换为你要监听的直播间ID
+# 請替換為您要監聽的直播間ID
 ROOM_ID = 12345
 
-# 请替换为你的本地播放器接口地址和API Token
+# 請替換為您的本地播放器介面地址和API Token
 BASE_URL = "http://127.0.0.1:32107"
 API_TOKEN = "A4xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxs"
 
-# B站SESSDATA，从cookie中获取，请不要泄露给他人
+# B站SESSDATA，從cookie中取得，請不要洩露給他人
 SESSDATA = os.environ.get("BILIBILI_SESSDATA", "c47dxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxEC")
 
 bili_session: Optional[aiohttp.ClientSession] = None
@@ -32,7 +32,7 @@ async def process_song_request(song_name: str):
     async with aiohttp.ClientSession() as session:
         try:
 
-            # 1. 搜索歌曲，限制只返回1条结果
+            # 1. 搜尋歌曲，限制只返回1條結果
 
             search_payload = {"query": song_name, "limit": 1}
 
@@ -46,7 +46,7 @@ async def process_song_request(song_name: str):
                     print(f"⚠️ 搜索请求失败，状态码: {res.status}, body={body[:300]}")
                     return
                 
-            # 2. 解析搜索结果，获取歌曲ID
+            # 2. 解析搜尋結果，取得歌曲ID
 
                 data = await res.json()
                 songs = data.get("songs", [])
@@ -60,8 +60,8 @@ async def process_song_request(song_name: str):
                 title = target_song.get("title", song_name)
                 print(f"🔍 搜索成功: 找到【{title}】 (ID: {song_id})")
 
-            # 3. 将歌曲id推送到 folia 接口
-            # appendToQueue = True 表示将歌曲添加到播放队列末尾，False表示立即播放并替换当前队列
+            # 3. 將歌曲id推送到 folia 介面
+            # appendToQueue = True 表示將歌曲新增到播放佇列末尾，False表示立即播放並替換當前佇列
 
             play_payload = {"songId": song_id, "appendToQueue": True}
 

@@ -7,22 +7,22 @@ import { createProcessSampler, sampleByType } from './chromiumProcessMemory.mjs'
 // test/manual/visualizer-memory-probe.mjs
 
 /**
- * 采样单个 visualizer 长跑时的实际内存占用。
+ * 取樣單個 visualizer 長跑時的實際記憶體佔用。
  *
- * 为什么不只看 JS 堆：canvas backing store、合成层和 GPU 资源不会完整反映在
- * `Runtime.getHeapUsage` 中。这里按进程采工作集，并按 Chromium 的 --type= 分类，用来
- * 判断增长更接近 renderer、gpu-process 还是 browser；该数据只能缩小范围，不能单独证明
- * 具体分配源。
+ * 為什麼不只看 JS 堆：canvas backing store、合成層和 GPU 資源不會完整反映在
+ * `Runtime.getHeapUsage` 中。這裡按程序採工作集，並按 Chromium 的 --type= 分類，用來
+ * 判斷增長更接近 renderer、gpu-process 還是 browser；該資料只能縮小範圍，不能單獨證明
+ * 具體分配源。
  *
- * 前置：另开一个终端跑 `npm run dev -- --port 4173`。
+ * 前置：另開一個終端跑 `npm run dev -- --port 4173`。
  *
  * 用法：
  *   npm run manual:visualizer-memory -- --vis pendolo --seconds 150
  *   npm run manual:visualizer-memory -- --vis monet --dpr 2 --headed
  *   npm run manual:visualizer-memory -- --vis pendolo --query "&heavy=1&switch=5"
  *
- * 注意 --headed：无头模式没有真正的 GPU 合成，gpu-process 那一栏基本没意义。
- * 要对比 GPU 内存必须开 --headed（默认已开）。
+ * 注意 --headed：無頭模式沒有真正的 GPU 合成，gpu-process 那一欄基本沒意義。
+ * 要對比 GPU 記憶體必須開 --headed（預設已開）。
  */
 
 const parseArgs = () => {
@@ -60,7 +60,7 @@ const parseArgs = () => {
     return options;
 };
 
-// createProcessSampler / sampleByType 在 ./chromiumProcessMemory.mjs（按 user-data-dir 圈出本次启动的进程树、按 --type= 分类汇总）。
+// createProcessSampler / sampleByType 在 ./chromiumProcessMemory.mjs（按 user-data-dir 圈出本次啟動的程序樹、按 --type= 分類彙總）。
 
 const options = parseArgs();
 const userDataDir = mkdtempSync(path.join(tmpdir(), 'folia-vismem-'));
@@ -87,7 +87,7 @@ console.log(`[visualizer-memory] ${options.width}x${options.height} @ dpr ${opti
 await page.goto(url);
 await page.waitForSelector('[data-probe-id="visualizerMemory"]');
 
-// 前几秒是着色器编译、字体加载和纹理预热，读数没有参考价值。
+// 前幾秒是著色器編譯、字型載入和紋理預熱，讀數沒有參考價值。
 await new Promise(resolve => setTimeout(resolve, 8000));
 
 const rows = [];

@@ -20,9 +20,9 @@ import { buildKowloonStreet, kowloonScreenFront, kowloonWindowAvoid } from '@/co
 import type { Line } from '@/types';
 
 // test/unit/visualizer/machi/kowloon.test.ts
-// 城寨酒吧：全息写下一句（跳过空行，没有下一句用译文，曲名卡写曲名与歌手）、跑马灯写译文或曲名、竖招牌的竖排与
-// 转写；楼都在底座里、互不重叠，招牌从楼面伸出来，歌词屏朝着默认镜头，全息、大排档、电线杆都在巷子里；
-// 楼面上的水管不压歌词屏、招牌、酒吧门面、楼脚的铺面与窗外的东西，晾的衣服一件挨一件不叠，晾衫竹、冷气机、铁窗笼互不相插。
+// 城寨酒吧：全息寫下一句（跳過空行，沒有下一句用譯文，曲名卡寫曲名與歌手）、跑馬燈寫譯文或曲名、豎招牌的豎排與
+// 轉寫；樓都在底座裡、互不重疊，招牌從樓面伸出來，歌詞屏朝著預設鏡頭，全息、大排檔、電線杆都在巷子裡；
+// 樓面上的水管不壓歌詞屏、招牌、酒吧門面、樓腳的鋪面與窗外的東西，晾的衣服一件挨一件不疊，晾衫竹、冷氣機、鐵窗籠互不相插。
 
 const line = (text: string, start: number, extra: Partial<Line> = {}): Line => ({
     words: [{ text, startTime: start, endTime: start + 2 }],
@@ -128,7 +128,7 @@ describe('kowloon facades', () => {
         });
         return boxes;
     };
-    // 两个盒子相交（各往里收 1 mm，只是贴着不算）。
+    // 兩個盒子相交（各往裡收 1 mm，只是貼著不算）。
     const overlap = (a: THREE.Box3, b: THREE.Box3) => a.clone().expandByScalar(-0.001).intersectsBox(b.clone().expandByScalar(-0.001));
 
     it('keeps the drainpipes off the lyric screen, the signs, the bar front, the shopfronts and the window clutter', () => {
@@ -140,7 +140,7 @@ describe('kowloon facades', () => {
             expect(pipes.length).toBeGreaterThan(10);
             const keepOut = [...street.signBoxes, kowloonScreenFront(), opening, ...street.footing];
             pipes.forEach(pipe => keepOut.forEach(box => expect(overlap(pipe, box), seed).toBe(false)));
-            // 也不穿过冷气机、铁窗笼、加建、晾衫竹。
+            // 也不穿過冷氣機、鐵窗籠、加建、晾衫竹。
             const outward = ['AC', 'Cage', 'Addition', 'Bamboo'].flatMap(name => named(blocks.group, name));
             pipes.forEach(pipe => outward.forEach(box => expect(overlap(pipe, box), seed).toBe(false)));
         });
@@ -159,7 +159,7 @@ describe('kowloon facades', () => {
             });
             expect(pieces.length).toBeGreaterThan(10);
             pieces.forEach((a, index) => pieces.slice(index + 1).forEach(b => expect(overlap(a, b), seed).toBe(false)));
-            // 竹竿与衣服、冷气机、铁窗笼彼此不碰（同一样东西自己的几块除外）。
+            // 竹竿與衣服、冷氣機、鐵窗籠彼此不碰（同一樣東西自己的幾塊除外）。
             const poles = named(blocks.group, 'Bamboo');
             const units = named(blocks.group, 'AC');
             const cages = named(blocks.group, 'Cage');

@@ -6,8 +6,8 @@ import { clamp01, easeInOutCubic, exitPose, type FxContext } from './animations'
 import type { LayoutWordInput, PlacedGlyph, TextPlacement } from './layout';
 
 // src/components/visualizer/hanabi/text/blocks.ts
-// 字底色块：12 种 BlockStyle。每块在构建时画一次 Graphics（局部坐标），逐帧只改 transform / scale / alpha；
-// 需要逐段画出的（outline 框线、弧形排的色带）才逐帧重画，且只在进度变化时重画。色块跟着自己的字入场、退场。
+// 字底色塊：12 種 BlockStyle。每塊在建置時畫一次 Graphics（區域性座標），逐幀只改 transform / scale / alpha；
+// 需要逐段畫出的（outline 框線、弧形排的色帶）才逐幀重畫，且只在進度變化時重畫。色塊跟著自己的字入場、退場。
 
 export interface BlockLayoutParams {
     tracking: number;
@@ -18,7 +18,7 @@ export interface BlockLayoutParams {
     padding: number;
 }
 
-/** 每种色块对排版的要求：逐字色块要字距、逐词色块要词间隔、色带要行距。 */
+/** 每種色塊對排版的要求：逐字色塊要字距、逐詞色塊要詞間隔、色帶要行距。 */
 export const blockLayoutParams = (style: BlockStyle, hardShadow: boolean): BlockLayoutParams => {
     const base: Record<BlockStyle, BlockLayoutParams> = {
         none: { tracking: 0.02, wordGap: 0.12, lineHeight: 1.12, minAdvance: 0, stairStep: 0, padding: 0.1 },
@@ -39,11 +39,11 @@ export const blockLayoutParams = (style: BlockStyle, hardShadow: boolean): Block
     return params;
 };
 
-/** 字色：实心色块上用 ink，没有色块 / 只有框线 / 荧光笔只垫半个字时用 paper。 */
+/** 字色：實心色塊上用 ink，沒有色塊 / 只有框線 / 熒光筆只墊半個字時用 paper。 */
 export const blockTextRole = (style: BlockStyle): 'ink' | 'paper' =>
     (style === 'none' || style === 'outline' || style === 'marker' ? 'paper' : 'ink');
 
-/** 把颜色压暗（硬阴影、单色调色板时的第二层）。 */
+/** 把顏色壓暗（硬陰影、單色調色盤時的第二層）。 */
 export const darken = (color: number, amount: number) => {
     const k = 1 - amount;
     const r = Math.round(((color >> 16) & 0xff) * k);
@@ -58,14 +58,14 @@ export interface RunFrame {
     angle: number;
     length: number;
     thickness: number;
-    /** 行方向变化明显（弧形排）：色带沿折线画。 */
+    /** 行方向變化明顯（弧形排）：色帶沿折線畫。 */
     curved: boolean;
-    /** 弧形时的中心线折点（含两端）与各点法向。 */
+    /** 弧形時的中心線折點（含兩端）與各點法向。 */
     points: Array<{ x: number; y: number; nx: number; ny: number; s: number }>;
 }
 
 /**
- * 一串字的色块框：沿行方向与法向投影所有字框取范围（大小字、阶梯错落都包进去），两端再各加 padL、上下加 padT。
+ * 一串字的色塊框：沿行方向與法向投影所有字框取範圍（大小字、階梯錯落都包進去），兩端再各加 padL、上下加 padT。
  */
 export const runFrame = (glyphs: readonly PlacedGlyph[], indices: readonly number[], padL: number, padT: number): RunFrame | null => {
     const members = indices.map(index => glyphs[index]!).filter(glyph => !glyph.blank);
@@ -102,7 +102,7 @@ export const runFrame = (glyphs: readonly PlacedGlyph[], indices: readonly numbe
         points: [],
     };
     if (curved) {
-        // 沿各字中心线的折点：首字前缘（外加 padL）、相邻两字之间、末字后缘（外加 padL）；各自按字的法向。
+        // 沿各字中心線的折點：首字前緣（外加 padL）、相鄰兩字之間、末字後緣（外加 padL）；各自按字的法向。
         const edge = (glyph: PlacedGlyph, side: number, extra: number) => ({
             x: glyph.x + Math.cos(glyph.angle) * (glyph.advance / 2 + extra) * side,
             y: glyph.y + Math.sin(glyph.angle) * (glyph.advance / 2 + extra) * side,
@@ -135,11 +135,11 @@ export interface BlocksOptions {
     motion: number;
     exit: ExitFx;
     seed: string;
-    /** 逐字（下标与 placement.glyphs 一致）：入场开始、退场开始与结束。空白字为 NaN。 */
+    /** 逐字（下標與 placement.glyphs 一致）：入場開始、退場開始與結束。空白字為 NaN。 */
     enterStart: readonly number[];
     exitStart: readonly number[];
     exitEnd: readonly number[];
-    /** 文字组中心。 */
+    /** 文字組中心。 */
     centerX: number;
     centerY: number;
 }
@@ -147,7 +147,7 @@ export interface BlocksOptions {
 export interface HanabiBlocks {
     view: Container;
     update: (time: number) => void;
-    /** 第 i 个字下面的色块颜色（没有色块为 null），硬阴影取色用。 */
+    /** 第 i 個字下面的色塊顏色（沒有色塊為 null），硬陰影取色用。 */
     colorOf: (glyph: number) => number | null;
     destroy: () => void;
 }
@@ -157,23 +157,23 @@ type Anchor = 'center' | 'start' | 'bottom';
 interface Part {
     g: Graphics;
     lag: number;
-    /** 屏幕空间的固定偏移（double 的影子层）。 */
+    /** 螢幕空間的固定偏移（double 的影子層）。 */
     ox: number;
     oy: number;
-    /** split 的上下半：入场时从两侧滑入的方向。 */
+    /** split 的上下半：入場時從兩側滑入的方向。 */
     slide: number;
 }
 
 interface Piece {
     parts: Part[];
     anchor: Anchor;
-    /** 锚点位置、方向与尺寸。 */
+    /** 錨點位置、方向與尺寸。 */
     x: number;
     y: number;
     angle: number;
     length: number;
     thickness: number;
-    /** 动作的尺寸单位（像素，≈ 字号）。 */
+    /** 動作的尺寸單位（畫素，≈ 字號）。 */
     unit: number;
     enterStart: number;
     enterDur: number;
@@ -182,7 +182,7 @@ interface Piece {
     rand: [number, number, number, number];
     toCenterX: number;
     toCenterY: number;
-    /** 逐帧重画（outline 框线、弧形色带）：参数为可见区间 [a, b] 与厚度倍率。 */
+    /** 逐幀重畫（outline 框線、弧形色帶）：引數為可見區間 [a, b] 與厚度倍率。 */
     redraw?: (g: Graphics, a: number, b: number, thick: number) => void;
     lastKey: string;
 }
@@ -249,9 +249,9 @@ export const createBlocks = (options: BlocksOptions): HanabiBlocks => {
         return piece;
     };
 
-    // ─── 逐字的色块（tile / circle / stair / marker） ───
+    // ─── 逐字的色塊（tile / circle / stair / marker） ───
     const perGlyph = style === 'tile' || style === 'circle' || style === 'stair' || style === 'marker';
-    // 阶梯：同一行同一个词里，每块都向下延伸到最低那个字的底边，底边对齐、顶边错落。
+    // 階梯：同一行同一個詞裡，每塊都向下延伸到最低那個字的底邊，底邊對齊、頂邊錯落。
     const stairDrop = new Map<number, number>();
     if (style === 'stair') {
         const groups = new Map<string, number[]>();
@@ -305,20 +305,20 @@ export const createBlocks = (options: BlocksOptions): HanabiBlocks => {
             if (style === 'stair') {
                 const h = size * 1.12;
                 const depth = size * 0.3 + (stairDrop.get(index) ?? 0);
-                // 底边为锚点：从底往上长出来。
+                // 底邊為錨點：從底往上長出來。
                 const piece = newPiece([{ layer: front }], 'bottom', {
                     x: glyph.x + nx * (h / 2 + depth), y: glyph.y + ny * (h / 2 + depth),
                     angle: glyph.angle, length: glyph.advance, thickness: h + depth, unit: size,
                 }, timing);
                 const g = piece.parts[0]!.g;
                 g.rect(-glyph.advance / 2, -(h + depth), glyph.advance, h + depth).fill({ color: 0xffffff });
-                // 台阶的顶面一条亮边。
+                // 臺階的頂面一條亮邊。
                 g.rect(-glyph.advance / 2, -(h + depth), glyph.advance, size * 0.07).fill({ color: 0xffffff, alpha: 0.45 });
                 g.tint = color;
                 glyphColor.set(index, color);
                 return;
             }
-            // marker：字的下半部一道粗笔触，从字的前缘扫到后缘。
+            // marker：字的下半部一道粗筆觸，從字的前緣掃到後緣。
             const L = glyph.advance + size * 0.08;
             const piece = newPiece([{ layer: front }], 'start', {
                 x: glyph.x - tx * L / 2, y: glyph.y - ty * L / 2, angle: glyph.angle, length: L, thickness: size * 0.5, unit: size,
@@ -333,10 +333,10 @@ export const createBlocks = (options: BlocksOptions): HanabiBlocks => {
         });
     }
 
-    // ─── 逐词的色块（slant / double / pill / split / ticket） ───
+    // ─── 逐詞的色塊（slant / double / pill / split / ticket） ───
     const perWord = style === 'slant' || style === 'double' || style === 'pill' || style === 'split' || style === 'ticket';
     if (perWord) {
-        // 分组：同一行里相邻的同一个词；标点并进前一个词。
+        // 分組：同一行裡相鄰的同一個詞；標點並進前一個詞。
         const groups: Array<{ indices: number[]; word: number }> = [];
         glyphs.forEach((glyph, index) => {
             if (glyph.blank) return;
@@ -402,7 +402,7 @@ export const createBlocks = (options: BlocksOptions): HanabiBlocks => {
                     .arc(-L / 2, 0, r, Math.PI / 2, -Math.PI / 2, true)
                     .closePath()
                     .fill({ color: 0xffffff });
-                // 撕口处的虚线（票根）。
+                // 撕口處的虛線（票根）。
                 const stubX = L / 2 - Math.min(T * 0.62, L * 0.2);
                 for (let y = -T / 2 + T * 0.14; y < T / 2 - T * 0.1; y += T * 0.16) {
                     g.circle(stubX, y, Math.max(0.8, T * 0.028)).fill({ color: 0x000000, alpha: 0.28 });
@@ -412,7 +412,7 @@ export const createBlocks = (options: BlocksOptions): HanabiBlocks => {
         });
     }
 
-    // ─── 逐行的色块（band / outline） ───
+    // ─── 逐行的色塊（band / outline） ───
     if (style === 'band' || style === 'outline') {
         placement.rows.forEach((row, rowIndex) => {
             const padL = fontPx * (style === 'band' ? 0.32 : 0.26);
@@ -433,7 +433,7 @@ export const createBlocks = (options: BlocksOptions): HanabiBlocks => {
                 exitEnd: times.exitEnd,
             };
             if (style === 'band' && frame.curved) {
-                // 弧形排：沿中心折线画一段 [a, b]。
+                // 弧形排：沿中心折線畫一段 [a, b]。
                 const piece = newPiece([{ layer: front }], 'center', { x: 0, y: 0, angle: 0, length: L, thickness: T, unit: T / 1.3 }, timing);
                 piece.toCenterX = 0;
                 piece.toCenterY = 0;
@@ -472,18 +472,18 @@ export const createBlocks = (options: BlocksOptions): HanabiBlocks => {
                     { x: frame.cx - tx * L / 2, y: frame.cy - ty * L / 2, angle: frame.angle, length: L, thickness: T, unit: T / 1.3 }, timing);
                 const g = piece.parts[0]!.g;
                 g.rect(0, -T / 2, L, T).fill({ color });
-                // 帯的下缘一道细的第二色。
+                // 帯的下緣一道細的第二色。
                 if (colors.length > 1) g.rect(0, T / 2 - T * 0.1, L, T * 0.1).fill({ color: second(rowIndex) });
                 return;
             }
-            // outline：矩形框线从两个对角同时顺时针画出。
+            // outline：矩形框線從兩個對角同時順時針畫出。
             const piece = newPiece([{ layer: front }], 'center',
                 { x: frame.cx, y: frame.cy, angle: frame.angle, length: L, thickness: T, unit: T / 1.3 }, timing);
             const stroke = Math.max(1.5, T * 0.07);
             const perimeter = 2 * (L + T);
             const corners = [[-L / 2, -T / 2], [L / 2, -T / 2], [L / 2, T / 2], [-L / 2, T / 2]] as const;
             const trace = (g: Graphics, startCorner: number, from: number, to: number) => {
-                // 从 startCorner 顺时针走过 [from, to]（周长比例），画折线。
+                // 從 startCorner 順時針走過 [from, to]（周長比例），畫折線。
                 let travelled = 0;
                 let started = false;
                 for (let k = 0; k < 4 && travelled < to * perimeter; k += 1) {
@@ -509,7 +509,7 @@ export const createBlocks = (options: BlocksOptions): HanabiBlocks => {
             piece.redraw = (g, a, b) => {
                 g.clear();
                 if (b <= a) return;
-                // 两笔各走半圈：一笔从左上角、一笔从右下角。
+                // 兩筆各走半圈：一筆從左上角、一筆從右下角。
                 trace(g, 0, a / 2, b / 2);
                 trace(g, 2, a / 2, b / 2);
             };
@@ -543,7 +543,7 @@ export const createBlocks = (options: BlocksOptions): HanabiBlocks => {
                 const xq = piece.exitEnd > piece.exitStart ? clamp01((t - piece.exitStart) / (piece.exitEnd - piece.exitStart)) : 0;
                 const tx = Math.cos(piece.angle), ty = Math.sin(piece.angle);
                 let sx = 1, sy = 1, rot = 0, alpha = 1, dx = 0, dy = 0;
-                // 可见区间（沿行方向，0..1）：扫出 / 收起的色块用。
+                // 可見區間（沿行方向，0..1）：掃出 / 收起的色塊用。
                 let a = 0, b = 1;
                 switch (style) {
                     case 'tile': {
@@ -602,7 +602,7 @@ export const createBlocks = (options: BlocksOptions): HanabiBlocks => {
                 }
                 if (xq > 0) {
                     if (SWEEP.has(style)) {
-                        // 扫出来的色块：跟着字从行首收起；blink / dissolve 同步闪灭。
+                        // 掃出來的色塊：跟著字從行首收起；blink / dissolve 同步閃滅。
                         a = Math.max(a, easeInOutCubic(xq));
                         if (options.exit === 'blink' || options.exit === 'dissolve') alpha *= exitPose(options.exit, xq, exitContext(piece, t - piece.exitStart)).alpha;
                         else alpha *= 1 - clamp01((xq - 0.85) / 0.15);
@@ -636,7 +636,7 @@ export const createBlocks = (options: BlocksOptions): HanabiBlocks => {
                 let px = piece.x + dx + part.ox;
                 let py = piece.y + dy + part.oy;
                 if (piece.anchor === 'start') {
-                    // 几何从 0 画到 length：可见区间 [a, b] → 平移 a、横向缩放 b − a。
+                    // 幾何從 0 畫到 length：可見區間 [a, b] → 平移 a、橫向縮放 b − a。
                     px += tx * piece.length * a;
                     py += ty * piece.length * a;
                     sx *= b - a;

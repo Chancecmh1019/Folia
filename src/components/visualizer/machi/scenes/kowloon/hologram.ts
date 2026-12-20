@@ -5,16 +5,16 @@ import type { MachiMaterials } from '../../engine/materials';
 import { context2d, createCanvas, fitFont, fontSpec, wrapText, type MachiFont } from '../../engine/signRaster';
 
 // src/components/visualizer/machi/scenes/kowloon/hologram.ts
-// 巷子里的全息投影：地上一台投影机往上打一束淡淡的光，光束顶上浮着一块半透明的面板，写下一句（没有下一句时
-// 写这一句的译文，曲名卡时写曲名与歌手）。加色混合、不写深度：扫描线、往上走的亮带、一圈细框、偶尔的闪烁，
-// 换字时横带错位一下。白天被日光冲淡。
+// 巷子裡的全息投影：地上一臺投影機往上打一束淡淡的光，光束頂上浮著一塊半透明的面板，寫下一句（沒有下一句時
+// 寫這一句的譯文，曲名卡時寫曲名與歌手）。加色混合、不寫深度：掃描線、往上走的亮帶、一圈細框、偶爾的閃爍，
+// 換字時橫帶錯位一下。白天被日光沖淡。
 
 export interface KowloonHologramText {
     label: string;
     text: string;
 }
 
-/** 面板写什么：下一句；没有下一句时用这一句的译文；曲名卡时是曲名与歌手。 */
+/** 面板寫什麼：下一句；沒有下一句時用這一句的譯文；曲名卡時是曲名與歌手。 */
 export const resolveKowloonHologramText = (target: MachiBoardTarget, lines: readonly Line[], song: { title: string; artist: string }): KowloonHologramText => {
     const title = song.title || 'KOWLOON';
     if (target.kind === 'line') {
@@ -27,7 +27,7 @@ export const resolveKowloonHologramText = (target: MachiBoardTarget, lines: read
 };
 
 const TEXTURE = { width: 1024, height: 376 };
-/** 换字时的错位持续多久（秒）。 */
+/** 換字時的錯位持續多久（秒）。 */
 const SWITCH_SECONDS = 0.35;
 
 const PANEL_VERTEX = /* glsl */ `
@@ -49,14 +49,14 @@ varying vec2 vUv;
 float hHash(float n) { return fract(sin(n * 91.7) * 43758.5453); }
 void main() {
     vec2 uv = vUv;
-    // 换字时几条横带错开。
+    // 換字時幾條橫帶錯開。
     float band = floor(uv.y * 26.0);
     float tear = hHash(band + floor(uTime * 24.0) * 3.1);
     uv.x += (tear - 0.5) * 0.06 * uGlitch * step(0.55, tear);
     float text = texture2D(uMap, uv).r;
-    // 扫描线、往上走的一道亮带、细框与四角的折角。
+    // 掃描線、往上走的一道亮帶、細框與四角的折角。
     float scan = 0.82 + 0.18 * sin(vUv.y * 190.0 - uTime * 8.0);
-    // 负数的 pow 在 D3D 上是 NaN（会被 bloom 晕满全屏），平方都写成相乘。
+    // 負數的 pow 在 D3D 上是 NaN（會被 bloom 暈滿全屏），平方都寫成相乘。
     float sweepAt = (fract(vUv.y - uTime * 0.22) - 0.5) * 7.0;
     float sweep = exp(-sweepAt * sweepAt) * 0.35;
     vec2 edge = min(vUv, 1.0 - vUv) * vec2(uAspect, 1.0);
@@ -77,7 +77,7 @@ uniform float uLevel;
 uniform float uTime;
 varying vec2 vUv;
 void main() {
-    // 光束：越往上越淡，中间亮两边淡，几条往上流的细纹。
+    // 光束：越往上越淡，中間亮兩邊淡，幾條往上流的細紋。
     float across = max(0.0, 1.0 - abs(vUv.x - 0.5) * 2.0);
     float streak = 0.75 + 0.25 * sin(vUv.x * 40.0 + uTime * 1.3) * sin(vUv.y * 9.0 - uTime * 3.0);
     float alpha = pow(across, 1.5) * (0.35 + 0.65 * (1.0 - vUv.y)) * streak;
@@ -106,7 +106,7 @@ export class KowloonHologram {
     private switchElapsed = SWITCH_SECONDS;
     private pending: { text: KowloonHologramText; font: MachiFont } | null = null;
 
-    /** base 是投影机镜头的位置，panel 是面板中心（在镜头正上方）；面板绕 y 转 rotationY 朝向镜头。 */
+    /** base 是投影機鏡頭的位置，panel 是面板中心（在鏡頭正上方）；面板繞 y 轉 rotationY 朝向鏡頭。 */
     constructor(materials: MachiMaterials, base: THREE.Vector3, panel: { position: THREE.Vector3; width: number; height: number; rotationY: number }) {
         this.group.name = 'Hologram';
         this.texture = new THREE.CanvasTexture(this.canvas);
@@ -131,7 +131,7 @@ export class KowloonHologram {
         panelMesh.position.copy(panel.position);
         panelMesh.rotation.y = panel.rotationY;
         panelMesh.renderOrder = 4;
-        // 光束：从镜头到面板下沿的一片梯形（两片交叉，从哪个角度看都有）。
+        // 光束：從鏡頭到面板下沿的一片梯形（兩片交叉，從哪個角度看都有）。
         this.beam = materials.track(additive(new THREE.ShaderMaterial({
             vertexShader: PANEL_VERTEX,
             fragmentShader: BEAM_FRAGMENT,
@@ -156,7 +156,7 @@ export class KowloonHologram {
         this.group.add(beamMesh, panelMesh);
     }
 
-    /** 换字：内容一样就不重画；immediate 时不做错位。 */
+    /** 換字：內容一樣就不重畫；immediate 時不做錯位。 */
     setText(text: KowloonHologramText, font: MachiFont, immediate: boolean) {
         const key = `${text.label}|${text.text}|${font.stack}|${font.weight}`;
         if (key === this.key) return;
@@ -171,7 +171,7 @@ export class KowloonHologram {
         }
     }
 
-    /** 内容作废（换主题、换字体）：下次 setText 一定重画。 */
+    /** 內容作廢（換主題、換字型）：下次 setText 一定重畫。 */
     invalidate() {
         this.key = '';
     }
@@ -185,7 +185,7 @@ export class KowloonHologram {
         context.fillStyle = '#ffffff';
         context.textBaseline = 'middle';
         context.textAlign = 'left';
-        // 左上角一行小标签，下面一到两行字。
+        // 左上角一行小標籤，下面一到兩行字。
         context.font = fontSpec({ stack: 'ui-monospace, "Cascadia Mono", Consolas, monospace', weight: 700 }, height * 0.1);
         context.globalAlpha = 0.75;
         context.fillText(`▸ ${text.label}`, width * 0.05, height * 0.14);

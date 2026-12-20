@@ -320,7 +320,7 @@ const VisualizerFume: React.FC<VisualizerProps> = (props) => {
         },
     }), [audioBands, audioPower, currentTime]);
 
-    // 分辨率倍数（#929）：全局挡位叠上这个样式的覆盖；预览（样式架小图等）保持原来的密度。
+    // 解析度倍數（#929）：全域性擋位疊上這個樣式的覆蓋；預覽（樣式架小圖等）保持原來的密度。
     const renderQuality = useLyricRenderQuality(fumeTuning?.render);
     useFumeCanvasStage(canvasRef, stageScene, stageDriver, paused, isPreviewMode ? 1 : renderQuality.scale);
     // After the stage's effect, which draws the article's first frame.

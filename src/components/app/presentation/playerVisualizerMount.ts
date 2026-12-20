@@ -1,27 +1,27 @@
 // src/components/app/presentation/playerVisualizerMount.ts
-// 播放页 visualizer 什么时候挂载（App 的背景层）。两种情况下画面被完全盖住、visualizer 卸载以免在下面空转：
-// - Lattice：进入即卸载，退出动画结束（hasLatticeExited）后才重新挂载；
-// - 资料库 stage 报告完全遮挡（B6b，bravais 的实色档）：首页完全显示并且遮挡已经稳定（settled）后才卸载；
-//   首页不再显示（回播放页、面板盖上）或 stage 改报 false 时立即重新挂载。设置弹窗盖在首页上时首页仍显示着
-//   （半透明遮罩下面透出的是墙，不是播放页，2026-10-09），所以不重新挂载。
-// - 翻牌交接（资料库墙 ↔ Lattice）：首页墙有窗时，进 Lattice 在窗关上之前、回资料库墙从首页墙报「有窗」起，交接要求它挂着
-//   （wallHandoffPresentation.keepsVisualizer），压过上面两条：窗关上之前背后不能是空的，窗打开之前要已经装好。
-// 这里只认 stage 的报告，不认识任何 suite id，也不读 suite 的偏好。
+// 播放頁 visualizer 什麼時候掛載（App 的背景層）。兩種情況下畫面被完全蓋住、visualizer 解除安裝以免在下面空轉：
+// - Lattice：進入即解除安裝，退出動畫結束（hasLatticeExited）後才重新掛載；
+// - 資料庫 stage 報告完全遮擋（B6b，bravais 的實色檔）：首頁完全顯示並且遮擋已經穩定（settled）後才解除安裝；
+//   首頁不再顯示（回播放頁、面板蓋上）或 stage 改報 false 時立即重新掛載。設定彈窗蓋在首頁上時首頁仍顯示著
+//   （半透明遮罩下面透出的是牆，不是播放頁，2026-10-09），所以不重新掛載。
+// - 翻牌交接（資料庫牆 ↔ Lattice）：首頁牆有窗時，進 Lattice 在窗關上之前、回資料庫牆從首頁牆報「有窗」起，交接要求它掛著
+//   （wallHandoffPresentation.keepsVisualizer），壓過上面兩條：窗關上之前背後不能是空的，窗開啟之前要已經裝好。
+// 這裡只認 stage 的報告，不認識任何 suite id，也不讀 suite 的偏好。
 
 type PlayerVisualizerMountInput = {
     currentView: string;
     hasLatticeExited: boolean;
-    /** buildHomeSurfacePresentation 的 shouldRevealHomeSurface：首页层看得见（设置弹窗盖着时也算，面板盖着时不算）。 */
+    /** buildHomeSurfacePresentation 的 shouldRevealHomeSurface：首頁層看得見（設定彈窗蓋著時也算，面板蓋著時不算）。 */
     shouldRevealHomeSurface: boolean;
-    /** 挂着的 stage 报告自己完全遮挡播放页（selectLibraryOccludesPlayer）。 */
+    /** 掛著的 stage 報告自己完全遮擋播放頁（selectLibraryOccludesPlayer）。 */
     libraryOccludesPlayer: boolean;
-    /** 首页实色盖上之后的稳定标记（useLibraryOcclusionSettled）。 */
+    /** 首頁實色蓋上之後的穩定標記（useLibraryOcclusionSettled）。 */
     hasLibraryOcclusionSettled: boolean;
-    /** 翻牌交接要求 visualizer 挂着（首页墙的窗还开着 / 马上要开）。 */
+    /** 翻牌交接要求 visualizer 掛著（首頁牆的窗還開著 / 馬上要開）。 */
     handoffKeepsVisualizer?: boolean;
 };
 
-/** visualizer 是否挂载。三项遮挡条件缺一不可，任何一项失效都立即恢复挂载；交接要求挂着时一定挂着。 */
+/** visualizer 是否掛載。三項遮擋條件缺一不可，任何一項失效都立即恢復掛載；交接要求掛著時一定掛著。 */
 export const shouldMountPlayerVisualizer = ({
     currentView,
     hasLatticeExited,

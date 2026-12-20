@@ -1,10 +1,10 @@
 import type { IconNode } from 'lucide-react';
 
 // src/components/visualizer/lucidePath2d.ts
-// lucide 图标的 IconNode → Canvas 的 Path2D（24×24 viewBox 里），花火的拼贴贴纸和雨町的招牌都用它画主题图标。
-// 图标要先经 services/lucideIconResolver 的 loadLucideIcons 加载，再用 resolveLucideIconNode 同步取到节点。
+// lucide 圖示的 IconNode → Canvas 的 Path2D（24×24 viewBox 裡），花火的拼貼貼紙和雨町的招牌都用它畫主題圖示。
+// 圖示要先經 services/lucideIconResolver 的 loadLucideIcons 載入，再用 resolveLucideIconNode 同步取到節點。
 
-/** lucide 的 IconNode → 一条 Path2D；不认识的标签跳过，带子节点的（g）递归。 */
+/** lucide 的 IconNode → 一條 Path2D；不認識的標籤跳過，帶子節點的（g）遞迴。 */
 export const lucideIconPath2d = (node: IconNode, into = new Path2D()) => {
     node.forEach(entry => {
         const [tag, attrs, children] = entry as unknown as [string, Record<string, unknown>, unknown?];

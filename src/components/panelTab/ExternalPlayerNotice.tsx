@@ -4,10 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { usePlaybackStore } from '../../stores/usePlaybackStore';
 
 // src/components/panelTab/ExternalPlayerNotice.tsx
-// 音频效果器窗口顶上的说明：这首歌由平台自己的播放器播放（外部播放路由），声音不经过 Folia，均衡器和音效都不起作用，
-// 设置留着给别的歌用。样子照 hifi/HifiBypassNotice.tsx；不在外部路由上时什么都不画。
+// 音訊效果器視窗頂上的說明：這首歌由平臺自己的播放器播放（外部播放路由），聲音不經過 Folia，均衡器和音效都不起作用，
+// 設定留著給別的歌用。樣子照 hifi/HifiBypassNotice.tsx；不在外部路由上時什麼都不畫。
 
-/** 正在放的歌由平台自己的播放器发声（外部播放路由）。 */
+/** 正在放的歌由平臺自己的播放器發聲（外部播放路由）。 */
 export const useIsExternalPlayerRoute = (): boolean => usePlaybackStore(state => state.playbackRoute === 'external');
 
 const ExternalPlayerNotice: React.FC = () => {

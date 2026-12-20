@@ -4,9 +4,9 @@ import PonderBravaisWallSurface from '../PonderBravaisWallSurface';
 import type { PonderSurfaceDeclarations } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/library/bravais.surface.tsx
-// bravais 资料库的三张合成界面报上名字：墙（bravais-wall），首页那道窄缝与集合 / 歌手页的完整信息条
-// （bravais-seam-home / bravais-seam-strip）。画它们的文件和几何表还在 surfaces/ 根上
-// （PonderBravais*.tsx、ponderBravais*Geometry.ts），测试按那个路径引用几何表。
+// bravais 資料庫的三張合成介面報上名字：牆（bravais-wall），首頁那道窄縫與集合 / 歌手頁的完整資訊條
+// （bravais-seam-home / bravais-seam-strip）。畫它們的檔案和幾何表還在 surfaces/ 根上
+// （PonderBravais*.tsx、ponderBravais*Geometry.ts），測試按那個路徑引用幾何表。
 
 export default {
     'bravais-wall': PonderBravaisWallSurface,

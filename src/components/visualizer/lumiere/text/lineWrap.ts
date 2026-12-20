@@ -5,17 +5,17 @@ import { glyphFont } from './glyphLine';
 import type { WordSpan } from './wordStyle';
 
 // src/components/visualizer/lumiere/text/lineWrap.ts
-// 歌词窗口的折行：一行太长时先给它更大的地方（横排用画框内的整个宽度、竖排用画框内的整个高度），再允许
-// 轻微整体缩小（到 SINGLE_MIN_FIT），仍放不下才折成两行 / 两列（竖排右起），两行 / 两列之后才继续整体缩小。
-// 宽度全部用 pretext 量：每个词是一个原子行内盒（break: 'never'），带自己的字号与字距；断行走 pretext 的
-// rich-inline，行宽与词的位置直接取它给出的 gapBefore / occupiedWidth。这里只算数，不碰 Pixi。
+// 歌詞視窗的折行：一行太長時先給它更大的地方（橫排用畫框內的整個寬度、豎排用畫框內的整個高度），再允許
+// 輕微整體縮小（到 SINGLE_MIN_FIT），仍放不下才折成兩行 / 兩列（豎排右起），兩行 / 兩列之後才繼續整體縮小。
+// 寬度全部用 pretext 量：每個詞是一個原子行內盒（break: 'never'），帶自己的字號與字距；斷行走 pretext 的
+// rich-inline，行寬與詞的位置直接取它給出的 gapBefore / occupiedWidth。這裡只算數，不碰 Pixi。
 
 interface Point {
     x: number;
     y: number;
 }
 
-/** 画框（overlay 的四角括号）里放字的范围（高度单位，x 从左、y 从上）。 */
+/** 畫框（overlay 的四角括號）裡放字的範圍（高度單位，x 從左、y 從上）。 */
 export interface FrameBand {
     left: number;
     right: number;
@@ -23,18 +23,18 @@ export interface FrameBand {
     bottom: number;
 }
 
-/** 画框四角括号的边距（逻辑像素）：边缘可能被运镜推近、后处理的镜头畸变往外推，留足。overlay 也用它。 */
+/** 畫框四角括號的邊距（邏輯畫素）：邊緣可能被運鏡推近、後處理的鏡頭畸變往外推，留足。overlay 也用它。 */
 export const frameInsets = (width: number, height: number) => ({
     padX: Math.max(30, width * 0.065),
     padY: Math.max(30, height * 0.085),
 });
 
-/** 字离左右对位十字、上沿对焦虚线再留的距离（高度单位）。 */
+/** 字離左右對位十字、上沿對焦虛線再留的距離（高度單位）。 */
 const FRAME_CLEARANCE_X = 0.04;
 const FRAME_CLEARANCE_TOP = 0.035;
 /**
- * 底部给共享字幕（翻译 / 下一句）让出的高度（高度单位）：folia 的字幕层 bottom 约 112px（基线 32 + 净空 80），
- * 再加一行字高，900px 高的窗口里字幕上沿约在 0.83；再留 0.03 给行的漂移、绕行与运镜推近。
+ * 底部給共享字幕（翻譯 / 下一句）讓出的高度（高度單位）：folia 的字幕層 bottom 約 112px（基線 32 + 淨空 80），
+ * 再加一行字高，900px 高的窗口裡字幕上沿約在 0.83；再留 0.03 給行的漂移、繞行與運鏡推近。
  */
 const SUBTITLE_CLEARANCE = 0.2;
 
@@ -49,20 +49,20 @@ export const frameBand = (width: number, height: number): FrameBand => {
     };
 };
 
-/** 单行（单列）最多整体缩小到这个比例；再小就折成两行（两列）。 */
+/** 單行（單列）最多整體縮小到這個比例；再小就折成兩行（兩列）。 */
 export const SINGLE_MIN_FIT = 0.8;
 /** 最多折成几行 / 几列。 */
 export const MAX_LINES = 2;
-/** 行距（横排两行的行心距）与列距（竖排两列的列心距），以字号为单位。 */
+/** 行距（橫排兩行的行心距）與列距（豎排兩列的列心距），以字號為單位。 */
 export const ROW_PITCH = 1.6;
 export const COLUMN_PITCH = 1.6;
 
-/** pretext 测量：字体串与 glyphLine 画字时同一个格式；每次建场景一个，按（字号、文字）缓存。 */
+/** pretext 測量：字型串與 glyphLine 畫字時同一個格式；每次建場景一個，按（字號、文字）快取。 */
 export interface TextMeasurer {
     font: (px: number) => string;
-    /** 字距（逻辑像素）。 */
+    /** 字距（邏輯畫素）。 */
     spacing: (px: number) => number;
-    /** 不折行的自然宽度（pretext 的算法：每个字后面都带字距，含最后一个字，与画布逐字宽度一致）。 */
+    /** 不折行的自然寬度（pretext 的演算法：每個字後面都帶字距，含最後一個字，與畫布逐字寬度一致）。 */
     natural: (text: string, px: number) => number;
 }
 
@@ -88,52 +88,52 @@ export const createTextMeasurer = (family: string, weight: number, letterSpacing
 
 export interface FlowGlyph {
     char: string;
-    /** 所在词的字号倍率。 */
+    /** 所在詞的字號倍率。 */
     scale: number;
-    /** 画布量出的横向宽度（已按字号倍率缩放）：只用来在一个词里分摊 pretext 量出的词宽，给逐字定位。 */
+    /** 畫布量出的橫向寬度（已按字號倍率縮放）：只用來在一個詞裡分攤 pretext 量出的詞寬，給逐字定位。 */
     advance: number;
-    /** 竖排时直立（中日韩字、全角符号），否则侧转 90°。 */
+    /** 豎排時直立（中日韓字、全形符號），否則側轉 90°。 */
     upright: boolean;
-    /** 词的错落（逻辑像素，横排上下、竖排左右）。 */
+    /** 詞的錯落（邏輯畫素，橫排上下、豎排左右）。 */
     jag: number;
 }
 
-/** 一行在某种朝向、某种折法下的排版：每个字相对整块中心的位置，追字光斑走的路，整块的尺寸（逻辑像素，未缩放）。 */
+/** 一行在某種朝向、某種折法下的排版：每個字相對整塊中心的位置，追字光斑走的路，整塊的尺寸（邏輯畫素，未縮放）。 */
 export interface LineVariant {
     points: Point[];
-    /** 追字光斑沿着走的点：行心线（横排）或列心线（竖排）上，按阅读顺序。 */
+    /** 追字光斑沿著走的點：行心線（橫排）或列心線（豎排）上，按閱讀順序。 */
     spots: Point[];
-    /** 沿行方向的长度（最长一行 / 一列）与垂直于行方向的厚度。 */
+    /** 沿行方向的長度（最長一行 / 一列）與垂直於行方向的厚度。 */
     along: number;
     across: number;
     /** 几行（几列）。 */
     lines: number;
     /**
-     * 字面实际占的宽高（以整块中心对称取，逻辑像素）：含词的字号差异与错落，比 along / across 大一点。
-     * 放进画框时按它算；邻行的间距仍按 across（单行时与原来的固定偏移一致）。
+     * 字面實際佔的寬高（以整塊中心對稱取，邏輯畫素）：含詞的字號差異與錯落，比 along / across 大一點。
+     * 放進畫框時按它算；鄰行的間距仍按 across（單行時與原來的固定偏移一致）。
      */
     inkWidth: number;
     inkHeight: number;
 }
 
-/** 一行的四种排版：[朝向 0 横 / 1 竖][0 单行 / 1 折行]。折不开（只有一个原子单位）时折行版与单行版相同。 */
+/** 一行的四種排版：[朝向 0 橫 / 1 豎][0 單行 / 1 折行]。折不開（只有一個原子單位）時折行版與單行版相同。 */
 export type LineFlow = [[LineVariant, LineVariant], [LineVariant, LineVariant]];
 
-/** 断行的原子单位：一个词，带上黏着它的标点；太长的词拆成单字。 */
+/** 斷行的原子單位：一個詞，帶上黏著它的標點；太長的詞拆成單字。 */
 interface Unit {
     start: number;
     end: number;
-    /** 决定字体的那段文字（词本身，不含黏着的标点）与字号。 */
+    /** 決定字型的那段文字（詞本身，不含黏著的標點）與字號。 */
     text: string;
     px: number;
 }
 
-/** 前置标点黏后一个词，其余标点黏前一个词。 */
+/** 前置標點黏後一個詞，其餘標點黏前一個詞。 */
 const OPENING = /^[([{（【《「『〈〔［“‘]+$/u;
 
 type Span = { start: number; end: number; kind: 'word' | 'punct' | 'space' };
 
-/** 把分词切成段：词两端的空白单独成段（rich-inline 会把它们收成词间距），没被分词覆盖的字各成一段。 */
+/** 把分詞切成段：詞兩端的空白單獨成段（rich-inline 會把它們收成詞間距），沒被分詞覆蓋的字各成一段。 */
 const spansOf = (glyphs: readonly FlowGlyph[], words: readonly WordSpan[]): Span[] => {
     const isSpace = (index: number) => glyphs[index]!.char.trim().length === 0;
     const ranges: Array<{ start: number; end: number; word: boolean }> = [];
@@ -163,8 +163,8 @@ const spansOf = (glyphs: readonly FlowGlyph[], words: readonly WordSpan[]): Span
 const textOf = (glyphs: readonly FlowGlyph[], start: number, end: number) => glyphs.slice(start, end).map(glyph => glyph.char).join('');
 
 /**
- * 断行单位：词黏上紧挨着的标点（中间没有空白），标点不会落到行首或与它的词分开。
- * 返回单位与夹在中间的空白段（给 rich-inline 当词间距）。
+ * 斷行單位：詞黏上緊挨著的標點（中間沒有空白），標點不會落到行首或與它的詞分開。
+ * 返回單位與夾在中間的空白段（給 rich-inline 當詞間距）。
  */
 const unitsOf = (glyphs: readonly FlowGlyph[], spans: readonly Span[], heroPx: number) => {
     type Piece = { kind: 'unit'; unit: Unit } | { kind: 'space'; span: Span };
@@ -201,8 +201,8 @@ const unitsOf = (glyphs: readonly FlowGlyph[], spans: readonly Span[], heroPx: n
 };
 
 /**
- * 按行（列）排一行：units 的沿行长度来自 advances（逐字），rich-inline 断行（extraWidth 把 pretext 自己量的
- * 宽度补成这里的长度），maxWidth 为 Infinity 时不折行。返回每个字所在的行、在行内的起点偏移与每行长度。
+ * 按行（列）排一行：units 的沿行長度來自 advances（逐字），rich-inline 斷行（extraWidth 把 pretext 自己量的
+ * 寬度補成這裡的長度），maxWidth 為 Infinity 時不折行。返回每個字所在的行、在行內的起點偏移與每行長度。
  */
 const breakLines = (
     measurer: TextMeasurer,
@@ -222,7 +222,7 @@ const breakLines = (
             const px = heroPx * glyphs[piece.span.start]!.scale;
             items.push({ text: textOf(glyphs, piece.span.start, piece.span.end), font: measurer.font(px), letterSpacing: measurer.spacing(px) });
             unitOfItem.push(null);
-            // 词间距（收拢后的一个空格）：pretext 单独量空白是 0，用「a a」与「aa」之差。
+            // 詞間距（收攏後的一個空格）：pretext 單獨量空白是 0，用「a a」與「aa」之差。
             widestGap = Math.max(widestGap, measurer.natural('a a', px) - measurer.natural('aa', px));
             continue;
         }
@@ -246,14 +246,14 @@ const breakLines = (
     };
     let rows = walk(Number.POSITIVE_INFINITY);
     if (lines > 1 && rows.length === 1 && rows[0]!.fragments.length > 1) {
-        // 两行均衡：目标行宽 = (总宽 + 最宽的词) / 2 + 一个词间距——贪心填第一行时它不会比第二行长出一个词以上，
-        // 剩下的也一定放得进第二行；pretext 确认只有两行，否则放宽一次（词间距的算法差异）。
+        // 兩行均衡：目標行寬 = (總寬 + 最寬的詞) / 2 + 一個詞間距——貪心填第一行時它不會比第二行長出一個詞以上，
+        // 剩下的也一定放得進第二行；pretext 確認只有兩行，否則放寬一次（詞間距的演算法差異）。
         const total = rows[0]!.width;
         let target = (total + widest) / 2 + widestGap;
         if (measureRichInlineStats(prepared, target).lineCount > lines) target = total / 2 + widest + widestGap;
         rows = walk(target);
         if (rows.length > lines) {
-            // 兜底：多出来的行并进最后一行（不会发生在正常的词宽上）。
+            // 兜底：多出來的行並進最後一行（不會發生在正常的詞寬上）。
             const kept = rows.slice(0, lines - 1);
             const rest = rows.slice(lines - 1);
             const fragments = rest.flatMap((row, index) => row.fragments.map((fragment, k) => (
@@ -273,12 +273,12 @@ const breakLines = (
             const gapStart = cursor;
             cursor += fragment.gapBefore;
             if (!unit) continue;
-            // 词前面的空白字：落在词间距中间（行首则落在行首）。
+            // 詞前面的空白字：落在詞間距中間（行首則落在行首）。
             for (let index = unit.start - 1; index >= 0 && row[index] === -1 && glyphs[index]!.char.trim().length === 0; index -= 1) {
                 row[index] = r;
                 offset[index] = gapStart + fragment.gapBefore / 2;
             }
-            // 词宽按逐字宽度分摊，字心落在各自那一份的中间。
+            // 詞寬按逐字寬度分攤，字心落在各自那一份的中間。
             const extent = extentOf(unit);
             const ratio = extent > 0 ? fragment.occupiedWidth / extent : 0;
             let inner = cursor;
@@ -291,7 +291,7 @@ const breakLines = (
             cursor += fragment.occupiedWidth;
         }
     });
-    // 行尾、行首剩下的空白：跟着前一个字（没有就后一个）。
+    // 行尾、行首剩下的空白：跟著前一個字（沒有就後一個）。
     for (let index = 0; index < glyphs.length; index += 1) {
         if (row[index] !== -1) continue;
         const previous = index > 0 ? index - 1 : -1;
@@ -308,7 +308,7 @@ const breakLines = (
     return { row, offset, lengths: lengths.length ? lengths : [0] };
 };
 
-/** 太长的单位（一个词就超过行长上限）拆成单字，标点仍黏在前一个字上。 */
+/** 太長的單位（一個詞就超過行長上限）拆成單字，標點仍黏在前一個字上。 */
 const splitLongUnits = (
     glyphs: readonly FlowGlyph[],
     pieces: ReturnType<typeof unitsOf>,
@@ -334,9 +334,9 @@ const splitLongUnits = (
 });
 
 /**
- * 一行的四种排版（横 / 竖 × 单行 / 两行）。limits 为横排行长、竖排列长的上限（逻辑像素）：只用来决定哪些词
- * 长到必须拆字；要不要折行由歌词窗口按槽位的缩放判断（shouldWrap）。
- * 横排：每行居中，行从上往下；竖排：列从右往左，各列居中对齐（列心在同一条横线上，单列时就是原来的居中竖排）。
+ * 一行的四種排版（橫 / 豎 × 單行 / 兩行）。limits 為橫排行長、豎排列長的上限（邏輯畫素）：只用來決定哪些詞
+ * 長到必須拆字；要不要折行由歌詞視窗按槽位的縮放判斷（shouldWrap）。
+ * 橫排：每行居中，行從上往下；豎排：列從右往左，各列居中對齊（列心在同一條橫線上，單列時就是原來的居中豎排）。
  */
 export const flowLine = (
     measurer: TextMeasurer,
@@ -348,7 +348,7 @@ export const flowLine = (
     const spans = spansOf(glyphs, words);
     const basePieces = unitsOf(glyphs, spans, heroPx);
 
-    // 横排逐字宽度：每段（词 / 标点 / 空白）的 pretext 宽度按画布宽度分摊到字上。
+    // 橫排逐字寬度：每段（詞 / 標點 / 空白）的 pretext 寬度按畫布寬度分攤到字上。
     const horizontal = new Array<number>(glyphs.length).fill(0);
     for (const span of spans) {
         const px = heroPx * glyphs[span.start]!.scale;
@@ -359,7 +359,7 @@ export const flowLine = (
             horizontal[index] = canvas > 0 ? (width * glyphs[index]!.advance) / canvas : width / (span.end - span.start);
         }
     }
-    // 竖排逐字长度：直立的字占一个字号（加字距），侧转的拉丁字母、数字占它的横排宽度。
+    // 豎排逐字長度：直立的字佔一個字號（加字距），側轉的拉丁字母、數字佔它的橫排寬度。
     const vertical = glyphs.map((glyph, index) => (
         glyph.upright ? heroPx * glyph.scale * (1 + measurer.spacing(1)) : horizontal[index]!
     ));
@@ -377,7 +377,7 @@ export const flowLine = (
         let inkY = 0;
         glyphs.forEach((glyph, index) => {
             const r = row[index]!;
-            // 字面：横排宽 = 逐字宽度、高 = 字号；竖排宽 = 字号（侧转的字也是）、高 = 逐字长度。
+            // 字面：橫排寬 = 逐字寬度、高 = 字號；豎排寬 = 字號（側轉的字也是）、高 = 逐字長度。
             const size = heroPx * glyph.scale;
             let point: Point;
             if (orient === 0) {
@@ -391,7 +391,7 @@ export const flowLine = (
                 }
             } else {
                 const columnX = ((count - 1) / 2 - r) * pitch;
-                // 各列按自己的长度居中：列心都落在同一条横线上（短的那列不贴顶）。
+                // 各列按自己的長度居中：列心都落在同一條橫線上（短的那列不貼頂）。
                 const y = offset[index]! - lengths[r]! / 2;
                 point = { x: columnX + glyph.jag * 0.8, y };
                 spots.push({ x: columnX, y });
@@ -410,15 +410,15 @@ export const flowLine = (
     ];
 };
 
-/** 在缩放 scale 下，沿行长度 along 放进 budget 要再缩多少（不放大）。 */
+/** 在縮放 scale 下，沿行長度 along 放進 budget 要再縮多少（不放大）。 */
 export const fitScale = (along: number, budget: number, scale = 1) => Math.min(1, budget / Math.max(scale * along, 1e-6));
 
-/** 这一行在缩放 scale 下要不要折：单行缩到 SINGLE_MIN_FIT 仍放不下，且折得开。 */
+/** 這一行在縮放 scale 下要不要折：單行縮到 SINGLE_MIN_FIT 仍放不下，且折得開。 */
 export const shouldWrap = (flow: readonly [LineVariant, LineVariant], budget: number, scale: number) => (
     flow[1].lines > 1 && scale * flow[0].along * SINGLE_MIN_FIT > budget
 );
 
-/** 把中心 center 放进 [lo, hi]：整块长 extent，放不下时居中。 */
+/** 把中心 center 放進 [lo, hi]：整塊長 extent，放不下時居中。 */
 export const clampInto = (center: number, extent: number, lo: number, hi: number) => {
     if (extent >= hi - lo) return (lo + hi) / 2;
     return Math.min(hi - extent / 2, Math.max(lo + extent / 2, center));

@@ -2,10 +2,10 @@ import crypto from 'node:crypto';
 import { catalogueLabel } from './catalogue.mjs';
 import { covenPath, gh, ghApiLines, isDryRun, nowIso, parseArgs, prLabel, readJson, requireSupervisor, saveState, splitList } from './common.mjs';
 // packages/coven/src/claim.mjs
-// `coven:` 认领协议（plan/coven-semi-auto-plan.md 第 4 节）：多位维护者各自跑监控 session 时，不处理同一条。
-// 一条认领从头到尾只用同一条评论，状态变了就编辑它。判定只看维护者（OWNER、MEMBER、COLLABORATOR）发的评论，
-// 按 claimId 而不是账号区分，所以同一位维护者开两个监控 session 也不会撞车。用法见 usage（coven claim --help）。
-// 干跑（状态文件 dryRun，或配置 hd0Confirmed 为 false）时评论只记在 .coven/state.json 的 dryComments 里，GitHub 上什么都不发。
+// `coven:` 認領協議（plan/coven-semi-auto-plan.md 第 4 節）：多位維護者各自跑監控 session 時，不處理同一條。
+// 一條認領從頭到尾只用同一條評論，狀態變了就編輯它。判定只看維護者（OWNER、MEMBER、COLLABORATOR）發的評論，
+// 按 claimId 而不是賬號區分，所以同一位維護者開兩個監控 session 也不會撞車。用法見 usage（coven claim --help）。
+// 幹跑（狀態檔案 dryRun，或配置 hd0Confirmed 為 false）時評論只記在 .coven/state.json 的 dryComments 裡，GitHub 上什麼都不發。
 
 export const usage = () => [
     'coven claim status                          范围里每条现在归谁（读认领评论）',
@@ -21,19 +21,19 @@ export const usage = () => [
 
 export const MAINTAINER_ASSOCIATIONS = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
 export const CLAIM_STATES = ['claimed', 'working', 'blocked', 'handed-off', 'released', 'done'];
-/** coven claim set 能改成的状态（转交 handed-off 要指定接手人，v1 不支持）。 */
+/** coven claim set 能改成的狀態（轉交 handed-off 要指定接手人，v1 不支援）。 */
 export const SETTABLE_STATES = ['claimed', 'working', 'blocked', 'released', 'done'];
-/** 占着条目的状态：租约内别人不能接。 */
+/** 佔著條目的狀態：租約內別人不能接。 */
 export const ACTIVE_STATES = new Set(['claimed', 'working', 'blocked', 'handed-off']);
 
 const MARKER = /<!--\s*coven:v1\s+(\{[\s\S]*?\})\s*-->/;
 const FIRST_LINE = /^coven:\s*(claimed|working|blocked|handed-off|released|done)\b(.*)$/i;
-/** 手写认领首行里的条目：适配层给了 key 的样子（itemKeyPattern）就按它认，否则认反引号包起来的第一个 token。 */
+/** 手寫認領首行裡的條目：適配層給了 key 的樣子（itemKeyPattern）就按它認，否則認反引號包起來的第一個 token。 */
 const BACKTICKED = /`([^`\s]+)`/;
 const ACTION_LABELS = { refactor: '重构', 'issue-to-pr': 'issue → PR', sort: '分拣', fix: '就地修复', rewrite: '重写', issue: 'Aeolian Composer · issue', review: 'Aeolian Composer · PR 评审' };
 
 /**
- * 一条有效的认领（从评论里读出来的）。
+ * 一條有效的認領（從評論裡讀出來的）。
  * @typedef {{ commentId: number|string, author: string, createdAt: string, state: string, owner: string, claimId: string, item: string,
  *   action: string|null, scope: string|null, leaseUntil: string, pr: number|string|null, code: string|null,
  *   takeover: { owner: string, claimId: string } | null, manual: boolean }} Claim
@@ -45,8 +45,8 @@ export const newClaimId = () => crypto.randomBytes(4).toString('hex').slice(0, 6
 const timeOf = value => Date.parse(value);
 
 /**
- * 读一条评论。不是 `coven:` 开头的返回 null；是的话返回认领，格式不对的带 problem。
- * 没有隐藏标记的（维护者手写的 `coven: claimed @自己`）按首行解析，租约从最后编辑时间起算。
+ * 讀一條評論。不是 `coven:` 開頭的返回 null；是的話返回認領，格式不對的帶 problem。
+ * 沒有隱藏標記的（維護者手寫的 `coven: claimed @自己`）按首行解析，租約從最後編輯時間起算。
  * @param {{ id: number|string, author: string, association: string, createdAt: string, updatedAt?: string, body: string }} comment
  * @param {{ leaseHours: number, defaultItem?: string | null, itemPattern?: RegExp | null }} options
  */
@@ -93,7 +93,7 @@ export function parseClaimComment(comment, { leaseHours, defaultItem = null, ite
     return {
         ...base,
         state,
-        // handed-off 写成 @甲 → @乙，接手的是最后一个
+        // handed-off 寫成 @甲 → @乙，接手的是最後一個
         owner: (state === 'handed-off' ? mentions.at(-1) : mentions[0]) ?? comment.author,
         claimId: `comment-${comment.id}`,
         item,
@@ -107,7 +107,7 @@ export function parseClaimComment(comment, { leaseHours, defaultItem = null, ite
     };
 }
 
-/** 先按评论创建时间，同一秒的按评论 id（GitHub 的评论 id 递增；干跑的模拟评论排在真评论后面）。 */
+/** 先按評論建立時間，同一秒的按評論 id（GitHub 的評論 id 遞增；幹跑的模擬評論排在真評論後面）。 */
 function compareComments(a, b) {
     const byTime = timeOf(a.createdAt) - timeOf(b.createdAt);
     if (byTime !== 0) return byTime;
@@ -117,12 +117,12 @@ function compareComments(a, b) {
 }
 
 /**
- * 认领判定（纯函数）：输入一个 issue 上的全部评论，输出每个条目归谁。
- * - 只认维护者的评论，别人发的 `coven:` 评论记进 ignored（D831）。
- * - 有 done 的条目算完成。
- * - 被别的认领在 takeover 里点名接手的，视为让出（过期后又续租也不算数）。
- * - 租约内的有效认领里，评论创建得最早的持有条目，其余记进 conflicts（D830）。
- * - 租约过期的记进 expired（D832），条目算空闲。
+ * 認領判定（純函式）：輸入一個 issue 上的全部評論，輸出每個條目歸誰。
+ * - 只認維護者的評論，別人發的 `coven:` 評論記進 ignored（D831）。
+ * - 有 done 的條目算完成。
+ * - 被別的認領在 takeover 裡點名接手的，視為讓出（過期後又續租也不算數）。
+ * - 租約內的有效認領裡，評論建立得最早的持有條目，其餘記進 conflicts（D830）。
+ * - 租約過期的記進 expired（D832），條目算空閒。
  * @param {Array<{ id: number|string, author: string, association: string, createdAt: string, updatedAt?: string, body: string }>} comments
  * @param {{ now: number|string, leaseHours: number, defaultItem?: string|null, itemPattern?: RegExp|null }} options
  * @returns {{ items: Map<string, ClaimResolution>, ignored: Array<{ code: string|null, commentId: number|string, author: string, reason: string }> }}
@@ -176,8 +176,8 @@ function formatLease(iso, { timeZone, timeZoneLabel }) {
 }
 
 /**
- * 认领评论的正文：一行给人看的，加一个给脚本读的隐藏标记。只写账号、代号（作品号，分进任务后是任务号）、动作、条目、范围名、租约，
- * 不写本机路径、主机名、session id、花费。
+ * 認領評論的正文：一行給人看的，加一個給指令碼讀的隱藏標記。只寫賬號、代號（作品號，分進任務後是任務號）、動作、條目、範圍名、租約，
+ * 不寫本機路徑、主機名、session id、花費。
  */
 export function renderClaimComment(claim, config) {
     const action = ACTION_LABELS[claim.action] ?? claim.action ?? '';
@@ -203,13 +203,13 @@ export function renderClaimComment(claim, config) {
     return `${head}\n<!-- coven:v1 ${JSON.stringify(marker)} -->`;
 }
 
-// ---- 读写 GitHub（真跑走 gh，干跑记在状态文件里） ----
+// ---- 讀寫 GitHub（真跑走 gh，幹跑記在狀態檔案裡） ----
 
 const COMMENT_JQ = '.[] | {id, author: .user.login, association: .author_association, createdAt: .created_at, updatedAt: .updated_at, body}';
 
-/** 评论的读写接口。干跑时写只进 state.dryComments，读是“真评论（如果有跟踪 issue）+ 模拟评论”。 */
+/** 評論的讀寫介面。幹跑時寫只進 state.dryComments，讀是“真評論（如果有跟蹤 issue）+ 模擬評論”。 */
 export function githubIo(state, config, { dryRun, readRemote = true, persist = () => {} }) {
-    // 每写一次 GitHub 就落盘：中途出错时，已经发出去的评论在状态文件里有记录，重跑能认回来
+    // 每寫一次 GitHub 就落盤：中途出錯時，已經發出去的評論在狀態檔案裡有記錄，重跑能認回來
     const log = (entry) => {
         state.github.push({ at: nowIso(), dryRun, ...entry });
         persist();
@@ -245,7 +245,7 @@ export function githubIo(state, config, { dryRun, readRemote = true, persist = (
     };
 }
 
-/** 条目的认领评论发在哪：issue / PR 条目发在它自己那里，基线和 lint 条目发在跟踪 issue 上。 */
+/** 條目的認領評論發在哪：issue / PR 條目發在它自己那裡，基線和 lint 條目發在跟蹤 issue 上。 */
 export function claimTargetOf(item, state) {
     const own = /^(?:issue|pr):(\d+)$/.exec(item);
     return own ? Number(own[1]) : state.trackingIssue;
@@ -254,8 +254,8 @@ export function claimTargetOf(item, state) {
 const leaseFrom = (nowMs, hours) => new Date(nowMs + hours * 3600_000).toISOString();
 
 /**
- * 认领一批条目：读一次 → 空闲的逐条发认领 → 再读一次 → 输掉的（更早的有效认领出现了）编辑成 released。
- * 已经是自己（同一个 claimId）持有的跳过；别人持有的、已完成的记进 skipped。
+ * 認領一批條目：讀一次 → 空閒的逐條發認領 → 再讀一次 → 輸掉的（更早的有效認領出現了）編輯成 released。
+ * 已經是自己（同一個 claimId）持有的跳過；別人持有的、已完成的記進 skipped。
  * @returns {{ won: string[], skipped: Array<{ item: string, reason: string, holder?: object }> }}
  */
 export function claimItems({ keys, state, config, io, now = Date.now(), itemPattern = null }) {
@@ -274,7 +274,7 @@ export function claimItems({ keys, state, config, io, now = Date.now(), itemPatt
             }
             if (resolution.status === 'held') {
                 if (mine?.claimId && resolution.holder.claimId === mine.claimId) {
-                    // 上次发出评论后没来得及记下评论 id（中途出错）：按 claimId 认回来
+                    // 上次發出評論後沒來得及記下評論 id（中途出錯）：按 claimId 認回來
                     if (!mine.commentId) Object.assign(mine, { commentId: resolution.holder.commentId, issue, claim: { state: resolution.holder.state } });
                     won.push(key);
                 } else skipped.push({ item: key, reason: `@${resolution.holder.owner} 持有到 ${resolution.holder.leaseUntil}`, holder: resolution.holder });
@@ -286,8 +286,8 @@ export function claimItems({ keys, state, config, io, now = Date.now(), itemPatt
                 leaseUntil: leaseFrom(now, config.leaseHours),
                 ...(expired ? { takeover: { owner: expired.owner, claimId: expired.claimId } } : {}),
             };
-            // 先把 claimId 落盘再发评论：发出去之后出错，重跑时能按 claimId 认回这条评论，不会留下占 12 小时的孤儿认领
-            // 发出去之前记成 pending：评论真没发出去的话，规划、导入、续租都不会把它当成已认领
+            // 先把 claimId 落盤再發評論：發出去之後出錯，重跑時能按 claimId 認回這條評論，不會留下佔 12 小時的孤兒認領
+            // 發出去之前記成 pending：評論真沒發出去的話，規劃、匯入、續租都不會把它當成已認領
             state.items[key] = { ...mine, claimId: claim.claimId, commentId: null, issue, claim: { state: 'pending' }, takeover: claim.takeover ?? null };
             io.persist?.();
             const comment = io.create(issue, renderClaimComment(claim, config));
@@ -296,7 +296,7 @@ export function claimItems({ keys, state, config, io, now = Date.now(), itemPatt
             posted.push({ issue, key, claim });
         }
     }
-    // 再读一次：两边同时认领时，评论创建得早的赢
+    // 再讀一次：兩邊同時認領時，評論建立得早的贏
     for (const [issue, entries] of groupPosted(posted)) {
         const after = resolveClaims(io.list(issue), { now, leaseHours: config.leaseHours, defaultItem: defaultItemOf(issue, entries.map(entry => entry.key)), itemPattern });
         for (const { key, claim } of entries) {
@@ -333,15 +333,15 @@ function groupPosted(posted) {
     return groups;
 }
 
-/** issue / PR 条目上手写的认领不用写条目；跟踪 issue 上的要写。 */
+/** issue / PR 條目上手寫的認領不用寫條目；跟蹤 issue 上的要寫。 */
 const defaultItemOf = (issue, keys) => (keys.length === 1 && /^(?:issue|pr):/.test(keys[0]) ? keys[0] : null);
 
 /**
- * 改自己的认领：续租（state 不变、租约往后推）或换状态（working / blocked / done / released）。
- * 改之前先判定一次：条目已经不归自己（被接手、被更早的认领占了）就不改，记进 lost。
- * 只续租、不换状态时，一小时内续过（或改过状态）的不再改评论，记进 fresh：监控 session 每次被唤醒都续租，
- * 每次都编辑的话，评论的编辑历史和审计日志全是噪音（Op. 1：33 分钟编辑了 9 次，5 次只是续租，最近两次只隔 16 秒）。
- * 只跳过刚续过的，续租之后租约总还剩 leaseHours 减一小时以上：监控 session 等维护者一晚上，认领也不会提前过期。
+ * 改自己的認領：續租（state 不變、租約往後推）或換狀態（working / blocked / done / released）。
+ * 改之前先判定一次：條目已經不歸自己（被接手、被更早的認領佔了）就不改，記進 lost。
+ * 只續租、不換狀態時，一小時內續過（或改過狀態）的不再改評論，記進 fresh：監控 session 每次被喚醒都續租，
+ * 每次都編輯的話，評論的編輯歷史和審計日誌全是噪音（Op. 1：33 分鐘編輯了 9 次，5 次只是續租，最近兩次只隔 16 秒）。
+ * 只跳過剛續過的，續租之後租約總還剩 leaseHours 減一小時以上：監控 session 等維護者一晚上，認領也不會提前過期。
  * @returns {{ updated: string[], lost: Array<{ item: string, holder: Claim|null }>, fresh: string[] }}
  */
 export function updateClaims({ keys, state, config, io, change = {}, now = Date.now(), itemPattern = null }) {
@@ -359,7 +359,7 @@ export function updateClaims({ keys, state, config, io, change = {}, now = Date.
             const mine = state.items[key];
             const resolution = resolutionOf(resolved, key);
             const holder = resolution.holder;
-            // 自己的租约过期了、也没人接手（监控 session 停了一晚）：原地续上，不另发一条评论
+            // 自己的租約過期了、也沒人接手（監控 session 停了一晚）：原地續上，不另發一條評論
             const ownExpired = !holder && resolution.expired.some(claim => claim.claimId === mine.claimId);
             if (holder?.claimId !== mine.claimId && !ownExpired) {
                 lost.push({ item: key, holder });
@@ -381,7 +381,7 @@ export function updateClaims({ keys, state, config, io, change = {}, now = Date.
             updated.push(key);
         }
         if (revived.length === 0) continue;
-        // 续上之后再读一次：同一时间有人点名接手了它，就让出
+        // 續上之後再讀一次：同一時間有人點名接手了它，就讓出
         const after = resolveClaims(io.list(issue), { now, leaseHours: config.leaseHours, defaultItem: defaultItemOf(issue, itemKeys), itemPattern });
         for (const key of revived) {
             const mine = state.items[key];
@@ -398,7 +398,7 @@ export function updateClaims({ keys, state, config, io, change = {}, now = Date.
 }
 
 /**
- * 这些条目里，现在不归这个监控 session（claimId）持有的。开 PR、推送之前先查。
+ * 這些條目裡，現在不歸這個監控 session（claimId）持有的。開 PR、推送之前先查。
  * @returns {Array<{ item: string, holder: Claim|null }>}
  */
 export function unheldItems({ keys, state, config, io, now = Date.now(), itemPattern = null }) {
@@ -413,7 +413,7 @@ export function unheldItems({ keys, state, config, io, now = Date.now(), itemPat
     return result;
 }
 
-/** 一个任务（planner 分的组）包含的条目。 */
+/** 一個任務（planner 分的組）包含的條目。 */
 export const keysOfTask = (state, task) => Object.keys(state.items).filter(key => state.items[key].task === task);
 
 // ---- 命令行 ----

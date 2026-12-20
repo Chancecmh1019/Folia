@@ -1,15 +1,15 @@
 // test/manual/fakeSourceNetwork/bodian.mjs
-// 波点的假应答（fakeSourceNetwork.mjs 的路由表）。只给桌面实测用：证明的是管道（模组注册、rpc、会话存储、媒体规则、界面
-// 流程），证明不了真实接口的兼容性。
+// 波點的假應答（fakeSourceNetwork.mjs 的路由表）。只給桌面實測用：證明的是管道（模組註冊、rpc、會話儲存、媒體規則、介面
+// 流程），證明不了真實介面的相容性。
 //
-// 形状的依据：bodian-music-api@0.1.2 读的路径与字段（node_modules/bodian-music-api/src/http.cjs 的 { code: 200, data }
-// 包装、auth.cjs 的 qrCode / qrCodeStatus（1 等待、2 过期、3 已确认）/ users/login 的 { id, token, userInfo }、
-// library.cjs 的 userCreate / fond / collect/4/list / <id>/musicList、catalog.cjs 的各目录路径与 resultList / list / total、
-// playback.cjs 的 checkRight（status）与 audioUrl（audioHttpsUrl）、lyrics.cjs 的 base64 歌词与 [kuwo:<八进制>] 时间编码、
-// mutations.cjs 的 playlist/music（/delete）），歌曲记录照 test/unit/onlineMusic/bodianProvider.test.ts 的样本，
-// 歌单照 bodianAlbumPaging.test.ts 的样本。音频是自己生成的 30 秒音调，封面是单色 PNG，都不带 CORS 头。
+// 形狀的依據：bodian-music-api@0.1.2 讀的路徑與欄位（node_modules/bodian-music-api/src/http.cjs 的 { code: 200, data }
+// 包裝、auth.cjs 的 qrCode / qrCodeStatus（1 等待、2 過期、3 已確認）/ users/login 的 { id, token, userInfo }、
+// library.cjs 的 userCreate / fond / collect/4/list / <id>/musicList、catalog.cjs 的各目錄路徑與 resultList / list / total、
+// playback.cjs 的 checkRight（status）與 audioUrl（audioHttpsUrl）、lyrics.cjs 的 base64 歌詞與 [kuwo:<八進位制>] 時間編碼、
+// mutations.cjs 的 playlist/music（/delete）），歌曲記錄照 test/unit/onlineMusic/bodianProvider.test.ts 的樣本，
+// 歌單照 bodianAlbumPaging.test.ts 的樣本。音訊是自己生成的 30 秒音調，封面是單色 PNG，都不帶 CORS 頭。
 //
-// 控制（GET http://127.0.0.1:<端口>/__control/<动作>）：scan（手机上扫码并确认）、state（看歌单、红心的当前状态）。
+// 控制（GET http://127.0.0.1:<埠>/__control/<動作>）：scan（手機上掃碼並確認）、state（看歌單、紅心的當前狀態）。
 
 import { ranged, solidPng, toneWav } from './fakeMedia.mjs';
 
@@ -21,7 +21,7 @@ const AUDIO = 'sycdn-fake.kuwo.cn';
 const cover = (name) => `https://${IMAGES}/star/albumcover/800/fake/${name}.png`;
 const USER = { uid: 10001, nickname: '假的波点用户', headImg: `https://${IMAGES}/star/starheads/240/fake/avatar.png` };
 
-// bodianProvider.test.ts 的 track 样本的形状。
+// bodianProvider.test.ts 的 track 樣本的形狀。
 const track = (id, songName, extra = {}) => ({
     id, songName, name: songName.replace(/ \(.*\)$/, ''), albumId: 1293, album: '假专辑', albumPic: cover('album'),
     artist: '假歌手', artistId: 336, artists: [{ id: 336, name: '假歌手' }], duration: 30, ...extra,
@@ -35,7 +35,7 @@ const TRACKS = [
 ];
 const byId = new Map(TRACKS.map((item) => [String(item.id), item]));
 
-// lyrics.cjs：[kuwo:013] → 系数 11，起点系数 1、时长系数 1；<a,b> 还原成 <(a+b)/2, (a-b)/2>（行内毫秒）。
+// lyrics.cjs：[kuwo:013] → 係數 11，起點係數 1、時長係數 1；<a,b> 還原成 <(a+b)/2, (a-b)/2>（行內毫秒）。
 const LYRIC_LINES = ['这是假的波点歌词', '只用来测管道', '逐字时间是编码过的', '解出来是每字四百毫秒'];
 const lyricText = () => {
     const lines = LYRIC_LINES.map((line, index) => {
@@ -70,7 +70,7 @@ export default {
     }),
 
     control: {
-        // 手机上扫了码并确认：之后的 qrCodeStatus 回 3，users/login 回账号与 token。
+        // 手機上掃了碼並確認：之後的 qrCodeStatus 回 3，users/login 回賬號與 token。
         scan: (state) => {
             for (const key of state.qr.keys()) state.qr.set(key, 'confirmed');
             return { scanned: [...state.qr.keys()] };
@@ -86,7 +86,7 @@ export default {
         if (host !== API) return null;
         const json = body.length ? JSON.parse(body.toString('utf8')) : null;
 
-        // 登录（auth.cjs）
+        // 登入（auth.cjs）
         if (p === '/api/ucenter/login/qrCode') {
             const key = `fake-qr-${state.qr.size + 1}`;
             state.qr.set(key, 'waiting');
@@ -102,7 +102,7 @@ export default {
             return ok({ id: USER.uid, token: `fake-token-qr-${state.logins}`, userInfo: USER });
         }
 
-        // 曲库（library.cjs）与歌单改动（mutations.cjs）
+        // 曲庫（library.cjs）與歌單改動（mutations.cjs）
         if (p === '/api/service/playlist/userCreate') {
             return ok({ playLists: [...state.owned].map(([id, ids]) => ({ id, name: '假的自建歌单', pic: cover('owned'), musicCount: ids.length, isPrivate: 0 })) });
         }
@@ -140,7 +140,7 @@ export default {
             return ok(null);
         }
 
-        // 目录（catalog.cjs）
+        // 目錄（catalog.cjs）
         if (p === '/api/search/music/list') {
             const keyword = url.searchParams.get('keyword') ?? '';
             const found = TRACKS.filter((item) => item.songName.includes(keyword));
@@ -158,7 +158,7 @@ export default {
         if (p === '/api/service/home/aiPlaylistDetail') return ok({ title: '假的日推', subTitle: '「假应答」', musicList: TRACKS.slice(0, 3) });
         if (p === '/api/service/music/recommendList') return ok({ musicList: TRACKS.slice(1, 3) });
 
-        // 播放（playback.cjs）：先查权利，再要地址。
+        // 播放（playback.cjs）：先查權利，再要地址。
         if (p === '/api/play/music/v2/checkRight') return ok({ status: 1 });
         if (p === '/api/play/music/v2/audioUrl') return ok({ audioHttpsUrl: `https://${AUDIO}/resource/${url.searchParams.get('musicId')}/tone.wav?from=bodian` });
         return null;

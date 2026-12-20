@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/hooks/usePersonalFmModeController.test.ts
-// 和 useProviderLogin.test.ts 同样的做法：仓库的 vitest 跑在 node 环境，没有 jsdom 也没有
-// testing-library，为一个 hook 引进整套渲染依赖并不值得。被测 hook 用到 useCallback / useMemo / useRef，
-// 就地复刻它们即可驱动真实实现。
+// 和 useProviderLogin.test.ts 同樣的做法：儲存庫的 vitest 跑在 node 環境，沒有 jsdom 也沒有
+// testing-library，為一個 hook 引進整套渲染依賴並不值得。被測 hook 用到 useCallback / useMemo / useRef，
+// 就地復刻它們即可驅動真實實現。
 
 // The nth ref of every render is the same one, as React keeps it: `render` starts the count again.
 const refs = vi.hoisted(() => ({ slots: [] as Array<{ current: unknown }>, at: 0 }));

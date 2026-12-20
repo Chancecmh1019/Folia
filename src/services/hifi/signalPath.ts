@@ -15,9 +15,9 @@ import { isPipewireOutputDriver } from './hifiEngineRules';
 import { buildSystemFindings } from './signalPathSystem';
 
 // src/services/hifi/signalPath.ts
-// 把源格式、mpv 解码后的格式和实际送进声卡的格式逐级比对，判断这一路是不是逐位直通（bit-perfect）。
-// Linux 上经 PipeWire 输出、有 pw-dump 的探测结果时，再比 mpv 交出的格式和 PipeWire 报的设备格式（system 一级，
-// 在 signalPathSystem.ts）。那一级只是 PipeWire 自己报的状态：DAC 实际收到什么要在实机上由人确认，这里从不据此判逐位直通。
+// 把源格式、mpv 解碼後的格式和實際送進音效卡的格式逐級比對，判斷這一路是不是逐位直通（bit-perfect）。
+// Linux 上經 PipeWire 輸出、有 pw-dump 的探測結果時，再比 mpv 交出的格式和 PipeWire 報的裝置格式（system 一級，
+// 在 signalPathSystem.ts）。那一級只是 PipeWire 自己報的狀態：DAC 實際收到什麼要在實機上由人確認，這裡從不據此判逐位直通。
 
 export type SignalPathEngineState = Pick<
     HifiEngineState,
@@ -35,18 +35,18 @@ type SampleFormatKind = 'int' | 'float' | 'spdif' | 'other';
 
 type SampleFormatInfo = {
     kind: SampleFormatKind;
-    /** 去掉平面（planar）后缀后的名字：'s16p' → 's16'。 */
+    /** 去掉平面（planar）字尾後的名字：'s16p' → 's16'。 */
     base: string;
-    /** 每个采样的容器位宽。 */
+    /** 每個取樣的容器位寬。 */
     width: number | null;
 };
 
 const INTEGER_FORMAT = /^[su](8|16|24|32|64)$/;
 const FLOAT_WIDTH: Record<string, number> = { float: 32, double: 64 };
-/** DSD64/128/256/512 打成 DoP 后的 PCM 采样率（44.1k 和 48k 两族），位速率未知时用来认 DoP。 */
+/** DSD64/128/256/512 打成 DoP 後的 PCM 取樣率（44.1k 和 48k 兩族），位速率未知時用來認 DoP。 */
 const DOP_SAMPLE_RATES = new Set([176400, 352800, 705600, 1411200, 192000, 384000, 768000, 1536000]);
 
-/** 解析 mpv 的采样格式名：s16 / s32 / float / double / u8，加 p 是平面版，spdif-* 是透传码流。 */
+/** 解析 mpv 的取樣格式名：s16 / s32 / float / double / u8，加 p 是平面版，spdif-* 是透傳碼流。 */
 const parseSampleFormat = (format: string): SampleFormatInfo => {
     const name = format.trim().toLowerCase();
     if (name.startsWith('spdif')) return { kind: 'spdif', base: name, width: null };
@@ -79,7 +79,7 @@ const isDsdSource = (spec: HifiSourceSpec | null, state: SignalPathEngineState) 
     Boolean(spec?.isDsd) || /^dsd/i.test(state.track?.codec ?? '')
 );
 
-/** 位速率：源格式里有就用；否则 mpv 的 demux-samplerate 是按字节计的（DSD64 为 352800），乘 8。 */
+/** 位速率：源格式裡有就用；否則 mpv 的 demux-samplerate 是按位元組計的（DSD64 為 352800），乘 8。 */
 const dsdRateOf = (spec: HifiSourceSpec | null, state: SignalPathEngineState): number | null => {
     const fromSpec = positiveOrNull(spec?.dsdRate);
     if (fromSpec !== null) return fromSpec;
@@ -88,10 +88,10 @@ const dsdRateOf = (spec: HifiSourceSpec | null, state: SignalPathEngineState): n
 };
 
 /**
- * DSD 以 DoP 送出：输出格式名本身带 dsd/dop/spdif；或者 audio-spdif=dsd 时，mpv 把 DSD 打进 24/32 位整数 PCM，
- * 采样率是位速率的 1/16（DSD64 → 176400）。
- * 只看整数输出会误认：解码端出浮点（floatp）说明 DSD 已经被转成了 PCM；DoP 帧也不会再被重采样，
- * 所以还要求解码端和输出端的采样率相同。
+ * DSD 以 DoP 送出：輸出格式名本身帶 dsd/dop/spdif；或者 audio-spdif=dsd 時，mpv 把 DSD 打進 24/32 位整數 PCM，
+ * 取樣率是位速率的 1/16（DSD64 → 176400）。
+ * 只看整數輸出會誤認：解碼端出浮點（floatp）說明 DSD 已經被轉成了 PCM；DoP 幀也不會再被重取樣，
+ * 所以還要求解碼端和輸出端的取樣率相同。
  */
 const isDopOutput = (
     input: HifiMpvAudioParams | null,
@@ -109,8 +109,8 @@ const isDopOutput = (
 };
 
 /**
- * 整数格式只是在低位补零（s16→s24/s32、s24→s32）不改变任何一个采样值，算直通。
- * 输入的有效位宽取源文件的位深：24 位 FLAC 被 mpv 解成 s32，送出 s24 也没丢东西。
+ * 整數格式只是在低位補零（s16→s24/s32、s24→s32）不改變任何一個取樣值，算直通。
+ * 輸入的有效位寬取原始檔的位深：24 位 FLAC 被 mpv 解成 s32，送出 s24 也沒丟東西。
  */
 const isLosslessFormatChange = (input: HifiMpvAudioParams, out: HifiMpvAudioParams, spec: HifiSourceSpec | null) => {
     const from = parseSampleFormat(input.format);
@@ -123,19 +123,19 @@ const isLosslessFormatChange = (input: HifiMpvAudioParams, out: HifiMpvAudioPara
 };
 
 /**
- * 32 位浮点转 s32：float32 只有 24 位有效数字，±1.0 以内乘 2³¹ 都落在整数上，数值不变；超过 0 dBFS 的截顶，
- * 低于约 -186 dBFS 的舍入。很多 USB DAC 独占时只收整数 PCM，mpv 只能这样转。转 s24 / s16 会丢精度，不算这一种。
+ * 32 位浮點轉 s32：float32 只有 24 位有效數字，±1.0 以內乘 2³¹ 都落在整數上，數值不變；超過 0 dBFS 的截頂，
+ * 低於約 -186 dBFS 的舍入。很多 USB DAC 獨佔時只收整數 PCM，mpv 只能這樣轉。轉 s24 / s16 會丟精度，不算這一種。
  */
 const isFloatToS32 = (input: HifiMpvAudioParams, out: HifiMpvAudioParams) => (
     parseSampleFormat(input.format).base === 'float' && parseSampleFormat(out.format).base === 's32'
 );
 
-/** 浮点格式能原样装下的整数位数：float32 的尾数连隐含位 24 位，double 53 位。 */
+/** 浮點格式能原樣裝下的整數位數：float32 的尾數連隱含位 24 位，double 53 位。 */
 const FLOAT_EXACT_BITS: Record<number, number> = { 32: 24, 64: 53 };
 
 /**
- * 转成浮点而每个采样的数值不变：整数（源的有效位数不超过浮点的尾数，16 / 24 bit 转 float、32 bit 转 double）
- * 除以 2 的幂、float 转 double，都落在浮点上，不舍入。数据格式变了，仍不算比特完美。
+ * 轉成浮點而每個取樣的數值不變：整數（源的有效位數不超過浮點的尾數，16 / 24 bit 轉 float、32 bit 轉 double）
+ * 除以 2 的冪、float 轉 double，都落在浮點上，不捨入。資料格式變了，仍不算位元完美。
  */
 const isExactToFloat = (input: HifiMpvAudioParams, out: HifiMpvAudioParams, spec: HifiSourceSpec | null) => {
     const from = parseSampleFormat(input.format);
@@ -149,13 +149,13 @@ const isExactToFloat = (input: HifiMpvAudioParams, out: HifiMpvAudioParams, spec
     return effectiveWidth <= exactBits;
 };
 
-/** 认 --audio-exclusive 的驱动：开了独占就绕过系统混音器。Core Audio 开独占时 mpv 会改用 coreaudio_exclusive。 */
+/** 認 --audio-exclusive 的驅動：開了獨佔就繞過系統混音器。Core Audio 開獨佔時 mpv 會改用 coreaudio_exclusive。 */
 const EXCLUSIVE_CAPABLE_DRIVERS = new Set(['wasapi', 'coreaudio']);
 
 /**
- * 输出会不会经过系统混音器。Linux 上只有 ALSA 的 hw: 直连不经过：PulseAudio、PipeWire、JACK 不管独占与否都混音
- * （mpv 的 pipewire 输出没有独占，--audio-exclusive 对它不起作用，PipeWire 照样重采样到自己的工作采样率再混音）。
- * 只有 WASAPI 和 Core Audio 看是否独占；别的有名字的驱动都算经过混音器；驱动还没回报时先按是否独占推断。
+ * 輸出會不會經過系統混音器。Linux 上只有 ALSA 的 hw: 直連不經過：PulseAudio、PipeWire、JACK 不管獨佔與否都混音
+ * （mpv 的 pipewire 輸出沒有獨佔，--audio-exclusive 對它不起作用，PipeWire 照樣重取樣到自己的工作取樣率再混音）。
+ * 只有 WASAPI 和 Core Audio 看是否獨佔；別的有名字的驅動都算經過混音器；驅動還沒回報時先按是否獨佔推斷。
  */
 const isSharedOutput = (ao: string | null, device: string | null, exclusive: boolean) => {
     const driver = (ao ?? '').trim().toLowerCase();
@@ -166,8 +166,8 @@ const isSharedOutput = (ao: string | null, device: string | null, exclusive: boo
 };
 
 /**
- * mpv 的 volume 按三次方曲线换成增益，下发的是应用音量的立方根乘 100（selectHifiEngineConfig）：应用 50% 时 mpv 是 79.37。
- * 链路上显示的是听的人调的应用音量，即 (v/100)³·100，取整。
+ * mpv 的 volume 按三次方曲線換成增益，下發的是應用音量的立方根乘 100（selectHifiEngineConfig）：應用 50% 時 mpv 是 79.37。
+ * 鏈路上顯示的是聽的人調的應用音量，即 (v/100)³·100，取整。
  */
 const appVolumePercent = (mpvVolume: number) => Math.round(((mpvVolume / 100) ** 3) * 100);
 
@@ -178,10 +178,10 @@ const outputDetail = (ao: string | null, device: string | null): string | null =
 };
 
 /**
- * 按 source → transport → decode → process → output 五级给出每一级的格式和改动，并给出整体结论。
- * probe 是 Linux 上 PipeWire 的探测结果：mpv 走 pipewire / pulse 输出、探测找到了设备（或链路停在虚拟设备上）时，
- * output 之后再加一级 system，结论按 PipeWire 报的设备采样率判采样率直通（rate-passthrough）或经过系统混音器；
- * 停在虚拟设备上时不知道设备的采样率，判经过系统混音器。没有 probe、或者 probe 读的是 mpv 换格式之前的流时和以前完全一样。
+ * 按 source → transport → decode → process → output 五級給出每一級的格式和改動，並給出整體結論。
+ * probe 是 Linux 上 PipeWire 的探測結果：mpv 走 pipewire / pulse 輸出、探測找到了裝置（或鏈路停在虛擬裝置上）時，
+ * output 之後再加一級 system，結論按 PipeWire 報的裝置取樣率判取樣率直通（rate-passthrough）或經過系統混音器；
+ * 停在虛擬裝置上時不知道裝置的取樣率，判經過系統混音器。沒有 probe、或者 probe 讀的是 mpv 換格式之前的流時和以前完全一樣。
  */
 export const buildSignalPath = (
     sourceSpec: HifiSourceSpec | null,
@@ -225,7 +225,7 @@ export const buildSignalPath = (
     const out = mpvState.audioOutParams;
     const dsd = isDsdSource(sourceSpec, mpvState);
     const dsdRate = dsd ? dsdRateOf(sourceSpec, mpvState) : null;
-    // audio-spdif 还没回报时按设置推断。
+    // audio-spdif 還沒回報時按設定推斷。
     const spdif = mpvState.spdif ?? (settings.dsdMode === 'dop' ? 'dsd' : null);
     const dop = dsd && out !== null && isDopOutput(input, out, spdif, dsdRate);
 
@@ -246,7 +246,7 @@ export const buildSignalPath = (
         detail: mpvState.track?.decoder ?? mpvState.track?.codec ?? null,
     };
 
-    // DoP 是透传码流，mpv 不对它做软件音量；别的情况下 mpv 音量不是 100 也一样改了采样值。
+    // DoP 是透傳碼流，mpv 不對它做軟體音量；別的情況下 mpv 音量不是 100 也一樣改了取樣值。
     const volumeApplied = !dop && (settings.softwareVolume || (Number.isFinite(mpvState.volume) && mpvState.volume !== 100));
     const processConversions: HifiSignalConversion[] = volumeApplied ? ['volume'] : [];
     const processStage: HifiSignalStage = {
@@ -268,7 +268,7 @@ export const buildSignalPath = (
             outputConversions.push(isFloatToS32(input, out) ? 'float-to-int' : isExactToFloat(input, out, sourceSpec) ? 'to-float' : 'format');
         }
     }
-    // 有 PipeWire 的探测时，「可能被系统混音器改动」换成 system 一级里 PipeWire 报的实情。
+    // 有 PipeWire 的探測時，「可能被系統混音器改動」換成 system 一級裡 PipeWire 報的實情。
     const system = out && input && !dop && probe && isPipewireOutputDriver(mpvState.currentAo)
         ? buildSystemFindings(out, probe)
         : null;
@@ -284,12 +284,12 @@ export const buildSignalPath = (
     const mpvConversions = [...decodeConversions, ...processConversions, ...outputConversions];
     const conversions = [...mpvConversions, ...(system?.stage.conversions ?? [])];
     const resolveVerdict = (): HifiSignalVerdict => {
-        // 没有实际输出格式，或者没有解码格式可比，就判断不了。
+        // 沒有實際輸出格式，或者沒有解碼格式可比，就判斷不了。
         if (!out || (!input && !dop)) return 'unknown';
         if (dop) return 'dop';
         if (mpvConversions.some(conversion => conversion !== 'shared-mixer')) return 'converted';
-        // PipeWire 报的设备采样率和 mpv 交出的一样：只说采样率没被 PipeWire 换掉。滤波链、音量、别的流只作提醒，不改结论
-        // （徽标在它们没过时不用强调色，见 signalPathTone）。
+        // PipeWire 報的裝置取樣率和 mpv 交出的一樣：只說取樣率沒被 PipeWire 換掉。濾波鏈、音量、別的流只作提醒，不改結論
+        // （徽標在它們沒過時不用強調色，見 signalPathTone）。
         if (system) return system.ratePasses ? 'rate-passthrough' : 'shared-mixer';
         if (shared) return 'shared-mixer';
         return 'bit-perfect';

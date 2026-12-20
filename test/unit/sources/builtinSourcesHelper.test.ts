@@ -15,9 +15,9 @@ import {
 } from '../helpers/builtinSources';
 
 // test/unit/sources/builtinSourcesHelper.test.ts
-// test/unit/helpers/builtinSources.ts（vitest 的 setupFiles 之一）：发现音源目录就经适配层注册，没有就什么都不做；
-// 有 core 的走 createSource(测试 env)，没有的走 client 的 activate；到 main 入口的调用由 setBuiltinSourceRpc 接住；
-// 模组自己的语言表（含由 zh-CN 生成的 zh-TW）在注册前载入。用构建夹具 test/fixtures/folium-sources/ 证明。
+// test/unit/helpers/builtinSources.ts（vitest 的 setupFiles 之一）：發現音源目錄就經適配層註冊，沒有就什麼都不做；
+// 有 core 的走 createSource(測試 env)，沒有的走 client 的 activate；到 main 入口的呼叫由 setBuiltinSourceRpc 接住；
+// Use the fixture catalogs to test the same locale loading as production.
 
 const FIXTURES = path.resolve(__dirname, '../../fixtures/folium-sources');
 const SOURCE = 'folium.fixture-source.probe';
@@ -74,13 +74,14 @@ describe('a source registered by the helper', () => {
         expect(calls).toEqual([['search', '晴天']]);
     });
 
-    it('uses a Traditional Chinese source label from the legacy catalog without selecting Simplified Chinese', async () => {
+    it('reads the four authored source catalogs directly', async () => {
         registered = await registerBuiltinSources({ root: FIXTURES });
         const summary = omni.getProviderSummaries().find((entry) => entry.providerId === SOURCE);
         expect(summary?.shortNameKey).toBeTruthy();
         const key = summary?.shortNameKey ?? '';
-        expect(i18n.t(key, { lng: 'zh-CN' })).toBe('Build fixture');
-        expect(i18n.t(key, { lng: 'zh-TW' })).toBe('構建夾具');
+        expect(i18n.t(key, { lng: 'ja' })).toBe('ビルドテスト');
+        expect(i18n.t(key, { lng: 'ko' })).toBe('빌드 테스트');
+        expect(i18n.t(key, { lng: 'zh-TW' })).toBe('建置測試');
         expect(i18n.t(key, { lng: 'en' })).toBe('Build fixture');
     });
 

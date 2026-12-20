@@ -10,7 +10,7 @@ import {
 import { compileHanabiProgram } from '@/components/visualizer/hanabi/hanabiProgram';
 
 // test/unit/visualizer/hanabi/hanabiScreenBloom.test.ts
-// 花火的全屏辉光：副歌行并成时段、时段前后平滑亮起收回、强度 = 整体辉光 + 副歌辉光 × 副歌权重。
+// 花火的全屏輝光：副歌行併成時段、時段前後平滑亮起收回、強度 = 整體輝光 + 副歌輝光 × 副歌權重。
 
 const line = (startTime: number, isChorus: boolean): Line => ({
     fullText: 'la la la',
@@ -30,10 +30,10 @@ describe('副歌时段', () => {
     });
 
     it('空隙很短的两段副歌并起来', () => {
-        // 第一段副歌到下一行（主歌）开始的 3 秒，下一段副歌 3.8 秒开始：空隙 0.8 秒 < 1.5 秒，并成一段。
+        // 第一段副歌到下一行（主歌）開始的 3 秒，下一段副歌 3.8 秒開始：空隙 0.8 秒 < 1.5 秒，併成一段。
         const lines = [line(0, true), line(3, false), line(3.8, true)];
         expect(resolveHanabiChorusSpans(lines)).toEqual([{ startTime: 0, endTime: getLineRenderEndTime(lines[2]!) }]);
-        // 空隙 2 秒：分成两段。
+        // 空隙 2 秒：分成兩段。
         const apart = [line(0, true), line(3, false), line(5, true)];
         expect(resolveHanabiChorusSpans(apart)).toHaveLength(2);
     });

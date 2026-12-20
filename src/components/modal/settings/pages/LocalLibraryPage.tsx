@@ -8,7 +8,7 @@ import OnlineFillGroup from './localLibrary/OnlineFillGroup';
 import { LYRICS, O } from './localLibrary/options';
 
 // src/components/modal/settings/pages/LocalLibraryPage.tsx
-// The 本地曲库 page: what an online match may fill in on a local song and the background fill, whether a local
+// The 本地曲庫 page: what an online match may fill in on a local song and the background fill, whether a local
 // song's own lyric file or the online lyrics come first, the watch on imported folders, and the .foliaignore rules
 // and app-ignored subfolders of each imported folder. Each group is its own file under localLibrary/.
 

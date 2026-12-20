@@ -4,21 +4,21 @@ import { createJudge } from './judge.mjs';
 import { extractJson } from './output.mjs';
 import { fillArgs } from './spawn.mjs';
 // packages/coven/src/aeolian/agents/index.mjs
-// 角色怎么调模型：配置的 aeolian.agents 登记可用的代理（ACP 或命令行），aeolian.roles 给每个角色选一个代理和模型。
-// 启动时可以用 --agent 换掉（全部角色，或者 角色=代理）。调用的结果一律要是 JSON 对象，取不出来报 D851。
+// 角色怎麼調模型：配置的 aeolian.agents 登記可用的代理（ACP 或命令列），aeolian.roles 給每個角色選一個代理和模型。
+// 啟動時可以用 --agent 換掉（全部角色，或者 角色=代理）。呼叫的結果一律要是 JSON 物件，取不出來報 D851。
 
-// 两个角色（worker、reviewer）默认都是写级别：能改工作区里的文件、跑命令，权限由硬规则加判断模型定（policy.mjs、judge.mjs）。
-// 工作区每次开工前重置，改动只有编排器提交的才留下。想收紧某个角色，在 aeolian.roles.<角色>.access 写 read-only。
-// 调用时也可以按阶段要求只读：reviewer 筛查外部 PR（screen）时不能执行工作区里的代码，固定按只读跑。
+// 兩個角色（worker、reviewer）預設都是寫級別：能改工作區裡的檔案、跑命令，許可權由硬規則加判斷模型定（policy.mjs、judge.mjs）。
+// 工作區每次開工前重置，改動只有編排器提交的才留下。想收緊某個角色，在 aeolian.roles.<角色>.access 寫 read-only。
+// 呼叫時也可以按階段要求只讀：reviewer 篩查外部 PR（screen）時不能執行工作區裡的程式碼，固定按只讀跑。
 export const ACCESSES = ['read-only', 'write'];
 export const DEFAULT_ACCESS = 'write';
-/** 会执行工作区里的代码的命令（npm run 跑的是检出里的脚本）：按阶段只读时，只读命令表里去掉。 */
+/** 會執行工作區裡的程式碼的命令（npm run 跑的是檢出裡的指令碼）：按階段只讀時，只讀命令表裡去掉。 */
 const RUNS_PROJECT_CODE = /\b(npm|npx|pnpm|yarn|node|tsc|vitest|bun|deno)\b/;
 export const PROTOCOLS = ['acp', 'cli'];
 
 /**
  * 解析 --agent：`claude-acp`（全部角色）或 `intake=agy-acp,generator=codex-cli`。
- * @returns {Record<string, string>} 角色 → 代理名；键 `*` 表示全部角色
+ * @returns {Record<string, string>} 角色 → 代理名；鍵 `*` 表示全部角色
  */
 export function parseAgentOverride(value) {
     if (!value) return {};
@@ -32,7 +32,7 @@ export function parseAgentOverride(value) {
 }
 
 /**
- * 某个角色实际用的代理和模型。access 是这次调用要求的访问级别（screen 要求 read-only），比配置的严就用它。
+ * 某個角色實際用的代理和模型。access 是這次呼叫要求的訪問級別（screen 要求 read-only），比配置的嚴就用它。
  */
 export function roleSetup(aeolian, role, overrides = {}, access = null) {
     const roleConfig = aeolian.roles?.[role];
@@ -40,7 +40,7 @@ export function roleSetup(aeolian, role, overrides = {}, access = null) {
     const agentName = overrides[role] ?? overrides['*'] ?? roleConfig.agent;
     const agent = aeolian.agents?.[agentName];
     if (!agent) throw new Error(`代理 ${agentName} 没有登记在 aeolian.agents 里（有：${Object.keys(aeolian.agents ?? {}).join('、')}）`);
-    // 换了代理时，原角色的模型名多半对不上（opus 不是 codex 的模型）：用代理自己登记的默认模型
+    // 換了代理時，原角色的模型名多半對不上（opus 不是 codex 的模型）：用代理自己登記的預設模型
     const switched = agentName !== roleConfig.agent;
     return {
         agentName,
@@ -49,7 +49,7 @@ export function roleSetup(aeolian, role, overrides = {}, access = null) {
         effort: switched ? agent.effort ?? null : roleConfig.effort ?? agent.effort ?? null,
         timeoutMs: (roleConfig.timeoutMinutes ?? 30) * 60_000,
         access: access === 'read-only' ? 'read-only' : roleConfig.access ?? DEFAULT_ACCESS,
-        // 只读命令表可以按角色给；按阶段要求只读时（不能执行工作区代码）去掉会跑项目代码的那些
+        // 只讀命令表可以按角色給；按階段要求只讀時（不能執行工作區程式碼）去掉會跑專案程式碼的那些
         readCommands: access === 'read-only'
             ? (roleConfig.readCommands ?? aeolian.readCommands ?? []).filter(pattern => !RUNS_PROJECT_CODE.test(pattern))
             : roleConfig.readCommands ?? aeolian.readCommands ?? [],
@@ -57,9 +57,9 @@ export function roleSetup(aeolian, role, overrides = {}, access = null) {
 }
 
 /**
- * 建一个角色调用器。
+ * 建一個角色呼叫器。
  * @param {{ aeolian: any, overrides?: Record<string, string>, log?: (line: string) => void,
- *   backends?: { acp?: typeof runAcp, cli?: typeof runCliAgent } }} options backends 只给测试替换
+ *   backends?: { acp?: typeof runAcp, cli?: typeof runCliAgent } }} options backends 只給測試替換
  */
 export function createRunner({ aeolian, overrides = {}, log = () => {}, backends = {} }) {
     const acp = backends.acp ?? runAcp;
@@ -67,7 +67,7 @@ export function createRunner({ aeolian, overrides = {}, log = () => {}, backends
     const judge = createJudge({ aeolian, log, backends });
     /**
      * @param {{ role: string, stage?: string, access?: string|null, subject?: string, prompt: string, cwd: string, roots?: string[], protectedPaths?: string[] }} call
-     *   stage：这次调用在做什么（日志、判断模型用）；access：这次要求的访问级别
+     *   stage：這次呼叫在做什麼（日誌、判斷模型用）；access：這次要求的訪問級別
      * @returns {Promise<{ json: Record<string, unknown>, text: string, usage: { tokens: number, approx: boolean }, denied: Array<{ title: string, reason: string }>, agent: string, model: string|null }>}
      */
     return async function runRole({ role, stage = role, access = null, subject = '', prompt, cwd, roots = [cwd], protectedPaths = [] }) {
@@ -90,10 +90,10 @@ export function createRunner({ aeolian, overrides = {}, log = () => {}, backends
         try {
             json = extractJson(result.text);
         } catch (error) {
-            // 有的代理（agy）工具被拒后直接结束这一轮、什么也不说：把被拒的工具带上，方便看是策略太严还是代理越界
+            // 有的代理（agy）工具被拒後直接結束這一輪、什麼也不說：把被拒的工具帶上，方便看是策略太嚴還是代理越界
             const denied = result.denied?.length ? `；被拒的工具：${result.denied.map(entry => `${entry.title}（${entry.reason}）`).join('、')}` : '';
             const wrapped = new Error(`${error.message}（${setup.agentName}，结束原因 ${result.stopReason}${denied}）`, { cause: error });
-            // 花掉的用量带出去，调用方照样记账
+            // 花掉的用量帶出去，呼叫方照樣記賬
             wrapped.usage = result.usage;
             throw wrapped;
         }
@@ -101,7 +101,7 @@ export function createRunner({ aeolian, overrides = {}, log = () => {}, backends
     };
 }
 
-/** ACP 回复里没有 JSON 时的追问：有的代理（agy）工具被拒后直接结束这一轮，什么也不说。 */
+/** ACP 回覆裡沒有 JSON 時的追問：有的代理（agy）工具被拒後直接結束這一輪，什麼也不說。 */
 export function askForJson({ text, denied }) {
     try {
         extractJson(text);
@@ -114,7 +114,7 @@ export function askForJson({ text, denied }) {
     }
 }
 
-/** 配置里 agents 的形状检查，返回问题列表。 */
+/** 配置裡 agents 的形狀檢查，返回問題列表。 */
 export function agentProblems(agents) {
     const problems = [];
     for (const [name, agent] of Object.entries(agents ?? {})) {

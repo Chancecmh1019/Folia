@@ -2,9 +2,9 @@ import { onboardingSurface } from './ponderOnboardingShared';
 import type { PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/basics/foliaShortcuts.target.ts
-// 四个带主修饰键的快捷键，一个一句。
+// 四個帶主修飾鍵的快捷鍵，一個一句。
 
-/** 第三章：四个 Ctrl 组合，一个一句。 */
+/** 第三章：四個 Ctrl 組合，一個一句。 */
 const shortcuts: PonderSceneScript = {
     id: 'help-page-shortcuts',
     titleKey: 'ponder.scenes.helpPageShortcuts',

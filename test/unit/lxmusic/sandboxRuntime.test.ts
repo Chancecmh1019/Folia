@@ -6,13 +6,13 @@ import type { LxTransport } from '../../../sources/lxmusic/main/sandbox/runtime'
 import { lxUtils } from '../../../sources/lxmusic/main/sandbox/lxUtils';
 
 // test/unit/lxmusic/sandboxRuntime.test.ts
-// 沙箱页面里的洛雪运行环境：脚本拿到的 globalThis.lx、inited 的几种时机、request 回调的两种写法、lx.request 的回答
-// 形状，以及 lx.utils 和 Node 自带实现对得上。这里直接在 Node 里跑它（它只用浏览器和 Node 都有的东西）。
+// 沙箱頁面裡的洛雪執行環境：指令碼拿到的 globalThis.lx、inited 的幾種時機、request 回撥的兩種寫法、lx.request 的回答
+// 形狀，以及 lx.utils 和 Node 自帶實現對得上。這裡直接在 Node 裡跑它（它只用瀏覽器和 Node 都有的東西）。
 
 const INFO = { name: 'test' };
 const noTransport: LxTransport = async () => { throw new Error('no network in this test'); };
 
-// 脚本读的是全局的 lx（回调里也会再读），所以运行环境直接装在真的 globalThis 上，和页面里一样。
+// 指令碼讀的是全域性的 lx（回撥裡也會再讀），所以執行環境直接裝在真的 globalThis 上，和頁面裡一樣。
 const load = (script: string, transport: LxTransport = noTransport, timeoutMs = 200) => {
     const host = installLxRuntime(globalThis as Record<string, unknown>, transport);
     return { host, loading: host.load(script, INFO, timeoutMs) };
@@ -63,7 +63,7 @@ describe('the LX runtime of the sandbox page', () => {
         expect(await (await withHandler('async ({ info }) => "http://example.com/" + info.type')).call(PAYLOAD, 500)).toBe('http://example.com/320k');
         expect(await (await withHandler('(payload, callback) => { setTimeout(() => callback(null, "http://example.com/cb"), 10); }')).call(PAYLOAD, 500))
             .toBe('http://example.com/cb');
-        // async 包着的回调式写法：Promise 先 resolve 成 undefined，结果在后来的回调里。
+        // async 包著的回撥式寫法：Promise 先 resolve 成 undefined，結果在後來的回撥裡。
         expect(await (await withHandler('async (payload, callback) => { setTimeout(() => callback(null, "http://example.com/late"), 10); }')).call(PAYLOAD, 500))
             .toBe('http://example.com/late');
     });

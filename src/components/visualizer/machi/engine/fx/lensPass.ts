@@ -3,30 +3,30 @@ import { FullScreenQuad, Pass } from 'three/examples/jsm/postprocessing/Pass.js'
 import { fullscreenMaterial, GLOW_GLSL, halfFloatTarget, type MachiGlowUniforms, type MachiSceneTarget } from './postPasses';
 
 // src/components/visualizer/machi/engine/fx/lensPass.ts
-// 町景的镜头 pass：按深度离焦的景深（散景），再加边缘色差、暗角、胶片颗粒；晴夜的星星画在景深之后（天空离焦最远，
-// 先画的话会被虚掉）。
-// 散景是“以收代散”的圆盘取样：每个像素按深度算出离焦圆的半径（CoC，全分辨率像素；对焦面之前为负、之后为正，
-// 移轴按画面上下另算一份，当成后景）。先降到一半分辨率（离焦大时再一层层降，让最大的圆在那一层不超过十来个像素，
-// 取样又够密又不贵），在那一层按黄金角螺旋在圆盘里取样：后景只收“自己的圆盖得到这里、而且不比中心清楚”的样，清楚的前景
-// 不会被身后的虚景糊上；前景收所有盖得到这里的样并记下盖住的比例，虚掉的前景能盖到身后清楚的东西上。再做一次小的
-// 帐篷模糊抹掉取样的颗粒，最后在全分辨率上按这个像素自己的 CoC 与前景盖住的比例，在清楚的原图和散景之间混合。
-// 在色调映射之前的 HDR 上做：亮的灯、霓虹、雨里的反光虚成圆形的亮斑（大光圈的样子）。
-// 读的是氛围画好的画面，bloom 与横向光条在这里取样时现加（GLOW_GLSL）；最后顺手做色调映射和 sRGB 编码（原来的输出 pass），
-// 画出来的已是显示用的颜色：后面只剩抗锯齿，或者直接上屏。
-// 透明模式（MACHI_CUTOUT）：这一道也写出画面的 alpha，有东西的像素取场景目标的覆盖度（MSAA 解析过，边缘是软的），
-// 天空像素是 0；天空上的颜色（bloom、雨、光锥）留着，在预乘 alpha 的画布上就是叠在桌面上的光。不画星星。
+// 町景的鏡頭 pass：按深度離焦的景深（散景），再加邊緣色差、暗角、膠片顆粒；晴夜的星星畫在景深之後（天空離焦最遠，
+// 先畫的話會被虛掉）。
+// 散景是“以收代散”的圓盤取樣：每個畫素按深度算出離焦圓的半徑（CoC，全解析度畫素；對焦面之前為負、之後為正，
+// 移軸按畫面上下另算一份，當成後景）。先降到一半解析度（離焦大時再一層層降，讓最大的圓在那一層不超過十來個畫素，
+// 取樣又夠密又不貴），在那一層按黃金角螺旋在圓盤裡取樣：後景只收“自己的圓蓋得到這裡、而且不比中心清楚”的樣，清楚的前景
+// 不會被身後的虛景糊上；前景收所有蓋得到這裡的樣並記下蓋住的比例，虛掉的前景能蓋到身後清楚的東西上。再做一次小的
+// 帳篷模糊抹掉取樣的顆粒，最後在全解析度上按這個畫素自己的 CoC 與前景蓋住的比例，在清楚的原圖和散景之間混合。
+// 在色調對映之前的 HDR 上做：亮的燈、霓虹、雨裡的反光虛成圓形的亮斑（大光圈的樣子）。
+// 讀的是氛圍畫好的畫面，bloom 與橫向光條在這裡取樣時現加（GLOW_GLSL）；最後順手做色調對映和 sRGB 編碼（原來的輸出 pass），
+// 畫出來的已是顯示用的顏色：後面只剩抗鋸齒，或者直接上屏。
+// 透明模式（MACHI_CUTOUT）：這一道也寫出畫面的 alpha，有東西的畫素取場景目標的覆蓋度（MSAA 解析過，邊緣是軟的），
+// 天空畫素是 0；天空上的顏色（bloom、雨、光錐）留著，在預乘 alpha 的畫布上就是疊在桌面上的光。不畫星星。
 
 /**
- * 散景那一层里最大的离焦圆不超过这么多像素（超过就再降一层分辨率）：圆越小取样越少，默认的 f/8 在 1080p 上
- * 留在一半分辨率，1440p 以上就降到四分之一，开销不比原来的高斯离焦层高多少。
+ * 散景那一層裡最大的離焦圓不超過這麼多畫素（超過就再降一層解析度）：圓越小取樣越少，預設的 f/8 在 1080p 上
+ * 留在一半解析度，1440p 以上就降到四分之一，開銷不比原來的高斯離焦層高多少。
  */
 const LEVEL_MAX_COC = 8;
-/** 离焦层最多降到全分辨率的 1/2、1/4……1/32（强度 2、f/1.4 在 4K 屏上也排得下）。 */
+/** 離焦層最多降到全解析度的 1/2、1/4……1/32（強度 2、f/1.4 在 4K 屏上也排得下）。 */
 const LEVELS = 5;
-/** 圆盘取样最多几个点（GLSL 的循环上限）。 */
+/** 圓盤取樣最多幾個點（GLSL 的迴圈上限）。 */
 const MAX_TAPS = 48;
 
-/** 离焦圆的半径，景深的几道 pass 共用（uniform 也共用一份）。 */
+/** 離焦圓的半徑，景深的幾道 pass 共用（uniform 也共用一份）。 */
 const COC_GLSL = /* glsl */ `
 uniform float uDepthRange;
 uniform float uFocus;
@@ -34,7 +34,7 @@ uniform float uFocusBand;
 uniform float uFocusFalloff;
 uniform float uCocRadius;
 uniform float uTiltRadius;
-// 离焦圆的半径（全分辨率像素）：对焦面之前为负、之后为正；移轴按画面上下另算，当成后景。
+// 離焦圓的半徑（全解析度畫素）：對焦面之前為負、之後為正；移軸按畫面上下另算，當成後景。
 float machiCoc(float depth01, vec2 uv) {
     float offset = depth01 * uDepthRange - uFocus;
     float coc = smoothstep(uFocusBand, uFocusBand + uFocusFalloff, abs(offset)) * uCocRadius * (offset < 0.0 ? -1.0 : 1.0);
@@ -44,8 +44,8 @@ float machiCoc(float depth01, vec2 uv) {
 `;
 
 /**
- * 全分辨率 → 一半：2×2 平均颜色，CoC 取四个里离焦最多的那个（带正负号），存在 alpha 里。
- * 透明模式（MACHI_CUTOUT）：天空是透明的黑，不进颜色的平均，CoC 记 0（当清楚的）——后景收样不会把它收进楼的边缘，压出一圈暗边。
+ * 全解析度 → 一半：2×2 平均顏色，CoC 取四個裡離焦最多的那個（帶正負號），存在 alpha 裡。
+ * 透明模式（MACHI_CUTOUT）：天空是透明的黑，不進顏色的平均，CoC 記 0（當清楚的）——後景收樣不會把它收進樓的邊緣，壓出一圈暗邊。
  */
 const PREFILTER_FRAGMENT = /* glsl */ `
 uniform sampler2D tDiffuse;
@@ -89,7 +89,7 @@ void main() {
 }
 `;
 
-/** 再降一层：同样 2×2 平均颜色、CoC 取离焦最多的那个。 */
+/** 再降一層：同樣 2×2 平均顏色、CoC 取離焦最多的那個。 */
 const DOWNSAMPLE_FRAGMENT = /* glsl */ `
 uniform sampler2D tSource;
 uniform vec2 uSourceTexel;
@@ -106,8 +106,8 @@ void main() {
 `;
 
 /**
- * 圆盘取样：uMaxCoc 是这一层里最大的离焦圆（像素），uLevelScale 是这一层一个像素合多少全分辨率像素（alpha 里的 CoC
- * 按全分辨率像素存）。输出散景的颜色，alpha 是前景盖住这里的比例。
+ * 圓盤取樣：uMaxCoc 是這一層裡最大的離焦圓（畫素），uLevelScale 是這一層一個畫素合多少全解析度畫素（alpha 裡的 CoC
+ * 按全解析度畫素存）。輸出散景的顏色，alpha 是前景蓋住這裡的比例。
  */
 const GATHER_FRAGMENT = /* glsl */ `
 uniform sampler2D tSource;
@@ -116,7 +116,7 @@ uniform float uMaxCoc;
 uniform float uLevelScale;
 uniform float uTaps;
 varying vec2 vUv;
-// 每个取样点比上一个多转一个黄金角：方向用转一个黄金角的矩阵一路乘下去，不用每个点算一次 cos、sin。
+// 每個取樣點比上一個多轉一個黃金角：方向用轉一個黃金角的矩陣一路乘下去，不用每個點算一次 cos、sin。
 const mat2 GOLDEN_TURN = mat2(-0.73736888, 0.67549029, -0.67549029, -0.73736888);
 const float MARGIN = 1.2;
 void main() {
@@ -131,23 +131,23 @@ void main() {
         vec4 tap = texture2D(tSource, vUv + direction * radius * uTexel);
         direction = GOLDEN_TURN * direction;
         float tapCoc = tap.a / uLevelScale;
-        // 后景：取样点的圆与中心的圆里小的那个盖得到这里才收（清楚的前景不被身后的虚景糊上）。
+        // 後景：取樣點的圓與中心的圓裡小的那個蓋得到這裡才收（清楚的前景不被身後的虛景糊上）。
         float farCoc = max(min(centerCoc, tapCoc), 0.0);
         float farWeight = clamp((farCoc - radius + MARGIN) / MARGIN, 0.0, 1.0);
-        // 前景：自己的圆盖得到这里就收；清楚的点不算前景。
+        // 前景：自己的圓蓋得到這裡就收；清楚的點不算前景。
         float nearWeight = clamp((-tapCoc - radius + MARGIN) / MARGIN, 0.0, 1.0) * step(1.0, -tapCoc);
         far += vec4(tap.rgb, 1.0) * farWeight;
         near += vec4(tap.rgb, 1.0) * nearWeight;
     }
     vec3 farColor = far.a > 0.0 ? far.rgb / far.a : center.rgb;
     vec3 nearColor = near.a > 0.0 ? near.rgb / near.a : center.rgb;
-    // 前景盖住的比例：圆盘约三分之一的样是前景时就算全盖住。
+    // 前景蓋住的比例：圓盤約三分之一的樣是前景時就算全蓋住。
     float nearAlpha = clamp(near.a * 3.14159 / uTaps, 0.0, 1.0);
     gl_FragColor = vec4(mix(farColor, nearColor, nearAlpha), nearAlpha);
 }
 `;
 
-/** 抹掉取样的颗粒：四个对角的双线性取样（合起来是 3×3 的帐篷）。 */
+/** 抹掉取樣的顆粒：四個對角的雙線性取樣（合起來是 3×3 的帳篷）。 */
 const TENT_FRAGMENT = /* glsl */ `
 uniform sampler2D tSource;
 uniform vec2 uTexel;
@@ -181,21 +181,21 @@ float gHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.54
 void main() {
     vec2 centered = vUv - 0.5;
     float edge = dot(centered, centered);
-    // 边缘色差：红蓝沿径向错开，中间不动。
+    // 邊緣色差：紅藍沿徑向錯開，中間不動。
     vec2 shift = centered * edge * uAberration;
     vec3 sharp = vec3(
         machiGlowed(vUv + shift).r,
         machiGlowed(vUv).g,
         machiGlowed(vUv - shift).b
     );
-    // 景深：这个像素自己离焦够多（超过散景那一层一两个像素）就用散景；虚掉的前景盖到这里也用散景。
+    // 景深：這個畫素自己離焦夠多（超過散景那一層一兩個畫素）就用散景；虛掉的前景蓋到這裡也用散景。
     vec4 bokeh = texture2D(tBokeh, vUv);
     float depth01 = texture2D(tDepth, vUv).x;
     float own = smoothstep(uBlend.x, uBlend.y, abs(machiCoc(depth01, vUv)));
     float amount = (own + bokeh.a - own * bokeh.a) * uDofMix;
     vec3 color = mix(sharp, bokeh.rgb, clamp(amount, 0.0, 1.0));
 #ifndef MACHI_CUTOUT
-    // 晴夜的星星：天空像素上格子里稀疏的亮点，各自慢慢闪。
+    // 晴夜的星星：天空畫素上格子裡稀疏的亮點，各自慢慢閃。
     if (uStars > 0.001 && depth01 > 0.9999) {
         vec2 sp = vec2(vUv.x * uAspect, vUv.y) * 140.0;
         vec2 cell = floor(sp);
@@ -210,7 +210,7 @@ void main() {
     vec2 v = centered * vec2(uAspect, 1.0);
     float vignette = smoothstep(1.15, 0.35, length(v) * 1.15);
     color *= mix(1.0, vignette, uVignette);
-    // 颗粒：跟亮度走，暗部更细。
+    // 顆粒：跟亮度走，暗部更細。
     float grain = gHash(vUv * vec2(1733.0, 977.0) + fract(uTime * 7.31)) - 0.5;
     color += grain * uGrain * (0.25 + dot(color, vec3(0.3333)));
 #ifdef MACHI_CUTOUT
@@ -219,7 +219,7 @@ void main() {
 #else
     gl_FragColor = vec4(max(color, 0.0) * uFade, 1.0);
 #endif
-    // 色调映射与 sRGB 编码（和 three 的 OutputPass 一样，defines 由 MachiPost 按渲染器的设置给）。
+    // 色調對映與 sRGB 編碼（和 three 的 OutputPass 一樣，defines 由 MachiPost 按渲染器的設定給）。
 #ifdef NEUTRAL_TONE_MAPPING
     gl_FragColor.rgb = NeutralToneMapping(gl_FragColor.rgb);
 #endif
@@ -230,11 +230,11 @@ void main() {
 `;
 
 export interface MachiLensSettings {
-    /** 对焦深度（离镜头的距离）、清晰的半宽、从清晰到最虚的过渡宽度（都是米）。 */
+    /** 對焦深度（離鏡頭的距離）、清晰的半寬、從清晰到最虛的過渡寬度（都是米）。 */
     focus: number;
     focusBand: number;
     focusFalloff: number;
-    /** 离焦最多处的离焦圆半径、移轴那一份的半径（都按画面高度的比例；0 是不虚）。 */
+    /** 離焦最多處的離焦圓半徑、移軸那一份的半徑（都按畫面高度的比例；0 是不虛）。 */
     coc: number;
     tilt: number;
     aberration: number;
@@ -242,11 +242,11 @@ export interface MachiLensSettings {
     grain: number;
     /** 晴夜的星星 0..1。 */
     stars?: number;
-    /** 换场景时整幅画面淡到黑（0）再淡回来（1）。 */
+    /** 換場景時整幅畫面淡到黑（0）再淡回來（1）。 */
     fade?: number;
 }
 
-/** 散景那一层用第几层（0 是一半分辨率）、最大的圆在那一层多少像素、取多少个样（纯函数，单测用）。 */
+/** 散景那一層用第幾層（0 是一半解析度）、最大的圓在那一層多少畫素、取多少個樣（純函式，單測用）。 */
 export const resolveMachiBokehLevel = (maxCocPx: number) => {
     let level = 0;
     let levelCoc = maxCocPx / 2;
@@ -254,22 +254,22 @@ export const resolveMachiBokehLevel = (maxCocPx: number) => {
         level += 1;
         levelCoc /= 2;
     }
-    // 取样点之间约隔 2 个像素（之后还有一道帐篷模糊）：小圆少取，大圆取满。
+    // 取樣點之間約隔 2 個畫素（之後還有一道帳篷模糊）：小圓少取，大圓取滿。
     const taps = Math.min(MAX_TAPS, Math.max(12, Math.ceil((Math.PI * levelCoc * levelCoc) / 4)));
     return { level, levelCoc, taps, scale: 2 ** (level + 1) };
 };
 
-/** 镜头 pass 最后的色调映射与编码：和渲染器的 toneMapping、outputColorSpace 对上（町景只用 Neutral + sRGB）。 */
+/** 鏡頭 pass 最後的色調對映與編碼：和渲染器的 toneMapping、outputColorSpace 對上（町景只用 Neutral + sRGB）。 */
 export interface MachiLensOutput {
     neutralToneMapping: boolean;
     srgb: boolean;
 }
 
-/** 镜头：叠上 bloom 与光条，散景景深（降分辨率的圆盘取样，按深度与清楚的原图混合），再加色差、暗角、颗粒，最后色调映射。 */
+/** 鏡頭：疊上 bloom 與光條，散景景深（降解析度的圓盤取樣，按深度與清楚的原圖混合），再加色差、暗角、顆粒，最後色調對映。 */
 export class MachiLensPass extends Pass {
-    /** 一半、四分之一……分辨率的离焦层（alpha 里是 CoC）。 */
+    /** 一半、四分之一……解析度的離焦層（alpha 裡是 CoC）。 */
     private readonly chain = Array.from({ length: LEVELS }, halfFloatTarget);
-    /** 圆盘取样与帐篷模糊在用的那一层上来回用的两张。 */
+    /** 圓盤取樣與帳篷模糊在用的那一層上來回用的兩張。 */
     private readonly work = [halfFloatTarget(), halfFloatTarget()] as const;
     private readonly prefilter: THREE.ShaderMaterial;
     private readonly downsample: THREE.ShaderMaterial;
@@ -278,16 +278,16 @@ export class MachiLensPass extends Pass {
     readonly material: THREE.ShaderMaterial;
     private readonly quad = new FullScreenQuad();
     private readonly fullSize = new THREE.Vector2(1, 1);
-    /** 画质允许景深（自动降级会关掉）。 */
+    /** 畫質允許景深（自動降級會關掉）。 */
     dofEnabled = true;
-    /** 这一帧有景深或移轴：没有就不做离焦层。 */
+    /** 這一幀有景深或移軸：沒有就不做離焦層。 */
     private dofActive = true;
     private bokeh = resolveMachiBokehLevel(0);
 
-    /** glow：bloom 与光条的取样（和光条 pass 共用）；cutout：透明模式，这一道写出画面的 alpha（天空透明）。 */
+    /** glow：bloom 與光條的取樣（和光條 pass 共用）；cutout：透明模式，這一道寫出畫面的 alpha（天空透明）。 */
     constructor(private readonly scene: MachiSceneTarget, glow: MachiGlowUniforms, output: MachiLensOutput, cutout = false) {
         super();
-        // 离焦圆的参数：预滤与最后的混合共用同一份 uniform。
+        // 離焦圓的引數：預濾與最後的混合共用同一份 uniform。
         const coc = {
             uDepthRange: { value: 100 },
             uFocus: { value: 60 },
@@ -343,7 +343,7 @@ export class MachiLensPass extends Pass {
                 ...(output.neutralToneMapping ? { NEUTRAL_TONE_MAPPING: '' } : {}),
                 ...(output.srgb ? { SRGB_TRANSFER: '' } : {}),
             },
-            // 色调映射自己做（上面的 #include）：渲染器不再往上屏的着色器里加一份。
+            // 色調對映自己做（上面的 #include）：渲染器不再往上屏的著色器里加一份。
             toneMapped: false,
         });
     }
@@ -371,7 +371,7 @@ export class MachiLensPass extends Pass {
         uniforms.uCocRadius!.value = this.dofActive ? cocPx : 0;
         uniforms.uTiltRadius!.value = this.dofActive ? tiltPx : 0;
         uniforms.uDofMix!.value = this.dofActive ? 1 : 0;
-        // 离焦不到散景那一层的半个像素时用原图，到一个半像素时全用散景。
+        // 離焦不到散景那一層的半個畫素時用原圖，到一個半畫素時全用散景。
         (uniforms.uBlend!.value as THREE.Vector2).set(0.5 * this.bokeh.scale, 1.5 * this.bokeh.scale);
         uniforms.uAberration!.value = settings.aberration;
         uniforms.uVignette!.value = settings.vignette;
@@ -387,7 +387,7 @@ export class MachiLensPass extends Pass {
         this.quad.render(renderer);
     }
 
-    /** 读氛围画好的 scene.lit，画进合成器的写缓冲（8 位，已是显示用的颜色）或直接上屏。 */
+    /** 讀氛圍畫好的 scene.lit，畫進合成器的寫緩衝（8 位，已是顯示用的顏色）或直接上屏。 */
     render(renderer: THREE.WebGLRenderer, writeBuffer: THREE.WebGLRenderTarget) {
         const uniforms = this.material.uniforms;
         const depth = this.scene.target.depthTexture;

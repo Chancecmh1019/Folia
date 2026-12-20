@@ -6,8 +6,8 @@ import type { LumiereProfile, RigContext } from '../types';
 import { FRONT, familyOf, MOTES, rig, shaft, STARFALL } from './base';
 
 // src/components/visualizer/lumiere/rigs/motes.ts
-// 萤尘族：以烟与粒子为主，光很少——浮尘、萤火、烟缕、飞烬、光雪、散景、晨雾、光群、化尘、极光。
-// 也是间奏镜头的主力。排版 4 横 / 3 竖 / 3 纵横。
+// 螢塵族：以煙與粒子為主，光很少——浮塵、螢火、煙縷、飛燼、光雪、散景、晨霧、光群、化塵、極光。
+// 也是間奏鏡頭的主力。排版 4 橫 / 3 豎 / 3 縱橫。
 const motesFamily = familyOf('motes', {
     starfall: { ...STARFALL, rain: 30 },
     lineArt: ({ aspect, random }: RigContext) => scatteredSparks({ aspect, count: 10, random, delay: 0.3 }),
@@ -15,7 +15,7 @@ const motesFamily = familyOf('motes', {
 
 const particles = (overrides: Partial<MotesSpec>): MotesSpec => ({ ...MOTES, ...overrides });
 
-/** 浮尘（q）：暗室里一束斜光，光里的尘埃缓缓旋转。 */
+/** 浮塵（q）：暗室裡一束斜光，光裡的塵埃緩緩旋轉。 */
 export const motesDust = motesFamily({
     kind: 'motes-dust',
     label: '浮塵',
@@ -26,7 +26,7 @@ export const motesDust = motesFamily({
     decay: { strength: 0.7, delay: 1.4 },
 });
 
-/** 萤火（q）：没有光束，只有散落的萤光点，自己亮着、忽明忽暗。 */
+/** 螢火（q）：沒有光束，只有散落的螢光點，自己亮著、忽明忽暗。 */
 export const motesFirefly = motesFamily({
     kind: 'motes-firefly',
     label: '螢火',
@@ -39,7 +39,7 @@ export const motesFirefly = motesFamily({
     decay: { strength: 0.6, delay: 1.6 },
 });
 
-/** 烟缕（n）：一缕缕上升的烟，被侧光勾出轮廓。 */
+/** 煙縷（n）：一縷縷上升的煙，被側光勾出輪廓。 */
 export const motesSmoke = motesFamily({
     kind: 'motes-smoke',
     label: '煙縷',
@@ -51,7 +51,7 @@ export const motesSmoke = motesFamily({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 飞烬（l）：暖红的光从下面烧上来，火星往上飘。 */
+/** 飛燼（l）：暖紅的光從下面燒上來，火星往上飄。 */
 export const motesEmbers = motesFamily({
     kind: 'motes-embers',
     label: '飛燼',
@@ -64,7 +64,7 @@ export const motesEmbers = motesFamily({
     decay: { strength: 1.4, delay: 0.6 },
 });
 
-/** 光雪（q）：光点像雪一样缓缓落下。 */
+/** 光雪（q）：光點像雪一樣緩緩落下。 */
 export const motesSnow = motesFamily({
     kind: 'motes-snow',
     label: '光雪',
@@ -77,7 +77,7 @@ export const motesSnow = motesFamily({
     starfall: { ...STARFALL, rain: 60, rainSpeed: 0.12, rainSpread: 1.8, brightness: 0.7 },
 });
 
-/** 散景（n）：前景一片片大光斑虚化，焦点在字上。 */
+/** 散景（n）：前景一片片大光斑虛化，焦點在字上。 */
 export const motesBokeh = motesFamily({
     kind: 'motes-bokeh',
     label: '散景',
@@ -89,12 +89,12 @@ export const motesBokeh = motesFamily({
     decay: { strength: 1, delay: 1 },
 });
 
-/** 晨雾（q）：低伏的雾层，光从雾后面透出来。 */
+/** 晨霧（q）：低伏的霧層，光從霧後面透出來。 */
 export const motesMist = motesFamily({
     kind: 'motes-mist',
     label: '晨霧',
     mood: 'quiet',
-    // 雾后的光：光束与眩光都压低，眩光不拉横丝（原来亮得发白，一条横线贯穿画面）。
+    // 霧後的光：光束與眩光都壓低，眩光不拉橫絲（原來亮得發白，一條橫線貫穿畫面）。
     light: rig([shaft({ x: 0.7, y: 0.62, angle: -2.8, spread: 0.5, width: 0.3, length: 1.2, softness: 1, intensity: 0.55, streaks: 0.3, core: 0.2, sway: undefined })],
         { density: 1.5, tyndallBase: 0.1, scale: 1.2, warp: 0.6, driftX: 0.02, driftY: 0, ambient: 0.05 }, { x: 0.7, y: 0.62, radius: 0.16, intensity: 0.5, streak: 0.08 }),
     lineArt: ({ aspect, random }) => mergeDiagrams(horizon(aspect, 0.64), scatteredSparks({ aspect, count: 8, random, delay: 0.3, region: [0.05, 0.05, 0.95, 0.55] })),
@@ -104,7 +104,7 @@ export const motesMist = motesFamily({
     decay: { strength: 0.6, delay: 1.6 },
 });
 
-/** 光群（l）：粒子成群地绕着字流动，又散开。 */
+/** 光群（l）：粒子成群地繞著字流動，又散開。 */
 export const motesSwarm = motesFamily({
     kind: 'motes-swarm',
     label: '光群',
@@ -115,7 +115,7 @@ export const motesSwarm = motesFamily({
     decay: { strength: 1.3, delay: 0.7 },
 });
 
-/** 化尘（n）：字一唱完就碎成光尘飘散（衔接用）。 */
+/** 化塵（n）：字一唱完就碎成光塵飄散（銜接用）。 */
 export const motesDissolve = motesFamily({
     kind: 'motes-dissolve',
     label: '化塵',
@@ -126,7 +126,7 @@ export const motesDissolve = motesFamily({
     decay: { strength: 2.2, delay: 0.3 },
 });
 
-/** 极光（l）：画面上方帘子一样流动的光幕。 */
+/** 極光（l）：畫面上方簾子一樣流動的光幕。 */
 export const motesAurora = motesFamily({
     kind: 'motes-aurora',
     label: '極光',

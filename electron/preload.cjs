@@ -105,7 +105,7 @@ contextBridge.exposeInMainWorld('electron', {
     },
     platform: process.platform,
     isLinuxX11: process.platform === 'linux' && !process.env.WAYLAND_DISPLAY,
-    // 原生毛玻璃：Windows 的 Acrylic 背景材质要 Windows 11 22H2（build 22621）起才有，Win10 上设了也无效。
+    // 原生毛玻璃：Windows 的 Acrylic 背景材質要 Windows 11 22H2（build 22621）起才有，Win10 上設了也無效。
     nativeBlurSupported: (() => {
         if (process.platform === 'linux') return false;
         if (process.platform !== 'win32') return true;
@@ -156,7 +156,7 @@ contextBridge.exposeInMainWorld('electron', {
         return () => ipcRenderer.removeListener('background-throttling-changed', listener);
     },
     setAppLocale: (localeKey) => ipcRenderer.invoke('set-app-locale', localeKey),
-    // 内置汽水音源移除后的一次性说明（electron/qishuiRetiredNotice.cjs）：要不要弹；用户作答后记下，没选存档版就清掉汽水登录。
+    // 內建汽水音源移除後的一次性說明（electron/qishuiRetiredNotice.cjs）：要不要彈；使用者作答後記下，沒選存檔版就清掉汽水登入。
     checkQishuiRetiredNotice: () => ipcRenderer.invoke('qishui-retired-notice-check'),
     answerQishuiRetiredNotice: (keepSignIn) => ipcRenderer.invoke('qishui-retired-notice-answer', { keepSignIn: keepSignIn === true }),
     getCacheDirectory: () => ipcRenderer.invoke('get-cache-directory'),
@@ -234,7 +234,7 @@ contextBridge.exposeInMainWorld('electron', {
     setKeyCaptureActive: (active) => ipcRenderer.send('key-capture-active', active === true),
     getMainWindowClickThroughEnabled: () => ipcRenderer.invoke('window-get-click-through'),
     setMainWindowClickThroughEnabled: (enabled) => ipcRenderer.invoke('window-set-click-through', enabled),
-    // 界面缩放（#1264）。webFrame 的缩放只算这一个窗口，不像 webContents.setZoomFactor 按源传给同源的遥控窗口。
+    // 介面縮放（#1264）。webFrame 的縮放只算這一個視窗，不像 webContents.setZoomFactor 按源傳給同源的遙控視窗。
     setPageZoomFactor: (factor) => {
         const value = Number(factor);
         if (Number.isFinite(value) && value >= 0.25 && value <= 5) webFrame.setZoomFactor(value);
@@ -503,7 +503,7 @@ contextBridge.exposeInMainWorld('electron', {
         getSnapshot: () => ipcRenderer.invoke('hifi:get-snapshot'),
         probeOutput: () => ipcRenderer.invoke('hifi:probe-output'),
         respondRead: (readId, response) => ipcRenderer.invoke('hifi:read-result', readId, response),
-        // Linux：HiFi 在放时主进程登记的 MPRIS（electron/hifi/mpris/）。
+        // Linux：HiFi 在放時主程序登記的 MPRIS（electron/hifi/mpris/）。
         setMprisState: (state) => ipcRenderer.invoke('hifi:mpris-state', state),
         setMprisArtwork: (trackKey, artwork) => ipcRenderer.invoke('hifi:mpris-artwork', trackKey, artwork),
         onMprisCommand: (callback) => {

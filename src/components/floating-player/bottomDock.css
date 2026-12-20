@@ -1,16 +1,16 @@
-/* src/components/floating-player/bottomDock.css — progress-bar v3：底部那一排在紧凑档（窗口窄于 960）里怎么摆。
-   紧凑档里面板按钮（PanelHandle）、墙工具按钮（WallToolsButton）挂到胶囊右端，面板从胶囊右端长出来；宽屏照旧。
-   位置全由 <html data-bottom-layout / data-capsule>（useBottomDockStore 写）和下面的 calc 决定，不量元素；
-   挂上、取下都只动 translate / scale 这两个独立属性，和 framer 写的 transform 互不覆盖。 */
+/* src/components/floating-player/bottomDock.css — progress-bar v3：底部那一排在緊湊檔（視窗窄於 960）裡怎麼擺。
+   緊湊檔裡面板按鈕（PanelHandle）、牆工具按鈕（WallToolsButton）掛到膠囊右端，面板從膠囊右端長出來；寬屏照舊。
+   位置全由 <html data-bottom-layout / data-capsule>（useBottomDockStore 寫）和下面的 calc 決定，不量元素；
+   掛上、取下都只動 translate / scale 這兩個獨立屬性，和 framer 寫的 transform 互不覆蓋。 */
 
 :root {
-    /* 右下角按钮离窗口右边的距离：pr-4，md 起 pr-8。 */
+    /* 右下角按鈕離視窗右邊的距離：pr-4，md 起 pr-8。 */
     --dock-edge-pad: 16px;
-    /* 墙工具按钮的底距：sm 以下 16，sm 起 24（WallToolsButton 的 usePlayerBottomBarBottomPx 参数）。 */
+    /* 牆工具按鈕的底距：sm 以下 16，sm 起 24（WallToolsButton 的 usePlayerBottomBarBottomPx 引數）。 */
     --dock-wall-tools-base: 16px;
-    /* 墙工具按钮离右边：640 及以下 16，以上 24（WallToolsButton.css 的 .lattice-tools）。 */
+    /* 牆工具按鈕離右邊：640 及以下 16，以上 24（WallToolsButton.css 的 .lattice-tools）。 */
     --dock-wall-tools-right: 24px;
-    /* 底部这一排的动效曲线：起步干脆、收尾拖一段长尾（展开、平移）；收起用两头都缓的那条，不一下砸到底。 */
+    /* 底部這一排的動效曲線：起步乾脆、收尾拖一段長尾（展開、平移）；收起用兩頭都緩的那條，不一下砸到底。 */
     --dock-ease: cubic-bezier(0.32, 0.72, 0, 1);
     --dock-ease-in-out: cubic-bezier(0.45, 0, 0.2, 1);
 }
@@ -28,7 +28,7 @@
 }
 
 :root[data-bottom-layout='compact'] {
-    /* 紧凑胶囊右边到窗口右边：胶囊居中，两侧至少 12，最宽 520 再加模组的加宽量。 */
+    /* 緊湊膠囊右邊到視窗右邊：膠囊居中，兩側至少 12，最寬 520 再加模組的加寬量。 */
     --dock-capsule-right: max(12px, calc((100vw - 520px - var(--folium-player-bar-extra, 0px)) / 2));
 }
 
@@ -36,27 +36,27 @@
     transition: translate 480ms var(--dock-ease), scale 480ms var(--dock-ease);
 }
 
-/* 面板按钮：48 的圆缩成 40，右边贴胶囊右内边 8，竖直居中在 56 高的胶囊里（中心离底 16 + 28 = 44；原来是 32 + 24）。
-   缩放的原点是按钮自己的中心，所以平移只管中心：中心离右边从 edge-pad + 24 挪到 capsule-right + 8 + 20。 */
+/* 面板按鈕：48 的圓縮成 40，右邊貼膠囊右內邊 8，豎直居中在 56 高的膠囊裡（中心離底 16 + 28 = 44；原來是 32 + 24）。
+   縮放的原點是按鈕自己的中心，所以平移只管中心：中心離右邊從 edge-pad + 24 挪到 capsule-right + 8 + 20。 */
 .dock-companion--panel.is-docked {
     translate: calc(var(--dock-edge-pad) - var(--dock-capsule-right) - 4px) 12px;
     scale: 0.8333;
     transform-origin: calc(100% - var(--dock-edge-pad) - 24px) 50%;
 }
 
-/* 墙工具按钮的 dock（WallToolsDock）平时是 z-10，在进度条胶囊（z-60）下面；挂到胶囊上时提到胶囊上面一层，
-   按钮和它长出来的面板、浮岛才不会被胶囊的玻璃盖住。 */
+/* 牆工具按鈕的 dock（WallToolsDock）平時是 z-10，在進度條膠囊（z-60）下面；掛到膠囊上時提到膠囊上面一層，
+   按鈕和它長出來的面板、浮島才不會被膠囊的玻璃蓋住。 */
 :root[data-bottom-layout='compact']:not([data-capsule='none']) .wall-tools-dock {
     z-index: 61;
 }
 
-/* 墙工具按钮：根节点（连同上方的面板与浮岛）平移，按钮自己缩放（SlideActionButton 的 docked 外观，原点在右边）。
-   原来右边 16 / 24、中心离底 base + 24，挂上后右边是胶囊右内边 8、中心离底 44。 */
+/* 牆工具按鈕：根節點（連同上方的面板與浮島）平移，按鈕自己縮放（SlideActionButton 的 docked 外觀，原點在右邊）。
+   原來右邊 16 / 24、中心離底 base + 24，掛上後右邊是膠囊右內邊 8、中心離底 44。 */
 .dock-companion--wall-tools.is-docked {
     translate: calc(var(--dock-wall-tools-right) - var(--dock-capsule-right) - 8px) calc(var(--dock-wall-tools-base) - 20px);
 }
 
-/* 面板（PanelShell 的外层）：右边和胶囊右边对齐，底边在胶囊顶上 10（82 = 16 + 56 + 10；原来是 32 + 60）。 */
+/* 面板（PanelShell 的外層）：右邊和膠囊右邊對齊，底邊在膠囊頂上 10（82 = 16 + 56 + 10；原來是 32 + 60）。 */
 .dock-companion--panel-surface.is-docked {
     translate: calc(var(--dock-edge-pad) - var(--dock-capsule-right)) 10px;
 }
@@ -65,10 +65,10 @@
     max-width: calc(100vw - 2 * var(--dock-capsule-right));
 }
 
-/* 紧凑胶囊的形态切换（FloatingPlayerControls 的 compactPhase）：胶囊已经是最终尺寸，clip-path 从底边往上
-   露出来（open）、快捷行那一截往上长（grow）、收起时往下收（close）。只在切换那一下重绘，不缩放、不重排，
-   最下一行离底边的距离两种形态一样，全程不动。56 是收起的高度。
-   收起的时长要和 FloatingPlayerControls 的 COMPACT_CLOSE_MS 一致。 */
+/* 緊湊膠囊的形態切換（FloatingPlayerControls 的 compactPhase）：膠囊已經是最終尺寸，clip-path 從底邊往上
+   露出來（open）、快捷行那一截往上長（grow）、收起時往下收（close）。只在切換那一下重繪，不縮放、不重排，
+   最下一行離底邊的距離兩種形態一樣，全程不動。56 是收起的高度。
+   收起的時長要和 FloatingPlayerControls 的 COMPACT_CLOSE_MS 一致。 */
 .compact-capsule[data-compact-phase='open'] {
     animation: compact-capsule-open 420ms var(--dock-ease);
 }
@@ -81,8 +81,8 @@
     animation: compact-capsule-close 280ms var(--dock-ease-in-out) forwards;
 }
 
-/* 裁切露出来的内容不是一刀切出来的：标题行、进度行、快捷行（compact-reveal）比裁切晚 40ms 淡入、上浮 8px；
-   快捷行单独长出来（grow）时只有它动。收起时它们先淡出，裁切再往下收。 */
+/* 裁切露出來的內容不是一刀切出來的：標題行、進度行、快捷行（compact-reveal）比裁切晚 40ms 淡入、上浮 8px；
+   快捷行單獨長出來（grow）時只有它動。收起時它們先淡出，裁切再往下收。 */
 .compact-capsule[data-compact-phase='open'] .compact-reveal,
 .compact-capsule[data-compact-phase='grow'] .compact-reveal-quick {
     animation: compact-reveal 360ms var(--dock-ease) 40ms both;
@@ -93,7 +93,7 @@
     animation: compact-conceal 180ms ease-in forwards;
 }
 
-/* 最下一行中间那一块（收起时的歌名、展开时的两个槽位）换的时候淡入，不瞬间替换。 */
+/* 最下一行中間那一塊（收起時的歌名、展開時的兩個槽位）換的時候淡入，不瞬間替換。 */
 .compact-swap {
     animation: compact-swap-in 280ms var(--dock-ease) both;
 }
@@ -134,8 +134,8 @@
     animation: none;
 }
 
-/* 960–1119：桌面布局，但胶囊展开（480）会碰到卡片。卡片限宽 240，收起的胶囊就碰不到；展开时卡片淡出让位。
-   只在主窗口（有 data-bottom-layout）生效，OBS 的卡片页不受影响。 */
+/* 960–1119：桌面佈局，但膠囊展開（480）會碰到卡片。卡片限寬 240，收起的膠囊就碰不到；展開時卡片淡出讓位。
+   只在主視窗（有 data-bottom-layout）生效，OBS 的卡片頁不受影響。 */
 [data-card-yield] {
     transition: opacity 280ms var(--dock-ease), translate 280ms var(--dock-ease);
 }
@@ -146,7 +146,7 @@
         max-width: 240px;
     }
 
-    /* 拖卡片位置时（data-card-yield="off"）不让位：那时要看得见、按得到。 */
+    /* 拖卡片位置時（data-card-yield="off"）不讓位：那時要看得見、按得到。 */
     :root[data-capsule='expanded'] [data-card-yield=''],
     :root[data-capsule='quick'] [data-card-yield=''] {
         opacity: 0;

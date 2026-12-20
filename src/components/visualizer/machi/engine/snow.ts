@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 
 // src/components/visualizer/machi/engine/snow.ts
-// 积雪：注入卡通材质的着色器，朝上的面按 积雪量 × 朝上程度 × 噪声 混成雪色（在光照之前改底色，所以雪也有明暗）。
-// 屋顶下面（场景给的屋顶范围里、低于屋顶高度）不积雪，店里的货架、罩棚下的加油机都干净。
-// 所有材质共用一组 uniform；视空间里的“上”每帧由运行时按镜头更新。
+// 積雪：注入卡通材質的著色器，朝上的面按 積雪量 × 朝上程度 × 噪聲 混成雪色（在光照之前改底色，所以雪也有明暗）。
+// 屋頂下面（場景給的屋頂範圍裡、低於屋頂高度）不積雪，店裡的貨架、罩棚下的加油機都乾淨。
+// 所有材質共用一組 uniform；視空間裡的“上”每幀由執行時按鏡頭更新。
 
-/** 最多几块屋顶（与天气的屋顶一致）。 */
+/** 最多幾塊屋頂（與天氣的屋頂一致）。 */
 export const MACHI_SNOW_MAX_ROOFS = 4;
 
 export interface MachiSnowUniforms {
@@ -14,7 +14,7 @@ export interface MachiSnowUniforms {
     uMachiViewUp: { value: THREE.Vector3 };
     uMachiRoofs: { value: THREE.Vector4[] };
     uMachiRoofY: { value: number[] };
-    /** 路面湿度 0..1（高光用，见 sheen.ts）；与积雪同一组 uniform，所有卡通材质共用。 */
+    /** 路面溼度 0..1（高光用，見 sheen.ts）；與積雪同一組 uniform，所有卡通材質共用。 */
     uMachiWet: { value: number };
 }
 
@@ -27,7 +27,7 @@ export const createMachiSnowUniforms = (): MachiSnowUniforms => ({
     uMachiWet: { value: 0 },
 });
 
-/** 换场景：屋顶范围（与天气布局同一份）。 */
+/** 換場景：屋頂範圍（與天氣佈局同一份）。 */
 export const setMachiSnowRoofs = (uniforms: MachiSnowUniforms, roofs: readonly { x0: number; z0: number; x1: number; z1: number; y: number }[]) => {
     for (let index = 0; index < MACHI_SNOW_MAX_ROOFS; index += 1) {
         const roof = roofs[index];
@@ -77,14 +77,14 @@ const FRAGMENT = /* glsl */ `
 if (uMachiSnow > 0.001) {
     float machiUp = dot(normalize(normal), uMachiViewUp);
     float machiNoise = machiSnowNoise(vMachiWorld.xz * 2.6) * 0.65 + machiSnowNoise(vMachiWorld.xz * 7.1) * 0.35;
-    // 积得越多，噪声的门槛越低：先是一块块的，后来连成一片。
+    // 積得越多，噪聲的門檻越低：先是一塊塊的，後來連成一片。
     float machiCover = smoothstep(0.5, 0.85, machiUp) * smoothstep(1.0 - uMachiSnow * 0.9, 1.16 - uMachiSnow * 0.9, machiNoise + 0.25);
     machiCover *= 1.0 - machiSheltered(vMachiWorld);
     diffuseColor.rgb = mix(diffuseColor.rgb, uMachiSnowColor, machiCover * min(1.0, uMachiSnow * 1.4));
 }
 `;
 
-/** 把积雪注入一个卡通材质的着色器（在 onBeforeCompile 里调）。 */
+/** 把積雪注入一個卡通材質的著色器（在 onBeforeCompile 裡調）。 */
 export const injectMachiSnow = (shader: THREE.WebGLProgramParametersWithUniforms, uniforms: MachiSnowUniforms) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader

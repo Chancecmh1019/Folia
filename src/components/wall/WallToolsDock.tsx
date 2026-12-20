@@ -4,12 +4,12 @@ import { WallToolsDockContext, WallToolsSurface, type WallToolsButtonProps, type
 import { WallToolsHostContext, type WallToolsHost } from './wallToolsHost';
 
 // src/components/wall/WallToolsDock.tsx
-// 墙面右下角工具按钮的 dock（翻牌交接，设计稿 §7「进入队列」）：App 用 WallToolsDockHost 包住首页层与 Lattice 两个挂载点，
-// 两面墙的 WallToolsButton 不再各画各的，而是把 props 认领进这里，dock 只画「最后认领的那一份」。进 Lattice 时 Lattice
-// 后挂上、后认领，按钮换成 Lattice 的条目；回资料库墙时资料库墙后挂上、后认领。两面墙同时挂着的那一段里按钮始终是同一个
-// DOM 节点、同一个位置，不重建、不闪。没人认领时淡出（0.25s，与首页层的淡出同长）；第一次出现不淡入。
-// dock 自己在首页层与 Lattice 之上（同为 z-10，DOM 顺序在后），不接指针，只有按钮本身接。
-// host（wallToolsHost）由 App 交进来，在这里包成 Provider：dock 画的面板与两面墙自己都能读到同一份宿主动作。
+// 牆面右下角工具按鈕的 dock（翻牌交接，設計稿 §7「進入佇列」）：App 用 WallToolsDockHost 包住首頁層與 Lattice 兩個掛載點，
+// 兩面牆的 WallToolsButton 不再各畫各的，而是把 props 認領進這裡，dock 只畫「最後認領的那一份」。進 Lattice 時 Lattice
+// 後掛上、後認領，按鈕換成 Lattice 的條目；回資料庫牆時資料庫牆後掛上、後認領。兩面牆同時掛著的那一段裡按鈕始終是同一個
+// DOM 節點、同一個位置，不重建、不閃。沒人認領時淡出（0.25s，與首頁層的淡出同長）；第一次出現不淡入。
+// dock 自己在首頁層與 Lattice 之上（同為 z-10，DOM 順序在後），不接指標，只有按鈕本身接。
+// host（wallToolsHost）由 App 交進來，在這裡包成 Provider：dock 畫的面板與兩面牆自己都能讀到同一份宿主動作。
 
 type DockClaims = {
     registry: WallToolsDockRegistry;
@@ -17,7 +17,7 @@ type DockClaims = {
     getSnapshot: () => WallToolsButtonProps | null;
 };
 
-/** 认领表：按认领的先后排，最后认领的在最上面；撤回后再认领算新的一次（排到最后）。 */
+/** 認領表：按認領的先後排，最後認領的在最上面；撤回後再認領算新的一次（排到最後）。 */
 const createDockClaims = (): DockClaims => {
     const claims = new Map<string, WallToolsButtonProps>();
     const listeners = new Set<() => void>();
@@ -48,8 +48,8 @@ const createDockClaims = (): DockClaims => {
     };
 };
 
-// memo：WallToolsDockHost 随 App 每次渲染都拿到新的 children，dock 自己的 props 只有身份稳定的 claims（useState），
-// 不 memo 的话 App 每渲染一次，面板与队列浮岛就跟着重渲染一次；它们要的变化经 claims 的订阅与各自的 store 订阅进来。
+// memo：WallToolsDockHost 隨 App 每次渲染都拿到新的 children，dock 自己的 props 只有身份穩定的 claims（useState），
+// 不 memo 的話 App 每渲染一次，面板與佇列浮島就跟著重渲染一次；它們要的變化經 claims 的訂閱與各自的 store 訂閱進來。
 const WallToolsDock = memo(function WallToolsDock({ claims }: { claims: DockClaims }) {
     const props = useSyncExternalStore(claims.subscribe, claims.getSnapshot, claims.getSnapshot);
     return (
@@ -72,7 +72,7 @@ const WallToolsDock = memo(function WallToolsDock({ claims }: { claims: DockClai
     );
 });
 
-/** 包住要共用一颗工具按钮的墙（首页层与 Lattice），dock 画在它们后面。host 应当身份稳定（App 的 useAppWallToolsHost）。 */
+/** 包住要共用一顆工具按鈕的牆（首頁層與 Lattice），dock 畫在它們後面。host 應當身份穩定（App 的 useAppWallToolsHost）。 */
 export default function WallToolsDockHost({ host, children }: { host: WallToolsHost | null; children: ReactNode }) {
     const [claims] = useState(createDockClaims);
     return (

@@ -16,8 +16,8 @@ import type {
 } from '@/types/onlineMusic';
 
 // test/unit/recommendationPreferences/recommendationPreferencesStore.test.ts
-// 偏好面板的状态：只给已登录、平台支持的账号；读到的值做成草稿；保存和重置只交改动、同一时间只存一次；
-// 换了账号、重新打开、答复晚到都不再写进面板。命令和入口按同样的条件出现。
+// 偏好面板的狀態：只給已登入、平臺支援的賬號；讀到的值做成草稿；儲存和重置只交改動、同一時間只存一次；
+// 換了賬號、重新開啟、答覆晚到都不再寫進面板。命令和入口按同樣的條件出現。
 
 const providerId = 'preferences-store-test';
 

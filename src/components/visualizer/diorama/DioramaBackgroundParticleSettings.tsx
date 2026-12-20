@@ -12,8 +12,8 @@ import { DioramaFoldRow } from './DioramaFoldRow';
 
 // src/components/visualizer/diorama/DioramaBackgroundParticleSettings.tsx
 // Collapsible rows for the background dust layer: its switch, and folded under it its density. The dust
-// sits in a shell around the flight axis, so its density has two INDEPENDENT axes: 圆周 (motes around each
-// ring) and 径向 (layers across the shell's thickness, inner->outer). Motes-per-line = the product.
+// sits in a shell around the flight axis, so its density has two INDEPENDENT axes: 圓周 (motes around each
+// ring) and 徑向 (layers across the shell's thickness, inner->outer). Motes-per-line = the product.
 interface DioramaBackgroundParticleSettingsProps {
     label: string;
     enabled: boolean;

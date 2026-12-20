@@ -1,9 +1,9 @@
 /* src/library/suites/bravais/bravaisAbout.css
- * 完整信息条里「关于」这一节（BravaisSeamAbout）：歌手页的「关于艺术家」与集合页的描述共用。像书勒口上的作者简介——
- * 不加小节标题，层次靠内容：署名一组（头像 + 名字），正文舒展（行高 1.7、比副文稍深），附注最轻。颜色只用缝的主题变量
- * （currentColor、--bravais-seam-ink-soft），跟着明暗主题与透光档的纸条材质走。
- * 纵向空间不够时这一节整体可以让位（min-height: 0），让的是正文（.bravais-seam-blurb 的 flex-shrink，至少一行），
- * 署名与附注不缩。正文是个按钮：规则要带上 .bravais-seam 才压得住 bravais.css 里统一的按钮字体。 */
+ * 完整資訊條裡「關於」這一節（BravaisSeamAbout）：歌手頁的「關於藝術家」與集合頁的描述共用。像書勒口上的作者簡介——
+ * 不加小節標題，層次靠內容：署名一組（頭像 + 名字），正文舒展（行高 1.7、比副文稍深），附註最輕。顏色只用縫的主題變數
+ * （currentColor、--bravais-seam-ink-soft），跟著明暗主題與透光檔的紙條材質走。
+ * 縱向空間不夠時這一節整體可以讓位（min-height: 0），讓的是正文（.bravais-seam-blurb 的 flex-shrink，至少一行），
+ * 署名與附註不縮。正文是個按鈕：規則要帶上 .bravais-seam 才壓得住 bravais.css 裡統一的按鈕字型。 */
 
 .bravais-seam-about {
     display: flex;
@@ -33,5 +33,5 @@
     opacity: 0.85;
 }
 
-/* fb10：集合页的收藏星标挪进了按钮行，描述下面空出一行（36px + 间距，约两行正文），描述收起时多显示两行。 */
+/* fb10：集合頁的收藏星標挪進了按鈕行，描述下面空出一行（36px + 間距，約兩行正文），描述收起時多顯示兩行。 */
 .bravais-seam-about[data-bravais-seam-about='collection'] { --bravais-blurb-lines: 6; }

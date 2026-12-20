@@ -2,12 +2,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/shared/customSelect.test.ts
-// CustomSelect 为 Folium 表单（#485）加的行为：捕获阶段的外部点击（命令面板根节点会拦 mousedown）、
-// 焦点移走即收起、Escape 只关菜单不惊动外层、↑↓/Enter 选择、键盘高亮跟随滚动（普通与虚拟化两个分支）、
-// compact 尺寸与调用方接管的触发按钮外观、ariaLabelledBy 让触发按钮的名字带上当前值、i18n 占位文字。
-// 审查后补的：高亮按值记（onOpen 懒加载选项、菜单开着选项变了，Enter 不会选到换进来的别的项）、
-// Enter 落在当前值上只收起不报告、键盘打开时把当前项滚进视野、select-only combobox 的
-// aria-controls / aria-activedescendant（读屏能听到 ↑↓ 移到了哪一项）。
+// CustomSelect 為 Folium 表單（#485）加的行為：捕獲階段的外部點選（命令面板根節點會攔 mousedown）、
+// 焦點移走即收起、Escape 只關選單不驚動外層、↑↓/Enter 選擇、鍵盤高亮跟隨滾動（普通與虛擬化兩個分支）、
+// compact 尺寸與呼叫方接管的觸發按鈕外觀、ariaLabelledBy 讓觸發按鈕的名字帶上當前值、i18n 佔位文字。
+// 審查後補的：高亮按值記（onOpen 懶載入選項、選單開著選項變了，Enter 不會選到換進來的別的項）、
+// Enter 落在當前值上只收起不報告、鍵盤開啟時把當前項滾進視野、select-only combobox 的
+// aria-controls / aria-activedescendant（讀屏能聽到 ↑↓ 移到了哪一項）。
 
 vi.mock('react-i18next', async importOriginal => ({
     ...(await importOriginal<typeof import('react-i18next')>()),
@@ -31,7 +31,7 @@ const OPTIONS = [
 let root: Root | null = null;
 const windowListeners: Array<(event: KeyboardEvent) => void> = [];
 
-/** jsdom 不实现元素滚动；用例按需装上替身，结束后还原。 */
+/** jsdom 不實現元素滾動；用例按需裝上替身，結束後還原。 */
 const scrollStubs: Array<() => void> = [];
 
 afterEach(() => {
@@ -55,7 +55,7 @@ const stubElementMethod = (name: 'scrollTo' | 'scrollIntoView', impl: (this: HTM
 
 type SelectProps = React.ComponentProps<typeof CustomSelect>;
 
-/** 挂一个 CustomSelect；外层像命令面板那样在 mousedown 上 stopPropagation，旁边放一个可点的兄弟元素。 */
+/** 掛一個 CustomSelect；外層像命令面板那樣在 mousedown 上 stopPropagation，旁邊放一個可點的兄弟元素。 */
 const renderSelect = (props: Partial<SelectProps> = {}) => {
     const onChange = vi.fn();
     const host = document.createElement('div');
@@ -84,7 +84,7 @@ const renderSelect = (props: Partial<SelectProps> = {}) => {
     return { host, trigger, options, onChange, render };
 };
 
-/** 外层（命令面板、设置弹窗）在 window 冒泡阶段听按键，这里用一个间谍顶替。 */
+/** 外層（命令面板、設定彈窗）在 window 冒泡階段聽按鍵，這裡用一個間諜頂替。 */
 const listenLikeOuterLayer = () => {
     const spy = vi.fn();
     const listener = (event: KeyboardEvent) => spy(event.key);
@@ -97,19 +97,19 @@ const press = (target: Element, key: string) => act(() => {
     target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 });
 
-/** 真实的指针点击：detail 至少为 1。jsdom 的 element.click() 的 detail 是 0，和空格激活按钮一样。 */
+/** 真實的指標點選：detail 至少為 1。jsdom 的 element.click() 的 detail 是 0，和空格啟用按鈕一樣。 */
 const mouseClick = (target: Element) => act(() => {
     target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
 });
 
-/** 等一帧：虚拟化列表刚挂上时，滚动可能要等 react-window 把容器元素登记好。 */
+/** 等一幀：虛擬化列表剛掛上時，滾動可能要等 react-window 把容器元素登記好。 */
 const nextFrame = () => act(async () => {
     await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
 });
 
 const activeRows = () => Array.from(document.querySelectorAll<HTMLElement>('[data-active="true"]'));
 
-/** 播放设置的音频输出：设备还没枚举时只有「默认」和补在末尾的已存设备；Chromium 枚举出来 default、communications 排在最前。 */
+/** 播放設定的音訊輸出：裝置還沒列舉時只有「預設」和補在末尾的已存裝置；Chromium 枚舉出來 default、communications 排在最前。 */
 const SAVED_DEVICE_ONLY: CustomSelectOption[] = [
     { value: '', label: 'Default' },
     { value: 'abc', label: 'USB DAC' },
@@ -159,7 +159,7 @@ describe('CustomSelect', () => {
         act(() => trigger.click());
         expect(trigger.getAttribute('aria-expanded')).toBe('true');
 
-        // 菜单自己身上的按下不算外部。
+        // 選單自己身上的按下不算外部。
         act(() => {
             document.querySelector('[role="listbox"]')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
         });
@@ -205,7 +205,7 @@ describe('CustomSelect', () => {
 
         press(trigger, 'ArrowDown');
         expect(trigger.getAttribute('aria-expanded')).toBe('true');
-        // 打开时高亮当前选中项。
+        // 開啟時高亮當前選中項。
         expect(options()[1].getAttribute('data-active')).toBe('true');
 
         press(trigger, 'ArrowDown');
@@ -238,7 +238,7 @@ describe('CustomSelect', () => {
         const scrollIntoView = stubElementMethod('scrollIntoView', () => {});
         const { trigger, options } = renderSelect();
         trigger.focus();
-        // 用键盘打开：当前项（第 2 项）滚进视野。
+        // 用鍵盤開啟：當前項（第 2 項）滾進視野。
         press(trigger, 'ArrowDown');
         expect(scrollIntoView).toHaveBeenCalledTimes(1);
         expect(scrollIntoView.mock.contexts[0]).toBe(options()[1]);
@@ -252,7 +252,7 @@ describe('CustomSelect', () => {
         expect(options()[0].getAttribute('data-active')).toBe('true');
         expect(scrollIntoView).toHaveBeenCalledTimes(2);
 
-        // 鼠标打开不滚（同改动前）；空格激活按钮补发的 click（detail 0）算键盘打开。
+        // 滑鼠開啟不滾（同改動前）；空格啟用按鈕補發的 click（detail 0）算鍵盤開啟。
         press(trigger, 'Escape');
         mouseClick(trigger);
         expect(trigger.getAttribute('aria-expanded')).toBe('true');
@@ -275,13 +275,13 @@ describe('CustomSelect', () => {
 
         press(trigger, 'ArrowDown');
         await nextFrame();
-        // 第 60 行底边贴到视口底边（行高 40 + 间距 2，列表高 228），渲染出来并且高亮。
+        // 第 60 行底邊貼到視口底邊（行高 40 + 間距 2，列表高 228），渲染出來並且高亮。
         expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ top: 61 * 42 - 228 }));
         expect(row(60)?.getAttribute('data-active')).toBe('true');
         expect(activeRows()).toHaveLength(1);
         expect(trigger.getAttribute('aria-activedescendant')).toBe(row(60)!.id);
 
-        // 下一格是 61，而不是从看不见的 60 跳过去。
+        // 下一格是 61，而不是從看不見的 60 跳過去。
         press(trigger, 'ArrowDown');
         expect(row(61)?.getAttribute('data-active')).toBe('true');
         press(trigger, 'ArrowUp');
@@ -296,7 +296,7 @@ describe('CustomSelect', () => {
     });
 
     it('walks a long (virtualized) list by keyboard: the highlight row is scrolled in and rendered active', () => {
-        // react-window 的 scrollToRow 落到容器的 scrollTo；替身照真浏览器那样改 scrollTop 并发 scroll。
+        // react-window 的 scrollToRow 落到容器的 scrollTo；替身照真瀏覽器那樣改 scrollTop 併發 scroll。
         const scrollTo = stubElementMethod('scrollTo', function (options) {
             this.scrollTop = (options as ScrollToOptions).top ?? this.scrollTop;
             this.dispatchEvent(new Event('scroll'));
@@ -309,17 +309,17 @@ describe('CustomSelect', () => {
 
         press(trigger, 'ArrowDown');
         expect(trigger.getAttribute('aria-expanded')).toBe('true');
-        // 虚拟化分支：起初只渲染视口加 overscan 的几行，第 12 行还不在 DOM 里。
+        // 虛擬化分支：起初只渲染視口加 overscan 的幾行，第 12 行還不在 DOM 裡。
         expect(row(0)?.getAttribute('data-active')).toBe('true');
         expect(row(12)).toBeNull();
 
         for (let step = 0; step < 12; step += 1) press(trigger, 'ArrowDown');
-        // 菜单 maxHeight 240 减内边距 12 = 列表高 228；行高 40 + 间距 2。第 12 行底边贴到视口底边。
+        // 選單 maxHeight 240 減內邊距 12 = 列表高 228；行高 40 + 間距 2。第 12 行底邊貼到視口底邊。
         expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ top: 13 * 42 - 228 }));
         expect(row(12)?.getAttribute('data-active')).toBe('true');
         expect(document.querySelectorAll('[data-active="true"]')).toHaveLength(1);
 
-        // 指针高亮不滚动。
+        // 指標高亮不滾動。
         const scrollCalls = scrollTo.mock.calls.length;
         act(() => { row(10)!.dispatchEvent(new MouseEvent('mousemove', { bubbles: true })); });
         expect(row(10)?.getAttribute('data-active')).toBe('true');
@@ -343,12 +343,12 @@ describe('CustomSelect', () => {
         expect(activeRows().map(row => row.textContent)).toEqual(['USB DAC']);
         expect(trigger.getAttribute('aria-activedescendant')).toBe(options()[4].id);
 
-        // 高亮没动过：这是「Enter 打开、Enter 关闭」，不会把输出切到第二行换进来的 default。
+        // 高亮沒動過：這是「Enter 開啟、Enter 關閉」，不會把輸出切到第二行換進來的 default。
         press(trigger, 'Enter');
         expect(onChange).not.toHaveBeenCalled();
         expect(trigger.getAttribute('aria-expanded')).toBe('false');
 
-        // ↑ 从当前设备往上走。
+        // ↑ 從當前裝置往上走。
         press(trigger, 'ArrowDown');
         press(trigger, 'ArrowUp');
         expect(activeRows().map(row => row.textContent)).toEqual(['Speakers']);
@@ -366,7 +366,7 @@ describe('CustomSelect', () => {
                 value: 'abc',
                 options: devices ?? SAVED_DEVICE_ONLY,
                 ariaLabel: 'Output',
-                // 同 PlaybackSettingsSubview 的 ensureAudioOutputDevicesLoaded：打开时才去枚举。
+                // 同 PlaybackSettingsSubview 的 ensureAudioOutputDevicesLoaded：開啟時才去列舉。
                 onOpen: () => { void enumerated.then(() => setDevices(ENUMERATED_DEVICES)); },
                 onChange,
             });
@@ -398,14 +398,14 @@ describe('CustomSelect', () => {
         const { trigger, options, onChange } = renderSelect();
         trigger.focus();
 
-        // 改动前的「Enter 打开、Enter 关闭」：不调用 onChange，外层也收不到。
+        // 改動前的「Enter 開啟、Enter 關閉」：不呼叫 onChange，外層也收不到。
         press(trigger, 'Enter');
         expect(trigger.getAttribute('aria-expanded')).toBe('true');
         press(trigger, 'Enter');
         expect(trigger.getAttribute('aria-expanded')).toBe('false');
         expect(document.activeElement).toBe(trigger);
 
-        // 走开再走回当前项也一样。
+        // 走開再走回當前項也一樣。
         press(trigger, 'ArrowDown');
         press(trigger, 'ArrowDown');
         press(trigger, 'ArrowUp');
@@ -414,7 +414,7 @@ describe('CustomSelect', () => {
         expect(onChange).not.toHaveBeenCalled();
         expect(outer).not.toHaveBeenCalled();
 
-        // 鼠标点当前项照旧报告（改动前就是这样；FoliumSelectField 靠它把陈旧的存储值写成显示值）。
+        // 滑鼠點當前項照舊報告（改動前就是這樣；FoliumSelectField 靠它把陳舊的儲存值寫成顯示值）。
         mouseClick(trigger);
         act(() => options()[1].click());
         expect(onChange).toHaveBeenCalledWith('hevc');
@@ -437,7 +437,7 @@ describe('CustomSelect', () => {
         expect(new Set(ids).size).toBe(ids.length);
         expect(trigger.getAttribute('aria-activedescendant')).toBe(ids[1]);
 
-        // 焦点不离开触发按钮，靠 aria-activedescendant 告诉读屏移到了哪一项；指针高亮也一样。
+        // 焦點不離開觸發按鈕，靠 aria-activedescendant 告訴讀屏移到了哪一項；指標高亮也一樣。
         press(trigger, 'ArrowDown');
         expect(document.activeElement).toBe(trigger);
         expect(trigger.getAttribute('aria-activedescendant')).toBe(ids[2]);
@@ -461,7 +461,7 @@ describe('CustomSelect', () => {
         await nextFrame();
 
         const listbox = document.querySelector('[role="listbox"]')!;
-        // react-window 的容器默认 role=list，夹在中间会让 option 脱离 listbox。
+        // react-window 的容器預設 role=list，夾在中間會讓 option 脫離 listbox。
         expect(listbox.querySelector('[role="list"]')).toBeNull();
         const first = listbox.querySelector<HTMLElement>('[data-option-index="0"]')!;
         expect(first.getAttribute('role')).toBe('option');
@@ -495,7 +495,7 @@ describe('CustomSelect', () => {
         root = null;
         document.body.replaceChildren();
 
-        // 没有 ariaLabel 时列表也由同一组 id 命名。
+        // 沒有 ariaLabel 時列表也由同一組 id 命名。
         const unnamedMenu = renderSelect({ ariaLabel: undefined, ariaLabelledBy: 'field-label' });
         act(() => unnamedMenu.trigger.click());
         const listbox = document.querySelector('[role="listbox"]')!;
@@ -505,7 +505,7 @@ describe('CustomSelect', () => {
         root = null;
         document.body.replaceChildren();
 
-        // 不传 ariaLabelledBy：标记与原来一致，按钮只有 aria-label，显示值的 span 不带 id。
+        // 不傳 ariaLabelledBy：標記與原來一致，按鈕只有 aria-label，顯示值的 span 不帶 id。
         const plain = renderSelect();
         expect(plain.trigger.getAttribute('aria-label')).toBe('Codec');
         expect(plain.trigger.hasAttribute('aria-labelledby')).toBe(false);

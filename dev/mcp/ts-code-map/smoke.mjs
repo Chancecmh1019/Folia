@@ -3,7 +3,7 @@ import { runMain } from './mcpClient.mjs';
 // dev/mcp/ts-code-map/smoke.mjs
 
 /**
- * 跑一遍协议握手和全部工具，打印每个工具的耗时和输出体积。
+ * 跑一遍協議握手和全部工具，列印每個工具的耗時和輸出體積。
  * 用法：node dev/mcp/ts-code-map/smoke.mjs
  */
 

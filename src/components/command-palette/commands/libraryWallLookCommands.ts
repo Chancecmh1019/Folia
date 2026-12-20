@@ -9,27 +9,27 @@ import {
 } from '../surfaces/libraryWallLookSurface';
 
 // src/components/command-palette/commands/libraryWallLookCommands.ts
-// bravais 独有设置的命令（settings 组）：透光档位 picker、每块窗数 picker、首页只用有限墙开关、集合叠页边开关、集合页倾斜开关、信息条方向 picker（自动 / 自动（反向）/
-// 竖向 / 横向）、信息条始终透明开关、信息条样式 picker、墙后画面的歌词 / 模糊开关，以及跳到界面设置「Bravais 墙面」分组的锚点命令（settings-bravais）。
-// 可用性与设置分区（LibraryWallLookSettings）同一个谓词：生效 suite 是 bravais（isBravaisLibraryActive，经 context 透出，
-// 这里不 import registry）；窗数命令另要求当前档位是部分透明——别的档位没有「窗数」可调，设置分区里也不显示那一行；
-// 信息条样式 picker 另要求信息条不是「始终透明」——透明开着时预设不生效，设置分区里那一组也是禁用的。
-// 没有执行键：picker 要进 picker 选值；几个开关与锚点命令也不给（没有现成的前缀空间，打开面板搜得到即可）。
-// B6 起透光另由 bravais 的 manifest 声明成外观动作（suite-chrome），那是另一组命令 id。
+// bravais 獨有設定的命令（settings 組）：透光檔位 picker、每塊窗數 picker、首頁只用有限牆開關、集合疊頁邊開關、集合頁傾斜開關、資訊條方向 picker（自動 / 自動（反向）/
+// 豎向 / 橫向）、資訊條始終透明開關、資訊條樣式 picker、牆後畫面的歌詞 / 模糊開關，以及跳到介面設定「Bravais 牆面」分組的錨點命令（settings-bravais）。
+// 可用性與設定分割槽（LibraryWallLookSettings）同一個謂詞：生效 suite 是 bravais（isBravaisLibraryActive，經 context 透出，
+// 這裡不 import registry）；窗數命令另要求當前檔位是部分透明——別的檔位沒有「窗數」可調，設定分割槽裡也不顯示那一行；
+// 資訊條樣式 picker 另要求資訊條不是「始終透明」——透明開著時預設不生效，設定分割槽裡那一組也是停用的。
+// 沒有執行鍵：picker 要進 picker 選值；幾個開關與錨點命令也不給（沒有現成的字首空間，打開面板搜得到即可）。
+// B6 起透光另由 bravais 的 manifest 宣告成外觀動作（suite-chrome），那是另一組命令 id。
 
-/** 档位命令的可用性：生效 suite 是 bravais。无 context（契约测试、全部命令列表）时视为可用。 */
+/** 檔位命令的可用性：生效 suite 是 bravais。無 context（契約測試、全部命令列表）時視為可用。 */
 export const isLibraryWallLookCommandAvailable = (context?: CommandPaletteContext): boolean => (
     context ? context.settings.isLibraryWallLookAvailable() : true
 );
 
-/** 信息条样式 picker 的可用性：bravais 生效，且信息条不是「始终透明」（与设置分区禁用那一组同一个条件）。 */
+/** 資訊條樣式 picker 的可用性：bravais 生效，且資訊條不是「始終透明」（與設定分割槽停用那一組同一個條件）。 */
 export const isLibraryWallSeamStyleCommandAvailable = (context?: CommandPaletteContext): boolean => (
     context
         ? context.settings.isLibraryWallLookAvailable() && !context.settings.libraryWallSeamClear()
         : true
 );
 
-/** 窗数命令的可用性：bravais 生效，且档位是部分透明。 */
+/** 窗數命令的可用性：bravais 生效，且檔位是部分透明。 */
 export const isLibraryWallWindowsCommandAvailable = (context?: CommandPaletteContext): boolean => (
     context
         ? context.settings.isLibraryWallLookAvailable() && context.settings.libraryWallLook() === 'partial'
@@ -42,7 +42,7 @@ export const libraryWallLookCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Pick wall transparency',
         description: 'Choose how much of the visualizer shows through the library wall',
-        keywords: ['transparency', 'see through', 'wall look', 'bravais', '透光', '透明', '实色', '部分透明', '全透明'],
+        keywords: ['transparency', 'see through', 'wall look', 'bravais', '透光', '透明', '實色', '部分透明', '全透明'],
         icon: Blinds,
         isAvailable: isLibraryWallLookCommandAvailable,
         requiresInput: true,
@@ -55,7 +55,7 @@ export const libraryWallLookCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Pick windows per block',
         description: 'Choose how many tiles in each wall block are windows',
-        keywords: ['window count', 'wall windows', 'transparency level', 'bravais', '窗数', '透光比例', '窗口数量'],
+        keywords: ['window count', 'wall windows', 'transparency level', 'bravais', '窗數', '透光比例', '視窗數量'],
         icon: Grid2x2,
         isAvailable: isLibraryWallWindowsCommandAvailable,
         requiresInput: true,
@@ -68,7 +68,7 @@ export const libraryWallLookCommands: CommandPaletteCommand[] = [
         'settings',
         'Finite home wall',
         'Lay the home wall out once without repeating, so dragging stops at its edges',
-        ['finite wall', 'no repeat', 'no loop', 'home wall', 'bravais', '有限墙', '不重复', '不循环', '首页墙'],
+        ['finite wall', 'no repeat', 'no loop', 'home wall', 'bravais', '有限牆', '不重複', '不迴圈', '首頁牆'],
         context => context.settings.toggleLibraryWallHomeFinite(),
         { icon: Frame, isAvailable: isLibraryWallLookCommandAvailable },
     ),
@@ -77,7 +77,7 @@ export const libraryWallLookCommands: CommandPaletteCommand[] = [
         'settings',
         'Collection stack edges',
         'Show or hide the page edges on album, playlist and folder tiles',
-        ['stack edges', 'page edges', 'collection tiles', 'bravais', '叠页边', '集合磁贴', '页边'],
+        ['stack edges', 'page edges', 'collection tiles', 'bravais', '疊頁邊', '集合磁貼', '頁邊'],
         context => context.settings.toggleLibraryWallStackEdges(),
         { icon: GalleryVerticalEnd, isAvailable: isLibraryWallLookCommandAvailable },
     ),
@@ -86,7 +86,7 @@ export const libraryWallLookCommands: CommandPaletteCommand[] = [
         'settings',
         'Collection tilt',
         'Tilt or straighten the wall on playlist, album and artist pages',
-        ['tilt', 'lean', 'rotate', 'collection page', 'bravais', '倾斜', '集合页', '歪'],
+        ['tilt', 'lean', 'rotate', 'collection page', 'bravais', '傾斜', '集合頁', '歪'],
         context => context.settings.toggleLibraryWallCollectionTilt(),
         { icon: CornerUpRight, isAvailable: isLibraryWallLookCommandAvailable },
     ),
@@ -95,7 +95,7 @@ export const libraryWallLookCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Pick info strip direction',
         description: 'Open the info strip as a column, a row across the wall, or by the screen shape',
-        keywords: ['strip direction', 'horizontal strip', 'vertical strip', 'portrait', 'reversed', 'bravais', '信息条方向', '横向', '竖向', '自动', '反向', '横条'],
+        keywords: ['strip direction', 'horizontal strip', 'vertical strip', 'portrait', 'reversed', 'bravais', '資訊條方向', '橫向', '豎向', '自動', '反向', '橫條'],
         icon: Rows3,
         isAvailable: isLibraryWallLookCommandAvailable,
         requiresInput: true,
@@ -108,7 +108,7 @@ export const libraryWallLookCommands: CommandPaletteCommand[] = [
         'settings',
         'See-through info strip',
         'Let the info strip show the visualizer behind the wall',
-        ['translucent strip', 'transparent seam', 'clear strip', 'bravais', '信息条透明', '透明信息条', '缝透明'],
+        ['translucent strip', 'transparent seam', 'clear strip', 'bravais', '資訊條透明', '透明資訊條', '縫透明'],
         context => context.settings.toggleLibraryWallSeamClear(),
         { icon: SquareDashed, isAvailable: isLibraryWallLookCommandAvailable },
     ),
@@ -117,7 +117,7 @@ export const libraryWallLookCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Pick info strip style',
         description: 'Choose the look of the solid info strip',
-        keywords: ['info strip style', 'seam style', 'print', 'pattern', 'bravais', '信息条样式', '纸色', '印刷', '图案', '格纹'],
+        keywords: ['info strip style', 'seam style', 'print', 'pattern', 'bravais', '資訊條樣式', '紙色', '印刷', '圖案', '格紋'],
         icon: Palette,
         isAvailable: isLibraryWallSeamStyleCommandAvailable,
         requiresInput: true,
@@ -130,7 +130,7 @@ export const libraryWallLookCommands: CommandPaletteCommand[] = [
         'settings',
         'Lyrics behind the wall',
         'Draw lyrics in the visualizer that shows through the wall',
-        ['backdrop lyrics', 'lyrics behind wall', 'bravais', '墙后歌词', '背景歌词', '透出歌词'],
+        ['backdrop lyrics', 'lyrics behind wall', 'bravais', '牆後歌詞', '背景歌詞', '透出歌詞'],
         context => context.settings.toggleLibraryWallBackdropLyrics(),
         { icon: Captions, isAvailable: isLibraryWallLookCommandAvailable },
     ),
@@ -139,7 +139,7 @@ export const libraryWallLookCommands: CommandPaletteCommand[] = [
         'settings',
         'Blur behind the wall',
         'Blur the visualizer that shows through the wall',
-        ['backdrop blur', 'blur behind wall', 'bravais', '墙后模糊', '背景模糊', '透出模糊'],
+        ['backdrop blur', 'blur behind wall', 'bravais', '牆後模糊', '背景模糊', '透出模糊'],
         context => context.settings.toggleLibraryWallBackdropBlur(),
         { icon: Droplets, isAvailable: isLibraryWallLookCommandAvailable },
     ),
@@ -147,7 +147,7 @@ export const libraryWallLookCommands: CommandPaletteCommand[] = [
         'settings-bravais',
         'Bravais wall settings',
         'Jump to the settings that only apply to the Bravais wall',
-        ['bravais settings', 'wall settings', 'bravais', 'Bravais 墙面', '墙面分组'],
+        ['bravais settings', 'wall settings', 'bravais', 'Bravais 牆面', '牆面分組'],
         'bravaisSettings',
         { isAvailable: isLibraryWallLookCommandAvailable },
     ),

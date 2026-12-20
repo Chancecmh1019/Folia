@@ -14,7 +14,7 @@ export const useHomeModel = (deps: HomeModelDeps): HomeViewModel => {
     const currentSong = usePlaybackStore(state => state.currentSong);
     const activePlaybackContext = usePlaybackStore(state => state.activePlaybackContext);
     const navidromeEnabled = useLibraryStore(state => state.navidromeEnabled);
-    // fb3：应用的 togglePlay 随播放状态换身份；不稳定化的话每次暂停 / 继续都会重建整个首页模型（与下游所有 surface 的 props）。
+    // fb3：應用的 togglePlay 隨播放狀態換身份；不穩定化的話每次暫停 / 繼續都會重建整個首頁模型（與下游所有 surface 的 props）。
     const { togglePlayback } = useStableCallbacks({ togglePlayback: deps.togglePlayback });
 
     return useMemo(() => buildHomeModel({

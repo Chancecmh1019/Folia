@@ -4,21 +4,21 @@ import { hifiMediaShim } from './hifiMediaShim';
 import { hifiPlaybackClock, isCurrentHifiTrackKey } from './hifiTrackStore';
 
 // src/services/hifi/hifiTrackDriver.ts
-// 主进程推来的引擎状态和时钟 → 播放时钟和 shim。只认当前曲目的推送，别的 trackKey（被顶替的、预载的）一律不理。
+// 主程序推來的引擎狀態和時鐘 → 播放時鐘和 shim。只認當前曲目的推送，別的 trackKey（被頂替的、預載的）一律不理。
 
 const isValidDuration = (durationSec: number | null): durationSec is number => (
     typeof durationSec === 'number' && Number.isFinite(durationSec) && durationSec > 0
 );
 
-/** 只换时钟的时长：基准位置和起算时刻原样保留，外推的上限也就不会被一次状态推送续上。 */
+/** 只換時鐘的時長：基準位置和起算時刻原樣保留，外推的上限也就不會被一次狀態推送續上。 */
 const syncClockDuration = (durationSec: number) => {
     if (hifiPlaybackClock.state().durationSec === durationSec) return;
     hifiPlaybackClock.setDuration(durationSec);
 };
 
 /**
- * 推送从主进程读到位置到这里处理掉过了多久（毫秒）。两边用同一个墙钟；主进程忙或渲染进程卡一下，这段能有几百毫秒，
- * 播放中按它把位置补到现在，不补就等于把画面往回拉这么多。负数（时钟被调过）当 0，太大的不补满，跟外推同一个上限。
+ * 推送從主程序讀到位置到這裡處理掉過了多久（毫秒）。兩邊用同一個牆鍾；主程序忙或渲染程序卡一下，這段能有幾百毫秒，
+ * 播放中按它把位置補到現在，不補就等於把畫面往回拉這麼多。負數（時鐘被調過）當 0，太大的不補滿，跟外推同一個上限。
  */
 const clockUpdateAgeSec = (update: HifiClockUpdate, nowWallMs: number) => {
     if (typeof update.sampledAtMs !== 'number' || !Number.isFinite(update.sampledAtMs)) return 0;
@@ -26,8 +26,8 @@ const clockUpdateAgeSec = (update: HifiClockUpdate, nowWallMs: number) => {
 };
 
 /**
- * 当前曲目的引擎状态 → 时长、shim 的播放 / 暂停 / 结束。只在状态翻转时派发，传输控制乐观改过的不会再派发一遍。
- * 播放 / 暂停看状态不看时钟：时钟的 paused 还包括缓冲和跳转中，<audio> 那时的 paused 并不变。
+ * 當前曲目的引擎狀態 → 時長、shim 的播放 / 暫停 / 結束。只在狀態翻轉時派發，傳輸控制樂觀改過的不會再派發一遍。
+ * 播放 / 暫停看狀態不看時鐘：時鐘的 paused 還包括緩衝和跳轉中，<audio> 那時的 paused 並不變。
  */
 export const applyHifiEngineState = (state: HifiEngineState) => {
     if (!isCurrentHifiTrackKey(state.trackKey)) return;
@@ -49,14 +49,14 @@ export const applyHifiEngineState = (state: HifiEngineState) => {
     if (state.paused && !hifiMediaShim.paused) hifiMediaShim.markPaused();
 };
 
-/** 当前曲目的时钟推送 → 外推时钟（补上推送路上耽搁的时间，晚到的 tick 不往回拉）；跳转（含单曲循环绕回开头）补一次 seeked。 */
+/** 當前曲目的時鐘推送 → 外推時鐘（補上推送路上耽擱的時間，晚到的 tick 不往回拉）；跳轉（含單曲迴圈繞回開頭）補一次 seeked。 */
 export const applyHifiClock = (update: HifiClockUpdate, nowWallMs = Date.now()) => {
     if (!isCurrentHifiTrackKey(update.trackKey)) return;
     const ageSec = update.paused ? 0 : clockUpdateAgeSec(update, nowWallMs);
     hifiPlaybackClock.sync({
         positionSec: update.positionSec + ageSec,
         paused: update.paused,
-        // 只有例行 tick 不许往回拉：跳转、暂停、恢复、载入报的位置就是要显示的位置。
+        // 只有例行 tick 不許往回拉：跳轉、暫停、恢復、載入報的位置就是要顯示的位置。
         holdBackward: update.reason === 'tick',
     });
     if (update.reason === 'seek') hifiMediaShim.markSeeked();

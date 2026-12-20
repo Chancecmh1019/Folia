@@ -9,28 +9,28 @@ import { rowStatus, type RowStatus } from '../platformRows';
 import { filterRows } from './loginView';
 
 // src/components/login/window/PlatformColumn.tsx
-// 登录窗口里平台的那一列：每个平台一行（记号、名字和它下面的登录状态、已登录的头像），各行平分列的高，
-// 选中的行左边有一道平台的颜色。一块高亮跟着指针和方向键在行
-// 之间滑。点一行或者在高亮的行上按回车才是选中；方向键只移动高亮，不开始登录。够不着的平台是灰的，
-// 不能选，悬停时说原因。从 12 个平台起上面有搜索框。窗口窄的时候它横在窗口上面，成一排。
-// 桌面版在列的最下面有「安装音源模组」（Folium 2.0 方案 §5.1），一个音源都没有时空状态也指向它。
+// 登入窗口裡平臺的那一列：每個平臺一行（記號、名字和它下面的登入狀態、已登入的頭像），各行平分列的高，
+// 選中的行左邊有一道平臺的顏色。一塊高亮跟著指標和方向鍵在行
+// 之間滑。點一行或者在高亮的行上按回車才是選中；方向鍵只移動高亮，不開始登入。夠不著的平臺是灰的，
+// 不能選，懸停時說原因。從 12 個平臺起上面有搜尋框。視窗窄的時候它橫在視窗上面，成一排。
+// 桌面版在列的最下面有「安裝音源模組」（Folium 2.0 方案 §5.1），一個音源都沒有時空狀態也指向它。
 
-/** 从这么多个平台起有搜索框。 */
+/** 從這麼多個平臺起有搜尋框。 */
 const SEARCH_FROM = 12;
 
 /**
- * 竖着的那一列里一行的高：平台们平分列的高，每行在 46 到 68 之间。平台少时行到 68 就不再长，下面留空；
- * 多到挤不下 46 就滚。
+ * 豎著的那一列裡一行的高：平臺們平分列的高，每行在 46 到 68 之間。平臺少時行到 68 就不再長，下面留空；
+ * 多到擠不下 46 就滾。
  */
 const ROW_SIZE = 'min-h-[46px] max-h-[68px] flex-[1_1_0]';
 
 type Box = { x: number; y: number; w: number; h: number };
 
 /**
- * 一行在列表内容里的位置和大小，带小数。不用 offset*：它们取整，各行平分列高时最后一行取整后的底边
- * 可能比列表多 1px，高亮块就把列表撑出滚动条；滚动条让行变窄、溢出消失，再量又变回去，
- * 来回不停到 React 报更新层数超限（#913）。getBoundingClientRect 带着祖先的缩放（窗口打开时的动画），
- * 所以用行的布局高度把缩放除掉。行没排版（display: none、jsdom）时布局高度是 auto，就不除。
+ * 一行在列表內容裡的位置和大小，帶小數。不用 offset*：它們取整，各行平分列高時最後一行取整後的底邊
+ * 可能比列表多 1px，高亮塊就把列表撐出捲軸；捲軸讓行變窄、溢位消失，再量又變回去，
+ * 來回不停到 React 報更新層數超限（#913）。getBoundingClientRect 帶著祖先的縮放（視窗開啟時的動畫），
+ * 所以用行的佈局高度把縮放除掉。行沒排版（display: none、jsdom）時佈局高度是 auto，就不除。
  */
 const measureRow = (list: HTMLElement, row: HTMLElement): Box => {
     const listRect = list.getBoundingClientRect();
@@ -45,12 +45,12 @@ const measureRow = (list: HTMLElement, row: HTMLElement): Box => {
     };
 };
 
-/** 量出来的数差不到 0.01px 算没变：除掉缩放的那一下有浮点误差。 */
+/** 量出來的數差不到 0.01px 算沒變：除掉縮放的那一下有浮點誤差。 */
 const sameBox = (a: Box | null, b: Box | null): boolean => (
     a === b || (a !== null && b !== null && [a.x - b.x, a.y - b.y, a.w - b.w, a.h - b.h].every(d => Math.abs(d) < 0.01))
 );
 
-/** 竖着的一行名字下面那一句：登录着的是谁，或者这个平台此刻的状态。 */
+/** 豎著的一行名字下面那一句：登入著的是誰，或者這個平臺此刻的狀態。 */
 const RowNote: React.FC<{ row: ProviderAccountSummary; status: RowStatus }> = ({ row, status }) => {
     const { t } = useTranslation();
     if (status === 'signed-in') {
@@ -70,13 +70,13 @@ const RowNote: React.FC<{ row: ProviderAccountSummary; status: RowStatus }> = ({
 };
 
 type PlatformColumnProps = {
-    /** 排好顺序的平台。 */
+    /** 排好順序的平臺。 */
     rows: ProviderAccountSummary[];
     chosenId: OnlineProviderId | null;
     onChoose: (provider: ProviderAccountSummary) => void;
-    /** 'row'：横着一排，左右滚。 */
+    /** 'row'：橫著一排，左右滾。 */
     lie: 'column' | 'row';
-    /** 「安装音源模组」；没有（网页版）就不画。 */
+    /** 「安裝音源模組」；沒有（網頁版）就不畫。 */
     onInstallSourceMod?: () => void;
 };
 
@@ -84,18 +84,18 @@ export const PlatformColumn: React.FC<PlatformColumnProps> = ({ rows, chosenId, 
     const { t } = useTranslation();
     const [query, setQuery] = useState('');
     const shown = rows.length >= SEARCH_FROM ? filterRows(rows, query, row => providerDisplayName(t, row)) : rows;
-    // 高亮在哪一行：指针或方向键指着的；都没有指着就是选中的那一行。
+    // 高亮在哪一行：指標或方向鍵指著的；都沒有指著就是選中的那一行。
     const [pointed, setPointed] = useState<OnlineProviderId | null>(null);
     const lit = shown.find(row => row.providerId === pointed) ?? shown.find(row => row.providerId === chosenId) ?? null;
     const listRef = useRef<HTMLDivElement>(null);
     const [box, setBox] = useState<Box | null>(null);
-    // 列表的哪一头后面还有行：那一头淡出。
+    // 列表的哪一頭後面還有行：那一頭淡出。
     const [more, setMore] = useState({ before: false, after: false });
     const rowOf = (providerId: OnlineProviderId | null | undefined) => (
         providerId ? listRef.current?.querySelector<HTMLElement>(`[data-row="${CSS.escape(providerId)}"]`) ?? null : null
     );
 
-    // 高亮那一块的位置和大小，每次画完从它所在的行量一遍（行的宽度跟着名字、头像和语言变）；数没变就不动。
+    // 高亮那一塊的位置和大小，每次畫完從它所在的行量一遍（行的寬度跟著名字、頭像和語言變）；數沒變就不動。
     useLayoutEffect(() => {
         const list = listRef.current;
         const row = rowOf(lit?.providerId);
@@ -103,7 +103,7 @@ export const PlatformColumn: React.FC<PlatformColumnProps> = ({ rows, chosenId, 
         setBox(current => (sameBox(current, next) ? current : next));
     });
 
-    // 选中的行换了，把它滚进来。指针指着的行不滚：列表不在指针底下自己动，指针移开也不跳回去。
+    // 選中的行換了，把它滾進來。指標指著的行不滾：列表不在指標底下自己動，指標移開也不跳回去。
     useLayoutEffect(() => {
         rowOf(chosenId)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }, [chosenId, lie]);
@@ -115,7 +115,7 @@ export const PlatformColumn: React.FC<PlatformColumnProps> = ({ rows, chosenId, 
         const next = { before: at > 1, after: at + room < all - 1 };
         setMore(current => (current.before === next.before && current.after === next.after ? current : next));
     };
-    // 行数变了、横竖换了，和列表自己的大小变了（窗口变宽变窄）的时候都重看一遍。
+    // 行數變了、橫豎換了，和列表自己的大小變了（視窗變寬變窄）的時候都重看一遍。
     useEffect(() => {
         readMore();
         const list = listRef.current;
@@ -125,7 +125,7 @@ export const PlatformColumn: React.FC<PlatformColumnProps> = ({ rows, chosenId, 
         return () => observer.disconnect();
     }, [shown.length, lie]);
 
-    // 横着的那一排：竖着滚的滚轮也让它左右走（它没有滚动条）。已经到了那一头就不拦：滚轮照常去滚窗口里的内容。
+    // 橫著的那一排：豎著滾的滾輪也讓它左右走（它沒有捲軸）。已經到了那一頭就不攔：滾輪照常去滾窗口裡的內容。
     useEffect(() => {
         const list = listRef.current;
         if (!list || lie !== 'row') return undefined;
@@ -142,7 +142,7 @@ export const PlatformColumn: React.FC<PlatformColumnProps> = ({ rows, chosenId, 
 
     const canChoose = (row: ProviderAccountSummary) => rowStatus(row) !== 'off';
     const handleKeyDown = (event: React.KeyboardEvent) => {
-        // 搜索框里左右键、Home、End 和空格是打字用的，不是移动高亮。
+        // 搜尋框裡左右鍵、Home、End 和空格是打字用的，不是移動高亮。
         const inField = event.target instanceof HTMLInputElement;
         const choosable = shown.filter(canChoose);
         const at = lit ? choosable.findIndex(row => row.providerId === lit.providerId) : -1;
@@ -153,7 +153,7 @@ export const PlatformColumn: React.FC<PlatformColumnProps> = ({ rows, chosenId, 
             const next = choosable[Math.max(0, Math.min(choosable.length - 1, to))];
             if (next) {
                 setPointed(next.providerId);
-                // 键盘移过去的行要看得见。
+                // 鍵盤移過去的行要看得見。
                 rowOf(next.providerId)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
             }
             event.preventDefault();
@@ -213,7 +213,7 @@ export const PlatformColumn: React.FC<PlatformColumnProps> = ({ rows, chosenId, 
                             id={`login-row-${row.providerId}`}
                             data-row={row.providerId}
                             role="option"
-                            // 黄点和头像是画出来的：读屏的人从这一句知道这一行是已登录、登录失效还是不能选。
+                            // 黃點和頭像是畫出來的：讀屏的人從這一句知道這一行是已登入、登入失效還是不能選。
                             aria-label={state ? `${name} · ${state}` : undefined}
                             aria-selected={chosen}
                             aria-disabled={status === 'off' || undefined}
@@ -222,7 +222,7 @@ export const PlatformColumn: React.FC<PlatformColumnProps> = ({ rows, chosenId, 
                             onClick={() => { if (canChoose(row)) onChoose(row); }}
                             className={`st-t-fast relative flex items-center rounded-lg transition-colors ${tall ? `${ROW_SIZE} w-full gap-3 px-2.5` : 'h-9 max-w-[168px] shrink-0 gap-2.5 px-2'} ${status === 'off' ? 'cursor-default opacity-[0.42]' : 'cursor-pointer'} ${bright ? 'text-[color:var(--st-t1)]' : 'text-[color:var(--st-t2)]'}`}
                         >
-                            {/* 选中的那一行左边一道平台的颜色：高亮跟着指针走，这一道留在选中的行上。 */}
+                            {/* 選中的那一行左邊一道平臺的顏色：高亮跟著指標走，這一道留在選中的行上。 */}
                             {tall && (
                                 <i
                                     aria-hidden
@@ -247,7 +247,7 @@ export const PlatformColumn: React.FC<PlatformColumnProps> = ({ rows, chosenId, 
                         : <React.Fragment key={row.providerId}>{item}</React.Fragment>;
                 })}
                 {shown.length === 0 && (
-                    // 一个平台都没有（没带音源、全停用了）时说装一个或者去哪儿启用；有平台只是搜不到时说没有匹配的。
+                    // 一個平臺都沒有（沒帶音源、全停用了）時說裝一個或者去哪兒啟用；有平臺只是搜不到時說沒有匹配的。
                     <p className="px-3 py-6 text-center text-[13px] text-[color:var(--st-t3)]">
                         {t(rows.length > 0 ? 'login.noPlatformMatch' : onInstallSourceMod ? 'login.noSourceInstall' : 'login.noSourceEnabled')}
                     </p>

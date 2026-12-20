@@ -3,14 +3,14 @@ import { fitRectsToStage } from '@/utils/ponder/fitRectsToStage';
 import type { PonderRect } from '@/types/ponder';
 
 // test/unit/ponder/fitRectsToStage.test.ts
-// 骨架要整体装进教程外框之间那条带子里。要紧的是「整体」二字 ——
-// 相对位置和真实界面一致是骨架的全部价值，逐个避让或各自缩放都会把它毁掉。
+// 骨架要整體裝進教程外框之間那條帶子裡。要緊的是「整體」二字 ——
+// 相對位置和真實介面一致是骨架的全部價值，逐個避讓或各自縮放都會把它毀掉。
 
 const viewport = { width: 1440, height: 900 };
 const chrome = { top: 84, bottom: 156 };
 const fit = (rects: Record<string, PonderRect>) => fitRectsToStage({ rects, viewport, chrome });
 
-/** 可用带：84+24 .. 900-156-24 = 108 .. 720 */
+/** 可用帶：84+24 .. 900-156-24 = 108 .. 720 */
 const AVAILABLE_TOP = 108;
 const AVAILABLE_BOTTOM = 720;
 
@@ -27,7 +27,7 @@ describe('fitRectsToStage', () => {
         expect(out.bar.height).toBe(56);
         expect(out.bar.width).toBe(400);
         expect(out.bar.left).toBe(100);
-        // 刚好推到可用带的下沿，不多挪一像素 —— 位置与真实界面的对应尽量保住。
+        // 剛好推到可用帶的下沿，不多挪一畫素 —— 位置與真實介面的對應儘量保住。
         expect(out.bar.top + out.bar.height).toBe(AVAILABLE_BOTTOM);
     });
 
@@ -64,7 +64,7 @@ describe('fitRectsToStage', () => {
         const s = out.panel.width / 600;
 
         expect(out.bar.width / 480).toBeCloseTo(s, 5);
-        // 两者的垂直间距同比缩小。
+        // 兩者的垂直間距同比縮小。
         const before = rects.bar.top - (rects.panel.top + rects.panel.height);
         const after = out.bar.top - (out.panel.top + out.panel.height);
         expect(after).toBeCloseTo(before * s, 3);

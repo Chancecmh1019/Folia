@@ -21,7 +21,7 @@ import { normalizeRandomVisualizerModes } from './randomVisualizerModes';
 import { normalizeLumiereTuning } from './lumiereTuning';
 import { normalizeLyricRenderQuality } from './lyricRenderQuality';
 
-/** 配置的一层字段，按名字读写；新加的字段用它，不再往 any 上加。 */
+/** 配置的一層欄位，按名字讀寫；新加的欄位用它，不再往 any 上加。 */
 type ConfigFields = Record<string, unknown>;
 
 // src/utils/appearanceCodec.ts
@@ -128,7 +128,7 @@ const compressCladdagh = (tuning: unknown) => {
         fsr: t.focusScaleRatio,
         rs: t.radiusScale,
         etd: t.ellipseTiltDeg,
-        // 圆环位置与翻译（#1124）
+        // 圓環位置與翻譯（#1124）
         cpx: t.positionX,
         cpy: t.positionY,
         cst: t.showTranslation,
@@ -137,7 +137,7 @@ const compressCladdagh = (tuning: unknown) => {
     };
 };
 type CladdaghShortCode = Partial<ReturnType<typeof compressCladdagh>>;
-// 没有这几项的旧短码：圆环在正中、不显示翻译
+// 沒有這幾項的舊短碼：圓環在正中、不顯示翻譯
 const decompressCladdagh = (code: unknown): Partial<CladdaghTuning> => {
     const o = code as CladdaghShortCode;
     return {
@@ -393,7 +393,7 @@ const compressMonet = (tuning: unknown) => {
         pox: t.portraitOffsetX,
         mpy: t.portraitStyle,
         mpdh: t.showPortraitDragHanger,
-        // 镜像、自定义描述、描述与拖动按钮的三态显示（#1124）
+        // 映象、自定義描述、描述與拖動按鈕的三態顯示（#1124）
         mmir: t.mirrorLayout,
         mcd: t.customDescription,
         mdv: t.descriptionVisibility,
@@ -415,7 +415,7 @@ const decompressMonet = (code: unknown): Partial<MonetTuning> => {
         showPortraitDragHanger: o.mpdh !== undefined ? o.mpdh : DEFAULT_MONET_TUNING.showPortraitDragHanger,
         mirrorLayout: o.mmir !== undefined ? o.mmir : DEFAULT_MONET_TUNING.mirrorLayout,
         customDescription: o.mcd !== undefined ? o.mcd : DEFAULT_MONET_TUNING.customDescription,
-        // 旧短码只有开关：开是自动隐藏，关是隐藏（monet/tuning.ts 的 resolveMonetChromeVisibility 补齐）
+        // 舊短碼只有開關：開是自動隱藏，關是隱藏（monet/tuning.ts 的 resolveMonetChromeVisibility 補齊）
         descriptionVisibility: o.mdv,
         portraitHangerVisibility: o.mhv,
     };
@@ -479,12 +479,12 @@ const decompressSonnet = (o: any): any => ({
     postProcessLensDispersion: o.pplx !== undefined ? o.pplx : DEFAULT_SONNET_TUNING.postProcessLensDispersion,
 });
 
-// 智能动感模式 is one setting for every visualizer, not a Sonnet tuning, so it has its own key. Its
+// 智慧動感模式 is one setting for every visualizer, not a Sonnet tuning, so it has its own key. Its
 // mode is `md` ('off' | 'cached' | 'on'); `on` is the one switch a build before the modes reads
 // (toStoredSmartBeat), and a config from such a build has only it. Each effect's setting is
 // `[on ? 1 : 0, strength]`, with its part strengths after for an effect that has them
 // (`[on, strength, { part: strength }]`); a config from before effects had their own carries the shared
-// 轻拍 / 重拍 pair (`bi` / `dbi`). Both legacy forms are passed on for the store to fold
+// 輕拍 / 重拍 pair (`bi` / `dbi`). Both legacy forms are passed on for the store to fold
 // (resolveSmartBeatSettings).
 const compressSmartBeat = (t: any): any => ({
     ...(t.mode !== undefined ? { md: t.mode } : {}),
@@ -556,7 +556,7 @@ const decompressTempera = (o: any): any => ({
     postProcessLensDistortion: o.ppld !== undefined ? o.ppld : DEFAULT_TEMPERA_TUNING.postProcessLensDistortion,
 });
 
-// 绘光：短键只在短码里出现；解压后统一走 normalizeLumiereTuning 钳制和补默认值。
+// 繪光：短鍵只在短碼裡出現；解壓後統一走 normalizeLumiereTuning 鉗制和補預設值。
 const LUMIERE_SHORT_KEYS = {
     lightIntensity: 'li',
     audioResponse: 'ar',
@@ -607,7 +607,7 @@ export const compressConfig = (config: any): string => {
     if (config.disableVisualizerVignette !== undefined) minified.dvv = config.disableVisualizerVignette;
     if (config.staticMode !== undefined) minified.stm = config.staticMode;
     if (config.visualizerOpacity !== undefined) minified.vo = config.visualizerOpacity;
-    // 新字段按类型写（config、minified 是 any，老字段的写法是旧账）
+    // 新欄位按型別寫（config、minified 是 any，老欄位的寫法是舊賬）
     if ((config as ConfigFields).lyricRenderQuality !== undefined) (minified as ConfigFields).lrq = (config as ConfigFields).lyricRenderQuality;
     if (config.hidePlayerTranslationSubtitle !== undefined) minified.hpts = config.hidePlayerTranslationSubtitle;
     if (config.showSubtitleTranslation !== undefined) minified.sst = config.showSubtitleTranslation;

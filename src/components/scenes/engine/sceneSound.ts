@@ -4,9 +4,9 @@ import { useSceneSettingsStore } from '../settings/useSceneSettingsStore';
 import { useSoundTracingStore } from '../settings/useSoundTracingStore';
 
 // src/components/scenes/engine/sceneSound.ts
-// 声音接上来的地方。主窗口播放页上、清单写了 sound.music 'speakers' 的场景拿到真的房间声
-// （src/services/sceneSound/）：听者在用户选的座位上，开关和耳机/音箱来自声线追踪的设置。
-// 其余情况（预览、OBS、不放音乐的场景）拿到什么都不做的实现（tier 'off'），音乐照原样放。
+// 聲音接上來的地方。主視窗播放頁上、清單寫了 sound.music 'speakers' 的場景拿到真的房間聲
+// （src/services/sceneSound/）：聽者在使用者選的座位上，開關和耳機/音箱來自聲線追蹤的設定。
+// 其餘情況（預覽、OBS、不放音樂的場景）拿到什麼都不做的實現（tier 'off'），音樂照原樣放。
 
 export const silentSceneSound: SceneSound = {
     setAcoustics: () => {},

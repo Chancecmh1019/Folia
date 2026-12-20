@@ -4,19 +4,19 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { validateAdapter } from './adapter.mjs';
 // packages/coven/src/host.mjs
-// 找到宿主仓库、它的 Coven 配置和适配层。harness 不知道自己装在哪个项目里，项目的东西全部从这里来：
-//   根目录：当前目录所在 git 仓库的顶层（工作 session 的 worktree 里就是那个 worktree）
-//   配置：环境变量 COVEN_CONFIG > 根目录 package.json 的 "coven": { "config": "<路径>" } > 根目录的 coven.config.json
-//   适配层：配置里的 "adapter"，相对配置文件所在目录
+// 找到宿主儲存庫、它的 Coven 配置和適配層。harness 不知道自己裝在哪個專案裡，專案的東西全部從這裡來：
+//   根目錄：當前目錄所在 git 儲存庫的頂層（工作 session 的 worktree 裡就是那個 worktree）
+//   配置：環境變數 COVEN_CONFIG > 根目錄 package.json 的 "coven": { "config": "<路徑>" } > 根目錄的 coven.config.json
+//   適配層：配置裡的 "adapter"，相對配置檔案所在目錄
 
-/** 当前目录所在 git 仓库的顶层目录。 */
+/** 當前目錄所在 git 儲存庫的頂層目錄。 */
 export function hostRoot(cwd = process.cwd()) {
     const result = spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd, encoding: 'utf8' });
     if (result.status !== 0) throw new Error('要在一个 git 仓库里运行 coven');
     return path.resolve(result.stdout.trim());
 }
 
-/** 配置文件在哪。找不到就说清楚有哪几种写法。 */
+/** 配置檔案在哪。找不到就說清楚有哪幾種寫法。 */
 export function configPathOf(root, env = process.env) {
     if (env.COVEN_CONFIG) return path.resolve(root, env.COVEN_CONFIG);
     const pkgFile = path.join(root, 'package.json');
@@ -31,7 +31,7 @@ export function configPathOf(root, env = process.env) {
 
 const REQUIRED_CONFIG = ['repo', 'adapter', 'leaseHours', 'timeZone', 'timeZoneLabel', 'concurrency', 'maxReviewRounds', 'roles', 'risk'];
 
-/** 配置的形状检查：缺字段直接报错，不要跑到一半才发现。 */
+/** 配置的形狀檢查：缺欄位直接報錯，不要跑到一半才發現。 */
 export function validateConfig(config, file) {
     const missing = REQUIRED_CONFIG.filter(key => config?.[key] === undefined);
     if (missing.length > 0) throw new Error(`${file} 缺这些字段：${missing.join('、')}`);
@@ -43,7 +43,7 @@ export function validateConfig(config, file) {
 }
 
 /**
- * 读入宿主：根目录、配置、适配层。
+ * 讀入宿主：根目錄、配置、適配層。
  * @returns {Promise<{ root: string, config: any, configFile: string, adapter: any }>}
  */
 export async function loadHost({ cwd = process.cwd(), env = process.env } = {}) {
@@ -57,5 +57,5 @@ export async function loadHost({ cwd = process.cwd(), env = process.env } = {}) 
     return { root, config, configFile, adapter };
 }
 
-/** 给人看的配置文件路径（相对根目录）。 */
+/** 給人看的配置檔案路徑（相對根目錄）。 */
 export const configLabel = host => path.relative(host.root, host.configFile).replace(/\\/g, '/');

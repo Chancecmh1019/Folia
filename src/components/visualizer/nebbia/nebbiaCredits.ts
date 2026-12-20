@@ -1,11 +1,11 @@
 import type { NebbiaChar, NebbiaSourceLine } from './nebbiaChars';
 
 // src/components/visualizer/nebbia/nebbiaCredits.ts
-// 雾笺的片尾：最后一句唱完一会儿，前面的句子都起雾散掉，在玻璃正中手写出曲名，下面小一点写歌手，
-// 写完一直留着。这里把曲名、歌手做成两句额外的歌词（`credits` 标记），排版（nebbiaLayout.ts 的
-// creditsCandidate）、书写节奏和不起雾（nebbiaScene.ts）各自按这个标记处理。
+// 霧箋的片尾：最後一句唱完一會兒，前面的句子都起霧散掉，在玻璃正中手寫出曲名，下面小一點寫歌手，
+// 寫完一直留著。這裡把曲名、歌手做成兩句額外的歌詞（`credits` 標記），排版（nebbiaLayout.ts 的
+// creditsCandidate）、書寫節奏和不起霧（nebbiaScene.ts）各自按這個標記處理。
 
-/** 最后一句唱完后多久开写曲名。 */
+/** 最後一句唱完後多久開寫曲名。 */
 export const CREDITS_DELAY = 2.5;
 
 const graphemes = (text: string): string[] => {
@@ -14,8 +14,8 @@ const graphemes = (text: string): string[] => {
 };
 
 /**
- * 一段文字的词：按 Intl 分词（中日文曲名中间没有空格，只按空格切会只有一块，排版就没法分两行），
- * 没有分词器时按空格切。返回每个词的字素下标。
+ * 一段文字的詞：按 Intl 分詞（中日文曲名中間沒有空格，只按空格切會只有一塊，排版就沒法分兩行），
+ * 沒有分詞器時按空格切。返回每個詞的字素下標。
  */
 const wordsOf = (text: string, chars: string[]): number[][] => {
     const starts: number[] = [];
@@ -33,7 +33,7 @@ const wordsOf = (text: string, chars: string[]): number[][] => {
     return words;
 };
 
-/** 一段文字做成一句：字间隔开一点时间（真正的书写节奏由场景排）。 */
+/** 一段文字做成一句：字間隔開一點時間（真正的書寫節奏由場景排）。 */
 const creditLine = (text: string, t: number, credits: 'title' | 'artist'): NebbiaSourceLine => {
     const gs = graphemes(text);
     const chars: NebbiaChar[] = gs.map((ch, i) => ({ ch, t: t + i * 0.1, d: 0.5 }));
@@ -41,7 +41,7 @@ const creditLine = (text: string, t: number, credits: 'title' | 'artist'): Nebbi
     return { chars, words: wordsOf(text, gs), t, end: last ? last.t + last.d : t, next: Infinity, credits };
 };
 
-/** 在整首歌词后面接上片尾两句（没有歌词或没有曲名时不加）。歌手写在曲名写完之后，由场景对齐。 */
+/** 在整首歌詞後面接上片尾兩句（沒有歌詞或沒有曲名時不加）。歌手寫在曲名寫完之後，由場景對齊。 */
 export const appendNebbiaCredits = (source: NebbiaSourceLine[], title?: string | null, artist?: string | null): NebbiaSourceLine[] => {
     const name = title?.trim();
     if (!source.length || !name) return source;
@@ -51,7 +51,7 @@ export const appendNebbiaCredits = (source: NebbiaSourceLine[], title?: string |
     out.push(titleLine);
     const by = artist?.trim();
     if (by) {
-        // 两句的 next 都留 Infinity：书写不赶时间，按自然速度写
+        // 兩句的 next 都留 Infinity：書寫不趕時間，按自然速度寫
         out.push(creditLine(by, titleLine.end + 0.2, 'artist'));
     }
     return out;

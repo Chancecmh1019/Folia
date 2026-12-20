@@ -2,13 +2,13 @@ import { visualizerHash01, hashVisualizerSeed } from '../../visualizerSeedHash';
 import type { MachiTimeOfDay, MachiWeather } from '../types';
 
 // src/components/visualizer/machi/engine/environment.ts
-// 时间与天气（纯函数，三个场景共用）：设置 → 环境目标（白天程度、雨 / 雪 / 雾），再按真实时间阻尼地追过去，
-// 所以换天气、天黑天亮都是渐变的；地面的湿度和积雪比降水本身慢（雨停了路面过一阵才干，雪积起来要一会儿）。
-// 再由环境状态推出灯光、后处理这些标量（日光强度与方向、人造光、bloom、云量、星星、雾气）。
+// 時間與天氣（純函式，三個場景共用）：設定 → 環境目標（白天程度、雨 / 雪 / 霧），再按真即時間阻尼地追過去，
+// 所以換天氣、天黑天亮都是漸變的；地面的溼度和積雪比降水本身慢（雨停了路面過一陣才幹，雪積起來要一會兒）。
+// 再由環境狀態推出燈光、後處理這些標量（日光強度與方向、人造光、bloom、雲量、星星、霧氣）。
 
 export type MachiWeatherKind = Exclude<MachiWeather, 'auto'>;
 
-/** 白天程度：0 夜，约 0.45 黄昏，1 白天。 */
+/** 白天程度：0 夜，約 0.45 黃昏，1 白天。 */
 export const MACHI_DAYLIGHT = { night: 0, dusk: 0.45, day: 1 } as const;
 
 const smoothstep = (edge0: number, edge1: number, x: number) => {
@@ -17,8 +17,8 @@ const smoothstep = (edge0: number, edge1: number, x: number) => {
 };
 
 /**
- * 本地时钟 → 白天程度：05:00–06:30 天亮，06:30–16:30 白天，16:30–17:30 落到黄昏，17:30–18:30 入夜。
- * hour 是带小数的小时（0..24）。
+ * 本地時鐘 → 白天程度：05:00–06:30 天亮，06:30–16:30 白天，16:30–17:30 落到黃昏，17:30–18:30 入夜。
+ * hour 是帶小數的小時（0..24）。
  */
 export const resolveMachiDaylightAt = (hour: number) => {
     const h = ((hour % 24) + 24) % 24;
@@ -35,7 +35,7 @@ export const resolveMachiDaylight = (timeOfDay: MachiTimeOfDay, now: Date) => (
         : MACHI_DAYLIGHT[timeOfDay]
 );
 
-/** “自动”天气按 seed 加权：雨 35%、晴 30%、雾 20%、雪 15%。 */
+/** “自動”天氣按 seed 加權：雨 35%、晴 30%、霧 20%、雪 15%。 */
 const AUTO_WEATHER: [MachiWeatherKind, number][] = [['rain', 0.35], ['clear', 0.3], ['fog', 0.2], ['snow', 0.15]];
 
 export const resolveMachiWeatherKind = (weather: MachiWeather, seed: string | number): MachiWeatherKind => {
@@ -48,7 +48,7 @@ export const resolveMachiWeatherKind = (weather: MachiWeather, seed: string | nu
     return 'rain';
 };
 
-/** 环境追向的目标。 */
+/** 環境追向的目標。 */
 export interface MachiEnvironmentTarget {
     daylight: number;
     rain: number;
@@ -63,7 +63,7 @@ export const resolveMachiEnvironmentTarget = (daylight: number, kind: MachiWeath
     fog: kind === 'fog' ? 1 : 0,
 });
 
-/** 环境此刻的状态：目标的几项，再加地面的湿度与积雪（比降水慢）。 */
+/** 環境此刻的狀態：目標的幾項，再加地面的溼度與積雪（比降水慢）。 */
 export interface MachiEnvironmentState extends MachiEnvironmentTarget {
     wetness: number;
     snowCover: number;
@@ -75,7 +75,7 @@ export const createMachiEnvironmentState = (target: MachiEnvironmentTarget): Mac
     snowCover: target.snow > 0.5 ? 1 : 0,
 });
 
-/** 各项追目标的时间常数（秒）。 */
+/** 各項追目標的時間常數（秒）。 */
 const TAU = {
     daylight: 1.6,
     precipitation: 1.4,
@@ -91,13 +91,13 @@ const approach = (value: number, target: number, tau: number, delta: number) => 
     return Math.abs(next - target) < 1e-3 ? target : next;
 };
 
-/** 推进 delta 秒：降水、雾、白天程度阻尼地追目标；下雨时路面变湿，停了慢慢干；下雪时慢慢积、停了慢慢化。 */
+/** 推進 delta 秒：降水、霧、白天程度阻尼地追目標；下雨時路面變溼，停了慢慢幹；下雪時慢慢積、停了慢慢化。 */
 export const stepMachiEnvironment = (state: MachiEnvironmentState, target: MachiEnvironmentTarget, delta: number): MachiEnvironmentState => {
     if (delta <= 0) return state;
     const rain = approach(state.rain, target.rain, TAU.precipitation, delta);
     const snow = approach(state.snow, target.snow, TAU.precipitation, delta);
     const fog = approach(state.fog, target.fog, TAU.fog, delta);
-    // 雨把路面打湿；雾天只是潮；雪天、晴天路面慢慢干。
+    // 雨把路面打溼；霧天只是潮；雪天、晴天路面慢慢幹。
     const wetTarget = Math.max(rain, fog * 0.35);
     const wetness = approach(state.wetness, wetTarget, wetTarget > state.wetness ? TAU.wetUp : TAU.wetDown, delta);
     const snowCover = approach(state.snowCover, snow, snow > state.snowCover ? TAU.snowUp : TAU.snowDown, delta);
@@ -115,22 +115,22 @@ export const sameMachiEnvironment = (a: MachiEnvironmentState, b: MachiEnvironme
     a.daylight === b.daylight && a.rain === b.rain && a.snow === b.snow && a.fog === b.fog && a.wetness === b.wetness && a.snowCover === b.snowCover
 );
 
-/** 由环境状态推出的灯光与后处理标量。 */
+/** 由環境狀態推出的燈光與後處理標量。 */
 export interface MachiEnvironmentLook {
-    /** 白天的暖：黄昏最暖。 */
+    /** 白天的暖：黃昏最暖。 */
     warmth: number;
-    /** 阴天程度：雨、雾、雪把天压灰。 */
+    /** 陰天程度：雨、霧、雪把天壓灰。 */
     overcast: number;
-    /** 人造光（店内灯、招牌、路灯）的亮度倍数：白天弱。 */
+    /** 人造光（店內燈、招牌、路燈）的亮度倍數：白天弱。 */
     artificial: number;
-    /** 路灯：黄昏才点亮，白天关。 */
+    /** 路燈：黃昏才點亮，白天關。 */
     streetLamps: number;
-    /** 平行光（夜里月光、白天太阳）与半球光的强度。 */
+    /** 平行光（夜裡月光、白天太陽）與半球光的強度。 */
     sunIntensity: number;
     hemiIntensity: number;
     bloom: number;
     streaks: number;
-    /** 天空里的云量、星星、贴地雾的浓度、整体雾气。 */
+    /** 天空裡的雲量、星星、貼地霧的濃度、整體霧氣。 */
     clouds: number;
     stars: number;
     mist: number;

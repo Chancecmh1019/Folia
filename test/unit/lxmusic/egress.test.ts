@@ -5,8 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createEgress, EgressBlockedError, localNetworkReason } from '../../../sources/lxmusic/main/egress';
 
 // test/unit/lxmusic/egress.test.ts
-// 洛雪音源的受控出口：解析出本机或内网地址的名字连不上，跳转的每一跳都重新判，流式取地址跟得上跳转并带着 Range。
-// 假的解析把几个名字指到本机的测试服务；`allow` 只放行「公网」那两个名字，别的名字照常判定（于是被拦）。
+// 洛雪音源的受控出口：解析出本機或內網地址的名字連不上，跳轉的每一跳都重新判，流式取地址跟得上跳轉並帶著 Range。
+// 假的解析把幾個名字指到本機的測試服務；`allow` 只放行「公網」那兩個名字，別的名字照常判定（於是被攔）。
 
 let server: http.Server;
 let port = 0;
@@ -204,17 +204,17 @@ describe('the controlled egress', () => {
     });
 });
 
-// 公网地址不在任何保留段里：这台机器自己的（没有 NAT 的 IPv6、直接拿到的公网 IPv4）和同一个子网里的路由器、NAS，
-// 只能照网卡表判。下面的网卡表是假的，解析也是假的，所以没有一个请求真的发出去。
+// 公網地址不在任何保留段裡：這臺機器自己的（沒有 NAT 的 IPv6、直接拿到的公網 IPv4）和同一個子網裡的路由器、NAS，
+// 只能照網路卡表判。下面的網路卡表是假的，解析也是假的，所以沒有一個請求真的發出去。
 describe('the addresses of this machine and of its own subnets', () => {
     const iface = (address: string, cidr: string, family: 'IPv4' | 'IPv6') => ({
         address, cidr, family, netmask: '', mac: '00:00:00:00:00:00', internal: false, ...(family === 'IPv6' ? { scopeid: 0 } : {}),
     }) as never;
     const INTERFACES = {
         ethernet: [iface('2408:8207:1234:5600:aaaa:bbbb:cccc:dddd', '2408:8207:1234:5600:aaaa:bbbb:cccc:dddd/64', 'IPv6'), iface('203.9.113.7', '203.9.113.7/24', 'IPv4')],
-        // 代理软件的 TUN 网卡，地址在 fake-ip 段里。
+        // 代理軟體的 TUN 網路卡，地址在 fake-ip 段裡。
         tun: [iface('198.18.0.1', '198.18.0.1/15', 'IPv4')],
-        // 全隧道的 VPN 有把前缀写成 /0 的：不当子网用。
+        // 全隧道的 VPN 有把字首寫成 /0 的：不當子網用。
         vpn: [iface('45.67.89.10', '45.67.89.10/0', 'IPv4')],
     };
 

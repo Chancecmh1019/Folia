@@ -51,27 +51,27 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations, PonderSurfaceProps as SurfaceProps } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/panel/sidePanel.surface.tsx
-// 右侧展开的控制面板。从上到下：这首歌、当前这一页的内容、最底下一排标签。
+// 右側展開的控制面板。從上到下：這首歌、當前這一頁的內容、最底下一排標籤。
 //
-// 封面页上「这首歌」占满整块面板：大封面、歌名歌手专辑、一行动作，下面直接是标签。
-// 换到别的页，它收成顶上的一行（小封面、歌名、喜欢），中间才是那一页的内容。
+// 封面頁上「這首歌」佔滿整塊面板：大封面、歌名歌手專輯、一行動作，下面直接是標籤。
+// 換到別的頁，它收成頂上的一行（小封面、歌名、喜歡），中間才是那一頁的內容。
 //
-// 所以换页换的是整块：顶上那首歌的样子、内容、标签上的高亮都跟着换。只换中间一截的话，
-// 画面会停在「还选着上一页」的状态。
+// 所以換頁換的是整塊：頂上那首歌的樣子、內容、標籤上的高亮都跟著換。只換中間一截的話，
+// 畫面會停在「還選著上一頁」的狀態。
 
-/** 整块面板的内容在登记表里的名字：换标签页替换的是它。 */
+/** 整塊面板的內容在登記表裡的名字：換標籤頁替換的是它。 */
 export const SIDE_PANEL_BODY_STATE = 'panel-body';
 
 type Paint = Pick<SurfaceProps, 'accent' | 'line' | 'outline'>;
 
 type TabName = keyof typeof T;
 
-/** 每一格里名字那条杠占这一格的几成。四个字的「播放列表」那一格本身就宽。 */
+/** 每一格里名字那條槓佔這一格的幾成。四個字的「播放列表」那一格本身就寬。 */
 const TAB_NAME_FILL: Record<TabName, number> = { cover: 0.5, source: 0.5, controls: 0.5, queue: 0.66, account: 0.5 };
 
 /**
- * 最底下那排标签：一格一个名字，选中的那格有底色。每一页都画五格（见 SIDE_PANEL_TAB_CELLS）。
- * radio 是私人 FM 打开时的那一排：第四格的名字从「播放列表」换成两个字的「电台」，位置不动。
+ * 最底下那排標籤：一格一個名字，選中的那格有底色。每一頁都畫五格（見 SIDE_PANEL_TAB_CELLS）。
+ * radio 是私人 FM 開啟時的那一排：第四格的名字從「播放列表」換成兩個字的「電臺」，位置不動。
  */
 const TabDock: React.FC<Paint & { active: TabName; radio?: boolean }> = ({ active, radio, accent, line, outline }) => (
     <div data-ponder-panel-tabs className="rounded-xl" style={{ ...relativeRectStyle(G.tabs), backgroundColor: line }}>
@@ -95,7 +95,7 @@ const TabDock: React.FC<Paint & { active: TabName; radio?: boolean }> = ({ activ
     </div>
 );
 
-/** 封面页那一行里的四颗图标按钮：[标记, 位置, 图标, 有没有底色]。喜欢和加入歌单是有底色的那两颗。 */
+/** 封面頁那一行裡的四顆圖示按鈕：[標記, 位置, 圖示, 有沒有底色]。喜歡和加入歌單是有底色的那兩顆。 */
 const COVER_BUTTONS = [
     ['like', A.like, Heart, true],
     ['playlist', A.addToPlaylist, Star, true],
@@ -104,9 +104,9 @@ const COVER_BUTTONS = [
 ] as const;
 
 /**
- * 封面页：整块面板就是这首歌 —— 大封面，歌名、歌手、专辑，下面一行动作。
+ * 封面頁：整塊面板就是這首歌 —— 大封面，歌名、歌手、專輯，下面一行動作。
  *
- * 那一行一直在，不用悬停：左边喜欢、加入歌单、写着「播放自哪里」的那一枚，右端回到首页和设置。
+ * 那一行一直在，不用懸停：左邊喜歡、加入歌單、寫著「播放自哪裡」的那一枚，右端回到首頁和設定。
  */
 const CoverPage: React.FC<Paint> = ({ accent, line, outline }) => (
     <>
@@ -147,8 +147,8 @@ const CoverPage: React.FC<Paint> = ({ accent, line, outline }) => (
 );
 
 /**
- * 封面页以外的一页：顶上收成一行的歌（小封面、歌名和歌手、右端一颗喜欢），一道细线，
- * 当前这一页的内容，底下那排标签。
+ * 封面頁以外的一頁：頂上收成一行的歌（小封面、歌名和歌手、右端一顆喜歡），一道細線，
+ * 當前這一頁的內容，底下那排標籤。
  */
 const TabPage: React.FC<Paint & { active: TabName; radio?: boolean; children: React.ReactNode }> = ({
     active, radio, children, accent, line, outline,
@@ -170,7 +170,7 @@ const TabPage: React.FC<Paint & { active: TabName; radio?: boolean; children: Re
     </>
 );
 
-/** 几段里选一段的那种控件。active 是选中的第几段。 */
+/** 幾段裡選一段的那種控制元件。active 是選中的第幾段。 */
 const Segments: React.FC<Paint & { count: number; active: number; className: string }> = ({ count, active, className, accent, line, outline }) => (
     <span className={`flex items-stretch gap-[1%] rounded-lg p-[1%] ${className}`} style={{ backgroundColor: line }}>
         {Array.from({ length: count }, (_, index) => (
@@ -186,8 +186,8 @@ const Segments: React.FC<Paint & { count: number; active: number; className: str
 );
 
 /**
- * 控制页，从上到下：音量一行；循环、智能过渡、音频效果器三格；歌词样式、背景类型两行（动画强度在按钮右边，其余小控件在按钮下面）；
- * 「播放页透明背景」一行开关；一道线；主题来源一行；当前主题一行。
+ * 控制頁，從上到下：音量一行；迴圈、智慧過渡、音訊效果器三格；歌詞樣式、背景型別兩行（動畫強度在按鈕右邊，其餘小控制元件在按鈕下面）；
+ * 「播放頁透明背景」一行開關；一道線；主題來源一行；當前主題一行。
  */
 const ControlsRows: React.FC<Paint> = ({ accent, line, outline }) => (
     <>
@@ -199,7 +199,7 @@ const ControlsRows: React.FC<Paint> = ({ accent, line, outline }) => (
             <span className="h-[18%] w-[8%] shrink-0 rounded-full opacity-60" style={{ backgroundColor: line }} />
         </div>
 
-        {/* 三格：图标在上，名字在下。前两格点一下就开关，第三格点开是一个窗口，所以右上角多一个箭头。 */}
+        {/* 三格：圖示在上，名字在下。前兩格點一下就開關，第三格點開是一個視窗，所以右上角多一個箭頭。 */}
         <div data-ponder-panel-sound-tiles className="grid grid-cols-3 gap-[2.4%]" style={relativeRectStyle(C.soundTiles)}>
             {[Repeat, Blend, SlidersHorizontal].map((Icon, index) => (
                 <span
@@ -215,13 +215,13 @@ const ControlsRows: React.FC<Paint> = ({ accent, line, outline }) => (
             ))}
         </div>
 
-        {/* 两行：歌词样式、背景类型。中间那颗按钮、它右边那一枚和它下面那行小控件按几何表单独摆，不走 flex —— 它们要能被锚点指住。 */}
+        {/* 兩行：歌詞樣式、背景型別。中間那顆按鈕、它右邊那一枚和它下面那行小控制元件按幾何表單獨擺，不走 flex —— 它們要能被錨點指住。 */}
         {([
             [C.modeRowVisualizer, C.modeName, C.modeAside, C.modeParams, ['toggle'], true],
             [C.modeRowBackground, C.modeNameBackground, null, C.modeParamsBackground, ['chip', 'toggle'], false],
         ] as const).map(([rowRect, nameRect, asideRect, paramsRect, params, isFirst]) => (
             <React.Fragment key={isFirst ? 'visualizer' : 'background'}>
-                {/* 两端的箭头对着中间那颗按钮，不对着整行：整行还包着下面那行小控件。 */}
+                {/* 兩端的箭頭對著中間那顆按鈕，不對著整行：整行還包著下面那行小控制元件。 */}
                 <div data-ponder-panel-mode-row style={relativeRectStyle(rowRect)}>
                     <span className="flex h-[62%] items-center justify-between">
                         <ChevronLeft className="h-[40%] w-auto shrink-0 opacity-35" />
@@ -229,8 +229,8 @@ const ControlsRows: React.FC<Paint> = ({ accent, line, outline }) => (
                     </span>
                 </div>
                 {/*
-                  一张小图、两行字（这一行是什么、现在选的是哪个），向下的小箭头紧跟着模式名。
-                  左内边距按面板宽算（真实按钮的 6），小图的宽跟着高（48 × 30），两行按钮宽窄不同，小图仍然一样大、和下面那行对齐。
+                  一張小圖、兩行字（這一行是什麼、現在選的是哪個），向下的小箭頭緊跟著模式名。
+                  左內邊距按面板寬算（真實按鈕的 6），小圖的寬跟著高（48 × 30），兩行按鈕寬窄不同，小圖仍然一樣大、和下面那行對齊。
                 */}
                 <span
                     {...(isFirst ? { 'data-ponder-panel-mode-name': true } : {})}
@@ -249,13 +249,13 @@ const ControlsRows: React.FC<Paint> = ({ accent, line, outline }) => (
                         </span>
                     </span>
                 </span>
-                {/* 歌词样式的动画强度：一枚写字的小控件，留在按钮右边。 */}
+                {/* 歌詞樣式的動畫強度：一枚寫字的小控制元件，留在按鈕右邊。 */}
                 {asideRect && (
                     <span className="flex items-center justify-center rounded-[28%]" style={{ ...relativeRectStyle(asideRect), backgroundColor: line }}>
                         <span className="h-0.5 w-[50%] rounded-full" style={{ backgroundColor: outline }} />
                     </span>
                 )}
-                {/* 这个模式其余的小控件：写字的、图标的，和按钮里的小图左对齐。 */}
+                {/* 這個模式其餘的小控制元件：寫字的、圖示的，和按鈕裡的小圖左對齊。 */}
                 <span className="flex items-stretch gap-[2.3%]" style={relativeRectStyle(paramsRect)}>
                     {params.map((kind, index) => (kind === 'chip' ? (
                         <span key={index} className="flex w-[15%] items-center justify-center rounded-[28%]" style={{ backgroundColor: line }}>
@@ -276,14 +276,14 @@ const ControlsRows: React.FC<Paint> = ({ accent, line, outline }) => (
         </div>
         <span className="absolute inset-x-0 top-[77.9%] h-px" style={{ backgroundColor: outline }} />
 
-        {/* 主题来源：默认、AI 主题、自定义三段，右边一颗调色板。 */}
+        {/* 主題來源：預設、AI 主題、自定義三段，右邊一顆調色盤。 */}
         <div data-ponder-panel-theme-source className="flex items-stretch gap-[3%]" style={relativeRectStyle(C.themeSource)}>
             <Segments count={3} active={0} className="min-w-0 flex-1" accent={accent} line={line} outline={outline} />
             <span className="flex aspect-square h-full shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: line }}>
                 <Palette className="h-[46%] w-auto opacity-55" />
             </span>
         </div>
-        {/* 当前主题的名字，生成 AI 主题，亮暗两段。 */}
+        {/* 當前主題的名字，生成 AI 主題，亮暗兩段。 */}
         <div data-ponder-panel-current-theme className="flex items-center gap-[3%]" style={relativeRectStyle(C.themeName)}>
             <span className="h-[18%] w-[18%] rounded-full" style={{ backgroundColor: line, opacity: 0.95 }} />
             <span className="flex-1" />
@@ -310,10 +310,10 @@ const ControlsPage: React.FC<Paint> = paint => (
 );
 
 /**
- * 点歌词样式那一行中间那颗按钮弹出来的一格图：三列，底下一条是通往完整设置的出口。
+ * 點歌詞樣式那一行中間那顆按鈕彈出來的一格圖：三列，底下一條是通往完整設定的出口。
  *
- * 这一层整块替换面板，所以它得先把控制页原样画回来 —— 那一格图是压在这一页上的一块浮层，
- * 不是一页新内容。被点开的那颗按钮留在它上方。
+ * 這一層整塊替換面板，所以它得先把控制頁原樣畫回來 —— 那一格圖是壓在這一頁上的一塊浮層，
+ * 不是一頁新內容。被點開的那顆按鈕留在它上方。
  */
 const ModeListPage: React.FC<Paint> = ({ accent, line, outline }) => (
     <div data-ponder-panel-mode-list-page style={relativeRectStyle(G.body)}>
@@ -338,7 +338,7 @@ const ModeListPage: React.FC<Paint> = ({ accent, line, outline }) => (
                 ))}
             </span>
         </div>
-        {/* 底下那一条不是第七张图，是「更多设置」。 */}
+        {/* 底下那一條不是第七張圖，是「更多設定」。 */}
         <span
             data-ponder-panel-mode-list-footer
             className="flex items-center justify-center gap-[3%] rounded-lg"
@@ -351,10 +351,10 @@ const ModeListPage: React.FC<Paint> = ({ accent, line, outline }) => (
 );
 
 /**
- * 电台页：私人 FM 打开时，队列那一格整格换成它。
+ * 電臺頁：私人 FM 開啟時，佇列那一格整格換成它。
  *
- * 顶上那颗按钮写着现在的电台模式，点它在命令窗口里换；下面一行左端是丢弃，中间上一首
- * （灰着）、播放、下一首，右端是喜欢。
+ * 頂上那顆按鈕寫著現在的電臺模式，點它在命令窗口裡換；下面一行左端是丟棄，中間上一首
+ * （灰著）、播放、下一首，右端是喜歡。
  */
 const FmPage: React.FC<Paint> = ({ accent, line, outline }) => (
     <div data-ponder-panel-fm style={relativeRectStyle(G.body)}>
@@ -385,8 +385,8 @@ const FmPage: React.FC<Paint> = ({ accent, line, outline }) => (
 );
 
 /**
- * 队列页：顶上一行是标题和首数，右端铺成海报墙、打乱；下面一行一首，正在播的那一行左边
- * 有一道记号。行内三个动作只在指针停着的那一行右端出现；行多了往下滚，最后一行淡下去。
+ * 佇列頁：頂上一行是標題和首數，右端鋪成海報牆、打亂；下面一行一首，正在播的那一行左邊
+ * 有一道記號。行內三個動作只在指標停著的那一行右端出現；行多了往下滾，最後一行淡下去。
  */
 const QueuePage: React.FC<Paint> = ({ accent, line }) => (
     <div data-ponder-panel-queue style={relativeRectStyle(G.body)}>
@@ -426,8 +426,8 @@ const QueuePage: React.FC<Paint> = ({ accent, line }) => (
 );
 
 /**
- * 账户页：已登录的那一行（头像，角上是平台的记号；昵称；「平台 · ID」；右端退出），一道线，
- * 默认音质是一行名字加一个下拉，最下面「同步数据」登录之后才有。
+ * 賬戶頁：已登入的那一行（頭像，角上是平臺的記號；暱稱；「平臺 · ID」；右端退出），一道線，
+ * 預設音質是一行名字加一個下拉，最下面「同步資料」登入之後才有。
  */
 const AccountPage: React.FC<Paint> = ({ accent, line, outline }) => (
     <div data-ponder-panel-account className="flex flex-col" style={relativeRectStyle(G.body)}>
@@ -457,9 +457,9 @@ const AccountPage: React.FC<Paint> = ({ accent, line, outline }) => (
 );
 
 /**
- * 来源那一页，从上到下：歌词（右端是这首歌有的几种歌词来源）；时间轴偏移（减、数值、加）；
- * 两颗写着字的按钮（匹配歌词、导入 / 导出歌词）；一道线；音频增益（名字下面一行小字是这首歌
- * 自带的值，右边关闭、单曲、专辑三段）；最底下是这首歌的来历。
+ * 來源那一頁，從上到下：歌詞（右端是這首歌有的幾種歌詞來源）；時間軸偏移（減、數值、加）；
+ * 兩顆寫著字的按鈕（匹配歌詞、匯入 / 匯出歌詞）；一道線；音訊增益（名字下面一行小字是這首歌
+ * 自帶的值，右邊關閉、單曲、專輯三段）；最底下是這首歌的來歷。
  */
 const SourceRows: React.FC<Paint> = ({ accent, line, outline }) => (
     <>
@@ -511,8 +511,8 @@ const SourceRows: React.FC<Paint> = ({ accent, line, outline }) => (
 );
 
 /**
- * 歌词文件窗口：一行标题；导入一行；导出这一首两行（.fia、.lrc）；批量导出一行。
- * 真实的它是一个盖在应用上的窗口，这里画在面板里，好让「按的是这颗、出来的是它」连得上。
+ * 歌詞檔案視窗：一行標題；匯入一行；匯出這一首兩行（.fia、.lrc）；批次匯出一行。
+ * 真實的它是一個蓋在應用上的視窗，這裡畫在面板裡，好讓「按的是這顆、出來的是它」連得上。
  */
 const FileDialog: React.FC<Paint> = ({ line, outline }) => (
     <div
@@ -538,7 +538,7 @@ const FileDialog: React.FC<Paint> = ({ line, outline }) => (
 const PonderSidePanelSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => {
     const paint = { accent, line, outline };
     const source = <div data-ponder-panel-source style={relativeRectStyle(G.body)}><SourceRows {...paint} /></div>;
-    /** 换页之后的每一副面孔：[结果层名, 整块面板的内容]。 */
+    /** 換頁之後的每一副面孔：[結果層名, 整塊面板的內容]。 */
     const pages: Array<[string, React.ReactNode]> = [
         ['cover-tab', <CoverPage {...paint} />],
         ['source-tab', <TabPage active="source" {...paint}>{source}</TabPage>],
@@ -560,7 +560,7 @@ const PonderSidePanelSurface: React.FC<SurfaceProps> = ({ accent, line, outline,
     return (
         <div className="absolute inset-0 overflow-hidden" data-ponder-side-panel-structure>
             <PonderSurfaceBase registerStateNode={registerStateNode}>
-                {/* 面板打开时停在封面页。 */}
+                {/* 面板開啟時停在封面頁。 */}
                 <PonderSurfaceStateLayer state={SIDE_PANEL_BODY_STATE} registerStateNode={registerStateNode} visible>
                     <CoverPage {...paint} />
                 </PonderSurfaceStateLayer>

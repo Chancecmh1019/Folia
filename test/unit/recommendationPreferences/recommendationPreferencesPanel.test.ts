@@ -28,7 +28,7 @@ import { useOnlineProviderAccountStore } from '@/stores/useOnlineProviderAccount
 import type { OnlineRecommendationProvider, RecommendationPreferences } from '@/types/onlineMusic';
 
 // test/unit/recommendationPreferences/recommendationPreferencesPanel.test.ts
-// 偏好面板：平台的说明行、选项和滑杆。保存与重置共用写入规则，失败保留面板，旧的写入不能关掉新面板。
+// 偏好面板：平臺的說明行、選項和滑桿。儲存與重置共用寫入規則，失敗保留面板，舊的寫入不能關掉新面板。
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -83,7 +83,7 @@ const render = async (onDone = vi.fn()) => {
         root = createRoot(host);
         root.render(React.createElement(RecommendationPreferencesPanel, { isDaylight: false, theme: {} as never, onClose: onDone }));
     });
-    // 读偏好的那一次 await。
+    // 讀偏好的那一次 await。
     await act(async () => { await Promise.resolve(); });
     return onDone;
 };
@@ -96,7 +96,7 @@ const renderInPalette = async () => {
     const onExecuteActive = vi.fn(async () => false);
     const onActiveIndexChange = vi.fn();
     const onActiveCommandChange = vi.fn();
-    // 先取到懒加载模块，让 act 等完面板首次渲染和读偏好。
+    // 先取到懶載入模組，讓 act 等完面板首次渲染和讀偏好。
     await recommendationPreferencesSurface.load!();
     await act(async () => {
         root = createRoot(host);
@@ -175,7 +175,7 @@ describe('recommendation preferences inside the command palette', () => {
         const control = findControl()!;
         control.focus();
         expect(document.activeElement).toBe(control);
-        // jsdom 不会用键盘模拟原生点击或滑杆步进。这里验证命令面板没有取消它们的默认行为。
+        // jsdom 不會用鍵盤模擬原生點選或滑桿步進。這裡驗證命令面板沒有取消它們的預設行為。
         expect(['Enter', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].map(press)).toEqual(Array(6).fill(false));
         expect(onExecuteActive).not.toHaveBeenCalled();
         expect(onActiveIndexChange).not.toHaveBeenCalled();
@@ -228,7 +228,7 @@ describe('the recommendation preferences panel', () => {
         expect(text).toContain('Kept on the account, reaches every recommendation');
         expect(text).toContain('Translated');
         expect(button('Happy')).toBeDefined();
-        // 五个选项的那一项是下拉，不是五颗胶囊。
+        // 五個選項的那一項是下拉，不是五顆膠囊。
         expect(button('E')).toBeUndefined();
         expect(text).toContain('recommendationPreferences.less');
         expect(text).not.toContain('30');
@@ -407,7 +407,7 @@ describe('the recommendation preferences panel', () => {
         expect(useRecommendationPreferencesStore.getState().owner).toBe(`${providerId}:u2`);
     });
 
-    // 开着时登出：偏好没有主人了，面板不留一块空白，直接收起。
+    // 開著時登出：偏好沒有主人了，面板不留一塊空白，直接收起。
     it('closes when the account signs out while it is open', async () => {
         register({ getRecommendationPreferences: async () => answer(), saveRecommendationPreferences: async () => ({ confirmed: true }) });
         const onDone = await render();

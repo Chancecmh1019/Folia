@@ -10,10 +10,10 @@ import { LIBRARY_WALL_SEAM_STYLES, type LibraryWallSeamStyle } from '../../../ut
 import { LIBRARY_WALL_SEAM_DIRECTIONS, type LibraryWallSeamDirection } from '../../../utils/libraryWallSeamDirection';
 
 // src/components/command-palette/surfaces/libraryWallLookSurface.ts
-// bravais 墙面的四个 picker：透光档位（实色 / 部分透明 / 全透明）、部分透明时的每块窗数（1–6）、信息条实色模式的预设
-// （主题纸色 / 印刷 / 磨砂 / 图案）、信息条的方向（自动 / 自动（反向）/ 竖向 / 横向）。输入框筛选，方向键移动，
-// Enter 或点击生效。当前值与 setter 都来自 settings 命名空间（useLibraryWallLookStore 经 context 透出），
-// 这里不 import store 或 registry，命令注册表保持纯 TS。两个 picker 共用一个列表视图。
+// bravais 牆面的四個 picker：透光檔位（實色 / 部分透明 / 全透明）、部分透明時的每塊窗數（1–6）、資訊條實色模式的預設
+// （主題紙色 / 印刷 / 磨砂 / 圖案）、資訊條的方向（自動 / 自動（反向）/ 豎向 / 橫向）。輸入框篩選，方向鍵移動，
+// Enter 或點選生效。當前值與 setter 都來自 settings 名稱空間（useLibraryWallLookStore 經 context 透出），
+// 這裡不 import store 或 registry，命令登入檔保持純 TS。兩個 picker 共用一個列表檢視。
 
 const LOOK_PICK_PREFIX = 'library-wall-look-pick-';
 const WINDOWS_PICK_PREFIX = 'library-wall-windows-pick-';
@@ -39,7 +39,7 @@ const LOOK_TEXT: Record<LibraryWallLook, { label: [string, string]; description:
 
 const normalize = (value: string) => value.trim().toLowerCase().replace(/\s+/g, ' ');
 
-/** 行的取值（从命令 id 读回，视图用它标记当前项与写 data 属性）。 */
+/** 行的取值（從命令 id 讀回，檢視用它標記當前項與寫 data 屬性）。 */
 export const readLibraryWallPick = (commandId: string): string => {
     if (commandId.startsWith(LOOK_PICK_PREFIX)) return commandId.slice(LOOK_PICK_PREFIX.length);
     if (commandId.startsWith(WINDOWS_PICK_PREFIX)) return commandId.slice(WINDOWS_PICK_PREFIX.length);
@@ -54,7 +54,7 @@ export const libraryWallWindowsLabel = (count: number, t: Translate): string => 
     t('commandPalette.libraryWallPicker.windows', 'Windows per block: {{count}}').replace('{{count}}', String(count))
 );
 
-// 与设置分区（BravaisSeamSettings）同一组标题文案键；描述按预设的类别说明文字色规则。
+// 與設定分割槽（BravaisSeamSettings）同一組標題文案鍵；描述按預設的類別說明文字色規則。
 const SEAM_THEME: [string, string] = ['commandPalette.libraryWallPicker.seamTheme', 'Follows your theme colours'];
 const SEAM_PRINT: [string, string] = ['commandPalette.libraryWallPicker.seamPrint', 'Fixed paper and ink, high contrast'];
 const SEAM_PATTERN: [string, string] = ['commandPalette.libraryWallPicker.seamPattern', 'A quiet pattern in your theme colours'];
@@ -71,7 +71,7 @@ const SEAM_STYLE_TEXT: Record<LibraryWallSeamStyle, { label: [string, string]; d
 
 export const libraryWallSeamStyleLabel = (style: LibraryWallSeamStyle, t: Translate): string => t(...SEAM_STYLE_TEXT[style].label);
 
-// 与设置分区同一组文案键（utils/libraryWallSeamDirection 的 LIBRARY_WALL_SEAM_DIRECTION_TEXT），这里带上英文兜底。
+// 與設定分割槽同一組文案鍵（utils/libraryWallSeamDirection 的 LIBRARY_WALL_SEAM_DIRECTION_TEXT），這裡帶上英文兜底。
 const SEAM_DIRECTION_TEXT: Record<LibraryWallSeamDirection, { label: [string, string]; description: [string, string] }> = {
     auto: {
         label: ['options.bravaisSeamDirectionAuto', 'Automatic'],
@@ -99,12 +99,12 @@ type PickerRow = {
     value: string;
     title: string;
     description: string;
-    /** 查询命中的位置（越小越靠前），没命中是 null。查询已经过 normalize。 */
+    /** 查詢命中的位置（越小越靠前），沒命中是 null。查詢已經過 normalize。 */
     matchQuery: (normalizedQuery: string) => number | null;
     apply: (context: CommandPaletteContext) => void;
 };
 
-/** 在几段文字里找查询最早出现的位置。 */
+/** 在幾段文字裡找查詢最早出現的位置。 */
 const firstIndexIn = (haystacks: string[], normalizedQuery: string): number | null => {
     const best = haystacks
         .map(haystack => normalize(haystack).indexOf(normalizedQuery))
@@ -117,7 +117,7 @@ const toCommand = (prefix: string, row: PickerRow): CommandPaletteCommand => ({
     id: `${prefix}${row.value}`,
     group: 'settings',
     title: row.title,
-    // 文案来自 options.* / commandPalette.libraryWallPicker.*，不是 commandPalette.commands.<id>。
+    // 文案來自 options.* / commandPalette.libraryWallPicker.*，不是 commandPalette.commands.<id>。
     textSource: 'runtime',
     description: row.description,
     keywords: [row.value],
@@ -128,8 +128,8 @@ const toCommand = (prefix: string, row: PickerRow): CommandPaletteCommand => ({
 });
 
 /**
- * 按标题或取值里命中的位置排序；空查询保持声明顺序。
- * @param prefix 行命令 id 的前缀，决定视图读回的取值
+ * 按標題或取值裡命中的位置排序；空查詢保持宣告順序。
+ * @param prefix 行命令 id 的字首，決定檢視讀回的取值
  */
 const buildRowMatches = (prefix: string, rows: PickerRow[], query: string): CommandPaletteMatch[] => {
     const normalizedQuery = normalize(query);
@@ -160,8 +160,8 @@ const buildLookMatches = (context: CommandPaletteContext, query: string): Comman
 };
 
 /**
- * 窗数行的命中规则：纯数字 1–6 只命中那一档；带 % 或大于 6 的数字按百分比前缀命中（「33%」「33」→ 4 窗）；
- * 其余文字按标题查找。数字不做子串匹配，免得「5」同时命中 25% 与 50%。
+ * 窗數行的命中規則：純數字 1–6 只命中那一檔；帶 % 或大於 6 的數字按百分比字首命中（「33%」「33」→ 4 窗）；
+ * 其餘文字按標題查詢。數字不做子串匹配，免得「5」同時命中 25% 與 50%。
  */
 const matchWindowsQuery = (normalizedQuery: string, count: number, percent: number, title: string): number | null => {
     const numeric = /^(\d+)\s*(%?)$/.exec(normalizedQuery);

@@ -6,10 +6,10 @@ import { STICKER_PX, type CollageTextureCache } from './collagePainters';
 import { CANDY, CANDY_INK, type CollageItem, type CollagePlan } from './collagePlan';
 
 // src/components/visualizer/hanabi/collage/collageViews.ts
-// 把一个镜头的拼贴计划搭成 Pixi 的件，并逐帧摆姿态。全部精灵 / 平铺精灵（矩形用 Texture.WHITE 上色），不用 Graphics，
-// 不用遮罩：装饰带「擦出」靠改平铺精灵的宽度与 tilePosition，图案钉在带上不跟着动。每帧画面只由 t 决定。
-//   back：装饰带（胶片 / 剪切线 + 剪刀 / 蕾丝花边）、重复字、纸片、窗口、后层贴纸（在字底色块后面）
-//   front：贴纸、胶带、标签、开花时的图标贴纸、跟着尾迹升空的小图标、间奏的贴纸气球（在字前面，但都摆在字组外面）
+// 把一個鏡頭的拼貼計劃搭成 Pixi 的件，並逐幀擺姿態。全部精靈 / 平鋪精靈（矩形用 Texture.WHITE 上色），不用 Graphics，
+// 不用遮罩：裝飾帶「擦出」靠改平鋪精靈的寬度與 tilePosition，圖案釘在帶上不跟著動。每幀畫面只由 t 決定。
+//   back：裝飾帶（膠片 / 剪下線 + 剪刀 / 蕾絲花邊）、重複字、紙片、視窗、後層貼紙（在字底色塊後面）
+//   front：貼紙、膠帶、標籤、開花時的圖示貼紙、跟著尾跡升空的小圖示、間奏的貼紙氣球（在字前面，但都擺在字組外面）
 
 export interface ShotCollageView {
     back: Container;
@@ -22,12 +22,12 @@ interface Part {
     update: (time: number) => void;
 }
 
-/** 弹出：0.32 秒 easeOutBack 到 1。 */
+/** 彈出：0.32 秒 easeOutBack 到 1。 */
 const popIn = (time: number, at: number, duration = 0.32) => easeOutBack((time - at) / duration, 2.4);
-/** 退场进度 0..1。 */
+/** 退場進度 0..1。 */
 const leave = (time: number, exitAt: number, exitDuration: number) => clamp01((time - exitAt) / Math.max(exitDuration, 0.05));
 
-/** 贴纸精灵的缩放：形状半径约是纹理边长的 0.34，加白边约 0.4。 */
+/** 貼紙精靈的縮放：形狀半徑約是紋理邊長的 0.34，加白邊約 0.4。 */
 const stickerScale = (size: number) => size / (STICKER_PX * 0.8);
 
 export const createShotCollage = (
@@ -59,7 +59,7 @@ export const createShotCollage = (
                 const holder = new pixi.Container();
                 holder.position.set(item.x, item.y);
                 holder.rotation = item.rotation;
-                // 胶片是直边，阴影用一块偏移的深色矩形；花边、剪切线的阴影画在纹理里。
+                // 膠片是直邊，陰影用一塊偏移的深色矩形；花邊、剪下線的陰影畫在紋理裡。
                 const shadow = item.style === 'film' ? rect(holder, CANDY_INK, 0.3) : null;
                 const band: TilingSprite = new pixi.TilingSprite({
                     texture: cache.strip(item.style, item.color, item.thickness),
@@ -67,7 +67,7 @@ export const createShotCollage = (
                     height: item.thickness,
                 });
                 holder.addChild(band);
-                // 剪切线：一把剪刀在「剪开」的那一头，剪的时候一开一合。
+                // 剪下線：一把剪刀在「剪開」的那一頭，剪的時候一開一合。
                 const blade = item.style === 'cut' ? new pixi.Sprite(cache.scissors(item.thickness)) : null;
                 if (blade) {
                     blade.anchor.set(0.5);
@@ -77,7 +77,7 @@ export const createShotCollage = (
                 const half = item.length / 2;
                 const tile = band.texture.width || 1;
                 const lift = item.thickness * 0.14;
-                // 剪刀剪过整条线要一段时间，看得见它走；另外两种是快速擦出。
+                // 剪刀剪過整條線要一段時間，看得見它走；另外兩種是快速擦出。
                 const wipe = item.style === 'cut' ? 1.25 : item.style === 'lace' ? 0.55 : 0.42;
                 parts.push({
                     update: time => {
@@ -86,7 +86,7 @@ export const createShotCollage = (
                         const exit = easeInCubic(leave(time, item.exitAt, item.exitDuration));
                         holder.visible = time > item.at && exit < 1;
                         if (!holder.visible) return;
-                        // 从 from 那一端擦出，退场时朝另一端收走。
+                        // 從 from 那一端擦出，退場時朝另一端收走。
                         const startAt = item.from < 0 ? exit : 1 - enter;
                         const endAt = item.from < 0 ? enter : 1 - exit;
                         const x0 = -half + item.length * Math.min(startAt, endAt);
@@ -94,7 +94,7 @@ export const createShotCollage = (
                         band.position.set(x0, -item.thickness / 2);
                         band.width = width;
                         band.height = item.thickness;
-                        // 图案钉在整条带上：带的左缘移动多少，tilePosition 反向补多少；再加上图案自己沿带子走。
+                        // 圖案釘在整條帶上：帶的左緣移動多少，tilePosition 反向補多少；再加上圖案自己沿帶子走。
                         band.tilePosition.x = ((item.speed * time - (x0 + half)) % tile + tile) % tile;
                         if (shadow) setRect(shadow, x0 + lift, -item.thickness / 2 + lift * 1.3, width, item.thickness);
                         if (blade) {
@@ -176,13 +176,13 @@ export const createShotCollage = (
                 const hh = item.height / 2;
                 const border = Math.max(2.5, item.bar * 0.12);
                 const offset = item.bar * 0.32;
-                // 糖果粉的硬阴影：日系 PV 的界面窗口不用灰影。
+                // 糖果粉的硬陰影：日系 PV 的介面視窗不用灰影。
                 setRect(rect(holder, CANDY[0], 0.85), -hw + offset, -hh + offset, item.width, item.height);
                 setRect(rect(holder, 0xffffff), -hw - border, -hh - border, item.width + border * 2, item.height + border * 2);
                 setRect(rect(holder, 0x1d1838, 0.62), -hw, -hh + item.bar, item.width, item.height - item.bar);
                 const titleColor = CANDY[(Math.abs(Math.round(item.x + item.y)) % CANDY.length)]!;
                 setRect(rect(holder, titleColor), -hw, -hh, item.width, item.bar);
-                // 标题栏右边三颗圆点按钮。
+                // 標題欄右邊三顆圓點按鈕。
                 [0xff8fb5, 0xffe27a, 0x8ff0c8].forEach((color, k) => {
                     const dot = new pixi.Sprite(textures.dot);
                     dot.anchor.set(0.5);
@@ -243,7 +243,7 @@ export const createShotCollage = (
                         const exit = leave(time, item.exitAt, item.exitDuration);
                         sprite.visible = time >= item.at && exit < 1;
                         if (!sprite.visible) return;
-                        // 「啪」地贴上：从稍大处压下来。
+                        // 「啪」地貼上：從稍大處壓下來。
                         const stick = easeOutCubic((time - item.at) / 0.16);
                         sprite.scale.set(sx * (1.25 - 0.25 * stick), sy * (1.25 - 0.25 * stick));
                         sprite.alpha = stick * (1 - exit);
@@ -296,7 +296,7 @@ export const createShotCollage = (
                         sprite.visible = age >= 0 && age <= item.duration;
                         if (!sprite.visible) return;
                         const fade = clamp01((age - (item.duration - 0.35)) / 0.35);
-                        // 跟着开花蹦出来：从小弹过 1 再落定、转着摆两下；最后往上飘着淡出。
+                        // 跟著開花蹦出來：從小彈過 1 再落定、轉著擺兩下；最後往上飄著淡出。
                         const pop = easeOutBack(age / 0.24, 3);
                         const swing = Math.exp(-age / 0.18) * Math.sin(age * 38) * 0.22;
                         sprite.scale.set(Math.max(0, pop) * (1 + 0.06 * fade));
@@ -318,7 +318,7 @@ export const createShotCollage = (
                         sprite.visible = age >= 0 && age <= life;
                         if (!sprite.visible) return;
                         const p = easeOutCubic(age / item.duration);
-                        // 贴着尾迹的头、偏右一点往上走，一路转着；到顶后停一下再淡出。
+                        // 貼著尾跡的頭、偏右一點往上走，一路轉著；到頂後停一下再淡出。
                         sprite.position.set(
                             item.fromX + (item.toX - item.fromX) * p + item.size * 0.8,
                             item.fromY + (item.toY - item.fromY) * p + item.size * 0.3,
@@ -359,7 +359,7 @@ export const createShotCollage = (
         back,
         front,
         update: time => parts.forEach(part => part.update(time)),
-        // 纹理归缓存（场景单元销毁时一起放），这里只拆显示树。
+        // 紋理歸快取（場景單元銷燬時一起放），這裡只拆顯示樹。
         destroy: () => {
             back.destroy({ children: true });
             front.destroy({ children: true });

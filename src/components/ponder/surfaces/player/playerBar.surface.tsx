@@ -8,19 +8,19 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/player/playerBar.surface.tsx
-// 一条完整尺寸的底部控制条。
+// 一條完整尺寸的底部控制條。
 //
-// 刻意不量真实 DOM：真实那条平时收成一根进度条，指针靠近才展开，还会被整体缩放 ——
-// 进教程的瞬间量到的多半是收起来的形态，教程于是在讲一个屏幕上不存在的东西。
-// 几何固定在 playerBar.geometry，锚点和这里画的是同一组数。
+// 刻意不量真實 DOM：真實那條平時收成一根進度條，指標靠近才展開，還會被整體縮放 ——
+// 進教程的瞬間量到的多半是收起來的形態，教程於是在講一個螢幕上不存在的東西。
+// 幾何固定在 playerBar.geometry，錨點和這裡畫的是同一組數。
 //
-// 标题区和两个槽位各自是一层，替换它们的那几层也一并嵌在基础层里：讲切歌或讲某个槽位动作时
-// 只换那一层，胶囊其余部分不动；而「收起来的样子」替换整个基础层，嵌在里面的全部一起带走 ——
-// 放在基础层外面的话，胶囊收起来了，浮出的箭头还留在屏幕上。
+// 標題區和兩個槽位各自是一層，替換它們的那幾層也一併嵌在基礎層裡：講切歌或講某個槽位動作時
+// 只換那一層，膠囊其餘部分不動；而「收起來的樣子」替換整個基礎層，嵌在裡面的全部一起帶走 ——
+// 放在基礎層外面的話，膠囊收起來了，浮出的箭頭還留在螢幕上。
 //
-// 胶囊周围那几样（上方浮出的快捷操作、从胶囊长出来的命令窗口、换按钮的浮层）在 capsule.surface。
+// 膠囊周圍那幾樣（上方浮出的快捷操作、從膠囊長出來的命令視窗、換按鈕的浮層）在 capsule.surface。
 
-/** 可被单独替换的两层。 */
+/** 可被單獨替換的兩層。 */
 export const PLAYER_BAR_TITLE_STATE = 'title';
 export const PLAYER_BAR_SLOTS_STATE = 'slots';
 
@@ -42,7 +42,7 @@ const SlotButton: React.FC<{
     outline: string;
     accent: string;
     active?: boolean;
-    /** 正被按住：按钮缩一点，外圈画到一大半 —— 画满的那一刻浮层就会弹出来。 */
+    /** 正被按住：按鈕縮一點，外圈畫到一大半 —— 畫滿的那一刻浮層就會彈出來。 */
     holding?: boolean;
     slot: 'primary' | 'secondary';
 }> = ({ Icon, rect, outline, accent, active, holding, slot }) => (
@@ -84,7 +84,7 @@ const PonderPlayerBarSurface: React.FC<PonderPlayerBarSurfaceProps> = ({
     outline,
     registerStateNode,
 }) => {
-    // 画用户自己那两个按钮，而不是一组示意图标 —— 这里讲的就是「右边放什么由你定」。
+    // 畫使用者自己那兩個按鈕，而不是一組示意圖示 —— 這裡講的就是「右邊放什麼由您定」。
     const primaryId = usePlayerChromeSettingsStore(state => state.playerControlSlotPrimary);
     const secondaryId = usePlayerChromeSettingsStore(state => state.playerControlSlotSecondary);
     const PrimaryIcon = iconOf(primaryId);
@@ -112,7 +112,7 @@ const PonderPlayerBarSurface: React.FC<PonderPlayerBarSurfaceProps> = ({
                         <span className="absolute inset-y-0 left-0 w-[42%] rounded-full" style={{ backgroundColor: accent }} />
                         <span className="absolute left-[42%] top-1/2 h-3 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ backgroundColor: accent }} />
                     </div>
-                    {/* 两端的时间。高度写死：父级是 auto 高的 flex 行，百分比高度会塌成 0。 */}
+                    {/* 兩端的時間。高度寫死：父級是 auto 高的 flex 行，百分比高度會塌成 0。 */}
                     <div className="flex items-center justify-between">
                         <span className="h-1 w-8 rounded-full opacity-70" style={{ backgroundColor: line }} />
                         <span className="h-1 w-8 rounded-full opacity-70" style={{ backgroundColor: line }} />
@@ -123,7 +123,7 @@ const PonderPlayerBarSurface: React.FC<PonderPlayerBarSurfaceProps> = ({
                     <SlotPair outline={outline} accent={accent} primary={PrimaryIcon} secondary={SecondaryIcon} />
                 </PonderSurfaceStateLayer>
 
-                {/* 指针移到歌名上的样子：两侧浮出箭头，并半透明预览相邻曲目的名字。 */}
+                {/* 指標移到歌名上的樣子：兩側浮出箭頭，並半透明預覽相鄰曲目的名字。 */}
                 <PonderSurfaceStateLayer state="title-hovered" registerStateNode={registerStateNode} replaces={PLAYER_BAR_TITLE_STATE}>
                     <div
                         data-ponder-bar-title-nav
@@ -142,7 +142,7 @@ const PonderPlayerBarSurface: React.FC<PonderPlayerBarSurfaceProps> = ({
                     </div>
                 </PonderSurfaceStateLayer>
 
-                {/* 随机和音量两章不看槽位里此刻放的是什么，直接换成要讲的那个按钮。 */}
+                {/* 隨機和音量兩章不看槽位裡此刻放的是什麼，直接換成要講的那個按鈕。 */}
                 <PonderSurfaceStateLayer state="slots-shuffle" registerStateNode={registerStateNode} replaces={PLAYER_BAR_SLOTS_STATE}>
                     <SlotPair outline={outline} accent={accent} primary={Shuffle} secondary={SecondaryIcon} activePrimary />
                 </PonderSurfaceStateLayer>
@@ -151,13 +151,13 @@ const PonderPlayerBarSurface: React.FC<PonderPlayerBarSurfaceProps> = ({
                     <SlotPair outline={outline} accent={accent} primary={Volume2} secondary={SecondaryIcon} activePrimary />
                 </PonderSurfaceStateLayer>
 
-                {/* 按住第一个槽位：外圈正在画，画满就弹出换按钮的浮层。 */}
+                {/* 按住第一個槽位：外圈正在畫，畫滿就彈出換按鈕的浮層。 */}
                 <PonderSurfaceStateLayer state="slots-holding" registerStateNode={registerStateNode} replaces={PLAYER_BAR_SLOTS_STATE}>
                     <SlotPair outline={outline} accent={accent} primary={PrimaryIcon} secondary={SecondaryIcon} holdingPrimary />
                 </PonderSurfaceStateLayer>
             </PonderSurfaceBase>
 
-            {/* 移开指针它收回去的样子：胶囊自己也缩窄一圈，里面只剩一根进度条。 */}
+            {/* 移開指標它收回去的樣子：膠囊自己也縮窄一圈，裡面只剩一根進度條。 */}
             <PonderSurfaceStateLayer state="collapsed" registerStateNode={registerStateNode} replaces>
                 <div
                     data-ponder-bar-collapsed

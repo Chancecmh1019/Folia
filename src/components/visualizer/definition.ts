@@ -206,17 +206,17 @@ export interface VisualizerRegistryEntry {
      */
     showsBackground?: (tunings: VisualizerTuningBundle) => boolean;
     /*
-     * 各模式的 entry.tsx 把真正的 renderer 包成 React.lazy —— registry 用 eager glob 发现
-     * entry，如果 entry 静态 import renderer，任何碰 visualizer 设置的模块都会连带拉进 13 个
-     * renderer（183 个模块，含 three.js，而 three 只有 diorama 用）。契约不变：这里仍然是
-     * props => ReactElement，lazy 组件照样满足。代价是调用方必须提供 Suspense 边界。
+     * 各模式的 entry.tsx 把真正的 renderer 包成 React.lazy —— registry 用 eager glob 發現
+     * entry，如果 entry 靜態 import renderer，任何碰 visualizer 設定的模組都會連帶拉進 13 個
+     * renderer（183 個模組，含 three.js，而 three 只有 diorama 用）。契約不變：這裡仍然是
+     * props => ReactElement，lazy 元件照樣滿足。代價是呼叫方必須提供 Suspense 邊界。
      */
     render: (props: VisualizerSharedProps) => React.ReactElement;
     /** The style's own options in the settings window. A style that has them and a stored tuning can be put back to its defaults there. */
     renderSettingsPanel?: (props: VisualizerSettingsPanelProps) => React.ReactNode;
     /*
-     * 播放面板歌词样式那一行下面的快捷参数：开关（QuickControlToggle）和在几项里轮换的胶囊
-     * （QuickControlChip），只放常调的几项，其余留给设置窗口。没有就不出这一行。
+     * 播放面板歌詞樣式那一行下面的快捷引數：開關（QuickControlToggle）和在幾項裡輪換的膠囊
+     * （QuickControlChip），只放常調的幾項，其餘留給設定視窗。沒有就不出這一行。
      */
     renderQuickControls?: (props: VisualizerQuickControlsProps) => React.ReactNode;
     /** For a style that sizes its own lyrics: the notice (an i18n key) the settings window shows where it switches the font size off. */
@@ -238,11 +238,11 @@ export interface VisualizerRegistryEntry {
      */
     foliumTunables?: Readonly<Record<string, FoliumTunable>>;
     /*
-     * The beat effects this mode draws under 智能动感模式 (services/beatFx/beatEffects.ts), each named,
+     * The beat effects this mode draws under 智慧動感模式 (services/beatFx/beatEffects.ts), each named,
      * switched and scaled on its own in the mode's settings. An effect reading 'beats' turns the
      * shared `beatImpact` / `downbeatImpact` signals (services/beatFx) into its picture - Sonnet:
      * sonnet/sonnetBeatFx.ts, Diorama: diorama/dioramaBeatRipples.ts; one reading 'drums' plays the
-     * track's drum hits off htdemucs' drum stem (services/analysis/drumHits.ts; 时计:
+     * track's drum hits off htdemucs' drum stem (services/analysis/drumHits.ts; 時計:
      * pendolo/usePendoloBeatFx.ts). Each model runs for the playing track only while a live effect on
      * screen reads it (beatClockTargets.ts).
      */
@@ -250,19 +250,19 @@ export interface VisualizerRegistryEntry {
     /**
      * For a mode whose effects draw only with some tunings: whether this one of its `beatEffects` is on
      * screen with these tunings and with the page see-through or not, so a model runs only for one
-     * that draws (beatClockTargets.ts; 雾笺's 水母随拍 only with the aquarium outside). Left out: all are.
+     * that draws (beatClockTargets.ts; 霧箋's 水母隨拍 only with the aquarium outside). Left out: all are.
      */
     beatEffectOnScreen?: (effectId: string, tunings: VisualizerTuningBundle, pageTransparent: boolean) => boolean;
     /*
      * Work started at app start when this is the saved style, behind the first-screen splash, so the
-     * style's first mount does not wait for it (雾笺: nebbia/nebbiaShaderWarmup.ts compiles its shaders
+     * style's first mount does not wait for it (霧箋: nebbia/nebbiaShaderWarmup.ts compiles its shaders
      * in the background). It must not block the main thread for long, and it should import its code
      * lazily: every entry is loaded eagerly at start-up. Run by prewarmVisualizers.ts.
      */
     prewarm?: () => void;
     /*
      * True when `prewarm` also runs for a style that is not the saved one, once the first screen is up
-     * and the page is idle: for a cost that otherwise lands on the first switch to the style (雾笺's
+     * and the page is idle: for a cost that otherwise lands on the first switch to the style (霧箋's
      * cold shader compile, which can outlast the switch's wait for the first frame). Costs every user a
      * little at each start, so only for a style whose first switch is otherwise slow.
      */

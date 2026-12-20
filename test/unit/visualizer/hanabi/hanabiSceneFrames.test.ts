@@ -6,7 +6,7 @@ import { HANABI_TRANSITIONS, resolveHanabiEnterDuration } from '@/components/vis
 import { syntheticSong } from '../lumiere/lumiereFixtures';
 
 // test/unit/visualizer/hanabi/hanabiSceneFrames.test.ts
-// 花火某一时刻画哪些段落场景：转场之外只有当前段一层、不透明；进入窗口里上一段与新段交叉渐变；静态模式永远一层。
+// 花火某一時刻畫哪些段落場景：轉場之外只有當前段一層、不透明；進入窗口裡上一段與新段交叉漸變；靜態模式永遠一層。
 
 const programs = [
     compileHanabiProgram(syntheticSong(1), 'frames', {}, { duration: 160 }),
@@ -68,7 +68,7 @@ describe('花火的段落场景帧', () => {
                     expect(current.alpha).toBeGreaterThan(currentAlpha);
                     currentAlpha = current.alpha;
                     if (kind === 'bloom') {
-                        // 开花的出场终点是全透明：上一段不再画。
+                        // 開花的出場終點是全透明：上一段不再畫。
                         expect(frames.layers).toHaveLength(1);
                         continue;
                     }
@@ -80,7 +80,7 @@ describe('花火的段落场景帧', () => {
                         previousAlpha = previous.alpha;
                     }
                 }
-                // 进入窗口刚结束：回到一层、不透明。
+                // 進入視窗剛結束：回到一層、不透明。
                 const after = resolveHanabiSceneFrames(program, start + duration + 1e-3, true);
                 expect(after.layers).toHaveLength(1);
                 expect(after.layers[0]!.index).toBe(index);
@@ -90,7 +90,7 @@ describe('花火的段落场景帧', () => {
     });
 
     it('上升转场的旧画面过了边界按原速接着滑走、转走，不在边界上停住', () => {
-        // 回归：旧段落原来停在出场终点那一帧淡掉，正往下滑、正在转的画面在边界上一下定住。
+        // 迴歸：舊段落原來停在出場終點那一幀淡掉，正往下滑、正在轉的畫面在邊界上一下定住。
         let checked = 0;
         for (const program of programs) {
             for (let index = 1; index < program.paragraphs.length; index += 1) {
@@ -123,7 +123,7 @@ describe('花火的段落场景帧', () => {
                 };
                 const h = 1e-3;
                 const accel = (p: number) => (y(p + h) - 2 * y(p) + y(p - h)) / h ** 2;
-                // 出场开头与进场结尾是静止的一端：贴着它的加速度趋于 0。
+                // 出場開頭與進場結尾是靜止的一端：貼著它的加速度趨於 0。
                 const restEnd = phase === 'exit' ? 2 * h : 1 - 2 * h;
                 expect(Math.abs(accel(restEnd)), `${kind} ${phase}`).toBeLessThan(0.05);
             }

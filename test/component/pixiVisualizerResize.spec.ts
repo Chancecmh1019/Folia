@@ -69,9 +69,9 @@ test('nested Pixi filters render after a resize prunes their pass textures', asy
     expect(sizes).toEqual([347, 229]);
 });
 
-// 花火的烟花层挂着共享的 bloom：一颗刚升空的火星、几乎出画的烟花，滤镜区域只有一两个像素宽，一级都降不了。
-// 那时 bloom 曾取到空的降采样链、抛错中断整帧，后面画的字整层不见。这里在真浏览器里画一个 1x1 的精灵，
-// 确认这一帧不抛错、画在它后面的东西照常画出来。
+// 花火的煙花層掛著共享的 bloom：一顆剛升空的火星、幾乎出畫的煙花，濾鏡區域只有一兩個畫素寬，一級都降不了。
+// 那時 bloom 曾取到空的降取樣鏈、拋錯中斷整幀，後面畫的字整層不見。這裡在真瀏覽器裡畫一個 1x1 的精靈，
+// 確認這一幀不拋錯、畫在它後面的東西照常畫出來。
 test('bloom on a filter region too small to downsample passes the input through', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -90,7 +90,7 @@ test('bloom on a filter region too small to downsample passes the input through'
         dot.height = 1;
         spark.addChild(dot);
         spark.filters = [createBloomFilter(pixi, { strength: 1, threshold: 0.2, knee: 0.25, levels: 5, spread: 0.85, tint: [1, 1, 1], padding: 0 })];
-        // 画在 bloom 之后的东西（像场景里的字）。
+        // 畫在 bloom 之後的東西（像場景裡的字）。
         const after = new pixi.Graphics().rect(100, 100, 50, 50).fill(0xff0000);
         app.stage.addChild(spark, after);
         let error: string | null = null;

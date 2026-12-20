@@ -2,16 +2,16 @@ import { onboardingSurface } from './ponderOnboardingShared';
 import type { PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/basics/foliaTransport.target.ts
-// 播放控制：系统媒体键，以及应用里的那几个键。
+// 播放控制：系統媒體鍵，以及應用裡的那幾個鍵。
 //
-// 单独成目标是因为它对后台听歌的人价值最大，而且最容易完全不知道 ——
-// 没人会主动去试键盘上那几颗媒体键在一个播放器上管不管用。
+// 單獨成目標是因為它對後臺聽歌的人價值最大，而且最容易完全不知道 ——
+// 沒人會主動去試鍵盤上那幾顆媒體鍵在一個播放器上管不管用。
 
 /**
- * 第二章：不用切回应用也能控制播放。
+ * 第二章：不用切回應用也能控制播放。
  *
- * 这一条对后台听歌的人价值最大，而且是最容易完全不知道的一条 —— 没人会主动去试
- * 键盘上那几颗媒体键在一个网页播放器上管不管用。
+ * 這一條對後臺聽歌的人價值最大，而且是最容易完全不知道的一條 —— 沒人會主動去試
+ * 鍵盤上那幾顆媒體鍵在一個網頁播放器上管不管用。
  */
 const transportControl: PonderSceneScript = {
     id: 'help-page-transport',

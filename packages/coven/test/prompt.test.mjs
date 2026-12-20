@@ -4,7 +4,7 @@ import { evaluatorVars, generatorVars, plannerVars, readTemplate, renderTemplate
 import fixture from './fixtures/adapter.mjs';
 
 // packages/coven/test/prompt.test.mjs
-// 角色提示：变量没定义直接报错（不会悄悄留空洞），外部文本包成数据块，三个模板用 harness 的变量加适配层的项目片段能完整填出来。
+// 角色提示：變數沒定義直接報錯（不會悄悄留空洞），外部文本包成資料塊，三個模板用 harness 的變數加適配層的專案片段能完整填出來。
 
 const adapter = validateAdapter(fixture);
 const config = { maxReviewRounds: 2, git: { signCommits: false }, roles: {} };
@@ -23,7 +23,7 @@ describe('coven prompts', () => {
     it('lists every missing variable instead of leaving a hole', () => {
         expect(() => renderTemplate('{{a}} {{b.c}} {{d}}', { d: 'x' })).toThrow('a、b.c');
         expect(renderTemplate('{{a}} / {{b.c}}', { a: 'x', b: { c: 'y' } })).toBe('x / y');
-        // 填进去的值里的 {{…}} 不会再被替换
+        // 填進去的值裡的 {{…}} 不會再被替換
         expect(renderTemplate('{{a}}', { a: '{{b}}' })).toBe('{{b}}');
     });
 
@@ -39,7 +39,7 @@ describe('coven prompts', () => {
         const planner = renderTemplate(readTemplate('planner'), plannerVars(state, scope, config, adapter));
         expect(planner).toContain(`R2 \`${ITEM}\`（一处）`);
         expect(planner).toContain('本次运行 Op. 3，范围 Fugue "boundaries"');
-        // 适配层没给例子时用通用的输出格式
+        // 適配層沒給例子時用通用的輸出格式
         expect(planner).toContain('<条目 key>');
         const generator = renderTemplate(readTemplate('generator'), generatorVars(state, config, adapter, contract, null));
         expect(generator).toContain('coven/op3-no1');
@@ -48,15 +48,15 @@ describe('coven prompts', () => {
         expect(generator).toContain('先 coven setup。');
         const verify = { mergeBase: 'abc', head: 'def1234', checks: [{ id: 'c1', kind: 'baseline', ok: true, summary: '已消掉' }] };
         const evaluator = renderTemplate(readTemplate('evaluator'), evaluatorVars(state, config, adapter, contract, verify, 'D:/wt'));
-        // R3 要求真跑应用；适配层没写怎么跑时用通用的说法
+        // R3 要求真跑應用；適配層沒寫怎麼跑時用通用的說法
         expect(evaluator).toContain('必须真跑应用');
         expect(evaluator).toContain('确定性的（typecheck、unit、baseline）');
-        // 审的是 verify 跑的那个提交，不是 worktree 当时的 HEAD
+        // 審的是 verify 跑的那個提交，不是 worktree 當時的 HEAD
         expect(evaluator).toContain('git -C D:/wt diff abc def1234');
         expect(evaluator).toContain('不是 `def1234`');
     });
 
-    // Op. 1：升级后决定做成任务，重新生成的 planner 提示和第一份一字不差，决定只能手写附上；契约在提示里有两份
+    // Op. 1：升級後決定做成任務，重新生成的 planner 提示和第一份一字不差，決定只能手寫附上；契約在提示裡有兩份
     it('brings the maintainer decision to the next planner and gives the contract only once', () => {
         const ESCALATED = 'todo:src/app/registry.ts';
         const WAITING = 'todo:style';
@@ -73,9 +73,9 @@ describe('coven prompts', () => {
         expect(planner).toContain(`\`${ESCALATED}\`；升级过，按下面 e1 的决定做`);
         expect(planner).toContain('  - 上一轮的问题：按路径被找，挪还是放行？');
         expect(planner).toContain('  - 维护者 @alice 的决定：选“挪”，顺手改测试的收集范围');
-        // 还没决定的升级不交给 planner
+        // 還沒決定的升級不交給 planner
         expect(planner).not.toContain(WAITING);
-        // 没有决定时这一节写“无”
+        // 沒有決定時這一節寫“無”
         expect(renderTemplate(readTemplate('planner'), plannerVars(state, { items: [{ key: ITEM, risk: 'R2', reasons: [] }] }, config, adapter))).toContain('## 维护者的决定（HD4）');
         const onlyWaiting = { ...withEscalation, items: { [WAITING]: { claim: { state: 'claimed' } } } };
         expect(() => plannerVars(onlyWaiting, scope, config, adapter)).toThrow('--decision replan');
@@ -83,7 +83,7 @@ describe('coven prompts', () => {
         const generator = renderTemplate(readTemplate('generator'), generatorVars(state, config, adapter, contract, null));
         expect(generator).not.toContain('```json');
         expect(generator.match(/\*\*目标\*\*：g/g)).toHaveLength(1);
-        // 桌面版建 worktree 时改过分支名：开工先改回来
+        // 桌面版建 worktree 時改過分支名：開工先改回來
         expect(generator).toContain('`git branch -m coven/op3-no1`');
     });
 

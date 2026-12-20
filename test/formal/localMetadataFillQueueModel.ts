@@ -6,50 +6,50 @@ import {
 import type { FormalAction, FormalModel } from './explorer';
 
 // test/formal/localMetadataFillQueueModel.ts
-// 本地歌元数据后台补缺的队列（src/services/localMetadataFillQueue.ts）的有界穷举模型：三首歌各自入队、插队（预取下一首时
-// prioritize，单独一遍，见 Variant）、正在跑的那首以 matched / no-match / failed 结束、重试计时器到点、放弃一首（还原那首时）、取消、关掉和打开
-// （对应“开关全关 / 有一项打开”），这些动作的所有交错。放弃一首只动那一首：它在跑的 abort，不在等、没有重试，别的歌照常。
-// 插队：插队的歌排在等着的最前面（后插的在前），有名额时先于没插队的开跑；只挪位置，失败次数和「放过一次」不从头算，正在跑的
-// （没 abort）和等重试的不动，关着时不理；熔断、退避、计数的账照旧（插进来的歌和入队的一样算进这一轮）。名单就是整个插队的
-// 位置：名单是空的（下一首里没有要补的本地歌）时，插队还在等的回到普通位置；开跑时是插队的那首被熔断撤回失败（或暂停里失败）
-// 回去排队时，回到最前面。
-// 要保证的是：同一首同时最多一次在跑，同时在跑的不超过并发数；空着名额又有能跑的歌时一定开跑；关着或取消之后不再开跑新的，
-// 在跑的都被 abort（替身按约定 abort 之后不写库），等着的和重试计时器都清掉；no-match 不自己重试；failed 按次数退避重试，
-// 连续三次之后不再重试；被 abort 的那次结果作废、不算失败。熔断（模型里阈值取 2）：连续失败的不同的歌到阈值就暂停（同一首再失败
-// 不加长这一串），暂停时不开跑；这一串里没被放过的歌的失败撤回（不算进次数、不排重试，歌回去排队，撤回的名单如实告知），暂停里
-// 了结的失败同样撤回；每首最多被放过一次（从外面重新入队、放弃、取消后重算）；中间有一次不是失败的结果就从头数；队列报的这一串
-// 和规格记的账一致；这一串只在一轮补全之内累计（队列空闲时入队从头数）；取消、关掉结束暂停（手动解除 lift 和暂停到点走同一个
-// resume，由单测查）。暂停按指数退避（模型里 1000 → 2000 封顶）：成功（matched / no-match）之前退避只增不减，不超过上限，
-// 成功、取消、关掉、空闲时入队、这一轮结束时从头算。这一轮因为音源连不上结束（全部取消，不再暂停）：熔断时没有能撤回的，
-// 并且撤回之后无事可做，或上一次暂停已经是上限；或者上限那一档的暂停满了两次（模型里 1000、2000、2000，然后结束）。暂停时
-// 一定还有事可做：无事可做时暂停立刻结束；这一轮在上次熔断后没有任何回答就跑完了，也记作音源连不上而不是完成。进度：任何时候
-// 0 ≤ completed ≤ total，total − completed 不少于在等的加没 abort 的在跑的。
-// 放着不管：都失败、暂停照常放行时这一轮在有限步内结束，每首要么放弃（连续失败三次）要么没失败；曲库无限大（每次了结前都把
-// 那首当新歌再入队，次数和「放过一次」都从头算，结束不靠它们）时也在有限步内以音源连不上结束，最多暂停三次；都成功、计时器
-// 都到点时最终停下。
+// 本地歌後設資料後臺補缺的佇列（src/services/localMetadataFillQueue.ts）的有界窮舉模型：三首歌各自入隊、插隊（預取下一首時
+// prioritize，單獨一遍，見 Variant）、正在跑的那首以 matched / no-match / failed 結束、重試計時器到點、放棄一首（還原那首時）、取消、關掉和開啟
+// （對應“開關全關 / 有一項開啟”），這些動作的所有交錯。放棄一首隻動那一首：它在跑的 abort，不在等、沒有重試，別的歌照常。
+// 插隊：插隊的歌排在等著的最前面（後插的在前），有名額時先於沒插隊的開跑；只挪位置，失敗次數和「放過一次」不從頭算，正在跑的
+// （沒 abort）和等重試的不動，關著時不理；熔斷、退避、計數的賬照舊（插進來的歌和入隊的一樣算進這一輪）。名單就是整個插隊的
+// 位置：名單是空的（下一首裡沒有要補的本地歌）時，插隊還在等的回到普通位置；開跑時是插隊的那首被熔斷撤回失敗（或暫停裡失敗）
+// 回去排隊時，回到最前面。
+// 要保證的是：同一首同時最多一次在跑，同時在跑的不超過併發數；空著名額又有能跑的歌時一定開跑；關著或取消之後不再開跑新的，
+// 在跑的都被 abort（替身按約定 abort 之後不寫庫），等著的和重試計時器都清掉；no-match 不自己重試；failed 按次數退避重試，
+// 連續三次之後不再重試；被 abort 的那次結果作廢、不算失敗。熔斷（模型裡閾值取 2）：連續失敗的不同的歌到閾值就暫停（同一首再失敗
+// 不加長這一串），暫停時不開跑；這一串裡沒被放過的歌的失敗撤回（不算進次數、不排重試，歌回去排隊，撤回的名單如實告知），暫停裡
+// 了結的失敗同樣撤回；每首最多被放過一次（從外面重新入隊、放棄、取消後重算）；中間有一次不是失敗的結果就從頭數；佇列報的這一串
+// 和規格記的賬一致；這一串只在一輪補全之內累計（佇列空閒時入隊從頭數）；取消、關掉結束暫停（手動解除 lift 和暫停到點走同一個
+// resume，由單測查）。暫停按指數退避（模型裡 1000 → 2000 封頂）：成功（matched / no-match）之前退避只增不減，不超過上限，
+// 成功、取消、關掉、空閒時入隊、這一輪結束時從頭算。這一輪因為音源連不上結束（全部取消，不再暫停）：熔斷時沒有能撤回的，
+// 並且撤回之後無事可做，或上一次暫停已經是上限；或者上限那一檔的暫停滿了兩次（模型裡 1000、2000、2000，然後結束）。暫停時
+// 一定還有事可做：無事可做時暫停立刻結束；這一輪在上次熔斷後沒有任何回答就跑完了，也記作音源連不上而不是完成。進度：任何時候
+// 0 ≤ completed ≤ total，total − completed 不少於在等的加沒 abort 的在跑的。
+// 放著不管：都失敗、暫停照常放行時這一輪在有限步內結束，每首要麼放棄（連續失敗三次）要麼沒失敗；曲庫無限大（每次了結前都把
+// 那首當新歌再入隊，次數和「放過一次」都從頭算，結束不靠它們）時也在有限步內以音源連不上結束，最多暫停三次；都成功、計時器
+// 都到點時最終停下。
 //
-// process 换成替身：调用时记下来，交回一个由动作来了结的 promise。schedule 换成替身计时器，由动作来触发（暂停的计时器按时长认）。
-// 每个动作之后等到微任务全部跑完再看结果。连续失败次数、这一串失败、退避和这一轮怎么结束是模型自己按规格记的账。
+// process 換成替身：呼叫時記下來，交回一個由動作來了結的 promise。schedule 換成替身計時器，由動作來觸發（暫停的計時器按時長認）。
+// 每個動作之後等到微任務全部跑完再看結果。連續失敗次數、這一串失敗、退避和這一輪怎麼結束是模型自己按規格記的賬。
 
 const SONGS = ['a', 'b', 'c'] as const;
 type Song = typeof SONGS[number];
 
 /**
- * 哪些歌能做哪些动作。插队加进原来那一遍，状态数超过上限，走不完，所以分两遍：原来的一遍不插队；插队的一遍 a、b 入队，c 只插队
- * （也能放弃、开始播放时撤回插队、名单为空时回到普通位置），看插队的歌和没插队的歌谁先开跑、插队不重置次数、熔断和退避照旧、
- * 空闲时上一轮停下或连不上就不插队、熔断撤回时插队开跑的回到最前面。两遍各在自己的文件里，vitest 并行跑。几首插队之间后插的在前、
- * 名单换了之后旧的插队回到普通位置由单测
+ * 哪些歌能做哪些動作。插隊加進原來那一遍，狀態數超過上限，走不完，所以分兩遍：原來的一遍不插隊；插隊的一遍 a、b 入隊，c 只插隊
+ * （也能放棄、開始播放時撤回插隊、名單為空時回到普通位置），看插隊的歌和沒插隊的歌誰先開跑、插隊不重置次數、熔斷和退避照舊、
+ * 空閒時上一輪停下或連不上就不插隊、熔斷撤回時插隊開跑的回到最前面。兩遍各在自己的檔案裡，vitest 並行跑。幾首插隊之間後插的在前、
+ * 名單換了之後舊的插隊回到普通位置由單測
  * （test/unit/localLibrary/localMetadataFillQueuePriority.test.ts）查。
- * 插队的只有没放弃的歌（localMetadataFill.ts 的 selectSongsToFill 先筛过），所以模型里失败满三次的歌不再插队。
+ * 插隊的只有沒放棄的歌（localMetadataFill.ts 的 selectSongsToFill 先篩過），所以模型裡失敗滿三次的歌不再插隊。
  */
 export interface Variant {
     name: string;
     enqueue: readonly Song[];
     prioritize: readonly Song[];
     drop: readonly Song[];
-    /** 有没有关掉和打开。 */
+    /** 有沒有關掉和開啟。 */
     toggle: boolean;
-    /** 状态数上限：只是防止观察值里混进只增不减的值，按这一遍真实的状态数留余量。 */
+    /** 狀態數上限：只是防止觀察值裡混進只增不減的值，按這一遍真實的狀態數留餘量。 */
     maxStates: number;
 }
 export const PLAIN: Variant = { name: 'localMetadataFillQueue', enqueue: SONGS, prioritize: [], drop: SONGS, toggle: true, maxStates: 150000 };
@@ -60,10 +60,10 @@ const BREAKER_THRESHOLD = 2;
 const PAUSE_MS = 1000;
 const MAX_PAUSE_MS = 2000;
 const pauseLength = (pauses: number) => Math.min(PAUSE_MS * 2 ** pauses, MAX_PAUSE_MS);
-/** 上限那一档暂停满这么多次就结束这一轮（队列的默认值）。 */
+/** 上限那一檔暫停滿這麼多次就結束這一輪（佇列的預設值）。 */
 const PAUSES_AT_MAX = 2;
 const pausesAtMax = (pauses: number) => Array.from({ length: pauses }, (_, index) => pauseLength(index)).filter(length => length >= MAX_PAUSE_MS).length;
-/** 这一轮最多暂停几次：上限之前的每一档各一次，加上上限那一档的次数。 */
+/** 這一輪最多暫停幾次：上限之前的每一檔各一次，加上上限那一檔的次數。 */
 const MAX_PAUSES = Array.from({ length: 8 }, (_, index) => pauseLength(index)).filter(length => length < MAX_PAUSE_MS).length + PAUSES_AT_MAX;
 
 interface Run {
@@ -81,36 +81,36 @@ interface System {
     queue: LocalMetadataFillQueue;
     runs: Run[];
     timers: Timer[];
-    /** 按规格记的连续失败次数。 */
+    /** 按規格記的連續失敗次數。 */
     failures: Record<Song, number>;
-    /** 按规格记的整队连续失败：不同的歌，按先后，各记它在这一串里失败几次；是否在暂停；已被放过一次的歌。 */
+    /** 按規格記的整隊連續失敗：不同的歌，按先後，各記它在這一串裡失敗幾次；是否在暫停；已被放過一次的歌。 */
     streak: Array<[Song, number]>;
     paused: boolean;
     forgivenOnce: Song[];
-    /** 按规格记的：这一轮里上次成功以来暂停了几次（下一次暂停 pauseLength(pauses)），上一轮怎么结束的。 */
+    /** 按規格記的：這一輪裡上次成功以來暫停了幾次（下一次暫停 pauseLength(pauses)），上一輪怎麼結束的。 */
     pauses: number;
     lastEnd: 'finished' | 'stopped' | 'unreachable';
-    /** 这一步里按规格退避可以从头算 / 这一轮因为音源连不上结束了。 */
+    /** 這一步裡按規格退避可以從頭算 / 這一輪因為音源連不上結束了。 */
     backoffReset: boolean;
     endedNow: boolean;
-    /** 队列告知撤回的失败，和按规格该撤回的，对不上就记一笔。 */
+    /** 佇列告知撤回的失敗，和按規格該撤回的，對不上就記一筆。 */
     violations: string[];
-    /** 这一步里开跑的歌。 */
+    /** 這一步裡開跑的歌。 */
     started: Song[];
-    /** 按规格记的插队的歌：还在等着的，后插的在前。这一步开始时（含这一步插的）是哪些。 */
+    /** 按規格記的插隊的歌：還在等著的，後插的在前。這一步開始時（含這一步插的）是哪些。 */
     urgent: Song[];
     urgentBefore: Song[];
-    /** 这一步里插队的歌还能跑却在等，没插队的倒先开跑了。 */
+    /** 這一步裡插隊的歌還能跑卻在等，沒插隊的倒先開跑了。 */
     outOfTurn: string | null;
     /**
-     * 按规格记的：最近一次从插队的位置开跑、还没有回答（matched / no-match）的歌。熔断撤回它的失败（或暂停里失败）时回到最前面；
-     * 从普通位置再开跑、开始播放（unprioritize）、不在插队名单里了、放弃、取消、关掉、这一轮结束时忘掉。
+     * 按規格記的：最近一次從插隊的位置開跑、還沒有回答（matched / no-match）的歌。熔斷撤回它的失敗（或暫停裡失敗）時回到最前面；
+     * 從普通位置再開跑、開始播放（unprioritize）、不在插隊名單裡了、放棄、取消、關掉、這一輪結束時忘掉。
      */
     startedUrgent: Song[];
-    /** 这一步按规格该撤回的失败。 */
+    /** 這一步按規格該撤回的失敗。 */
     expectForgiven?: Song[];
     drained?: boolean;
-    /** 放着不管时排上并到点的暂停个数，和曲库无限大时有没有喂过新歌。 */
+    /** 放著不管時排上併到點的暫停個數，和曲庫無限大時有沒有餵過新歌。 */
     pausesFired?: number;
     fed?: boolean;
 }
@@ -120,7 +120,7 @@ interface Observed {
     paused: boolean;
     streak: Song[];
     forgivenOnce: Song[];
-    /** 队列报的下一次暂停时长；按规格记的暂停次数（封顶到能区分是否已到上限）。 */
+    /** 佇列報的下一次暫停時長；按規格記的暫停次數（封頂到能區分是否已到上限）。 */
     backoff: number;
     pauses: number;
     violations: string[];
@@ -132,10 +132,10 @@ interface Observed {
     urgent: Song[];
     startedUrgent: Song[];
     /**
-     * 上一轮怎么结束的。插队那一遍才进指纹：空闲时插不插队看它；原来那一遍里它只影响下一轮记成什么，不进指纹（不改原来那一遍）。
+     * 上一輪怎麼結束的。插隊那一遍才進指紋：空閒時插不插隊看它；原來那一遍裡它隻影響下一輪記成什麼，不進指紋（不改原來那一遍）。
      */
     lastEnd?: 'finished' | 'stopped' | 'unreachable';
-    /** 不可枚举，不算进状态的指纹。 */
+    /** 不可列舉，不算進狀態的指紋。 */
     started?: Song[];
     progress?: { completed: number; total: number };
     backoffReset?: boolean;
@@ -202,8 +202,8 @@ const step = async (system: System, act: () => void) => {
     system.urgentBefore = [...system.urgent];
     act();
     await quiesce();
-    // 离开等着的（开跑、放弃、取消）就不再算插队的歌：之后再回来排队（重试到点、从外面入队）排在后面；熔断撤回的
-    // 开跑时插队的那首例外（finish 里放回 urgent 的最前面）。
+    // 離開等著的（開跑、放棄、取消）就不再算插隊的歌：之後再回來排隊（重試到點、從外面入隊）排在後面；熔斷撤回的
+    // 開跑時插隊的那首例外（finish 裡放回 urgent 的最前面）。
     const state = system.queue.getState();
     system.urgent = system.urgent.filter(song => state.pendingSongIds.includes(song));
     const urgentBefore = new Set([...system.urgentBefore, ...system.urgent]);
@@ -214,14 +214,14 @@ const step = async (system: System, act: () => void) => {
         system.startedUrgent = system.startedUrgent.filter(candidate => candidate !== song);
         if (urgentBefore.has(song)) system.startedUrgent.push(song);
     });
-    // 无事可做：暂停立刻结束；上次熔断后没有回答就跑完的这一轮记作音源连不上。
+    // 無事可做：暫停立刻結束；上次熔斷後沒有回答就跑完的這一輪記作音源連不上。
     if (isIdle(system)) {
         system.paused = false;
         if (system.lastEnd === 'finished' && system.pauses > 0) system.lastEnd = 'unreachable';
     }
 };
 
-/** 这一轮因为音源连不上结束：全部取消。 */
+/** 這一輪因為音源連不上結束：全部取消。 */
 const endUnreachable = (system: System) => {
     resetLedger(system);
     system.lastEnd = 'unreachable';
@@ -251,7 +251,7 @@ const isIdle = (system: System) => {
     return state.pendingSongIds.length === 0 && state.runningSongIds.length === 0 && state.retrySongIds.length === 0;
 };
 
-/** 撤回了失败、回去排队的歌里开跑时是插队的：按撤回的先后放回插队的最前面（还在不在等着由 step 按队列筛）。 */
+/** 撤回了失敗、回去排隊的歌裡開跑時是插隊的：按撤回的先後放回插隊的最前面（還在不在等著由 step 按佇列篩）。 */
 const backToFront = (system: System, sentBack: readonly Song[]) => {
     const front = sentBack.filter((song, index) => system.startedUrgent.includes(song) && sentBack.indexOf(song) === index);
     system.urgent = [...front, ...system.urgent.filter(song => !front.includes(song))];
@@ -285,7 +285,7 @@ const finish = (system: System, run: Run, outcome: LocalMetadataFillOutcome) => 
                         for (let index = 0; index < times; index += 1) forgiven.push(song);
                     });
                     system.streak = [];
-                    // 撤回之后还有没有事可做：别的在跑的（含已 abort 的）、在等的、重试，和这一首自己的重试。
+                    // 撤回之後還有沒有事可做：別的在跑的（含已 abort 的）、在等的、重試，和這一首自己的重試。
                     const state = system.queue.getState();
                     const ownRetry = system.failures[run.song] < MAX_FAILURES && state.enabled && !state.pendingSongIds.includes(run.song);
                     const busy = system.runs.length > 0 || state.pendingSongIds.length > 0 || state.retrySongIds.length > 0 || ownRetry;
@@ -311,7 +311,7 @@ const actionsFor = (variant: Variant) => (system: System): FormalAction<System>[
         label: `enqueue ${song}`,
         run: () => step(system, () => {
             if (system.queue.getState().enabled) {
-                // 空闲时入队是新的一轮：这一串和退避从头算。
+                // 空閒時入隊是新的一輪：這一串和退避從頭算。
                 if (isIdle(system)) {
                     system.streak = [];
                     system.pauses = 0;
@@ -327,18 +327,18 @@ const actionsFor = (variant: Variant) => (system: System): FormalAction<System>[
     variant.prioritize.filter(song => system.failures[song] < MAX_FAILURES).forEach(song => list.push({
         label: `prioritize ${song}`,
         run: () => step(system, () => {
-            // 名单就是整个插队的位置：之前插队、这次不在名单里的回到普通位置，在跑的也不再算插队开跑的（插队的只有 c，
-            // 这里不会有）。
+            // 名單就是整個插隊的位置：之前插隊、這次不在名單裡的回到普通位置，在跑的也不再算插隊開跑的（插隊的只有 c，
+            // 這裡不會有）。
             system.urgent = system.urgent.filter(candidate => candidate === song);
             system.startedUrgent = system.startedUrgent.filter(candidate => candidate === song);
             system.urgentBefore = [...system.urgent];
             const state = system.queue.getState();
             const live = system.runs.some(run => run.song === song && !run.signal.aborted);
-            // 空闲（abort 了还没了结的不算在跑）且上一轮是停下或连不上结束的：不插队，不开新的一轮。
+            // 空閒（abort 了還沒了結的不算在跑）且上一輪是停下或連不上結束的：不插隊，不開新的一輪。
             const underWay = state.pendingSongIds.length > 0 || state.retrySongIds.length > 0
                 || system.runs.some(run => !run.signal.aborted);
             if (state.enabled && (underWay || system.lastEnd === 'finished') && !live && !state.retrySongIds.includes(song)) {
-                // 加进等着的才算这一轮的一首：空闲时是新的一轮（这一串和退避从头算）。失败次数和「放过一次」不动。
+                // 加進等著的才算這一輪的一首：空閒時是新的一輪（這一串和退避從頭算）。失敗次數和「放過一次」不動。
                 if (!state.pendingSongIds.includes(song)) {
                     if (isIdle(system)) {
                         system.streak = [];
@@ -353,7 +353,7 @@ const actionsFor = (variant: Variant) => (system: System): FormalAction<System>[
             system.queue.prioritize([song]);
         }),
     }));
-    // 插队的歌开始播了：撤回插队的位置（排到等着的最后面），只撤位置；它在跑的那次也不再算插队开跑的。
+    // 插隊的歌開始播了：撤回插隊的位置（排到等著的最後面），只撤位置；它在跑的那次也不再算插隊開跑的。
     variant.prioritize.forEach(song => list.push({
         label: `unprioritize ${song}`,
         run: () => step(system, () => {
@@ -363,8 +363,8 @@ const actionsFor = (variant: Variant) => (system: System): FormalAction<System>[
             system.queue.unprioritize([song]);
         }),
     }));
-    // 下一首里没有要补的本地歌：插队名单是空的，之前插队还在等的都回到普通位置（排到最后），在跑的那次也不再算插队开跑的
-    // （和开始播放一样，熔断撤回时回普通位置）。
+    // 下一首裡沒有要補的本地歌：插隊名單是空的，之前插隊還在等的都回到普通位置（排到最後），在跑的那次也不再算插隊開跑的
+    // （和開始播放一樣，熔斷撤回時回普通位置）。
     if (variant.prioritize.length > 0) {
         list.push({
             label: 'prioritize none',
@@ -458,17 +458,17 @@ const observeFor = (variant: Variant) => (system: System): Observed => {
     return observed;
 };
 
-/** 放着不管：在跑的都以 outcome 了结、计时器（暂停的也算）都到点，直到没有事可做。 */
+/** 放著不管：在跑的都以 outcome 了結、計時器（暫停的也算）都到點，直到沒有事可做。 */
 const drain = (outcome: LocalMetadataFillOutcome, fresh = false) => async (system: System) => {
     system.pausesFired = 0;
-    // 开始放着不管之前就排着的暂停不算：它可能早于一次回答（回答之后退避从头算）。
+    // 開始放著不管之前就排著的暫停不算：它可能早於一次回答（回答之後退避從頭算）。
     const before = new Set(system.timers);
     let feeding = fresh;
     for (let guard = 0; guard < 300; guard += 1) {
         if (system.fed && system.lastEnd === 'unreachable') feeding = false;
         const run = system.runs[0];
         if (run) {
-            // 曲库无限大：每了结一次之前，三首都当新歌再入队（次数和「放过一次」从头算，在跑的排进在等的），直到这一轮结束。
+            // 曲庫無限大：每了結一次之前，三首都當新歌再入隊（次數和「放過一次」從頭算，在跑的排進在等的），直到這一輪結束。
             if (feeding && !run.signal.aborted && system.queue.getState().enabled) {
                 system.fed = true;
                 await step(system, () => {
@@ -511,7 +511,7 @@ const completedOutcome = (label: string): { song: Song; outcome: string } | null
     return match ? { song: match[1] as Song, outcome: match[2] } : null;
 };
 
-/** 一遍模型：交给 explore()，两遍各在自己的文件里跑（localMetadataFillQueue*.model.test.ts），vitest 并行跑这两个文件。 */
+/** 一遍模型：交給 explore()，兩遍各在自己的檔案裡跑（localMetadataFillQueue*.model.test.ts），vitest 並行跑這兩個檔案。 */
 export const fillQueueModel = (variant: Variant): FormalModel<System, Observed> => ({
     name: variant.name,
     maxDepth: 40,
@@ -554,7 +554,7 @@ export const fillQueueModel = (variant: Variant): FormalModel<System, Observed> 
         },
     },
     transitions: {
-        // 进度不进指纹（只增不减会撑爆状态），所以按每一步查，不按每个新状态查。
+        // 進度不進指紋（只增不減會撐爆狀態），所以按每一步查，不按每個新狀態查。
         '进度：0 ≤ completed ≤ total，total − completed 不少于在等的加没 abort 的在跑的': (_before, _label, after) => {
             const { completed, total } = after.progress!;
             if (completed < 0 || completed > total) return `completed ${completed}，total ${total}`;
@@ -642,11 +642,11 @@ export const fillQueueModel = (variant: Variant): FormalModel<System, Observed> 
             if (run.aborted || completed.outcome !== 'failed') {
                 return gainedRetry ? `${label}（${run.aborted ? '已 abort' : '没失败'}）之后有了重试` : null;
             }
-            // 这一轮因为音源连不上结束：全部取消，不排重试（取消那条的道理）。
+            // 這一輪因為音源連不上結束：全部取消，不排重試（取消那條的道理）。
             if (after.endedNow) {
                 return after.retry.length > 0 || after.pending.length > 0 ? `${label} 结束了这一轮却还有在等的或重试` : null;
             }
-            // 熔断撤回了这次失败，或暂停里失败、这首还没被放过：不排重试，回去排队（上面那条查）。
+            // 熔斷撤回了這次失敗，或暫停裡失敗、這首還沒被放過：不排重試，回去排隊（上面那條查）。
             if (after.paused && !before.forgivenOnce.includes(completed.song)) {
                 return gainedRetry ? `${label} 熔断或暂停时排了重试` : null;
             }

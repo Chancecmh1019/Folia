@@ -1,6 +1,6 @@
 // .github/scripts/triage/lib/decide-stale.mjs
-// 陈旧清理决策：needs-rewrite 到期关闭、needs-info 超期关闭、长期无活动标记 stale、stale 超期关闭。
-// 起点时间取 bot 的 marker 或时间线里的打标签时间，而不是 updated_at——bot 自己的操作也会刷新它。
+// 陳舊清理決策：needs-rewrite 到期關閉、needs-info 超期關閉、長期無活動標記 stale、stale 超期關閉。
+// 起點時間取 bot 的 marker 或時間線裡的打標籤時間，而不是 updated_at——bot 自己的操作也會重新整理它。
 
 import { canClose } from './guards.mjs';
 import { findBotComment, renderCloseComment, renderStaleComment } from './comments.mjs';
@@ -19,7 +19,7 @@ function isExempt(issue, config, aggregateNumbers) {
     return null;
 }
 
-// 输入一条 open 的 issue/PR 及其评论、时间线摘要；输出 Plan。closesSoFar 用于每次运行的关闭上限。
+// 輸入一條 open 的 issue/PR 及其評論、時間線摘要；輸出 Plan。closesSoFar 用於每次執行的關閉上限。
 export function decideStale({ issue, comments, timeline, config, mode, now, closesSoFar = 0 }) {
     const plan = createPlan(issue.number, issue.isPullRequest ? 'pr' : 'issue');
     const nowIso = new Date(now).toISOString();
@@ -39,8 +39,8 @@ export function decideStale({ issue, comments, timeline, config, mode, now, clos
         return true;
     };
 
-    // 0. needs-rewrite 到期：stale 的豁免标签对它不生效（#1298 被误打了 provider-request，按豁免就永远关不掉）；
-    //    assignee、milestone、锁定、bot: skip、重开过这些护栏照常由 canClose 把关。作者改好后由 triage 撤掉标签，所以这里不看回复。
+    // 0. needs-rewrite 到期：stale 的豁免標籤對它不生效（#1298 被誤打了 provider-request，按豁免就永遠關不掉）；
+    //    assignee、milestone、鎖定、bot: skip、重開過這些護欄照常由 canClose 把關。作者改好後由 triage 撤掉標籤，所以這裡不看回復。
     if (!issue.isPullRequest && issue.labels.includes('needs-rewrite') && !aggregateNumbers.includes(issue.number)) {
         const askedAt = findBotComment(comments, botLogin, 'triage')?.state.rewrite?.askedAt ?? timeline.labeledAt('needs-rewrite');
         if (askedAt && daysSince(askedAt, now) > config.wishlist.graceDays) close('rewrite-timeout', { days: config.wishlist.graceDays });
@@ -54,7 +54,7 @@ export function decideStale({ issue, comments, timeline, config, mode, now, clos
         return finalizePlan(plan, issue.labels, config);
     }
 
-    // 1. needs-info 超期：起点之后作者没有任何回复。作者编辑正文会触发重新追问并刷新起点。
+    // 1. needs-info 超期：起點之後作者沒有任何回覆。作者編輯正文會觸發重新追問並重新整理起點。
     if (!issue.isPullRequest && issue.labels.includes('needs-info')) {
         const askedAt = findBotComment(comments, botLogin, 'triage')?.state.askedAt ?? timeline.labeledAt('needs-info');
         if (askedAt) {
@@ -66,7 +66,7 @@ export function decideStale({ issue, comments, timeline, config, mode, now, clos
         }
     }
 
-    // 2. 已经是 stale：有新的人类活动就撤标签，否则到期后按类型决定是否关闭。
+    // 2. 已經是 stale：有新的人類活動就撤標籤，否則到期後按型別決定是否關閉。
     if (issue.labels.includes('stale')) {
         const staleAt = findBotComment(comments, botLogin, 'stale')?.state.at ?? timeline.labeledAt('stale');
         if (!staleAt) return finalizePlan(plan, issue.labels, config);
@@ -81,7 +81,7 @@ export function decideStale({ issue, comments, timeline, config, mode, now, clos
         return finalizePlan(plan, issue.labels, config);
     }
 
-    // 3. 长期无活动：最后一次人类活动是创建或最后一条人类评论。
+    // 3. 長期無活動：最後一次人類活動是建立或最後一條人類評論。
     const lastActivity = Math.max(Date.parse(issue.createdAt), ...humanComments.map(comment => Date.parse(comment.createdAt)));
     if ((now - lastActivity) / DAY_MS > config.stale.inactiveDays) {
         const willClose = !issue.isPullRequest && issue.labels.some(name => config.stale.closeLabels.includes(name)) && !issue.labels.includes('enhancement');

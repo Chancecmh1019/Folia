@@ -5,11 +5,11 @@ import { resolveBravaisHomeKey } from './bravaisHomeKeys';
 import type { BravaisWallKeyAction } from './useBravaisInteractions';
 
 // src/library/suites/bravais/useBravaisKeyboard.ts
-// 墙的按键监听（设计稿 §7.6）：只在 stage 此刻可交互（isInteractive 且当前层归 bravais）时装在 window 上。
-// 焦点在输入框里、或存在接管键盘的窗口（data-folia-keyboard-window：命令面板、对话框）时让出；别人已经处理过的
-// 按键（defaultPrevented）不再处理。按键 → 动作的规则在 bravaisKeyboardModel，处理器返回 true 才 preventDefault。
-// B9：通用规则不认的键再交给首页的规则（bravaisHomeKeys：F6、批量模式的 Insert / Ctrl+A / Ctrl+Enter / Delete）。
-// Tab 例外：焦点在输入框里也交给处理器（缝里的过滤位 / 搜索框里按 Tab 回墙；墙外的输入框由处理器放行），输入法组词中不接。
+// 牆的按鍵監聽（設計稿 §7.6）：只在 stage 此刻可互動（isInteractive 且當前層歸 bravais）時裝在 window 上。
+// 焦點在輸入框裡、或存在接管鍵盤的視窗（data-folia-keyboard-window：命令面板、對話方塊）時讓出；別人已經處理過的
+// 按鍵（defaultPrevented）不再處理。按鍵 → 動作的規則在 bravaisKeyboardModel，處理器返回 true 才 preventDefault。
+// B9：通用規則不認的鍵再交給首頁的規則（bravaisHomeKeys：F6、批次模式的 Insert / Ctrl+A / Ctrl+Enter / Delete）。
+// Tab 例外：焦點在輸入框裡也交給處理器（縫裡的過濾位 / 搜尋框裡按 Tab 回牆；牆外的輸入框由處理器放行），輸入法組詞中不接。
 
 export const useBravaisKeyboard = (
     active: boolean,

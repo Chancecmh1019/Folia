@@ -16,34 +16,34 @@ import { openScratchpadQueueCanvas } from '../../stores/useScratchpadStore';
 import type { WallToolsHost } from './wallToolsHost';
 
 // src/components/wall/WallToolsQueueIslandHeader.tsx
-// 队列浮岛（WallToolsQueueIsland）的头部：「播放队列 · N 首」、在速记簿里展开、搜索、存为歌单、清空。
-// - 在速记簿里展开：打开速记簿的播放队列页、展开成画布（卡片、框选、整块拖动），同时收起面板与浮岛（onOpenScratchpad）。
-// - 搜索：放大镜按钮展开成盖住整个头部的拱门形搜索框（自动聚焦，关闭按钮在框里），开着时不给存歌单与清空（免得以为只作用于
-//   筛出的歌）；筛选本身、搜索框里的 ↓ / Enter 由浮岛处理。关闭（× 或 Esc）清掉搜索词，焦点回到放大镜按钮。
-//   展开 / 收起：搜索框叠在头部那一行上面（绝对定位），clip-path 从放大镜按钮那一小块胶囊长到整个拱门、收起时缩回去；
-//   底下那一行（标题与按钮）同时淡出 / 淡入，淡出后 visibility: hidden，不留在 Tab 顺序里。收起时的落点在关闭那一刻重新量
-//   （经 AnimatePresence 的 custom 交给正在退场的框）。降级动效（uiMicroMotion）时直接出现、消失。
-// - 存为歌单用头部内联输入框（不用 TextInputDialog：它没有 portal、z-[200]，会卡在 dock 的层级里，还会和点外部关闭、
-//   Esc 冲突）：Enter 保存并弹提示，失败也提示、焦点回到输入框（保存中输入框禁用会丢焦点）；Esc 取消。
-// - 清空两步确认：第一次点后 3 秒内按钮变成「再点一次清空」并经浮岛的 aria-live 播报，再点才清空；Esc 撤回。
-//   进入确认态后 400ms 内的点击、以及双击里的第二击（event.detail > 1）都不算「再点一次」：双击不能绕过确认。
-// Esc 在 document 捕获阶段处理（先于面板在 document 上的冒泡监听收起面板）；拖拽中让给浮岛撤拖拽。
-// 外部舞台播放（只读）时不给保存与清空，只挂一把锁说明原因；搜索照常。
+// 佇列浮島（WallToolsQueueIsland）的頭部：「播放佇列 · N 首」、在速記簿裡展開、搜尋、存為歌單、清空。
+// - 在速記簿裡展開：開啟速記簿的播放佇列頁、展開成畫布（卡片、框選、整塊拖動），同時收起面板與浮島（onOpenScratchpad）。
+// - 搜尋：放大鏡按鈕展開成蓋住整個頭部的拱門形搜尋框（自動聚焦，關閉按鈕在框裡），開著時不給存歌單與清空（免得以為只作用於
+//   篩出的歌）；篩選本身、搜尋框裡的 ↓ / Enter 由浮島處理。關閉（× 或 Esc）清掉搜尋詞，焦點回到放大鏡按鈕。
+//   展開 / 收起：搜尋框疊在頭部那一行上面（絕對定位），clip-path 從放大鏡按鈕那一小塊膠囊長到整個拱門、收起時縮回去；
+//   底下那一行（標題與按鈕）同時淡出 / 淡入，淡出後 visibility: hidden，不留在 Tab 順序裡。收起時的落點在關閉那一刻重新量
+//   （經 AnimatePresence 的 custom 交給正在退場的框）。降級動效（uiMicroMotion）時直接出現、消失。
+// - 存為歌單用頭部內聯輸入框（不用 TextInputDialog：它沒有 portal、z-[200]，會卡在 dock 的層級裡，還會和點外部關閉、
+//   Esc 衝突）：Enter 儲存並彈提示，失敗也提示、焦點回到輸入框（儲存中輸入框停用會丟焦點）；Esc 取消。
+// - 清空兩步確認：第一次點後 3 秒內按鈕變成「再點一次清空」並經浮島的 aria-live 播報，再點才清空；Esc 撤回。
+//   進入確認態後 400ms 內的點選、以及雙擊裡的第二擊（event.detail > 1）都不算「再點一次」：雙擊不能繞過確認。
+// Esc 在 document 捕獲階段處理（先於面板在 document 上的冒泡監聽收起面板）；拖拽中讓給浮島撤拖拽。
+// 外部舞臺播放（只讀）時不給儲存與清空，只掛一把鎖說明原因；搜尋照常。
 
-/** 清空的两步确认窗口（ms）。 */
+/** 清空的兩步確認視窗（ms）。 */
 const CLEAR_CONFIRM_MS = 3000;
-/** 进入确认态之后这么久（ms）以内的点击不算确认（双击、手抖连点）。 */
+/** 進入確認態之後這麼久（ms）以內的點選不算確認（雙擊、手抖連點）。 */
 const CLEAR_CONFIRM_GUARD_MS = 400;
 
-/** 搜索框与头部左右边缘的距离（px），与 CSS 的 .lattice-tools-island-search 一致。 */
+/** 搜尋框與頭部左右邊緣的距離（px），與 CSS 的 .lattice-tools-island-search 一致。 */
 const SEARCH_FIELD_INSET = 6;
-/** 搜索框完全展开时的裁切：整个拱门。 */
+/** 搜尋框完全展開時的裁切：整個拱門。 */
 const SEARCH_OPEN_CLIP = 'inset(0px 0px 0px 0px round 14px 14px 6px 6px)';
-/** 展开快、收起略快一点；缓动与遥控窗口队列展开的 settle 相同。 */
+/** 展開快、收起略快一點；緩動與遙控視窗佇列展開的 settle 相同。 */
 const SEARCH_OPEN_TRANSITION = { duration: 0.26, ease: [0.32, 0.72, 0, 1] } as const;
 const SEARCH_CLOSE_TRANSITION = { duration: 0.2, ease: [0.4, 0, 0.2, 1] } as const;
 
-/** 搜索框收拢时的裁切：只露出放大镜按钮那一块（量不到按钮时收向右端）。 */
+/** 搜尋框收攏時的裁切：只露出放大鏡按鈕那一塊（量不到按鈕時收向右端）。 */
 const measureSearchClosedClip = (header: HTMLElement | null, button: HTMLElement | null) => {
     if (!header) return SEARCH_OPEN_CLIP;
     const headerRect = header.getBoundingClientRect();
@@ -61,15 +61,15 @@ type WallToolsQueueIslandHeaderProps = {
     host: WallToolsHost;
     count: number;
     readOnly: boolean;
-    /** 当前队列能不能存成歌单（utils/queueReorder 的 canSaveQueueAsPlaylist）。 */
+    /** 當前佇列能不能存成歌單（utils/queueReorder 的 canSaveQueueAsPlaylist）。 */
     canSave: boolean;
-    /** 经浮岛的 aria-live 播报一句。 */
+    /** 經浮島的 aria-live 播報一句。 */
     announce: (text: string) => void;
-    /** 浮岛此刻在拖拽：Esc 先撤拖拽，这里不接。 */
+    /** 浮島此刻在拖拽：Esc 先撤拖拽，這裡不接。 */
     isDragging: () => boolean;
-    /** 搜索：状态在浮岛（列表要按它筛选），这里只画输入框和开关。 */
+    /** 搜尋：狀態在浮島（列表要按它篩選），這裡只畫輸入框和開關。 */
     search: QueueIslandSearch;
-    /** 在速记簿里展开队列之后：收起墙面工具面板（连同浮岛）。 */
+    /** 在速記簿裡展開佇列之後：收起牆面工具面板（連同浮島）。 */
     onOpenScratchpad: () => void;
 };
 
@@ -78,10 +78,10 @@ export type QueueIslandSearch = {
     query: string;
     inputRef: RefObject<HTMLInputElement | null>;
     onOpen: () => void;
-    /** 收起搜索框并清掉搜索词。 */
+    /** 收起搜尋框並清掉搜尋詞。 */
     onClose: () => void;
     onQueryChange: (query: string) => void;
-    /** 搜索框里的按键（↓ 进第一行、Enter 播放第一首匹配）。 */
+    /** 搜尋框裡的按鍵（↓ 進第一行、Enter 播放第一首匹配）。 */
     onKeyDown: (event: ReactKeyboardEvent<HTMLInputElement>) => void;
 };
 
@@ -90,7 +90,7 @@ export function WallToolsQueueIslandHeader({ host, count, readOnly, canSave, ann
     const reduceMotion = useReducedMotionFor('uiMicroMotion');
     const headerRef = useRef<HTMLElement>(null);
     const searchButtonRef = useRef<HTMLButtonElement>(null);
-    /** 搜索框收拢时的裁切（展开前、收起前各量一次）。 */
+    /** 搜尋框收攏時的裁切（展開前、收起前各量一次）。 */
     const [searchClosedClip, setSearchClosedClip] = useState(SEARCH_OPEN_CLIP);
     const saveButtonRef = useRef<HTMLButtonElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -99,7 +99,7 @@ export function WallToolsQueueIslandHeader({ host, count, readOnly, canSave, ann
     const [saving, setSaving] = useState(false);
     const [clearPending, setClearPending] = useState(false);
     const clearTimerRef = useRef<number | null>(null);
-    /** 进入清空确认态的时刻（performance.now()）。 */
+    /** 進入清空確認態的時刻（performance.now()）。 */
     const clearPendingSinceRef = useRef(0);
 
     const stopClearPending = useCallback(() => {
@@ -113,7 +113,7 @@ export function WallToolsQueueIslandHeader({ host, count, readOnly, canSave, ann
 
     const handleClear = (event: ReactMouseEvent<HTMLButtonElement>) => {
         if (clearPending) {
-            // 双击的第二击、或刚进入确认态就跟上来的点击：不算确认。
+            // 雙擊的第二擊、或剛進入確認態就跟上來的點選：不算確認。
             if (event.detail > 1 || performance.now() - clearPendingSinceRef.current < CLEAR_CONFIRM_GUARD_MS) return;
             stopClearPending();
             host.clearQueue();
@@ -128,7 +128,7 @@ export function WallToolsQueueIslandHeader({ host, count, readOnly, canSave, ann
         }, CLEAR_CONFIRM_MS);
     };
 
-    /** 收起内联输入，焦点回到「存为歌单」按钮。 */
+    /** 收起內聯輸入，焦點回到「存為歌單」按鈕。 */
     const stopNaming = useCallback(() => {
         setNaming(false);
         setDraftName('');
@@ -151,7 +151,7 @@ export function WallToolsQueueIslandHeader({ host, count, readOnly, canSave, ann
         }
     };
 
-    // 保存失败（saving 回到 false 而输入框还在）：焦点还给输入框，接着改名或 Esc。成功时 stopNaming 已经收起了输入框。
+    // 儲存失敗（saving 回到 false 而輸入框還在）：焦點還給輸入框，接著改名或 Esc。成功時 stopNaming 已經收起了輸入框。
     const wasSavingRef = useRef(false);
     useEffect(() => {
         const wasSaving = wasSavingRef.current;
@@ -160,14 +160,14 @@ export function WallToolsQueueIslandHeader({ host, count, readOnly, canSave, ann
     }, [naming, saving]);
 
     const { open: searching, onClose: closeSearch } = search;
-    /** 收起搜索框，焦点回到放大镜按钮。 */
+    /** 收起搜尋框，焦點回到放大鏡按鈕。 */
     const stopSearching = useCallback(() => {
         setSearchClosedClip(measureSearchClosedClip(headerRef.current, searchButtonRef.current));
         closeSearch();
         requestAnimationFrame(() => searchButtonRef.current?.focus({ preventScroll: true }));
     }, [closeSearch]);
 
-    // Esc：内联输入（命名、搜索）或清空待确认时只撤这一步（拖拽中让给浮岛）。
+    // Esc：內聯輸入（命名、搜尋）或清空待確認時只撤這一步（拖拽中讓給浮島）。
     useEffect(() => {
         if (!naming && !searching && !clearPending) return undefined;
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -181,7 +181,7 @@ export function WallToolsQueueIslandHeader({ host, count, readOnly, canSave, ann
         return () => document.removeEventListener('keydown', handleKeyDown, true);
     }, [clearPending, isDragging, naming, searching, stopClearPending, stopNaming, stopSearching]);
 
-    // 队列空了（清空完、别处清掉）就没有待确认这回事。
+    // 佇列空了（清空完、別處清掉）就沒有待確認這回事。
     useEffect(() => {
         if (count === 0 && clearPending) stopClearPending();
     }, [clearPending, count, stopClearPending]);
@@ -282,7 +282,7 @@ export function WallToolsQueueIslandHeader({ host, count, readOnly, canSave, ann
             </div>
             <AnimatePresence custom={searchClosedClip}>
                 {searching && (
-                    // 搜索框是拱门形，放大镜和关闭按钮都在框里；上、左、右与浮岛边缘等距，上面两个角与浮岛的圆角同心。
+                    // 搜尋框是拱門形，放大鏡和關閉按鈕都在框裡；上、左、右與浮島邊緣等距，上面兩個角與浮島的圓角同心。
                     <motion.div
                         key="search"
                         className="lattice-tools-island-search"

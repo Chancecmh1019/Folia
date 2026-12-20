@@ -8,9 +8,9 @@ import {
 } from '../../core/shared/useLibraryBrowseSessionStore';
 
 // src/library/suites/tui/useLibraryTuiArtistFocus.ts
-// TUI 歌手页的焦点：两栏（热门歌曲 / 专辑）各记一个条目键（song:… / album:…，与网格认同一个键），外加当前在哪一栏。
-// 初值取自浏览会话（例如刚从网格切过来）；焦点那一项不在当前行里（筛选变了、专辑还没分页到）时落到第一行，
-// 等它出现再回到它。播放 / 打开专辑之前、切换 suite 之前（会话冲刷）和卸载时，把当前栏的焦点写回会话。
+// TUI 歌手頁的焦點：兩欄（熱門歌曲 / 專輯）各記一個條目鍵（song:… / album:…，與網格認同一個鍵），外加當前在哪一欄。
+// 初值取自瀏覽會話（例如剛從網格切過來）；焦點那一項不在當前行裡（篩選變了、專輯還沒分頁到）時落到第一行，
+// 等它出現再回到它。播放 / 開啟專輯之前、切換 suite 之前（會話沖刷）和解除安裝時，把當前欄的焦點寫回會話。
 
 export type LibraryTuiArtistPane = 'songs' | 'albums';
 
@@ -28,12 +28,12 @@ export const useLibraryTuiArtistFocus = (sessionKey: string, songKeys: readonly 
     const focusedKey = pane === 'songs' ? songKeys[songRow] ?? null : albumKeys[albumRow] ?? null;
     const focusedKeyRef = useRef(focusedKey);
     focusedKeyRef.current = focusedKey;
-    // 用户在这里动过焦点（或会话里本来就有）才写回：没动过就写第一行，会让网格回来时不再停在介绍卡上。
+    // 使用者在這裡動過焦點（或會話裡本來就有）才寫回：沒動過就寫第一行，會讓網格回來時不再停在介紹卡上。
     const touchedRef = useRef(Boolean(initialKey));
-    /** 挂载时会话的代（见 core/shared/useLibraryBrowseSessionStore）。 */
+    /** 掛載時會話的代（見 core/shared/useLibraryBrowseSessionStore）。 */
     const mountGenerationRef = useRef(getLibrarySessionGeneration(sessionKey));
 
-    /** 在当前栏里移动焦点（resolve 拿到当前行号，返回新行号）。 */
+    /** 在當前欄裡移動焦點（resolve 拿到當前行號，返回新行號）。 */
     const moveFocus = useCallback((resolve: (current: number) => number) => {
         const keys = pane === 'songs' ? songKeys : albumKeys;
         if (keys.length === 0) return;
@@ -43,7 +43,7 @@ export const useLibraryTuiArtistFocus = (sessionKey: string, songKeys: readonly 
         else setAlbumKey(next);
     }, [albumKeys, focusedRow, pane, songKeys]);
 
-    /** 把焦点放到某一栏的某一行（点击）。 */
+    /** 把焦點放到某一欄的某一行（點選）。 */
     const focusRow = useCallback((target: LibraryTuiArtistPane, row: number) => {
         const keys = target === 'songs' ? songKeys : albumKeys;
         const key = keys[row];
@@ -54,7 +54,7 @@ export const useLibraryTuiArtistFocus = (sessionKey: string, songKeys: readonly 
         else setAlbumKey(key);
     }, [albumKeys, songKeys]);
 
-    /** Tab：换到另一栏（那一栏没有行时不动）。 */
+    /** Tab：換到另一欄（那一欄沒有行時不動）。 */
     const togglePane = useCallback(() => {
         const target: LibraryTuiArtistPane = pane === 'songs' ? 'albums' : 'songs';
         if ((target === 'songs' ? songKeys : albumKeys).length === 0) return;
@@ -62,20 +62,20 @@ export const useLibraryTuiArtistFocus = (sessionKey: string, songKeys: readonly 
         setPane(target);
     }, [albumKeys, pane, songKeys]);
 
-    /** 把焦点写回会话；给了键就写那一项（例如双击的那一行）。 */
+    /** 把焦點寫回會話；給了鍵就寫那一項（例如雙擊的那一行）。 */
     const persistFocus = useCallback((key?: string | null) => {
         if (key) touchedRef.current = true;
         useLibraryBrowseSessionStore.getState().setFocusedEntry(sessionKey, (key ?? focusedKeyRef.current) || null);
     }, [sessionKey]);
-    /** 冲刷与卸载时用：没动过焦点、或者还没有任何行（数据没到）时什么都不写；挂载以来会话被清过（返回按钮 =
-     *  完成，宿主先清会话再返回）时也不写，否则卸载会把刚清掉的会话又写出来。 */
+    /** 沖刷與解除安裝時用：沒動過焦點、或者還沒有任何行（資料沒到）時什麼都不寫；掛載以來會話被清過（返回按鈕 =
+     *  完成，宿主先清會話再返回）時也不寫，否則解除安裝會把剛清掉的會話又寫出來。 */
     const flushFocus = useCallback(() => {
         if (getLibrarySessionGeneration(sessionKey) !== mountGenerationRef.current) return;
         if (touchedRef.current && focusedKeyRef.current) persistFocus();
     }, [persistFocus, sessionKey]);
 
     useEffect(() => registerLibrarySessionFlush(sessionKey, flushFocus), [flushFocus, sessionKey]);
-    // 卸载时（压入下一层、返回、换 suite）也写一次：回来时焦点还在这一项上。
+    // 解除安裝時（壓入下一層、返回、換 suite）也寫一次：回來時焦點還在這一項上。
     useEffect(() => flushFocus, [flushFocus]);
 
     return { pane, songRow, albumRow, focusedRow, rowCount, focusedKey, moveFocus, focusRow, togglePane, persistFocus };

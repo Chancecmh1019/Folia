@@ -7,8 +7,8 @@ import type { LyricPhase, MusicCharacter, SceneContext, SceneEvents, SceneSong }
 import { computeLyricPhase, type LyricPhaseState } from './lyricPhase';
 
 // src/components/scenes/engine/sceneSignals.ts
-// 信号适配层：把播放页今天已经算好的 VisualizerSharedProps 翻成场景读的信号，不新造数据来源。
-// 每帧 step() 一次（算歌词阶段），两帧之间的变化由 diffSceneSignals 变成场景的事件。
+// 訊號適配層：把播放頁今天已經算好的 VisualizerSharedProps 翻成場景讀的訊號，不新造資料來源。
+// 每幀 step() 一次（算歌詞階段），兩幀之間的變化由 diffSceneSignals 變成場景的事件。
 
 /** What the host compares from one frame to the next to tell the scene's events. */
 export interface SceneSignalSnapshot {

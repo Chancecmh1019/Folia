@@ -9,9 +9,9 @@ import {
 } from '../../../utils/localSongSorting';
 
 // src/library/core/collection/collectionView.ts
-// 从已加载的曲目派生出「这次展示什么、能播什么、操作作用在哪些歌上」。与渲染形态无关：
-// 网格和列表拿到的是同一份顺序和同一个操作范围。逻辑原样搬自 GridView，包括本地排序只在
-// 文件夹 / 全部歌曲里生效、隐藏集合同时按 key 与 key-下标 两种拼法匹配这些细节。
+// 從已載入的曲目派生出「這次展示什麼、能播什麼、操作作用在哪些歌上」。與渲染形態無關：
+// 網格和列表拿到的是同一份順序和同一個操作範圍。邏輯原樣搬自 GridView，包括本地排序只在
+// 資料夾 / 全部歌曲裡生效、隱藏集合同時按 key 與 key-下標 兩種拼法匹配這些細節。
 
 export type LocalTrackSortContext = {
     songsById: ReadonlyMap<string, LocalSong>;
@@ -20,8 +20,8 @@ export type LocalTrackSortContext = {
 };
 
 /**
- * 本地曲目按「专辑实体」分组，而不是文件里的专辑标签：用户重命名或合并实体后，
- * 显示曲目已经带上了实体的 entityId 和 displayName。
+ * 本地曲目按「專輯實體」分組，而不是檔案裡的專輯標籤：使用者重新命名或合併實體後，
+ * 顯示曲目已經帶上了實體的 entityId 和 displayName。
  */
 export const buildLocalAlbumGroupResolver = (tracks: readonly SongResult[]): LocalAlbumGroupResolver => {
     const groups = new Map<string, LocalAlbumGroupKey>();
@@ -37,8 +37,8 @@ export const buildLocalAlbumGroupResolver = (tracks: readonly SongResult[]): Loc
 };
 
 /**
- * 展示顺序：先去掉被隐藏的条目，再按本地排序（仅当给了排序上下文且有本地曲库时）。
- * `hiddenKeys` 里既可以是 playback key，也可以是 `${playbackKey}-${下标}`。
+ * 展示順序：先去掉被隱藏的條目，再按本地排序（僅當給了排序上下文且有本地曲庫時）。
+ * `hiddenKeys` 裡既可以是 playback key，也可以是 `${playbackKey}-${下標}`。
  */
 export const deriveDisplayTracks = (
     tracks: SongResult[],
@@ -72,15 +72,15 @@ export const deriveDisplayTracks = (
     });
 };
 
-/** 可播放的曲目（保持顺序）。可用性判定来自 provider，所以由调用方注入。 */
+/** 可播放的曲目（保持順序）。可用性判定來自 provider，所以由呼叫方注入。 */
 export const derivePlayableTracks = (
     displayTracks: SongResult[],
     isUnavailable: (track: SongResult) => boolean,
 ): SongResult[] => displayTracks.filter(track => !isUnavailable(track));
 
 /**
- * 「播放 / 入队当前范围」作用的歌：没有筛选时是全部可播放曲目，有筛选时是命中的可播放曲目。
- * `matchedTracks` 为 null 表示没有筛选。
+ * 「播放 / 入隊當前範圍」作用的歌：沒有篩選時是全部可播放曲目，有篩選時是命中的可播放曲目。
+ * `matchedTracks` 為 null 表示沒有篩選。
  */
 export const resolveContextTracks = (
     matchedTracks: readonly SongResult[] | null,

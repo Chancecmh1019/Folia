@@ -8,7 +8,7 @@ import {
 } from '@/components/visualizer/hanabi/hanabiBeatFx';
 
 // test/unit/visualizer/hanabi/hanabiBeatFx.test.ts
-// 花火的智能动感效果：随拍开花的每一拍只由拍的时刻与种子决定，重拍升空、开得大，没有节奏的小节不开；随拍推镜的包络换算。
+// 花火的智慧動感效果：隨拍開花的每一拍只由拍的時刻與種子決定，重拍升空、開得大，沒有節奏的小節不開；隨拍推鏡的包絡換算。
 
 const beat = (t: number, patch: Partial<BeatFxEvent> = {}): BeatFxEvent => ({ t, kind: 'beat', ...patch });
 
@@ -63,7 +63,7 @@ describe('随拍推镜', () => {
     });
 
     it('按自己的强度换算时钟的包络', () => {
-        // 时钟按 2 倍放大了包络，推镜自己是 1 倍：换算回一半。
+        // 時鐘按 2 倍放大了包絡，推鏡自己是 1 倍：換算回一半。
         expect(rescaleBeatEnvelope(1.2, 2, 1)).toBeCloseTo(0.6);
         expect(rescaleBeatEnvelope(0.8, 1, 1)).toBeCloseTo(0.8);
         expect(rescaleBeatEnvelope(0.8, 0, 1)).toBe(0);

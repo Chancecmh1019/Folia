@@ -17,11 +17,11 @@ import {
 } from '@/components/visualizer/machi/engine/beatFx';
 
 // test/unit/visualizer/machi/beatFx.test.ts
-// 町景的智能动感效果：没有拍点 / 鼓点、强度为 0 时是常态值；霓虹随拍三组按拍在表里的序号轮流、慢慢亮起再暗下，
-// 一组亮时别的组暗一点（平均不变），只有小节第一拍让店里的灯慢慢涨落，没有节奏的小节不亮，按拍的三段占比分给霓虹与暖色灯；
-// 鼓点涟漪只认够响的底鼓、相隔够远（留早的那下）、最多四圈、最新的在前；大屏闪拍每下够响的军鼓慢慢亮起再暗下、
-// 先后几下落在不同的位置，军鼓再密也是平滑起伏、不超过四处；分离到一半的歌只用已知的鼓点；路面越湿涟漪越多、光斑的一跳越少。
-// 没开智能动感模式时的固定节拍：霓虹与按同样间隔排好的节拍表一样轮流，大屏在每小节第二、四拍亮起。
+// 町景的智慧動感效果：沒有拍點 / 鼓點、強度為 0 時是常態值；霓虹隨拍三組按拍在表裡的序號輪流、慢慢亮起再暗下，
+// 一組亮時別的組暗一點（平均不變），只有小節第一拍讓店裡的燈慢慢漲落，沒有節奏的小節不亮，按拍的三段佔比分給霓虹與暖色燈；
+// 鼓點漣漪只認夠響的底鼓、相隔夠遠（留早的那下）、最多四圈、最新的在前；大屏閃拍每下夠響的軍鼓慢慢亮起再暗下、
+// 先後幾下落在不同的位置，軍鼓再密也是平滑起伏、不超過四處；分離到一半的歌只用已知的鼓點；路面越溼漣漪越多、光斑的一跳越少。
+// 沒開智慧動感模式時的固定節拍：霓虹與按同樣間隔排好的節拍表一樣輪流，大屏在每小節第二、四拍亮起。
 
 const hits = (list: [number, number, number][], until?: number): DrumHits => ({
     times: Float64Array.from(list.map(([time]) => time)),
@@ -34,7 +34,7 @@ const beats = (times: number[], downbeats: number[] = [], extra: Partial<BeatFxE
     .sort((a, b) => a - b)
     .map(t => ({ t, kind: downbeats.includes(t) ? 'downbeat' : 'beat', ...extra }));
 
-/** 按时间一帧帧走（1/120 秒）：alive 给出这一刻还在的那几下（鼓点的时刻）；上一帧在、还没到寿命的，这一帧也得在。 */
+/** 按時間一幀幀走（1/120 秒）：alive 給出這一刻還在的那幾下（鼓點的時刻）；上一幀在、還沒到壽命的，這一幀也得在。 */
 const expectNoneCutOff = (life: number, until: number, alive: (time: number) => number[]) => {
     let previous: number[] = [];
     for (let time = 0; time < until; time += 1 / 120) {
@@ -74,21 +74,21 @@ describe('resolveMachiNeonPulse', () => {
 
     it('lights the groups in turn by the beat\'s place in the list, slowly', () => {
         const events = beats([0, 0.5, 1, 1.5, 2]);
-        // 第 3 拍（序号 2）刚亮满：第 3 组最亮，第 2 组还在暗下去，第 1 组那拍已经快淡完。
+        // 第 3 拍（序號 2）剛亮滿：第 3 組最亮，第 2 組還在暗下去，第 1 組那拍已經快淡完。
         const peak = neonAt(events, 1 + attack).groups;
         expect(peak[2]).toBeGreaterThan(peak[1]!);
         expect(peak[1]).toBeGreaterThan(peak[0]!);
-        // 拍子刚到时那组还没怎么亮。
+        // 拍子剛到時那組還沒怎麼亮。
         const onset = neonAt(events, 1.02).groups;
         expect(onset[2]! - 1).toBeLessThan(0.1 * lift);
-        // 第 4 拍（序号 3）又轮回第 1 组。
+        // 第 4 拍（序號 3）又輪迴第 1 組。
         const next = neonAt(events, 1.5 + attack).groups;
         expect(next[0]).toBeGreaterThan(next[2]!);
         expect(next[0]).toBeGreaterThan(next[1]!);
     });
 
     it('trades brightness between the groups instead of brightening the whole street', () => {
-        // 只有一拍：亮的那组往上，另两组暗下去；三组的平均与分不开组的那一路一样。
+        // 只有一拍：亮的那組往上，另兩組暗下去；三組的平均與分不開組的那一路一樣。
         const { groups, neon } = neonAt(beats([1]), 1 + attack);
         expect(groups[1]).toBeCloseTo(groups[2]!);
         expect(groups[1]).toBeLessThan(1);
@@ -154,7 +154,7 @@ describe('resolveMachiDrumRipples', () => {
         ]);
         const out = rings();
         resolveMachiDrumRipples(list, 2.1, 1, out);
-        // 2.0 离 1.9 不到 gap，留早的 1.9；1.55 离 1.5 太近，留 1.5；1.3 太弱；0.2 已经过了寿命；2.5 还没到。
+        // 2.0 離 1.9 不到 gap，留早的 1.9；1.55 離 1.5 太近，留 1.5；1.3 太弱；0.2 已經過了壽命；2.5 還沒到。
         const ages = Array.from(out.filter((_, index) => index % 2 === 0)).map(age => Math.round(age * 100) / 100);
         expect(ages).toEqual([0.2, 0.6, 1.1, -1]);
         expect(out[1]).toBeCloseTo(0.6);
@@ -163,7 +163,7 @@ describe('resolveMachiDrumRipples', () => {
     });
 
     it('keeps a ring once it is out, even as the window slides past the kick before it', () => {
-        // 0.0 与 0.1 太近，0.1 不起环；0.0 过了寿命以后，0.1 也不该冒出来。
+        // 0.0 與 0.1 太近，0.1 不起環；0.0 過了壽命以後，0.1 也不該冒出來。
         const list = hits([[0, DRUM_KICK, 1], [0.1, DRUM_KICK, 1], [0.6, DRUM_KICK, 1]]);
         const out = rings();
         resolveMachiDrumRipples(list, 1.35, 1, out);
@@ -221,7 +221,7 @@ describe('resolveMachiScreenFlash', () => {
         });
         expect(Math.abs(places[0]! - places[1]!)).toBeGreaterThan(0.2);
         expect(Math.abs(places[1]! - places[2]!)).toBeGreaterThan(0.2);
-        // 同一下鼓点，拖进度回来还在同一处。
+        // 同一下鼓點，拖進度回來還在同一處。
         expect(at(list, 1.5).at[0]).toBeCloseTo(places[1]!);
     });
 
@@ -236,7 +236,7 @@ describe('resolveMachiScreenFlash', () => {
             steepest = Math.max(steepest, Math.abs(total - previous));
             previous = total;
         }
-        // 一处亮起最快也要 attack 秒（每帧最多涨 1.5 / attack / 120），也没有哪处亮着时被挤掉（那会一下掉很多）。
+        // 一處亮起最快也要 attack 秒（每幀最多漲 1.5 / attack / 120），也沒有哪處亮著時被擠掉（那會一下掉很多）。
         expect(steepest).toBeLessThan(1.6 / attack / 120);
     });
 
@@ -306,7 +306,7 @@ describe('resolveMachiSteadyScreenFlash', () => {
         const second = resolveMachiSteadyScreenFlash(period * 3 + attack, 1, createMachiBeatFrame());
         expect(first.swellAmp[0]).toBeCloseTo(scale);
         expect(second.swellAmp[0]).toBeCloseTo(scale);
-        // 一处的寿命比两处的间隔短：后一处亮起时前一处已经灭了。
+        // 一處的壽命比兩處的間隔短：後一處亮起時前一處已經滅了。
         expect(attack + fall).toBeLessThan(period * 2);
         expect(second.swellAmp[1]).toBe(0);
         expect(second.swellAt[0]).not.toBeCloseTo(first.swellAt[0]!);
@@ -320,7 +320,7 @@ describe('resolveMachiSteadyScreenFlash', () => {
             const out = resolveMachiSteadyScreenFlash(time, 1, createMachiBeatFrame());
             const lit = Array.from(out.swellAt).filter((_, slot) => out.swellAmp[slot]! > 1e-4);
             expect(lit.length).toBeLessThanOrEqual(max);
-            // 上一帧亮得明显的一处，这一帧还在原处（不会被挤掉、不会跳位置）。
+            // 上一幀亮得明顯的一處，這一幀還在原處（不會被擠掉、不會跳位置）。
             for (const place of previous) expect(lit.some(other => Math.abs(other - place) < 1e-6)).toBe(true);
             previous = Array.from(out.swellAt).filter((_, slot) => out.swellAmp[slot]! > 0.05);
         }

@@ -10,18 +10,18 @@ import { MachiLensPass, type MachiLensSettings } from './lensPass';
 import { createGlowUniforms, halfFloatTarget, MachiAtmospherePass, MachiStreakPass, type MachiSceneTarget } from './postPasses';
 
 // src/components/visualizer/machi/engine/fx/post.ts
-// 町景的后处理链：场景画进单独一张带深度贴图的 HDR 目标（MSAA，不参与合成器的来回交换）→ 氛围（墨线、贴地薄雾与灯的散射、云和闪电）
-// → bloom（柔和、宽，让招牌和灯在雨夜里晕开）→ 横向镜头光条 → 镜头（叠上 bloom 与光条，散景景深、色差、暗角、颗粒，色调映射输出）
-// → 抗锯齿（FXAA 或 SMAA，在输出之后的 sRGB 上做，边缘检测才准；墨线是氛围 pass 描的，场景目标的 MSAA 管不到它）。
-// 透明模式（cutout）：场景不画天空，氛围 pass 不在天空上画云，镜头 pass 写出 alpha（天空透明），输出和抗锯齿都带着 alpha 走。
-// 全分辨率的读写只有氛围和镜头两道（再加抗锯齿）：bloom、光条只画自己的低分辨率贴图，镜头 pass 取样时现加，
-// 色调映射也在镜头 pass 里做（原来各自整屏叠一遍、再单独一道输出，视网膜屏上每道都是几百万像素的 HDR 读写）。
-// 画质（engine/quality.ts）决定场景目标的 MSAA、墨线的取样步长、开不开 bloom / 光条 / 景深离焦层、最后用哪种抗锯齿。
+// 町景的後處理鏈：場景畫進單獨一張帶深度貼圖的 HDR 目標（MSAA，不參與合成器的來回交換）→ 氛圍（墨線、貼地薄霧與燈的散射、雲和閃電）
+// → bloom（柔和、寬，讓招牌和燈在雨夜裡暈開）→ 橫向鏡頭光條 → 鏡頭（疊上 bloom 與光條，散景景深、色差、暗角、顆粒，色調對映輸出）
+// → 抗鋸齒（FXAA 或 SMAA，在輸出之後的 sRGB 上做，邊緣檢測才準；墨線是氛圍 pass 描的，場景目標的 MSAA 管不到它）。
+// 透明模式（cutout）：場景不畫天空，氛圍 pass 不在天空上畫雲，鏡頭 pass 寫出 alpha（天空透明），輸出和抗鋸齒都帶著 alpha 走。
+// 全解析度的讀寫只有氛圍和鏡頭兩道（再加抗鋸齒）：bloom、光條只畫自己的低解析度貼圖，鏡頭 pass 取樣時現加，
+// 色調對映也在鏡頭 pass 裡做（原來各自整屏疊一遍、再單獨一道輸出，視網膜屏上每道都是幾百萬畫素的 HDR 讀寫）。
+// 畫質（engine/quality.ts）決定場景目標的 MSAA、墨線的取樣步長、開不開 bloom / 光條 / 景深離焦層、最後用哪種抗鋸齒。
 
-/** bloom 那条链从画面的几分之一分辨率起（bloomPass.ts）：四分之一，模糊核跟着减半，光晕在屏幕上一样大。 */
+/** bloom 那條鏈從畫面的幾分之一解析度起（bloomPass.ts）：四分之一，模糊核跟著減半，光暈在螢幕上一樣大。 */
 const BLOOM_SCALE = 4;
 
-/** 一道 pass 自己持有的材质（字段里的材质和材质数组；bloom 的几道模糊在一个数组里）。 */
+/** 一道 pass 自己持有的材質（欄位裡的材質和材質陣列；bloom 的幾道模糊在一個數組裡）。 */
 const passMaterials = (pass: Pass) => {
     const materials = new Set<THREE.Material>();
     Object.values(pass).forEach(value => {
@@ -31,10 +31,10 @@ const passMaterials = (pass: Pass) => {
     return materials;
 };
 
-/** 后处理要的那几项画质。 */
+/** 後處理要的那幾項畫質。 */
 export type MachiPostQuality = Pick<MachiRenderQuality, 'samples' | 'bloom' | 'streaks' | 'dof' | 'postAA' | 'inkScale'>;
 
-/** 场景画进的 HDR 目标（带深度贴图，MSAA 采样数按画质）。 */
+/** 場景畫進的 HDR 目標（帶深度貼圖，MSAA 取樣數按畫質）。 */
 const createSceneTarget = (width: number, height: number, samples: number) => {
     const depthTexture = new THREE.DepthTexture(width, height);
     depthTexture.type = THREE.UnsignedIntType;
@@ -48,12 +48,12 @@ export interface MachiAtmosphereFrame {
     mistColor: THREE.Color;
     mistAmount: number;
     cloudColor: THREE.Color;
-    /** 云量 0..1（晴天少，阴雨雾雪多）、晴夜的星星、雾天整体的灰。 */
+    /** 雲量 0..1（晴天少，陰雨霧雪多）、晴夜的星星、霧天整體的灰。 */
     cloudAmount: number;
     stars: number;
     haze: number;
     lightning: number;
-    /** 雾里的两处灯：xyz 位置、半径，颜色已乘好亮度。 */
+    /** 霧裡的兩處燈：xyz 位置、半徑，顏色已乘好亮度。 */
     glowA: THREE.Vector4;
     glowColorA: THREE.Color;
     glowB: THREE.Vector4;
@@ -70,7 +70,7 @@ export class MachiPost {
     private readonly lens: MachiLensPass;
     private readonly fxaa: FXAAPass;
     private readonly smaa: SMAAPass;
-    /** bloom、光条的取样（光条、镜头 pass 共用）；关着的那项指向这张黑贴图。 */
+    /** bloom、光條的取樣（光條、鏡頭 pass 共用）；關著的那項指向這張黑貼圖。 */
     private readonly glow = createGlowUniforms();
     private readonly black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
     private readonly bufferSize = new THREE.Vector2();
@@ -91,7 +91,7 @@ export class MachiPost {
         lit.texture.name = 'machi:lit';
         lit.setSize(size.x, size.y);
         this.scene = { target: createSceneTarget(size.x, size.y, quality.samples), lit };
-        // 合成器那两张缓冲只装镜头 pass 画好的显示用颜色（给抗锯齿读）：8 位，比默认的半精度浮点省一半带宽。
+        // 合成器那兩張緩衝只裝鏡頭 pass 畫好的顯示用顏色（給抗鋸齒讀）：8 位，比預設的半精度浮點省一半頻寬。
         this.composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.UnsignedByteType, depthBuffer: false }));
         this.black.needsUpdate = true;
         this.atmosphere = new MachiAtmospherePass(this.scene, cutout);
@@ -100,32 +100,32 @@ export class MachiPost {
         this.composer.addPass(this.bloom);
         this.streaks = new MachiStreakPass(this.scene, this.glow);
         this.composer.addPass(this.streaks);
-        // 色调映射按渲染器的设置（和 OutputPass 第一次画时写 defines 的规则一样）。
+        // 色調對映按渲染器的設定（和 OutputPass 第一次畫時寫 defines 的規則一樣）。
         this.lens = new MachiLensPass(this.scene, this.glow, {
             neutralToneMapping: renderer.toneMapping === THREE.NeutralToneMapping,
             srgb: THREE.ColorManagement.getTransfer(renderer.outputColorSpace) === THREE.SRGBTransfer,
         }, cutout);
         this.composer.addPass(this.lens);
-        // 合成器把最后一道开着的 pass 画到屏幕上：两种抗锯齿都关着时，镜头那道直接上屏。
+        // 合成器把最後一道開著的 pass 畫到螢幕上：兩種抗鋸齒都關著時，鏡頭那道直接上屏。
         this.fxaa = new FXAAPass();
         this.composer.addPass(this.fxaa);
         this.smaa = new SMAAPass();
-        // SMAA 的边缘、权重两张中间图：值都在 0..1，SMAA 原版就是 8 位（three 给的是半精度浮点）。还没分配显存，改类型就行。
+        // SMAA 的邊緣、權重兩張中間圖：值都在 0..1，SMAA 原版就是 8 位（three 給的是半精度浮點）。還沒分配視訊記憶體，改型別就行。
         const smaaTargets = this.smaa as unknown as Record<string, THREE.WebGLRenderTarget | undefined>;
         [smaaTargets._edgesRT, smaaTargets._weightsRT].forEach(target => { if (target) target.texture.type = THREE.UnsignedByteType; });
         this.composer.addPass(this.smaa);
         this.setQuality(quality);
     }
 
-    /** 场景画进的那张 HDR 目标（预编主场景的着色器时按它编）。 */
+    /** 場景畫進的那張 HDR 目標（預編主場景的著色器時按它編）。 */
     get sceneTarget() {
         return this.scene.target;
     }
 
     /**
-     * 跟着画布改尺寸（在 renderer.setSize 之后调）。所有缓冲区都用画布的整数像素尺寸：画布是 floor(宽 × 像素比)，
-     * 合成器自己乘像素比会得到带小数的尺寸（墨线的取样步长按它算），场景目标原来又是四舍五入，像素比让尺寸带小数时
-     * （Windows 125% 缩放、画质 75%）三者差出一列，按最近邻取深度的墨线在画面中段多跳一个纹素，画出一整条竖线。
+     * 跟著畫布改尺寸（在 renderer.setSize 之後調）。所有緩衝區都用畫布的整數畫素尺寸：畫布是 floor(寬 × 畫素比)，
+     * 合成器自己乘畫素比會得到帶小數的尺寸（墨線的取樣步長按它算），場景目標原來又是四捨五入，畫素比讓尺寸帶小數時
+     * （Windows 125% 縮放、畫質 75%）三者差出一列，按最近鄰取深度的墨線在畫面中段多跳一個紋素，畫出一整條豎線。
      */
     setSize() {
         const { x: width, y: height } = this.renderer.getDrawingBufferSize(this.bufferSize);
@@ -135,7 +135,7 @@ export class MachiPost {
         this.scene.lit.setSize(width, height);
     }
 
-    /** 换画质：MSAA 采样数变了就换一张场景目标（氛围、镜头 pass 读的是同一个 MachiSceneTarget，自动跟上）。 */
+    /** 換畫質：MSAA 取樣數變了就換一張場景目標（氛圍、鏡頭 pass 讀的是同一個 MachiSceneTarget，自動跟上）。 */
     setQuality(quality: MachiPostQuality) {
         const current = this.scene.target;
         if (current.samples !== quality.samples) {
@@ -153,19 +153,19 @@ export class MachiPost {
     }
 
     /**
-     * 预编后处理的着色器（programWarmup.ts）：每道 pass 的材质按它画进的目标编，中间的都画进合成器的 HDR 缓冲，
-     * 最后一道开着的（SMAA、FXAA 或镜头）上屏。bloom、光条也编：它们随夜色开关，开的那一刻不该卡。没选的抗锯齿不编。
+     * 預編後處理的著色器（programWarmup.ts）：每道 pass 的材質按它畫進的目標編，中間的都畫進合成器的 HDR 緩衝，
+     * 最後一道開著的（SMAA、FXAA 或鏡頭）上屏。bloom、光條也編：它們隨夜色開關，開的那一刻不該卡。沒選的抗鋸齒不編。
      */
     compile() {
         const passes = this.composer.passes.filter(pass => (pass !== this.fxaa && pass !== this.smaa) || pass.enabled);
         const last = passes[passes.length - 1];
-        // 和合成器的全屏三角形一样只有 position 和 uv：多了法线（PlaneGeometry）就是另一套变体。
+        // 和合成器的全屏三角形一樣只有 position 和 uv：多了法線（PlaneGeometry）就是另一套變體。
         const geometry = new THREE.BufferGeometry();
         geometry.setAttribute('position', new THREE.Float32BufferAttribute([-1, 3, 0, -1, -1, 0, 3, -1, 0], 3));
         geometry.setAttribute('uv', new THREE.Float32BufferAttribute([0, 2, 0, 0, 2, 0], 2));
         const quad = new THREE.Mesh(geometry);
         const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-        // 全屏四边形是自己当场景画的：没有灯、没有雾，这里也给一个空场景。
+        // 全屏四邊形是自己當場景畫的：沒有燈、沒有霧，這裡也給一個空場景。
         const empty = new THREE.Scene();
         passes.forEach(pass => {
             passMaterials(pass).forEach(material => {
@@ -177,7 +177,7 @@ export class MachiPost {
         quad.geometry.dispose();
     }
 
-    /** 光晕的强度随环境走：夜里 bloom 与横向光条明显，白天几乎没有（为 0 时整道 pass 跳过）。 */
+    /** 光暈的強度隨環境走：夜裡 bloom 與橫向光條明顯，白天幾乎沒有（為 0 時整道 pass 跳過）。 */
     setGlow(bloom: number, streaks: number) {
         if (bloom === this.bloomStrength && streaks === this.streakStrength) return;
         this.bloomStrength = bloom;
@@ -189,22 +189,22 @@ export class MachiPost {
         this.bloom.strength = this.bloomStrength;
         this.bloom.enabled = this.bloomAllowed && this.bloomStrength > 0.005;
         this.streaks.enabled = this.streaksAllowed && this.streakStrength > 0.005;
-        // 没画的那项取黑贴图：镜头 pass 照样加，加的是 0。
+        // 沒畫的那項取黑貼圖：鏡頭 pass 照樣加，加的是 0。
         this.glow.tBloom.value = this.bloom.enabled ? this.bloom.texture : this.black;
         this.glow.tStreak.value = this.streaks.enabled ? this.streaks.texture : this.black;
         this.glow.uStreakStrength.value = this.streakStrength;
     }
 
     /**
-     * 画一帧。墨线门槛跟着每个像素代表的世界尺寸走，缩放后线不变粗也不消失；centerDistance 是镜头到画面中心（目标点）
-     * 的距离，雾的远近按它；lens.focus 是对焦深度（离镜头的距离）。
+     * 畫一幀。墨線門檻跟著每個畫素代表的世界尺寸走，縮放後線不變粗也不消失；centerDistance 是鏡頭到畫面中心（目標點）
+     * 的距離，霧的遠近按它；lens.focus 是對焦深度（離鏡頭的距離）。
      */
     render(pixelWorldSize: number, centerDistance: number, atmosphere: MachiAtmosphereFrame, lens: MachiLensSettings) {
         const camera = this.camera;
         const range = camera.far - camera.near;
         const uniforms = this.atmosphere.material.uniforms;
         uniforms.uDepthRange!.value = range;
-        // 墨线按屏幕像素取样（超采样时步长大于一个内部像素），门槛跟着取样步长代表的世界尺寸走。
+        // 墨線按螢幕畫素取樣（超取樣時步長大於一個內部畫素），門檻跟著取樣步長代表的世界尺寸走。
         uniforms.uThreshold!.value = Math.max(0.004, pixelWorldSize * (uniforms.uInkScale!.value as number) * 0.7);
         (uniforms.uProjInv!.value as THREE.Matrix4).copy(camera.projectionMatrixInverse);
         (uniforms.uCamWorld!.value as THREE.Matrix4).copy(camera.matrixWorld);

@@ -13,32 +13,32 @@ import type {
 } from './mutations.contract';
 
 // src/library/core/collection/mutations/collectionMutationCapabilities.ts
-// 变更动作的可用性：集合属于哪个来源分支、哪些动作能做、此刻能不能点。分支布尔逐字搬自 GridView
-// （isLocalPlaylistCollection、canEditOwnedPlaylist、showSubscribeButton……），网格、TUI 与命令面板
-// 都问这里，同一个集合给出同一个答案。纯函数：要问 provider 的（能不能改歌单、能不能订阅、是不是云盘）
-// 由调用方算好传进来。
+// 變更動作的可用性：集合屬於哪個來源分支、哪些動作能做、此刻能不能點。分支布林逐字搬自 GridView
+// （isLocalPlaylistCollection、canEditOwnedPlaylist、showSubscribeButton……），網格、TUI 與命令面板
+// 都問這裡，同一個集合給出同一個答案。純函式：要問 provider 的（能不能改歌單、能不能訂閱、是不是雲盤）
+// 由呼叫方算好傳進來。
 
 export type CollectionMutationBranchInput = {
     descriptor: LibraryCollectionDescriptor | null;
-    /** 资源的种类：在线歌单只有拿到在线资源时才能编辑（与 GridView 的 isOnlineResource 一致）。 */
+    /** 資源的種類：線上歌單只有拿到線上資源時才能編輯（與 GridView 的 isOnlineResource 一致）。 */
     resourceKind: CollectionResourceKind | null;
     currentUserId?: MediaId | null;
-    /** omni.canEditCollectionTracks(descriptor)；非在线集合传 false。 */
+    /** omni.canEditCollectionTracks(descriptor)；非線上集合傳 false。 */
     canEditCollectionTracks: boolean;
-    /** omni.canSubscribeCollection(descriptor)；非在线集合传 false。 */
+    /** omni.canSubscribeCollection(descriptor)；非線上集合傳 false。 */
     canSubscribeCollection: boolean;
-    /** omni.canDislikeCollectionSongs(descriptor)：每日推荐能不能「不喜欢并换一首」；非在线集合传 false。 */
+    /** omni.canDislikeCollectionSongs(descriptor)：每日推薦能不能「不喜歡並換一首」；非線上集合傳 false。 */
     canDislikeCollectionSongs: boolean;
     /** isCloudDriveCollection(descriptor)。 */
     isCloudDrive: boolean;
-    /** 每日推荐当前看的日期，'' 表示今天；看历史时不能编辑。 */
+    /** 每日推薦當前看的日期，'' 表示今天；看歷史時不能編輯。 */
     dailyDate: string;
-    /** 每日推荐正在看风格推荐（#938）：那是另一份歌，「不喜欢并换一首」不作用于它，也不能编辑。 */
+    /** 每日推薦正在看風格推薦（#938）：那是另一份歌，「不喜歡並換一首」不作用於它，也不能編輯。 */
     dailyStyleShown?: boolean;
     port: LibraryMutationPort;
 };
 
-/** 来源分支。每一行都对应 GridView 里的同名布尔，改这里要同时核对网格的按钮条件。 */
+/** 來源分支。每一行都對應 GridView 裡的同名布林，改這裡要同時核對網格的按鈕條件。 */
 export const resolveCollectionMutationBranches = (input: CollectionMutationBranchInput): CollectionMutationBranches => {
     const collection = input.descriptor;
     const local = collection?.source === 'local' ? collection : null;
@@ -51,7 +51,7 @@ export const resolveCollectionMutationBranches = (input: CollectionMutationBranc
     const isLocalFolderCollection = Boolean(local && local.type === 'folder' && !local.isVirtual);
     const isLocalAllSongsCollection = Boolean(local && local.type === 'folder' && local.isVirtual);
     const isLocalPlaylistCollection = Boolean(local && local.type === 'playlist' && local.playlistId && !local.isVirtual);
-    // Folia 的「我喜欢的音乐」：不能改名、不能删，但里面的歌可以移除、可以重排（它混着各个来源，光靠红心移不干净）。
+    // Folia 的「我喜歡的音樂」：不能改名、不能刪，但裡面的歌可以移除、可以重排（它混著各個來源，光靠紅心移不乾淨）。
     const isFoliaFavoritesCollection = Boolean(local && local.type === 'playlist' && local.playlistId && local.isVirtual);
     const isLocalEntityCollection = Boolean(local && local.entityId);
     const isNavidromePlaylistCollection = Boolean(navidrome && navidrome.type === 'playlist' && navidrome.editable);
@@ -81,7 +81,7 @@ export const resolveCollectionMutationBranches = (input: CollectionMutationBranc
     const canEditPlaylist = Boolean(
         canEditOwnedPlaylist
         || canEditProviderPlaylist
-        // 管理每日推荐就是逐首「不喜欢」：provider 有 dislikeSong 才给编辑（有的平台是拉进黑名单、没有替换曲）。
+        // 管理每日推薦就是逐首「不喜歡」：provider 有 dislikeSong 才給編輯（有的平臺是拉進黑名單、沒有替換曲）。
         || (isDailyRecommendationsCollection && !input.dailyDate && !input.dailyStyleShown && input.canDislikeCollectionSongs)
         || isLocalPlaylistCollection
         || isFoliaFavoritesCollection
@@ -119,19 +119,19 @@ export const resolveCollectionMutationBranches = (input: CollectionMutationBranc
     };
 };
 
-/** 删一个条目走哪条路。daily：不喜欢并换一首；local / navidrome：宿主端口；online：omni。 */
+/** 刪一個條目走哪條路。daily：不喜歡並換一首；local / navidrome：宿主埠；online：omni。 */
 export type CollectionEntryRemovalKind = 'daily-dislike' | 'local-playlist' | 'navidrome-playlist' | 'online-playlist';
 
 /**
- * 与 GridView 的 handleRemoveTrack 分支顺序一致。不同的是：没有对应端口时直接判为不支持，
- * 不再掉进在线分支（原先本地 / Navidrome 歌单缺端口时会去调 omni，必然失败）。
+ * 與 GridView 的 handleRemoveTrack 分支順序一致。不同的是：沒有對應埠時直接判為不支援，
+ * 不再掉進線上分支（原先本地 / Navidrome 歌單缺埠時會去調 omni，必然失敗）。
  */
 export const resolveEntryRemovalKind = (
     branches: CollectionMutationBranches,
     port: LibraryMutationPort,
 ): CollectionEntryRemovalKind | null => {
     if (branches.isDailyRecommendationsCollection) {
-        // 看历史日期时没有编辑开关（canEditPlaylist 为假），也就删不了。
+        // 看歷史日期時沒有編輯開關（canEditPlaylist 為假），也就刪不了。
         return branches.canEditPlaylist ? 'daily-dislike' : null;
     }
     if (branches.isLocalPlaylistCollection || branches.isFoliaFavoritesCollection) return port.local?.removePlaylistSongs ? 'local-playlist' : null;
@@ -141,23 +141,23 @@ export const resolveEntryRemovalKind = (
 };
 
 /**
- * 每日推荐与 Navidrome 的删除一次只能有一个：前者沿用 GridView 的单飞（上游会限流）；后者按原始下标删，
- * 两个请求并发时，后到的那个下标在服务器上已经错位了。
+ * 每日推薦與 Navidrome 的刪除一次只能有一個：前者沿用 GridView 的單飛（上游會限流）；後者按原始下標刪，
+ * 兩個請求併發時，後到的那個下標在伺服器上已經錯位了。
  */
 export const isSerializedRemoval = (kind: CollectionEntryRemovalKind | null): boolean => (
     kind === 'daily-dislike' || kind === 'navidrome-playlist'
 );
 
 /**
- * 一首歌在 Folia 聚合歌单里的条目 key（歌单按它去重、按它删）：本地歌是 `local:<曲库里的 id>`，别的来源是播放用的 key
- * （和 utils/foliaPlaylistEntries 存的一样）。
+ * 一首歌在 Folia 聚合歌單裡的條目 key（歌單按它去重、按它刪）：本地歌是 `local:<曲庫裡的 id>`，別的來源是播放用的 key
+ * （和 utils/foliaPlaylistEntries 存的一樣）。
  */
 export const foliaPlaylistEntryKeyOf = (track: SongResult): string => {
     const localSongId = (track as UnifiedSong).localRef?.songId;
     return localSongId ? `local:${localSongId}` : getPlaybackSongKey(track);
 };
 
-/** 「匹配在线信息」只对带本地引用的歌有意义。 */
+/** 「匹配線上資訊」只對帶本地引用的歌有意義。 */
 export const localSongIdOf = (track: SongResult): string | null => (track as UnifiedSong).localRef?.songId ?? null;
 
 export type CollectionMutationCapabilityState = {
@@ -173,7 +173,7 @@ const UNSUPPORTED: LibraryCapability = { supported: false, enabled: false, pendi
 const READY: LibraryCapability = { supported: true, enabled: true, pending: false };
 const BLOCKED_BY_PENDING: LibraryCapability = { supported: true, enabled: false, pending: true, reason: 'pending' };
 
-/** 支持时：进行中就不可点（共用的 pending 标记），否则可用。 */
+/** 支援時：進行中就不可點（共用的 pending 標記），否則可用。 */
 const gated = (supported: boolean, pending: boolean): LibraryCapability => {
     if (!supported) return UNSUPPORTED;
     return pending ? BLOCKED_BY_PENDING : READY;
@@ -189,13 +189,13 @@ const resolveRemoveEntryCapability = (
         return { supported: true, enabled: false, pending, reason: 'limit-reached' };
     }
     if (pending && isSerializedRemoval(kind)) return BLOCKED_BY_PENDING;
-    // 按歌删除可以并发（不同的歌互不影响）：别的条目仍可点，进行中的条目看 pendingEntryKeys。
+    // 按歌刪除可以併發（不同的歌互不影響）：別的條目仍可點，進行中的條目看 pendingEntryKeys。
     return pending ? { supported: true, enabled: true, pending: true } : READY;
 };
 
 /**
- * 各动作的可用性。按钮可见与否对应 supported（条件与 GridView 的渲染条件一致），enabled 对应 disabled。
- * 编辑实体、整理、匹配只是打开对话框，GridView 不在来源动作进行中禁用它们，这里也不禁用。
+ * 各動作的可用性。按鈕可見與否對應 supported（條件與 GridView 的渲染條件一致），enabled 對應 disabled。
+ * 編輯實體、整理、匹配只是開啟對話方塊，GridView 不在來源動作進行中停用它們，這裡也不停用。
  */
 export const resolveCollectionMutationCapabilities = ({
     descriptor,
@@ -211,18 +211,18 @@ export const resolveCollectionMutationCapabilities = ({
     const local = descriptor?.source === 'local' ? descriptor : null;
     const navidrome = descriptor?.source === 'navidrome' ? descriptor : null;
     const pending = state.sourceActionPending;
-    // 能存成 Folia 歌单的：在线音源的歌单与专辑（云盘、每日推荐、电台、听歌排行这些不是「一张歌单」，不给），
-    // Navidrome 的歌单与专辑。
+    // 能存成 Folia 歌單的：線上音源的歌單與專輯（雲盤、每日推薦、電臺、聽歌排行這些不是「一張歌單」，不給），
+    // Navidrome 的歌單與專輯。
     const canSaveToFolia = branches.isOnlinePlaylist
         || branches.isOnlineAlbum
         || Boolean(navidrome && (navidrome.type === 'playlist' || navidrome.type === 'album'));
-    // 转存来的 Folia 歌单（「我喜欢的音乐」不会是转存来的）。
+    // 轉存來的 Folia 歌單（「我喜歡的音樂」不會是轉存來的）。
     const canRefreshFromOrigin = Boolean(
         branches.isLocalPlaylistCollection && local?.playlistId && port.folia?.hasOrigin?.(local.playlistId),
     );
     return {
         removeEntry: resolveRemoveEntryCapability(resolveEntryRemovalKind(branches, port), state),
-        // 收藏一按就变、请求期间也能再按（core/collection/mutations/collectionSaves.service 让请求跟着最后一次按下走），不因进行中禁用。
+        // 收藏一按就變、請求期間也能再按（core/collection/mutations/collectionSaves.service 讓請求跟著最後一次按下走），不因進行中停用。
         subscribe: gated(branches.showSubscribeButton, false),
         editCollection: gated(branches.canEditPlaylist, pending),
         rename: gated(branches.isLocalPlaylistCollection || branches.isNavidromePlaylistCollection, pending),
@@ -233,18 +233,18 @@ export const resolveCollectionMutationCapabilities = ({
         resyncFolder: gated(branches.isLocalFolderCollection && Boolean(port.local?.resyncFolder), pending),
         resyncAllFolders: gated(branches.isLocalAllSongsCollection && Boolean(port.local?.resyncAllFolders), pending),
         reorderPlaylist: gated((branches.isLocalPlaylistCollection || branches.isFoliaFavoritesCollection) && Boolean(port.local?.reorderPlaylist), false),
-        // 与网格的导出按钮同一条件：收藏这类虚拟歌单也能导出。
+        // 與網格的匯出按鈕同一條件：收藏這類虛擬歌單也能匯出。
         exportPlaylist: gated(
             Boolean(local && local.type === 'playlist' && local.playlistId && port.local?.exportPlaylist),
             pending,
         ),
-        // 两个都只是打开对话框，不随来源动作禁用。
+        // 兩個都只是開啟對話方塊，不隨來源動作停用。
         saveToFolia: gated(canSaveToFolia && Boolean(port.folia?.saveCollection), false),
         refreshFromOrigin: gated(canRefreshFromOrigin && Boolean(port.folia?.refreshFromOrigin), false),
         addToPlaylist: gated(branches.canAddNavidromeToPlaylist && Boolean(port.navidrome?.addToPlaylist), pending),
         createPlaylist: gated(branches.canAddNavidromeToPlaylist && Boolean(port.navidrome?.createPlaylist), pending),
         editEntity: gated(branches.isLocalEntityCollection && Boolean(port.local?.editEntity), false),
-        // 本地文件夹（含「全部歌曲」）、专辑、歌单；歌手不在内。只打开对话框，与编辑实体一样不随来源动作禁用。
+        // 本地資料夾（含「全部歌曲」）、專輯、歌單；歌手不在內。只打開對話方塊，與編輯實體一樣不隨來源動作停用。
         setCover: gated(supportsLocalCollectionCover(local) && Boolean(port.local?.editCover), false),
         organizeSongInfo: gated(branches.isLocalFolderCollection && Boolean(port.local?.organizeFolder), false),
         matchSong: gated(Boolean(port.local?.matchSong), false),
@@ -272,7 +272,7 @@ const NO_BRANCHES = resolveCollectionMutationBranches({
     port: NO_PORT,
 });
 
-/** 没有打开集合（或还没有控制器）时的快照：什么都不支持。 */
+/** 沒有開啟集合（或還沒有控制器）時的快照：什麼都不支援。 */
 export const EMPTY_COLLECTION_MUTATION_SNAPSHOT: CollectionMutationSnapshot = {
     subscribed: null,
     subscribing: false,

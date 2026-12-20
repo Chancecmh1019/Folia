@@ -9,10 +9,10 @@ import SettingsSearchField from './SettingsSearchField';
 import SettingsSideList from './SettingsSideList';
 import type { SettingsNavGroup, SettingsSectionId } from './settingsNavModel';
 // src/components/modal/settings/navigation/SettingsCompactNav.tsx
-// 紧凑档（窄于 768px）的设置导航：顶上一行只有菜单按钮、搜索框和关闭按钮，没有横排的分类条。
-// 菜单按钮打开的就是宽屏那个侧栏（分组标题、Help 在底部），只是不带搜索框——搜索框留在顶栏上。
-// 关闭按钮也在这条栏的右端，所以页眉那边不再画（`PageHeader showClose={false}`）。
-// 选完一个类别、按 Escape、点遮罩都会把它收起；收起后焦点回到菜单按钮。
+// 緊湊檔（窄於 768px）的設定導航：頂上一行只有選單按鈕、搜尋框和關閉按鈕，沒有橫排的分類條。
+// 選單按鈕開啟的就是寬屏那個側欄（分組標題、Help 在底部），只是不帶搜尋框——搜尋框留在頂欄上。
+// 關閉按鈕也在這條欄的右端，所以頁首那邊不再畫（`PageHeader showClose={false}`）。
+// 選完一個類別、按 Escape、點遮罩都會把它收起；收起後焦點回到選單按鈕。
 
 type SettingsCompactNavProps = {
     groups: SettingsNavGroup[];
@@ -24,9 +24,9 @@ type SettingsCompactNavProps = {
     onQueryChange: (query: string) => void;
     /** Enter in the search field. */
     onSubmitQuery: () => void;
-    /** 遮罩跟着日夜走：日光主题下一层黑太重，和弹窗自己的遮罩不一致。 */
+    /** 遮罩跟著日夜走：日光主題下一層黑太重，和彈窗自己的遮罩不一致。 */
     isDaylight: boolean;
-    /** 关闭整个设置弹窗：紧凑档的关闭按钮在这条顶栏的右端，页眉里不再有第二颗。 */
+    /** 關閉整個設定彈窗：緊湊檔的關閉按鈕在這條頂欄的右端，頁眉裡不再有第二顆。 */
     onClose: () => void;
     closeLabel: string;
 };
@@ -54,7 +54,7 @@ export const SettingsCompactNav: React.FC<SettingsCompactNavProps> = ({
     const drawerRef = useRef<HTMLDivElement>(null);
     const navLabel = t('options.settingsNavMenu');
 
-    // 打开时把焦点直接放到第一个分类上：键盘用户接着 Tab 就走得下去，读屏也念得出进来的是什么。
+    // 開啟時把焦點直接放到第一個分類上：鍵盤使用者接著 Tab 就走得下去，讀屏也念得出進來的是什麼。
     useEffect(() => {
         if (isOpen) {
             drawerRef.current?.querySelector<HTMLElement>('nav button')?.focus({ preventScroll: true });
@@ -63,12 +63,12 @@ export const SettingsCompactNav: React.FC<SettingsCompactNavProps> = ({
 
     const close = () => {
         setIsOpen(false);
-        // 焦点回到打开抽屉的那颗按钮，不留在正在退场的抽屉里。
+        // 焦點回到開啟抽屜的那顆按鈕，不留在正在退場的抽屜裡。
         menuRef.current?.focus({ preventScroll: true });
     };
 
-    // 抽屉开着时 Escape 只收起抽屉。挂在 window 的捕获阶段：弹窗自己的 Escape 在冒泡阶段，
-    // 而焦点不一定在抽屉里（点了抽屉里的空白处焦点就落到 body），挂在抽屉元素上会漏掉。
+    // 抽屜開著時 Escape 只收起抽屜。掛在 window 的捕獲階段：彈窗自己的 Escape 在冒泡階段，
+    // 而焦點不一定在抽屜裡（點了抽屜裡的空白處焦點就落到 body），掛在抽屜元素上會漏掉。
     useEffect(() => {
         if (!isOpen) return;
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -82,7 +82,7 @@ export const SettingsCompactNav: React.FC<SettingsCompactNavProps> = ({
         return () => window.removeEventListener('keydown', handleKeyDown, true);
     }, [isOpen]);
 
-    // Tab 只在这个抽屉里转：鼠标点不到遮罩后面的顶栏和内容，键盘也不该跑出去。
+    // Tab 只在這個抽屜裡轉：滑鼠點不到遮罩後面的頂欄和內容，鍵盤也不該跑出去。
     const handleDrawerKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
         if (event.key !== 'Tab' || !drawerRef.current) {
             return;
@@ -133,8 +133,8 @@ export const SettingsCompactNav: React.FC<SettingsCompactNavProps> = ({
             <AnimatePresence>
                 {isOpen && (
                     <div key="drawer" className="absolute inset-0 z-40">
-                        {/* 遮罩挡住的只是弹窗里这一层：点它收起抽屉，不关设置。
-                            遮罩渐显、抽屉整个从左边滑进来，两者同一个时长（设置 kit 的 unfold）。 */}
+                        {/* 遮罩擋住的只是彈窗裡這一層：點它收起抽屜，不關設定。
+                            遮罩漸顯、抽屜整個從左邊滑進來，兩者同一個時長（設定 kit 的 unfold）。 */}
                         <motion.div
                             className={`absolute inset-0 ${isDaylight ? 'bg-black/30' : 'bg-black/50'}`}
                             onClick={close}

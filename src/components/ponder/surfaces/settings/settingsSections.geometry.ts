@@ -1,33 +1,33 @@
 import type { PonderRelativeRect } from '../../../../types/ponder';
 
 // src/components/ponder/surfaces/settings/settingsSections.geometry.ts
-// settingsSections.surface.tsx 画的那几张合成界面的尺寸。坐标系一律是「所属容器的 0..1」。
-// 界面用 relativeRectStyle 把一条记录翻成定位，教程的 relative 锚点原样引用同一条记录：
-// 两边各写一遍百分比必然走散，高亮框就会落在画出来的元素旁边。
+// settingsSections.surface.tsx 畫的那幾張合成介面的尺寸。座標系一律是「所屬容器的 0..1」。
+// 介面用 relativeRectStyle 把一條記錄翻成定位，教程的 relative 錨點原樣引用同一條記錄：
+// 兩邊各寫一遍百分比必然走散，高亮框就會落在畫出來的元素旁邊。
 
 /**
- * 设置 · 外观最上面那一组「歌词动画」，坐标系是那块面板。
+ * 設定 · 外觀最上面那一組「歌詞動畫」，座標系是那塊面板。
  *
- * 这一组没有小标题，卡里只有一行：左边名字和一句说明，右端写着现在用的样式和一个箭头。
- * 点这一行打开歌词样式窗口。
+ * 這一組沒有小標題，卡里只有一行：左邊名字和一句說明，右端寫著現在用的樣式和一個箭頭。
+ * 點這一行開啟歌詞樣式視窗。
  */
 export const LYRICS_ANIMATION_SETTINGS_GEOMETRY = {
     entry: { left: 0.04, right: 0.04, top: 0.26, height: 0.48 },
 } satisfies Record<string, PonderRelativeRect>;
 
 /**
- * 设置 · 外观里「主题」和「歌曲主题」两组，坐标系是那块面板。
+ * 設定 · 外觀裡「主題」和「歌曲主題」兩組，座標系是那塊面板。
  *
- * 「主题」一张卡三行：明暗模式（浅色、深色、跟随系统三段）、配色主题预设（内置、自定义两段）、
- * 打开 Theme Park。「歌曲主题」一张卡四行：主题自动切换，它管着的自动生成（缩进一级），
- * 主题生成来源（AI 推断、封面取色两段），优先使用自定义主题。
+ * 「主題」一張卡三行：明暗模式（淺色、深色、跟隨系統三段）、配色主題預設（內建、自定義兩段）、
+ * 開啟 Theme Park。「歌曲主題」一張卡四行：主題自動切換，它管著的自動生成（縮排一級），
+ * 主題生成來源（AI 推斷、封面取色兩段），優先使用自定義主題。
  */
 export const THEME_SETTINGS_GEOMETRY = {
     headingTheme: { left: 0.04, top: 0.025, width: 0.10, height: 0.02 },
     cardTheme: { left: 0.03, right: 0.03, top: 0.07, height: 0.36 },
     brightness: { left: 0.06, right: 0.06, top: 0.08, height: 0.11 },
     presetRow: { left: 0.06, right: 0.06, top: 0.195, height: 0.11 },
-    /** 「配色主题预设」右端那两段，各自一个锚点。 */
+    /** 「配色主題預設」右端那兩段，各自一個錨點。 */
     presetTrack: { right: 0.06, top: 0.212, width: 0.32, height: 0.076 },
     presetDefault: { right: 0.196, top: 0.218, width: 0.18, height: 0.064 },
     presetCustom: { right: 0.064, top: 0.218, width: 0.128, height: 0.064 },

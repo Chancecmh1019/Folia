@@ -7,8 +7,8 @@ const SOURCE_EXT = /\.(ts|tsx|js|jsx|mjs|cjs)$/;
 const MAX_FILES = 20;
 const MAX_SYMBOLS_PROBED = 15;
 /**
- * 顶层的 Property/Key 一定是对象字面量的键（比如调用参数里的 `{ target: ..., depth: ... }`），
- * 不是声明，报出来只会是一串 0 引用的噪声。
+ * 頂層的 Property/Key 一定是物件字面量的鍵（比如呼叫引數裡的 `{ target: ..., depth: ... }`），
+ * 不是宣告，報出來只會是一串 0 引用的噪聲。
  */
 const NOISE_KINDS = new Set([7, 20]);
 
@@ -20,15 +20,15 @@ const git = (root, args) => {
     }
 };
 
-/** 从 `--unified=0` 的 diff 里抠出每个文件在新版本中被改动的行号区间。 */
+/** 從 `--unified=0` 的 diff 裡摳出每個檔案在新版本中被改動的行號區間。 */
 function parseDiff(diff) {
     const perFile = new Map();
     let current = null;
     for (const line of diff.split('\n')) {
         if (line.startsWith('+++ ')) {
             const target = line.slice(4).trim();
-            // 靠 --no-prefix 拿到干净路径：仓库可能开了 diff.mnemonicPrefix，
-            // 那样前缀是 w/ i/ c/ 而不是 b/，写死剥 b/ 会得到错的路径。
+            // 靠 --no-prefix 拿到乾淨路徑：儲存庫可能開了 diff.mnemonicPrefix，
+            // 那樣字首是 w/ i/ c/ 而不是 b/，寫死剝 b/ 會得到錯的路徑。
             current = target === '/dev/null' ? null : target;
             if (current && !perFile.has(current)) perFile.set(current, []);
             continue;
@@ -84,7 +84,7 @@ export default {
                 continue;
             }
 
-            // 顶层符号的 range 覆盖到任何一个改动区间，就算这次改到了它。
+            // 頂層符號的 range 覆蓋到任何一個改動區間，就算這次改到了它。
             const hit = symbols.filter(node =>
                 !NOISE_KINDS.has(node.kind)
                 && ranges.some(([from, to]) =>

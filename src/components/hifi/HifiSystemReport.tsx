@@ -6,10 +6,10 @@ import { CopyButton } from '../modal/settings/kit';
 import { describeSystemCheck, systemRateHints } from './hifiSystemText';
 
 // src/components/hifi/HifiSystemReport.tsx
-// 信号链路面板里 PipeWire 那一级（Linux）的内容：逐项检查、没切采样率时的原因和可复制的配置行或命令，以及面板底下那句
-// 「以上是 PipeWire 报告的状态。Folia 只读得到 PipeWire 报的内容，确认不了 DAC 实际收到的采样率……」。只在 HifiSignalPathPanel 里用。
+// 訊號鏈路面板裡 PipeWire 那一級（Linux）的內容：逐項檢查、沒切取樣率時的原因和可複製的配置行或命令，以及面板底下那句
+// 「以上是 PipeWire 報告的狀態。Folia 只讀得到 PipeWire 報的內容，確認不了 DAC 實際收到的取樣率……」。只在 HifiSignalPathPanel 裡用。
 
-/** 一行可复制的配置或命令，右边是复制按钮。 */
+/** 一行可複製的配置或命令，右邊是複製按鈕。 */
 const CopyableLine: React.FC<{ text: string; label: string }> = ({ text, label }) => (
     <div className="mt-2 flex items-start gap-2">
         <pre
@@ -22,7 +22,7 @@ const CopyableLine: React.FC<{ text: string; label: string }> = ({ text, label }
     </div>
 );
 
-/** PipeWire 那一级下面的逐项检查，和采样率没对上时的原因、要放进配置的那一行或要运行的命令。 */
+/** PipeWire 那一級下面的逐項檢查，和取樣率沒對上時的原因、要放進配置的那一行或要執行的命令。 */
 export const HifiSystemReport: React.FC<{ path: HifiSignalPath }> = ({ path }) => {
     const { t, i18n } = useTranslation();
     if (!path.system) return null;
@@ -57,7 +57,7 @@ export const HifiSystemReport: React.FC<{ path: HifiSignalPath }> = ({ path }) =
     );
 };
 
-/** 有 PipeWire 那一级时总在面板底下写的那句：那只是 PipeWire 报的，Folia 确认不了 DAC 收到什么，要看 DAC 的指示或听。 */
+/** 有 PipeWire 那一級時總在面板底下寫的那句：那只是 PipeWire 報的，Folia 確認不了 DAC 收到什麼，要看 DAC 的指示或聽。 */
 export const HifiSystemFootnote: React.FC = () => {
     const { t } = useTranslation();
     return (

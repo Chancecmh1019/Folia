@@ -11,8 +11,8 @@ import {
 } from '@/stores/useAddToPlaylistStore';
 
 // test/unit/stores/addToPlaylistStore.test.ts
-// 「收藏到歌单」能不能打开：收藏框的 Folia 栏收任何来源的歌，所以有来源的歌都能开，只有舞台歌不行。
-// 以及选择器的开合带不带歌、带不带「谁要的」，和两次打开之间记住的两样东西（上次那一栏、上次那张 Folia 歌单）。
+// 「收藏到歌單」能不能開啟：收藏框的 Folia 欄收任何來源的歌，所以有來源的歌都能開，只有舞臺歌不行。
+// 以及選擇器的開合帶不帶歌、帶不帶「誰要的」，和兩次開啟之間記住的兩樣東西（上次那一欄、上次那張 Folia 歌單）。
 
 const local = { id: 'l1', name: 'L', isLocal: true, localRef: { songId: 'l1' } } as unknown as SongResult;
 const navidrome = { id: 'n1', name: 'N', isNavidrome: true, navidromeData: { id: 'n1' } } as unknown as SongResult;

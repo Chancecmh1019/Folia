@@ -4,11 +4,11 @@ import type { BurstEvent, BurstKind, HanabiPalette, LaunchEvent } from '../types
 import { clamp01, EMBER, GOLD, hash01, hashString, lerp, mixColor, TAU, WHITE } from './mgMath';
 
 // src/components/visualizer/hanabi/mg/burstPlan.ts
-// 烟花的解析模型（纯函数，不碰 Pixi）：一个 BurstEvent 展开成一组「星」的参数，每颗星在任意时刻的位置、亮度、颜色都由闭式解算出。
-// 运动：初速度 v0、线性阻尼 k、重力（终端下落速度 vt）—— p(τ) = p0 + v0·(1−e^{−kτ})/k + vt·(τ − (1−e^{−kτ})/k)，外加蜂的螺旋项。
-// 尾迹沿轨迹往回取几个时间点连成段。seek 到哪一刻结果都一样；按精灵池上限按比例抽稀（每朵花都等比例变稀）。
+// 煙花的解析模型（純函式，不碰 Pixi）：一個 BurstEvent 展開成一組「星」的引數，每顆星在任意時刻的位置、亮度、顏色都由閉式解算出。
+// 運動：初速度 v0、線性阻尼 k、重力（終端下落速度 vt）—— p(τ) = p0 + v0·(1−e^{−kτ})/k + vt·(τ − (1−e^{−kτ})/k)，外加蜂的螺旋項。
+// 尾跡沿軌跡往回取幾個時間點連成段。seek 到哪一刻結果都一樣；按精靈池上限按比例抽稀（每朵花都等比例變稀）。
 
-/** 一颗星（或分裂出来的子星）。时间是绝对秒，坐标是烟花层本地像素。 */
+/** 一顆星（或分裂出來的子星）。時間是絕對秒，座標是煙花層本地畫素。 */
 export interface StarPlan {
     x0: number;
     y0: number;
@@ -16,43 +16,43 @@ export interface StarPlan {
     vy: number;
     /** 阻尼（1/s）。 */
     drag: number;
-    /** 终端下落速度（px/s），重力 = fall × drag。 */
+    /** 終端下落速度（px/s），重力 = fall × drag。 */
     fall: number;
-    /** 点燃时刻与寿命。 */
+    /** 點燃時刻與壽命。 */
     start: number;
     life: number;
-    /** 星的直径（px）。 */
+    /** 星的直徑（px）。 */
     size: number;
     color: number;
-    /** 寿命的 shift 处变成 endColor（牡丹的变色）。 */
+    /** 壽命的 shift 處變成 endColor（牡丹的變色）。 */
     endColor: number;
     shift: number;
     trailColor: number;
-    /** 尾迹覆盖的时间长度（秒）与段数。 */
+    /** 尾跡覆蓋的時間長度（秒）與段數。 */
     trail: number;
     segments: number;
-    /** 寿命末尾多大一段用来熄灭（0..1）。 */
+    /** 壽命末尾多大一段用來熄滅（0..1）。 */
     fadeTail: number;
-    /** 点滅频率（Hz），0 = 不闪；strobeFrom 之后才开始闪。 */
+    /** 點滅頻率（Hz），0 = 不閃；strobeFrom 之後才開始閃。 */
     strobe: number;
     strobeFrom: number;
-    /** 末段的随机闪烁（0..1）。 */
+    /** 末段的隨機閃爍（0..1）。 */
     twinkle: number;
-    /** 金粉闪光（0..1）：冠、柳、椰的碎闪。 */
+    /** 金粉閃光（0..1）：冠、柳、椰的碎閃。 */
     glitter: number;
-    /** 蜂的螺旋半径（px）与角速度（rad/s）。 */
+    /** 蜂的螺旋半徑（px）與角速度（rad/s）。 */
     spiral: number;
     spin: number;
     phase: number;
-    /** 球面背面的星暗一点（0..1）。 */
+    /** 球面背面的星暗一點（0..1）。 */
     depth: number;
-    /** 抽稀次序（0..1，低差异序列）：rank < 保留比例的星才画。 */
+    /** 抽稀次序（0..1，低差異序列）：rank < 保留比例的星才畫。 */
     rank: number;
-    /** 0 = 柔光点，1 = 四角星。 */
+    /** 0 = 柔光點，1 = 四角星。 */
     tex: 0 | 1;
 }
 
-/** 开花瞬间（或千輪每一朵、分裂点、スターマイン每一发）的闪光。 */
+/** 開花瞬間（或千輪每一朵、分裂點、スターマイン每一發）的閃光。 */
 export interface FlashPlan {
     x: number;
     y: number;
@@ -64,16 +64,16 @@ export interface FlashPlan {
 
 export interface BurstPlan {
     at: number;
-    /** 最后一颗星熄灭的时刻（≤ at + duration）。 */
+    /** 最後一顆星熄滅的時刻（≤ at + duration）。 */
     end: number;
     stars: StarPlan[];
     flashes: FlashPlan[];
 }
 
 export interface BurstEnv {
-    /** 画面短边（px）：BurstSpec.radius 以它为单位。 */
+    /** 畫面短邊（px）：BurstSpec.radius 以它為單位。 */
     unit: number;
-    /** 粒子数倍率（tuning.sparkAmount）。 */
+    /** 粒子數倍率（tuning.sparkAmount）。 */
     amount: number;
 }
 
@@ -110,7 +110,7 @@ export const planBurst = (event: BurstEvent, palette: HanabiPalette, env: BurstE
 
     const add = (input: StarInput) => {
         const delay = input.start ?? 0;
-        // 所有星都在 duration 之内燃尽：寿命按剩余时间截断。
+        // 所有星都在 duration 之內燃盡：壽命按剩餘時間截斷。
         const life = Math.min(input.life, D - delay - 0.02);
         if (life <= 0.05) return;
         stars.push({
@@ -148,7 +148,7 @@ export const planBurst = (event: BurstEvent, palette: HanabiPalette, env: BurstE
         flashes.push({ x: event.x + x, y: event.y + y, at: at + delay, size, color: mixColor(color, WHITE, 0.7), life: Math.min(life, D - delay) });
     };
 
-    /** 球面上均匀的方向（斐波那契球 + 随机倾斜 + 抖动），返回投影到画面的 (x, y) 与深度 z。 */
+    /** 球面上均勻的方向（斐波那契球 + 隨機傾斜 + 抖動），返回投影到畫面的 (x, y) 與深度 z。 */
     const tiltA = rng() * TAU;
     const tiltCos = Math.cos(tiltA);
     const tiltSin = Math.sin(tiltA);
@@ -160,7 +160,7 @@ export const planBurst = (event: BurstEvent, palette: HanabiPalette, env: BurstE
         const y0 = r * Math.sin(phi);
         return [x, y0 * tiltCos - z * tiltSin, y0 * tiltSin + z * tiltCos];
     };
-    /** 平面方向 → 压扁 + 旋转（輪、型物）。 */
+    /** 平面方向 → 壓扁 + 旋轉（輪、型物）。 */
     const planar = (x: number, y: number): [number, number] => {
         const sy = y * squash;
         return [x * cosR - sy * sinR, x * sinR + sy * cosR];
@@ -174,7 +174,7 @@ export const planBurst = (event: BurstEvent, palette: HanabiPalette, env: BurstE
 
     switch (kind) {
         case 'kiku': {
-            // 菊：带尾迹的球，外层末段转白、内层一小圈「芯」。
+            // 菊：帶尾跡的球，外層末段轉白、內層一小圈「芯」。
             const core = Math.round(n * 0.2);
             const main = n - core;
             const k = 3.2;
@@ -201,7 +201,7 @@ export const planBurst = (event: BurstEvent, palette: HanabiPalette, env: BurstE
             break;
         }
         case 'botan': {
-            // 牡丹：没有尾迹的饱满大色点，半程变色，干脆地熄灭；芯换第三色。
+            // 牡丹：沒有尾跡的飽滿大色點，半程變色，乾脆地熄滅；芯換第三色。
             const core = Math.round(n * 0.22);
             const main = n - core;
             const k = 3.6;
@@ -227,7 +227,7 @@ export const planBurst = (event: BurstEvent, palette: HanabiPalette, env: BurstE
             break;
         }
         case 'yanagi': {
-            // 柳：初速小、重力大，长长的金色尾迹一路垂下来，末段碎闪。
+            // 柳：初速小、重力大，長長的金色尾跡一路垂下來，末段碎閃。
             const k = 2.5;
             const gold = mixColor(c0, GOLD, 0.6);
             for (let i = 0; i < n; i += 1) {
@@ -244,7 +244,7 @@ export const planBurst = (event: BurstEvent, palette: HanabiPalette, env: BurstE
             break;
         }
         case 'kamuro': {
-            // 冠：金色、又大又密，像一把慢慢垂下的伞，全程金粉碎闪，最后一点点暗下去。
+            // 冠：金色、又大又密，像一把慢慢垂下的傘，全程金粉碎閃，最後一點點暗下去。
             const k = 3.0;
             const gold = mixColor(c0, GOLD, 0.78);
             for (let i = 0; i < n; i += 1) {
@@ -261,7 +261,7 @@ export const planBurst = (event: BurstEvent, palette: HanabiPalette, env: BurstE
             break;
         }
         case 'senrin': {
-            // 千輪：一群小花在大半径里依次开，每朵自己的颜色与闪光。
+            // 千輪：一群小花在大半徑裡依次開，每朵自己的顏色與閃光。
             const flowers = Math.max(4, Math.min(10, Math.round(n / 14)));
             const per = Math.max(6, Math.round(n / flowers));
             const k = 4.4;
@@ -287,7 +287,7 @@ export const planBurst = (event: BurstEvent, palette: HanabiPalette, env: BurstE
             break;
         }
         case 'ring': {
-            // 輪：一个平面圆环（按 squash / rotation 倾斜成椭圆），内侧第二圈，中心几颗芯。
+            // 輪：一個平面圓環（按 squash / rotation 傾斜成橢圓），內側第二圈，中心幾顆芯。
             const k = 3.4;
             const outer = Math.round(n * 0.7);
             const inner = Math.round(n * 0.2);
@@ -315,7 +315,7 @@ export const planBurst = (event: BurstEvent, palette: HanabiPalette, env: BurstE
         }
         case 'heart':
         case 'star': {
-            // 型物：方向按轮廓给，所有星阻尼相同，所以形状整体放大；重力很小、寿命短，形状散开前就熄灭。
+            // 型物：方向按輪廓給，所有星阻尼相同，所以形狀整體放大；重力很小、壽命短，形狀散開前就熄滅。
             const k = 3.4;
             const outline = Math.max(12, Math.round(n * 0.88));
             for (let i = 0; i < outline; i += 1) {
@@ -327,7 +327,7 @@ export const planBurst = (event: BurstEvent, palette: HanabiPalette, env: BurstE
                     x = (16 * Math.sin(t) ** 3) / 17;
                     y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 17;
                 } else {
-                    // 五角星：外顶点 1、内顶点 0.4，沿十条边均匀取点。
+                    // 五角星：外頂點 1、內頂點 0.4，沿十條邊均勻取點。
                     const edge = u * 10;
                     const e = Math.floor(edge);
                     const f = edge - e;
@@ -359,14 +359,14 @@ export const planBurst = (event: BurstEvent, palette: HanabiPalette, env: BurstE
             break;
         }
         case 'palm': {
-            // 椰：少量粗枝向外冲出再弯垂，每枝后面跟几颗碎金，像棕榈叶。
+            // 椰：少量粗枝向外衝出再彎垂，每枝後面跟幾顆碎金，像棕櫚葉。
             const branches = Math.max(6, Math.min(14, Math.round(n / 9)));
             const crumbs = Math.max(0, Math.min(6, Math.floor((n - branches) / branches)));
             const k = 2.3;
             const gold = mixColor(c0, GOLD, 0.45);
             for (let b = 0; b < branches; b += 1) {
                 const angle = (TAU * b) / branches + (rng() - 0.5) * 0.35;
-                // 枝略朝上：上半圈的枝长一点，整体像一棵树冠。
+                // 枝略朝上：上半圈的枝長一點，整體像一棵樹冠。
                 const up = -Math.sin(angle);
                 const reach = 1 + up * 0.15 + (rng() - 0.5) * 0.1;
                 const dx = Math.cos(angle);
@@ -391,7 +391,7 @@ export const planBurst = (event: BurstEvent, palette: HanabiPalette, env: BurstE
             break;
         }
         case 'crossette': {
-            // 分裂：母星飞出一段后「啪」地十字分裂成四颗子星，子星换色。
+            // 分裂：母星飛出一段後「啪」地十字分裂成四顆子星，子星換色。
             const parents = Math.max(6, Math.min(16, Math.round(n / 5)));
             const k = 2.8;
             const kc = 3.4;
@@ -406,7 +406,7 @@ export const planBurst = (event: BurstEvent, palette: HanabiPalette, env: BurstE
                     vx, vy, drag: k, fall, life: split, size: R * 0.024, color: c0,
                     trail: 0.08 + trailK * 0.2, segments: 2, fadeTail: 0.05,
                 });
-                // 分裂点与那一刻的速度（闭式解），子星从这里接着飞。
+                // 分裂點與那一刻的速度（閉式解），子星從這裡接著飛。
                 const e = Math.exp(-k * split);
                 const f = (1 - e) / k;
                 const sx = vx * f;
@@ -429,7 +429,7 @@ export const planBurst = (event: BurstEvent, palette: HanabiPalette, env: BurstE
             break;
         }
         case 'strobe': {
-            // 点滅：星几乎悬停，开花后不久开始按各自相位一亮一灭。
+            // 點滅：星幾乎懸停，開花後不久開始按各自相位一亮一滅。
             const k = 4;
             const white = mixColor(c0, WHITE, 0.55);
             for (let i = 0; i < n; i += 1) {
@@ -445,7 +445,7 @@ export const planBurst = (event: BurstEvent, palette: HanabiPalette, env: BurstE
             break;
         }
         case 'hachi': {
-            // 蜂：银白色小火花各自绕螺旋乱飞，发出「嗡」的一团。
+            // 蜂：銀白色小火花各自繞螺旋亂飛，發出「嗡」的一團。
             const k = 2.5;
             const silver = mixColor(c0, WHITE, 0.7);
             for (let i = 0; i < n; i += 1) {
@@ -463,7 +463,7 @@ export const planBurst = (event: BurstEvent, palette: HanabiPalette, env: BurstE
             break;
         }
         case 'willow-ring': {
-            // 双层：内层是（可倾斜的）平面牡丹环，外层是垂下的金柳。
+            // 雙層：內層是（可傾斜的）平面牡丹環，外層是垂下的金柳。
             const inner = Math.round(n * 0.35);
             const outer = n - inner;
             const gold = mixColor(c1, GOLD, 0.7);
@@ -489,7 +489,7 @@ export const planBurst = (event: BurstEvent, palette: HanabiPalette, env: BurstE
             break;
         }
         case 'mine': {
-            // スターマイン：从事件点往上扇形连发几轮，每轮换色、扇面左右摆。
+            // スターマイン：從事件點往上扇形連發幾輪，每輪換色、扇面左右擺。
             const volleys = Math.max(4, Math.min(8, Math.round(D * 2.6)));
             const per = Math.max(4, Math.round(n / volleys));
             const k = 1.7;
@@ -524,14 +524,14 @@ export const planBurst = (event: BurstEvent, palette: HanabiPalette, env: BurstE
     return { at, end, stars, flashes };
 };
 
-// ─── 闭式求值 ───────────────────────────────────────────────────────────
+// ─── 閉式求值 ───────────────────────────────────────────────────────────
 
 export interface Point {
     x: number;
     y: number;
 }
 
-/** 星点燃后 tau 秒的位置（写进 out，不分配）。 */
+/** 星點燃後 tau 秒的位置（寫進 out，不分配）。 */
 export const starPosition = (star: StarPlan, tau: number, out: Point): Point => {
     const t = tau < 0 ? 0 : tau;
     const e = Math.exp(-star.drag * t);
@@ -549,7 +549,7 @@ export const starPosition = (star: StarPlan, tau: number, out: Point): Point => 
     return out;
 };
 
-/** 不含点滅的亮度（尾迹用）：点燃、背面变暗、末段熄灭。 */
+/** 不含點滅的亮度（尾跡用）：點燃、背面變暗、末段熄滅。 */
 const starBase = (star: StarPlan, tau: number) => {
     if (tau < 0 || tau > star.life) return 0;
     const u = tau / star.life;
@@ -561,7 +561,7 @@ const starBase = (star: StarPlan, tau: number) => {
     return b;
 };
 
-/** 星在 tau 时的亮度（0..1，超出寿命为 0）。 */
+/** 星在 tau 時的亮度（0..1，超出壽命為 0）。 */
 export const starBrightness = (star: StarPlan, tau: number) => {
     let b = starBase(star, tau);
     if (b <= 0) return 0;
@@ -577,7 +577,7 @@ export const starBrightness = (star: StarPlan, tau: number) => {
     return b;
 };
 
-/** 星在 tau 时的颜色：变色 + 金粉碎闪时偏白。 */
+/** 星在 tau 時的顏色：變色 + 金粉碎閃時偏白。 */
 export const starColor = (star: StarPlan, tau: number) => {
     const u = tau / star.life;
     let color = star.shift < 1 ? mixColor(star.color, star.endColor, (u - star.shift) / 0.1) : star.color;
@@ -585,7 +585,7 @@ export const starColor = (star: StarPlan, tau: number) => {
     return color;
 };
 
-/** 星在 tau 时的直径：随燃烧变小，金粉闪一下时变大。 */
+/** 星在 tau 時的直徑：隨燃燒變小，金粉閃一下時變大。 */
 export const starSize = (star: StarPlan, tau: number) => {
     const u = clamp01(tau / star.life);
     let size = star.size * (1 - 0.45 * u);
@@ -595,32 +595,32 @@ export const starSize = (star: StarPlan, tau: number) => {
 
 export const burstActive = (plan: BurstPlan, time: number) => time >= plan.at && time <= plan.end;
 
-// ─── 画一帧（访问者，不分配） ────────────────────────────────────────────
+// ─── 畫一幀（訪問者，不分配） ────────────────────────────────────────────
 
-/** 精灵种类：柔光点、实心点、四角星、拖尾段、闪光（加色混合）。 */
+/** 精靈種類：柔光點、實心點、四角星、拖尾段、閃光（加色混合）。 */
 export type SparkTexture = 'glow' | 'dot' | 'star4' | 'streak' | 'flash';
 
 /**
- * 发一个精灵：中心 (x, y)、宽高、旋转、不透明度、颜色。返回 false = 池已满。
- * streak 的纹理是竖向的（上亮下暗）：rotation 让它的「上」朝向星头。
+ * 發一個精靈：中心 (x, y)、寬高、旋轉、不透明度、顏色。返回 false = 池已滿。
+ * streak 的紋理是豎向的（上亮下暗）：rotation 讓它的「上」朝向星頭。
  */
 export type SparkEmit = (texture: SparkTexture, x: number, y: number, width: number, height: number, rotation: number, alpha: number, tint: number) => boolean;
 
 const scratchA: Point = { x: 0, y: 0 };
 const scratchB: Point = { x: 0, y: 0 };
 
-/** 一段拖尾：从 a（新）到 b（旧）。 */
+/** 一段拖尾：從 a（新）到 b（舊）。 */
 const emitSegment = (emit: SparkEmit, a: Point, b: Point, thickness: number, alpha: number, tint: number) => {
     const dx = a.x - b.x;
     const dy = a.y - b.y;
     const length = Math.hypot(dx, dy);
     if (length < 0.6 || alpha < 0.01) return true;
-    // 纹理的「上」是 −y：旋转后指向 a。
+    // 紋理的「上」是 −y：旋轉後指向 a。
     const rotation = Math.atan2(dy, dx) + Math.PI / 2;
     return emit('streak', (a.x + b.x) / 2, (a.y + b.y) / 2, thickness, length + thickness * 0.5, rotation, alpha, tint);
 };
 
-/** 某一时刻这批烟花一共要多少个精灵（不抽稀时）。 */
+/** 某一時刻這批煙花一共要多少個精靈（不抽稀時）。 */
 export const burstDemand = (plans: readonly BurstPlan[], time: number) => {
     let stars = 0;
     let flashes = 0;
@@ -635,7 +635,7 @@ export const burstDemand = (plans: readonly BurstPlan[], time: number) => {
     return { stars, flashes };
 };
 
-/** 画出 time 时刻的所有星与闪光。超出 budget 时按 rank 等比例抽稀每一朵。返回用掉的精灵数。 */
+/** 畫出 time 時刻的所有星與閃光。超出 budget 時按 rank 等比例抽稀每一朵。返回用掉的精靈數。 */
 export const drawBursts = (plans: readonly BurstPlan[], time: number, budget: number, emit: SparkEmit) => {
     const demand = burstDemand(plans, time);
     if (demand.stars + demand.flashes === 0 || budget <= 0) return 0;
@@ -700,17 +700,17 @@ export const drawBursts = (plans: readonly BurstPlan[], time: number, budget: nu
     return used;
 };
 
-// ─── 升空尾迹 ───────────────────────────────────────────────────────────
+// ─── 升空尾跡 ───────────────────────────────────────────────────────────
 
-/** 尾部掉下的火星寿命（秒）与发射间隔。 */
+/** 尾部掉下的火星壽命（秒）與發射間隔。 */
 export const LAUNCH_EMBER_LIFE = 0.6;
 const LAUNCH_EMBER_STEP = 0.032;
 const LAUNCH_TRAIL_SEGMENTS = 5;
 
-/** 升空尾迹结束（最后一颗火星熄灭）的时刻。 */
+/** 升空尾跡結束（最後一顆火星熄滅）的時刻。 */
 export const launchEnd = (launch: LaunchEvent) => launch.at + launch.duration + LAUNCH_EMBER_LIFE;
 
-/** 弹头在进度 p（0..1）处的位置：减速上升（到顶速度为 0），左右摇曳、越到顶越稳。 */
+/** 彈頭在進度 p（0..1）處的位置：減速上升（到頂速度為 0），左右搖曳、越到頂越穩。 */
 export const launchHead = (launch: LaunchEvent, p: number, salt: number, out: Point): Point => {
     const k = clamp01(p);
     const rise = 1 - (1 - k) ** 2;
@@ -723,7 +723,7 @@ export const launchHead = (launch: LaunchEvent, p: number, salt: number, out: Po
     return out;
 };
 
-/** 画一条升空尾迹：弹头（光点 + 白芯）、往回的拖尾段、一路掉下的火星。unit = 画面短边。 */
+/** 畫一條升空尾跡：彈頭（光點 + 白芯）、往回的拖尾段、一路掉下的火星。unit = 畫面短邊。 */
 export const drawLaunch = (launch: LaunchEvent, time: number, unit: number, emit: SparkEmit) => {
     const age = time - launch.at;
     if (age < 0 || time > launchEnd(launch)) return true;
@@ -732,7 +732,7 @@ export const drawLaunch = (launch: LaunchEvent, time: number, unit: number, emit
     const color = launch.color;
     const ember = mixColor(color, GOLD, 0.55);
     const size = unit * 0.009;
-    // 火星：固定时间间隔从弹头处掉出，各自按阻尼 + 重力的闭式解下落。
+    // 火星：固定時間間隔從彈頭處掉出，各自按阻尼 + 重力的閉式解下落。
     const firstJ = Math.max(0, Math.ceil((age - LAUNCH_EMBER_LIFE) / LAUNCH_EMBER_STEP));
     const lastJ = Math.floor(Math.min(age, duration) / LAUNCH_EMBER_STEP);
     for (let j = firstJ; j <= lastJ; j += 1) {
@@ -759,7 +759,7 @@ export const drawLaunch = (launch: LaunchEvent, time: number, unit: number, emit
     const head = launchHead(launch, p, salt, scratchA);
     const hx = head.x;
     const hy = head.y;
-    // 拖尾：往回五段（约 0.35 秒的轨迹），越旧越暗越细。
+    // 拖尾：往回五段（約 0.35 秒的軌跡），越舊越暗越細。
     let prevX = hx;
     let prevY = hy;
     for (let j = 1; j <= LAUNCH_TRAIL_SEGMENTS; j += 1) {
@@ -772,13 +772,13 @@ export const drawLaunch = (launch: LaunchEvent, time: number, unit: number, emit
         prevY = old.y;
     }
     const pulse = 0.85 + 0.15 * Math.sin(age * 40 + salt);
-    // 快到顶时弹头变暗（减速、准备开花）。
+    // 快到頂時彈頭變暗（減速、準備開花）。
     const dim = 1 - 0.35 * clamp01((p - 0.8) / 0.2);
     if (!emit('glow', hx, hy, size * 4.2 * pulse, size * 4.2 * pulse, 0, 0.9 * dim, color)) return false;
     return emit('dot', hx, hy, size * 0.9, size * 0.9, 0, dim, mixColor(color, WHITE, 0.8));
 };
 
-/** 某一时刻升空尾迹要多少精灵（上限估计）。 */
+/** 某一時刻升空尾跡要多少精靈（上限估計）。 */
 export const launchDemand = (launch: LaunchEvent, time: number) => {
     const age = time - launch.at;
     if (age < 0 || time > launchEnd(launch)) return 0;

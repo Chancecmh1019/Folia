@@ -2,11 +2,11 @@ import { LOCAL_TRACK_LIST_GEOMETRY as G } from '../../surfaces/library/gridView.
 import type { PonderAnchorSource, PonderRelativeRect, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/library/localTrackSorting.target.ts
-// 曲目列表侧板头上那两颗排序控件。
+// 曲目列表側板頭上那兩顆排序控制元件。
 //
-// 它们只对本地文件夹出现（GridView 的 supportsLocalTrackSorting），在线歌单里翻遍也没有 ——
-// 用过一次之后到别处找不到，会被当成 bug。而且排序存在 localStorage 里跨会话保留，
-// 换一个文件夹进去还是上次那个排法。
+// 它們只對本地資料夾出現（GridView 的 supportsLocalTrackSorting），線上歌單裡翻遍也沒有 ——
+// 用過一次之後到別處找不到，會被當成 bug。而且排序存在 localStorage 裡跨會話保留，
+// 換一個資料夾進去還是上次那個排法。
 
 const panel = {
     kind: 'synthetic',

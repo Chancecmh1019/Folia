@@ -7,8 +7,8 @@ import type { LyricRenderOverride } from '@/types';
 import { DEFAULT_LYRIC_RENDER_QUALITY } from '@/utils/lyricRenderQuality';
 
 // test/unit/visualizer/lyricRenderQualityPin.test.ts
-// 视频导出钉住歌词画布的渲染质量：钉住时样式拿到的就是钉住的那组（1×、各样式默认的抗锯齿），全局挡位和样式覆盖都不算；
-// 没钉时照常是全局叠覆盖。（服务端渲染里 store 读的是初始值，所以这里只拿覆盖来分辨钉没钉。）
+// 影片匯出釘住歌詞畫布的渲染質量：釘住時樣式拿到的就是釘住的那組（1×、各樣式預設的抗鋸齒），全域性擋位和樣式覆蓋都不算；
+// 沒釘時照常是全域性疊覆蓋。（服務端渲染裡 store 讀的是初始值，所以這裡只拿覆蓋來分辨釘沒釘。）
 
 const probe = (override: LyricRenderOverride, pinned: boolean) => {
     const Probe = () => JSON.stringify(useLyricRenderQuality(override));
@@ -18,7 +18,7 @@ const probe = (override: LyricRenderOverride, pinned: boolean) => {
 };
 
 describe('lyric render quality given from outside (the OBS page)', () => {
-    // OBS 页面经配置码带来全局挡位：它替换全局挡位，样式自己的覆盖照常生效（和钉住不同）
+    // OBS 頁面經配置碼帶來全域性擋位：它替換全域性擋位，樣式自己的覆蓋照常生效（和釘住不同）
     const probeGiven = (override: LyricRenderOverride | null) => {
         const Probe = () => JSON.stringify(useLyricRenderQuality(override));
         const html = renderToString(createElement(LyricRenderQualityGlobalContext.Provider, { value: { scale: 1.5, antialias: 'off' } }, createElement(Probe)));

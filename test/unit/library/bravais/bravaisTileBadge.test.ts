@@ -7,9 +7,9 @@ import { BravaisTileBadge } from '@/library/suites/bravais/BravaisTileMarks';
 import type { BravaisItem } from '@/library/suites/bravais/bravaisLayer';
 
 // test/unit/library/bravais/bravaisTileBadge.test.ts
-// 磁贴左上角的标签（#930「只显示正在播放的序号」）：歌曲序号（item.badgeIsIndex）挂 is-index、正在播放的挂 is-current，
-// 开关开着时由墙面根上的 has-badge-current-only 按这两个 class 藏（wall.css）；首页 / 探索页带文字的类型标签不挂 is-index。
-// 开关默认关。
+// 磁貼左上角的標籤（#930「只顯示正在播放的序號」）：歌曲序號（item.badgeIsIndex）掛 is-index、正在播放的掛 is-current，
+// 開關開著時由牆面根上的 has-badge-current-only 按這兩個 class 藏（wall.css）；首頁 / 探索頁帶文字的型別標籤不掛 is-index。
+// 開關預設關。
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

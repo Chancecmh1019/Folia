@@ -9,23 +9,23 @@ import { gridHostTransitions } from './transitions/gridHostTransitions';
 import { gridLayout } from './gridLayout';
 
 // src/library/suites/grid/entry.ts
-// 网格 suite（默认 suite）：实现全部 surface（首页、集合、歌手页与 A5 起的账户），任何别的 suite 没实现的 surface 都由它渲染。
+// 網格 suite（預設 suite）：實現全部 surface（首頁、集合、歌手頁與 A5 起的賬戶），任何別的 suite 沒實現的 surface 都由它渲染。
 //
-// 这里的组件是即时 import，不是 React.lazy——这是默认 suite 唯一的例外（别的 entry 必须 lazy，
-// Dedicatus D309 检查，清单在 dev/dedicatus/suiteEntries.mjs）：
-// - Grid3D 在首屏。lazy 会让首页第一次渲染先挂起、等一个 chunk，React 19 还会为 Suspense 的揭示节流，
-//   首屏因此晚出现；
-// - 移形换影要在首页卡片被点的那一刻量到网格集合层的 hero，转场层也必须从挂载起就在（捕获首页卡片的点击）。
-//   集合层或转场层 lazy 的话，第一次打开集合时它们还没加载，第一次转场就会丢；
-// - registry 只被首页外壳（Home）、集合宿主和 suite 切换引用，而它们本来就静态 import 这些组件，
-//   即时 import 不会把网格拉进任何原本不含它的模块。
-// - 账户 surface（登录弹窗与切换确认框）在 A4 时由首页外壳里的账户宿主即时 import；改由 registry 解析后仍然即时，
-//   登录弹窗第一次出现不必等 chunk。
+// 這裡的元件是即時 import，不是 React.lazy——這是預設 suite 唯一的例外（別的 entry 必須 lazy，
+// Dedicatus D309 檢查，清單在 dev/dedicatus/suiteEntries.mjs）：
+// - Grid3D 在首屏。lazy 會讓首頁第一次渲染先掛起、等一個 chunk，React 19 還會為 Suspense 的揭示節流，
+//   首屏因此晚出現；
+// - 移形換影要在首頁卡片被點的那一刻量到網格集合層的 hero，轉場層也必須從掛載起就在（捕獲首頁卡片的點選）。
+//   集合層或轉場層 lazy 的話，第一次開啟集合時它們還沒載入，第一次轉場就會丟；
+// - registry 只被首頁外殼（Home）、集合宿主和 suite 切換引用，而它們本來就靜態 import 這些元件，
+//   即時 import 不會把網格拉進任何原本不含它的模組。
+// - 賬戶 surface（登入彈窗與切換確認框）在 A4 時由首頁外殼裡的賬戶宿主即時 import；改由 registry 解析後仍然即時，
+//   登入彈窗第一次出現不必等 chunk。
 
-// 首页：GridMap 的筛选、批量面板（批选、播放 / 入队、新建歌单、删除，目录树上的重扫根 / 移除根 / 恢复忽略目录）、
-// 隐藏管理（卡片上的眼睛按钮），以及本地 / Navidrome 列表右上角的导入与刷新。toggle-hidden 与三个根上的动作
-// 网格用卡片 / 目录树上的按钮做，不经命令面板（GridMap 没有焦点那一项，目录 surface 不发布它们）。
-// 这份声明经宿主传到 GridMap：目录 surface 发布的命令 = core 判定 ∩ 这里的声明（与 TUI 的目录同一条规则）。
+// 首頁：GridMap 的篩選、批次面板（批選、播放 / 入隊、新建歌單、刪除，目錄樹上的重掃根 / 移除根 / 恢復忽略目錄）、
+// 隱藏管理（卡片上的眼睛按鈕），以及本地 / Navidrome 列表右上角的匯入與重新整理。toggle-hidden 與三個根上的動作
+// 網格用卡片 / 目錄樹上的按鈕做，不經命令面板（GridMap 沒有焦點那一項，目錄 surface 不釋出它們）。
+// 這份宣告經宿主傳到 GridMap：目錄 surface 釋出的命令 = core 判定 ∩ 這裡的宣告（與 TUI 的目錄同一條規則）。
 const GRID_HOME_ACTIONS: readonly LibraryHomeActionId[] = [
     'directory-filter',
     'directory-select',
@@ -44,8 +44,8 @@ const GRID_HOME_ACTIONS: readonly LibraryHomeActionId[] = [
     'home-refresh-navidrome',
 ];
 
-// 账户：切换确认框（GridAccountSurface）；登录（二维码或浏览器、QQ 两步选方式、重来、关闭、失败详情与诊断、本地服务
-// 重启）在共用的登录窗口里，首页的登录按钮和右下角的药丸打开它，选平台与登出也在窗口里。全部 7 个动作都实现。
+// 賬戶：切換確認框（GridAccountSurface）；登入（二維碼或瀏覽器、QQ 兩步選方式、重來、關閉、失敗詳情與診斷、本地服務
+// 重啟）在共用的登入窗口裡，首頁的登入按鈕和右下角的藥丸開啟它，選平臺與登出也在窗口裡。全部 7 個動作都實現。
 const GRID_ACCOUNT_ACTIONS: readonly LibraryAccountActionId[] = [
     'account-login',
     'account-login-method',
@@ -67,13 +67,13 @@ const grid: LibrarySuiteManifest = {
                 'play',
                 'enqueue',
                 'play-scope',
-                // 信息面板「播放全部」右边那一格：随机播放（命令面板的 shuffle-play-filtered）。
+                // 資訊面板「播放全部」右邊那一格：隨機播放（命令面板的 shuffle-play-filtered）。
                 'shuffle-scope',
                 'enqueue-scope',
-                // 速记簿：卡片封面右上角悬浮的「加入速记簿」、曲目侧栏行上的一颗、信息面板的「全部加入速记簿」。
+                // 速記簿：卡片封面右上角懸浮的「加入速記簿」、曲目側欄行上的一顆、資訊面板的「全部加入速記簿」。
                 'collect',
                 'collect-scope',
-                // 卡片封面右上角悬浮的「收藏到歌单」（应用的歌单选择器，含「我喜欢」）。
+                // 卡片封面右上角懸浮的「收藏到歌單」（應用的歌單選擇器，含「我喜歡」）。
                 'save-to-playlist',
                 'filter',
                 'sort',
@@ -96,7 +96,7 @@ const grid: LibrarySuiteManifest = {
                 'add-to-playlist',
                 'create-playlist',
                 'daily-date',
-                // 曲目卡片上的专辑名 / 歌手名：打开嵌套的专辑 / 歌手页。
+                // 曲目卡片上的專輯名 / 歌手名：開啟巢狀的專輯 / 歌手頁。
                 'open-album',
                 'open-artist',
             ],
@@ -104,14 +104,14 @@ const grid: LibrarySuiteManifest = {
         },
         artist: {
             component: GridArtistSurface,
-            // 歌手页：播放 / 入队单曲（卡片）与热门歌曲（「加入热门歌曲」按钮；播放全部只经命令面板）、筛选专辑、
-            // 错误态与专辑分页失败的「重试」（重新加载 / 续页）、编辑本地歌手实体（信息面板），专辑卡与歌曲卡上的
-            // 专辑 / 歌手链接，以及在线歌手左上角的「全部歌曲」（#918，压进一层 artist_songs 集合，由上面的集合页渲染）。
+            // 歌手頁：播放 / 入隊單曲（卡片）與熱門歌曲（「加入熱門歌曲」按鈕；播放全部只經命令面板）、篩選專輯、
+            // 錯誤態與專輯分頁失敗的「重試」（重新載入 / 續頁）、編輯本地歌手實體（資訊面板），專輯卡與歌曲卡上的
+            // 專輯 / 歌手鍊接，以及線上歌手左上角的「全部歌曲」（#918，壓進一層 artist_songs 集合，由上面的集合頁渲染）。
             actions: [
                 'play',
                 'enqueue',
                 'play-scope',
-                // 随机播放热门歌曲：与播放全部一样只经命令面板（shuffle-top-songs）。
+                // 隨機播放熱門歌曲：與播放全部一樣只經命令面板（shuffle-top-songs）。
                 'shuffle-scope',
                 'enqueue-scope',
                 'filter',
@@ -129,7 +129,7 @@ const grid: LibrarySuiteManifest = {
         Overlay: CollectionMorphOverlay,
         ...gridHostTransitions,
     },
-    // 「完成」时宿主让网格忘掉这一层的集合 / 歌手页布局记录（sessionStorage）。
+    // 「完成」時宿主讓網格忘掉這一層的集合 / 歌手頁佈局記錄（sessionStorage）。
     layout: gridLayout,
 };
 

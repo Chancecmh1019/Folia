@@ -6,7 +6,7 @@ import { drawRandomPoolChoice } from './lyricStyleChoices';
 import { useRandomPool } from './useRandomPool';
 
 // src/components/visualizer/random/RandomPoolPicker.tsx
-// The layer the player panel's 「选择随机池」 chip opens: the random pool laid out as the panel's
+// The layer the player panel's 「選擇隨機池」 chip opens: the random pool laid out as the panel's
 // pickers lay out their choices (QuickEffectPicker), as wide as the panel, each tile switched on and
 // off by itself, with a way on to the lyric style window at the bottom. A tile shows the style's
 // glyph, not a live picture, so opening the layer starts no preview clock and makes no images. A

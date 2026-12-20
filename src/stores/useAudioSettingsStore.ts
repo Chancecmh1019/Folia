@@ -81,8 +81,8 @@ export const PLAYBACK_FADE_KEY = 'folia_playback_fade_enabled';
 export const AUTO_SKIP_UNPLAYABLE_KEY = 'folia_auto_skip_unplayable';
 
 /**
- * 「一轮不重复」：打乱队列、合集与歌手页的随机播放按轮洗，一轮里听过的歌排到后面，列表循环时整轮听完自动重洗
- * （components/app/playback/shuffle）。关着时洗牌与原来一样。默认关。
+ * 「一輪不重複」：打亂佇列、合集與歌手頁的隨機播放按輪洗，一輪裡聽過的歌排到後面，列表迴圈時整輪聽完自動重洗
+ * （components/app/playback/shuffle）。關著時洗牌與原來一樣。預設關。
  */
 export const SHUFFLE_ROUND_NO_REPEAT_KEY = 'folia_shuffle_round_no_repeat';
 
@@ -515,11 +515,11 @@ export const useAudioSettingsStore = create<AudioSettingsState>((set, get) => ({
         if (typeof window !== 'undefined') {
             localStorage.setItem('player_volume', String(val));
         }
-        // 静音中把音量调到 0 以上就是解除静音（和键盘音量键、命令面板的音量加减同一条规矩）：
-        // 不然静音里拖音量条，音量记上去了 isMuted 还在，输出按 getTargetPlaybackVolume 仍是 0，
-        // 界面显示静音、滑杆回弹，预览留下的 gain 却让声音真的在放。
-        // 音量变化和解除静音要落在同一次 set 里：订阅方（folium 的 hostEvents）是同步派发的，
-        // 分两次 set 会让模组收到一个从未存在过的中间状态（旧音量 + 已解除静音）。
+        // 靜音中把音量調到 0 以上就是解除靜音（和鍵盤音量鍵、命令面板的音量加減同一條規矩）：
+        // 不然靜音裡拖音量條，音量記上去了 isMuted 還在，輸出按 getTargetPlaybackVolume 仍是 0，
+        // 介面顯示靜音、滑桿回彈，預覽留下的 gain 卻讓聲音真的在放。
+        // 音量變化和解除靜音要落在同一次 set 裡：訂閱方（folium 的 hostEvents）是同步派發的，
+        // 分兩次 set 會讓模組收到一個從未存在過的中間狀態（舊音量 + 已解除靜音）。
         if (val > 0 && get().isMuted) {
             setStoredBoolean('player_is_muted', false);
             set({ volume: val, isMuted: false });

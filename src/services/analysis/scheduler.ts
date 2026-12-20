@@ -37,7 +37,7 @@
 // frames then as well drops them on its own (a heavy picture, a 60 fps picture on a 120 Hz display,
 // a hitch), and waiting does nothing for it - back to back again. So is a wait no frame ended (a
 // minimised or covered window, which Electron's backgroundThrottling: false keeps "visible"; with
-// 后台节流 switched on, a hidden one that draws nothing), and a unit no frame was drawn under: there is
+// 後臺節流 switched on, a hidden one that draws nothing), and a unit no frame was drawn under: there is
 // no picture to yield to. The frames waited count in a
 // task's estimated finish.
 
@@ -86,7 +86,7 @@ export const EWMA = 0.2;
 const URGENCY_RANK: Record<Urgency, number> = { transition: 0, onScreen: 1, background: 2 };
 /**
  * A background unit that has waited this long ranks with what is on screen (first come first served
- * there). Without it a whole track's separation (时计, a unit every segment, some 16 s for four
+ * there). Without it a whole track's separation (時計, a unit every segment, some 16 s for four
  * minutes) held automix's beats back for all of it, where the old FIFO let one in between segments.
  */
 const BACKGROUND_AGE_MS = 1000;
@@ -260,7 +260,7 @@ export const createScheduler = ({ now = () => performance.now(), isLoaded = () =
         // review): a task that goes on submits its next unit only after a few awaits of its own, so
         // picked at once, the queue held only the other task's units and two tasks took strict turns,
         // whatever their deadlines and urgencies. The main window is not throttled
-        // (backgroundThrottling: false) unless 后台节流 is on; then, hidden and silent, it pumps at
+        // (backgroundThrottling: false) unless 後臺節流 is on; then, hidden and silent, it pumps at
         // Chromium's background timer rate, which is what that switch asks for.
         ).finally(() => { setTimeout(pump, 0); });
     };
@@ -310,7 +310,7 @@ export const DEADLINE_HORIZON_MS = 60_000;
 export type Executor = 'gpu' | 'cpu';
 
 /**
- * Where a task runs. Without a usable GPU: the CPU. Without a deadline (智能动感模式): the GPU, which
+ * Where a task runs. Without a usable GPU: the CPU. Without a deadline (智慧動感模式): the GPU, which
  * is all it uses. With one (automix): the GPU when it is estimated on time, else the CPU when that is,
  * else the GPU anyway - the transition falls back to the plain crossfade if it is late, as now.
  */

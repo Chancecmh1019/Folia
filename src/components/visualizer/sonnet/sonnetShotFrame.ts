@@ -20,20 +20,20 @@ import { resolveSonnetSegmentCameraFocus } from './sonnetCameraTracking';
 import { applySonnetBeatFxLayers, restoreSonnetBeatFxLayers, type SonnetBeatFxFrame } from './sonnetBeatFx';
 
 // src/components/visualizer/sonnet/sonnetShotFrame.ts
-// 单个 shot 的逐帧姿态：镜头运动、间隙漂移与呼吸、逐段落焦点跟踪、MG / 引导线 / 开放画框时间，
-// 以及逐字入场、视差、色差与回声。只按绝对播放时间和传入的设置写 view，不持有状态。
+// 單個 shot 的逐幀姿態：鏡頭運動、間隙漂移與呼吸、逐段落焦點跟蹤、MG / 引導線 / 開放畫框時間，
+// 以及逐字入場、視差、色差與回聲。只按絕對播放時間和傳入的設定寫 view，不持有狀態。
 
 /** What a shot frame reads besides the view and the clock; all of it is read fresh every frame. */
 export interface SonnetShotFrameContext {
     tuning: SonnetTuning;
-    /** 智能动感模式 (`smartBeatActive`: on or cached), whether or not this track's beats are in yet. */
+    /** 智慧動感模式 (`smartBeatActive`: on or cached), whether or not this track's beats are in yet. */
     smartBeatEnabled: boolean;
     theme: Theme;
     audioBands?: AudioBands;
     audioPower?: MotionValue<number>;
     /** Mod multiplier lookup; 1 when the key is absent. */
     mod: (key: string) => number;
-    /** 智能动感模式 for this frame; null/absent unless it is on and the track's beats are installed. */
+    /** 智慧動感模式 for this frame; null/absent unless it is on and the track's beats are installed. */
     beatFx?: SonnetBeatFxFrame | null;
 }
 
@@ -231,7 +231,7 @@ export const updateSonnetShot = (
             }
         }
 
-        // Decorative open frames share the 文字浮标 (showFixedGeo) toggle.
+        // Decorative open frames share the 文字浮標 (showFixedGeo) toggle.
         const frameDecor = segmentView.frameDecor;
         if (frameDecor) {
             const frameVisible = tuning.showFixedGeo && !tuning.showOnlyText;

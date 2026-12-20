@@ -10,8 +10,8 @@ const MAX_LINES_PER_GROUP = 12;
 const MAX_TEXTUAL_FILES = 60;
 const IS_TEST = rel => /(^|\/)(test|tests|__tests__)\//.test(rel) || /\.(test|spec)\.[tj]sx?$/.test(rel);
 /**
- * 只认无歧义的类型位置标记。`foo: Bar` 里的冒号和对象字面量 `{ key: value }` 无法靠正则
- * 区分，所以宁可漏判（落进 read）也不误判。
+ * 只認無歧義的型別位置標記。`foo: Bar` 裡的冒號和物件字面量 `{ key: value }` 無法靠正則
+ * 區分，所以寧可漏判（落進 read）也不誤判。
  */
 const TYPE_MARKER = /(<|\bextends\s+|\bimplements\s+|\bsatisfies\s+|\bas\s+)\s*$/;
 
@@ -79,13 +79,13 @@ export default {
             }
         }
 
-        // 同名的其他声明：同一个概念常在 store、配置类型、编解码里各声明一次，互不引用。
+        // 同名的其他宣告：同一個概念常在 store、配置型別、編解碼裡各宣告一次，互不引用。
         const sameName = ((await client.request('workspace/symbol', { query: name })) ?? [])
             .filter(s => s.name === name);
         const declFiles = [...new Set(sameName.map(s => client.relFor(s.location.uri)))]
             .filter(rel => rel !== target.relPath && !rel.startsWith('dev/mcp/'));
 
-        // 只有文本命中的文件：props 透传、对象展开、局部别名——LSP 结构上追不到这些。
+        // 只有文本命中的檔案：props 透傳、物件展開、區域性別名——LSP 結構上追不到這些。
         const textual = textualHits(root, name);
         const accounted = new Set([target.relPath, ...byFile.keys(), ...declFiles]);
         const textOnly = [...textual.entries()]
@@ -93,7 +93,7 @@ export default {
             .sort((a, b) => b[1] - a[1]);
 
         const out = [`${name}  声明于 ${location(target.relPath, target.position.line)}`];
-        // 同名声明有多个时必须说清楚选了哪个，否则「语义引用只有 2 处」会被当成完整答案。
+        // 同名宣告有多個時必須說清楚選了哪個，否則「語義引用只有 2 處」會被當成完整答案。
         if (target.candidates?.length > 1) {
             out.push(`注意: 有 ${target.candidates.length} 个文件各自声明了 ${name}。这里按分层角色挑了最可能是`
                 + '定义处的那个（stores/types 优先于 components），这只是启发式。要看别的用 file / line 限定：');
@@ -112,7 +112,7 @@ export default {
 
         if (declFiles.length > 0) {
             out.push('', `== 同名的其他声明 (${declFiles.length} 个文件) ==`);
-            // 路径很便宜，这里绝不截断——截断文件列表正是之前召回率只有 20% 的原因。
+            // 路徑很便宜，這裡絕不截斷——截斷檔案列表正是之前召回率只有 20% 的原因。
             for (const rel of declFiles.sort()) out.push(`  ${rel}`);
         }
 

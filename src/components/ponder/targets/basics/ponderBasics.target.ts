@@ -2,21 +2,21 @@ import { ONBOARDING_ILLUSTRATION, onboardingSurface } from './ponderOnboardingSh
 import type { PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/basics/ponderBasics.target.ts
-// 思索自己怎么用。
+// 思索自己怎麼用。
 //
-// 从 help-page 拆出来的详细说明：入门页只概述思索能做什么，「悬停出提示、长按 G、整页 Ctrl+G、
-// 在设置里怎么关提示」这些都是具体操作，属于导航页上的一条，不属于总览。
+// 從 help-page 拆出來的詳細說明：入門頁只概述思索能做什麼，「懸停出提示、長按 G、整頁 Ctrl+G、
+// 在設定裡怎麼關提示」這些都是具體操作，屬於導航頁上的一條，不屬於總覽。
 
 const illustration = ONBOARDING_ILLUSTRATION;
 
 /**
- * 第一章：你已经在思索里了，以及怎么再打开下一个。
+ * 第一章：您已經在思索裡了，以及怎麼再開啟下一個。
  *
- * 放在最前面是因为读到这一屏的人刚刚第一次进来 —— 先把「刚才发生了什么、下次怎么再来」
- * 说清楚，后面几章才有人看得到。
+ * 放在最前面是因為讀到這一屏的人剛剛第一次進來 —— 先把「剛才發生了什麼、下次怎麼再來」
+ * 說清楚，後面幾章才有人看得到。
  *
- * 这一章用的是示意图而不是某个真实页面的轮廓：它讲的是一套机制，而机制没有「所在页面」。
- * 光标移到图里那个组件上 → 胶囊浮出来 → 擦除铺满 → 教程接管整屏，四步就是全过程。
+ * 這一章用的是示意圖而不是某個真實頁面的輪廓：它講的是一套機制，而機制沒有「所在頁面」。
+ * 游標移到圖裡那個元件上 → 膠囊浮出來 → 擦除鋪滿 → 教程接管整屏，四步就是全過程。
  */
 const insidePonder: PonderSceneScript = {
     id: 'help-page-ponder',
@@ -71,10 +71,10 @@ const wholePage: PonderSceneScript = {
 };
 
 /**
- * 第五章：看够了就把提示关掉。
+ * 第五章：看夠了就把提示關掉。
  *
- * 放在最后而不是不放：悬停提示对新用户是帮助，对已经熟了的人是噪声，而「它能关」
- * 这件事本身也只有在教程里说才找得到 —— 那个开关在设置的实验室分组里。
+ * 放在最後而不是不放：懸停提示對新使用者是幫助，對已經熟了的人是噪聲，而「它能關」
+ * 這件事本身也只有在教程裡說才找得到 —— 那個開關在設定的實驗室分組裡。
  */
 const hintSettings: PonderSceneScript = {
     id: 'help-page-hint-settings',

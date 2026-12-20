@@ -5,26 +5,26 @@ import { resolveSlotFace, type BravaisDisplay } from './bravaisDisplay';
 import { isPlateHole, isSeeThroughFace } from './bravaisLook';
 
 // src/library/suites/bravais/bravaisBlockPlate.ts
-// 透光的实色底板（设计稿 §11）按块画，纯计算。每个已挂载的 12×8 块一张内联 SVG：实色、evenodd 路径，外框减去块里
-// 最多 12 个窗洞（部分透明的结构窗、透明档有限墙的空 slot、全透明档透着的内容磁贴）。SVG 放在世界层里、磁贴之下，
-// 随相机一起平移，所以拖动不写任何东西；不用 CSS 遮罩。
+// 透光的實色底板（設計稿 §11）按塊畫，純計算。每個已掛載的 12×8 塊一張內聯 SVG：實色、evenodd 路徑，外框減去塊裡
+// 最多 12 個窗洞（部分透明的結構窗、透明檔有限牆的空 slot、全透明檔透著的內容磁貼）。SVG 放在世界層裡、磁貼之下，
+// 隨相機一起平移，所以拖動不寫任何東西；不用 CSS 遮罩。
 //
-// 外框只向左 / 上多盖 PLATE_BLEED（落在前一块尾部的缝隙里：那里没有磁贴），相邻块之间没有接缝，也不伸进下一块的
-// 磁贴；右 / 下止于本块尾部缝隙的末尾。例外是缝右侧的第一列块：缝两侧的墙各让出半个开口加半个 GAP，前一块
-// （在左半）的尾部缝隙不在右半，这一列向左多盖一整个 GAP，正好铺到缝的右边沿（缝全开时）——缝的开口下面没有底板，
-// 透明档的半透明纸条透得出去。
+// 外框只向左 / 上多蓋 PLATE_BLEED（落在前一塊尾部的縫隙裡：那裡沒有磁貼），相鄰塊之間沒有接縫，也不伸進下一塊的
+// 磁貼；右 / 下止於本塊尾部縫隙的末尾。例外是縫右側的第一列塊：縫兩側的牆各讓出半個開口加半個 GAP，前一塊
+// （在左半）的尾部縫隙不在右半，這一列向左多蓋一整個 GAP，正好鋪到縫的右邊沿（縫全開時）——縫的開口下面沒有底板，
+// 透明檔的半透明紙條透得出去。
 //
-// 洞按块里全部 12 个 slot 算（不看裁剪），所以拖动、补挂只会新挂块，已挂的块路径不变；窗集合变了（翻牌开关窗、换挡、
-// 有限墙空 slot 变化、聚焦卡让位）只有受影响的块路径会变。
-// 聚焦卡让位期间这一块的路径由 useBravaisReflowDriver 与磁贴同一帧逐帧重画。让位途中两个窗可能短暂交叠，evenodd 下
-// 交叠处会被填回实色，所以有交叠时先把洞拆成互不重叠的矩形（disjointRects）。
+// 洞按塊裡全部 12 個 slot 算（不看裁剪），所以拖動、補掛只會新掛塊，已掛的塊路徑不變；窗集合變了（翻牌開關窗、換擋、
+// 有限牆空 slot 變化、聚焦卡讓位）只有受影響的塊路徑會變。
+// 聚焦卡讓位期間這一塊的路徑由 useBravaisReflowDriver 與磁貼同一幀逐幀重畫。讓位途中兩個窗可能短暫交疊，evenodd 下
+// 交疊處會被填回實色，所以有交疊時先把洞拆成互不重疊的矩形（disjointRects）。
 
 export type PlateRect = { x: number; y: number; width: number; height: number };
 
-/** 外框向左 / 上多盖的世界像素（前一块尾部缝隙的一部分）。 */
+/** 外框向左 / 上多蓋的世界畫素（前一塊尾部縫隙的一部分）。 */
 export const PLATE_BLEED = 2;
 
-/** 一个块的底板：SVG 在世界里的外框、路径（原点在外框左上角）与它的洞。 */
+/** 一個塊的底板：SVG 在世界裡的外框、路徑（原點在外框左上角）與它的洞。 */
 export type PlateBlock = {
     key: string;
     column: number;
@@ -34,7 +34,7 @@ export type PlateBlock = {
     width: number;
     height: number;
     d: string;
-    /** 挖洞的 slot 与它们此刻（让位落定后）的矩形；让位的逐帧重画按 key 换成磁贴的实时矩形。 */
+    /** 挖洞的 slot 與它們此刻（讓位落定後）的矩形；讓位的逐幀重畫按 key 換成磁貼的即時矩形。 */
     holes: readonly { key: string; rect: PlateRect }[];
 };
 
@@ -44,25 +44,25 @@ export const EMPTY_PLATE_BLOCKS: PlateBlockSet = Object.freeze({ left: [], right
 
 export const blockKeyOf = (slot: Pick<WallSlot, 'column' | 'row'>) => `${slot.column},${slot.row}`;
 
-/** 一个块的世界矩形（块宽含它尾部的缝隙；探索形状的块含街）。 */
+/** 一個塊的世界矩形（塊寬含它尾部的縫隙；探索形狀的塊含街）。 */
 export const getBlockRect = (column: number, row: number, size = getBlockSize(BRAVAIS_METRICS)): PlateRect => {
     return { x: column * size.width, y: row * size.height, width: size.width, height: size.height };
 };
 
-/** 块在缝锚点左边（进左半世界层）：与 BravaisWall 分 slot 同一条规则（缝开在块边界上，块不会跨过锚点）。 */
+/** 塊在縫錨點左邊（進左半世界層）：與 BravaisWall 分 slot 同一條規則（縫開在塊邊界上，塊不會跨過錨點）。 */
 export const isLeftOfAnchor = (column: number, anchorX: number | null, size = getBlockSize(BRAVAIS_METRICS)) => (
     anchorX !== null && getBlockRect(column, 0, size).x < anchorX
 );
 
-/** 块在横的缝上面（进上半，即 left 那个世界层）：与 BravaisWall 分 slot 同一条规则。 */
+/** 塊在橫的縫上面（進上半，即 left 那個世界層）：與 BravaisWall 分 slot 同一條規則。 */
 export const isAboveAnchor = (row: number, anchorY: number | null, size = getBlockSize(BRAVAIS_METRICS)) => (
     anchorY !== null && getBlockRect(0, row, size).y < anchorY
 );
 
 /**
- * 底板 SVG 的外框：向左 / 上多盖 PLATE_BLEED；缝右侧第一列向左铺到缝的右边沿（块是一整个 GAP，探索形状还含半条街），
- * 缝左侧那一列止于缝的左边沿（块正好是块尾；探索形状的街有一半在锚点右边，不伸进开口）。横的缝（anchorY）同理：
- * 缝下面第一行向上铺到缝的下边沿，缝上面那一行止于缝的上边沿。
+ * 底板 SVG 的外框：向左 / 上多蓋 PLATE_BLEED；縫右側第一列向左鋪到縫的右邊沿（塊是一整個 GAP，探索形狀還含半條街），
+ * 縫左側那一列止於縫的左邊沿（塊正好是塊尾；探索形狀的街有一半在錨點右邊，不伸進開口）。橫的縫（anchorY）同理：
+ * 縫下面第一行向上鋪到縫的下邊沿，縫上面那一行止於縫的上邊沿。
  */
 export const getPlateFrame = (
     column: number,
@@ -81,7 +81,7 @@ export const getPlateFrame = (
     return { x, y, width: right - x, height: bottom - y };
 };
 
-/** 已挂载的块（slot 列表里出现过的），按首次出现的顺序。 */
+/** 已掛載的塊（slot 列表裡出現過的），按首次出現的順序。 */
 export const collectMountedBlocks = (slots: readonly WallSlot[]) => {
     const blocks = new Map<string, { column: number; row: number }>();
     for (const slot of slots) {
@@ -91,7 +91,7 @@ export const collectMountedBlocks = (slots: readonly WallSlot[]) => {
     return blocks;
 };
 
-/** 块里要挖洞的 slot 与矩形（让位中的块取让位后的矩形；展开的那张画封面，不算洞）。 */
+/** 塊裡要挖洞的 slot 與矩形（讓位中的塊取讓位後的矩形；展開的那張畫封面，不算洞）。 */
 export const collectBlockHoles = (
     column: number,
     row: number,
@@ -116,8 +116,8 @@ const overlaps = (a: PlateRect, b: PlateRect) => (
 );
 
 /**
- * 一组可能互相重叠的矩形 → 覆盖同一片区域、互不重叠的矩形（坐标压缩成格子，按横带取连续的段，上下相同的段并起来）。
- * 没有重叠时原样返回。
+ * 一組可能互相重疊的矩形 → 覆蓋同一片區域、互不重疊的矩形（座標壓縮成格子，按橫帶取連續的段，上下相同的段並起來）。
+ * 沒有重疊時原樣返回。
  */
 export const disjointRects = (rects: readonly PlateRect[]): readonly PlateRect[] => {
     if (!rects.some((rect, index) => rects.slice(index + 1).some(other => overlaps(rect, other)))) return rects;
@@ -127,7 +127,7 @@ export const disjointRects = (rects: readonly PlateRect[]): readonly PlateRect[]
         rect.x <= x0 && rect.x + rect.width >= x1 && rect.y <= y0 && rect.y + rect.height >= y1
     ));
     const out: PlateRect[] = [];
-    /** 上一条横带的段（左右边界 → 已输出的矩形），与这一条完全相同的段往下接长。 */
+    /** 上一條橫帶的段（左右邊界 → 已輸出的矩形），與這一條完全相同的段往下接長。 */
     let open = new Map<string, PlateRect>();
     for (let row = 0; row < ys.length - 1; row += 1) {
         const y0 = ys[row]!;
@@ -158,8 +158,8 @@ export const disjointRects = (rects: readonly PlateRect[]): readonly PlateRect[]
 };
 
 /**
- * 底板路径：外框一个矩形，每个洞一个矩形，evenodd 填充。洞先裁到外框里（磁贴越出块的部分由邻块的底板盖着），
- * 互相重叠的洞先拆成互不重叠的矩形（evenodd 下重叠处会被填回实色）。坐标相对外框左上角。
+ * 底板路徑：外框一個矩形，每個洞一個矩形，evenodd 填充。洞先裁到外框裡（磁貼越出塊的部分由鄰塊的底板蓋著），
+ * 互相重疊的洞先拆成互不重疊的矩形（evenodd 下重疊處會被填回實色）。座標相對外框左上角。
  */
 export const buildPlatePath = (frame: PlateRect, holes: readonly PlateRect[]) => {
     let d = `M0 0h${round(frame.width)}v${round(frame.height)}h${round(-frame.width)}Z`;
@@ -180,7 +180,7 @@ export const buildPlatePath = (frame: PlateRect, holes: readonly PlateRect[]) =>
     return d;
 };
 
-/** 一个块的底板（外框、路径、洞）。 */
+/** 一個塊的底板（外框、路徑、洞）。 */
 export const buildPlateBlock = (
     column: number,
     row: number,
@@ -202,7 +202,7 @@ export const buildPlateBlock = (
     };
 };
 
-/** 判断两份块底板画的是不是同一个东西（路径与外框都相同）。 */
+/** 判斷兩份塊底板畫的是不是同一個東西（路徑與外框都相同）。 */
 export const isSamePlateBlock = (a: PlateBlock, b: PlateBlock) => (
     a.d === b.d && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
 );

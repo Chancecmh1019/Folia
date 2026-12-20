@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/library/core/dailyRecommendationLoad.test.ts
-// 每日推荐的资源按上次看的那种加载（#938）：风格推荐只在平台有它时才取，答复带回来的风格记下来。
+// 每日推薦的資源按上次看的那種載入（#938）：風格推薦只在平臺有它時才取，答覆帶回來的風格記下來。
 
 const omni = vi.hoisted(() => ({
     getActiveCapabilities: vi.fn(() => ({ dailyStyleRecommendations: true })),

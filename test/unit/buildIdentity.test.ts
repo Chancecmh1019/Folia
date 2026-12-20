@@ -82,7 +82,7 @@ describe('resolveDevBuildKindOverride', () => {
     });
 
     it('never applies to builds, and ignores unknown or missing values', () => {
-        // 打包产物的类别只由 resolveBuildKind 决定：这个变量冒充不了官方构建。
+        // 打包產物的類別只由 resolveBuildKind 決定：這個變數冒充不了官方建置。
         expect(resolveDevBuildKindOverride('build', { FOLIA_DEV_BUILD_KIND: 'official' })).toBeNull();
         expect(resolveDevBuildKindOverride('serve', { FOLIA_DEV_BUILD_KIND: 'trusted' })).toBeNull();
         expect(resolveDevBuildKindOverride('serve', {})).toBeNull();

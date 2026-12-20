@@ -13,7 +13,7 @@ import type { LoginSelfCheckVerdictKind } from '@/library/core/account/account.c
 import type { LoginSelfCheckHost, LoginSelfCheckResult } from '@/types/onlineMusic';
 
 // test/unit/library/core/loginSelfCheckRules.test.ts
-// 自检结论按「离用户最近、最确定」的顺序取第一个命中的；代理只作附加提示。
+// 自檢結論按「離使用者最近、最確定」的順序取第一個命中的；代理只作附加提示。
 
 const host = (name: string, overrides: Partial<LoginSelfCheckHost> = {}): LoginSelfCheckHost => ({
     host: name,
@@ -63,7 +63,7 @@ describe('login self-check verdict', () => {
             .toMatchObject({ kind: 'credential-store', detail: 'basic_text' });
         expect(resolveLoginSelfCheckVerdict(result({ providerId: 'qq', keepsSignInEncrypted: true, credentialStore: { encryptionAvailable: false, backend: null } })))
             .toMatchObject({ kind: 'credential-store', detail: 'encryption unavailable' });
-        // 网易不用这个凭据仓库。
+        // 網易不用這個憑據儲存庫。
         expect(resolveLoginSelfCheckVerdict(result({ credentialStore: { encryptionAvailable: true, backend: 'basic_text' } })).kind).toBe('network-ok');
     });
 
@@ -110,7 +110,7 @@ describe('login self-check verdict', () => {
                 https: { httpStatus: 200, durationMs: 90, remote: null, error: null, clockSkewMs: -12 * 60_000 },
             })],
         }))).toMatchObject({ kind: 'clock-skew', detail: '12' });
-        // 一分钟以内的偏差不算问题（这台开发机实测偏 58 秒，登录照常）。
+        // 一分鐘以內的偏差不算問題（這臺開發機實測偏 58 秒，登入照常）。
         expect(resolveLoginSelfCheckVerdict(result({
             hosts: [host('interfacepc.music.163.com', { https: { httpStatus: 200, durationMs: 90, remote: null, error: null, clockSkewMs: -57_627 } })],
         })).kind).toBe('network-ok');
@@ -146,7 +146,7 @@ describe('login self-check items and copy', () => {
             { id: 'ipv4', state: 'ok', detail: null },
             { id: 'ipv6', state: 'fail', detail: 'u.y.qq.com: ECONNRESET (tls)' },
             { id: 'https', state: 'ok', detail: null },
-            // 系统代理只是信息：内嵌后端的请求不走它。
+            // 系統代理只是資訊：內嵌後端的請求不走它。
             { id: 'proxy', state: 'ok', detail: 'PROXY 127.0.0.1:7890' },
             { id: 'clock', state: 'warn', detail: '9 min' },
         ]);

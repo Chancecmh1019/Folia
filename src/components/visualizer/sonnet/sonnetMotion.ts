@@ -46,7 +46,7 @@ export const resolveSonnetAnimationScale = (theme: Theme) => (
     theme.animationIntensity === 'calm' ? 0.65 : theme.animationIntensity === 'chaotic' ? 1.35 : 1
 );
 
-// 高张力 PV 风格缓动
+// 高張力 PV 風格緩動
 export const easeSonnetExpoOut = (value: number) => (
     value === 1 ? 1 : 1 - Math.pow(2, -10 * value)
 );
@@ -60,7 +60,7 @@ export const resolveShotProgress = (shot: SonnetShot, time: number) => (
 );
 
 export const resolveSegmentProgress = (startTime: number, endTime: number, time: number) => (
-    // 使用更高张力的 ExpoOut 产生“打击感”的单字入场
+    // 使用更高張力的 ExpoOut 產生“打擊感”的單字入場
     easeSonnetExpoOut(clamp01((time - startTime) / Math.max(endTime - startTime, 0.08)))
 );
 
@@ -176,7 +176,7 @@ export const resolveSonnetFocusWeights = (
     return weights.map(weight => weight / totalWeight);
 };
 
-// PV 风格镜头路径：ExpoOut 快速入场、中段近匀速漂移（速度永不为 0）、末段柔和收尾让速给转场。
+// PV 風格鏡頭路徑：ExpoOut 快速入場、中段近勻速漂移（速度永不為 0）、末段柔和收尾讓速給轉場。
 export const resolveShotPathProgress = (kind: SonnetShotKind, progress: number) => {
     const linear = clamp01(progress);
     if (kind === 'tracking-ribbon' || kind === 'fragment-collage' || kind === 'quiet-tableau' || kind === 'poster-blocks') {
@@ -267,10 +267,10 @@ export const resolveSonnetBreathWeight = (time: number, revealDoneTime: number, 
     return easeSonnetInOut(clamp01((time - revealDoneTime) / rampDuration));
 };
 
-// 纯时间轴伪随机震颤
+// 純時間軸偽隨機震顫
 export const resolveTimelineShake = (time: number, intensity: number) => {
     if (intensity <= 0) return { x: 0, y: 0, rotation: 0 };
-    // 高频噪点
+    // 高頻噪點
     const shakeX = Math.sin(time * 123.456) * Math.cos(time * 789.123);
     const shakeY = Math.cos(time * 345.678) * Math.sin(time * 901.234);
     const shakeRot = Math.sin(time * 567.890);

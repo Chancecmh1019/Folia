@@ -2,63 +2,63 @@ import { DRUM_KICK, DRUM_SNARE, type DrumHits } from '../../../../services/analy
 import { resolveBeatFxAccentGain, type BeatFxEvent } from '../../../../services/beatFx/clock';
 
 // src/components/visualizer/machi/engine/beatFx.ts
-// 町景在智能动感模式里的三个效果（纯函数，不碰 three）：
-//   霓虹随拍 machi.neonPulse   <- beat_this 的整张节拍表：招牌霓虹分成三组，每拍轮到下一组，那组慢慢亮起、再慢慢暗下，
-//                                别的组同时暗一点，此起彼伏，整条街的亮度不跟着一跳一跳；近白的灯箱只跟一小份（不然冲成白块）。
-//                                店里的灯、亮窗（连同地上的光斑）只在小节第一拍慢慢涨落一点；bloom 跟三组的平均走。
-//                                偏中高频的拍多亮霓虹、偏低频的小节第一拍多亮暖色的灯（按那拍的三段占比；没有重音数据时一样）。
-//   鼓点涟漪 machi.drumRipple  <- htdemucs 分出的底鼓：每下底鼓从歌词屏脚下在湿地面上荡开一圈涟漪（扰动倒影、带一道亮环），
-//                                最多同时四圈；地面干的时候改成地上的光斑跟着跳一下。
-//   大屏闪拍 machi.screenFlash <- htdemucs 分出的军鼓：每下够响的军鼓在歌词屏的一处慢慢亮起、再慢慢暗下，先后几下落在不同的
-//                                位置；军鼓再密也只是亮着起伏（叠起来有上限），不频闪。
-// 拍点、鼓点都按听到的时间取，画面只由时间决定，拖进度、暂停都对。效果关着、拍点 / 鼓点没装好时得到常态值。
-// 没开智能动感模式时，霓虹随拍和大屏闪拍改由固定的节拍驱动（MACHI_BEAT.steady，resolveMachiSteadyNeonPulse /
-// resolveMachiSteadyScreenFlash）：每拍轮到下一组霓虹，每小节第二、四拍在大屏上亮一处；鼓点涟漪没有。
+// 町景在智慧動感模式裡的三個效果（純函式，不碰 three）：
+//   霓虹隨拍 machi.neonPulse   <- beat_this 的整張節拍表：招牌霓虹分成三組，每拍輪到下一組，那組慢慢亮起、再慢慢暗下，
+//                                別的組同時暗一點，此起彼伏，整條街的亮度不跟著一跳一跳；近白的燈箱只跟一小份（不然衝成白塊）。
+//                                店裡的燈、亮窗（連同地上的光斑）只在小節第一拍慢慢漲落一點；bloom 跟三組的平均走。
+//                                偏中高頻的拍多亮霓虹、偏低頻的小節第一拍多亮暖色的燈（按那拍的三段佔比；沒有重音資料時一樣）。
+//   鼓點漣漪 machi.drumRipple  <- htdemucs 分出的底鼓：每下底鼓從歌詞屏腳下在溼地面上盪開一圈漣漪（擾動倒影、帶一道亮環），
+//                                最多同時四圈；地面乾的時候改成地上的光斑跟著跳一下。
+//   大屏閃拍 machi.screenFlash <- htdemucs 分出的軍鼓：每下夠響的軍鼓在歌詞屏的一處慢慢亮起、再慢慢暗下，先後幾下落在不同的
+//                                位置；軍鼓再密也只是亮著起伏（疊起來有上限），不頻閃。
+// 拍點、鼓點都按聽到的時間取，畫面只由時間決定，拖進度、暫停都對。效果關著、拍點 / 鼓點沒裝好時得到常態值。
+// 沒開智慧動感模式時，霓虹隨拍和大屏閃拍改由固定的節拍驅動（MACHI_BEAT.steady，resolveMachiSteadyNeonPulse /
+// resolveMachiSteadyScreenFlash）：每拍輪到下一組霓虹，每小節第二、四拍在大屏上亮一處；鼓點漣漪沒有。
 
-/** 霓虹分几组轮流。 */
+/** 霓虹分幾組輪流。 */
 export const MACHI_NEON_GROUPS = 3;
 
-/** 一帧里三个效果交给场景、地面、歌词屏的量；常态见 createMachiBeatFrame。 */
+/** 一幀裡三個效果交給場景、地面、歌詞屏的量；常態見 createMachiBeatFrame。 */
 export interface MachiBeatFrame {
-    /** 每组霓虹的亮度倍数（1 是常态）；场景按招牌分组取（machiNeonGroup / machiLightboxGroup）。 */
+    /** 每組霓虹的亮度倍數（1 是常態）；場景按招牌分組取（machiNeonGroup / machiLightboxGroup）。 */
     neonGroups: Float32Array;
-    /** 三组霓虹的平均倍数：照到四周的霓虹光、雾里的霓虹灯晕这类分不开组的。 */
+    /** 三組霓虹的平均倍數：照到四周的霓虹光、霧裡的霓虹燈暈這類分不開組的。 */
     neon: number;
-    /** 店里的灯、亮窗（连同它们投在地上的光斑）的亮度倍数（1 是常态）。 */
+    /** 店裡的燈、亮窗（連同它們投在地上的光斑）的亮度倍數（1 是常態）。 */
     warm: number;
-    /** bloom 强度的倍数（1 是常态）。 */
+    /** bloom 強度的倍數（1 是常態）。 */
     bloom: number;
-    /** 地面干时地上的光斑多亮的量（0 是常态；城寨的环境光跟着光斑走，也一起跳）。 */
+    /** 地面干時地上的光斑多亮的量（0 是常態；城寨的環境光跟著光斑走，也一起跳）。 */
     thump: number;
-    /** 歌词屏上几处亮起的位置（0..1，屏幕左到右）与亮度（0 是没有）。 */
+    /** 歌詞屏上幾處亮起的位置（0..1，螢幕左到右）與亮度（0 是沒有）。 */
     swellAt: Float32Array;
     swellAmp: Float32Array;
 }
 
-/** 调好的样子（各效果强度 1 时）。 */
+/** 調好的樣子（各效果強度 1 時）。 */
 export const MACHI_BEAT = {
     /**
-     * 霓虹随拍：每组亮起多久、暗下多久（秒）、亮起时涨多少、别的组跟着暗多少（按与平均的差）；小节第一拍再乘 downbeat。
+     * 霓虹隨拍：每組亮起多久、暗下多久（秒）、亮起時漲多少、別的組跟著暗多少（按與平均的差）；小節第一拍再乘 downbeat。
      */
     neon: { attack: 0.4, fall: 1.5, lift: 0.2, contrast: 0.2, downbeat: 1.2 },
-    /** 灯箱跟霓虹那一路的几成。 */
+    /** 燈箱跟霓虹那一路的幾成。 */
     lightbox: 0.3,
-    /** 店里的灯：小节第一拍亮起多久、暗下多久、涨多少。 */
+    /** 店裡的燈：小節第一拍亮起多久、暗下多久、漲多少。 */
     warm: { attack: 0.6, fall: 2.2, lift: 0.08 },
-    /** bloom 跟三组平均涨多少。 */
+    /** bloom 跟三組平均漲多少。 */
     bloom: 0.1,
     /**
-     * 鼓点涟漪：环走多快（米 / 秒）、活多久（秒）、最多几圈；弱于 floor 的底鼓不算，两圈至少隔 gap 秒（max 圈正好排满 life，
-     * 底鼓再密也没有哪圈没走完就被挤掉）。路面湿度在 wet 两个值之间时，环渐渐出来、光斑的一跳渐渐退掉（地面着色器用同一对值）。
+     * 鼓點漣漪：環走多快（米 / 秒）、活多久（秒）、最多幾圈；弱於 floor 的底鼓不算，兩圈至少隔 gap 秒（max 圈正好排滿 life，
+     * 底鼓再密也沒有哪圈沒走完就被擠掉）。路面溼度在 wet 兩個值之間時，環漸漸出來、光斑的一跳漸漸退掉（地面著色器用同一對值）。
      */
     ripple: { speed: 6.5, life: 1.3, max: 4, floor: 0.3, gap: 0.33, thump: 0.55, thumpDecay: 0.14, wet: [0.1, 0.6] },
     /**
-     * 大屏闪拍：每处亮起多久、暗下多久（秒）；弱于 floor 的军鼓不算，两处至少隔 gap 秒（max 处正好排满 attack + fall）。
+     * 大屏閃拍：每處亮起多久、暗下多久（秒）；弱於 floor 的軍鼓不算，兩處至少隔 gap 秒（max 處正好排滿 attack + fall）。
      */
     screen: { attack: 0.25, fall: 1.15, max: 4, floor: 0.4, gap: 0.35 },
     /**
-     * 没开智能动感模式时的固定节拍：一拍多久（秒）、一小节几拍；霓虹、大屏按多大的强度跟（大屏的每一处相当于这么响的军鼓）。
-     * 大屏落在每小节的第二、四拍（像军鼓的反拍）。
+     * 沒開智慧動感模式時的固定節拍：一拍多久（秒）、一小節幾拍；霓虹、大屏按多大的強度跟（大屏的每一處相當於這麼響的軍鼓）。
+     * 大屏落在每小節的第二、四拍（像軍鼓的反拍）。
      */
     steady: { period: 0.75, beatsPerBar: 4, neon: 0.8, screen: 0.6 },
 } as const;
@@ -73,7 +73,7 @@ export const createMachiBeatFrame = (): MachiBeatFrame => ({
     swellAmp: new Float32Array(MACHI_BEAT.screen.max),
 });
 
-/** 改回常态（就地，每帧复用）。 */
+/** 改回常態（就地，每幀複用）。 */
 export const resetMachiBeatFrame = (out: MachiBeatFrame) => {
     out.neonGroups.fill(1);
     out.neon = 1;
@@ -85,13 +85,13 @@ export const resetMachiBeatFrame = (out: MachiBeatFrame) => {
     return out;
 };
 
-/** 第 group 组招牌霓虹的亮度倍数。 */
+/** 第 group 組招牌霓虹的亮度倍數。 */
 export const machiNeonGroup = (beat: MachiBeatFrame, group: number) => beat.neonGroups[group % MACHI_NEON_GROUPS]!;
 
-/** 第 group 组近白的招牌灯箱（店招、价格立柱）：霓虹那一路的一小份。 */
+/** 第 group 組近白的招牌燈箱（店招、價格立柱）：霓虹那一路的一小份。 */
 export const machiLightboxGroup = (beat: MachiBeatFrame, group: number) => 1 + MACHI_BEAT.lightbox * (machiNeonGroup(beat, group) - 1);
 
-/** 慢慢亮起、再慢慢暗下的一下（0..1）：前 attack 秒升上去，后 fall 秒落回来，两头都是缓的。 */
+/** 慢慢亮起、再慢慢暗下的一下（0..1）：前 attack 秒升上去，後 fall 秒落回來，兩頭都是緩的。 */
 export const machiSwell = (age: number, attack: number, fall: number) => {
     if (age < 0 || age >= attack + fall) return 0;
     if (age < attack) {
@@ -102,14 +102,14 @@ export const machiSwell = (age: number, attack: number, fall: number) => {
     return 1 - u * u * (3 - 2 * u);
 };
 
-/** 路面有多湿就有多少涟漪（0..1，与地面着色器里的 smoothstep 一样）；剩下的给光斑的一跳。 */
+/** 路面有多溼就有多少漣漪（0..1，與地面著色器裡的 smoothstep 一樣）；剩下的給光斑的一跳。 */
 export const machiRippleWetness = (wetness: number) => {
     const [from, to] = MACHI_BEAT.ripple.wet;
     const t = Math.min(1, Math.max(0, (wetness - from) / (to - from)));
     return t * t * (3 - 2 * t);
 };
 
-/** 升序列表里最后一个 ≤ time 的下标；没有就 -1。 */
+/** 升序列表裡最後一個 ≤ time 的下標；沒有就 -1。 */
 const lastAtOrBefore = (count: number, at: (index: number) => number, time: number) => {
     let low = 0;
     let high = count;
@@ -121,15 +121,15 @@ const lastAtOrBefore = (count: number, at: (index: number) => number, time: numb
     return low - 1;
 };
 
-/** 每组这一刻有多亮（0..），每帧复用。 */
+/** 每組這一刻有多亮（0..），每幀複用。 */
 const groupSwells = new Float32Array(MACHI_NEON_GROUPS);
 
-/** 霓虹那一路的寿命：一拍的余光与小节第一拍的暖光取长的那个。 */
+/** 霓虹那一路的壽命：一拍的餘光與小節第一拍的暖光取長的那個。 */
 const neonLife = () => Math.max(MACHI_BEAT.neon.attack + MACHI_BEAT.neon.fall, MACHI_BEAT.warm.attack + MACHI_BEAT.warm.fall);
 
 /**
- * 把一拍叠进 groupSwells：第 index 拍轮到 index % 组数 那组，过了 age 秒；返回这拍给店里暖灯的量（不是小节第一拍为 0）。
- * 一组被同一组前一拍的余光与这一拍叠着时取亮的那个。
+ * 把一拍疊進 groupSwells：第 index 拍輪到 index % 組數 那組，過了 age 秒；返回這拍給店裡暖燈的量（不是小節第一拍為 0）。
+ * 一組被同一組前一拍的餘光與這一拍疊著時取亮的那個。
  */
 const addNeonBeat = (index: number, age: number, gain: number, tone: BeatFxEvent['tone'], downbeat: boolean) => {
     const { neon, warm } = MACHI_BEAT;
@@ -143,8 +143,8 @@ const addNeonBeat = (index: number, age: number, gain: number, tone: BeatFxEvent
 };
 
 /**
- * 按 groupSwells 与暖灯的量写出这一帧：每组的倍数 = 1 + 强度 ×（lift × 这组 + contrast ×（这组 − 三组平均）），
- * 三组一样亮时 contrast 那项为零，所以只是轮流，不会整体变暗。
+ * 按 groupSwells 與暖燈的量寫出這一幀：每組的倍數 = 1 + 強度 ×（lift × 這組 + contrast ×（這組 − 三組平均）），
+ * 三組一樣亮時 contrast 那項為零，所以只是輪流，不會整體變暗。
  */
 const writeNeonFrame = (strength: number, bar: number, out: MachiBeatFrame) => {
     const { neon, warm } = MACHI_BEAT;
@@ -169,7 +169,7 @@ const resetNeon = (out: MachiBeatFrame) => {
 };
 
 /**
- * 霓虹随拍：events 是整张节拍表（升序），按它在表里的序号轮到第几组（拖进度也是同一组）；够不上拍（没有节奏的小节）的不亮。
+ * 霓虹隨拍：events 是整張節拍表（升序），按它在表裡的序號輪到第幾組（拖進度也是同一組）；夠不上拍（沒有節奏的小節）的不亮。
  */
 export const resolveMachiNeonPulse = (
     events: readonly BeatFxEvent[],
@@ -195,8 +195,8 @@ export const resolveMachiNeonPulse = (
 };
 
 /**
- * 没开智能动感模式时的霓虹随拍：第 k 拍在 k × period 秒，每 beatsPerBar 拍一个小节第一拍，别的与 resolveMachiNeonPulse 一样。
- * time 用氛围时钟（连续走、暂停时停），strength 再乘 MACHI_BEAT.steady.neon。
+ * 沒開智慧動感模式時的霓虹隨拍：第 k 拍在 k × period 秒，每 beatsPerBar 拍一個小節第一拍，別的與 resolveMachiNeonPulse 一樣。
+ * time 用氛圍時鐘（連續走、暫停時停），strength 再乘 MACHI_BEAT.steady.neon。
  */
 export const resolveMachiSteadyNeonPulse = (time: number, strength: number, out: MachiBeatFrame) => {
     resetNeon(out);
@@ -213,17 +213,17 @@ export const resolveMachiSteadyNeonPulse = (time: number, strength: number, out:
     return writeNeonFrame(strength * scale, bar, out);
 };
 
-/** 鼓点在 time 处还有效：分离还没做完的歌，until 之后的鼓点还不知道。 */
+/** 鼓點在 time 處還有效：分離還沒做完的歌，until 之後的鼓點還不知道。 */
 export const machiDrumHitsAt = (hits: DrumHits | null, time: number): DrumHits | null => (
     hits && (hits.until === undefined || time < hits.until) ? hits : null
 );
 
-/** 每份鼓点按规则挑好的那几下（1 是挑中），一份鼓点只挑一次（分离到一半的歌每次交来的是新的一份）。 */
+/** 每份鼓點按規則挑好的那幾下（1 是挑中），一份鼓點只挑一次（分離到一半的歌每次交來的是新的一份）。 */
 const pickedCache = new WeakMap<DrumHits, Map<string, Uint8Array>>();
 
 /**
- * kind 的鼓点里挑哪几下：够响（≥ floor）、离上一个挑中的够远（不到 gap 的那下不算，留早的那下）。从头往后挑，
- * 与画哪一帧无关：窗口滑动时不会有一下忽然冒出来或消失（只从窗口里往后挑的话，鼓点一密，挑中哪几下会跟着窗口的起点变）。
+ * kind 的鼓點裡挑哪幾下：夠響（≥ floor）、離上一個挑中的夠遠（不到 gap 的那下不算，留早的那下）。從頭往後挑，
+ * 與畫哪一幀無關：視窗滑動時不會有一下忽然冒出來或消失（只從窗口裡往後挑的話，鼓點一密，挑中哪幾下會跟著視窗的起點變）。
  */
 const pickedDrumHits = (hits: DrumHits, kind: number, floor: number, gap: number) => {
     let byRule = pickedCache.get(hits);
@@ -248,8 +248,8 @@ const pickedDrumHits = (hits: DrumHits, kind: number, floor: number, gap: number
 };
 
 /**
- * 挑中的鼓点里到 time 还活着（< life）的那几下：下标环形写进 kept（只留最新的 kept.length 个），返回一共几下；
- * kept[(count - 1 - n) % kept.length] 是倒数第 n + 1 下。gap × kept.length ≥ life 时活着的不会超过 kept.length 个，没有哪下半路被挤掉。
+ * 挑中的鼓點裡到 time 還活著（< life）的那幾下：下標環形寫進 kept（只留最新的 kept.length 個），返回一共幾下；
+ * kept[(count - 1 - n) % kept.length] 是倒數第 n + 1 下。gap × kept.length ≥ life 時活著的不會超過 kept.length 個，沒有哪下半路被擠掉。
  */
 const pickDrumHits = (
     hits: DrumHits,
@@ -272,13 +272,13 @@ const pickDrumHits = (
     return count;
 };
 
-/** 涟漪、大屏亮起的那几下（每帧复用）。 */
+/** 漣漪、大屏亮起的那幾下（每幀複用）。 */
 const keptKicks = new Int32Array(MACHI_BEAT.ripple.max);
 const keptSnares = new Int32Array(MACHI_BEAT.screen.max);
 
 /**
- * 鼓点涟漪：time 之前、还活着的几圈（最新的在前）。rings 是 [年龄, 幅度] × MACHI_BEAT.ripple.max 的扁平数组，
- * 空的一圈年龄 -1、幅度 0（地面上幅度按剩余寿命的平方淡）。返回地面干时光斑的那一跳（0..）。
+ * 鼓點漣漪：time 之前、還活著的幾圈（最新的在前）。rings 是 [年齡, 幅度] × MACHI_BEAT.ripple.max 的扁平陣列，
+ * 空的一圈年齡 -1、幅度 0（地面上幅度按剩餘壽命的平方淡）。返回地面干時光斑的那一跳（0..）。
  */
 export const resolveMachiDrumRipples = (hits: DrumHits | null, time: number, strength: number, rings: Float32Array) => {
     const { life, max, floor, gap, thump, thumpDecay } = MACHI_BEAT.ripple;
@@ -301,8 +301,8 @@ export const resolveMachiDrumRipples = (hits: DrumHits | null, time: number, str
 };
 
 /**
- * 大屏闪拍：还亮着的几下军鼓各在屏上的哪、多亮（写进 out.swellAt / out.swellAmp，最新的在前，空的亮度 0）。
- * 位置按那下鼓点在表里的序号取（黄金分割步进，先后几下左右错开；拖进度也落在同一处）。
+ * 大屏閃拍：還亮著的幾下軍鼓各在屏上的哪、多亮（寫進 out.swellAt / out.swellAmp，最新的在前，空的亮度 0）。
+ * 位置按那下鼓點在表裡的序號取（黃金分割步進，先後幾下左右錯開；拖進度也落在同一處）。
  */
 export const resolveMachiScreenFlash = (hits: DrumHits | null, time: number, strength: number, out: MachiBeatFrame) => {
     out.swellAt.fill(0.5);
@@ -318,12 +318,12 @@ export const resolveMachiScreenFlash = (hits: DrumHits | null, time: number, str
     return out;
 };
 
-/** 第 index 下在屏上的位置（0..1）：黄金分割步进，先后几下左右错开。 */
+/** 第 index 下在屏上的位置（0..1）：黃金分割步進，先後幾下左右錯開。 */
 const machiSwellPlace = (index: number) => 0.15 + 0.7 * ((index * 0.618034) % 1);
 
 /**
- * 没开智能动感模式时的大屏闪拍：每小节第二、四拍（第 k 处在 (2k + 1) × period 秒）亮一处，每处相当于
- * MACHI_BEAT.steady.screen 那么响的军鼓；位置按 k 取，与 resolveMachiScreenFlash 一样错开。
+ * 沒開智慧動感模式時的大屏閃拍：每小節第二、四拍（第 k 處在 (2k + 1) × period 秒）亮一處，每處相當於
+ * MACHI_BEAT.steady.screen 那麼響的軍鼓；位置按 k 取，與 resolveMachiScreenFlash 一樣錯開。
  */
 export const resolveMachiSteadyScreenFlash = (time: number, strength: number, out: MachiBeatFrame) => {
     out.swellAt.fill(0.5);

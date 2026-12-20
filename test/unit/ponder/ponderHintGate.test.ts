@@ -3,8 +3,8 @@ import { shouldOfferPonderHint } from '@/utils/ponder/ponderHintGate';
 import type { PonderHintVisibility } from '@/types/ponder';
 
 // test/unit/ponder/ponderHintGate.test.ts
-// 三档可见性的完整行为矩阵。这是整套 UX 里唯一一处策略判断，其余都是机械动作，
-// 所以它值得被穷举而不是抽查。
+// 三檔可見性的完整行為矩陣。這是整套 UX 裡唯一一處策略判斷，其餘都是機械動作，
+// 所以它值得被窮舉而不是抽查。
 
 const gate = (over: Partial<Parameters<typeof shouldOfferPonderHint>[0]> = {}) =>
     shouldOfferPonderHint({

@@ -1,22 +1,22 @@
 import type { BravaisKeyInput } from './bravaisKeyboardModel';
 
 // src/library/suites/bravais/bravaisHelp.ts
-// 右下角工具面板「操作提示」的行（纯数据）：每行一件事，「说明 + 右侧一个按键标签」，与 Lattice 的帮助列表同一排版。
-// 内容以 bravais 实际的键位为准（bravaisKeyboardModel / bravaisHomeKeys / 命令面板的全局键，设计稿 §7.6）；
-// `probe` 是这行按键对应的一次按下，单测拿它过一遍按键规则，确认帮助里写的键真的有那个动作。
-// 每面墙都注册了当前页过滤（设计稿 §7.6）：直接打字进缝里的过滤输入位，S 也只是一个过滤字符，所以不列 S；
-// 命令面板只列 Ctrl / Cmd+K。`/` 是首页的「搜索在线平台」（批量模式下它也是过滤字符）。
-// `typing` 是「打字」这一行的探针：过一遍 resolveBravaisTypingKey，确认普通字符算过滤字符、`/` 在首页被留给搜索。
+// 右下角工具面板「操作提示」的行（純資料）：每行一件事，「說明 + 右側一個按鍵標籤」，與 Lattice 的幫助列表同一排版。
+// 內容以 bravais 實際的鍵位為準（bravaisKeyboardModel / bravaisHomeKeys / 命令面板的全域性鍵，設計稿 §7.6）；
+// `probe` 是這行按鍵對應的一次按下，單測拿它過一遍按鍵規則，確認幫助裡寫的鍵真的有那個動作。
+// 每面牆都註冊了當前頁過濾（設計稿 §7.6）：直接打字進縫裡的過濾輸入位，S 也只是一個過濾字元，所以不列 S；
+// 命令面板只列 Ctrl / Cmd+K。`/` 是首頁的「搜尋線上平臺」（批次模式下它也是過濾字元）。
+// `typing` 是「打字」這一行的探針：過一遍 resolveBravaisTypingKey，確認普通字元算過濾字元、`/` 在首頁被留給搜尋。
 
 export type BravaisHelpRow = {
     id: string;
     /** i18n key（libraryBravais.help*）。 */
     labelKey: string;
-    /** 右侧按键标签；`mod` 是平台主修饰键的显示名（Ctrl / Cmd，PRIMARY_MODIFIER_LABEL）。 */
+    /** 右側按鍵標籤；`mod` 是平臺主修飾鍵的顯示名（Ctrl / Cmd，PRIMARY_MODIFIER_LABEL）。 */
     kbd: (mod: string) => string;
-    /** 墙上的按键规则会解析出的动作类型（命令面板的全局键没有，单测另外核对）。 */
+    /** 牆上的按鍵規則會解析出的動作型別（命令面板的全域性鍵沒有，單測另外核對）。 */
     probe?: { input: Partial<BravaisKeyInput> & { key: string }; action: string };
-    /** 打字过滤这一行：这个键应被认作过滤字符（resolveBravaisTypingKey，首页保留 `/`）。 */
+    /** 打字過濾這一行：這個鍵應被認作過濾字元（resolveBravaisTypingKey，首頁保留 `/`）。 */
     typing?: { key: string };
 };
 
@@ -30,10 +30,10 @@ export const BRAVAIS_HELP_ROWS: readonly BravaisHelpRow[] = Object.freeze<Bravai
     { id: 'back', labelKey: 'libraryBravais.helpBack', kbd: () => 'ESC', probe: { input: { key: 'Escape' }, action: 'escape' } },
     { id: 'seam', labelKey: 'libraryBravais.helpSeam', kbd: () => 'Tab', probe: { input: { key: 'Tab' }, action: 'tab' } },
     { id: 'tabs', labelKey: 'libraryBravais.helpTabs', kbd: () => 'F6', probe: { input: { key: 'F6' }, action: 'cycle-tab' } },
-    // 执行模式 `:` + 外观动作 locate-playing 的执行键 `c`（bravais entry.ts）。
+    // 執行模式 `:` + 外觀動作 locate-playing 的執行鍵 `c`（bravais entry.ts）。
     { id: 'locate', labelKey: 'libraryBravais.helpLocate', kbd: () => ': + C' },
-    // 工具面板顶部的「队列洗牌」「前往 Lattice」的键（命令面板的全局键，单测核对）：执行模式 `:` + 洗牌命令的执行键 `r`，
-    // 与 navigate-lattice 的 Ctrl / Cmd+B。
+    // 工具面板頂部的「佇列洗牌」「前往 Lattice」的鍵（命令面板的全域性鍵，單測核對）：執行模式 `:` + 洗牌命令的執行鍵 `r`，
+    // 與 navigate-lattice 的 Ctrl / Cmd+B。
     { id: 'shuffle', labelKey: 'libraryBravais.helpShuffle', kbd: () => ': + R' },
     { id: 'lattice', labelKey: 'libraryBravais.helpLattice', kbd: mod => `${mod} + B` },
     { id: 'commands', labelKey: 'libraryBravais.helpCommands', kbd: mod => `${mod} + K` },

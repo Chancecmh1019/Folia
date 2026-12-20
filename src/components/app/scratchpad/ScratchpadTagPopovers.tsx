@@ -8,22 +8,22 @@ import { normalizeTagName, tagKeyOf } from '../../song-notes/songNotesModel';
 import { closeTagPopover, useSongNoteTagPopoverStore, type SongNoteTagPopover } from './songNoteTagPopoverStore';
 
 // src/components/app/scratchpad/ScratchpadTagPopovers.tsx
-// 速记簿里的两块标签小浮层（开着哪块在 songNoteTagPopoverStore）。贴着打开它的按钮画（视口坐标，fixed），
-// 放不下就翻到按钮上面、往左收；墨色底、米白字，同展开整页的浮动菜单。点浮层外面、按 Esc 收起（Esc 不再往外传，
-// 不会顺手收掉画布的选择或整页）。
-// - 整理标签：改名（改成另一个已有的标签时先问「合并过去？」）、往前 / 往后挪一位、删除（连点两下，评论不动）；
-// - 批量打标签：输入一个标签 Enter 打上，或点一个已有的标签；下面列出这批歌上已有的标签，点了从这批歌上去掉。
+// 速記簿裡的兩塊標籤小浮層（開著哪塊在 songNoteTagPopoverStore）。貼著開啟它的按鈕畫（視口座標，fixed），
+// 放不下就翻到按鈕上面、往左收；墨色底、米白字，同展開整頁的浮動選單。點浮層外面、按 Esc 收起（Esc 不再往外傳，
+// 不會順手收掉畫布的選擇或整頁）。
+// - 整理標籤：改名（改成另一個已有的標籤時先問「合併過去？」）、往前 / 往後挪一位、刪除（連點兩下，評論不動）；
+// - 批次打標籤：輸入一個標籤 Enter 打上，或點一個已有的標籤；下面列出這批歌上已有的標籤，點了從這批歌上去掉。
 
-/** 已有的标签最多列几个（输入时按输入过滤）。 */
+/** 已有的標籤最多列幾個（輸入時按輸入過濾）。 */
 const MAX_TAG_CHIPS = 24;
 const EDGE = 12;
 const GAP = 6;
-/** 删除要在这么久之内点第二下。 */
+/** 刪除要在這麼久之內點第二下。 */
 const DELETE_CONFIRM_MS = 3000;
 
 /**
- * 贴着按钮放：先放下面，放不下放上面；左右不出视口。每次渲染后都量一次（浮层第一次渲染时数据可能还没读到、先不画，
- * 只在挂上那一次量会量空；内容变高变矮也要重放）。只读写这一个元素的尺寸与位置，浮层很小。
+ * 貼著按鈕放：先放下面，放不下放上面；左右不出視口。每次渲染後都量一次（浮層第一次渲染時資料可能還沒讀到、先不畫，
+ * 只在掛上那一次量會量空；內容變高變矮也要重放）。只讀寫這一個元素的尺寸與位置，浮層很小。
  */
 const usePlacement = (anchor: DOMRect) => {
     const ref = useRef<HTMLDivElement>(null);
@@ -41,7 +41,7 @@ const usePlacement = (anchor: DOMRect) => {
     return ref;
 };
 
-/** 点外面收起；Esc 收起（不往外传）。 */
+/** 點外面收起；Esc 收起（不往外傳）。 */
 const useDismiss = (ref: React.RefObject<HTMLDivElement | null>) => {
     useEffect(() => {
         const onPointerDown = (event: PointerEvent) => {
@@ -52,7 +52,7 @@ const useDismiss = (ref: React.RefObject<HTMLDivElement | null>) => {
     }, [ref]);
 };
 
-/** 浮层里归它自己的键：移动光标、删字、在按钮间走（不让抽屉、画布、墙接走）。带修饰键的快捷键照常冒出去。 */
+/** 浮層裡歸它自己的鍵：移動游標、刪字、在按鈕間走（不讓抽屜、畫布、牆接走）。帶修飾鍵的快捷鍵照常冒出去。 */
 const OWN_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', ' ', 'Home', 'End', 'PageUp', 'PageDown', 'Delete', 'Backspace', 'Tab']);
 
 const handleKeyDown = (event: React.KeyboardEvent) => {
@@ -83,7 +83,7 @@ const TagEditor: React.FC<{ open: Extract<SongNoteTagPopover, { kind: 'editor' }
         const timer = window.setTimeout(() => setConfirmingDelete(false), DELETE_CONFIRM_MS);
         return () => window.clearTimeout(timer);
     }, [confirmingDelete]);
-    // 标签被别处删掉了（别的窗口、刚合并走）：收起。
+    // 標籤被別處刪掉了（別的視窗、剛合併走）：收起。
     useEffect(() => {
         if (tags.length > 0 && !tag) closeTagPopover();
     }, [tag, tags.length]);
@@ -133,7 +133,7 @@ const TagEditor: React.FC<{ open: Extract<SongNoteTagPopover, { kind: 'editor' }
                 }}
             >
                 <input
-                    // 打开就能直接改名。
+                    // 開啟就能直接改名。
                     autoFocus
                     value={draft}
                     aria-label={t('songNotes.renameTag')}
@@ -190,7 +190,7 @@ const BatchTagger: React.FC<{ open: Extract<SongNoteTagPopover, { kind: 'batch' 
     const ref = usePlacement(open.anchor);
     useDismiss(ref);
     const songKeys = useMemo(() => new Set(open.songs.map(getPlaybackSongKey)), [open.songs]);
-    // 这批歌上已有的标签（点了从这批歌上去掉）。
+    // 這批歌上已有的標籤（點了從這批歌上去掉）。
     const present = useMemo(() => {
         const used = new Set<string>();
         for (const row of rows) if (songKeys.has(row.key)) row.tags.forEach(key => used.add(key));
@@ -231,7 +231,7 @@ const BatchTagger: React.FC<{ open: Extract<SongNoteTagPopover, { kind: 'batch' 
                 }}
             >
                 <input
-                    // 打开就能直接打字。
+                    // 開啟就能直接打字。
                     autoFocus
                     value={draft}
                     aria-label={t('songNotes.batchTagPlaceholder')}
@@ -279,9 +279,9 @@ const BatchTagger: React.FC<{ open: Extract<SongNoteTagPopover, { kind: 'batch' 
 
 const ScratchpadTagPopovers: React.FC = () => {
     const open = useSongNoteTagPopoverStore(state => state.open);
-    // 速记簿收起、换页时一起收起（宿主在这些时候把它卸掉）。
+    // 速記簿收起、換頁時一起收起（宿主在這些時候把它卸掉）。
     useEffect(() => () => closeTagPopover(), []);
-    // 浮层收起后焦点别掉到 body：交还给画布（Esc、Delete、方向键接着归画布与抽屉）。
+    // 浮層收起後焦點別掉到 body：交還給畫布（Esc、Delete、方向鍵接著歸畫布與抽屜）。
     const wasOpen = useRef(false);
     useEffect(() => {
         if (open) {
@@ -296,7 +296,7 @@ const ScratchpadTagPopovers: React.FC = () => {
         }
     }, [open]);
     if (!open) return null;
-    // key：换了一个标签、换了一批歌就是另一块浮层（草稿、确认不带过去）。
+    // key：換了一個標籤、換了一批歌就是另一塊浮層（草稿、確認不帶過去）。
     return open.kind === 'editor'
         ? <TagEditor key={`editor:${open.tagKey}`} open={open} />
         : <BatchTagger key={`batch:${open.songs.length}:${open.anchor.left}:${open.anchor.top}`} open={open} />;

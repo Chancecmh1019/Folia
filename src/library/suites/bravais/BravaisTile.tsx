@@ -26,30 +26,30 @@ import './bravaisTileKinds.css';
 import { getWaveStagger, WALL_WAVE_IN_MS, WALL_WAVE_LIFT, WALL_WAVE_OUT_MS } from './bravaisWallWave';
 
 // src/library/suites/bravais/BravaisTile.tsx
-// 墙上的一张磁贴。分两层（给 B6b③ 的底板留结构）：外框（.bravais-tile）只管位置与尺寸，永远不转；内容层
-// （.lattice-poster，海报本身）翻牌时绕 Y 轴转到 90° 换内容再转回来，侧立时露出的是外框后面的东西。
-// 翻牌全是 WAAPI 动画写在内容层上，React 只在转到 90° 换内容那一刻渲染这一张一次（不是每帧）。
-// 聚焦卡（6×6 块内让位）时外框的位置与尺寸由 useBravaisReflowDriver 逐帧写内联样式（与透光底板的洞同一帧）。
-// 透光（B6b③）：窗（kind = window）没有内容，内容层透明、只有一层很淡的光晕底，露出底板挖出的洞下面的 visualizer；
-// 全透明档的内容磁贴（seeThrough）不画封面，只留标题与 scrim。翻牌比较的是「面」（bravaisFaceKey），
-// 所以换档时开窗、关窗、变透明的磁贴也会翻。
-// B9：换首页页签是整墙出场 → 入场（step.wave）：内容层先抬起淡出，换内容，等到自己的入场时刻再落回；首页卡片右上角
-// 的眼睛按钮与批量选中的勾（BravaisTileMarks），批量模式里没选中的、管理隐藏视图里已隐藏的灰度 + 半透明（is-dimmed）。
-// B11：降低动态效果时翻牌（含整墙波次）换成淡出 → 换内容 → 淡入（合计 0.18s，不错开）；从搜索 / 播放页打开集合的
-// 整墙入场（entrance）没有出场段，磁贴立刻换成新内容、保持抬起，按离视口左上角的距离错开落回（刚挂载的同样）。
-// fb2：窗上按下鼠标不抢焦点（不把 DOM 焦点挪到窗上）；点窗由 activate 判定为无反应，拖动后的残余点击照常在外面吞掉。
-// 种类区分（设计稿 §7.7，样式在 bravaisTileKinds.css）：集合（专辑 / 歌单 / 文件夹 / 每日推荐）右下边缘露出一叠错开的
-// 页边（叠页边，内容层自己的 box-shadow，画在磁贴间距里、不占内容面积；设置可关，stage 根节点挂 has-stack-edges），
-// 曲目数并进左上角的类型标签（「歌单 · 124」，投影时写好）；歌手是双色调人像（亮端取自头像，bravaisArtistTone），
-// 悬停 / 键盘焦点 / 正在播放时恢复原色；歌曲不变。叠页边与人像都在内容层上，翻牌时一起转；全透明档歌手不做双色调。
-// 专辑墙（has-album-wall）：曲目按 item.coverArt 画成整面墙拼贴的一块或封面碎片（bravaisAlbumWall，bravaisAlbumPoster.css）。
+// 牆上的一張磁貼。分兩層（給 B6b③ 的底板留結構）：外框（.bravais-tile）只管位置與尺寸，永遠不轉；內容層
+// （.lattice-poster，海報本身）翻牌時繞 Y 軸轉到 90° 換內容再轉回來，側立時露出的是外框後面的東西。
+// 翻牌全是 WAAPI 動畫寫在內容層上，React 只在轉到 90° 換內容那一刻渲染這一張一次（不是每幀）。
+// 聚焦卡（6×6 塊內讓位）時外框的位置與尺寸由 useBravaisReflowDriver 逐幀寫內聯樣式（與透光底板的洞同一幀）。
+// 透光（B6b③）：窗（kind = window）沒有內容，內容層透明、只有一層很淡的光暈底，露出底板挖出的洞下面的 visualizer；
+// 全透明檔的內容磁貼（seeThrough）不畫封面，只留標題與 scrim。翻牌比較的是「面」（bravaisFaceKey），
+// 所以換檔時開窗、關窗、變透明的磁貼也會翻。
+// B9：換首頁頁籤是整牆出場 → 入場（step.wave）：內容層先抬起淡出，換內容，等到自己的入場時刻再落回；首頁卡片右上角
+// 的眼睛按鈕與批次選中的勾（BravaisTileMarks），批次模式裡沒選中的、管理隱藏視圖裡已隱藏的灰度 + 半透明（is-dimmed）。
+// B11：降低動態效果時翻牌（含整牆波次）換成淡出 → 換內容 → 淡入（合計 0.18s，不錯開）；從搜尋 / 播放頁開啟集合的
+// 整牆入場（entrance）沒有出場段，磁貼立刻換成新內容、保持抬起，按離視口左上角的距離錯開落回（剛掛載的同樣）。
+// fb2：窗上按下滑鼠不搶焦點（不把 DOM 焦點挪到窗上）；點窗由 activate 判定為無反應，拖動後的殘餘點選照常在外面吞掉。
+// 種類區分（設計稿 §7.7，樣式在 bravaisTileKinds.css）：集合（專輯 / 歌單 / 資料夾 / 每日推薦）右下邊緣露出一疊錯開的
+// 頁邊（疊頁邊，內容層自己的 box-shadow，畫在磁貼間距裡、不佔內容面積；設定可關，stage 根節點掛 has-stack-edges），
+// 曲目數並進左上角的型別標籤（「歌單 · 124」，投影時寫好）；歌手是雙色調人像（亮端取自頭像，bravaisArtistTone），
+// 懸停 / 鍵盤焦點 / 正在播放時恢復原色；歌曲不變。疊頁邊與人像都在內容層上，翻牌時一起轉；全透明檔歌手不做雙色調。
+// 專輯牆（has-album-wall）：曲目按 item.coverArt 畫成整面牆拼貼的一塊或封面碎片（bravaisAlbumWall，bravaisAlbumPoster.css）。
 
 export type BravaisTileRect = { x: number; y: number; width: number; height: number };
 
 /**
- * 指针最后一次真的移动到的位置。墙在指针底下动（海报倾斜转回正、相机补间）时，浏览器也会对新转到指针下的磁贴发
- * mouseenter；那不是悬停，不该去高亮、滚动列表面板。真的移进一张磁贴时，mouseenter 先于这次 mousemove 派发，
- * 坐标与这里记的不同；墙自己动过来的，坐标与这里记的相同。
+ * 指標最後一次真的移動到的位置。牆在指標底下動（海報傾斜轉回正、相機補間）時，瀏覽器也會對新轉到指標下的磁貼發
+ * mouseenter；那不是懸停，不該去高亮、滾動列表面板。真的移進一張磁貼時，mouseenter 先於這次 mousemove 派發，
+ * 座標與這裡記的不同；牆自己動過來的，座標與這裡記的相同。
  */
 let lastPointer: { x: number; y: number } | null = null;
 if (typeof window !== 'undefined') {
@@ -60,13 +60,13 @@ const pointerStayed = (event: MouseEvent<HTMLElement>) => (
 );
 
 export type BravaisTileHandlers = BravaisFocusCardActions & {
-    /** 点了这张磁贴（拖动后的残余点击已在外面吞掉）。 */
+    /** 點了這張磁貼（拖動後的殘餘點選已在外面吞掉）。 */
     activate: (slotKey: string) => void;
-    /** 双击了这张磁贴（#834）：歌曲直接播放，不用再点聚焦卡上的播放键。 */
+    /** 雙擊了這張磁貼（#834）：歌曲直接播放，不用再點聚焦卡上的播放鍵。 */
     playFromWall: (slotKey: string) => void;
-    /** B9：首页歌单类卡片的眼睛按钮（directory-toggle-hidden）。 */
+    /** B9：首頁歌單類卡片的眼睛按鈕（directory-toggle-hidden）。 */
     toggleHidden?: (slotKey: string) => void;
-    /** 集合页删除模式里磁贴上的 X。 */
+    /** 集合頁刪除模式裡磁貼上的 X。 */
     removeItem: (slotKey: string) => void;
 };
 
@@ -74,38 +74,38 @@ type BravaisTileProps = {
     slotKey: string;
     rect: BravaisTileRect;
     item: BravaisItem | null;
-    /** 内容 / 实色空画框 / 窗（透光）。 */
+    /** 內容 / 實色空畫框 / 窗（透光）。 */
     kind: BravaisTileKind;
-    /** 全透明档里不画封面、只留标题的内容磁贴（底板在它上面挖洞）。 */
+    /** 全透明檔裡不畫封面、只留標題的內容磁貼（底板在它上面挖洞）。 */
     seeThrough: boolean;
     step: BravaisFlipStep | undefined;
     nowPlayingKey: string | null;
-    /** 在聚焦卡所在的块里：位置与尺寸带过渡。 */
+    /** 在聚焦卡所在的塊裡：位置與尺寸帶過渡。 */
     expanded: boolean;
     keyboardFocused: boolean;
-    /** 只有展开的那张才需要：「✓ 已在队列」。 */
+    /** 只有展開的那張才需要：「✓ 已在佇列」。 */
     queued: boolean;
-    /** B7：列表面板里悬停的那一项（墙上它的所有可见副本高亮，is-linked）。 */
+    /** B7：列表面板裡懸停的那一項（牆上它的所有可見副本高亮，is-linked）。 */
     linked?: boolean;
     pixelScale: number;
-    /** 换层转场降级成淡入淡出（bravaisMotion）。 */
+    /** 換層轉場降級成淡入淡出（bravaisMotion）。 */
     reducedMotion: boolean;
-    /** B11：整墙入场（来源是搜索 / 播放页）；没有时为 null。 */
+    /** B11：整牆入場（來源是搜尋 / 播放頁）；沒有時為 null。 */
     entrance?: BravaisEntrance | null;
     didDragRef: MutableRefObject<boolean>;
     handlers: BravaisTileHandlers;
 };
 
 const rotation = (degrees: number) => `perspective(1400px) rotateY(${degrees}deg)`;
-/** 整墙出场 / 入场（lift wave）里内容层离开时的样子：往上抬、缩小、淡出。 */
+/** 整牆出場 / 入場（lift wave）裡內容層離開時的樣子：往上抬、縮小、淡出。 */
 const LIFTED: Keyframe = { transform: `translate3d(0, -${WALL_WAVE_LIFT}px, 0) scale(0.88)`, opacity: 0 };
 const SETTLED: Keyframe = { transform: 'none', opacity: 1 };
-/** 降低动态效果的淡出 / 淡入（各占一半时长）。 */
+/** 降低動態效果的淡出 / 淡入（各佔一半時長）。 */
 const FADED: Keyframe = { opacity: 0 };
 const SHOWN: Keyframe = { opacity: 1 };
 const FADE_HALF_MS = BRAVAIS_REDUCED_FADE_MS / 2;
 
-/** 窗上按下鼠标：不让浏览器把焦点挪到这张窗上（拖动走 pointer 事件，不受影响）。 */
+/** 窗上按下滑鼠：不讓瀏覽器把焦點挪到這張窗上（拖動走 pointer 事件，不受影響）。 */
 const preventFocus = (event: MouseEvent<HTMLElement>) => event.preventDefault();
 
 const fallbackBackground = (id: string) => {
@@ -125,7 +125,7 @@ const arePropsEqual = (previous: BravaisTileProps, next: BravaisTileProps) => {
     return sameRect(previous.rect, next.rect);
 };
 
-/** 磁贴此刻画的「面」：内容、种类、透不透。翻牌转到 90° 时整个换掉。 */
+/** 磁貼此刻畫的「面」：內容、種類、透不透。翻牌轉到 90° 時整個換掉。 */
 type BravaisTileFace = { item: BravaisItem | null; kind: BravaisTileKind; seeThrough: boolean };
 
 const faceKeyOf = (face: BravaisTileFace) => bravaisFaceKey(face.item?.key ?? null, face.kind, face.seeThrough);
@@ -156,20 +156,20 @@ function BravaisTile({
     latestFaceRef.current = target;
     const outAnimationRef = useRef<Animation | null>(null);
     const inAnimationRef = useRef<Animation | null>(null);
-    /** 转出段放完、等新内容渲染出来再转进的方向；整墙入场时是落回前还要等多久（毫秒）。 */
+    /** 轉出段放完、等新內容渲染出來再轉進的方向；整牆入場時是落回前還要等多久（毫秒）。 */
     const pendingInRef = useRef<{ direction: number; waveGap: number | null; fade: boolean } | null>(null);
-    /** 整墙出场已经放完的那一次（token）：之后同一次里目标又变了，只换内容，不打断正在等着落回的入场。 */
+    /** 整牆出場已經放完的那一次（token）：之後同一次裡目標又變了，只換內容，不打斷正在等著落回的入場。 */
     const waveOutDoneRef = useRef<number | null>(null);
 
     const targetKey = faceKeyOf(target);
     const shownKey = faceKeyOf(shown);
     const transition = resolveTileTransition(shownKey, targetKey, step, reducedMotion);
-    // 同一项的数据更新就地刷新；翻牌途中（转到 90° 之前）仍画旧内容。
+    // 同一項的資料更新就地重新整理；翻牌途中（轉到 90° 之前）仍畫舊內容。
     const face = transition === 'flip' ? shown : target;
     const display = face.item;
 
-    // 整墙出场 / 入场的那一次只按 token 认（stage 在入场途中数据到达时只改它的 `to`，见 useBravaisDisplay）：
-    // 目标换了不重启动画，出场放完时取的是最新的内容。普通翻牌仍按「这一步 + 目标」认。
+    // 整牆出場 / 入場的那一次只按 token 認（stage 在入場途中資料到達時只改它的 `to`，見 useBravaisDisplay）：
+    // 目標換了不重啟動畫，出場放完時取的是最新的內容。普通翻牌仍按「這一步 + 目標」認。
     const animationKey = step?.wave ? `wave:${step.token}` : `${step?.token ?? ''}|${step?.delay ?? ''}|${targetKey}`;
     useLayoutEffect(() => {
         if (transition === 'none') return;
@@ -178,14 +178,14 @@ function BravaisTile({
             setShown(latestFaceRef.current);
             return;
         }
-        // 这一次整墙出场已经放完、正等着落回：只换内容（入场动画照常进行，看不见的那一段里换掉）。
+        // 這一次整牆出場已經放完、正等著落回：只換內容（入場動畫照常進行，看不見的那一段裡換掉）。
         if (step.wave && waveOutDoneRef.current === step.token) {
             setShown(latestFaceRef.current);
             return;
         }
         inAnimationRef.current?.cancel();
         inAnimationRef.current = null;
-        // 降低动态效果：不错开、不抬起，原地淡出（整墙波次同样）。
+        // 降低動態效果：不錯開、不抬起，原地淡出（整牆波次同樣）。
         const fade = transition === 'fade';
         const wave = fade ? undefined : step.wave;
         const out = fade
@@ -207,10 +207,10 @@ function BravaisTile({
             setShown(latestFaceRef.current);
         };
         return () => {
-            // 转出段放完后由转进段接手取消；还没放完（目标又变了、卸载）就地取消，内容回正。
+            // 轉出段放完後由轉進段接手取消；還沒放完（目標又變了、解除安裝）就地取消，內容回正。
             if (pendingInRef.current === null && waveOutDoneRef.current !== step.token) out.cancel();
         };
-    // animationKey 已经包含 step 与目标（整墙入场时故意不含目标）。
+    // animationKey 已經包含 step 與目標（整牆入場時故意不含目標）。
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [animationKey, transition]);
 
@@ -222,8 +222,8 @@ function BravaisTile({
         outAnimationRef.current = null;
         const face = faceRef.current;
         if (!face) return;
-        // 整墙入场：落回之前保持抬起、看不见（fill backwards 覆盖等待的那一段）。入场不随内容再换而取消
-        // （由下一次出场 / 翻牌或卸载取消）。
+        // 整牆入場：落回之前保持抬起、看不見（fill backwards 覆蓋等待的那一段）。入場不隨內容再換而取消
+        // （由下一次出場 / 翻牌或解除安裝取消）。
         inAnimationRef.current?.cancel();
         const back = pending.fade
             ? face.animate([FADED, SHOWN], { duration: FADE_HALF_MS, easing: 'ease-out' })
@@ -243,16 +243,16 @@ function BravaisTile({
             if (inAnimationRef.current === back) inAnimationRef.current = null;
         };
     }, [shownKey]);
-    // B11 整墙入场：只按 token 认（入场途中的数据更新沿用同一个 entrance，不重启）。已经在放的翻牌 / 波次让给它；
-    // 落回之前保持抬起（fill backwards），刚挂载的磁贴也一样落回。入场窗口过了才挂载的不动。
+    // B11 整牆入場：只按 token 認（入場途中的資料更新沿用同一個 entrance，不重啟）。已經在放的翻牌 / 波次讓給它；
+    // 落回之前保持抬起（fill backwards），剛掛載的磁貼也一樣落回。入場視窗過了才掛載的不動。
     const entranceToken = entrance?.token ?? null;
-    // 挂载时（第一次渲染）带着的入场：按它认「这次入场时刚挂载」。不按 effect 跑没跑过认——StrictMode 挂载后会卸载
-    // 再挂载一遍（清理会取消落回），重放时仍要认作挂载、重新排落回。
+    // 掛載時（第一次渲染）帶著的入場：按它認「這次入場時剛掛載」。不按 effect 跑沒跑過認——StrictMode 掛載後會解除安裝
+    // 再掛載一遍（清理會取消落回），重放時仍要認作掛載、重新排落回。
     const mountEntranceTokenRef = useRef(entranceToken);
     useLayoutEffect(() => {
         const face = faceRef.current;
         if (!entrance || !face) return;
-        // 只给这一刻挂载的磁贴（探索页原地重排：留在原地的不动，正在放的入场也不打断）。
+        // 只給這一刻掛載的磁貼（探索頁原地重排：留在原地的不動，正在放的入場也不打斷）。
         if (entrance.mountsOnly && entrance.token !== mountEntranceTokenRef.current) return;
         const now = performance.now();
         if (now >= entrance.until) return;
@@ -269,7 +269,7 @@ function BravaisTile({
         land.onfinish = () => {
             if (inAnimationRef.current === land) inAnimationRef.current = null;
         };
-    // 只在新的一次入场时跑（rect 取那一刻的）。
+    // 只在新的一次入場時跑（rect 取那一刻的）。
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [entranceToken]);
     useLayoutEffect(() => () => {
@@ -277,14 +277,14 @@ function BravaisTile({
         outAnimationRef.current?.cancel();
     }, []);
 
-    // 透着的磁贴不画封面（2026-10-09 起连封面底条也不画），不取图；聚焦卡与普通磁贴按自己的尺寸取图。
+    // 透著的磁貼不畫封面（2026-10-09 起連封面底條也不畫），不取圖；聚焦卡與普通磁貼按自己的尺寸取圖。
     const coverUrl = useWallPosterArtwork(
         face.seeThrough ? undefined : display?.coverUrl,
         Math.max(rect.width, rect.height) * pixelScale,
     );
     const isTrack = display?.kind === 'track';
     const isWindow = face.kind === 'window';
-    // 探索形状的 section 标题：只有字（序号、标题、这一段有几项哪几种），不能点、不进键盘走位（它不是条目）。
+    // 探索形狀的 section 標題：只有字（序號、標題、這一段有幾項哪幾種），不能點、不進鍵盤走位（它不是條目）。
     const isHeading = face.kind === 'heading';
     const cover = display ? (coverUrl ? `url("${coverUrl}")` : fallbackBackground(display.key)) : undefined;
     const isCurrent = Boolean(display && nowPlayingKey && display.key === nowPlayingKey);
@@ -292,20 +292,20 @@ function BravaisTile({
     const form = display ? resolveBravaisTileForm(display) : 'poster';
     const isStack = form === 'stack';
     const isPortrait = form === 'portrait';
-    // 全透明档不画封面：歌手不做双色调（也就不取色）。头像本身加载不出来（tone === false）时也不画人像层。
+    // 全透明檔不畫封面：歌手不做雙色調（也就不取色）。頭像本身載入不出來（tone === false）時也不畫人像層。
     const portraitWanted = isPortrait && !face.seeThrough;
     const tone = useBravaisArtistTone(display?.coverUrl, portraitWanted);
     const drawsPortrait = portraitWanted && tone !== false;
-    // 专辑墙（has-album-wall）：整面墙拼成的那一块，或从封面上切下来的碎片（bravaisAlbumWall）。聚焦卡画整张封面。
+    // 專輯牆（has-album-wall）：整面牆拼成的那一塊，或從封面上切下來的碎片（bravaisAlbumWall）。聚焦卡畫整張封面。
     const art = display && !face.seeThrough && !isExpanded ? display.coverArt : undefined;
     const artSpots = useBravaisCoverSpots(art?.mode === 'shard' ? art.url : undefined);
-    // 拼贴整块只有一张图，解码一次就够，保留原图；碎片每块一张不同的封面，和墙上一样封顶。
+    // 拼貼整塊只有一張圖，解碼一次就夠，保留原圖；碎片每塊一張不同的封面，和牆上一樣封頂。
     const artUrl = useWallPosterArtwork(
         art?.url,
         (art?.mode === 'mosaic' ? BRAVAIS_ALBUM_MOSAIC_PX : Math.max(rect.width, rect.height) * 2.75) * pixelScale,
         { keepOriginal: art?.mode === 'mosaic' },
     );
-    // 拼贴的大图到之前垫一张海报封面那档（已经在缓存里，放大后是糊的）：两层背景，大图解码完就盖住它。
+    // 拼貼的大圖到之前墊一張海報封面那檔（已經在快取裡，放大後是糊的）：兩層背景，大圖解碼完就蓋住它。
     const artStandIn = art?.mode === 'mosaic' ? getSizedCoverUrl(art.url, BRAVAIS_ALBUM_COVER_PX) : '';
     const artImage = artStandIn && artStandIn !== artUrl ? `url("${artUrl}"), url("${artStandIn}")` : `url("${artUrl}")`;
     const artPlacement = !art || !display
@@ -321,15 +321,15 @@ function BravaisTile({
             didDragRef.current = false;
             return;
         }
-        // 点专辑：记下这张封面此刻的样子，真打开了专辑，封面从这里飞到专辑海报上（bravaisCoverFlight）。
+        // 點專輯：記下這張封面此刻的樣子，真打開了專輯，封面從這裡飛到專輯海報上（bravaisCoverFlight）。
         if (display?.kind === 'album' && event.currentTarget.parentElement) {
             noteCoverFlightSource(event.currentTarget.parentElement, display.key, slotKey, display.coverUrl);
         }
         handlers.activate(slotKey);
     };
 
-    // 双击 = 两下单击（第一下已经展开了聚焦卡）之后再播放；双击在按钮上的归按钮自己。第一下点的必须就是这张、显示的
-    // 还是同一项：双击歌单 / 专辑卡时第一下已经推入新层、第一首翻进了这个 slot，那不算双击了这首歌。
+    // 雙擊 = 兩下單擊（第一下已經展開了聚焦卡）之後再播放；雙擊在按鈕上的歸按鈕自己。第一下點的必須就是這張、顯示的
+    // 還是同一項：雙擊歌單 / 專輯卡時第一下已經推入新層、第一首翻進了這個 slot，那不算雙擊了這首歌。
     const handleDoubleClick = (event: MouseEvent<HTMLElement>) => {
         if (event.target instanceof Element && event.target.closest('button')) return;
         if (isTrack && isWallDoubleClickOn(pressKey)) handlers.playFromWall(slotKey);
@@ -413,7 +413,7 @@ function BravaisTile({
                             </span>
                         )}
                         <span className="lattice-poster-shade" />
-                        {/* 实测反馈 1：熄灯层（wall.css；全透明档的窗与聚焦卡等豁免在 bravais.css）。 */}
+                        {/* 實測意見回饋 1：熄燈層（wall.css；全透明檔的窗與聚焦卡等豁免在 bravais.css）。 */}
                         <span className="lattice-poster-lights-out" />
                         {!face.seeThrough && <span className="lattice-poster-tint" />}
                         <BravaisTileBadge item={display} current={isCurrent} />

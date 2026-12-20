@@ -1,17 +1,17 @@
 import { ACTIONS, isRelativePath } from './contract.mjs';
 // packages/coven/src/adapter.mjs
-// 适配层接口：harness 和具体项目之间唯一的接缝。项目的东西（工作从哪来、怎么验证、哪些验收种类、角色提示里的项目规则、
-// 怎么准备 worktree）都由适配层给；harness 负责认领、契约和关口、阶段、开 PR 和合并、运行记录和审计。
-// 宿主仓库在配置里写 "adapter": "<模块路径>"，模块默认导出一个用 defineAdapter 包着的对象。字段见下面的 typedef 和 README。
+// 適配層介面：harness 和具體專案之間唯一的接縫。專案的東西（工作從哪來、怎麼驗證、哪些驗收種類、角色提示裡的專案規則、
+// 怎麼準備 worktree）都由適配層給；harness 負責認領、契約和關口、階段、開 PR 和合並、執行記錄和審計。
+// 宿主儲存庫在配置裡寫 "adapter": "<模組路徑>"，模組預設匯出一個用 defineAdapter 包著的物件。欄位見下面的 typedef 和 README。
 
 /**
- * 范围里的一个条目（由适配层的来源给出，harness 再补上 risk 和 reasons）。
+ * 範圍裡的一個條目（由適配層的來源給出，harness 再補上 risk 和 reasons）。
  * @typedef {{ key: string, kind: string, action: string, paths: string[], code?: string, riskPaths?: string[], note?: string, [extra: string]: unknown }} CovenItem
  *
- * 一项确定性验收跑完的结果。
+ * 一項確定性驗收跑完的結果。
  * @typedef {{ ok: boolean, summary: string, code?: string, data?: unknown }} CheckResult
  *
- * 跑一项确定性验收时拿到的东西。
+ * 跑一項確定性驗收時拿到的東西。
  * @typedef {{
  *   root: string, worktree: string, base: string, mergeBase: string, head: string,
  *   contract: any, criterion: any, changed: Array<{ status: string, path: string, oldPath?: string }>,
@@ -35,8 +35,8 @@ import { ACTIONS, isRelativePath } from './contract.mjs';
  */
 
 /**
- * 角色模板（roles/*.md）里 {{project.*}} 要的字段。example（planner 的输出例子）和 runApp（怎么真跑应用）可选。
- * 适配层加载时就用桩数据调一次 prompts 核对，不要等到运行中途 coven prompt 才报缺字段。
+ * 角色模板（roles/*.md）裡 {{project.*}} 要的欄位。example（planner 的輸出例子）和 runApp（怎麼真跑應用）可選。
+ * 適配層載入時就用樁資料調一次 prompts 核對，不要等到執行中途 coven prompt 才報缺欄位。
  */
 export const PROMPT_FIELDS = {
     planner: ['itemsIntro', 'reading', 'escalateWhen', 'scopeNote', 'criteria', 'extraRules'],
@@ -44,11 +44,11 @@ export const PROMPT_FIELDS = {
     evaluator: ['reviewChecks', 'severity'],
 };
 
-/** coven scope 自己用的选项，来源的选项不能和它们重名。 */
+/** coven scope 自己用的選項，來源的選項不能和它們重名。 */
 export const RESERVED_SCOPE_OPTIONS = ['name', 'from', 'show', 'help'];
 
 /**
- * 写适配层时包一层，编辑器能按接口补全；运行时原样返回。
+ * 寫適配層時包一層，編輯器能按介面補全；執行時原樣返回。
  * @param {CovenAdapter} adapter
  * @returns {CovenAdapter}
  */
@@ -56,7 +56,7 @@ export const defineAdapter = adapter => adapter;
 
 const isFunction = value => typeof value === 'function';
 
-/** 按验收种类找检查。只认适配层自己写的键：`constructor`、`toString` 这类原型上的名字不算。 */
+/** 按驗收種類找檢查。只認適配層自己寫的鍵：`constructor`、`toString` 這類原型上的名字不算。 */
 export const checkOf = (checks, kind) => (typeof kind === 'string' && Object.hasOwn(checks ?? {}, kind) ? checks[kind] : undefined);
 
 function promptProblems(adapter, config) {
@@ -82,8 +82,8 @@ function promptProblems(adapter, config) {
 }
 
 /**
- * 检查适配层的形状，补上可选字段的默认值。不合格直接报错，列出全部问题。
- * config 是宿主的配置：用桩数据调 prompts 核对字段时传给它，和真正调用时一样。
+ * 檢查適配層的形狀，補上可選欄位的預設值。不合格直接報錯，列出全部問題。
+ * config 是宿主的配置：用樁資料調 prompts 核對欄位時傳給它，和真正呼叫時一樣。
  * @param {any} adapter
  * @param {{ config?: any }} [options]
  * @returns {CovenAdapter & { ledger: { files: string[], growth: Function }, requiredKinds: Record<string, string[]>, worktree: { flags: string[], setup?: Function, inspect?: Function } }}
@@ -105,7 +105,7 @@ export function validateAdapter(adapter, { config = {} } = {}) {
     }
     if (adapter.itemKeyPattern !== undefined) {
         if (!(adapter.itemKeyPattern instanceof RegExp)) problems.push('itemKeyPattern 要是正则');
-        // g、y 标志会让 exec 记住上次的位置，同一条正则反复用时结果时对时错
+        // g、y 標誌會讓 exec 記住上次的位置，同一條正則反覆用時結果時對時錯
         else if (/[gy]/.test(adapter.itemKeyPattern.flags)) problems.push('itemKeyPattern 不能带 g 或 y 标志');
     }
     if (!isFunction(adapter.baseRisk)) problems.push('baseRisk 要是函数');
@@ -146,8 +146,8 @@ export function validateAdapter(adapter, { config = {} } = {}) {
     };
 }
 
-/** 维护者实测的验收种类（manual）：代理做不到（要管理员权限、真实账号、别的系统、实体设备……），Aeolian 开 PR 后交给维护者，不自动合并。 */
+/** 維護者實測的驗收種類（manual）：代理做不到（要管理員許可權、真實賬號、別的系統、實體裝置……），Aeolian 開 PR 後交給維護者，不自動合併。 */
 export const manualKinds = adapter => Object.keys(adapter.checks).filter(kind => checkOf(adapter.checks, kind)?.manual === true);
 
-/** 确定性的验收种类（verify 自己跑出结果的）。 */
+/** 確定性的驗收種類（verify 自己跑出結果的）。 */
 export const deterministicKinds = adapter => Object.keys(adapter.checks).filter(kind => checkOf(adapter.checks, kind)?.deterministic);

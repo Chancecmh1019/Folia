@@ -3,9 +3,9 @@ import type { DailyStyleSelection } from '../../../types/onlineMusic';
 import { getStoredString, setStoredString } from '../../../stores/storagePrimitives';
 
 // src/library/core/collection/useDailyRecommendationModeStore.ts
-// 每日推荐上次看的是默认推荐还是风格推荐（#938）：记在本机，下次打开每日推荐直接是那一种（平台没有风格推荐时
-// 照常是默认推荐）。另记最近一次风格推荐的风格（不存盘）：每日推荐由资源加载，控制器从这里知道那份歌是哪些风格；
-// 每次取风格推荐都整个覆盖（答复没说风格就是 null），控制器换成功的也写回，所以不会留着上一个账号的。
+// 每日推薦上次看的是預設推薦還是風格推薦（#938）：記在本機，下次開啟每日推薦直接是那一種（平臺沒有風格推薦時
+// 照常是預設推薦）。另記最近一次風格推薦的風格（不存檔）：每日推薦由資源載入，控制器從這裡知道那份歌是哪些風格；
+// 每次取風格推薦都整個覆蓋（答覆沒說風格就是 null），控制器換成功的也寫回，所以不會留著上一個賬號的。
 
 const DAILY_RECOMMENDATION_MODE_STORAGE_KEY = 'folia.dailyRecommendations.mode';
 
@@ -21,7 +21,7 @@ const readStoredMode = (): DailyRecommendationMode => {
 
 type DailyRecommendationModeState = {
     mode: DailyRecommendationMode;
-    /** 最近一次风格推荐的风格；还没有、正在取或答复没说时为 null。 */
+    /** 最近一次風格推薦的風格；還沒有、正在取或答覆沒說時為 null。 */
     styleSelection: DailyStyleSelection | null;
     setMode: (mode: DailyRecommendationMode) => void;
     noteStyleSelection: (selection: DailyStyleSelection | null) => void;

@@ -5,10 +5,10 @@ import type { GlyphAnchor, HanabiTextures, OrnamentContext, OrnamentSpec } from 
 import { clamp01 } from './mgMath';
 
 // src/components/visualizer/hanabi/mg/ornamentKit.ts
-// 装饰件的公共底座：按 placement 算出「落点」（静态点或跟着某个字走）、取色、数量、入场 / 退场进度、精灵与图形的创建与回收。
-// 每种装饰件只写自己的形状与动态（ornamentShapes / ornamentParticles / ornamentLines）。
+// 裝飾件的公共底座：按 placement 算出「落點」（靜態點或跟著某個字走）、取色、數量、入場 / 退場進度、精靈與圖形的建立與回收。
+// 每種裝飾件只寫自己的形狀與動態（ornamentShapes / ornamentParticles / ornamentLines）。
 
-/** 装饰件的一个落点：中心、半宽半高、朝外的方向；glyph ≥ 0 时每帧跟着那个字走。 */
+/** 裝飾件的一個落點：中心、半寬半高、朝外的方向；glyph ≥ 0 時每幀跟著那個字走。 */
 export interface Site {
     x: number;
     y: number;
@@ -16,13 +16,13 @@ export interface Site {
     h: number;
     angle: number;
     glyph: number;
-    /** 这个落点的入场时刻（跟字的落点 = 字被唱到）。 */
+    /** 這個落點的入場時刻（跟字的落點 = 字被唱到）。 */
     start: number;
-    /** around：散布时避开字组本身。 */
+    /** around：散佈時避開字組本身。 */
     hollow: boolean;
 }
 
-/** 静止排好时的一个（非空白）字。 */
+/** 靜止排好時的一個（非空白）字。 */
 export interface GlyphInfo {
     index: number;
     char: string;
@@ -37,7 +37,7 @@ export interface GlyphInfo {
 export interface SitePos {
     x: number;
     y: number;
-    /** 跟着的字的可见度（静态点为 1）。 */
+    /** 跟著的字的可見度（靜態點為 1）。 */
     alpha: number;
     size: number;
 }
@@ -50,29 +50,29 @@ export interface Kit {
     pixi: OrnamentContext['pixi'];
     view: Container;
     rng: () => number;
-    /** 入场开始（enterAt + delay）与完全退场的时刻。 */
+    /** 入場開始（enterAt + delay）與完全退場的時刻。 */
     start: number;
     end: number;
-    /** 参考尺寸：静止时字号的中位数（已乘 spec.scale）。 */
+    /** 參考尺寸：靜止時字號的中位數（已乘 spec.scale）。 */
     size: number;
     glyphs: GlyphInfo[];
     vertical: boolean;
-    /** 字组包围盒的中心与半宽半高。 */
+    /** 字組包圍盒的中心與半寬半高。 */
     cx: number;
     cy: number;
     hw: number;
     hh: number;
-    /** base × 密度 × 数量倍率（至少 min，倍率为 0 时为 0）。 */
+    /** base × 密度 × 數量倍率（至少 min，倍率為 0 時為 0）。 */
     count: (base: number, min?: number) => number;
     color: (i: number) => number;
     sites: (mode: 'single' | 'scatter', maxGlyphSites: number) => Site[];
     anchors: (time: number) => readonly GlyphAnchor[];
     pos: (site: Site, anchors: readonly GlyphAnchor[], out: SitePos) => SitePos;
-    /** 退场进度 0..1（stagger 秒让不同件错开）。 */
+    /** 退場進度 0..1（stagger 秒讓不同件錯開）。 */
     exit: (time: number, stagger?: number) => number;
-    /** 散布点（相对落点中心的偏移）。 */
+    /** 散佈點（相對落點中心的偏移）。 */
     scatter: (site: Site) => [number, number];
-    /** 最近一个在 time 之前被唱到的字的时刻（没有则 −∞）。 */
+    /** 最近一個在 time 之前被唱到的字的時刻（沒有則 −∞）。 */
     lastSung: (time: number) => number;
     sprite: (texture: TextureName, parent?: Container) => Sprite;
     graphics: (parent?: Container, context?: GraphicsContext) => Graphics;
@@ -81,8 +81,8 @@ export interface Kit {
 
 export const createKit = (spec: OrnamentSpec, ctx: OrnamentContext): Kit => {
     const { pixi } = ctx;
-    // 一个装饰件一个渲染组：波浪线、锯齿线每帧 clear 再重画，粒子类的逐个显隐，Pixi 都会把所在渲染组的绘制指令
-    // 整组重排；单独成组后只重排这一件。
+    // 一個裝飾件一個渲染組：波浪線、鋸齒線每幀 clear 再重畫，粒子類的逐個顯隱，Pixi 都會把所在渲染組的繪製指令
+    // 整組重排；單獨成組後只重排這一件。
     const view = new pixi.Container({ isRenderGroup: true });
     const rng = createRng(`${ctx.seed}:ornament:${spec.kind}:${spec.placement}`);
     const start = ctx.enterAt + spec.delay;
@@ -93,7 +93,7 @@ export const createKit = (spec: OrnamentSpec, ctx: OrnamentContext): Kit => {
     const hw = Math.max(1, b.width / 2);
     const hh = Math.max(1, b.height / 2);
 
-    // 静止排好的字：先取入场时的 landedAt，再在全部落定之后（退场之前）取一次位置。
+    // 靜止排好的字：先取入場時的 landedAt，再在全部落定之後（退場之前）取一次位置。
     const initial = ctx.anchorsAt(ctx.enterAt);
     const landed = initial.reduce((max, anchor) => Math.max(max, anchor.landedAt), ctx.enterAt);
     const settle = Math.min(ctx.exitAt - 1e-3, landed + 0.05);
@@ -208,7 +208,7 @@ export const createKit = (spec: OrnamentSpec, ctx: OrnamentContext): Kit => {
 
     const scatter = (site: Site): [number, number] => {
         if (!site.hollow) return [(rng() * 2 - 1) * site.w, (rng() * 2 - 1) * site.h];
-        // 围绕：落在包围盒外的一圈里。
+        // 圍繞：落在包圍盒外的一圈裡。
         const ow = site.w + base * 1.3;
         const oh = site.h + base * 1.0;
         for (let tries = 0; tries < 12; tries += 1) {
@@ -254,6 +254,6 @@ export const createKit = (spec: OrnamentSpec, ctx: OrnamentContext): Kit => {
     };
 };
 
-/** 所有装饰件的更新函数：time → 画面。 */
+/** 所有裝飾件的更新函式：time → 畫面。 */
 export type OrnamentUpdate = (time: number) => void;
 export type OrnamentBuilder = (kit: Kit) => OrnamentUpdate;

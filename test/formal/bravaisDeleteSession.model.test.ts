@@ -13,15 +13,15 @@ import {
 import { explore, type FormalAction, type FormalModel } from './explorer';
 
 // test/formal/bravaisDeleteSession.model.test.ts
-// Bravais 集合页删除模式（src/library/suites/bravais/bravaisDeleteSession.ts）的有界穷举模型。系统照 useBravaisDeleteMode
-// 的接法搭：歌单里有三首（a、b、c）；进入、按 X、撤销、重做、退出（退出时草稿成为写入中的一批）；写入中的每一批可以成功
-// （先从歌单里删掉，再 settle，与 removeEntries 在返回前提交给资源的顺序一致）或失败（歌单不变，再 settle）。
-// 要保证的是：
-//   - 同一个 key 不会同时在草稿和写入中的批里，也不会在两批里（不会被写两次）；
-//   - 模式关着时草稿和重做栈都是空的；撤销栈与草稿没有交集；
-//   - 屏幕上（歌单减去藏起来的）的歌：退出那一刻不变，成功的写入回来时不变（不闪回来），失败的写入回来时那几首重新出现；
-//   - 按下 X 的歌在退出前都还能撤销回来（草稿没写进歌单）；
-//   - 放着不管：写入都回来以后，模式关着时什么都不藏。
+// Bravais 集合頁刪除模式（src/library/suites/bravais/bravaisDeleteSession.ts）的有界窮舉模型。系統照 useBravaisDeleteMode
+// 的接法搭：歌單裡有三首（a、b、c）；進入、按 X、撤銷、重做、退出（退出時草稿成為寫入中的一批）；寫入中的每一批可以成功
+// （先從歌單裡刪掉，再 settle，與 removeEntries 在返回前提交給資源的順序一致）或失敗（歌單不變，再 settle）。
+// 要保證的是：
+//   - 同一個 key 不會同時在草稿和寫入中的批裡，也不會在兩批裡（不會被寫兩次）；
+//   - 模式關著時草稿和重做棧都是空的；撤銷棧與草稿沒有交集；
+//   - 螢幕上（歌單減去藏起來的）的歌：退出那一刻不變，成功的寫入回來時不變（不閃回來），失敗的寫入回來時那幾首重新出現；
+//   - 按下 X 的歌在退出前都還能撤銷回來（草稿沒寫進歌單）；
+//   - 放著不管：寫入都回來以後，模式關著時什麼都不藏。
 
 const SONGS = ['a', 'b', 'c'] as const;
 
@@ -59,7 +59,7 @@ const model: FormalModel<System, Observed> = {
         if (!session.active) {
             actions.push({ label: 'enter', run: s => { s.session = enterDeleteSession(s.session, false); } });
         } else {
-            // 已经藏起来的也给 X（列表或墙上可能还留着旧的一帧）：再按一次不能再记一遍。
+            // 已經藏起來的也給 X（列表或牆上可能還留著舊的一幀）：再按一次不能再記一遍。
             for (const key of system.playlist) {
                 actions.push({ label: `x ${key}`, run: s => { s.session = removeInDeleteSession(s.session, key); } });
             }

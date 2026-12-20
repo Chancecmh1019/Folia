@@ -1,24 +1,24 @@
 // src/components/wall/queueDragGeometry.ts
-// 墙面工具队列浮岛（WallToolsQueueIsland）拖拽排序的纯几何：指针位置 → 落点下标、落点两侧的行该让开多少、
-// 指针贴近上下边缘时的自动滚动速度（以及「从边缘区里开始拖时，离开那一区之后才启用那一侧」的抑制）。
-// 不 import React，useQueueDragReorder 每一帧调它们，单测直接测。
-// 行高是固定的（虚拟列表的每一行一样高），所以「落点」就是被拖那一行的中线落在第几个槽里：
-// 其余行按 queueRowShift 让开之后，被拖的那首正好占住这个槽，它也就是 moveQueueSong 的 to（移动完成后的下标）。
+// 牆面工具佇列浮島（WallToolsQueueIsland）拖拽排序的純幾何：指標位置 → 落點下標、落點兩側的行該讓開多少、
+// 指標貼近上下邊緣時的自動滾動速度（以及「從邊緣區裡開始拖時，離開那一區之後才啟用那一側」的抑制）。
+// 不 import React，useQueueDragReorder 每一幀調它們，單測直接測。
+// 行高是固定的（虛擬列表的每一行一樣高），所以「落點」就是被拖那一行的中線落在第幾個槽裡：
+// 其餘行按 queueRowShift 讓開之後，被拖的那首正好佔住這個槽，它也就是 moveQueueSong 的 to（移動完成後的下標）。
 
-/** 浮岛里一行的高度（px）。 */
+/** 浮島裡一行的高度（px）。 */
 export const QUEUE_ISLAND_ROW_HEIGHT = 40;
-/** 指针在手柄上按下后要移动超过这么多才算开始拖（px），免得手抖把一次点击当成拖拽。 */
+/** 指標在手柄上按下後要移動超過這麼多才算開始拖（px），免得手抖把一次點選當成拖拽。 */
 export const QUEUE_DRAG_THRESHOLD_PX = 4;
-/** 指针离列表上下边缘这么近时开始自动滚动（px）。 */
+/** 指標離列表上下邊緣這麼近時開始自動滾動（px）。 */
 export const QUEUE_AUTOSCROLL_EDGE_PX = 32;
-/** 自动滚动最快每帧这么多（px），贴到边缘或越出边缘时达到。 */
+/** 自動滾動最快每幀這麼多（px），貼到邊緣或越出邊緣時達到。 */
 export const QUEUE_AUTOSCROLL_MAX_SPEED = 14;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /**
- * 落点下标：被拖那一行的中线在列表内容坐标里的位置（clientY − 列表顶 + scrollTop − 抓取点偏移 + 半行高）
- * 落在第几个槽。夹在 [0, rowCount − 1]；没有行时返回 0。
+ * 落點下標：被拖那一行的中線在列表內容座標裡的位置（clientY − 列表頂 + scrollTop − 抓取點偏移 + 半行高）
+ * 落在第幾個槽。夾在 [0, rowCount − 1]；沒有行時返回 0。
  */
 export const resolveDropIndex = ({
     centerY,
@@ -34,9 +34,9 @@ export const resolveDropIndex = ({
 };
 
 /**
- * 拖拽中第 index 行该让开多少（px）：被拖的那首从 from 去 to，中间的行朝 from 的方向挪一行。
- * 往下拖（from < to）时 (from, to] 上移一行；往上拖时 [to, from) 下移一行；其余与被拖的那行本身不动。
- * 行组件按 rowProps 里的 from / to 自己算，所以拖拽中途才挂载的行（自动滚动带进视口的）也对得上。
+ * 拖拽中第 index 行該讓開多少（px）：被拖的那首從 from 去 to，中間的行朝 from 的方向挪一行。
+ * 往下拖（from < to）時 (from, to] 上移一行；往上拖時 [to, from) 下移一行；其餘與被拖的那行本身不動。
+ * 行元件按 rowProps 裡的 from / to 自己算，所以拖拽中途才掛載的行（自動滾動帶進視口的）也對得上。
  */
 export const queueRowShift = (index: number, from: number, to: number, rowHeight = QUEUE_ISLAND_ROW_HEIGHT): number => {
     if (index === from || from === to) return 0;
@@ -45,13 +45,13 @@ export const queueRowShift = (index: number, from: number, to: number, rowHeight
     return 0;
 };
 
-/** 列表上下边缘感应区的宽度：缺省 edge，列表放不下 edge 两倍高时按一半高收窄，免得上下两区重叠。 */
+/** 列表上下邊緣感應區的寬度：預設 edge，列表放不下 edge 兩倍高時按一半高收窄，免得上下兩區重疊。 */
 const autoScrollZone = (top: number, bottom: number, edge: number) => Math.min(edge, Math.max(0, (bottom - top) / 2));
 
-/** 自动滚动的一侧：上边缘区或下边缘区。 */
+/** 自動滾動的一側：上邊緣區或下邊緣區。 */
 export type QueueAutoScrollEdge = 'top' | 'bottom';
 
-/** 指针此刻落在哪一侧的边缘感应区里（越出列表也算那一侧），都不在时 null。 */
+/** 指標此刻落在哪一側的邊緣感應區裡（越出列表也算那一側），都不在時 null。 */
 export const autoScrollEdgeAt = ({
     pointerY,
     top,
@@ -71,8 +71,8 @@ export const autoScrollEdgeAt = ({
 };
 
 /**
- * 自动滚动速度（px / 帧，负数往上）：指针进入上 / 下边缘 edge 以内时按深入程度线性加速，贴边或越出时最快。
- * 列表放不下 edge 两倍高时边缘区按一半高收窄，免得上下两区重叠。
+ * 自動滾動速度（px / 幀，負數往上）：指標進入上 / 下邊緣 edge 以內時按深入程度線性加速，貼邊或越出時最快。
+ * 列表放不下 edge 兩倍高時邊緣區按一半高收窄，免得上下兩區重疊。
  */
 export const autoScrollVelocity = ({
     pointerY,
@@ -101,9 +101,9 @@ export const autoScrollVelocity = ({
 };
 
 /**
- * 带「起点抑制」的自动滚动：拖拽是在某一侧的边缘感应区里开始的（按住最上 / 最下一行的手柄），那一侧先不滚——
- * 否则刚越过拖拽阈值列表就自己滚走；指针离开那一区之后抑制解除，再回到那一侧边缘才照常滚。另一侧不受影响。
- * suppressedEdge 是此刻被抑制的一侧（开始时取 autoScrollEdgeAt(起点)），返回这一帧的速度与更新后的抑制侧。
+ * 帶「起點抑制」的自動滾動：拖拽是在某一側的邊緣感應區裡開始的（按住最上 / 最下一行的手柄），那一側先不滾——
+ * 否則剛越過拖拽閾值列表就自己滾走；指標離開那一區之後抑制解除，再回到那一側邊緣才照常滾。另一側不受影響。
+ * suppressedEdge 是此刻被抑制的一側（開始時取 autoScrollEdgeAt(起點)），返回這一幀的速度與更新後的抑制側。
  */
 export const resolveAutoScroll = ({
     pointerY,

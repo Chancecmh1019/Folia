@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readUiZoomStep, resolveUiZoomFactor, stepUiZoom } from '@/utils/uiZoom';
 
 // test/unit/utils/uiZoom.test.ts
-// 界面缩放（#1264）的挡位：读存着的值、开关合成倍数、一挡一挡走时 100% 就是关掉开关。
+// 介面縮放（#1264）的擋位：讀存著的值、開關合成倍數、一擋一擋走時 100% 就是關掉開關。
 
 describe('uiZoom', () => {
     it('reads only the fixed steps', () => {

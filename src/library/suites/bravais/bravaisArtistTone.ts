@@ -4,20 +4,20 @@ import { getSizedCoverUrl } from '../../../utils/coverUrl';
 import { rgbToHsl, type Rgb } from '../../../utils/themeColorMath';
 
 // src/library/suites/bravais/bravaisArtistTone.ts
-// 歌手双色调人像的亮端「取自头像」（设计稿 §7.7）：头像的平均色 → 同色相、提饱和提亮度的一色 hsl(h 62% 66%)。
-// - 取色复用 utils/colorExtractor 的 loadImagePixels（匿名跨源请求、缩到 50×50 读像素）；读不到（加载失败、没有 CORS
-//   头、画布被污染）或头像几乎没有色相（黑白照）时结果是 null，磁贴回退到主题强调色（CSS 里的默认值）。
-// - 结果按头像 URL 缓存在模块里（含失败），同一个头像在墙上出现多少次、翻牌多少次都只取一次；同时最多取 3 张，
-//   其余排队。墙的首帧不等它：没有结果时先画回退色，结果到了磁贴只换一个 CSS 变量，由 CSS 过渡过去。
+// 歌手雙色調人像的亮端「取自頭像」（設計稿 §7.7）：頭像的平均色 → 同色相、提飽和提亮度的一色 hsl(h 62% 66%)。
+// - 取色複用 utils/colorExtractor 的 loadImagePixels（匿名跨源請求、縮到 50×50 讀畫素）；讀不到（載入失敗、沒有 CORS
+//   頭、畫布被汙染）或頭像幾乎沒有色相（黑白照）時結果是 null，磁貼回退到主題強調色（CSS 裡的預設值）。
+// - 結果按頭像 URL 快取在模組裡（含失敗），同一個頭像在牆上出現多少次、翻牌多少次都只取一次；同時最多取 3 張，
+//   其餘排隊。牆的首幀不等它：沒有結果時先畫回退色，結果到了磁貼只換一個 CSS 變數，由 CSS 過渡過去。
 
-/** 取色用的头像尺寸（与墙上最小的封面档同一档，多半已经在缓存里）。 */
+/** 取色用的頭像尺寸（與牆上最小的封面檔同一檔，多半已經在快取裡）。 */
 const SAMPLE_COVER_PX = 256;
 const MAX_ACTIVE = 3;
 const MAX_ENTRIES = 800;
-/** 平均色的色度（max − min，0–1）低于它就当没有色相：黑白照取不出「同色相」，回退强调色。 */
+/** 平均色的色度（max − min，0–1）低於它就當沒有色相：黑白照取不出「同色相」，回退強調色。 */
 const MIN_CHROMA = 0.04;
 
-/** 像素的平均色（跳过半透明的像素）；没有可用像素时为 null。 */
+/** 畫素的平均色（跳過半透明的畫素）；沒有可用畫素時為 null。 */
 export const averagePixelColor = (pixels: Uint8ClampedArray): Rgb | null => {
     let r = 0;
     let g = 0;
@@ -33,7 +33,7 @@ export const averagePixelColor = (pixels: Uint8ClampedArray): Rgb | null => {
     return count ? { r: r / count, g: g / count, b: b / count } : null;
 };
 
-/** 平均色 → 双色调的亮端：同色相、饱和 62%、亮度 66%；几乎没有色相时为 null（回退强调色）。 */
+/** 平均色 → 雙色調的亮端：同色相、飽和 62%、亮度 66%；幾乎沒有色相時為 null（回退強調色）。 */
 export const resolveArtistToneLight = (average: Rgb): string | null => {
     const chroma = (Math.max(average.r, average.g, average.b) - Math.min(average.r, average.g, average.b)) / 255;
     if (!(chroma >= MIN_CHROMA)) return null;
@@ -41,12 +41,12 @@ export const resolveArtistToneLight = (average: Rgb): string | null => {
 };
 
 /**
- * 取色结果：颜色 = 取到了；null = 取不到（没有 CORS 头、黑白照……），回退强调色；false = 头像本身加载不出来（坏地址），
- * 磁贴不画人像层（与任何加载不出来的封面一样露出空卡底色）。
+ * 取色結果：顏色 = 取到了；null = 取不到（沒有 CORS 頭、黑白照……），回退強調色；false = 頭像本身載入不出來（壞地址），
+ * 磁貼不畫人像層（與任何載入不出來的封面一樣露出空卡底色）。
  */
 export type BravaisArtistTone = string | null | false;
 
-/** url → 取色结果。没有条目 = 还没取。 */
+/** url → 取色結果。沒有條目 = 還沒取。 */
 const tones = new Map<string, BravaisArtistTone>();
 const listeners = new Map<string, Set<() => void>>();
 const queued: string[] = [];
@@ -64,7 +64,7 @@ const settle = (url: string, tone: BravaisArtistTone) => {
     listeners.get(url)?.forEach(listener => listener());
 };
 
-/** 不带 CORS 再加载一次：分清「图片本身坏了」与「只是读不了像素」（多半命中海报已经加载过的那份缓存）。 */
+/** 不帶 CORS 再載入一次：分清「圖片本身壞了」與「只是讀不了畫素」（多半命中海報已經載入過的那份快取）。 */
 const imageLoads = (url: string): Promise<boolean> => new Promise((resolve) => {
     const image = new Image();
     image.onload = () => resolve(true);
@@ -72,7 +72,7 @@ const imageLoads = (url: string): Promise<boolean> => new Promise((resolve) => {
     image.src = url;
 });
 
-/** 取一张头像的亮端（不经缓存；队列用）。 */
+/** 取一張頭像的亮端（不經快取；佇列用）。 */
 export const sampleArtistTone = async (url: string): Promise<BravaisArtistTone> => {
     const sampleUrl = getSizedCoverUrl(url, SAMPLE_COVER_PX) || url;
     const pixels = await loadImagePixels(sampleUrl, { silent: true });
@@ -96,10 +96,10 @@ const pump = () => {
     }
 };
 
-/** 此刻缓存里的结果；undefined = 还没取 / 在取。 */
+/** 此刻快取裡的結果；undefined = 還沒取 / 在取。 */
 export const peekArtistTone = (url: string): BravaisArtistTone | undefined => tones.get(url);
 
-/** 排队取色（已缓存或正在取的不重复取）。 */
+/** 排隊取色（已快取或正在取的不重複取）。 */
 export const requestArtistTone = (url: string) => {
     if (!url || tones.has(url) || pending.has(url)) return;
     pending.add(url);
@@ -120,8 +120,8 @@ const subscribeTone = (url: string, listener: () => void) => {
 const NO_SUBSCRIPTION = () => () => { };
 
 /**
- * 一张歌手磁贴的取色结果：没有头像 → null（回退，人像层画在程序生成的渐变上）；还没取到 → undefined（先画回退色）；
- * 取到 → 颜色；头像加载不出来 → false。enabled 为假（不是歌手、全透明档不画人像）时什么都不做。
+ * 一張歌手磁貼的取色結果：沒有頭像 → null（回退，人像層畫在程式生成的漸變上）；還沒取到 → undefined（先畫回退色）；
+ * 取到 → 顏色；頭像載入不出來 → false。enabled 為假（不是歌手、全透明檔不畫人像）時什麼都不做。
  */
 export const useBravaisArtistTone = (coverUrl: string | undefined, enabled: boolean): BravaisArtistTone | undefined => {
     const url = enabled ? coverUrl ?? '' : '';

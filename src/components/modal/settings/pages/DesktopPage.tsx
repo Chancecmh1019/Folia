@@ -9,7 +9,7 @@ import { WallpaperDisplayRow } from './desktop/WallpaperDisplayRow';
 import { hasWallpaperDisplayChoice } from './desktop/wallpaperDisplays';
 
 // src/components/modal/settings/pages/DesktopPage.tsx
-// The 桌面 page (desktop app only): the main window's page zoom (界面缩放, #1264), what it does with
+// The 桌面 page (desktop app only): the main window's page zoom (介面縮放, #1264), what it does with
 // the tray, the taskbar and its fullscreen button, and the wallpaper mode. The Remote Control window has a page of its own (RemotePage).
 
 const WINDOW: SettingsGroupDef = { id: 'desktopTrayBehavior', titleKey: 'options.desktopTrayBehavior', electronOnly: true };

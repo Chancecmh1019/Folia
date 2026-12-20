@@ -5,11 +5,11 @@ import { HOME_IMPORTED_LOCAL_SONG } from './homeLocalFixtures';
 import type { HookedLocalMusicServiceFunction } from './serviceStubModule';
 
 // dev/probes/homeBehavior/serviceStubs.ts
-// 本地曲库服务的钩子（浏览器侧）。转接模块（serviceStubModule.ts，由用例经 page.route 装上）把被接管函数的
-// 每次调用交给这里：先记一笔 `service` 账（函数名 + 参数），再决定走替身还是放行到真实现。
-// - 替身：需要目录句柄 / 文件选择器的导入、重扫、恢复忽略目录。导入替身往曲库写一首新歌，让「导入后刷新」
-//   有可见的结果；全部重扫替身把现有曲目当作重扫结果返回（非空，首页因此会刷新）。
-// - 放行：删除文件夹、按 id 删歌、移除导入根——它们只动 IndexedDB，沙盒里跑真实现，结果能从曲库读回来。
+// 本地曲庫服務的鉤子（瀏覽器側）。轉接模組（serviceStubModule.ts，由用例經 page.route 裝上）把被接管函式的
+// 每次呼叫交給這裡：先記一筆 `service` 賬（函式名 + 引數），再決定走替身還是放行到真實現。
+// - 替身：需要目錄控制程式碼 / 檔案選擇器的匯入、重掃、恢復忽略目錄。匯入替身往曲庫寫一首新歌，讓「匯入後重新整理」
+//   有可見的結果；全部重掃替身把現有曲目當作重掃結果返回（非空，首頁因此會重新整理）。
+// - 放行：刪除資料夾、按 id 刪歌、移除匯入根——它們只動 IndexedDB，沙盒裡跑真實現，結果能從曲庫讀回來。
 
 type ServiceHook = (module: string, name: string, args: unknown[], callReal: () => unknown) => unknown;
 
@@ -29,7 +29,7 @@ const FAKES: Partial<Record<HookedLocalMusicServiceFunction, (...args: unknown[]
     clearFolderIgnore: async () => undefined,
 };
 
-// 参数只留可序列化的部分（路径、id 列表），记进账里给用例断言。
+// 引數只留可序列化的部分（路徑、id 列表），記進賬裡給用例斷言。
 const serializable = (value: unknown): unknown => {
     if (value === undefined || value === null) return null;
     if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') return value;
@@ -37,7 +37,7 @@ const serializable = (value: unknown): unknown => {
     return String(value);
 };
 
-/** 安装钩子，返回卸载函数。 */
+/** 安裝鉤子，返回解除安裝函式。 */
 export const installHomeServiceHook = (): (() => void) => {
     const hook: ServiceHook = (_module, name, args, callReal) => {
         recordProbeCall({ kind: 'service', ids: [], key: name, detail: args.map(serializable) });

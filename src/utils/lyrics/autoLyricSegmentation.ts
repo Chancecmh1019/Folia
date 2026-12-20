@@ -3,7 +3,7 @@ import { HAN_OR_KANA } from './hanKanaText';
 import { createStaffCreditMatcher, isColonShaped } from './staffCredits';
 
 // src/utils/lyrics/autoLyricSegmentation.ts
-// Which songs the 自动 AI 分词 setting segments, as a pure decision (issue #960). The hook that acts
+// Which songs the 自動 AI 分詞 setting segments, as a pure decision (issue #960). The hook that acts
 // on it (hooks/useAutoLyricSegmentation) owns the timing; this file only answers "would a run now
 // be wanted, and on which lines".
 
@@ -16,7 +16,7 @@ const isStaffLine = createStaffCreditMatcher();
 
 /**
  * Whether the sung lines are Chinese or Japanese. Credit lines are left out first: online lyrics
- * of an English song often open with "作词 : …" lines, which keep their Han characters whenever the
+ * of an English song often open with "作詞 : …" lines, which keep their Han characters whenever the
  * staff policy leaves them on screen, and must not make the song look like a Chinese one.
  */
 export const hasHanKanaLyrics = (lines: Line[]): boolean => {

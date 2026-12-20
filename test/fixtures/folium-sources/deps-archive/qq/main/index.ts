@@ -2,9 +2,9 @@ import path from 'node:path';
 import type { FoliumSourceMainApi } from '@folia/folium';
 import { answerError, freePort, runSteps, untilListening, withTimeout } from '../../shared/smoke';
 // test/fixtures/folium-sources/deps-archive/qq/main/index.ts
-// QQ 音乐依赖归档样例的 main 入口：照 sources/qq/main/qqApiStartup.cjs 的做法，在主进程里从 deps 归档 require 上游
-// （包在 require 时自己起 HTTP 服务，端口和状态文件经环境变量交给它，加载完还原），等它监听上，再发一次匿名搜索。
-// rpc `smoke` 交回报告。
+// QQ 音樂依賴歸檔樣例的 main 入口：照 sources/qq/main/qqApiStartup.cjs 的做法，在主程序裡從 deps 歸檔 require 上游
+// （包在 require 時自己起 HTTP 服務，埠和狀態檔案經環境變數交給它，載入完還原），等它監聽上，再發一次匿名搜尋。
+// rpc `smoke` 交回報告。
 
 const QQ = '@yakult-green-tea/qq-music-api';
 const KEYWORD = '晴天';
@@ -56,7 +56,7 @@ export default function activate(api: FoliumSourceMainApi): void {
         try {
             body = JSON.parse(text);
         } catch {
-            // 不是 JSON：原样放进摘要。
+            // 不是 JSON：原樣放進摘要。
         }
         if (!response.ok) throw answerError(`HTTP ${String(response.status)}`, body);
         const songs = findSongs(body);
@@ -66,7 +66,7 @@ export default function activate(api: FoliumSourceMainApi): void {
     api.rpc.handle('smoke', () => runSteps('qq', QQ, [['load', load], ['ready', ready], ['request', request]]));
 }
 
-/** 答复里第一串带 name / title 的歌（包的答复嵌了好几层，样例不依赖它的确切形状）。 */
+/** 答覆裡第一串帶 name / title 的歌（包的答覆嵌了好幾層，樣例不依賴它的確切形狀）。 */
 const findSongs = (body: unknown): string[] => {
     const seen = new Set<unknown>();
     const walk = (node: unknown): string[] => {

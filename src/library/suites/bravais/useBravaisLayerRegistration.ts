@@ -8,9 +8,9 @@ import {
 } from './bravaisStageStore';
 
 // src/library/suites/bravais/useBravaisLayerRegistration.ts
-// surface 把自己的层描述推进 stage store：挂载时拿一个 token，层描述变了就更新，卸载（或 present 变假：
-// AnimatePresence 里正在退场）时放掉自己的登记。层描述只在数据真的变了时才换身份（surface 里 useMemo），
-// 所以这里每次 effect 都写一次也不会让 stage 白渲染（applyLayerRegistration 对同一对象是 no-op）。
+// surface 把自己的層描述推進 stage store：掛載時拿一個 token，層描述變了就更新，解除安裝（或 present 變假：
+// AnimatePresence 里正在退場）時放掉自己的登記。層描述只在資料真的變了時才換身份（surface 裡 useMemo），
+// 所以這裡每次 effect 都寫一次也不會讓 stage 白渲染（applyLayerRegistration 對同一物件是 no-op）。
 
 export const useBravaisLayerRegistration = (slot: BravaisLayerSlot, layer: BravaisLayer, present = true) => {
     const [token] = useState(takeBravaisLayerToken);

@@ -1,6 +1,6 @@
 // src/library/core/collection/collectionPaging.ts
-// 分页追加的去重规则：后续页里已出现过的 key 丢弃，先到先得、保持顺序。
-// 原在 components/folia-grid/progressiveGrid.ts；补页循环要搬进 services，不能反向 import 组件目录。
+// 分頁追加的去重規則：後續頁裡已出現過的 key 丟棄，先到先得、保持順序。
+// 原在 components/folia-grid/progressiveGrid.ts；補頁迴圈要搬進 services，不能反向 import 元件目錄。
 
 export const appendUniqueByKey = <T>(
     current: readonly T[],

@@ -2,8 +2,8 @@ import type { FoliumClientApi } from '@folia/folium';
 import { createSource } from '../core';
 
 // sources/kugou/client/index.ts
-// 酷狗音源模组的 client 入口：core 的 createSource 拿 folium 拼出的 env，请求经 folium.rpc 交给 main 入口
-// （main/index.ts），名字、登录窗口、云盘和听歌排行的文字来自模组自己的语言表；在第一个 await 之前注册（方案 §5.4）。
+// 酷狗音源模組的 client 入口：core 的 createSource 拿 folium 拼出的 env，請求經 folium.rpc 交給 main 入口
+// （main/index.ts），名字、登入視窗、雲盤和聽歌排行的文字來自模組自己的語言表；在第一個 await 之前註冊（方案 §5.4）。
 
 /** client 入口。 */
 export default function activate(folium: FoliumClientApi): void {

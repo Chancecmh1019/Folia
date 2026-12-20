@@ -3,9 +3,9 @@ import { createVisualizerRng } from '../visualizerSeedHash';
 import type { MetaphorComposition } from './metaphorLayout';
 
 // src/components/visualizer/metaphor/metaphorProgram.ts
-// 隐喻的分镜表（纯函数）：整首歌编成一串首尾相接的 cue（一句歌词，或句与句之间的间奏），每个 cue 里是几个硬切的镜头。
-// 切点落在词开唱的时刻上；机位（全景、特写、跟字、大特写、倾斜、留白远景、拉远、冲镜）按歌的 seed 选，都正对画面，没有偏转和俯仰；
-// 同一首歌每次都一样。画面完全由播放时间决定，拖进度、暂停、导出都对。镜头具体的位置由 metaphorCamera.ts 按排版算。
+// 隱喻的分鏡表（純函式）：整首歌編成一串首尾相接的 cue（一句歌詞，或句與句之間的間奏），每個 cue 裡是幾個硬切的鏡頭。
+// 切點落在詞開唱的時刻上；機位（全景、特寫、跟字、大特寫、傾斜、留白遠景、拉遠、衝鏡）按歌的 seed 選，都正對畫面，沒有偏轉和俯仰；
+// 同一首歌每次都一樣。畫面完全由播放時間決定，拖進度、暫停、匯出都對。鏡頭具體的位置由 metaphorCamera.ts 按排版算。
 
 export type MetaphorShotKind = 'wide' | 'close' | 'follow' | 'macro' | 'dutch' | 'void' | 'pullback' | 'pushin';
 export type MetaphorTransition = 'cut' | 'flood' | 'smash';
@@ -14,35 +14,35 @@ export interface MetaphorShot {
     start: number;
     end: number;
     kind: MetaphorShotKind;
-    /** 弧度：绕视线的滚转。 */
+    /** 弧度：繞視線的滾轉。 */
     roll: number;
-    /** 目标在画面里偏离中心多少（画面高度的倍数）。 */
+    /** 目標在畫面裡偏離中心多少（畫面高度的倍數）。 */
     offsetX: number;
     offsetY: number;
-    /** 纸和墨对调。 */
+    /** 紙和墨對調。 */
     invert: boolean;
-    /** 这个镜头的网点角度（弧度）。 */
+    /** 這個鏡頭的網點角度（弧度）。 */
     screenAngle: number;
-    /** 0..1，这个镜头自己的随机数（颗粒、漂移的相位）。 */
+    /** 0..1，這個鏡頭自己的隨機數（顆粒、漂移的相位）。 */
     seed: number;
 }
 
 export interface MetaphorCue {
-    /** lines 里的第几句；间奏是 -1。 */
+    /** lines 裡的第幾句；間奏是 -1。 */
     lineIndex: number;
     start: number;
     end: number;
-    /** 这句开唱、唱完的时刻（间奏是 cue 的起止）。 */
+    /** 這句開唱、唱完的時刻（間奏是 cue 的起止）。 */
     singStart: number;
     singEnd: number;
     composition: MetaphorComposition;
     shots: MetaphorShot[];
-    /** 进这个 cue 的转场。 */
+    /** 進這個 cue 的轉場。 */
     transition: MetaphorTransition;
     chorus: boolean;
-    /** 间奏上的字（开头的曲名卡）；没有是空。 */
+    /** 間奏上的字（開頭的曲名卡）；沒有是空。 */
     text: string;
-    /** 镜头按这么长循环（没有尽头的间奏切到头以后剩下的那一个 cue）；0 是不循环。 */
+    /** 鏡頭按這麼長迴圈（沒有盡頭的間奏切到頭以後剩下的那一個 cue）；0 是不迴圈。 */
     loop: number;
 }
 
@@ -59,24 +59,24 @@ export interface MetaphorProgramOptions {
     intensity: Theme['animationIntensity'];
 }
 
-/** 歌词出现得比开唱早这么多：先是一层网点的影子。 */
+/** 歌詞出現得比開唱早這麼多：先是一層網點的影子。 */
 export const METAPHOR_PREROLL = 0.6;
-/** 唱完后这句还留多久（化开）；后面紧跟下一句时让给下一句。 */
+/** 唱完後這句還留多久（化開）；後面緊跟下一句時讓給下一句。 */
 export const METAPHOR_TAIL = 2;
-/** 句间空这么久才插一段间奏。 */
+/** 句間空這麼久才插一段間奏。 */
 const INTERLUDE_MIN = 2.4;
 const MIN_SHOT = 0.6;
 const MIN_CUE = 0.15;
 const LOOP_SECONDS = 48;
-/** 长的间奏（纯音乐整首都是）切成一段一段，每段是自己的一个 cue：换一版线稿、版面和对撞，不然同一张图要看到底。 */
+/** 長的間奏（純音樂整首都是）切成一段一段，每段是自己的一個 cue：換一版線稿、版面和對撞，不然同一張圖要看到底。 */
 const INTERLUDE_SEGMENT = 24;
-/** 比这还长的间奏才切。 */
+/** 比這還長的間奏才切。 */
 const INTERLUDE_SPLIT = 36;
-/** 没有尽头的间奏（纯音乐、最后一句以后）切到这么远，再往后是一个循环的 cue。 */
+/** 沒有盡頭的間奏（純音樂、最後一句以後）切到這麼遠，再往後是一個迴圈的 cue。 */
 const INTERLUDE_HORIZON = 720;
 
 const INTENSITY_PACE: Partial<Record<string, number>> = { calm: 0.75, normal: 1, chaotic: 1.3 };
-/** 两句开唱隔得比这还近（对唱、和声同时进）：只排先来的那句，后一句没有自己的画面。 */
+/** 兩句開唱隔得比這還近（對唱、和聲同時進）：只排先來的那句，後一句沒有自己的畫面。 */
 const SAME_ONSET = 0.3;
 const SCREEN_ANGLES = [0.26, 0.52, 0.79, 1.31];
 const CJK = /[぀-ヿ㐀-鿿가-힯ｦ-ﾟ]/u;
@@ -102,7 +102,7 @@ const INTERLUDE_SHOT: Weights<MetaphorShotKind> = { void: 3, macro: 2, pullback:
 const span = (rng: () => number, min: number, max: number) => min + rng() * (max - min);
 const sign = (rng: () => number) => (rng() < 0.5 ? -1 : 1);
 
-/** 一个镜头的角度和偏移：每种机位自己的范围。 */
+/** 一個鏡頭的角度和偏移：每種機位自己的範圍。 */
 const shotPose = (kind: MetaphorShotKind, rng: () => number): Pick<MetaphorShot, 'roll' | 'offsetX' | 'offsetY'> => {
     switch (kind) {
         case 'wide': return { roll: span(rng, -0.05, 0.05), offsetX: 0, offsetY: 0 };
@@ -120,7 +120,7 @@ interface ShotContext {
     rng: () => number;
     negative: boolean;
     chorus: boolean;
-    /** 上一个镜头是不是反相：不连着三个。 */
+    /** 上一個鏡頭是不是反相：不連著三個。 */
     inverted: number;
     lastKind: MetaphorShotKind | null;
     lastAngle: number;
@@ -129,7 +129,7 @@ interface ShotContext {
 const makeShot = (context: ShotContext, start: number, end: number, kind: MetaphorShotKind): MetaphorShot => {
     const { rng } = context;
     const chance = context.negative ? (context.chorus ? 0.34 : 0.2) : 0;
-    // 先取随机数再判断：开关反相、连着几个反相都不改后面取到的数，机位不跟着变
+    // 先取隨機數再判斷：開關反相、連著幾個反相都不改後面取到的數，機位不跟著變
     const roll = rng();
     const invert = context.inverted < 2 && roll < chance;
     context.inverted = invert ? context.inverted + 1 : 0;
@@ -140,7 +140,7 @@ const makeShot = (context: ShotContext, start: number, end: number, kind: Metaph
     return { start, end, kind, ...shotPose(kind, rng), invert, screenAngle: angle, seed: rng() };
 };
 
-/** 切点：先按节奏均分，再吸到最近的词开唱时刻上。 */
+/** 切點：先按節奏均分，再吸到最近的詞開唱時刻上。 */
 const planCuts = (start: number, end: number, count: number, onsets: number[]): number[] => {
     const cuts: number[] = [];
     const spacing = (end - start) / count;
@@ -164,7 +164,7 @@ const lineShots = (context: ShotContext, cue: Pick<MetaphorCue, 'start' | 'end' 
         const last = index === edges.length - 2;
         let weights: Weights<MetaphorShotKind> = index === 0 ? FIRST_SHOT : MIDDLE_SHOT;
         if (index === 0 && cue.transition === 'smash') return makeShot(context, start, end, 'pushin');
-        // 一句的最后一个镜头够长时多半拉远，把整句和周围的墨交代出来
+        // 一句的最後一個鏡頭夠長時多半拉遠，把整句和周圍的墨交代出來
         if (last && index > 0 && end - start >= 1.4) weights = { ...weights, pullback: 5 };
         if (context.chorus) weights = { ...weights, macro: (weights.macro ?? 0) + 1.5, dutch: (weights.dutch ?? 0) + 1 };
         return makeShot(context, start, end, pick(context.rng, weights, context.lastKind));
@@ -204,16 +204,16 @@ const pickTransition = (rng: () => number, enabled: boolean, intoChorus: boolean
         : pick<MetaphorTransition>(rng, { cut: 5.5, flood: 1.5, smash: 1.2 });
 };
 
-/** 按开唱时间排（同时的保持原来的先后），去掉和前一句（留下的那句）几乎同时开唱的、只有标点的。 */
+/** 按開唱時間排（同時的保持原來的先後），去掉和前一句（留下的那句）幾乎同時開唱的、只有標點的。 */
 const sungLines = (lines: readonly Line[]) => {
     const kept: Array<{ line: Line; lineIndex: number }> = [];
     lines
         .map((line, lineIndex) => ({ line, lineIndex }))
-        // 只有标点的句子（「......」这种间奏的占位）不算歌词：那一段归间奏
+        // 只有標點的句子（「......」這種間奏的佔位）不算歌詞：那一段歸間奏
         .filter(({ line }) => /[\p{L}\p{N}]/u.test(line.fullText) && Number.isFinite(line.startTime))
         .sort((a, b) => a.line.startTime - b.line.startTime || a.lineIndex - b.lineIndex)
         .forEach((entry) => {
-            // 和留下的上一句比：去掉的那句不算，不然一串挨得近的句子会一句接一句全被去掉
+            // 和留下的上一句比：去掉的那句不算，不然一串捱得近的句子會一句接一句全被去掉
             const previous = kept.at(-1);
             if (!previous || entry.line.startTime - previous.line.startTime >= SAME_ONSET) kept.push(entry);
         });
@@ -221,9 +221,9 @@ const sungLines = (lines: readonly Line[]) => {
 };
 
 /**
- * 整首编成分镜表。lines 为空（纯音乐、还没歌词）时整首是一段一段的间奏，曲名在第一段上。
- * 构图、转场、间奏的切点、镜头各用自己的一串随机数：改切换快慢、开关反相或转场时，只有那一样跟着变，
- * 各句的构图（屏上正在唱的那句的排法）不动。
+ * 整首編成分鏡表。lines 為空（純音樂、還沒歌詞）時整首是一段一段的間奏，曲名在第一段上。
+ * 構圖、轉場、間奏的切點、鏡頭各用自己的一串隨機數：改切換快慢、開關反相或轉場時，只有那一樣跟著變，
+ * 各句的構圖（屏上正在唱的那句的排法）不動。
  */
 export const compileMetaphorProgram = (lines: readonly Line[], options: MetaphorProgramOptions): MetaphorProgram => {
     const rng = createVisualizerRng(`metaphor:${options.seed}`);
@@ -245,8 +245,8 @@ export const compileMetaphorProgram = (lines: readonly Line[], options: Metaphor
             chorus: false, text, loop,
         });
     };
-    // 一段间奏：长的切成差不多 INTERLUDE_SEGMENT 秒的几段（切点前后挪几秒，不那么齐），曲名只在第一段上。
-    // 没有尽头的切到 INTERLUDE_HORIZON 为止，后面接一个循环的 cue。
+    // 一段間奏：長的切成差不多 INTERLUDE_SEGMENT 秒的幾段（切點前後挪幾秒，不那麼齊），曲名只在第一段上。
+    // 沒有盡頭的切到 INTERLUDE_HORIZON 為止，後面接一個迴圈的 cue。
     const pushInterlude = (start: number, end: number, text: string) => {
         const endless = !Number.isFinite(end);
         const stop = endless ? start + INTERLUDE_HORIZON : end;
@@ -261,7 +261,7 @@ export const compileMetaphorProgram = (lines: readonly Line[], options: Metaphor
         if (endless) pushInterludeCue(stop, Number.POSITIVE_INFINITY, '', LOOP_SECONDS);
     };
 
-    // 去掉和前一句几乎同时开唱的：不然先来的那句会被后一句挤得一帧都不剩
+    // 去掉和前一句幾乎同時開唱的：不然先來的那句會被後一句擠得一幀都不剩
     const sung = sungLines(lines);
     if (sung.length === 0) {
         pushInterlude(0, Number.POSITIVE_INFINITY, title);
@@ -281,7 +281,7 @@ export const compileMetaphorProgram = (lines: readonly Line[], options: Metaphor
         const singEnd = Number.isFinite(line.endTime) ? Math.max(line.endTime, line.startTime + 0.2) : line.startTime + 0.2;
         const hold = singEnd + METAPHOR_TAIL;
         const nextBegin = next ? next.startTime - METAPHOR_PREROLL : Number.POSITIVE_INFINITY;
-        // 下一句离得近就一直留到它来；离得远（或者这是最后一句），留一小会儿就让给间奏
+        // 下一句離得近就一直留到它來；離得遠（或者這是最後一句），留一小會兒就讓給間奏
         const end = nextBegin - hold >= INTERLUDE_MIN ? hold : Math.max(nextBegin, start);
         if (end - start < MIN_CUE) return;
         const chorus = Boolean(line.isChorus);
@@ -299,7 +299,7 @@ export const compileMetaphorProgram = (lines: readonly Line[], options: Metaphor
     return { cues };
 };
 
-/** time 落在哪个 cue 上（二分）；第一个 cue 之前算第一个。 */
+/** time 落在哪個 cue 上（二分）；第一個 cue 之前算第一個。 */
 export const findMetaphorCue = (program: MetaphorProgram, time: number): number => {
     const { cues } = program;
     let low = 0;
@@ -312,12 +312,12 @@ export const findMetaphorCue = (program: MetaphorProgram, time: number): number 
     return low;
 };
 
-/** cue 里的时间：循环的 cue 折回它的循环长度里。 */
+/** cue 裡的時間：迴圈的 cue 折回它的迴圈長度裡。 */
 export const resolveMetaphorCueTime = (cue: MetaphorCue, time: number) => (
     cue.loop > 0 ? cue.start + ((((time - cue.start) % cue.loop) + cue.loop) % cue.loop) : time
 );
 
-/** cueTime 落在 cue 的哪个镜头上。 */
+/** cueTime 落在 cue 的哪個鏡頭上。 */
 export const findMetaphorShot = (cue: MetaphorCue, cueTime: number): MetaphorShot => {
     const { shots } = cue;
     for (let index = shots.length - 1; index > 0; index -= 1) {

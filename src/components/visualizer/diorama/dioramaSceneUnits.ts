@@ -15,11 +15,11 @@ import {
 } from './dioramaSceneConstants';
 
 // src/components/visualizer/diorama/dioramaSceneUnits.ts
-// 逐单元跟唱的纯函数（渐变能量、填色、状态重置、文字生命周期、取景缩放）与行朝向四元数。
+// 逐單元跟唱的純函式（漸變能量、填色、狀態重置、文字生命週期、取景縮放）與行朝向四元數。
 
 /**
- * 渐变跟唱 energy for ONE unit at ONE instant: 0 before it is sung, easing to 1 across its own span,
- * holding, then decaying one-way to 0 - 出现 / 保持 / 衰减 / 回到底色.
+ * 漸變跟唱 energy for ONE unit at ONE instant: 0 before it is sung, easing to 1 across its own span,
+ * holding, then decaying one-way to 0 - 出現 / 保持 / 衰減 / 回到底色.
  *
  * Reads ONLY this unit's own start/end time. It deliberately knows nothing about the line's progress:
  * the previous version summed a `0.25 * lineProgress` term into every sung unit, so each finished word
@@ -50,7 +50,7 @@ export const resolveGradientEnergy = (
 /**
  * The fill colour of ONE lyric unit: its resting colour, dyed toward `target` by its OWN sung progress.
  *
- * Every unit rests at `primary` - keyword or not. `target` is the ONLY thing 关键字着色 changes, and that
+ * Every unit rests at `primary` - keyword or not. `target` is the ONLY thing 關鍵字著色 changes, and that
  * is precisely what keeps an AI keyword hidden until the singing reaches it: at progress 0 this returns
  * exactly `primary`, so no target colour can leak ahead of the read-head, whatever colour it is. An AI
  * keyword marks what colour a word BECOMES when sung, never what colour it starts as.

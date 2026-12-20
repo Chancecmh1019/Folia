@@ -55,14 +55,14 @@ const clampScrollSteps = (steps: number) => {
  * Advance of song lines triggers a springy mechanical escapement ratchet step and subtle balance wheel motion.
  */
 /**
- * 轮心视角下非焦点句的不透明度倍数：立起来以后离焦点句越近越容易和它叠在一起，所以越近越淡。
- * 紧挨着的前后句最淡（0.18），往外每一句加一档，到第 4 句回到原来的不透明度。
+ * 輪心視角下非焦點句的不透明度倍數：立起來以後離焦點句越近越容易和它疊在一起，所以越近越淡。
+ * 緊挨著的前後句最淡（0.18），往外每一句加一檔，到第 4 句回到原來的不透明度。
  */
 const PENDOLO_STAND_SIDE_LINE_ALPHA_MIN = 0.18;
 const PENDOLO_STAND_SIDE_LINE_FULL_DISTANCE = 4;
 const resolvePendoloStandSideLineAlpha = (distance: number) => Math.min(
     1,
-    // 间奏时没有焦点句，最近的两句离刻度针只有半档：按紧挨着的一句算，不再往下压
+    // 間奏時沒有焦點句，最近的兩句離刻度針只有半檔：按緊挨著的一句算，不再往下壓
     PENDOLO_STAND_SIDE_LINE_ALPHA_MIN
         + ((1 - PENDOLO_STAND_SIDE_LINE_ALPHA_MIN) * (Math.max(1, distance) - 1)) / (PENDOLO_STAND_SIDE_LINE_FULL_DISTANCE - 1),
 );
@@ -90,7 +90,7 @@ const VisualizerPendolo: React.FC<VisualizerSharedProps> = (props) => {
         isPreviewMode = false,
     } = props;
 
-    // 分辨率与抗锯齿（#929）：齿轮画布原来按 devicePixelRatio、WebGL 开 MSAA；预览的小图保持原样
+    // 解析度與抗鋸齒（#929）：齒輪畫布原來按 devicePixelRatio、WebGL 開 MSAA；預覽的小圖保持原樣
     const renderQuality = useLyricRenderQuality(pendoloTuning.render);
     const clockworkRenderScale = isPreviewMode ? 1 : renderQuality.scale;
     const clockworkAntialias = isPreviewMode ? true : resolveLyricAntialias(renderQuality.antialias, true);
@@ -367,7 +367,7 @@ const VisualizerPendolo: React.FC<VisualizerSharedProps> = (props) => {
     const fontFamily = useMemo(() => resolveThemeFontStack(theme), [theme]);
     const fontWeight = useMemo(() => resolveThemeFontWeight(theme, 400), [theme]);
 
-    // 歌词左右镜像（#1124）：表盘在右、弧线朝左；关着时 sideSign 是 1，一切和原来一样
+    // 歌詞左右映象（#1124）：錶盤在右、弧線朝左；關著時 sideSign 是 1，一切和原來一樣
     const mirrored = pendoloTuning.mirrorLayout === true;
     const sideSign = mirrored ? -1 : 1;
     const centerX = resolvePendoloWheelCenterX(viewportSize.width, pendoloTuning);
@@ -381,21 +381,21 @@ const VisualizerPendolo: React.FC<VisualizerSharedProps> = (props) => {
         140,
         Math.min(viewportSize.width * 0.46, mirrored ? centerX - baseRadius - 48 : viewportSize.width - maxItemX - 48),
     );
-    // 表盘倾斜：歌词和摆轮图标放在一层里整体按倾斜投影（它们已经按镜像排过），表盘画布还要先镜像
-    // Canvas2D 回退画不了透视，歌词层却是 matrix3d 透视加视差，两边会对不上：回退时整体不倾斜
+    // 錶盤傾斜：歌詞和擺輪圖示放在一層裡整體按傾斜投影（它們已經按映象排過），錶盤畫布還要先映象
+    // Canvas2D 回退畫不了透視，歌詞層卻是 matrix3d 透視加視差，兩邊會對不上：回退時整體不傾斜
     const [clockworkWebgl, setClockworkWebgl] = useState(true);
     const requestedTiltDeg = pendoloTuning.tiltDeg ?? 0;
     const tiltDeg = clockworkWebgl ? requestedTiltDeg : 0;
     const tiltAxisDeg = pendoloTuning.tiltAxisDeg ?? 0;
-    // 轮心视角：相机在轮心后上方，顺着刻度针看向焦点句；代替倾斜，同样只在 WebGL 下生效
+    // 輪心視角：相機在輪心後上方，順著刻度針看向焦點句；代替傾斜，同樣只在 WebGL 下生效
     const requestedHubView = pendoloTuning.hubView === true;
     const hubView = clockworkWebgl && requestedHubView;
-    // 相机至少要比最高的一层（摆轮图标）高一截，不然那几层会跑到相机上面、从底下被看到
+    // 相機至少要比最高的一層（擺輪圖示）高一截，不然那幾層會跑到相機上面、從底下被看到
     const hubCameraHeightPx = baseRadius * Math.max(
         pendoloTuning.hubViewHeight ?? DEFAULT_PENDOLO_TUNING.hubViewHeight ?? 1.4,
         PENDOLO_BALANCE_ICON_HEIGHT * (pendoloTuning.parallaxDepth ?? 1) + 0.15,
     );
-    // 相机从轮心沿刻度针反方向后退这么远，越过轮心看向焦点句，整套齿轮在近处
+    // 相機從輪心沿刻度針反方向後退這麼遠，越過輪心看向焦點句，整套齒輪在近處
     const hubCameraBackPx = baseRadius * (pendoloTuning.hubViewBack ?? 1.2);
     const tiltProjection = useMemo(
         () => (hubView
@@ -421,7 +421,7 @@ const VisualizerPendolo: React.FC<VisualizerSharedProps> = (props) => {
     const totalArcRad = (pendoloTuning.arcAngleDeg * Math.PI) / 180;
     const visibleWindowCount = 9;
     const angleStepRad = totalArcRad / Math.max(1, visibleWindowCount - 1);
-    // 智能动感模式 (usePendoloBeatFx): the shockwave on the lyric lines and the shake. Off, every
+    // 智慧動感模式 (usePendoloBeatFx): the shockwave on the lyric lines and the shake. Off, every
     // MotionValue it returns stays 0. The wheel itself keeps to the lyrics; beats move the lower gears.
     const smartBeatEnabled = useVisualizerSettingsStore(state => smartBeatActive(state.smartBeat));
     const beatFx = usePendoloBeatFx(
@@ -443,10 +443,10 @@ const VisualizerPendolo: React.FC<VisualizerSharedProps> = (props) => {
         tickSpring,
         value => -(value - targetLineIndex) * angleStepRad * (180 / Math.PI),
     );
-    // 镜像时轨道反着转，弧线在屏幕上才和原版对称地走
+    // 映象時軌道反著轉，弧線在螢幕上才和原版對稱地走
     const railRotationDeg = useTransform(wheelRotationDeg, value => value * sideSign);
     const textRotationCorrectionDeg = useTransform(railRotationDeg, value => -value * 0.65);
-    // 轮心视角下句子立起来：抵掉轨道的转角，字的横向朝相机的右手（布局里是 (0, sideSign)）
+    // 輪心視角下句子立起來：抵掉軌道的轉角，字的橫向朝相機的右手（佈局裡是 (0, sideSign)）
     const standUpRotationDeg = useTransform(railRotationDeg, value => sideSign * 90 - value);
     const gearRotationAngleRad = useTransform(tickSpring, value => value * angleStepRad);
 
@@ -514,7 +514,7 @@ const VisualizerPendolo: React.FC<VisualizerSharedProps> = (props) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [balanceIconName, lucideIconRevision],
     );
-    // 智能动感模式's beat halo: a filled soft glow (no ring) out of the hub, grown by
+    // 智慧動感模式's beat halo: a filled soft glow (no ring) out of the hub, grown by
     // usePendoloBeatFx with the shockwave to the far corner and faded with it.
     const haloReach = resolvePendoloWaveReach({
         centerX,
@@ -532,20 +532,20 @@ const VisualizerPendolo: React.FC<VisualizerSharedProps> = (props) => {
         return `radial-gradient(circle closest-side, ${at(0)} 0%, ${at(0)} 45%, ${at(PENDOLO_HALO_ALPHA * 0.15)} 65%, `
             + `${at(PENDOLO_HALO_ALPHA)} 88%, ${at(0)} 100%)`;
     }, [beatFx.color]);
-    // 镜像时摆轮翻到轮心另一侧；倾斜由外面的表盘平面层统一投影
+    // 映象時擺輪翻到輪心另一側；傾斜由外面的錶盤平面層統一投影
     const balanceGearX = centerX + sideSign * baseRadius * 0.2;
     const balanceGearY = centerY - baseRadius * 0.75;
-    // 倾斜时歌词和摆轮图标所在的那一层：和表盘画布同一个矩阵，字也躺在表盘平面上。
-    // 不倾斜时这层没有 transform / zIndex，不成层叠上下文，画面和原来一样。
-    // 冲击环是 plus-lighter 叠加，不能再包一层（那层会把它隔离、叠加失效），所以把同一个矩阵直接
-    // 放在它自己的 transform 最前面；它的盒子以轮心为中心，默认的变换原点就是轮心。
+    // 傾斜時歌詞和擺輪圖示所在的那一層：和錶盤畫布同一個矩陣，字也躺在錶盤平面上。
+    // 不傾斜時這層沒有 transform / zIndex，不成層疊上下文，畫面和原來一樣。
+    // 衝擊環是 plus-lighter 疊加，不能再包一層（那層會把它隔離、疊加失效），所以把同一個矩陣直接
+    // 放在它自己的 transform 最前面；它的盒子以輪心為中心，預設的變換原點就是輪心。
     const planeCssTransform = tiltProjection.flat ? null : resolvePendoloPlaneCssTransform(tiltProjection);
     const haloTransformTemplate = useCallback(
         (_: unknown, generated: string) => `${planeCssTransform} ${generated === 'none' ? '' : generated}`,
         [planeCssTransform],
     );
-    // 分层视差：摆轮图标和歌词各自浮在表盘平面上方一段高度，按各自那一层的投影画；
-    // 只在倾斜时有高度（parallaxScalePx 为 0 时两层都是表盘平面本身）。
+    // 分層視差：擺輪圖示和歌詞各自浮在錶盤平面上方一段高度，按各自那一層的投影畫；
+    // 只在傾斜時有高度（parallaxScalePx 為 0 時兩層都是錶盤平面本身）。
     const parallaxScalePx = tiltProjection.flat ? 0 : (pendoloTuning.parallaxDepth ?? 1) * baseRadius;
     const resolveLayerStyle = (heightRatio: number, zIndex: number, standUp = false): React.CSSProperties | undefined => {
         if (tiltProjection.flat) return undefined;
@@ -558,9 +558,9 @@ const VisualizerPendolo: React.FC<VisualizerSharedProps> = (props) => {
         };
     };
     const iconLayerStyle = resolveLayerStyle(PENDOLO_BALANCE_ICON_HEIGHT, 1);
-    // 轮心视角下歌词立起来：图层带上高度方向（z），轨道层也保留 3D，句子各自绕底边转起来
+    // 輪心視角下歌詞立起來：圖層帶上高度方向（z），軌道層也保留 3D，句子各自繞底邊轉起來
     const standLyrics = hubView;
-    // 字面正对相机：上方取相机的上方 (s·H, 0, D')，绕底边转 -atan2(D', H)；相机越高、字越往后仰
+    // 字面正對相機：上方取相機的上方 (s·H, 0, D')，繞底邊轉 -atan2(D', H)；相機越高、字越往後仰
     const standUpTiltDeg = (-Math.atan2(lyricRingRadius + hubCameraBackPx, hubCameraHeightPx) * 180) / Math.PI;
     const lyricStandUp = useMemo<PendoloStandUp | undefined>(
         () => (standLyrics ? { rotationDeg: standUpRotationDeg, tiltDeg: standUpTiltDeg } : undefined),
@@ -569,7 +569,7 @@ const VisualizerPendolo: React.FC<VisualizerSharedProps> = (props) => {
     const lyricLayerStyle = resolveLayerStyle(PENDOLO_LYRIC_LAYER_HEIGHT, 2, standLyrics);
     // The balance's icon is DOM over the canvas: it moves with the shockwave lens as the balance
     // wheel under it does in the shader (0 while off, so it stays exactly where it was).
-    // 立起来时句子以中点对着刻度针，放大也从中点放，不然放大的那部分全堆到一侧
+    // 立起來時句子以中點對著刻度針，放大也從中點放，不然放大的那部分全堆到一側
     const textOrigin = standLyrics ? 'center center' : mirrored ? 'right center' : 'left center';
     const balanceLensInputs = [beatFx.waveRadius, beatFx.waveBand, beatFx.waveStrength, beatFx.waveX, beatFx.waveY];
     const balanceIconX = useTransform(balanceLensInputs, ([radius, band, strength, x, y]: number[]) => (
@@ -614,7 +614,7 @@ const VisualizerPendolo: React.FC<VisualizerSharedProps> = (props) => {
                         }}
                     />
                 )}
-                {/* 智能动感模式's shake moves the clockwork and the lyrics together; 0 while off. */}
+                {/* 智慧動感模式's shake moves the clockwork and the lyrics together; 0 while off. */}
                 <motion.div
                     className="absolute inset-0 pointer-events-none"
                     style={{ x: beatFx.shakeX, y: beatFx.shakeY, scale: beatFx.breath, transformOrigin: `${centerX}px ${centerY}px` }}
@@ -709,7 +709,7 @@ const VisualizerPendolo: React.FC<VisualizerSharedProps> = (props) => {
                                     mirrored={mirrored}
                                     railWidth={viewportSize.width}
                                     baseAngleDeg={item.angleDeg}
-                                    // 轮心视角下突出焦点句：离它越近的句子越淡
+                                    // 輪心視角下突出焦點句：離它越近的句子越淡
                                     baseOpacity={standLyrics && !isFocal
                                         ? item.alpha * resolvePendoloStandSideLineAlpha(item.distanceFromActive)
                                         : item.alpha}
@@ -735,7 +735,7 @@ const VisualizerPendolo: React.FC<VisualizerSharedProps> = (props) => {
                                         className="inline-block"
                                         style={{
                                             rotate: standLyrics ? 0 : textRotationCorrectionDeg,
-                                            // 立起来时句子的中点对准锚点（刻度针的方向），不再从锚点往一侧排开
+                                            // 立起來時句子的中點對準錨點（刻度針的方向），不再從錨點往一側排開
                                             x: standLyrics ? (mirrored ? '50%' : '-50%') : 0,
                                             transformOrigin: textOrigin,
                                             WebkitTransform: 'translateZ(0)',

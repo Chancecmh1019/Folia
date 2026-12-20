@@ -2,7 +2,7 @@ import React from 'react';
 import type { LucideIcon } from 'lucide-react';
 
 // src/components/modal/settings/pages/iconLabel.tsx
-// A row's label with an icon before it, for the link rows of the Help page and of the 遇到问题？
+// A row's label with an icon before it, for the link rows of the Help page and of the 遇到問題？
 // dialog it opens. The kit's Row has no icon of its own.
 
 export const iconLabel = (Icon: LucideIcon, text: string): React.ReactNode => (

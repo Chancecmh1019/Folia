@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parsePonderSeen, serializePonderSeen, withPonderSeen } from '@/utils/ponder/ponderSeenRecord';
 
 // test/unit/ponder/ponderSeenRecord.test.ts
-// 这个键是用户手动能改到的，所以解析必须对垃圾输入免疫，且只能往「没看过」方向出错。
+// 這個鍵是使用者手動能改到的，所以解析必須對垃圾輸入免疫，且只能往「沒看過」方向出錯。
 
 describe('parsePonderSeen', () => {
     it('空值与空串解析成空集', () => {

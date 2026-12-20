@@ -8,15 +8,15 @@ import { checkSuiteEntries, isLazyStageValue, stageValues } from '../../../dev/d
 import { IMPORT_PINS } from '../../../dev/dedicatus/importPins.mjs';
 
 // test/unit/dedicatus/registryChecks.test.ts
-// Dedicatus 里从架构单测搬过来的检查，每条都故意违反一次、再给一个不该报的写法：
-// 边界规则新加的几条（D113 歌词解析、D115 失败分类、D110 的平台登记表和 import type、D105 / D2xx 连 import type），
-// 入口闭包（D114）、点名文件的 import 规矩（D201 的包、D208–D211）、suite 入口（D309）、store 之间的依赖（D313）。
-// 图和文件内容都是这里现写的，不读仓库里的源码。
+// Dedicatus 裡從架構單測搬過來的檢查，每條都故意違反一次、再給一個不該報的寫法：
+// 邊界規則新加的幾條（D113 歌詞解析、D115 失敗分類、D110 的平臺登記表和 import type、D105 / D2xx 連 import type），
+// 入口閉包（D114）、點名檔案的 import 規矩（D201 的包、D208–D211）、suite 入口（D309）、store 之間的依賴（D313）。
+// 圖和檔案內容都是這裡現寫的，不讀儲存庫裡的原始碼。
 
 type EdgeKind = 'type' | 'dynamic' | 'glob';
 type Edge = [from: string, to: string, kind?: EdgeKind];
 
-/** 一张现写的模块图：只有这些边和这些文件。uiSeeds 是值导入了 react 的文件。 */
+/** 一張現寫的模組圖：只有這些邊和這些檔案。uiSeeds 是值匯入了 react 的檔案。 */
 const graphOf = (edges: Edge[], { files = [], uiSeeds = [] }: { files?: string[]; uiSeeds?: string[] } = {}) => {
     const forward = new Map<string, Set<string>>();
     const reverse = new Map<string, Set<string>>();
@@ -38,7 +38,7 @@ const graphOf = (edges: Edge[], { files = [], uiSeeds = [] }: { files?: string[]
     return { files: sorted, fileSet: new Set(sorted), forward, reverse, typeOnly, dynamic, globEdges, uiSeeds: new Set(uiSeeds), unresolved: 0 };
 };
 
-/** 现写的文件内容；没写的文件读出来是空的。 */
+/** 現寫的檔案內容；沒寫的檔案讀出來是空的。 */
 const reader = (texts: Record<string, string>) => (file: string) => texts[file] ?? '';
 const keysOf = (findings: { key: string }[]) => findings.map(finding => finding.key).sort();
 
@@ -51,7 +51,7 @@ describe('boundary rules moved from the architecture tests', () => {
             ['src/components/LyricBox.tsx', 'src/utils/lrcParser.ts'],
             ['src/services/prefetchService.ts', 'src/utils/yrcParser.ts', 'type'],
             ['src/utils/lyrics/lyricMatchSources.ts', OMNI],
-            // 不报：两个包装互相引用、解析经 parserCore、别的歌词文件用 omni、src 以外的脚本
+            // 不報：兩個包裝互相引用、解析經 parserCore、別的歌詞檔案用 omni、src 以外的指令碼
             ['src/utils/yrcParser.ts', 'src/utils/lrcParser.ts'],
             ['src/utils/lrcParser.ts', 'src/utils/lyrics/parserCore.ts'],
             ['src/utils/lyrics/lyricSources.ts', OMNI],
@@ -69,7 +69,7 @@ describe('boundary rules moved from the architecture tests', () => {
             [`${FAILURE}/onlineFailureCase.ts`, 'src/services/db.ts'],
             [`${FAILURE}/onlineFailureCase.ts`, 'src/services/onlineMusic/account/accountRead.ts'],
             [`${FAILURE}/onlineFailureTexts.ts`, 'sources/qq/core/qqErrors.ts', 'type'],
-            // 不报：onlineMusic 根上的共用文件、目录内部、契约和工具
+            // 不報：onlineMusic 根上的共用檔案、目錄內部、契約和工具
             [`${FAILURE}/onlineFailureTexts.ts`, OMNI],
             [`${FAILURE}/onlineFailureTexts.ts`, `${FAILURE}/onlineFailureCase.ts`],
             [`${FAILURE}/onlineFailureCase.ts`, 'src/types/onlineMusic.ts'],
@@ -86,7 +86,7 @@ describe('boundary rules moved from the architecture tests', () => {
         const findings = checkBoundaries(graphOf([
             ['src/hooks/usePlatforms.ts', 'src/services/onlineMusic/providerRegistry.ts'],
             ['src/components/SongRow.tsx', 'sources/qq/core/qqTypes.ts', 'type'],
-            // 不报：service 用登记表，界面用 omni
+            // 不報：service 用登記表，介面用 omni
             ['src/services/onlinePlayback.ts', 'src/services/onlineMusic/providerRegistry.ts'],
             ['src/components/SongRow.tsx', OMNI],
         ]));
@@ -102,7 +102,7 @@ describe('boundary rules moved from the architecture tests', () => {
             ['src/components/wall/wallCamera.ts', 'src/library/core/collection/collection.contract.ts', 'type'],
             ['src/library/core/home/homeSources.ts', SUITE_VIEW, 'type'],
             ['src/components/app/Home.tsx', SUITE_VIEW, 'type'],
-            // 不报：registry 引用 suite，wall 引用契约层
+            // 不報：registry 引用 suite，wall 引用契約層
             ['src/library/registry.ts', SUITE_VIEW, 'type'],
             ['src/components/wall/wallCamera.ts', 'src/types/wall.ts', 'type'],
         ], { uiSeeds: [SUITE_VIEW] }));
@@ -215,7 +215,7 @@ describe('import pins on named files', () => {
         const ACCOUNT = 'src/library/core/account/providerLoginSession.service.ts';
         const read = reader({
             [MODEL]: "import { useMemo } from 'react';\n",
-            // 不报：只有类型
+            // 不報：只有型別
             [TYPED_MODEL]: "import type { ReactNode } from 'react';\n",
             [BINDING]: "import { useState } from 'react';\nimport { motion } from 'framer-motion';\n",
             [REGISTRY]: "import type React from 'react';\nimport type { Manifest } from './core/suite/suite.contract';\nimport { pick } from './core/suite/suiteRules';\nimport { omni } from '@/services/onlineMusic/omni';\n",
@@ -232,7 +232,7 @@ describe('import pins on named files', () => {
             `D211:${ACCOUNT}->src/library/core/account/useAccountStore`,
             `D211:${ACCOUNT}->src/services/onlineMusic/omni`,
         ]);
-        // 这张现写的图里没有的登记文件，逐个报“不在了”
+        // 這張現寫的圖裡沒有的登記檔案，逐個報“不在了”
         const named = IMPORT_PINS.flatMap(pin => (Array.isArray(pin.files) ? pin.files : pin.present ?? []));
         expect(checkImportPins('', graph, { read }).filter(finding => finding.key.endsWith(':missing')).length)
             .toBe(named.filter(file => !graph.fileSet.has(file)).length);
@@ -300,13 +300,13 @@ describe('D309 suite entries', () => {
         for (const source of [...lazy, ...eager]) expect(stageValues(source), source).toHaveLength(1);
         for (const source of lazy) expect(isLazyStageValue(source, stageValues(source)[0]), source).toBe(true);
         for (const source of eager) expect(isLazyStageValue(source, stageValues(source)[0]), source).toBe(false);
-        // 注释里的字样与别的属性不算 stage。
+        // 註釋裡的字樣與別的屬性不算 stage。
         expect(stageValues(lines('// stage: Eager,', '/* stage: Eager */', 'const m = { backstage: 1, stageName: 2 };'))).toEqual([]);
     });
 });
 
 describe('D313 store-to-store coupling', () => {
-    // 路径拼出来写：storeContract 会把测试里写成 src/stores/<名字>.ts 的字面路径当成对真 store 的引用去核对。
+    // 路徑拼出來寫：storeContract 會把測試裡寫成 src/stores/<名字>.ts 的字面路徑當成對真 store 的引用去核對。
     const store = (name: string) => `${'src/stores'}/${name}.ts`;
     const coreStore = (name: string) => `${'src/library/core/collection'}/${name}.ts`;
     const VISUALIZER = 'src/components/visualizer';
@@ -332,14 +332,14 @@ describe('D313 store-to-store coupling', () => {
 
     it('reports an unregistered edge, direct or through a tuning file, and a registered edge that is gone', () => {
         const graph = graphOf([
-            // 登记过的：经 tuning 文件到素材 store
+            // 登記過的：經 tuning 檔案到素材 store
             [`${VISUALIZER}/monet/tuning.ts`, store('useAssetDemoStore')],
-            // 没登记的：经 tuning 文件到另一个 store；直接的；只有类型的；core 里的 state 层
+            // 沒登記的：經 tuning 檔案到另一個 store；直接的；只有型別的；core 裡的 state 層
             [`${VISUALIZER}/cappella/settings.ts`, store('usePlaybackDemoStore')],
             [store('usePlaybackDemoStore'), store('useThemeDemoStore')],
             [store('useThemeDemoStore'), store('useLayoutDemoStore'), 'type'],
             [coreStore('useHiddenDemoStore'), store('useThemeDemoStore')],
-            // 不报：基础设施、不是 store 的文件
+            // 不報：基礎設施、不是 store 的檔案
             [store('usePlaybackDemoStore'), store('storagePrimitives')],
             [store('usePlaybackDemoStore'), 'src/utils/clamp.ts'],
             [coreStore('collectionRules'), store('useThemeDemoStore')],

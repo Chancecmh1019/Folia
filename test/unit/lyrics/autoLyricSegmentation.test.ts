@@ -3,7 +3,7 @@ import type { Line, LyricData, SongResult } from '@/types';
 import { pickAutoSegmentationLines, type AutoLyricSegmentationState } from '@/utils/lyrics/autoLyricSegmentation';
 
 // test/unit/lyrics/autoLyricSegmentation.test.ts
-// 自动 AI 分词 (issue #960): which songs an automatic run picks up, and that the save it ends in
+// 自動 AI 分詞 (issue #960): which songs an automatic run picks up, and that the save it ends in
 // never lands on a song other than the one it was made for.
 
 const saved = vi.hoisted(() => ({ calls: [] as unknown[] }));

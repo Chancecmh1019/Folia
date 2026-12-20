@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { resolveGridMapCardTitle, resolveGridMapFolderLabel } from '../../../src/library/suites/grid/directory/gridMapCardText';
 
 // test/unit/gridView/gridMapCardText.test.ts
-// 钉住 GridMap 卡片上的文件夹文字：虚拟的「全部歌曲」没有 path，但卡片照旧把名称放在路径的位置
-// （标题、两行描述、「本目录 N 首」都按它判断）——P3.1 丢过一次。
+// 釘住 GridMap 卡片上的資料夾文字：虛擬的「全部歌曲」沒有 path，但卡片照舊把名稱放在路徑的位置
+// （標題、兩行描述、「本目錄 N 首」都按它判斷）——P3.1 丟過一次。
 
 describe('GridMap card folder text', () => {
     it('uses the path of a real folder and compacts deep paths in the title', () => {

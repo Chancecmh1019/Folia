@@ -8,12 +8,12 @@ import type { FoliaEntryAvailability, FoliaEntryAvailabilityDeps } from '../../l
 import { resolveFoliaEntryAvailability } from '../../library/core/foliaPlaylist/foliaPlaylistAvailability';
 
 // src/services/foliaPlaylist/trackSourceState.ts
-// 一首歌的来源此刻在不在，以及一行歌该不该画成「现在播不了」。Folia 聚合歌单里混着各个来源的歌：音源被停用、
-// 模组被卸载、Navidrome 没配置时，那几行留在歌单里但置灰，整张播放时跳过（集合页的「可播放曲目」按这里的判断筛）。
-// 别的集合页也走这里：它们的歌都来自正开着的来源，判断恒为可用，行为不变。
-// 判断读的是此刻的状态；音源增减或开关变化后要重新判断，用 subscribeTrackSources / readTrackSourcesVersion 订阅。
+// 一首歌的來源此刻在不在，以及一行歌該不該畫成「現在播不了」。Folia 聚合歌單裡混著各個來源的歌：音源被停用、
+// 模組被解除安裝、Navidrome 沒配置時，那幾行留在歌單裡但置灰，整張播放時跳過（集合頁的「可播放曲目」按這裡的判斷篩）。
+// 別的集合頁也走這裡：它們的歌都來自正開著的來源，判斷恆為可用，行為不變。
+// 判斷讀的是此刻的狀態；音源增減或開關變化後要重新判斷，用 subscribeTrackSources / readTrackSourcesVersion 訂閱。
 
-// 集合页里的本地行都是从曲库里解析出来的（歌单读的时候已经把曲库里没有的行删了），所以这里不再查曲库。
+// 集合頁裡的本地行都是從曲庫裡解析出來的（歌單讀的時候已經把曲庫裡沒有的行刪了），所以這裡不再查曲庫。
 const DEPS: FoliaEntryAvailabilityDeps = {
     hasLocalSong: () => true,
     isSourceRegistered: sourceId => omni.getProviderNaming(sourceId) !== null,
@@ -21,7 +21,7 @@ const DEPS: FoliaEntryAvailabilityDeps = {
     isNavidromeConfigured: () => getNavidromeConfig() !== null,
 };
 
-/** 这首歌的来源现在的状态（规则在 foliaPlaylistAvailability）。 */
+/** 這首歌的來源現在的狀態（規則在 foliaPlaylistAvailability）。 */
 export const resolveTrackSourceAvailability = (track: SongResult): FoliaEntryAvailability => (
     resolveFoliaEntryAvailability({ song: track }, DEPS)
 );
@@ -30,7 +30,7 @@ export const isTrackSourceUnavailable = (track: SongResult): boolean => (
     resolveTrackSourceAvailability(track).state !== 'available'
 );
 
-/** 一行歌现在播不了：这首歌本身下架了（平台说的），或者它的来源不在。 */
+/** 一行歌現在播不了：這首歌本身下架了（平臺說的），或者它的來源不在。 */
 export const isTrackShownUnplayable = (track: SongResult): boolean => (
     isSongUnavailable(track) || isTrackSourceUnavailable(track)
 );
@@ -42,14 +42,14 @@ const SOURCE_REASON_KEYS: Record<Exclude<FoliaEntryAvailability['state'], 'avail
     'navidrome-unconfigured': 'foliaPlaylist.navidromeUnconfigured',
 };
 
-/** 一行歌播不了的原因（行上的小标签）；播得了是 ''。 */
+/** 一行歌播不了的原因（行上的小標籤）；播得了是 ''。 */
 export const getTrackUnplayableLabel = (track: SongResult, t: TFunction, unavailableFallback: string): string => {
     const availability = resolveTrackSourceAvailability(track);
     if (availability.state !== 'available') return t(SOURCE_REASON_KEYS[availability.state]);
     return isSongUnavailable(track) ? getSongUnavailableLabel(track, unavailableFallback) : '';
 };
 
-/** 来源的称呼（混合来源的歌单里每行标一下）：音源的名字、Navidrome、本地。只是字，不用平台的商标。 */
+/** 來源的稱呼（混合來源的歌單裡每行標一下）：音源的名字、Navidrome、本地。只是字，不用平臺的商標。 */
 export const getTrackSourceLabel = (track: SongResult, t: TFunction): string => {
     const source = getPlaybackSourceRef(track);
     if (source.kind === 'online') return omni.getProviderLabel(source.providerId);
@@ -58,8 +58,8 @@ export const getTrackSourceLabel = (track: SongResult, t: TFunction): string => 
 };
 
 /**
- * 这一行是不是换过来源（转存时「改由某个音源播放」换的），换过的话原来是哪个来源的歌：一句悬停说明；没换过是 ''。
- * 原来那首的 key 是 `online:<音源>:<id>`、`navidrome:<id>`、`local:<id>`。
+ * 這一行是不是換過來源（轉存時「改由某個音源播放」換的），換過的話原來是哪個來源的歌：一句懸停說明；沒換過是 ''。
+ * 原來那首的 key 是 `online:<音源>:<id>`、`navidrome:<id>`、`local:<id>`。
  */
 export const getTrackSwappedFromLabel = (track: SongResult, t: TFunction): string => {
     const originalKey = (track as UnifiedSong).foliaOriginalKey;
@@ -71,16 +71,16 @@ export const getTrackSwappedFromLabel = (track: SongResult, t: TFunction): strin
     return source ? t('foliaTransfer.swappedFrom', { source }) : t('foliaTransfer.swappedFromUnknown');
 };
 
-/** 换过来源的行上的小记号（只是一个字符，说明在悬停里）。 */
+/** 換過來源的行上的小記號（只是一個字元，說明在懸停裡）。 */
 export const TRACK_SWAPPED_MARK = '\u21C4';
 
-/** 来源的身份（给标签上色用，同一个来源同一种颜色）。 */
+/** 來源的身份（給標籤上色用，同一個來源同一種顏色）。 */
 export const getTrackSourceKey = (track: SongResult): string => {
     const source = getPlaybackSourceRef(track);
     return source.kind === 'online' ? `online:${source.providerId}` : source.kind;
 };
 
-/** 来源标签的色相（0–359）：由来源身份算出来，稳定，不取自任何平台的品牌色。 */
+/** 來源標籤的色相（0–359）：由來源身份算出來，穩定，不取自任何平臺的品牌色。 */
 export const trackSourceHue = (sourceKey: string): number => {
     let hash = 0;
     for (let index = 0; index < sourceKey.length; index += 1) {

@@ -8,8 +8,8 @@ import { createFireworks } from '@/components/visualizer/hanabi/mg/fireworks';
 import { AMBIENT_PARALLAX, DISTANT_DURATION, distantBurstAt, distantRange, parallaxY } from '@/components/visualizer/hanabi/mg/ambient';
 
 // test/unit/visualizer/hanabi/hanabiFireworks.test.ts
-// 花火 MG 部件库的纯函数：烟花 / 升空尾迹的闭式解是确定的、与 seek 顺序无关、在 duration 之后全部熄灭、
-// 精灵数不超过池上限（超出时每朵等比例抽稀）；环境层的纵向循环连续（换位只发生在画面外）。（取自 lumisynth）
+// 花火 MG 部件庫的純函式：煙花 / 升空尾跡的閉式解是確定的、與 seek 順序無關、在 duration 之後全部熄滅、
+// 精靈數不超過池上限（超出時每朵等比例抽稀）；環境層的縱向迴圈連續（換位只發生在畫面外）。（取自 lumisynth）
 
 const KINDS: BurstKind[] = [
     'kiku', 'botan', 'yanagi', 'kamuro', 'senrin', 'ring', 'heart', 'star', 'palm', 'crossette', 'strobe', 'hachi', 'willow-ring', 'mine',
@@ -79,7 +79,7 @@ describe('hanabi 烟花的闭式解', () => {
         const a = { ...starPosition(star, 1, p) };
         const b = { ...starPosition(star, 1 + 1e-4, p) };
         expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeLessThan(1);
-        // 柳：重力让星最终往下走。
+        // 柳：重力讓星最終往下走。
         const late = starPosition(star, star.life, { x: 0, y: 0 });
         const early = starPosition(star, star.life * 0.5, { x: 0, y: 0 });
         expect(late.y).toBeGreaterThan(early.y);
@@ -109,7 +109,7 @@ describe('hanabi 烟花的闭式解', () => {
             const ops = record(budget, plans, t);
             expect(ops.length).toBeLessThanOrEqual(budget);
         }
-        // 抽稀是按比例的：每一朵还在燃烧的花都至少画出了一部分。
+        // 抽稀是按比例的：每一朵還在燃燒的花都至少畫出了一部分。
         const budget = 600;
         for (const plan of plans) {
             const alone = record(100000, [plan], t).filter(op => op[0] !== 'flash').length;
@@ -139,14 +139,14 @@ describe('hanabi 烟花的闭式解', () => {
         expect(collect(5.6)).toEqual(collect(5.6));
         expect(collect(5.6).length).toBeGreaterThan(5);
         expect(collect(4.99)).toEqual([]);
-        // 到达之后只剩掉落的火星（glow），没有拖尾段与弹头白芯。
+        // 到達之後只剩掉落的火星（glow），沒有拖尾段與彈頭白芯。
         const after = collect(6.3);
         expect(after.every(op => op[0] === 'glow')).toBe(true);
         expect(collect(launchEnd(launch) + 1e-3)).toEqual([]);
     });
 });
 
-// ─── 用最小的假 Pixi 跑一遍图层：池不超上限、乱序 seek 的画面一致 ─────────
+// ─── 用最小的假 Pixi 跑一遍圖層：池不超上限、亂序 seek 的畫面一致 ─────────
 
 class FakeContainer {
     children: Array<FakeSprite | FakeContainer> = [];
@@ -181,7 +181,7 @@ class FakeSprite {
 const fakePixi = { Container: FakeContainer, Sprite: FakeSprite } as unknown as PixiModule;
 const fakeTextures = Object.fromEntries(['dot', 'glow', 'star4', 'streak', 'ring', 'square', 'triangle', 'petal'].map(name => [name, { name }])) as unknown as HanabiTextures;
 
-/** 烟花层下面是普通 / 叠加两个池（各一层），精灵按层的混合模式画。 */
+/** 煙花層下面是普通 / 疊加兩個池（各一層），精靈按層的混合模式畫。 */
 const spritesOf = (view: FakeContainer) => view.children.flatMap(layer => (layer as FakeContainer).children.map(sprite => ({ sprite: sprite as FakeSprite, blend: (layer as FakeContainer).blendMode })));
 const snapshot = (view: FakeContainer) => spritesOf(view)
     .filter(({ sprite }) => sprite.visible)
@@ -196,14 +196,14 @@ describe('hanabi 烟花层', () => {
         const layer = createFireworks(fakePixi, fakeTextures, { width: 1920, height: 1080, palette, amount: 1.5, maxParticles });
         const view = layer.view as unknown as FakeContainer;
         const times = Array.from({ length: 40 }, (_, i) => 1.5 + i * 0.25);
-        // 烟花层自己是渲染组：每帧的显隐只重排这一池，不牵动整个舞台。
+        // 煙花層自己是渲染組：每幀的顯隱只重排這一池，不牽動整個舞臺。
         expect(view.isRenderGroup).toBe(true);
         const forward = times.map(t => {
             layer.update(t, bursts, launches);
             expect(spritesOf(view).length).toBeLessThanOrEqual(maxParticles);
             return snapshot(view);
         });
-        // 闪光（叠加）与其余的分在两个池里，精灵不用来回换混合模式。
+        // 閃光（疊加）與其餘的分在兩個池裡，精靈不用來回換混合模式。
         const blends = new Set(forward.flat().map(row => `${row[0]}:${row[1]}`));
         expect([...blends].some(key => key.endsWith(':add'))).toBe(true);
         expect(spritesOf(view).every(({ sprite }) => sprite.blendMode === 'normal')).toBe(true);
@@ -218,7 +218,7 @@ describe('hanabi 烟花层', () => {
     });
 });
 
-// ─── 环境层 ─────────────────────────────────────────────────────────────
+// ─── 環境層 ─────────────────────────────────────────────────────────────
 
 describe('hanabi 环境层的纵向循环', () => {
     const height = 1080;
@@ -234,7 +234,7 @@ describe('hanabi 环境层的纵向循环', () => {
                     expect(y).toBeLessThan(height + margin);
                     const step = 3 * parallax - 0.03;
                     if (Math.abs(y - prev - step) > 1e-6) {
-                        // 换位：前后两个位置都在画面之外。
+                        // 換位：前後兩個位置都在畫面之外。
                         expect(prev > height || prev < 0).toBe(true);
                         expect(y > height || y < 0).toBe(true);
                     }

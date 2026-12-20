@@ -57,11 +57,11 @@ import {
 import type { MetaphorTuning } from './types';
 
 // src/components/visualizer/metaphor/createMetaphorRuntime.ts
-// 隐喻的运行时：一个 three.js 的 WebGL 上下文，建一次；换歌、换主题、换设置、暂停都就地推给它（外壳用 useVisualizerPixiHost 托管）。
-// 每帧两遍：字形和融球用加法混合画进墨场（半浮点离屏图），再全屏显影成纸、墨、网点和颗粒（metaphorShaders.ts）。
-// 画什么只由播放时间决定：分镜表（metaphorProgram.ts）说这一刻是哪个 cue、哪个镜头，镜头的机位由 metaphorCamera.ts 算。
-// 一个 cue 一套东西（排版、图集、几何、融球规划、线稿和版面），按需建、提前一个备好，只留当前的和相邻的。
-// 自己的 requestAnimationFrame 循环（全局限帧已经管着它）；暂停时不跑，拖进度时由外壳补一帧。时间只在循环里读 currentTime，不进 React。
+// 隱喻的執行時：一個 three.js 的 WebGL 上下文，建一次；換歌、換主題、換設定、暫停都就地推給它（外殼用 useVisualizerPixiHost 託管）。
+// 每幀兩遍：字形和融球用加法混合畫進墨場（半浮點離屏圖），再全屏顯影成紙、墨、網點和顆粒（metaphorShaders.ts）。
+// 畫什麼只由播放時間決定：分鏡表（metaphorProgram.ts）說這一刻是哪個 cue、哪個鏡頭，鏡頭的機位由 metaphorCamera.ts 算。
+// 一個 cue 一套東西（排版、圖集、幾何、融球規劃、線稿和版面），按需建、提前一個備好，只留當前的和相鄰的。
+// 自己的 requestAnimationFrame 迴圈（全侷限幀已經管著它）；暫停時不跑，拖進度時由外殼補一幀。時間只在迴圈裡讀 currentTime，不進 React。
 
 export interface MetaphorSong {
     seed: string | number;
@@ -80,9 +80,9 @@ export interface MetaphorRuntimeOptions {
     paused: boolean;
     staticMode: boolean;
     showText: boolean;
-    /** 播放页透明：纸不画，画布带 alpha（切换时外壳重建运行时）。 */
+    /** 播放頁透明：紙不畫，畫布帶 alpha（切換時外殼重建執行時）。 */
     seeThrough: boolean;
-    /** WebGL 上下文丢了：外壳重建运行时。 */
+    /** WebGL 上下文丟了：外殼重建執行時。 */
     onContextLost: () => void;
     signal: AbortSignal;
 }
@@ -91,19 +91,19 @@ interface MetaphorSet {
     layout: MetaphorLayout;
     shapes: MetaphorShape[];
     collisions: MetaphorCollision[];
-    /** 「湮灭对撞」开着时用的那一组：对撞挪到了拍上。按哪张节拍表挪的记在 from 里，表换了重挪。 */
+    /** 「湮滅對撞」開著時用的那一組：對撞挪到了拍上。按哪張節拍表挪的記在 from 裡，表換了重挪。 */
     snapped?: { from: readonly BeatFxEvent[]; collisions: MetaphorCollision[] };
     mesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null;
     texture: THREE.DataTexture | null;
-    /** 有强调色的字（关键字）：它们的颜色按纸和墨校过、写在几何里，纸墨变了要重建。 */
+    /** 有強調色的字（關鍵字）：它們的顏色按紙和墨校過、寫在幾何裡，紙墨變了要重建。 */
     tinted: boolean;
 }
 
 interface MetaphorDebugHook {
-    /** 按这个播放时间同步画一帧，之后的帧也停在这一刻；传 null 回到跟着歌走。 */
+    /** 按這個播放時間同步畫一幀，之後的幀也停在這一刻；傳 null 回到跟著歌走。 */
     renderAt: (seconds: number | null) => void;
     program: () => MetaphorProgram;
-    /** 这一刻的 cue 序号、镜头种类、转场。 */
+    /** 這一刻的 cue 序號、鏡頭種類、轉場。 */
     shotAt: (seconds: number) => { cue: number; kind: string; transition: string; invert: boolean };
     runtime: MetaphorRuntime;
 }
@@ -114,23 +114,23 @@ declare global {
     }
 }
 
-/** 换主题时要重排的那部分（字体、关键词、动效强度）；只改颜色不算。 */
+/** 換主題時要重排的那部分（字型、關鍵詞、動效強度）；只改顏色不算。 */
 const themeLayoutKey = (theme: Theme) => [
     resolveThemeFontStack(theme), resolveThemeFontWeight(theme, DEFAULT_WEIGHT), theme.animationIntensity,
     (theme.wordColors ?? []).map(entry => `${entry.word}:${entry.color}`).join(','),
 ].join('|');
 
-/** 注记的字在字形几何里的结束时间：着色器靠它认出注记（metaphorShaders.ts）。 */
+/** 註記的字在字形幾何裡的結束時間：著色器靠它認出註記（metaphorShaders.ts）。 */
 const NOTE_END = -100000;
-/** 主题没指定字重时用的：纤细的一档（用户定的）。墨切出来本来就比字形胖一圈，细字读得更清楚。 */
+/** 主題沒指定字重時用的：纖細的一檔（使用者定的）。墨切出來本來就比字形胖一圈，細字讀得更清楚。 */
 const DEFAULT_WEIGHT = 300;
-/** 装饰跟着一张位移场抖多远（世界单位，「流体」是 1 时）。 */
+/** 裝飾跟著一張位移場抖多遠（世界單位，「流體」是 1 時）。 */
 const WOBBLE = 0.05;
-/** 提前多久把下一个 cue 备好。 */
+/** 提前多久把下一個 cue 備好。 */
 const PREPARE_LEAD = 2.5;
-/** 备下一个 cue 最多等空闲这么久（毫秒），再久就直接建：总要赶在它开始之前。 */
+/** 備下一個 cue 最多等空閒這麼久（毫秒），再久就直接建：總要趕在它開始之前。 */
 const PREPARE_IDLE_TIMEOUT = 1000;
-/** 网点格子的基础大小（CSS 像素）。 */
+/** 網點格子的基礎大小（CSS 畫素）。 */
 const DOT_SIZE = 7;
 const DEG = Math.PI / 180;
 
@@ -180,31 +180,31 @@ export class MetaphorRuntime {
     private width = 0;
     private height = 0;
     private pixelRatio = 1;
-    /** 摆线稿时用的宽高比。 */
+    /** 擺線稿時用的寬高比。 */
     private layoutAspect = 1.6;
     private raf = 0;
     private disposed = false;
-    /** 音量 0..1（起音快、释放慢）；见过大于 1 的值就按 0..255 换算（主播放器是 0..255，预览是 0..1）。 */
+    /** 音量 0..1（起音快、釋放慢）；見過大於 1 的值就按 0..255 換算（主播放器是 0..255，預覽是 0..1）。 */
     private audio = 0;
     private palette: MetaphorPalette | null = null;
     private paletteKey = '';
     private audioRaw = false;
     private audioAt = 0;
     private debugTime: number | null = null;
-    /** 正在画的 cue。 */
+    /** 正在畫的 cue。 */
     private current = -1;
-    /** 每拆一次套就加一：等空闲时备的那一套靠它认出自己过时了。 */
+    /** 每拆一次套就加一：等空閒時備的那一套靠它認出自己過時了。 */
     private generation = 0;
-    /** 等着空闲时备的是第几个 cue（-1 是没有），和撤掉它的函数。 */
+    /** 等著空閒時備的是第幾個 cue（-1 是沒有），和撤掉它的函式。 */
     private preparing = -1;
     private cancelPrepare: (() => void) | null = null;
 
-    /** 建运行时并画好第一帧（换样式的过渡等它）。 */
+    /** 建執行時並畫好第一幀（換樣式的過渡等它）。 */
     static async create(options: MetaphorRuntimeOptions) {
         options.signal.throwIfAborted();
         const runtime = new MetaphorRuntime(options);
         try {
-            // 主题字体可能还在路上：等它一小会儿，免得第一句用回退字体画出来再整个换掉
+            // 主題字型可能還在路上：等它一小會兒，免得第一句用回退字型畫出來再整個換掉
             if (!runtime.fontReady) await Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 400))]);
             options.signal.throwIfAborted();
             runtime.fontReady = runtime.glyphs.fontReady();
@@ -227,7 +227,7 @@ export class MetaphorRuntime {
         this.paused = options.paused;
         this.staticMode = options.staticMode;
         this.showText = options.showText;
-        // 会抛错的两样（拿不到 2D 画布、编分镜）放在建 WebGL 上下文之前：抛了也没有上下文要收
+        // 會拋錯的兩樣（拿不到 2D 畫布、編分鏡）放在建 WebGL 上下文之前：拋了也沒有上下文要收
         this.glyphs = new MetaphorGlyphSource(resolveThemeFontStack(options.theme), resolveThemeFontWeight(options.theme, DEFAULT_WEIGHT));
         this.fontReady = this.glyphs.fontReady();
         this.program = this.compile();
@@ -239,12 +239,12 @@ export class MetaphorRuntime {
         canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;visibility:hidden';
         options.host.appendChild(canvas);
 
-        // 墨场要能加过 1（几个融球叠在一起）：半浮点；这台机器画不了半浮点时退回 8 位，叠多了会封顶，画面只是略平
+        // 墨場要能加過 1（幾個融球疊在一起）：半浮點；這臺機器畫不了半浮點時退回 8 位，疊多了會封頂，畫面只是略平
         const floatTarget = this.renderer.extensions.has('EXT_color_buffer_float') || this.renderer.extensions.has('EXT_color_buffer_half_float');
         this.fieldTarget = new THREE.WebGLRenderTarget(1, 1, {
             type: floatTarget ? THREE.HalfFloatType : THREE.UnsignedByteType,
             format: THREE.RGBAFormat,
-            // 第二张是强调色的墨的颜色（metaphorShaders.ts 的 uTint）
+            // 第二張是強調色的墨的顏色（metaphorShaders.ts 的 uTint）
             count: 2,
             minFilter: THREE.LinearFilter,
             magFilter: THREE.LinearFilter,
@@ -305,7 +305,7 @@ export class MetaphorRuntime {
                 uTone: { value: new THREE.Vector3() },
             },
         });
-        // 一个盖住全屏的三角形
+        // 一個蓋住全屏的三角形
         this.developGeometry.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
         const developMesh = new THREE.Mesh(this.developGeometry, this.developMaterial);
         developMesh.frustumCulled = false;
@@ -319,7 +319,7 @@ export class MetaphorRuntime {
         this.resizeObserver.observe(options.host);
         this.resize();
 
-        // 先建的那个占着（播放页的）：设置窗口的小图后建后拆，不抢也不拆掉它
+        // 先建的那個佔著（播放頁的）：設定視窗的小圖後建後拆，不搶也不拆掉它
         if (import.meta.env.DEV && !window.__metaphorDebug) {
             window.__metaphorDebug = {
                 renderAt: (seconds) => {
@@ -359,14 +359,14 @@ export class MetaphorRuntime {
     setTuning(tuning: MetaphorTuning) {
         const previous = this.tuning;
         this.tuning = tuning;
-        // 切镜头的快慢、反相、转场是编进分镜表的；融球的多少是每个 cue 的规划里的
+        // 切鏡頭的快慢、反相、轉場是編進分鏡表的；融球的多少是每個 cue 的規劃裡的
         if (previous.cutPace !== tuning.cutPace || previous.negative !== tuning.negative || previous.transitions !== tuning.transitions) this.rebuildProgram();
         else if (previous.blobs !== tuning.blobs || previous.keywordColors !== tuning.keywordColors) this.clearSets();
         if (previous.flip !== tuning.flip) this.applyPalette();
         this.requestFrame();
     }
 
-    /** 分辨率倍数变了：就地换画布和墨场的尺寸，不重建上下文。 */
+    /** 解析度倍數變了：就地換畫布和墨場的尺寸，不重建上下文。 */
     setRenderScale(scale: LyricRenderScale) {
         if (scale === this.renderScale) return;
         this.renderScale = scale;
@@ -384,7 +384,7 @@ export class MetaphorRuntime {
         this.requestFrame();
     }
 
-    /** 补画一帧（暂停时拖进度）；在跑循环时什么都不做。 */
+    /** 補畫一幀（暫停時拖進度）；在跑迴圈時什麼都不做。 */
     requestFrame() {
         if (!this.raf && !this.disposed) this.raf = requestAnimationFrame(this.frame);
     }
@@ -417,7 +417,7 @@ export class MetaphorRuntime {
         this.options.onContextLost();
     };
 
-    // 别的字体加载完也会触发：只在主题字体刚变成可用时重排（之前画的是回退字体）
+    // 別的字型載入完也會觸發：只在主題字型剛變成可用時重排（之前畫的是回退字型）
     private handleFontsLoaded = () => {
         if (this.disposed) return;
         const ready = this.glyphs.fontReady();
@@ -453,7 +453,7 @@ export class MetaphorRuntime {
         (uniforms.uInk.value as THREE.Vector3).fromArray(palette.ink);
         (uniforms.uAccent.value as THREE.Vector3).fromArray(palette.accent);
         (this.shapeMaterial.uniforms.uAccent.value as THREE.Vector3).fromArray(palette.accent);
-        // 关键字的颜色是按纸和墨校过的，写在那个 cue 的几何里：纸墨变了只重建有关键字的（关键字着色关着时一个都没有）
+        // 關鍵字的顏色是按紙和墨校過的，寫在那個 cue 的幾何裡：紙墨變了只重建有關鍵字的（關鍵字著色關著時一個都沒有）
         const key = [...palette.paper, ...palette.ink, ...palette.accent].join(',');
         if (this.palette && key !== this.paletteKey) this.dropSets(set => set.tinted);
         this.paletteKey = key;
@@ -462,7 +462,7 @@ export class MetaphorRuntime {
     }
 
     private resize() {
-        // 量排版尺寸，不量 getBoundingClientRect：样式小图把大舞台缩小了画，量到的会是缩小后的尺寸
+        // 量排版尺寸，不量 getBoundingClientRect：樣式小圖把大舞臺縮小了畫，量到的會是縮小後的尺寸
         const { clientWidth: width, clientHeight: height } = this.options.host;
         if (width < 1 || height < 1) return;
         const pixelRatio = resolveLyricPixelRatio(Math.min(2, window.devicePixelRatio || 1), this.renderScale);
@@ -478,7 +478,7 @@ export class MetaphorRuntime {
         (this.developMaterial.uniforms.uRes.value as THREE.Vector2).set(pixelWidth, pixelHeight);
         this.developMaterial.uniforms.uPixelRatio.value = pixelRatio;
         this.camera.aspect = width / height;
-        // 线稿是按画面的宽高比摆的：比例变了不少（横竖互换、拉成长条）就重摆
+        // 線稿是按畫面的寬高比擺的：比例變了不少（橫豎互換、拉成長條）就重擺
         if (Math.abs(Math.log(width / height / this.layoutAspect)) > 0.25) {
             this.layoutAspect = width / height;
             this.clearSets();
@@ -499,7 +499,7 @@ export class MetaphorRuntime {
         this.dropSets(() => true);
     }
 
-    /** 拆掉符合条件的那几套；等着空闲时备的那一套也撤掉（它是按拆之前的样子排的）。 */
+    /** 拆掉符合條件的那幾套；等著空閒時備的那一套也撤掉（它是按拆之前的樣子排的）。 */
     private dropSets(which: (set: MetaphorSet) => boolean) {
         this.sets.forEach((set, index) => {
             if (!which(set)) return;
@@ -513,8 +513,8 @@ export class MetaphorRuntime {
     }
 
     /**
-     * 等页面空下来再备下一个 cue 的那一套：画字形图集（每个新字一次光栅化、回读和十二遍模糊）不占画帧的时间。
-     * 空闲来之前换了分镜、清过、或者拖走了，就不建了（建了会把正在画的那套挤掉）；来不及备的到时候在画帧里现建。
+     * 等頁面空下來再備下一個 cue 的那一套：畫字形圖集（每個新字一次光柵化、回讀和十二遍模糊）不佔畫幀的時間。
+     * 空閒來之前換了分鏡、清過、或者拖走了，就不建了（建了會把正在畫的那套擠掉）；來不及備的到時候在畫幀裡現建。
      */
     private prepare(cueIndex: number) {
         if (this.preparing === cueIndex) return;
@@ -529,7 +529,7 @@ export class MetaphorRuntime {
         }, PREPARE_IDLE_TIMEOUT);
     }
 
-    /** 一个 cue 的那套东西：排版、图集、几何、融球规划。 */
+    /** 一個 cue 的那套東西：排版、圖集、幾何、融球規劃。 */
     private buildSet(cueIndex: number): MetaphorSet {
         const cue = this.program.cues[cueIndex];
         const rng = createVisualizerRng(`metaphor:${this.song.seed}:${cueIndex}`);
@@ -546,10 +546,10 @@ export class MetaphorRuntime {
         const collisions = planMetaphorCollisions(layout.bounds, rng, this.collisionTimes(cue, layout, rng), this.tuning.blobs, interlude);
         const backdrop = planMetaphorBackdrop(layout.bounds, rng, this.tuning.blobs, interlude, { index: cue.lineIndex + 1, time: cue.singStart });
         const figures = planMetaphorFigures(layout.bounds, rng, this.tuning.blobs, interlude, this.layoutAspect);
-        // 版面的网点在最底下，线稿在最上面（都是加法，先后不影响结果，只是容量满了先丢后面的）；小墨滴的 parent 跟着挪
+        // 版面的網點在最底下，線稿在最上面（都是加法，先後不影響結果，只是容量滿了先丟後面的）；小墨滴的 parent 跟著挪
         const shapes = joinMetaphorShapes(backdrop.shapes, blobs, figures.shapes);
         const notes = layoutMetaphorNotes([...backdrop.notes, ...figures.notes], this.glyphs.measureNote);
-        // 字形几何里先是歌词的字，后面是注记的字（注记的开始时间是它冒出来的时刻，结束时间是 NOTE_END）
+        // 字形幾何裡先是歌詞的字，後面是註記的字（註記的開始時間是它冒出來的時刻，結束時間是 NOTE_END）
         const entries = [
             ...layout.glyphs.map(glyph => ({ ...glyph, key: glyph.char })),
             ...notes.map(note => ({
@@ -582,7 +582,7 @@ export class MetaphorRuntime {
             return rgb;
         };
         const indices: number[] = [];
-        // 四个角：左下、右下、右上、左上
+        // 四個角：左下、右下、右上、左上
         const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
         entries.forEach((glyph, index) => {
             const half = (glyph.size * METAPHOR_GLYPH_WORLD) / 2;
@@ -594,7 +594,7 @@ export class MetaphorRuntime {
                 const vertex = index * 4 + corner;
                 positions.set([glyph.x, glyph.y, 0], vertex * 3);
                 offsets.set([(cx * cos - cy * sin) * half, (cx * sin + cy * cos) * half], vertex * 2);
-                // 图集数据的第一行是字的上沿
+                // 圖集資料的第一行是字的上沿
                 uvs.set([cx < 0 ? u0 : u1, cy > 0 ? v0 : v1], vertex * 2);
                 times.set([glyph.t0, glyph.t1], vertex * 2);
                 metas.set([glyph.seed, glyph.accent ? 1 : 0, glyph.size], vertex * 3);
@@ -616,8 +616,8 @@ export class MetaphorRuntime {
     }
 
     /**
-     * 一句歌词每个 token 的关键字颜色（不是关键字的是 null）。匹配走各样式共用的 wordColoring：中日韩按短语包含、英文按词。
-     * 「关键字着色」关着、主题没有关键字时全是 null。
+     * 一句歌詞每個 token 的關鍵字顏色（不是關鍵字的是 null）。匹配走各樣式共用的 wordColoring：中日韓按短語包含、英文按詞。
+     * 「關鍵字著色」關著、主題沒有關鍵字時全是 null。
      */
     private keywordTints(tokens: readonly MetaphorToken[]): Array<string | null> {
         const matchers = prepareWordColorMatchers(this.theme.wordColors, this.tuning.keywordColors);
@@ -635,7 +635,7 @@ export class MetaphorRuntime {
         return tokens.map((_, index) => colors.get(String(index)) ?? null);
     }
 
-    /** 一个 cue 里哪几个时刻对撞：歌词是隔几个词挑一个词的开唱时刻（卡在词上），间奏是隔几秒一次。 */
+    /** 一個 cue 裡哪幾個時刻對撞：歌詞是隔幾個詞挑一個詞的開唱時刻（卡在詞上），間奏是隔幾秒一次。 */
     private collisionTimes(cue: MetaphorCue, layout: MetaphorLayout, rng: () => number): number[] {
         if (cue.lineIndex >= 0) {
             const onsets = [...new Set(layout.words.map(word => word.t0))].sort((a, b) => a - b);
@@ -644,12 +644,12 @@ export class MetaphorRuntime {
         }
         const times: number[] = [];
         const end = cue.loop > 0 ? cue.start + cue.loop : cue.end;
-        // 循环的 cue 里，最后一次的碎片要在折回去之前散完
+        // 迴圈的 cue 裡，最後一次的碎片要在折回去之前散完
         for (let at = cue.start + METAPHOR_COLLISION_APPROACH; at < end - METAPHOR_COLLISION_LIFE && times.length < 12; at += 5 + rng() * 4) times.push(at);
         return times;
     }
 
-    /** 挪到拍上的那组对撞。循环的 cue 时间会折回去，对不上拍，不挪。 */
+    /** 挪到拍上的那組對撞。迴圈的 cue 時間會折回去，對不上拍，不挪。 */
     private snappedCollisions(set: MetaphorSet, cue: MetaphorCue, events: readonly BeatFxEvent[]): MetaphorCollision[] {
         if (cue.loop > 0) return set.collisions;
         if (set.snapped?.from !== events) {
@@ -658,7 +658,7 @@ export class MetaphorRuntime {
         return set.snapped.collisions;
     }
 
-    /** 取（没有就建）一个 cue 的那套东西；只留它和前后相邻的。 */
+    /** 取（沒有就建）一個 cue 的那套東西；只留它和前後相鄰的。 */
     private ensureSet(cueIndex: number): MetaphorSet {
         let set = this.sets.get(cueIndex);
         if (!set) {
@@ -693,7 +693,7 @@ export class MetaphorRuntime {
 
     private aim(pose: MetaphorPose) {
         this.camera.fov = pose.fov;
-        // 永远正对画面：只有平移、远近和绕视线的滚转
+        // 永遠正對畫面：只有平移、遠近和繞視線的滾轉
         this.camera.position.set(pose.x, pose.y, pose.distance);
         this.camera.rotation.set(0, 0, pose.roll);
         this.camera.updateProjectionMatrix();
@@ -710,7 +710,7 @@ export class MetaphorRuntime {
         this.current = cueIndex;
         const set = this.ensureSet(cueIndex);
         this.show(set);
-        // 下一个快到了：等空闲时备好，不在画帧里建
+        // 下一個快到了：等空閒時備好，不在畫幀裡建
         const following = cueIndex + 1;
         if (following < this.program.cues.length && this.program.cues[following].start - safeTime < PREPARE_LEAD && !this.sets.has(following)) this.prepare(following);
 
@@ -722,7 +722,7 @@ export class MetaphorRuntime {
             ? resolveMetaphorStillPose(set.layout, aspect)
             : resolveMetaphorPose({ shot, layout: set.layout, time: cueTime, aspect, motion: tuning.cameraMotion }));
 
-        // 静态模式：字照常跟着唱，融球停在这个 cue 开头的样子，流场不动，没有转场
+        // 靜態模式：字照常跟著唱，融球停在這個 cue 開頭的樣子，流場不動，沒有轉場
         const fluidTime = still ? cue.start : safeTime;
         this.sampleAudio(performance.now());
         const audio = still ? 0 : this.audio;
@@ -733,24 +733,24 @@ export class MetaphorRuntime {
         glyph.uPop.value = still ? 0 : 1;
         if (set.mesh) set.mesh.visible = this.showText;
 
-        // 线稿一笔一笔冒出来；静态模式直接是画完的样子
+        // 線稿一筆一筆冒出來；靜態模式直接是畫完的樣子
         let count = writeMetaphorShapes(set.shapes, fluidTime, audio, tuning.flow, this.shapeData, still ? Number.POSITIVE_INFINITY : safeTime - cue.start);
         if (!still) {
             if (this.showText) count = writeMetaphorPairs(set.layout.glyphs, safeTime, this.shapeData, count);
-            // 智能动感的「湮灭对撞」：对撞挪到拍上，平常的拍从对撞点放小环。没就绪、关着时走原来的那一组
+            // 智慧動感的「湮滅對撞」：對撞挪到拍上，平常的拍從對撞點放小環。沒就緒、關著時走原來的那一組
             const strength = isBeatFxReady() ? getBeatEffectStrength(BEAT_EFFECT_IDS.metaphorAnnihilation) : 0;
             const events = strength > 0 ? getBeatFxEvents() : null;
             const collisions = events ? this.snappedCollisions(set, cue, events) : set.collisions;
             count = writeMetaphorCollisions(collisions, cueTime, this.shapeData, count);
             if (events) count = writeMetaphorBeatRings(collisions, events, safeTime, cueTime - safeTime, strength, getBeatFxTrackScale(), this.shapeData, count);
         }
-        // 和流场一样每秒 8 格地跳
+        // 和流場一樣每秒 8 格地跳
         this.shapeMaterial.uniforms.uTime.value = Math.floor(fluidTime * 8) / 8;
         glyph.uShakeTime.value = Math.floor(fluidTime * 8) / 8;
         glyph.uWobble.value = WOBBLE * tuning.flow;
         this.shapeMaterial.uniforms.uWobble.value = WOBBLE * tuning.flow;
         this.shapeGeometry.instanceCount = count;
-        // 只传这一帧写了的那一段
+        // 只傳這一幀寫了的那一段
         if (count > 0) {
             this.shapeBuffer.addUpdateRange(0, count * METAPHOR_SHAPE_STRIDE);
             this.shapeBuffer.needsUpdate = true;

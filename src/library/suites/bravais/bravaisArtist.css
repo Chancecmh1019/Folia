@@ -1,7 +1,7 @@
 /* src/library/suites/bravais/bravaisArtist.css
- * 歌手页「关于艺术家」的署名一行（B8，2026-10-08 改成书勒口式的作者简介）：圆形头像 + 名字 + 别名。小节标题、正文与附注
- * 在 bravaisAbout.css（与集合页的简介共用）。颜色只用缝的主题变量（--bravais-seam-ink-soft、currentColor），跟着明暗主题与
- * 透光档的纸条材质走。 */
+ * 歌手頁「關於藝術家」的署名一行（B8，2026-10-08 改成書勒口式的作者簡介）：圓形頭像 + 名字 + 別名。小節標題、正文與附註
+ * 在 bravaisAbout.css（與集合頁的簡介共用）。顏色只用縫的主題變數（--bravais-seam-ink-soft、currentColor），跟著明暗主題與
+ * 透光檔的紙條材質走。 */
 
 .bravais-seam-artist-head {
     display: flex;

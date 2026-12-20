@@ -4,8 +4,8 @@ import { checkSceneManifest, type SceneDefinition, type SceneEntryModule } from 
 import { useSceneSettingsStore } from './settings/useSceneSettingsStore';
 
 // src/components/scenes/registry.ts
-// 场景名单：内建场景由 import.meta.glob 从 ./<id>/entry.ts 发现，模组和数据包的场景在运行时登记、撤下。
-// 名单只读清单，不加载场景代码（load 在第一次显示时才调）。
+// 場景名單：內建場景由 import.meta.glob 從 ./<id>/entry.ts 發現，模組和資料包的場景在執行時登記、撤下。
+// 名單唯讀清單，不載入場景程式碼（load 在第一次顯示時才調）。
 
 type SceneModules = Record<string, SceneEntryModule>;
 

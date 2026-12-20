@@ -2,11 +2,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/library/core/useLibraryAccount.test.ts
-// 账户绑定（A3）：订阅 controller 快照，登录会话原样交出（登录窗口自己定画什么），切换确认与失败后的自检翻译好；
-// 细粒度 selector 只在自己那一块变化时重渲染。
-// controller 用一个只有 getSnapshot / subscribe 的假实现驱动（动作由 controller 自己的单测覆盖）。
+// 賬戶繫結（A3）：訂閱 controller 快照，登入會話原樣交出（登入視窗自己定畫什麼），切換確認與失敗後的自檢翻譯好；
+// 細粒度 selector 只在自己那一塊變化時重渲染。
+// controller 用一個只有 getSnapshot / subscribe 的假實現驅動（動作由 controller 自己的單測覆蓋）。
 
-// 翻译函数身份稳定（真实 i18n 在语言不变时也是），带插值时把参数拼进结果，便于断言。
+// 翻譯函式身份穩定（真實 i18n 在語言不變時也是），帶插值時把引數拼進結果，便於斷言。
 const translate = vi.hoisted(() => (key: string, values?: Record<string, unknown>) => (
     values ? `${key}${JSON.stringify(values)}` : key
 ));
@@ -128,7 +128,7 @@ describe('useLibraryAccount', () => {
 
         expect(view!.snapshot.login).toBe(quillLogin);
         expect(login).toBe(quillLogin);
-        // 确认框里的平台名与 omni.getProviderLabel 同一取法（shortName 优先）。
+        // 確認框裡的平臺名與 omni.getProviderLabel 同一取法（shortName 優先）。
         expect(view!.pendingSwitch).toEqual({
             request: { id: 7, from: 'netease', to: 'quill', reason: 'activate-after-login' },
             title: 'home.switchOnlineProvider',
@@ -161,11 +161,11 @@ describe('useLibraryAccount', () => {
             React.createElement(ProvidersProbe)));
         const initial = { ...renders };
 
-        // 只换了登出状态：三块都没变，谁都不重渲染。
+        // 只換了登出狀態：三塊都沒變，誰都不重渲染。
         fake.set({ logout: { providerId: 'netease', status: 'pending' } });
         expect(renders).toEqual(initial);
 
-        // 只换了 provider 列表：登录不动；切换确认与账户列表读它，会重渲染。
+        // 只換了 provider 列表：登入不動；切換確認與賬戶列表讀它，會重渲染。
         fake.set({ providers: [...PROVIDERS] });
         expect(renders.login).toBe(initial.login);
         expect(renders.providers).toBe(initial.providers + 1);

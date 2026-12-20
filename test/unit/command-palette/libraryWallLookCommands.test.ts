@@ -13,9 +13,9 @@ import type { LibraryWallSeamStyle } from '@/utils/libraryWallSeamStyle';
 import type { LibraryWallSeamDirection } from '@/utils/libraryWallSeamDirection';
 
 // test/unit/command-palette/libraryWallLookCommands.test.ts
-// bravais 透光的两条命令（B6b②）：可用性与设置分区同一个谓词（context.settings.isLibraryWallLookAvailable，
-// 生效 suite 是 bravais），窗数命令另要求档位是部分透明；两个 picker 的行、当前项标记、筛选与执行。
-// 2026-10-09：信息条始终透明 / 墙后画面歌词 / 模糊三个开关，信息条样式 picker（透明开着时不可用，与设置分区禁用同一个条件）。
+// bravais 透光的兩條命令（B6b②）：可用性與設定分割槽同一個謂詞（context.settings.isLibraryWallLookAvailable，
+// 生效 suite 是 bravais），窗數命令另要求檔位是部分透明；兩個 picker 的行、當前項標記、篩選與執行。
+// 2026-10-09：資訊條始終透明 / 牆後畫面歌詞 / 模糊三個開關，資訊條樣式 picker（透明開著時不可用，與設定分割槽停用同一個條件）。
 
 type Settings = {
     available: boolean;
@@ -156,7 +156,7 @@ describe('library wall windows picker', () => {
         const byCount = libraryWallWindowsPickerSurface.buildMatches!({ context, query: '5' });
         expect(byCount.map(match => readLibraryWallPick(match.command.id))).toEqual(['5']);
 
-        // 1–6 只认档位本身，不做子串匹配（「5」不会顺带命中 25% / 50%）。
+        // 1–6 只認檔位本身，不做子串匹配（「5」不會順帶命中 25% / 50%）。
         const byOne = libraryWallWindowsPickerSurface.buildMatches!({ context, query: '1' });
         expect(byOne.map(match => readLibraryWallPick(match.command.id))).toEqual(['1']);
 
@@ -169,7 +169,7 @@ describe('library wall windows picker', () => {
         expect(setLibraryWallWindowsPerBlock).toHaveBeenCalledWith(4);
     });
 
-    // 2026-10-09：bravais 独有的设置整理进界面设置的「Bravais 墙面」分组；集合叠页边是一个开关。
+    // 2026-10-09：bravais 獨有的設定整理進介面設定的「Bravais 牆面」分組；集合疊頁邊是一個開關。
     it('toggles the collection stack edges and jumps to the Bravais group only while bravais is the effective suite', () => {
         const toggle = command('library-wall-stack-edges-toggle');
         const anchor = command('settings-bravais');

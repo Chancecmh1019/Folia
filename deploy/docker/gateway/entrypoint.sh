@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-# 当前文件：校验运行时 provider 并生成只写入临时目录的 Nginx 配置。
+# 當前檔案：校驗執行時 provider 並生成只寫入臨時目錄的 Nginx 配置。
 case "${FOLIA_AI_PROVIDER:-google}" in
   google|gemini)
     FOLIA_AI_PROVIDER=gemini
@@ -15,11 +15,11 @@ case "${FOLIA_AI_PROVIDER:-google}" in
     ;;
 esac
 
-# 默认放行的“局域网”来源：回环、RFC 1918、CGNAT（Tailscale 等组网用的 100.64/10）、链路本地，以及对应的 IPv6。
+# 預設放行的“區域網”來源：迴環、RFC 1918、CGNAT（Tailscale 等組網用的 100.64/10）、鏈路本地，以及對應的 IPv6。
 PRIVATE_RANGES='127.0.0.0/8 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 169.254.0.0/16 ::1 fc00::/7 fe80::/10'
 
-# 逐项校验 IP/CIDR 后输出 "<directive> <addr>;"。值会原样写进 nginx 配置，只允许地址字符，杜绝注入。
-# 第四个参数为 allow-private 时才接受 private 关键字。
+# 逐項校驗 IP/CIDR 後輸出 "<directive> <addr>;"。值會原樣寫進 nginx 配置，只允許地址字元，杜絕注入。
+# 第四個引數為 allow-private 時才接受 private 關鍵字。
 render_address_list() {
   directive=$1
   name=$2
@@ -46,7 +46,7 @@ render_address_list() {
   printf '%s' "$out"
 }
 
-# /api/navidrome-preset 会下发明文密码，默认只给局域网来源。any 表示不限制。
+# /api/navidrome-preset 會下發明文密碼，預設只給區域網來源。any 表示不限制。
 NAVIDROME_PRESET_ALLOW=${NAVIDROME_PRESET_ALLOW:-private}
 if [ "$NAVIDROME_PRESET_ALLOW" = any ]; then
   FOLIA_NAVIDROME_PRESET_ACL='allow all;'
@@ -58,24 +58,24 @@ else
   fi
 fi
 
-# 前面还有一层反向代理时，nginx 看到的来源是代理自己（往往是局域网地址），白名单形同虚设。
-# 列出代理地址后，只信任它们追加的 X-Forwarded-For，从中还原真实来源。
-# 不接受 private：userland-proxy 下所有来源都是 172.x，整段信任等于让客户端自填 XFF 冒充局域网。
+# 前面還有一層反向代理時，nginx 看到的來源是代理自己（往往是區域網地址），白名單形同虛設。
+# 列出代理地址後，只信任它們追加的 X-Forwarded-For，從中還原真實來源。
+# 不接受 private：userland-proxy 下所有來源都是 172.x，整段信任等於讓客戶端自填 XFF 冒充區域網。
 FOLIA_REAL_IP_CONFIG=''
 if [ -n "${FOLIA_TRUSTED_PROXIES:-}" ]; then
   FOLIA_REAL_IP_CONFIG="$(render_address_list set_real_ip_from FOLIA_TRUSTED_PROXIES "$FOLIA_TRUSTED_PROXIES") real_ip_header X-Forwarded-For; real_ip_recursive on;"
 fi
 
-# 额外的音源后端：FOLIA_EXTRA_SOURCES=<id>=<上游>[,<id>=<上游>…]，例如 demo=http://demo-api:3000。
-# 每项生成 location /<id>/ 反代到上游，并在 /runtime-config.js 里登记网页端的外部音源模块
-# /<id>/_folia/web.mjs（后端容器在 /_folia/web.mjs 提供它）。值会原样写进 nginx 配置和前端脚本，
-# 所以 id 只允许字母数字、上游只允许 http(s)://主机[:端口]，杜绝注入。
+# 額外的音源後端：FOLIA_EXTRA_SOURCES=<id>=<上游>[,<id>=<上游>…]，例如 demo=http://demo-api:3000。
+# 每項生成 location /<id>/ 反代到上游，並在 /runtime-config.js 裡登記網頁端的外部音源模組
+# /<id>/_folia/web.mjs（後端容器在 /_folia/web.mjs 提供它）。值會原樣寫進 nginx 配置和前端指令碼，
+# 所以 id 只允許字母數字、上游只允許 http(s)://主機[:埠]，杜絕注入。
 RESERVED_SOURCE_IDS='kugou qq api healthz assets'
 FOLIA_EXTRA_SOURCE_LOCATIONS=''
 FOLIA_RUNTIME_WEB_SOURCES=''
 extra_seen=' '
 extra_modules=''
-# 关掉通配展开：拆分出来的每一项在校验前不能先被当成文件名模式展开。
+# 關掉通配展開：拆分出來的每一項在校驗前不能先被當成檔名模式展開。
 set -f
 for item in $(printf '%s' "${FOLIA_EXTRA_SOURCES:-}" | tr ',' ' '); do
   id=${item%%=*}
@@ -101,7 +101,7 @@ for item in $(printf '%s' "${FOLIA_EXTRA_SOURCES:-}" | tr ',' ' '); do
     echo "FOLIA_EXTRA_SOURCES id is longer than 32 characters: $id" >&2
     exit 1
   fi
-  # 和模板里固定的 location、构建产物的顶层文件或目录同名都会把它们盖掉。
+  # 和模板裡固定的 location、建置產物的頂層檔案或目錄同名都會把它們蓋掉。
   for reserved in $RESERVED_SOURCE_IDS; do
     if [ "$id" = "$reserved" ]; then
       echo "FOLIA_EXTRA_SOURCES id is reserved by the gateway: $id" >&2
@@ -143,7 +143,7 @@ for item in $(printf '%s' "${FOLIA_EXTRA_SOURCES:-}" | tr ',' ' '); do
         ;;
     esac
   fi
-  # 大的 Set-Cookie 先缓冲再藏掉（扫码登录会一次回好几个），转发来源信息。
+  # 大的 Set-Cookie 先緩衝再藏掉（掃碼登入會一次回好幾個），轉發來源資訊。
   FOLIA_EXTRA_SOURCE_LOCATIONS="$FOLIA_EXTRA_SOURCE_LOCATIONS
         location /$id/ {
             proxy_pass $upstream/;

@@ -25,8 +25,8 @@ import {
 } from '@/library/core/shared/localCatalogLinks';
 
 // test/unit/library/core/artistModel.test.ts
-// 歌手页的纯变换（原 ArtistGridView 的加载分支与 useMemo）以及三处共用的本地专辑 / 歌手解析
-// （宿主的嵌套打开、播放器面板、歌手页的本地分支）。
+// 歌手頁的純變換（原 ArtistGridView 的載入分支與 useMemo）以及三處共用的本地專輯 / 歌手解析
+// （宿主的巢狀開啟、播放器面板、歌手頁的本地分支）。
 
 const t = (key: string, options?: Record<string, unknown>) => (options ? `${key}:${JSON.stringify(options)}` : key);
 
@@ -38,7 +38,7 @@ const assignment = (songId: string, artistEntityIds: string[], albumEntityId?: s
 });
 const song = (id: string, cover?: string): LocalSong => ({ id, fileName: `${id}.mp3`, cover } as unknown as LocalSong);
 
-// 歌手 ar1（ar-old 已合并进它），两张专辑 al1、al2（al-old 合并进 al1），s5 没有专辑归属，s9 属于另一位歌手。
+// 歌手 ar1（ar-old 已合併進它），兩張專輯 al1、al2（al-old 合併進 al1），s5 沒有專輯歸屬，s9 屬於另一位歌手。
 const catalog = {
     ready: true,
     entities: [
@@ -77,9 +77,9 @@ describe('local catalog links (shared by the host, the player panel and the arti
 
     it('falls back to the name only when the id resolves to nothing, and checks the kind', () => {
         expect(resolveLocalCatalogEntity(catalog, { kind: 'album', entityId: 'missing', name: 'Beta' })?.id).toBe('al2');
-        // 合并掉的实体不按名字匹配。
+        // 合併掉的實體不按名字匹配。
         expect(resolveLocalCatalogEntity(catalog, { kind: 'album', name: 'Alpha (old)' })).toBeNull();
-        // id 找到了但类型不对：不再按名字兜底。
+        // id 找到了但型別不對：不再按名字兜底。
         expect(resolveLocalCatalogEntity(catalog, { kind: 'album', entityId: 'ar1', name: 'Beta' })).toBeNull();
         expect(resolveLocalCatalogEntity(catalog, { kind: 'artist' })).toBeNull();
     });
@@ -103,13 +103,13 @@ describe('deriveLocalArtist', () => {
             trackCount: 4,
             albumCount: 3,
         });
-        // al1 的第一首（s1）没封面，组里第二首（s2）补上；没归属的歌进「未知专辑」。
+        // al1 的第一首（s1）沒封面，組裡第二首（s2）補上；沒歸屬的歌進「未知專輯」。
         expect(derived.albums).toEqual([
             { id: 'al1', name: 'Alpha', coverUrl: 'cover-s2', publishedAt: undefined, trackCount: 2 },
             { id: 'al2', name: 'Beta', coverUrl: 'cover-s3', publishedAt: undefined, trackCount: 1 },
             { id: UNKNOWN_LOCAL_ALBUM_KEY, name: 'localMusic.unknownAlbum', coverUrl: 'cover-s5', publishedAt: undefined, trackCount: 1 },
         ]);
-        // s1 自己没封面：用所在专辑的封面。
+        // s1 自己沒封面：用所在專輯的封面。
         expect(derived.topSongs.map(track => [track.id, track.album?.coverUrl])).toEqual([
             ['s1', 'cover-s2'], ['s2', 'cover-s2'], ['s3', 'cover-s3'], ['s5', 'cover-s5'],
         ]);

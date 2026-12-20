@@ -3,16 +3,16 @@ import { getPlaybackSongKey } from '../../../src/utils/appPlaybackGuards';
 import { recordProbeCall } from '../libraryBehavior/probeLog';
 
 // dev/probes/homeBehavior/probeWallToolsHost.ts
-// 首页探针给墙面工具面板的「假宿主」（真 App 是 components/app/wall-tools/useAppWallToolsHost，走命令面板的命令与队列操作）：
-// 生成主题、队列洗牌、音量预览、前往播放页、打开设置与队列编辑都只记账；可用性由用例经 __homeProbe.setWallToolsHost 摆
-// （缺省：没有歌——主题不可生成、不能洗牌）。homeBehavior.probe 用 WallToolsHostContext 把它包在 Home 外面。
+// 首頁探針給牆面工具面板的「假宿主」（真 App 是 components/app/wall-tools/useAppWallToolsHost，走命令面板的命令與佇列操作）：
+// 生成主題、佇列洗牌、音量預覽、前往播放頁、開啟設定與佇列編輯都只記賬；可用性由用例經 __homeProbe.setWallToolsHost 擺
+// （預設：沒有歌——主題不可生成、不能洗牌）。homeBehavior.probe 用 WallToolsHostContext 把它包在 Home 外面。
 
 const DEFAULT_SNAPSHOT: WallToolsHostSnapshot = { themeGeneration: 'unavailable', canShuffleQueue: false };
 
 let snapshot = DEFAULT_SNAPSHOT;
 const listeners = new Set<() => void>();
 
-/** 模块级常量（身份稳定，与真 App 的 host 一样不随可用性重建）。 */
+/** 模組級常量（身份穩定，與真 App 的 host 一樣不隨可用性重建）。 */
 export const PROBE_WALL_TOOLS_HOST: WallToolsHost = {
     getSnapshot: () => snapshot,
     subscribe: listener => {
@@ -35,7 +35,7 @@ export const PROBE_WALL_TOOLS_HOST: WallToolsHost = {
     },
 };
 
-/** 摆可用性（合并进当前快照）；null 复位成缺省。 */
+/** 擺可用性（合併進當前快照）；null 復位成預設。 */
 export const setProbeWallToolsHost = (next: Partial<WallToolsHostSnapshot> | null): void => {
     snapshot = next ? { ...snapshot, ...next } : DEFAULT_SNAPSHOT;
     for (const listener of listeners) listener();

@@ -18,10 +18,10 @@ import { getSongResourceCacheKey } from '../../../src/services/onlineMusic/resou
 import type { SongResult } from '../../../src/types';
 
 // test/unit/playback/queueIndexRules.test.ts
-// 队列的下标规则：一首歌在队列里的位置、下一首、上一首、后面还有没有另一首、跳过不能播的、
-// 私人 FM 的队尾、播放失败后能不能跳、下一段过渡混向哪一首；最后是「队列现在能不能打乱」。
-// 切歌的 handler、now playing 卡片、automix、预取调的是同一份，
-// 这里把每种循环模式、队列两端、只有一首、空队列、不在队列里的曲目都钉住。
+// 佇列的下標規則：一首歌在佇列裡的位置、下一首、上一首、後面還有沒有另一首、跳過不能播的、
+// 私人 FM 的隊尾、播放失敗後能不能跳、下一段過渡混向哪一首；最後是「佇列現在能不能打亂」。
+// 切歌的 handler、now playing 卡片、automix、預取調的是同一份，
+// 這裡把每種迴圈模式、佇列兩端、只有一首、空佇列、不在佇列裡的曲目都釘住。
 
 const MODES = ['off', 'all', 'one'] as const;
 
@@ -36,36 +36,36 @@ describe('queueIndexOf', () => {
     } as SongResult);
     const netease1 = online('netease', 1);
     const netease2 = online('netease', 2);
-    // 同一个 id，另一个平台：是另一首歌。
+    // 同一個 id，另一個平臺：是另一首歌。
     const qq1 = online('qq', 1);
-    // 同一首歌的另一个对象（队列里排了两次，或者从缓存恢复出来的那份）。
+    // 同一首歌的另一個物件（佇列裡排了兩次，或者從快取恢復出來的那份）。
     const netease2Again = online('netease', 2);
-    // 旧版本存下来的歌没有来源，按网易云算：和 netease1 是同一首。
+    // 舊版本存下來的歌沒有來源，按網易雲算：和 netease1 是同一首。
     const legacy1 = { id: 1, name: 'legacy 1', artists: [], album: {}, durationMs: 1000 } as unknown as SongResult;
     const local1 = { id: 1, name: 'local 1', isLocal: true, localRef: { songId: '1' } } as unknown as SongResult;
     const navidrome1 = { id: 1, name: 'navidrome 1', isNavidrome: true, navidromeData: { id: 'nd-1' } } as unknown as SongResult;
     const outsider = online('netease', 99);
 
     const pool = [netease1, netease2, qq1, netease2Again, legacy1, local1, navidrome1];
-    // 用 pool 里的歌排出的所有队列，0 到 3 首，同一首可以重复。
+    // 用 pool 裡的歌排出的所有佇列，0 到 3 首，同一首可以重複。
     const queues: SongResult[][] = [[]];
     for (let length = 1, previous: SongResult[][] = [[]]; length <= 3; length += 1) {
         previous = previous.flatMap(queue => pool.map(song => [...queue, song]));
         queues.push(...previous);
     }
 
-    // 换成这一个函数之前各处自己写的找法，原样再写一遍。
-    // 绝大多数地方（切歌的 handler、遥控窗口与任务栏、lattice、队列面板、加歌和挪歌）：
+    // 換成這一個函式之前各處自己寫的找法，原樣再寫一遍。
+    // 絕大多數地方（切歌的 handler、遙控視窗與工作列、lattice、佇列面板、加歌和挪歌）：
     const byKey = (queue: SongResult[], song: SongResult | null) => {
         const songKey = song ? getPlaybackSongKey(song) : null;
         return songKey ? queue.findIndex(candidate => getPlaybackSongKey(candidate) === songKey) : -1;
     };
-    // 预取：比的是音频缓存的 key。
+    // 預取：比的是音訊快取的 key。
     const byAudioCacheKey = (queue: SongResult[], song: SongResult) => {
         const songKey = getSongResourceCacheKey('audio', song);
         return queue.findIndex(candidate => getSongResourceCacheKey('audio', candidate) === songKey);
     };
-    // 命令面板的批量操作：先找同一个对象，找不到再按 key。
+    // 命令面板的批次操作：先找同一個物件，找不到再按 key。
     const byObjectThenKey = (queue: SongResult[], song: SongResult | null) => {
         if (!song) return -1;
         const exactIndex = queue.findIndex(candidate => candidate === song);
@@ -97,7 +97,7 @@ describe('queueIndexOf', () => {
         }
     });
 
-    // 批量操作那一种只在一种情况下答得不一样：要找的就是队列里的某个对象，而它前面还排着同一首歌的另一个对象。
+    // 批次操作那一種只在一種情況下答得不一樣：要找的就是佇列裡的某個物件，而它前面還排著同一首歌的另一個物件。
     it('differs from object-first lookup only when the same song is queued ahead of the very object asked for', () => {
         let differing = 0;
         for (const queue of queues) {
@@ -227,14 +227,14 @@ describe('hasTrackAfter', () => {
         expect(hasTrackAfter(3, 2, 'one')).toBe(false);
     });
 
-    // nextQueueIndex 在这里给 0（重播自己），这条规则不把它算作另一首。
+    // nextQueueIndex 在這裡給 0（重播自己），這條規則不把它算作另一首。
     it('is false for a one-track queue in every repeat mode', () => {
         for (const mode of MODES) {
             expect(hasTrackAfter(1, 0, mode)).toBe(false);
         }
     });
 
-    // nextQueueIndex 在这里一律给队首，这条规则只在列表循环且队列不止一首时才算。
+    // nextQueueIndex 在這裡一律給隊首，這條規則只在列表迴圈且佇列不止一首時才算。
     it('follows only repeat-all when the current song is not in the queue', () => {
         expect(hasTrackAfter(3, -1, 'all')).toBe(true);
         expect(hasTrackAfter(3, -1, 'off')).toBe(false);
@@ -327,7 +327,7 @@ describe('Personal FM queue end', () => {
         }
     });
 
-    // 拉歌失败或拉回空的之后，handler 用的就是这三个下标：FM 里列表循环开着也没有地方可绕。
+    // 拉歌失敗或拉回空的之後，handler 用的就是這三個下標：FM 裡列表迴圈開著也沒有地方可繞。
     it('never goes round in Personal FM with repeat-all: no next after the last, no previous before the first', () => {
         const fmMode = queueLoopMode('all', true);
         expect(nextQueueIndex(4, 3, fmMode)).toBe(-1);
@@ -343,7 +343,7 @@ describe('Personal FM queue end', () => {
 });
 
 describe('hasTrackToSkipTo', () => {
-    // 私人 FM 关着时就是「当前曲目在队列里，并且后面还有另一首」。
+    // 私人 FM 關著時就是「當前曲目在佇列裡，並且後面還有另一首」。
     it('is hasTrackAfter for a song in the queue when Personal FM is off', () => {
         for (const mode of MODES) {
             for (let length = 0; length <= 4; length += 1) {
@@ -364,7 +364,7 @@ describe('hasTrackToSkipTo', () => {
         }
     });
 
-    // 原来这里停下；「下一首」在 FM 的最后一首上会去拉新曲目，所以失败之后接着走。
+    // 原來這裡停下；「下一首」在 FM 的最後一首上會去拉新曲目，所以失敗之後接著走。
     it('is true on the last Personal FM track in every repeat mode', () => {
         for (const mode of MODES) {
             expect(hasTrackToSkipTo(3, 2, mode, true)).toBe(true);
@@ -406,7 +406,7 @@ describe('nextTransitionSong', () => {
         expect(nextTransitionSong(queue, c, 'one', false)).toBeNull();
     });
 
-    // 「下一首」在这里会去拉新曲目再播，FM 的队列不绕回队首。
+    // 「下一首」在這裡會去拉新曲目再播，FM 的佇列不繞回隊首。
     it('has none on the last Personal FM track in every repeat mode', () => {
         for (const mode of MODES) {
             expect(nextTransitionSong(queue, c, mode, true)).toBeNull();
@@ -429,7 +429,7 @@ describe('nextTransitionSong', () => {
         expect(nextTransitionSong([a], outsider, 'all', false)).toBeNull();
     });
 
-    // 队列里同一首歌排了两次：下一首还是它自己，那是重播不是过渡。
+    // 佇列裡同一首歌排了兩次：下一首還是它自己，那是重播不是過渡。
     it('has none when the following track is the same song', () => {
         expect(nextTransitionSong([a, song('a'), b], a, 'off', false)).toBeNull();
         expect(nextTransitionSong([a, song('a')], a, 'all', false)).toBeNull();
@@ -446,8 +446,8 @@ describe('canShuffleQueue', () => {
         expect(canShuffleQueue(2, false, true)).toBe(false);
     });
 
-    // 换成这一条规则之前各处自己的写法，原样再写一遍：播放条的槽位、lattice 的控制、Folium 的 shuffleQueue、
-    // 命令面板的「打乱队列」，还有 shuffleQueue 这个 handler 自己的两个判断。
+    // 換成這一條規則之前各處自己的寫法，原樣再寫一遍：播放條的槽位、lattice 的控制、Folium 的 shuffleQueue、
+    // 命令面板的「打亂佇列」，還有 shuffleQueue 這個 handler 自己的兩個判斷。
     it('answers as each earlier rule did, wherever that rule looked at all three conditions', () => {
         for (let queueLength = 0; queueLength <= 3; queueLength += 1) {
             for (const isFmMode of [false, true]) {
@@ -461,11 +461,11 @@ describe('canShuffleQueue', () => {
 
                     expect(answer).toBe(lattice);
                     expect(answer).toBe(folium);
-                    // 播放条原来不看舞台，命令面板原来不看舞台也不看队列有几首，handler 原来不看私人 FM。
+                    // 播放條原來不看舞臺，命令面板原來不看舞臺也不看佇列有幾首，handler 原來不看私人 FM。
                     if (!isStageActive) expect(answer).toBe(barSlot);
                     if (!isStageActive && queueLength > 1) expect(answer).toBe(palette);
                     if (!isFmMode) expect(answer).toBe(handler);
-                    // 规则说能打乱的，原来每一处也都说能：没有哪个按钮比原来多亮。
+                    // 規則說能打亂的，原來每一處也都說能：沒有哪個按鈕比原來多亮。
                     if (answer) expect(barSlot && palette && handler).toBe(true);
                 }
             }

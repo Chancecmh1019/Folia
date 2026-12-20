@@ -6,9 +6,9 @@ import type { ProbeDefinition } from './definition';
 // dev/probes/themePark.probe.tsx
 
 /**
- * Theme Park 的坑都在浏览器里：右栏四个 tab 的挂载、编辑目标（AI / 自定义）切换时草稿是否互不污染、
- * 颜色拖拽的节流写回、以及 wordColors / lyricsIcons 这类新增编辑区的命中与滚动。
- * 探针不加载首页数据，只把编辑器需要的 store 上下文塞进去，再挂真实的可视化预览。
+ * Theme Park 的坑都在瀏覽器裡：右欄四個 tab 的掛載、編輯目標（AI / 自定義）切換時草稿是否互不汙染、
+ * 顏色拖拽的節流寫回、以及 wordColors / lyricsIcons 這類新增編輯區的命中與滾動。
+ * 探針不載入首頁資料，只把編輯器需要的 store 上下文塞進去，再掛真實的視覺化預覽。
  */
 
 const AI_THEME: DualTheme = {

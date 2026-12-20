@@ -13,17 +13,17 @@ import { buildLocalLibraryIndex, followEntityRedirect } from '../../../utils/loc
 import { createLocalGridViewCollection } from '../home/gridViewCollectionAdapters';
 
 // src/components/app/search/localSearchCollections.ts
-// 搜索页「本地」来源的专辑、歌单从哪来：专辑与首页本地页签同一套分组（buildLocalHomeGroups），歌单是 Folia 的聚合歌单
-// （本地歌单已经并进 Folia 歌单，首页 Folia 组同一套分组 buildFoliaHomeGroups），都同样换上自定义封面，打开时就是同一张
-// 集合页。专辑另外带上专辑歌手（按歌手名也能搜到，结果行有副标题）。
-// 分组到第一次搜本地专辑或歌单时才算，同一份曲库数据只算一次。
+// 搜尋頁「本地」來源的專輯、歌單從哪來：專輯與首頁本地頁籤同一套分組（buildLocalHomeGroups），歌單是 Folia 的聚合歌單
+// （本地歌單已經並進 Folia 歌單，首頁 Folia 組同一套分組 buildFoliaHomeGroups），都同樣換上自定義封面，開啟時就是同一張
+// 集合頁。專輯另外帶上專輯歌手（按歌手名也能搜到，結果行有副標題）。
+// 分組到第一次搜本地專輯或歌單時才算，同一份曲庫資料只算一次。
 
-/** 曲库目录读好之前 ready 是 false：那时按歌曲的原始标签分组，和首页一样。 */
+/** 曲庫目錄讀好之前 ready 是 false：那時按歌曲的原始標籤分組，和首頁一樣。 */
 type LocalSearchCatalog = LocalLibraryDisplayCatalog & { ready?: boolean };
 
 /**
- * 每首歌的歌手（跟随合并后的歌手实体），一次建好给所有专辑用。
- * 与 gridViewCollectionAdapters 的 resolveLocalAlbumArtists 同一口径；那个一张专辑扫一遍全部归属，这里要算整个曲库。
+ * 每首歌的歌手（跟隨合併後的歌手實體），一次建好給所有專輯用。
+ * 與 gridViewCollectionAdapters 的 resolveLocalAlbumArtists 同一口徑；那個一張專輯掃一遍全部歸屬，這裡要算整個曲庫。
  */
 const buildSongArtists = (catalog: LocalLibraryDisplayCatalog): Map<string, ProviderArtistSummary[]> => {
     const index = buildLocalLibraryIndex(catalog.entities, catalog.assignments);
@@ -53,7 +53,7 @@ const albumArtistsOf = (songIds: string[], songArtists: Map<string, ProviderArti
     return artists;
 };
 
-/** 给搜索登记的读取函数（setLocalSearchCollectionsReader）：读本地专辑或歌单的集合描述。 */
+/** 給搜尋登記的讀取函式（setLocalSearchCollectionsReader）：讀本地專輯或歌單的集合描述。 */
 export const createLocalSearchCollectionsReader = ({
     localSongs,
     localPlaylists,
@@ -61,7 +61,7 @@ export const createLocalSearchCollectionsReader = ({
     t,
 }: {
     localSongs: LocalSong[];
-    /** Folia 聚合歌单的摘要（App 里的 localPlaylists）。 */
+    /** Folia 聚合歌單的摘要（App 裡的 localPlaylists）。 */
     localPlaylists: readonly FoliaPlaylistSummary[];
     catalog: LocalSearchCatalog;
     t: TFunction;
@@ -70,7 +70,7 @@ export const createLocalSearchCollectionsReader = ({
     let groups: LocalHomeGroups | null = null;
     let playlistGroups: LocalLibraryGroup[] | null = null;
     let songArtists: Map<string, ProviderArtistSummary[]> | null = null;
-    // 自定义封面可能在两次搜索之间换过：快照换了才重新套一遍。
+    // 自定義封面可能在兩次搜尋之間換過：快照換了才重新套一遍。
     let albums: { overrides: ReadonlyMap<string, string>; list: LocalGridViewCollectionDescriptor[] } | null = null;
     return (kind: 'album' | 'playlist'): LocalGridViewCollectionDescriptor[] => {
         const overrides = localCollectionCovers.getSnapshot();

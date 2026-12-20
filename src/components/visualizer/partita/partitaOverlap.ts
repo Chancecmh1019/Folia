@@ -3,9 +3,9 @@ import { getGlowWordPairGap, getGlowWordReach, GLOW_WORD_LINE_HEIGHT } from '../
 import type { WordLayoutConfig } from './partitaLayout';
 
 // src/components/visualizer/partita/partitaOverlap.ts
-// 云阶的「防止文字重叠」：相邻两个词、相邻两行成对地算，按它们实际朝对方伸出多少留出刚好不碰的距离，
-// 放得下时仍是原来的 0.8rem 词距和行距。词宽按 em 给（字号由 clamp 决定，这里拿不到 px），
-// 词的随机偏移是 px，两种单位分开算，再用 CSS 的 max() / calc() 拼起来。
+// 雲階的「防止文字重疊」：相鄰兩個詞、相鄰兩行成對地算，按它們實際朝對方伸出多少留出剛好不碰的距離，
+// 放得下時仍是原來的 0.8rem 詞距和行距。詞寬按 em 給（字號由 clamp 決定，這裡拿不到 px），
+// 詞的隨機偏移是 px，兩種單位分開算，再用 CSS 的 max() / calc() 拼起來。
 
 /** The word gap Partita always had (PARTITA_WORD_LAYOUT_STYLE): the least two words ever sit apart. */
 const WORD_GAP = '0.8rem';

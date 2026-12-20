@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SongResult } from '@/types';
 
 // test/unit/library/app/foliaOriginSongs.test.ts
-// 转存与「从原歌单更新」读原歌单的那一段：一页页读到头、报进度、能取消；来源不在时不去读；出处怎么记、怎么还原成能读的集合。
+// 轉存與「從原歌單更新」讀原歌單的那一段：一頁頁讀到頭、報進度、能取消；來源不在時不去讀；出處怎麼記、怎麼還原成能讀的集合。
 
 const env = vi.hoisted(() => ({
     registered: new Set<string>(['alpha']),
@@ -67,7 +67,7 @@ describe('reading the original collection', () => {
         const songs = await readFoliaOriginSongs(playlist, { onProgress: step => progress.push(step) });
         expect(songs.map(item => item.id)).toEqual([1, 2, 3, 4, 5]);
         expect(env.calls.map(call => call.page.offset)).toEqual([0, 2, 4]);
-        // 读的是同一张集合描述（音源要的附带数据原样带着）。
+        // 讀的是同一張集合描述（音源要的附帶資料原樣帶著）。
         expect(env.calls.every(call => call.collection === playlist)).toBe(true);
         expect(progress).toEqual([{ loaded: 2, total: 5 }, { loaded: 4, total: 5 }, { loaded: 5, total: 5 }]);
     });
@@ -127,7 +127,7 @@ describe('how an origin is written down and read back', () => {
     it('keeps the source, the id as text, the kind and the data the source reads the collection with', () => {
         const origin = describeFoliaOrigin(playlist);
         expect(origin).toEqual({ sourceId: 'alpha', collectionId: '42', name: 'Mine', collectionType: 'playlist', collectionData: { dirId: 7 } });
-        // 存的是一份拷贝，不是集合描述上的那个对象。
+        // 存的是一份複製，不是集合描述上的那個物件。
         expect(origin.collectionData).not.toBe((playlist as { providerData?: unknown }).providerData);
         expect(collectionOfFoliaOrigin({ ...origin, savedAt: 1 })).toEqual({
             source: 'online', providerId: 'alpha', type: 'playlist', id: '42', name: 'Mine', providerData: { dirId: 7 },
@@ -139,7 +139,7 @@ describe('how an origin is written down and read back', () => {
         const origin = describeFoliaOrigin(album);
         expect(origin).toEqual({ sourceId: 'alpha', collectionId: 'a1', name: 'Album', collectionType: 'album' });
         expect(collectionOfFoliaOrigin({ ...origin, savedAt: 1 })).toMatchObject({ type: 'album', id: 'a1' });
-        // 以前存的出处没有写种类：按歌单读。
+        // 以前存的出處沒有寫種類：按歌單讀。
         expect(collectionOfFoliaOrigin({ sourceId: 'alpha', collectionId: 'p', name: 'Old', savedAt: 1 })).toMatchObject({ type: 'playlist' });
     });
 

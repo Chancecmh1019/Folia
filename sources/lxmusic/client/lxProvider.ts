@@ -5,11 +5,11 @@ import { counterpartSourcesOf, counterpartsOf, LX_PLATFORM_OF_SOURCE } from './l
 import type { LxTransport } from './lxTransport';
 
 // sources/lxmusic/client/lxProvider.ts
-// 洛雪音源的定义（folium.sources.register 收的那份）。它是一家不用登录的音源：搜歌、歌单、专辑、榜单来自 main
-// 入口请求的公开接口，播放地址来自用户导入的自定义源脚本（跑在 main 入口的沙箱里）。歌都是它自己的，
-// 不接管别家音源的歌。没导入脚本时 getAvailability 答「没配好」，宿主就不来问别的。
+// 洛雪音源的定義（folium.sources.register 收的那份）。它是一家不用登入的音源：搜歌、歌單、專輯、榜單來自 main
+// 入口請求的公開介面，播放地址來自使用者匯入的自定義源指令碼（跑在 main 入口的沙箱裡）。歌都是它自己的，
+// 不接管別家音源的歌。沒匯入指令碼時 getAvailability 答「沒配好」，宿主就不來問別的。
 
-/** main 入口给的歌词。 */
+/** main 入口給的歌詞。 */
 interface LxLyric {
     lyric: string;
     translation?: string;
@@ -19,11 +19,11 @@ interface LxLyric {
 export interface LxSourceEnv {
     transport: LxTransport;
     text(key: string, params?: Record<string, string | number>): FoliumText;
-    /** 有没有导入脚本；同步，宿主画行时问。 */
+    /** 有沒有匯入指令碼；同步，宿主畫行時問。 */
     isConfigured(): boolean;
-    /** 当前搜的平台键（榜单区块的标题里要它的名字）。 */
+    /** 當前搜的平臺鍵（榜單區塊的標題裡要它的名字）。 */
     platform(): string | null;
-    /** 当前脚本支持的平台键；没有脚本时是空的。「对应歌曲」只答这些平台的。 */
+    /** 當前指令碼支援的平臺鍵；沒有指令碼時是空的。「對應歌曲」只答這些平臺的。 */
     platforms(): readonly string[];
 }
 
@@ -34,14 +34,14 @@ const collectionPage = (transport: LxTransport, operation: string, params: Recor
     transport.request<FoliumSourcePage<FoliumSourceCollection>>('catalog', operation, params)
 );
 
-/** 清单 `sources[0]`（id `lxmusic`）的音源。 */
+/** 清單 `sources[0]`（id `lxmusic`）的音源。 */
 export const createLxSource = (env: LxSourceEnv): FoliumSourceDef => {
     const { transport } = env;
     return {
         id: 'lxmusic',
         displayName: env.text('name.full'),
         shortName: env.text('name.short'),
-        // 记号只用字和颜色。
+        // 記號只用字和顏色。
         mark: { letter: '洛', color: '#2f9e6e' },
         getAvailability: () => (env.isConfigured()
             ? { configured: true }
@@ -54,16 +54,16 @@ export const createLxSource = (env: LxSourceEnv): FoliumSourceDef => {
             },
             'songs@1': {
                 getSong: id => transport.request<FoliumSourceSong | null>('catalog', 'song', { id }),
-                // 「对应歌曲」：网易云、QQ、酷狗的歌只凭 id 换成洛雪的歌（lxCounterparts.ts），不发请求。
-                // 能答哪几家跟着当前脚本支持的平台变，所以是 getter；脚本换了由 index.ts 调 handle.changed()。
-                // 还没导入脚本时三家都报：宿主看到「没配好」不会来问，界面上能提示去导入脚本。
+                // 「對應歌曲」：網易雲、QQ、酷狗的歌只憑 id 換成洛雪的歌（lxCounterparts.ts），不發請求。
+                // 能答哪幾家跟著當前指令碼支援的平臺變，所以是 getter；指令碼換了由 index.ts 調 handle.changed()。
+                // 還沒匯入指令碼時三家都報：宿主看到「沒配好」不會來問，介面上能提示去匯入指令碼。
                 get counterpartSources() {
                     return env.isConfigured() ? counterpartSourcesOf(env.platforms()) : Object.keys(LX_PLATFORM_OF_SOURCE);
                 },
                 getCounterparts: songs => Promise.resolve(counterpartsOf(songs, env.platforms())),
             },
             'playback.audio@1': {
-                // 洛雪的四档：128k、320k、flac、flac24bit。脚本没有的档由 main 入口落到最近的一档，答里写明实际的档。
+                // 洛雪的四檔：128k、320k、flac、flac24bit。指令碼沒有的檔由 main 入口落到最近的一檔，答裡寫明實際的檔。
                 audioQualityLevels: ['standard', 'high', 'lossless', 'hires'],
                 getAudioSource: (song, quality) => transport.request<FoliumSourceAudio>('audio', song, quality),
             },
@@ -82,7 +82,7 @@ export const createLxSource = (env: LxSourceEnv): FoliumSourceDef => {
                 },
             },
             'catalog@1': {
-                // 歌带着自己专辑的 id（能开的那几家）；歌手没有页面。
+                // 歌帶著自己專輯的 id（能開的那幾家）；歌手沒有頁面。
                 canResolveSongCatalogRefs: () => true,
                 resolveSongCatalogRefs: song => Promise.resolve(song),
                 getPlaylistTracks: (id, limit, offset) => songPage(transport, 'tracks', { id, limit, offset }),

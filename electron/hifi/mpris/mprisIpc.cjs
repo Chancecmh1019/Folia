@@ -8,8 +8,8 @@ const { connectBus } = require('./dbusConnection.cjs');
 const { sessionBusAddress } = require('./dbusWire.cjs');
 const { createMprisService } = require('./mprisService.cjs');
 
-// Linux 的 MPRIS 接入点：只认主窗口推来的 HiFi 播放状态和封面并逐项校验，把系统媒体面板的按键和登记成没成转回主窗口。
-// 封面总是写成本地文件再交给 MPRIS：http(s) 原址可能带着凭据（Navidrome 的 getCoverArt），不能挂到会话总线上。
+// Linux 的 MPRIS 接入點：只認主視窗推來的 HiFi 播放狀態和封面並逐項校驗，把系統媒體面板的按鍵和登記成沒成轉回主視窗。
+// 封面總是寫成本地檔案再交給 MPRIS：http(s) 原址可能帶著憑據（Navidrome 的 getCoverArt），不能掛到會話總線上。
 
 const STATE_CHANNEL = 'hifi:mpris-state';
 const ARTWORK_CHANNEL = 'hifi:mpris-artwork';
@@ -36,10 +36,10 @@ const ARTWORK_FILE_PATTERN = /^cover-[0-9a-f]{40}\.[a-z]+$/;
 const isPlainObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isFiniteNumber = value => typeof value === 'number' && Number.isFinite(value);
 const isKeyLabel = value => typeof value === 'string' && value.length > 0 && value.length <= MAX_KEY_CHARS && !CONTROL_CHARS.test(value);
-// D-Bus 的字符串里不能有 NUL；别的控制字符换成空格，免得面板里出怪字。
+// D-Bus 的字串裡不能有 NUL；別的控制字元換成空格，免得面板裡出怪字。
 const cleanText = value => (typeof value === 'string' ? value.slice(0, MAX_TEXT_CHARS).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim() : '');
 
-/** 推来的状态；不合规的一律当作不活动（交还总线名），不抛。 */
+/** 推來的狀態；不合規的一律當作不活動（交還匯流排名），不拋。 */
 const validateMprisState = value => {
     if (!isPlainObject(value) || value.active !== true) return { active: false };
     const { trackKey, title, artists, album, durationSec, status, positionSec, atMs, seeked } = value;
@@ -69,7 +69,7 @@ const isHttpUrl = value => {
     }
 };
 
-/** 封面：{ bytes, mimeType }（渲染进程读到的图片字节）或 { url }（读不到时的 http(s) 原址，由主进程下载）；别的为 null。 */
+/** 封面：{ bytes, mimeType }（渲染程序讀到的圖片位元組）或 { url }（讀不到時的 http(s) 原址，由主程序下載）；別的為 null。 */
 const validateArtwork = value => {
     if (!isPlainObject(value)) return null;
     if (value.bytes instanceof Uint8Array) {
@@ -81,7 +81,7 @@ const validateArtwork = value => {
     return null;
 };
 
-/** http(s) 原址的封面由主进程自己下载成字节；不是认得的图片类型、太大或失败时为 null。地址不写进日志。 */
+/** http(s) 原址的封面由主程序自己下載成位元組；不是認得的圖片型別、太大或失敗時為 null。地址不寫進日誌。 */
 const downloadArtwork = async (url, fetchImpl = fetch) => {
     try {
         const response = await fetchImpl(url, { signal: AbortSignal.timeout(ARTWORK_FETCH_TIMEOUT_MS) });
@@ -99,8 +99,8 @@ const downloadArtwork = async (url, fetchImpl = fetch) => {
     }
 };
 
-// 封面写进 userData 下的一个目录，只留当前这首的；文件名是内容的哈希。写和清理排成一队做：两次交错时，
-// 前一次的清理会删掉后一次刚写好、已经交给 MPRIS 的文件。
+// 封面寫進 userData 下的一個目錄，只留當前這首的；檔名是內容的雜湊。寫和清理排成一隊做：兩次交錯時，
+// 前一次的清理會刪掉後一次剛寫好、已經交給 MPRIS 的檔案。
 const createArtworkFiles = ({ getDirectory, fsImpl = fs.promises }) => {
     let currentFile = null;
     let queue = Promise.resolve();
@@ -144,8 +144,8 @@ const createArtworkFiles = ({ getDirectory, fsImpl = fs.promises }) => {
 const fileUrl = filePath => `file://${filePath.split('/').map(encodeURIComponent).join('/')}`;
 
 /**
- * 只在 Linux 上调。getMainWindow() 给按键的去处和 Raise 要拿到前面的窗口；getArtworkDirectory() 是放封面的目录。
- * 返回 dispose()，退出时关掉总线连接、删掉封面。
+ * 只在 Linux 上調。getMainWindow() 給按鍵的去處和 Raise 要拿到前面的視窗；getArtworkDirectory() 是放封面的目錄。
+ * 返回 dispose()，退出時關掉匯流排連線、刪掉封面。
  */
 const registerMprisIpc = ({
     ipcMain,

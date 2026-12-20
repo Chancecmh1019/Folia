@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_NEBBIA_TUNING } from '@/components/visualizer/nebbia/types';
 
 // test/unit/visualizer/nebbiaSnow.test.ts
-// 雪窗和歌词的水联动：扫过的地方（笔尖、往下淌的水珠头）雪当帧化开、水珠被吸走；写好的笔画只吸走挨着的水珠，雪照常粘着；
-// 落在水上（水珠、还挂着水珠的笔画）的雪一沾水就很快化没、水并进去；够不着的雪和水珠不受影响。
-// 测试环境没有 2D 画布：雪花贴图换成空的。
+// 雪窗和歌詞的水聯動：掃過的地方（筆尖、往下淌的水珠頭）雪當幀化開、水珠被吸走；寫好的筆畫只吸走挨著的水珠，雪照常粘著；
+// 落在水上（水珠、還掛著水珠的筆畫）的雪一沾水就很快化沒、水並進去；夠不著的雪和水珠不受影響。
+// 測試環境沒有 2D 畫布：雪花貼圖換成空的。
 
 vi.mock('@/components/visualizer/nebbia/nebbiaSnowFlakes', () => ({
     FLAKE_SPRITE: 64, FLAKE_R: 26.88, FLAKE_STAGES: 16, FLAKE_FILL: 0.84,
@@ -50,7 +50,7 @@ describe('nebbia snow glass', () => {
         expect(live(inner)).toHaveLength(1);
     });
 
-    // 一片正要落下的雪：再走一帧就打到玻璃上
+    // 一片正要落下的雪：再走一幀就打到玻璃上
     const falling = async (x: number, y: number) => {
         const r = await landed(x, y);
         r.f.age = 0.29;
@@ -65,7 +65,7 @@ describe('nebbia snow glass', () => {
         expect(f.quick).toBe(false);
         snow.step(1 / 60, tuning, [], [], 1);
         expect(f.quick).toBe(true);
-        // 一片雪化出的水：看得见的半径是雪花半径的对数（画面高 1000）
+        // 一片雪化出的水：看得見的半徑是雪花半徑的對數（畫面高 1000）
         expect(d.mass).toBeGreaterThan(20 * 20 + (4 * 4.5 * Math.log(1 + f.r / 2.5)) ** 2 * 0.95);
         for (let i = 0; i < 20; i += 1) snow.step(1 / 60, tuning, [], [], 1);
         expect(inner.flakes).toHaveLength(0);

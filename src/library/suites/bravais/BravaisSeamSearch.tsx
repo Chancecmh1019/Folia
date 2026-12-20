@@ -8,16 +8,16 @@ import BravaisSeamSearchHistory from './BravaisSeamSearchHistory';
 import { useSearchNavigationStore } from '../../../stores/useSearchNavigationStore';
 
 // src/library/suites/bravais/BravaisSeamSearch.tsx
-// 首页缝里的全局搜索框（设计稿 §10.5「全局搜索的过渡方案」）：⌕ 或 `/` 把首页窄缝临时展开成完整宽度，输入框拿焦点。
-// 提交走宿主的 onSearchCommitted，跳到 SearchWorkspace——过渡期唯一的离墙路径（计划完成标准 5），提交后搜索框关上；
-// 「关闭搜索」、Esc 只关框。输入框非受控：打字不经过层描述，只在提交时把词交给 surface。
-// 与当前页过滤（BravaisSeamFilterField）明确区分（设计稿 §7.6）：这里是放大镜 + 带框的输入框 +「搜索在线平台」+ 搜索按钮，
-// 占整条缝（面包屑「书库 › 搜索」），提交才发 provider 请求、换到搜索结果；过滤是漏斗 + 下划线，只收窄当前墙、不发请求。
+// 首頁縫裡的全域性搜尋框（設計稿 §10.5「全域性搜尋的過渡方案」）：⌕ 或 `/` 把首頁窄縫臨時展開成完整寬度，輸入框拿焦點。
+// 提交走宿主的 onSearchCommitted，跳到 SearchWorkspace——過渡期唯一的離牆路徑（計劃完成標準 5），提交後搜尋框關上；
+// 「關閉搜尋」、Esc 只關框。輸入框非受控：打字不經過層描述，只在提交時把詞交給 surface。
+// 與當前頁過濾（BravaisSeamFilterField）明確區分（設計稿 §7.6）：這裡是放大鏡 + 帶框的輸入框 +「搜尋線上平臺」+ 搜尋按鈕，
+// 佔整條縫（麵包屑「書庫 › 搜尋」），提交才發 provider 請求、換到搜尋結果；過濾是漏斗 + 下劃線，只收窄當前牆、不發請求。
 
 const BravaisSeamSearch: React.FC<{ layer: BravaisLayer }> = ({ layer }) => {
     const inputRef = useRef<HTMLInputElement>(null);
     const search = layer.seam.home?.search;
-    // 历史是全局那一份（useSearchNavigationStore，由 submitSearch 记）：这里只读、删一条、清空。
+    // 歷史是全域性那一份（useSearchNavigationStore，由 submitSearch 記）：這裡只讀、刪一條、清空。
     const { searchHistory, forgetSearchHistoryQuery, clearSearchHistory } = useSearchNavigationStore(useShallow(state => ({
         searchHistory: state.searchHistory,
         forgetSearchHistoryQuery: state.forgetSearchHistoryQuery,
@@ -28,7 +28,7 @@ const BravaisSeamSearch: React.FC<{ layer: BravaisLayer }> = ({ layer }) => {
     }, []);
     if (!search) return null;
     const close = () => setBravaisSearchOpen(false);
-    // 一个词从输入框或历史标签来都一样：交给 surface（它的 submitSearch 顺带记历史）、关框。
+    // 一個詞從輸入框或歷史標籤來都一樣：交給 surface（它的 submitSearch 順帶記歷史）、關框。
     const runSearch = (query: string) => {
         const trimmed = query.trim();
         if (!trimmed) return;

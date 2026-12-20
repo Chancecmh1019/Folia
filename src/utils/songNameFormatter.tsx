@@ -4,9 +4,9 @@ import { getProviderSongMetadata } from '../services/onlineMusic/songMetadata';
 import { traditionalMusicText } from './traditionalMusicDisplay';
 
 /**
- * 格式化歌曲名称显示，包含 alia 和 tns 信息
- * @param song 歌曲对象
- * @returns React 元素，包含歌曲名称和别名/翻译名
+ * 格式化歌曲名稱顯示，包含 alia 和 tns 資訊
+ * @param song 歌曲物件
+ * @returns React 元素，包含歌曲名稱和別名/翻譯名
  */
 export const formatSongName = (song: SongResult): React.ReactNode => {
   const metadata = getProviderSongMetadata(song);
@@ -15,12 +15,12 @@ export const formatSongName = (song: SongResult): React.ReactNode => {
   const hasAlia = aliaText !== null;
   const hasTns = tnsText !== null;
 
-  // 如果都没有，只返回歌曲名
+  // 如果都沒有，只返回歌曲名
   if (!hasAlia && !hasTns) {
     return <span>{traditionalMusicText(song.name)}</span>;
   }
 
-  // 如果只有 alia，在名字后面用括号显示
+  // 如果只有 alia，在名字後面用括號顯示
   if (hasAlia && !hasTns) {
     return (
       <span>
@@ -30,7 +30,7 @@ export const formatSongName = (song: SongResult): React.ReactNode => {
     );
   }
 
-  // 如果只有 tns，在名字后面用括号显示
+  // 如果只有 tns，在名字後面用括號顯示
   if (!hasAlia && hasTns) {
     return (
       <span>
@@ -40,7 +40,7 @@ export const formatSongName = (song: SongResult): React.ReactNode => {
     );
   }
 
-  // 如果都有，alia 在名字后面用括号显示，tns 显示在下一行
+  // 如果都有，alia 在名字後面用括號顯示，tns 顯示在下一行
   return (
     <span className="block">
       <span>

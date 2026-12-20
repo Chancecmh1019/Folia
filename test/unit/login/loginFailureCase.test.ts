@@ -18,7 +18,7 @@ const facts = (step: LoginStep, detail?: LoginFailureDetail, extra: { inBrowser?
 const sorted = (...args: Parameters<typeof facts>) => loginCaseOf(facts(...args));
 
 describe('the table of sign-in cases', () => {
-    // The maker's table (u5-signin, THE KINDS): kind, action and whether 详情 is offered. "retry"
+    // The maker's table (u5-signin, THE KINDS): kind, action and whether 詳情 is offered. "retry"
     // there is a new code for a QR sign-in, and signing in again for one made in the browser.
     it('gives every case its kind, its action and whether it has details', () => {
         const table = Object.fromEntries(LOGIN_CASE_IDS.map(id => {

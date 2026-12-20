@@ -2,7 +2,7 @@ import { mixColors } from '../../../utils/colorMix';
 import { clamp } from './claddaghTimeline';
 
 // src/components/visualizer/claddagh/claddaghGlow.ts
-// 用串联 drop-shadow 表达的 glow（Linux 下替代 text-shadow 的路径）。
+// 用串聯 drop-shadow 表達的 glow（Linux 下替代 text-shadow 的路徑）。
 
 // The glow as chained drop-shadow() filters, for Lab > Fix lyric animation freeze on Linux (see where it is
 // used). Fitted against the text-shadow glow by pixel difference in Folia's Electron: one layer matches at

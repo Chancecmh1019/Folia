@@ -7,15 +7,15 @@ import { usePonderHold } from './usePonderHold';
 import { useTextEntryFocus } from './useTextEntryFocus';
 
 // src/components/ponder/hold/usePonderHoldToEnter.ts
-// 组件级入口：悬停某个组件后长按 G。
+// 元件級入口：懸停某個元件後長按 G。
 //
-// 计时、取消、吃键和进度反馈在 usePonderHold 里，和 Ctrl+G 那条页面级入口共用同一份 ——
-// 两条路看起来必须完全一样。这里只说这条入口自己的事。
+// 計時、取消、吃鍵和進度意見回饋在 usePonderHold 裡，和 Ctrl+G 那條頁面級入口共用同一份 ——
+// 兩條路看起來必須完全一樣。這裡只說這條入口自己的事。
 //
-// 返回「此刻按住 G 会不会打开悬停着的那一课」，提示胶囊照它出现：胶囊不许诺一个按了没用的键。
+// 返回「此刻按住 G 會不會開啟懸停著的那一課」，提示膠囊照它出現：膠囊不許諾一個按了沒用的鍵。
 //
-// @note 长按 G 只属于非文本控件。输入框（包括命令面板搜索框）必须继续正常输入 g；
-// 页面级入口由 Ctrl+G 承担，因此这里不需要再从文本输入中抢走可打印字符。
+// @note 長按 G 只屬於非文本控制元件。輸入框（包括命令面板搜尋框）必須繼續正常輸入 g；
+// 頁面級入口由 Ctrl+G 承擔，因此這裡不需要再從文本輸入中搶走可列印字元。
 
 const BLOCKING_WINDOW_SELECTOR = '[data-folia-keyboard-window="true"]';
 
@@ -36,7 +36,7 @@ export const usePonderHoldToEnter = ({
 
     useEffect(() => {
         if (hoveredTargetId) {
-            // 提示一出现就把教程层那个 chunk 预热，400ms 按满时通常已经就绪。
+            // 提示一齣現就把教程層那個 chunk 預熱，400ms 按滿時通常已經就緒。
             void import('../PonderStage');
         }
     }, [hoveredTargetId]);
@@ -51,9 +51,9 @@ export const usePonderHoldToEnter = ({
             if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) {
                 return false;
             }
-            // 可教学性看「悬停到的元素」，是否在打字看「焦点元素」，两者分开判断。焦点在接收文字的
-            // 东西上时（命令面板开着时它的搜索框一直如此）这个键是它的；下面返回的 !isTyping 让胶囊
-            // 这时也不出现。
+            // 可教學性看「懸停到的元素」，是否在打字看「焦點元素」，兩者分開判斷。焦點在接收文字的
+            // 東西上時（命令面板開著時它的搜尋框一直如此）這個鍵是它的；下面返回的 !isTyping 讓膠囊
+            // 這時也不出現。
             if (isTextEntryTarget(event.target)) {
                 return false;
             }
@@ -66,7 +66,7 @@ export const usePonderHoldToEnter = ({
         },
         onFull: () => {
             const heldTargetId = heldTargetRef.current;
-            // 按满的这一刻再确认一次：这 400ms 里指针可能已经移开了。
+            // 按滿的這一刻再確認一次：這 400ms 裡指標可能已經移開了。
             if (heldTargetId && usePonderStore.getState().hoveredTargetId === heldTargetId) {
                 usePonderStore.getState().openPonder(heldTargetId);
             }

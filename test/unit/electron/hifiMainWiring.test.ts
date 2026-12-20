@@ -3,19 +3,19 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
-// 钉住 main.cjs 里 HiFi 跟着窗口走的几处：主页面一去不回（窗口关了、页面进程没了又不重载）时停下 mpv，
-// 窗口重建时不停（新页面接手）；启动后清一次下载残留，只在拿到单实例锁的那个实例里清；PipeWire 探测器拿到的
-// 自家进程号是主进程加 app.getAppMetrics() 列出的全部，并交给 HiFi 的 IPC。
+// 釘住 main.cjs 裡 HiFi 跟著視窗走的幾處：主頁面一去不回（視窗關了、頁面程序沒了又不過載）時停下 mpv，
+// 視窗重建時不停（新頁面接手）；啟動後清一次下載殘留，只在拿到單例項鎖的那個例項裡清；PipeWire 探測器拿到的
+// 自家程序號是主程序加 app.getAppMetrics() 列出的全部，並交給 HiFi 的 IPC。
 //
-// main.cjs 不能 require（会把整个应用拉起来）。两个窗口事件的处理函数从源码里原样取出来，把它用到的名字
-// 当参数传进去执行，测的是产品代码本身的分支；处理函数新用了一个名字时这里会报 ReferenceError，照样补上。
+// main.cjs 不能 require（會把整個應用拉起來）。兩個視窗事件的處理函式從原始碼裡原樣取出來，把它用到的名字
+// 當引數傳進去執行，測的是產品程式碼本身的分支；處理函式新用了一個名字時這裡會報 ReferenceError，照樣補上。
 
 const rootDir = path.resolve(__dirname, '../../../');
 const mainCjs = readFileSync(path.join(rootDir, 'electron/main.cjs'), 'utf8');
 
 type Deps = Record<string, unknown>;
 
-// 把一段处理函数的函数体按给定的名字包成可调用的函数。
+// 把一段處理函式的函式體按給定的名字包成可呼叫的函式。
 const compileHandler = (body: string, names: string[], params: string) => (deps: Deps) => {
     for (const name of names) {
         if (!(name in deps)) throw new Error(`test is missing ${name}`);
@@ -181,7 +181,7 @@ describe('main.cjs: the PipeWire output probe', () => {
             { pid: 4000 },
             app,
         );
-        // 进程会来会走：每次探测时再列，不在启动时拍一张。
+        // 程序會來會走：每次探測時再列，不在啟動時拍一張。
         expect(app.getAppMetrics).not.toHaveBeenCalled();
         expect(options.getOwnPids?.()).toEqual([4000, 4001, 4002]);
         expect(app.getAppMetrics).toHaveBeenCalledTimes(1);
@@ -192,7 +192,7 @@ describe('main.cjs: the PipeWire output probe', () => {
         expect(registration, 'no registerHifiIpc call').not.toBe('');
         const probe = { probe: async () => null };
         let received: { outputProbe?: unknown } = {};
-        // 创建和登记两句接着执行：登记拿到的就是刚创建的那一个。选项里的箭头函数不会被调用，它们用到的名字不用给。
+        // 建立和登記兩句接著執行：登記拿到的就是剛建立的那一個。選項裡的箭頭函式不會被呼叫，它們用到的名字不用給。
         new Function(
             'createPipewireProbe', 'registerHifiIpc', 'ipcMain', 'hifiSession', 'hifiRuntime', 'hifiInstaller', 'dialog',
             `const hifiOutputProbe = ${site};\n${registration};`,
@@ -202,8 +202,8 @@ describe('main.cjs: the PipeWire output probe', () => {
 });
 
 describe('main.cjs: leftover mpv downloads', () => {
-    // 应用启动的那个 ready 处理函数，从开头取到清残留的那一句为止：先等单实例锁的结果，重复启动的实例在这里就走了。
-    // 清残留的那一句往后挪了，这一段里会多出别的名字，执行时报 ReferenceError：把它挪回单实例判断后面紧跟着，或者补名字。
+    // 應用啟動的那個 ready 處理函式，從開頭取到清殘留的那一句為止：先等單例項鎖的結果，重複啟動的例項在這裡就走了。
+    // 清殘留的那一句往後挪了，這一段裡會多出別的名字，執行時報 ReferenceError：把它挪回單例項判斷後面緊跟著，或者補名字。
     const readyHead = mainCjs.match(/\napp\.whenReady\(\)\.then\(async \(\) => \{\n([\s\S]*?hifiInstaller\.pruneLeftovers\(\)\n[^\n]*;\n)/)?.[1] ?? '';
 
     const start = async (startupResult: string, pruneLeftovers: () => Promise<void> = async () => {}) => {
@@ -215,7 +215,7 @@ describe('main.cjs: leftover mpv downloads', () => {
             `return async () => {\n${readyHead}\n};`,
         )(() => {}, app, {}, Promise.resolve(startupResult), hifiInstaller, { warn }) as () => Promise<void>;
         await ready();
-        // 清残留不等它完成，失败在下一轮才记下来。
+        // 清殘留不等它完成，失敗在下一輪才記下來。
         await new Promise(resolve => setImmediate(resolve));
         return { app, hifiInstaller, warn };
     };

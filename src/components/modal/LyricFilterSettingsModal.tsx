@@ -170,8 +170,8 @@ const LyricFilterSettingsModal: React.FC<LyricFilterSettingsModalProps> = ({
     const { scan, perRule } = useLyricLibraryScan(librarySongs, scanItems, onRules);
     const hasLibrary = librarySongs === null || librarySongs.length > 0;
 
-    // 只在自定义规则输入框可见时校验：切到「始终显示」后输入框和报错都会收起来，
-    // 再拿它禁用保存按钮，用户就只剩「切回去清空」这一条路。
+    // 只在自定義規則輸入框可見時校驗：切到「始終顯示」後輸入框和報錯都會收起來，
+    // 再拿它停用儲存按鈕，使用者就只剩「切回去清空」這一條路。
     const staffPatternError = draftStaffPolicy === 'keep' ? null : getLyricStaffPatternError(draftStaffPattern);
     const preview = useMemo(
         () => buildLyricFilterPreviewModel(previewLyrics, onRules, {

@@ -5,8 +5,8 @@ import { normalizeFnMusicSong } from '../../../sources/fnmusic/client/fnmusicPro
 import { answerFnMusicRequests, fnmusicProvider } from '../helpers/fnmusicSource';
 
 // test/unit/fnmusic/fnmusicProvider.test.ts
-// 飞牛音源模组经注册着的音源跑（helpers/fnmusicSource.ts）：归一化、登录参数、账号、播放、歌词与封面地址。
-// 桥的答复用替身，不碰真实 fnOS 服务。封面与播放走模组的 _media 路由，地址稳定、不带 base / token / 明文凭据。
+// 飛牛音源模組經註冊著的音源跑（helpers/fnmusicSource.ts）：歸一化、登入引數、賬號、播放、歌詞與封面地址。
+// 橋的答覆用替身，不碰真實 fnOS 服務。封面與播放走模組的 _media 路由，地址穩定、不帶 base / token / 明文憑據。
 
 let bridge: ReturnType<typeof answerFnMusicRequests>;
 
@@ -17,7 +17,7 @@ afterEach(() => {
     bridge.off();
 });
 
-// 迁之前 normalizeFnMusicSong 的宿主形状：原始记录经模组变成 DTO，再经宿主的 normalizeSong 变成宿主的歌。
+// 遷之前 normalizeFnMusicSong 的宿主形狀：原始記錄經模組變成 DTO，再經宿主的 normalizeSong 變成宿主的歌。
 const hostSong = (raw: unknown) => fnmusicProvider().normalizeSong(normalizeFnMusicSong(raw));
 
 describe('fnMusicCoverUrl', () => {

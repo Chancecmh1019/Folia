@@ -2,11 +2,11 @@ import type { FoliumSourceAudio } from '@folia/folium';
 import { requestQq } from './qqTransport';
 
 // sources/qq/core/qqPreview.ts
-// QQ 音乐的试听片段：完整的歌拿不到链接时（有档连不上的话，要标准音质也回了空链接），qqProvider.getAudioSource 来这里多要一次试听文件。
+// QQ 音樂的試聽片段：完整的歌拿不到連結時（有檔連不上的話，要標準音質也回了空連結），qqProvider.getAudioSource 來這裡多要一次試聽檔案。
 
 /**
- * 后端给的播放链接：只留第一条（有的回答在后面用逗号接着备用链接，宿主的 toSafePlaybackUrl 以前也这样截），
- * 只认 http(s)，别的写法当没给。
+ * 後端給的播放連結：只留第一條（有的回答在後面用逗號接著備用連結，宿主的 toSafePlaybackUrl 以前也這樣截），
+ * 只認 http(s)，別的寫法當沒給。
  */
 export const qqPlaybackUrl = (value: string): string => {
     const first = value.split(/,\s*(?=https?:\/\/)/i)[0]?.trim() || '';
@@ -14,16 +14,16 @@ export const qqPlaybackUrl = (value: string): string => {
 };
 
 /**
- * 所有音质都没给链接时，多要一次试听文件（`preview=1`，qq-music-api 3.3.0 起有）。拿到就交出试听片段，
- * 共用的播放器照播、给提示、不当成整首存下来；拿不到就当没要过。
- * 是不是试听看后端在这一条上标的 `preview: true`；没标的链接（不认 `preview=1` 的后端）是整首，照整首交出。
+ * 所有音質都沒給連結時，多要一次試聽檔案（`preview=1`，qq-music-api 3.3.0 起有）。拿到就交出試聽片段，
+ * 共用的播放器照播、給提示、不當成整首存下來；拿不到就當沒要過。
+ * 是不是試聽看後端在這一條上標的 `preview: true`；沒標的連結（不認 `preview=1` 的後端）是整首，照整首交出。
  */
 export const requestQqPreviewSource = async (songmid: string, mediaId: string): Promise<FoliumSourceAudio | null> => {
     try {
         const response = await requestQq<any>('music_play', { songmid, ...(mediaId ? { mediaId } : {}), preview: 1 });
         const playUrl = response?.data?.playUrl;
         const playUrlMap = playUrl && typeof playUrl === 'object' ? playUrl : {};
-        // 只认这首自己的条目，别的条目是别首歌。
+        // 只認這首自己的條目，別的條目是別首歌。
         const entry = playUrlMap[songmid] as any;
         const url = qqPlaybackUrl(String(entry?.url || ''));
         const preview = entry?.preview === true;

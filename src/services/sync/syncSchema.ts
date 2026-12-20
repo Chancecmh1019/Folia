@@ -1,7 +1,7 @@
 import { normalizeRandomVisualizerModes } from '../../utils/randomVisualizerModes';
 import { sanitizeDualTheme } from '../themeSanitizer';
 import { parseSubtitleOverlayLayout } from '../../utils/lyrics/subtitleOverlayLayout';
-// 背景模式没有 mod 投稿通道，静态清单与活注册表在任何时刻都等价。
+// 背景模式沒有 mod 投稿通道，靜態清單與活登入檔在任何時刻都等價。
 import { isBuiltinVisualizerBackgroundMode } from '../../types/visualizerModes';
 import {
     SYNC_SCHEMA_VERSION,

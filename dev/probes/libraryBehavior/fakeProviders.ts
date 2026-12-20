@@ -46,8 +46,8 @@ import { recordProbeRequest } from './probeLog';
 import { createProbeGate, type ProbeGate } from './probeGates';
 
 // dev/probes/libraryBehavior/fakeProviders.ts
-// 两个内存里的假在线 provider（probe-a / probe-b）。走真实的 provider registry 和 omni，
-// 只把网络换成可控的数据、延迟和故障注入，探针因此能覆盖「omni → 分页 → 缓存 → 界面」整条链。
+// 兩個記憶體裡的假線上 provider（probe-a / probe-b）。走真實的 provider registry 和 omni，
+// 只把網路換成可控的資料、延遲和故障注入，探針因此能覆蓋「omni → 分頁 → 快取 → 介面」整條鏈。
 
 export type ProbeFault = {
     op: string;
@@ -65,24 +65,24 @@ type CollectionData = {
     error?: 'not-public';
     isOwned?: boolean;
     description?: string;
-    /** 详情里额外的字段（?covers=1 时歌手专辑的封面、年份、流派、时长）。 */
+    /** 詳情裡額外的欄位（?covers=1 時歌手專輯的封面、年份、流派、時長）。 */
     detail?: Partial<ProviderCollection> & { albumYear?: number; albumGenre?: string; albumDuration?: number };
 };
 
 const collections = new Map<string, CollectionData>();
 const subscriptions = new Map<string, boolean>();
 const faults: ProbeFault[] = [];
-/** target → 每次请求的延迟；`first` 只作用于 offset 0。 */
+/** target → 每次請求的延遲；`first` 只作用於 offset 0。 */
 const latencies = new Map<string, { first?: number; rest?: number }>();
 let dislikeCounter = 0;
 /**
- * target → 按住的后台分页（offset > 0）。按住的是应答而不是请求：页面在请求那一刻就按当时的上游数据
- * 生成，放行时才送达，模拟「请求发出之后上游又变了」的晚到页。
+ * target → 按住的後臺分頁（offset > 0）。按住的是應答而不是請求：頁面在請求那一刻就按當時的上游資料
+ * 生成，放行時才送達，模擬「請求發出之後上游又變了」的晚到頁。
  */
 const pagingGates = new Map<string, ProbeGate>();
 /**
- * 按住上游变更（删歌、订阅、不喜欢……）的应答：请求照常记账，上游数据在放行时才改、应答才回来，
- * 用来制造「删除请求还没回来」的窗口（重复提交、晚到、请求途中关掉集合）。
+ * 按住上游變更（刪歌、訂閱、不喜歡……）的應答：請求照常記賬，上游資料在放行時才改、應答才回來，
+ * 用來製造「刪除請求還沒回來」的視窗（重複提交、晚到、請求途中關掉集合）。
  */
 const mutationGate = createProbeGate();
 const isMutationOp = (op: string) => (
@@ -97,14 +97,14 @@ export const holdProbeMutations = (): void => mutationGate.hold();
 export const releaseProbeMutations = (): void => mutationGate.release();
 
 const targetKey = (providerId: string, type: string, id: MediaId) => `${providerId}:${type}:${String(id)}`;
-/** 后台分页的接口：按住分页闸门时只按住它们 offset > 0 的应答。 */
+/** 後臺分頁的介面：按住分頁閘門時只按住它們 offset > 0 的應答。 */
 const PAGED_OPS: ReadonlySet<string> = new Set(['playlistTracks', 'artistAlbums']);
 
 const artistRuleOf = (providerId: string, id: MediaId): OnlineArtistRule | undefined => (
     Object.values(ONLINE_ARTISTS).find(rule => rule.providerId === providerId && rule.artistId === String(id))
 );
 
-/** 在线 fixture 在请求账里的 target。 */
+/** 線上 fixture 在請求賬裡的 target。 */
 export const onlineFixtureTarget = (fixtureId: keyof typeof ONLINE_FIXTURES): string => {
     const rule = ONLINE_FIXTURES[fixtureId];
     return targetKey(rule.providerId, rule.type, rule.collectionId);
@@ -121,7 +121,7 @@ export const releaseProbePaging = (target: string): void => {
     pagingGates.delete(target);
 };
 
-/** 生成一首在线歌：字段形状与 omni 归一化后的 UnifiedSong 一致，专辑带 catalogRef 以便嵌套导航。 */
+/** 生成一首線上歌：欄位形狀與 omni 歸一化後的 UnifiedSong 一致，專輯帶 catalogRef 以便巢狀導航。 */
 export const makeOnlineSong = (
     providerId: string,
     prefix: string,
@@ -152,8 +152,8 @@ export const makeOnlineSong = (
 };
 
 /**
- * 手动点检用的封面（?covers=1 时才有）：按 id 生成一张方形的几何海报 SVG（data URI，不发请求）。用例不带这个参数，
- * 请求账与画面断言都不受影响。
+ * 手動點檢用的封面（?covers=1 時才有）：按 id 生成一張方形的幾何海報 SVG（data URI，不發請求）。用例不帶這個引數，
+ * 請求賬與畫面斷言都不受影響。
  */
 const PROBE_COVERS = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('covers');
 const PROBE_COVER_PALETTES = [
@@ -162,8 +162,8 @@ const PROBE_COVER_PALETTES = [
     ['#7fd1ae', '#141210', '#efe9dc'], ['#e4462b', '#141210', '#efe9dc'],
 ];
 /**
- * 拿真图点检（?realCovers=<目录地址>&realCoverCount=N）：封面换成那个目录里的 a01.jpg … aNN.jpg（按 id 挑一张）。
- * 图放在本机、自己起一个带 CORS 头的静态服务（专辑墙读封面像素要 CORS），不进仓库。
+ * 拿真圖點檢（?realCovers=<目錄地址>&realCoverCount=N）：封面換成那個目錄裡的 a01.jpg … aNN.jpg（按 id 挑一張）。
+ * 圖放在本機、自己起一個帶 CORS 頭的靜態服務（專輯牆讀封面畫素要 CORS），不進儲存庫。
  */
 const PROBE_REAL_COVERS = (() => {
     if (typeof window === 'undefined') return null;
@@ -189,8 +189,8 @@ const probePosterCover = (seed: string): string => {
 };
 
 /**
- * ?covers=1 时歌手专辑也有曲目与详情（手动点检从歌手页点进专辑看海报）：每三张里有一张是中文名，详情带封面、年份、
- * 流派、总时长与一句简介，十首歌都用专辑封面。用例不带这个参数，歌手专辑仍然是空的。
+ * ?covers=1 時歌手專輯也有曲目與詳情（手動點檢從歌手頁點進專輯看海報）：每三張裡有一張是中文名，詳情帶封面、年份、
+ * 流派、總時長與一句簡介，十首歌都用專輯封面。用例不帶這個引數，歌手專輯仍然是空的。
  */
 const PROBE_CJK_ALBUM_NAMES = ['晚风信', '把今天折进口袋', '海边的第七个夏天', '无人知晓的城市'];
 const PROBE_GENRES = ['独立民谣', 'Dream Pop', '电子', 'Post-Rock'];
@@ -206,8 +206,8 @@ const ensureProbeArtistAlbum = (providerId: string, id: string) => {
     if (!rule || !Number.isInteger(index)) return;
     const album = { id, name: probeArtistAlbumName(index) };
     const coverUrl = probePosterCover(id);
-    // 单数号的专辑像「收了几首单曲」：下标 1、4、7 的带自己的封面，下标 5、9 的没有封面（专辑墙切成碎片）；双数号的
-    // 专辑全是同一张封面（专辑墙拼成整张封面）。
+    // 單數號的專輯像「收了幾首單曲」：下標 1、4、7 的帶自己的封面，下標 5、9 的沒有封面（專輯牆切成碎片）；雙數號的
+    // 專輯全是同一張封面（專輯牆拼成整張封面）。
     const mixed = index % 2 === 1;
     const songs = range(10).map(track => {
         const song = makeOnlineSong(providerId, `${id}-t`, track, album);
@@ -232,7 +232,7 @@ const ensureProbeArtistAlbum = (providerId: string, id: string) => {
     });
 };
 
-/** 恢复全部在线 fixture、订阅状态与故障注入的初始值。 */
+/** 恢復全部線上 fixture、訂閱狀態與故障注入的初始值。 */
 export const resetFakeProviders = (): void => {
     collections.clear();
     subscriptions.clear();
@@ -255,7 +255,7 @@ export const resetFakeProviders = (): void => {
             ...(rule.description ? { description: rule.description } : {}),
         });
     });
-    // 首页档的云盘曲目（集合详情档不会请求它）。
+    // 首頁檔的雲盤曲目（集合詳情檔不會請求它）。
     collections.set(cloudTarget(HOME_CLOUD.providerId), {
         providerId: HOME_CLOUD.providerId,
         type: 'cloud',
@@ -273,7 +273,7 @@ export const resetFakeProviders = (): void => {
 
     faults.push(
         { op: 'playlistTracks', target: targetKey(PROBE_PROVIDER_A, 'playlist', 'flaky'), offset: 150, remaining: 1 },
-        // 1 次首发 + 3 次退避重试全部失败，才会进入「中断」。
+        // 1 次首發 + 3 次退避重試全部失敗，才會進入「中斷」。
         { op: 'playlistTracks', target: targetKey(PROBE_PROVIDER_A, 'playlist', 'broken'), offset: 150, remaining: 4 },
     );
     latencies.set(targetKey(PROBE_PROVIDER_A, 'playlist', 'slow'), { first: 1200, rest: 300 });
@@ -283,7 +283,7 @@ export const addProbeFault = (fault: ProbeFault): void => {
     faults.push(fault);
 };
 
-/** 撤掉故障注入（给 target 时只撤这个 target 的）。 */
+/** 撤掉故障注入（給 target 時只撤這個 target 的）。 */
 export const clearProbeFaults = (target?: string): void => {
     const kept = faults.filter(fault => target !== undefined && fault.target !== target);
     faults.length = 0;
@@ -296,7 +296,7 @@ export const setProbeLatency = (target: string, latency: { first?: number; rest?
 
 const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
-// 统一记账、延迟与故障：每个假接口都从这里过。
+// 統一記賬、延遲與故障：每個假介面都從這裡過。
 const run = async <T>(
     providerId: string,
     op: string,
@@ -364,9 +364,9 @@ const describe = (data: CollectionData | undefined, fallback?: ProviderCollectio
 };
 
 /**
- * 假 provider 的两档：'collection' 是集合详情探针一直用的那一档（没有账户、没有用户曲库）；
- * 'home' 在它之上补齐首页需要的账户与曲库接口（歌单列表、云盘、收藏专辑、私人 FM、推荐歌单），
- * 能力里打开 auth / userLibrary / userAlbums，首页因此把它当成「已登录的 provider」。
+ * 假 provider 的兩檔：'collection' 是集合詳情探針一直用的那一檔（沒有賬戶、沒有使用者曲庫）；
+ * 'home' 在它之上補齊首頁需要的賬戶與曲庫介面（歌單列表、雲盤、收藏專輯、私人 FM、推薦歌單），
+ * 能力裡開啟 auth / userLibrary / userAlbums，首頁因此把它當成「已登入的 provider」。
  */
 export type FakeProviderProfile = 'collection' | 'home';
 
@@ -400,7 +400,7 @@ const homeRecommended = (providerId: string): ProviderCollection[] => (
     }))
 );
 
-// 首页档额外的接口：每次调用照样经 run() 记账、可注入延迟与故障（target 见各接口）。
+// 首頁檔額外的介面：每次呼叫照樣經 run() 記賬、可注入延遲與故障（target 見各介面）。
 const createHomeExtensions = (providerId: string) => ({
     library: {
         getUserPlaylists: (_userId: MediaId, limit: number, offset: number) => run(
@@ -437,8 +437,8 @@ const createFakeProvider = (providerId: string, profile: FakeProviderProfile = '
     return {
         ...base,
         capabilities: { ...base.capabilities, auth: true, userLibrary: true, userAlbums: true },
-        // 应用读账户时先问平台谁登录着（account/accountRead.ts 的 askWho），没有 auth 就当没人登录、不读歌单。
-        // 假平台认探针放进账户 store 的那个用户：探针登出（clearAccount）之后它也说没人。
+        // 應用讀賬戶時先問平臺誰登入著（account/accountRead.ts 的 askWho），沒有 auth 就當沒人登入、不讀歌單。
+        // 假平臺認探針放進賬戶 store 的那個使用者：探針登出（clearAccount）之後它也說沒人。
         auth: {
             getLoginStatus: async () => useOnlineProviderAccountStore.getState().accounts[providerId]?.user ?? null,
             logout: async () => undefined,
@@ -453,8 +453,8 @@ const createFakeProvider = (providerId: string, profile: FakeProviderProfile = '
     };
 };
 
-// 歌手页的三个接口（omni.getArtistDetail / getArtistSongs / getArtistAlbums 直通到这里）。三种请求的 target
-// 都是 `${providerId}:artist:${id}`，延迟与故障按 op（artistDetail / artistSongs / artistAlbums）区分。
+// 歌手頁的三個介面（omni.getArtistDetail / getArtistSongs / getArtistAlbums 直通到這裡）。三種請求的 target
+// 都是 `${providerId}:artist:${id}`，延遲與故障按 op（artistDetail / artistSongs / artistAlbums）區分。
 const createArtistCatalog = (providerId: string) => ({
     getArtistDetail: (id: MediaId) => {
         const target = targetKey(providerId, 'artist', id);
@@ -502,7 +502,7 @@ const createArtistCatalog = (providerId: string) => ({
     },
 });
 
-/** 歌手 fixture 在请求账里的 target（导出给探针 API 用）。 */
+/** 歌手 fixture 在請求賬裡的 target（匯出給探針 API 用）。 */
 export const onlineArtistFixtureTarget = (fixtureId: keyof typeof ONLINE_ARTISTS): string => onlineArtistTarget(ONLINE_ARTISTS[fixtureId]);
 
 const createCollectionProvider = (providerId: string): OnlineMusicProvider => ({
@@ -615,13 +615,13 @@ const createCollectionProvider = (providerId: string): OnlineMusicProvider => ({
     },
 });
 
-/** 注册两个假 provider。可重复调用：StrictMode 下挂载 effect 会先拆一次再装回来。 */
+/** 註冊兩個假 provider。可重複呼叫：StrictMode 下掛載 effect 會先拆一次再裝回來。 */
 export const registerFakeProviders = (profile: FakeProviderProfile = 'collection'): void => {
     registerOnlineMusicProvider(createFakeProvider(PROBE_PROVIDER_A, profile));
     registerOnlineMusicProvider(createFakeProvider(PROBE_PROVIDER_B, profile));
 };
 
-/** 把 fixture 规则转成首页「歌单列表」里的那条 ProviderCollection。 */
+/** 把 fixture 規則轉成首頁「歌單列表」裡的那條 ProviderCollection。 */
 export const describeOnlineFixture = (fixtureId: keyof typeof ONLINE_FIXTURES): ProviderCollection => {
     const rule = ONLINE_FIXTURES[fixtureId];
     const data = collections.get(targetKey(rule.providerId, rule.type, rule.collectionId));
@@ -631,7 +631,7 @@ export const describeOnlineFixture = (fixtureId: keyof typeof ONLINE_FIXTURES): 
         name: rule.name,
         type: rule.type,
         trackCount: data?.songs.length ?? rule.rawIndexes.length,
-        // 每日推荐在真实首页上不带更新时间：它的缓存永远不命中，探针保持一致。
+        // 每日推薦在真實首頁上不帶更新時間：它的快取永遠不命中，探針保持一致。
         ...(rule.type === 'playlist'
             ? { tracksUpdatedAt: PROBE_TRACKS_UPDATED_AT, updatedAt: PROBE_TRACKS_UPDATED_AT }
             : {}),

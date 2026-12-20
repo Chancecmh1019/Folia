@@ -5,10 +5,10 @@ import { formatAlbumDuration } from '../../core/collection/albumDuration';
 import { resolveCollectionArtistLinks, type CollectionArtistResolver } from '../../core/shared/collectionArtistLinks';
 
 // src/library/suites/bravais/bravaisAlbumModel.ts
-// 专辑页海报的信息（纯投影）：详情盖在集合描述上（与网格信息面板同一条规则），只有专辑类型的集合有。
-// 专辑歌手能打开的可以点开歌手页（与网格信息面板同一条规则：core/shared/collectionArtistLinks，在线的问平台）；只有一串名字
-// （albumArtist）时不能点。
-// 总时长的写法与网格信息面板相同（core/collection/albumDuration，单位秒）；年份没有时从发行时间里取。
+// 專輯頁海報的資訊（純投影）：詳情蓋在集合描述上（與網格資訊面板同一條規則），只有專輯型別的集合有。
+// 專輯歌手能開啟的可以點開歌手頁（與網格資訊面板同一條規則：core/shared/collectionArtistLinks，線上的問平臺）；只有一串名字
+// （albumArtist）時不能點。
+// 總時長的寫法與網格資訊面板相同（core/collection/albumDuration，單位秒）；年份沒有時從發行時間裡取。
 
 export { formatAlbumDuration };
 
@@ -29,10 +29,10 @@ export const projectBravaisSeamAlbum = ({
 }: {
     collection: LibraryCollectionDescriptor;
     detail: CollectionDetail | null | undefined;
-    /** 已知的曲目数（详情的、描述的或已经载入的）。 */
+    /** 已知的曲目數（詳情的、描述的或已經載入的）。 */
     trackCount: number;
     labels: { kind: string; trackCount: (count: number) => string };
-    /** 在线专辑的歌手打开时用哪个 id（services/onlineMusic/catalogRefs 的 resolveCollectionArtistCatalogId）。 */
+    /** 線上專輯的歌手開啟時用哪個 id（services/onlineMusic/catalogRefs 的 resolveCollectionArtistCatalogId）。 */
     resolveOnlineArtist: CollectionArtistResolver;
 }): BravaisSeamAlbum | undefined => {
     if (collection.type !== 'album') return undefined;

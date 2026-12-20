@@ -5,20 +5,20 @@ import { buildKugouAnonymousSearch, buildKugouLegacyPlayInfo, isKugouHash, type 
 import type { KugouBridgeResult } from '../core';
 
 // sources/kugou/main/index.ts
-// 酷狗音源模组的 main 入口：迁之前 main.cjs 里的那几块（createKugouApiBridge、kugou-api-request 通道、证书例外、
-// 媒体跨域）接到 api.* 上，kugouApiBridge.cjs 原样搬来，只把它 require 宿主的 osEncryption.cjs 换成自带的同一个判断：
-//   - KuGouMusicApi：package.json 声明成 asar，构建把它装进 deps.<指纹>.asar；第一次请求前设 process.env.platform =
-//     'lite'（包在加载时读它）再从归档加载，交给桥。加载失败时每个请求都答 `api=unloaded`（client 说本地服务没在跑）；
-//   - 会话：api.legacy.store（受信表认领的 KUGOU_API_SESSION_V2、旧的 V1，升级来的登录还在），加密用 api.seal；
-//   - 窗口经 folium.rpc 的 `request` 发操作（宿主只放主窗口的调用进来；以前 kugou-api-request 还放遥控窗口，遥控窗口不调音源，没有功能差别）。
-//     答复是 { ok, data } 或 { ok: false, message }：桥的那一行 `KuGouApi[...]` 原样交回，里面没有凭据；
-//   - 匿名搜索（`anonymousSearch`）与旧的手机版播放信息接口（`legacyPlayInfo`）：以前窗口直接 fetch 或经宿主的歌词代理，
-//     现在 main 按 core/kugouRequests.ts 自己拼地址（只拼这两种，不是任意地址的中转），经 api.net.fetch 去问，
-//     不带默认分区的 cookie，答 KuGou 的状态与正文，或问不到；
-//   - 媒体跨域：api.media.allow 放行 kugou.com 与 *.kugou.com 的媒体、xhr 与图片读取（以前 main.cjs 的 CORS 名单）；
-//   - 证书：fs.youthandroid2.kugou.com 的证书名不对，由清单的 certificateExceptions 放宽（只放 ERR_CERT_COMMON_NAME_INVALID）。
-// 以前 main.cjs 给 *.kugou.com 的媒体请求出错时记一行 `[KuGouMedia] request:error`（onErrorOccurred）：模组没有这个钩子，
-// 不搬；播放失败时 client 自己的日志和宿主的失败报告仍在。
+// 酷狗音源模組的 main 入口：遷之前 main.cjs 裡的那幾塊（createKugouApiBridge、kugou-api-request 通道、證書例外、
+// 媒體跨域）接到 api.* 上，kugouApiBridge.cjs 原樣搬來，只把它 require 宿主的 osEncryption.cjs 換成自帶的同一個判斷：
+//   - KuGouMusicApi：package.json 宣告成 asar，建置把它裝進 deps.<指紋>.asar；第一次請求前設 process.env.platform =
+//     'lite'（包在載入時讀它）再從歸檔載入，交給橋。載入失敗時每個請求都答 `api=unloaded`（client 說本地服務沒在跑）；
+//   - 會話：api.legacy.store（受信表認領的 KUGOU_API_SESSION_V2、舊的 V1，升級來的登入還在），加密用 api.seal；
+//   - 視窗經 folium.rpc 的 `request` 發操作（宿主只放主視窗的呼叫進來；以前 kugou-api-request 還放遙控視窗，遙控視窗不調音源，沒有功能差別）。
+//     答覆是 { ok, data } 或 { ok: false, message }：橋的那一行 `KuGouApi[...]` 原樣交回，裡面沒有憑據；
+//   - 匿名搜尋（`anonymousSearch`）與舊的手機版播放資訊介面（`legacyPlayInfo`）：以前視窗直接 fetch 或經宿主的歌詞代理，
+//     現在 main 按 core/kugouRequests.ts 自己拼地址（只拼這兩種，不是任意地址的中轉），經 api.net.fetch 去問，
+//     不帶預設分割槽的 cookie，答 KuGou 的狀態與正文，或問不到；
+//   - 媒體跨域：api.media.allow 放行 kugou.com 與 *.kugou.com 的媒體、xhr 與圖片讀取（以前 main.cjs 的 CORS 名單）；
+//   - 證書：fs.youthandroid2.kugou.com 的證書名不對，由清單的 certificateExceptions 放寬（只放 ERR_CERT_COMMON_NAME_INVALID）。
+// 以前 main.cjs 給 *.kugou.com 的媒體請求出錯時記一行 `[KuGouMedia] request:error`（onErrorOccurred）：模組沒有這個鉤子，
+// 不搬；播放失敗時 client 自己的日誌和宿主的失敗報告仍在。
 
 /** api.seal in the shape the bridge reads (Electron's safeStorage): it is what main.cjs handed in before. */
 const sealAsSafeStorage = (seal: FoliumSourceSeal): KugouSafeStorage => ({

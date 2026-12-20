@@ -8,12 +8,12 @@ import { formatCollectionBadge, resolveCollectionTrackCount } from './bravaisTil
 import type { BravaisSeamStatus, BravaisSeamSync } from './bravaisSeamModels';
 
 // src/library/suites/bravais/bravaisArtistModel.ts
-// 歌手页的纯投影（设计稿 §10.4 / §10.6）：热门歌曲与专辑混排成一面墙的条目（热门歌曲在前、专辑在后——无限拼贴里
-// 起点磁贴是第 1 首热门歌曲，有限拼贴里热门歌曲的 rank 离缝最近）；专辑后台分页期间无限拼贴的循环周期（新页只翻
-// 原本空着的 slot）；缝底的状态行（加载、错误、空、过滤无结果分开）与元数据行的专辑分页进度 / 续页。
-// 条目 key 用 core 的歌手页条目键（song:<播放键> / album:<id>），与网格、TUI 写进浏览会话的焦点同一套。
+// 歌手頁的純投影（設計稿 §10.4 / §10.6）：熱門歌曲與專輯混排成一面牆的條目（熱門歌曲在前、專輯在後——無限拼貼裡
+// 起點磁貼是第 1 首熱門歌曲，有限拼貼裡熱門歌曲的 rank 離縫最近）；專輯後臺分頁期間無限拼貼的迴圈週期（新頁只翻
+// 原本空著的 slot）；縫底的狀態行（載入、錯誤、空、過濾無結果分開）與後設資料行的專輯分頁進度 / 續頁。
+// 條目 key 用 core 的歌手頁條目鍵（song:<播放鍵> / album:<id>），與網格、TUI 寫進瀏覽會話的焦點同一套。
 
-/** 混排条目：热门歌曲（全部，不受过滤影响）在前，专辑（按过滤之后的）在后。 */
+/** 混排條目：熱門歌曲（全部，不受過濾影響）在前，專輯（按過濾之後的）在後。 */
 export const projectArtistItems = ({
     topSongs,
     albums,
@@ -26,14 +26,14 @@ export const projectArtistItems = ({
     albums: readonly LibraryArtistAlbum[];
     describeTrack: (track: SongResult) => TrackDescription;
     unknownArtist: string;
-    /** 专辑磁贴的徽标（「专辑」）。 */
+    /** 專輯磁貼的徽標（「專輯」）。 */
     albumLabel: string;
-    /** 专辑的「N 首」（进可访问名；设计稿 §7.7，标签上另写「专辑 · N」）；曲目数未知时没有。 */
+    /** 專輯的「N 首」（進可訪問名；設計稿 §7.7，標籤上另寫「專輯 · N」）；曲目數未知時沒有。 */
     trackCountLabel: (count: number) => string;
 }): BravaisItem[] => {
     const items: BravaisItem[] = [];
     const seen = new Set<string>();
-    // 同一个播放键出现两次（上游的热门歌曲偶有重复）：后一份带序号，层内 key 唯一；会话焦点认第一份。
+    // 同一個播放鍵出現兩次（上游的熱門歌曲偶有重複）：後一份帶序號，層內 key 唯一；會話焦點認第一份。
     const uniqueKey = (key: string) => {
         let candidate = key;
         for (let copy = 1; seen.has(candidate); copy += 1) candidate = `${key}#${copy}`;
@@ -82,7 +82,7 @@ const albumYear = (album: LibraryArtistAlbum) => {
 
 const isAlbumSyncPending = (sync: LibraryArtistAlbumSync) => sync.state !== 'none';
 
-/** 上游总数不可信（没有、比已到的还少）时，按页大小翻倍分档估一个周期：同一档里每来一页只翻新 slot。 */
+/** 上游總數不可信（沒有、比已到的還少）時，按頁大小翻倍分檔估一個週期：同一檔裡每來一頁只翻新 slot。 */
 const estimateAlbumPeriod = (loaded: number) => {
     let period = ARTIST_ALBUM_PAGE_SIZE;
     while (period < loaded + ARTIST_ALBUM_PAGE_SIZE) period *= 2;
@@ -90,10 +90,10 @@ const estimateAlbumPeriod = (loaded: number) => {
 };
 
 /**
- * 专辑后台分页期间无限拼贴的循环周期（与集合的补页周期同一个思路，见 bravaisCollectionStatus.resolveWallPeriodCount）：
- * 分页进行中或中断时按「热门歌曲数 + 专辑总数」算周期——已到的条目位置不变、还没到的位置是墙面，新页只让这些 slot
- * 翻牌。专辑总数优先用详情里的 albumCount；没有（或比已到的还少）时按页大小翻倍分档估，跨档时整面对齐一次。
- * 分页结束后回到条目数（总数与实际不符时在结束那一刻对齐一次）。有限拼贴的规划条目数也用它，分页不会超出容量重规划。
+ * 專輯後臺分頁期間無限拼貼的迴圈週期（與集合的補頁週期同一個思路，見 bravaisCollectionStatus.resolveWallPeriodCount）：
+ * 分頁進行中或中斷時按「熱門歌曲數 + 專輯總數」算週期——已到的條目位置不變、還沒到的位置是牆面，新頁只讓這些 slot
+ * 翻牌。專輯總數優先用詳情裡的 albumCount；沒有（或比已到的還少）時按頁大小翻倍分檔估，跨檔時整面對齊一次。
+ * 分頁結束後回到條目數（總數與實際不符時在結束那一刻對齊一次）。有限拼貼的規劃條目數也用它，分頁不會超出容量重規劃。
  */
 export const resolveArtistWallPeriod = ({
     topSongCount,
@@ -102,7 +102,7 @@ export const resolveArtistWallPeriod = ({
     albumSync,
 }: {
     topSongCount: number;
-    /** 已到的全部专辑（未过滤）。 */
+    /** 已到的全部專輯（未過濾）。 */
     albumCount: number;
     albumTotal: number | undefined;
     albumSync: LibraryArtistAlbumSync;
@@ -127,9 +127,9 @@ export type ArtistStatusLabels = {
 };
 
 export type ArtistStatusHandlers = {
-    /** 错误态的「重试」（resource.reload）；没声明或不支持时不给。 */
+    /** 錯誤態的「重試」（resource.reload）；沒宣告或不支援時不給。 */
     reload?: () => void;
-    /** 专辑分页失败中断时的「续页」（retryAlbums）；没声明时不给。 */
+    /** 專輯分頁失敗中斷時的「續頁」（retryAlbums）；沒宣告時不給。 */
     retryAlbums?: () => void;
     clearFilter: () => void;
 };
@@ -137,14 +137,14 @@ export type ArtistStatusHandlers = {
 export type ArtistStatusProjection = {
     status?: BravaisSeamStatus;
     sync?: BravaisSeamSync;
-    /** 首屏加载中（空画框轻微呼吸）；错误不呼吸。 */
+    /** 首屏載入中（空畫框輕微呼吸）；錯誤不呼吸。 */
     loading: boolean;
 };
 
 /**
- * 歌手页的状态（设计稿 §10.6）：加载中（idle / loading）、错误（重试 = 从头重新加载）、空（ready 但没有详情，或
- * 既没有热门歌曲也没有专辑）、过滤无结果（有专辑但一张都没匹配上；热门歌曲不参与过滤，墙上仍有它们）。
- * 专辑分页：进行中显示已到 / 总数；失败中断时整行是「续页」；被暂停（离开过）按进行中处理。
+ * 歌手頁的狀態（設計稿 §10.6）：載入中（idle / loading）、錯誤（重試 = 從頭重新載入）、空（ready 但沒有詳情，或
+ * 既沒有熱門歌曲也沒有專輯）、過濾無結果（有專輯但一張都沒匹配上；熱門歌曲不參與過濾，牆上仍有它們）。
+ * 專輯分頁：進行中顯示已到 / 總數；失敗中斷時整行是「續頁」；被暫停（離開過）按進行中處理。
  */
 export const projectArtistStatus = (
     input: {

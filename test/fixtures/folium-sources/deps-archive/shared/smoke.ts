@@ -2,31 +2,31 @@ import { createRequire } from 'node:module';
 import net from 'node:net';
 import path from 'node:path';
 // test/fixtures/folium-sources/deps-archive/shared/smoke.ts
-// 依赖归档样例（Folium 2.0 方案 §10「剩余阶段的顺序」第 2 步）几家共用的冒烟记录：一步一步量耗时，分清失败是网络
-// 还是加载，数出 require.cache 里有多少模块来自 deps 归档。各个样例的 main / worker 经相对路径打进各自的 bundle。
+// 依賴歸檔樣例（Folium 2.0 方案 §10「剩餘階段的順序」第 2 步）幾家共用的冒煙記錄：一步一步量耗時，分清失敗是網路
+// 還是載入，數出 require.cache 裡有多少模組來自 deps 歸檔。各個樣例的 main / worker 經相對路徑打進各自的 bundle。
 
-/** 冒烟的三步：从归档加载上游库、后端起来、发一个不需要登录的真实请求。 */
+/** 冒煙的三步：從歸檔載入上游庫、後端起來、發一個不需要登入的真實請求。 */
 export type SmokeStepName = 'load' | 'ready' | 'request';
 
 export interface SmokeStep {
     step: SmokeStepName;
     ok: boolean;
-    /** 这一步的耗时（毫秒）。 */
+    /** 這一步的耗時（毫秒）。 */
     ms: number;
-    /** 成功时是结果的摘要，失败时是原因。 */
+    /** 成功時是結果的摘要，失敗時是原因。 */
     detail: string;
-    /** 失败像是网络造成的（连不上、超时、被重置），不是加载或代码的问题。 */
+    /** 失敗像是網路造成的（連不上、超時、被重置），不是載入或程式碼的問題。 */
     network?: boolean;
-    /** 前面的步骤失败了，这一步没有做。 */
+    /** 前面的步驟失敗了，這一步沒有做。 */
     skipped?: boolean;
 }
 
 export interface SmokeReport {
     sample: string;
     upstream: string;
-    /** 这个线程的 require.cache 里路径落在这个模组自己的 deps.<指纹>.asar 里的模块数。 */
+    /** 這個執行緒的 require.cache 里路徑落在這個模組自己的 deps.<指紋>.asar 裡的模組數。 */
     archiveModules: number;
-    /** 第一个这样的模块所在的归档（证明是从归档、不是从别处的 node_modules 取的）。 */
+    /** 第一個這樣的模組所在的歸檔（證明是從歸檔、不是從別處的 node_modules 取的）。 */
     archive: string | null;
     steps: SmokeStep[];
 }
@@ -47,10 +47,10 @@ const describe = (value: unknown): string => {
     }
 };
 
-/** 一段失败的原因像不像网络问题（错本身、它的 cause、或者上游回在答复里的错误文字）。 */
+/** 一段失敗的原因像不像網路問題（錯本身、它的 cause、或者上游回在答覆裡的錯誤文字）。 */
 export const looksLikeNetwork = (value: unknown): boolean => NETWORK_PATTERN.test(describe(value));
 
-/** 把 Promise 限时，超时按网络问题报（上游的请求自己没有时限）。 */
+/** 把 Promise 限時，超時按網路問題報（上游的請求自己沒有時限）。 */
 export const withTimeout = <T>(work: Promise<T>, ms: number, label: string): Promise<T> => new Promise<T>((resolve, reject) => {
     const timer = setTimeout(() => { reject(new Error(`${label} timed out after ${String(ms)}ms`)); }, ms);
     work.then(
@@ -59,7 +59,7 @@ export const withTimeout = <T>(work: Promise<T>, ms: number, label: string): Pro
     );
 });
 
-/** 本机一个空闲端口（监听 0 再关掉）。 */
+/** 本機一個空閒埠（監聽 0 再關掉）。 */
 export const freePort = (): Promise<number> => new Promise((resolve, reject) => {
     const server = net.createServer();
     server.once('error', reject);
@@ -72,7 +72,7 @@ export const freePort = (): Promise<number> => new Promise((resolve, reject) => 
     });
 });
 
-/** 等一个 http.Server 监听上（已经在监听就直接回）。 */
+/** 等一個 http.Server 監聽上（已經在監聽就直接回）。 */
 export const untilListening = (server: { listening: boolean; once(event: string, listener: (...args: unknown[]) => void): unknown }): Promise<void> => (
     server.listening ? Promise.resolve() : new Promise<void>((resolve, reject) => {
         server.once('listening', () => { resolve(); });
@@ -81,8 +81,8 @@ export const untilListening = (server: { listening: boolean; once(event: string,
 );
 
 /**
- * 按顺序跑各步：一步失败，后面的记成 skipped。`work` 回这一步结果的摘要；`network` 由抛出的错推断，
- * 也可以由 work 抛一个带 `network: true` 的错指明。
+ * 按順序跑各步：一步失敗，後面的記成 skipped。`work` 回這一步結果的摘要；`network` 由丟擲的錯推斷，
+ * 也可以由 work 拋一個帶 `network: true` 的錯指明。
  */
 export const runSteps = async (
     sample: string,
@@ -112,7 +112,7 @@ export const runSteps = async (
             });
         }
     }
-    // 只数这个模组自己目录里的归档：主进程里几个模组共用一份 require.cache（入口打出来的 __dirname 就是模组目录）。
+    // 只數這個模組自己目錄裡的歸檔：主程序裡幾個模組共用一份 require.cache（入口打出來的 __dirname 就是模組目錄）。
     const cache = createRequire(__filename).cache;
     const own = `${__dirname}${path.sep}deps.`;
     const fromArchive = Object.keys(cache).filter((file) => file.startsWith(own) && /deps\.[0-9a-f]+\.asar[\\/]/.test(file));
@@ -120,7 +120,7 @@ export const runSteps = async (
     return { sample, upstream, archiveModules: fromArchive.length, archive, steps };
 };
 
-/** 请求答了，但答的不是成功：抛一个带上答复摘要的错，答复里的错误文字像网络问题时标成网络。 */
+/** 請求答了，但答的不是成功：拋一個帶上答覆摘要的錯，答覆裡的錯誤文字像網路問題時標成網路。 */
 export const answerError = (summary: string, body: unknown): Error => Object.assign(
     new Error(`${summary}: ${describe(body)}`),
     { network: looksLikeNetwork(body) },

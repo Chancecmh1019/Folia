@@ -240,7 +240,7 @@ describe('local metadata fill throughput', () => {
         expect(storeLocalSongOnlineCover).not.toHaveBeenCalled();
     });
 
-    // 中-1：只关封面开关：在下的那张 abort、写完也不进缓存，在等的那张不再下。
+    // 中-1：只關封面開關：在下的那張 abort、寫完也不進快取，在等的那張不再下。
     it('stops the cover downloads when only the cover switch is turned off: the waiting one is never fetched', async () => {
         await assignImportedSongs(['a', 'b', 'c'].map(fromFileName));
         const downloads = holdDownloads();
@@ -260,7 +260,7 @@ describe('local metadata fill throughput', () => {
         expect(storeLocalSongOnlineCover).not.toHaveBeenCalled();
     });
 
-    // 中-1：文件变了、文件自带的封面胜出：还在下的在线封面 abort。
+    // 中-1：檔案變了、檔案自帶的封面勝出：還在下的線上封面 abort。
     it('stops a matched cover download when the file changes and brings a cover of its own', async () => {
         await assignImportedSongs([fromFileName('a')]);
         const downloads = holdDownloads();
@@ -275,7 +275,7 @@ describe('local metadata fill throughput', () => {
         expect((await appDatabase.local_music.get('a'))?.useOnlineCover).toBeFalsy();
     });
 
-    // 中-1 / 低-2：手动选封面之前先放掉这首还在下的自动封面，等它了结再写。
+    // 中-1 / 低-2：手動選封面之前先放掉這首還在下的自動封面，等它了結再寫。
     it('lets go of a matched cover still downloading before a cover picked by hand is cached', async () => {
         await assignImportedSongs([fromFileName('a')]);
         const downloads = holdDownloads();
@@ -301,7 +301,7 @@ describe('local metadata fill throughput', () => {
         expect(cacheLocalSongOnlineCover).toHaveBeenCalledWith('a', 'https://cover.test/picked');
     });
 
-    // 低-2：车道那张正在写缓存（abort 停不下来）时，手动选的封面等它了结之后才写，免得被它写后的核对删掉。
+    // 低-2：車道那張正在寫快取（abort 停不下來）時，手動選的封面等它了結之後才寫，免得被它寫後的核對刪掉。
     it('caches a cover picked by hand only after a matched cover being written for the song has ended', async () => {
         await assignImportedSongs([fromFileName('a')]);
         let finishStore!: () => void;
@@ -325,7 +325,7 @@ describe('local metadata fill throughput', () => {
         expect(cacheLocalSongOnlineCover).toHaveBeenCalledWith('a', 'https://cover.test/picked');
     });
 
-    // 中-3：封面那一路积压过多时，搜索先等，不把封面无限堆起来。
+    // 中-3：封面那一路積壓過多時，搜尋先等，不把封面無限堆起來。
     it('holds a search slot while too many covers wait to be downloaded', async () => {
         await assignImportedSongs(songIds(10).map(fromFileName));
         const downloads = holdDownloads();
@@ -346,7 +346,7 @@ describe('local metadata fill throughput', () => {
         expect(getLocalMetadataFillProgress().completed).toBe(10);
     });
 
-    // 中-2：停止后台补全不动文件夹批量交的封面；设置页的封面进度只算后台的。
+    // 中-2：停止後臺補全不動資料夾批次交的封面；設定頁的封面進度只算後臺的。
     it('leaves a folder batch\'s covers alone when the background fill is stopped, and does not count them', async () => {
         await assignImportedSongs([fromFileName('a')]);
         const downloads = holdDownloads();
@@ -364,7 +364,7 @@ describe('local metadata fill throughput', () => {
         expect(storeLocalSongOnlineCover).toHaveBeenCalledWith('a', expect.any(Blob));
     });
 
-    // 中-2：批量交的封面被别处放掉（这里是还原那首），批量自己没取消：记成封面没下成，不是 matched。
+    // 中-2：批次交的封面被別處放掉（這裡是還原那首），批次自己沒取消：記成封面沒下成，不是 matched。
     it('reports a folder batch\'s cover that someone else let go of as not cached', async () => {
         await assignImportedSongs([fromFileName('a')]);
         const downloads = holdDownloads();
@@ -379,7 +379,7 @@ describe('local metadata fill throughput', () => {
         expect(updates.map(update => update.status)).toEqual(['matched-cover-failed']);
     });
 
-    // 中-2：批量取消只放弃仍是自己交的那张：后台后来又交了同一首的封面，留着。
+    // 中-2：批次取消只放棄仍是自己交的那張：後臺後來又交了同一首的封面，留著。
     it('drops only the covers a folder batch still owns when it is cancelled', async () => {
         await assignImportedSongs([fromFileName('a'), fromFileName('b')]);
         const downloads = holdDownloads();
@@ -403,7 +403,7 @@ describe('local metadata fill throughput', () => {
         expect(downloads[1].signal?.aborted).toBe(false);
     });
 
-    // 中-4：连续失败到阈值，整队暂停；这些失败从歌的匹配状态上撤回，不算进「三次后放弃」。
+    // 中-4：連續失敗到閾值，整隊暫停；這些失敗從歌的匹配狀態上撤回，不算進「三次後放棄」。
     it('pauses after a run of failed searches and takes the failures back off the songs', async () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
         const count = LOCAL_METADATA_FILL_BREAKER_THRESHOLD + 2;
@@ -424,7 +424,7 @@ describe('local metadata fill throughput', () => {
         warn.mockRestore();
     });
 
-    // 低-4：撤回存库的失败次数，只撤回这次补全确实写进库的那几次；没写库就抛错的失败不碰以前留下的次数。
+    // 低-4：撤回存庫的失敗次數，只撤回這次補全確實寫進庫的那幾次；沒寫庫就拋錯的失敗不碰以前留下的次數。
     it('takes back only the failures this fill stored, not those an earlier session left', async () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
         const count = LOCAL_METADATA_FILL_BREAKER_THRESHOLD + 1;
@@ -476,7 +476,7 @@ describe('local metadata fill throughput', () => {
         warn.mockRestore();
     });
 
-    // 桌面复测 A：只有在等重试时点「为缺失项匹配全部」，计数从这次重新算（不从上一轮的 1/1 接着数成 1/2）。
+    // 桌面複測 A：只有在等重試時點「為缺失項匹配全部」，計數從這次重新算（不從上一輪的 1/1 接著數成 1/2）。
     it('counts afresh when "match all missing" is asked while only a retry waits', async () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
         await assignImportedSongs([fromFileName('a')]);
@@ -497,7 +497,7 @@ describe('local metadata fill throughput', () => {
         warn.mockRestore();
     });
 
-    // 进度显示：暂停时用户点「为缺失项匹配全部」，解除暂停。
+    // 進度顯示：暫停時使用者點「為缺失項匹配全部」，解除暫停。
     it('ends a breaker pause when "match all missing" is asked for by hand', async () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
         await assignImportedSongs(songIds(LOCAL_METADATA_FILL_BREAKER_THRESHOLD + 1).map(fromFileName));
@@ -514,7 +514,7 @@ describe('local metadata fill throughput', () => {
         warn.mockRestore();
     });
 
-    // 低-2（M2）：背压的等待跟着运行的 signal：取消后台补全时，即使车道里还堆着批量的封面，在等的那次也立刻放开。
+    // 低-2（M2）：背壓的等待跟著執行的 signal：取消後臺補全時，即使車道里還堆著批次的封面，在等的那次也立刻放開。
     it('lets a run waiting for the covers to thin out go at once when the fill is stopped', async () => {
         await assignImportedSongs([...songIds(7), 'z'].map(fromFileName));
         holdDownloads();
@@ -554,7 +554,7 @@ describe('local metadata fill throughput', () => {
         await batch;
     });
 
-    // 低-2（M7、M8）：全部还原、全关取消整路，文件夹批量交的封面也停。
+    // 低-2（M7、M8）：全部還原、全關取消整路，資料夾批次交的封面也停。
     it('stops a folder batch\'s cover too when everything is restored', async () => {
         await assignImportedSongs([fromFileName('a')]);
         const downloads = holdDownloads();

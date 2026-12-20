@@ -1,7 +1,7 @@
 import type { ScreenQuad } from '../definition';
 
 // src/components/scenes/engine/surfaceQuad.ts
-// 把一个 width × height 的网页盒子贴到场景给的四个角上：算出 CSS matrix3d（透视映射，transform-origin 要是 0 0）。
+// 把一個 width × height 的網頁盒子貼到場景給的四個角上：算出 CSS matrix3d（透視對映，transform-origin 要是 0 0）。
 
 type Matrix3 = number[];
 

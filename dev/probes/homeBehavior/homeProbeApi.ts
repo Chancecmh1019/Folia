@@ -62,31 +62,31 @@ import {
 } from './bravaisHomeProbe';
 
 // dev/probes/homeBehavior/homeProbeApi.ts
-// `window.__homeProbe` 的实现。页签、当前列表的条目 / section / 动作 / 加载态 / 隐藏作用域 / 批量类型 / 目录树
-// 读的是 Library Core 的首页模型：首页注册在 core/home/useLibraryHomeSurfaceStore 里的句柄（任何 suite 的首页
-// 都注册它），切页签、切 section、点动作、导入歌单文件也经这些句柄——与界面上的按钮同一个函数。
-// 仍读网格组件树的（见 reactFiberProbe.ts 的说明）只剩网格专属的部分：滑条上实际显示 / 能打开的卡、地图按钮、
-// GridMap 的条目与目录会话 key、批量面板是否在场。只有两处没有 props 可调、只能点 DOM：GridMap 标题上
-// 打开侧面板的按钮，和隐藏管理面板里的两个开关（都在本文件里注明）。隐藏状态读的是 core 的隐藏 store
-// （按当前列表的作用域），不从组件 props 推断。
-// 目录的筛选词、批选、隐藏视图读写 core 的目录会话（GridMap 的 directoryKey 指向哪一个），批量范围用 core 的
-// resolveDirectoryBatchScope 现算，批量动作经 runDirectoryBatchAction 交给控制器——与面板按钮同一个入口。
+// `window.__homeProbe` 的實現。頁籤、當前列表的條目 / section / 動作 / 載入態 / 隱藏作用域 / 批次型別 / 目錄樹
+// 讀的是 Library Core 的首頁模型：首頁註冊在 core/home/useLibraryHomeSurfaceStore 裡的控制程式碼（任何 suite 的首頁
+// 都註冊它），切頁籤、切 section、點動作、匯入歌單檔案也經這些控制程式碼——與介面上的按鈕同一個函式。
+// 仍讀網格元件樹的（見 reactFiberProbe.ts 的說明）只剩網格專屬的部分：滑條上實際顯示 / 能開啟的卡、地圖按鈕、
+// GridMap 的條目與目錄會話 key、批次面板是否在場。只有兩處沒有 props 可調、只能點 DOM：GridMap 標題上
+// 開啟側面板的按鈕，和隱藏管理面板裡的兩個開關（都在本檔案裡註明）。隱藏狀態讀的是 core 的隱藏 store
+// （按當前列表的作用域），不從元件 props 推斷。
+// 目錄的篩選詞、批選、隱藏檢視讀寫 core 的目錄會話（GridMap 的 directoryKey 指向哪一個），批次範圍用 core 的
+// resolveDirectoryBatchScope 現算，批次動作經 runDirectoryBatchAction 交給控制器——與面板按鈕同一個入口。
 //
-// P3.4 起首页也可以是 TUI（setSuite('tui')）：仍读组件树的那几个接口按「当前首页由哪套 suite 渲染」分两种实现。
-// TUI 读的是 LibraryTuiDirectory 的 props（directoryKey、items、hiddenScope、batchConfig、onOpen），网格专属概念的对应：
-// - open：在可见（去隐藏）的条目里找，调 onOpen——与 Enter / 双击同一个回调。
-// - visibleItems：TUI 列表在浏览视图、没有筛选时显示的条目（去掉隐藏的），对应网格滑条上的卡。
-// - openMap / isMapOpen：TUI 的目录视图一直开着（目录会话的 openDirectoryKey 就是它）：openMap 什么都不做、返回 true，
-//   isMapOpen 在 TUI 列表在场时为 true。closeMap = 关闭目录：与 TUI 里 Esc 的最后一步同一个 store 动作
-//   （closeDirectory 丢掉会话，再 openDirectory 重新打开一个空会话），所以之后 getQuery 是 ''（网格关掉地图后是 null）。
-// - mapItems：TUI 此刻按隐藏视图与筛选词显示的条目（与 GridMap 同一个条目映射 core/directory/directoryItems）。
-// - 批量：TUI 没有「批量面板」，有批量的目录（本地 folders / albums / artists）一直可选；openPanel / closePanel 什么都不做，
-//   isBatchOpen 就是「这个目录有批量」。
-// - 隐藏：toggleHidden 与行尾按钮、命令面板同一个 store 动作；setHiddenView 直接写目录会话的隐藏视图（TUI 的
-//   [全部] / [只看隐藏的] / [完成] 写的就是它）。
+// P3.4 起首頁也可以是 TUI（setSuite('tui')）：仍讀元件樹的那幾個介面按「當前首頁由哪套 suite 渲染」分兩種實現。
+// TUI 讀的是 LibraryTuiDirectory 的 props（directoryKey、items、hiddenScope、batchConfig、onOpen），網格專屬概念的對應：
+// - open：在可見（去隱藏）的條目裡找，調 onOpen——與 Enter / 雙擊同一個回撥。
+// - visibleItems：TUI 列表在瀏覽檢視、沒有篩選時顯示的條目（去掉隱藏的），對應網格滑條上的卡。
+// - openMap / isMapOpen：TUI 的目錄檢視一直開著（目錄會話的 openDirectoryKey 就是它）：openMap 什麼都不做、返回 true，
+//   isMapOpen 在 TUI 列表在場時為 true。closeMap = 關閉目錄：與 TUI 裡 Esc 的最後一步同一個 store 動作
+//   （closeDirectory 丟掉會話，再 openDirectory 重新開啟一個空會話），所以之後 getQuery 是 ''（網格關掉地圖後是 null）。
+// - mapItems：TUI 此刻按隱藏檢視與篩選詞顯示的條目（與 GridMap 同一個條目對映 core/directory/directoryItems）。
+// - 批次：TUI 沒有「批次面板」，有批次的目錄（本地 folders / albums / artists）一直可選；openPanel / closePanel 什麼都不做，
+//   isBatchOpen 就是「這個目錄有批次」。
+// - 隱藏：toggleHidden 與行尾按鈕、命令面板同一個 store 動作；setHiddenView 直接寫目錄會話的隱藏檢視（TUI 的
+//   [全部] / [只看隱藏的] / [完成] 寫的就是它）。
 //
-// B9 起首页也可以是 bravais（setSuite('bravais')）：读 BravaisHomeDirectory 的 props，对应关系见 bravaisHomeProbe.ts 的
-// 文件头（墙就是目录；筛选与批量 = 本地的目录树面板；在线页签没有目录过滤）。
+// B9 起首頁也可以是 bravais（setSuite('bravais')）：讀 BravaisHomeDirectory 的 props，對應關係見 bravaisHomeProbe.ts 的
+// 檔案頭（牆就是目錄；篩選與批次 = 本地的目錄樹面板；線上頁籤沒有目錄過濾）。
 
 const HIDDEN_STORAGE_KEY = 'hidden_grid_playlists';
 
@@ -105,7 +105,7 @@ type BatchPanelProps = {
 };
 
 const surfaceFiber = () => findPresentComponent(DesktopGrid3DSurface);
-/** 首页模型：页签条与当前列表的句柄（没有显示列表时为 null）。 */
+/** 首頁模型：頁籤條與當前列表的控制程式碼（沒有顯示列表時為 null）。 */
 const homeTabs = () => useLibraryHomeSurfaceStore.getState().tabs;
 const homeList = () => useLibraryHomeSurfaceStore.getState().list;
 const listState = () => homeList()?.getState() ?? null;
@@ -113,7 +113,7 @@ const sliderProps = () => propsOf<SliderProps>(findPresentComponent(Grid3DSlider
 const gridMapFiber = () => findPresentComponent(GridMap, surfaceFiber());
 const gridMapProps = () => propsOf<GridMapProps>(gridMapFiber());
 const batchPanelProps = () => propsOf<BatchPanelProps>(findPresentComponent(GridMapBatchPanel, gridMapFiber()));
-// GridMap 把筛选后的 displayItems 原样交给侧栏列表（侧栏收起时也在渲染），它就是「GridMap 此刻显示的卡」。
+// GridMap 把篩選後的 displayItems 原樣交給側欄列表（側欄收起時也在渲染），它就是「GridMap 此刻顯示的卡」。
 const mapDisplayItems = (): GridMapItem[] | null => {
     const map = gridMapFiber();
     if (!map) return null;
@@ -128,10 +128,10 @@ type TuiDirectoryProps = {
     onOpen: (card: LibraryHomeCard) => void;
 };
 
-/** 此刻渲染首页的 suite（选中的 suite 没实现首页时回退网格）。 */
+/** 此刻渲染首頁的 suite（選中的 suite 沒實現首頁時回退網格）。 */
 const homeSuite = () => resolveLibrarySurface('home', useLibrarySuiteStore.getState().suite).suiteId;
 
-/** 一首只有身份的在线歌（playback key `online:<provider>:<id>`），给播放队列与正在播放的那首用。 */
+/** 一首只有身份的線上歌（playback key `online:<provider>:<id>`），給播放佇列與正在播放的那首用。 */
 const probeOnlineSong = (key: string): SongResult => {
     const [, providerId, mediaId] = key.split(':');
     return {
@@ -144,12 +144,12 @@ const tuiDirectoryProps = () => (isTuiHome() ? propsOf<TuiDirectoryProps>(findPr
 const isBravaisHome = () => homeSuite() === 'bravais';
 const bravaisProps = () => (isBravaisHome() ? bravaisDirectoryProps() : null);
 
-/** 当前的目录（网格：打开着的 GridMap；TUI：列表），以及它的会话 key、条目与批量配置。 */
+/** 當前的目錄（網格：開啟著的 GridMap；TUI：列表），以及它的會話 key、條目與批次配置。 */
 type ProbeDirectory = {
     sessionId: string;
     items: LibraryDirectoryItem[];
     batchConfig?: LibraryDirectoryBatchConfig;
-    /** 批量此刻能用（网格：批量面板开着；TUI：目录有批量）。 */
+    /** 批次此刻能用（網格：批次面板開著；TUI：目錄有批次）。 */
     batchOpen: boolean;
 };
 const currentDirectory = (): ProbeDirectory | null => {
@@ -184,10 +184,10 @@ const currentDirectory = (): ProbeDirectory | null => {
     };
 };
 
-/** 当前目录读写的会话 key（网格的地图没开时为 null）。 */
+/** 當前目錄讀寫的會話 key（網格的地圖沒開時為 null）。 */
 const mapSessionId = (): string | null => currentDirectory()?.sessionId ?? null;
 
-/** 当前列表作用域的隐藏 id（core 的隐藏 store；作用域取首页模型的当前列表，没有列表时落在 default）。 */
+/** 當前列表作用域的隱藏 id（core 的隱藏 store；作用域取首頁模型的當前列表，沒有列表時落在 default）。 */
 const currentHiddenIds = () => hiddenIdsOf(
     useHiddenCollectionsStore.getState().hiddenByScope,
     listState()?.hiddenScope ?? 'default',
@@ -196,7 +196,7 @@ const currentHiddenIds = () => hiddenIdsOf(
 const asId = (id: string | number) => String(id);
 const nameOf = (name: unknown) => (typeof name === 'string' || typeof name === 'number' ? String(name) : '');
 
-// 首页一级页签来自首页模型（core/home/homeSources 的 resolveHomeTabs，已翻译）。
+// 首頁一級頁籤來自首頁模型（core/home/homeSources 的 resolveHomeTabs，已翻譯）。
 const readTabs = (): HomeProbeTab[] => (homeTabs()?.getState().tabs ?? []).map(tab => ({
     key: tab.key as HomeTabKey,
     label: tab.label,
@@ -210,20 +210,20 @@ const flattenDirectory = (nodes: LibraryDirectoryNode[] = []): LibraryDirectoryN
     nodes.flatMap(node => [node, ...flattenDirectory(node.children)])
 );
 
-// ---- 隐藏管理面板（没有批量配置时 GridMap 侧面板里的两个开关）：只能点 DOM ----
+// ---- 隱藏管理面板（沒有批次配置時 GridMap 側面板裡的兩個開關）：只能點 DOM ----
 const panelButton = (labelKey: string): HTMLButtonElement | null => {
     const root = firstHostElement(gridMapFiber());
     if (!root) return null;
     const label = i18n.t(labelKey);
     return [...root.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent?.trim() === label) ?? null;
 };
-// 隐藏视图就是目录会话里的 visibilityMode（GridMap 的隐藏编辑模式读写它）。
+// 隱藏檢視就是目錄會話裡的 visibilityMode（GridMap 的隱藏編輯模式讀寫它）。
 const readHiddenView = (): HomeHiddenView => {
     const sessionId = mapSessionId();
     return sessionId ? getLibraryDirectorySession(sessionId).visibilityMode : 'browse';
 };
 
-/** 地图此刻的批量范围：可见 → 筛选 → 选中，全部从目录会话与 core 的纯规则现算。 */
+/** 地圖此刻的批次範圍：可見 → 篩選 → 選中，全部從目錄會話與 core 的純規則現算。 */
 const currentBatchScope = () => {
     const directory = currentDirectory();
     if (!directory) return null;
@@ -244,14 +244,14 @@ const waitFor = async (check: () => boolean, frames = 60): Promise<boolean> => {
     }
     return check();
 };
-// GridMap 标题按钮：打开 / 关闭侧面板（批量面板或隐藏管理面板）。
+// GridMap 標題按鈕：開啟 / 關閉側面板（批次面板或隱藏管理面板）。
 const titleButton = (): HTMLButtonElement | null => (
     firstHostElement(gridMapFiber())?.querySelector<HTMLButtonElement>('button[class*="group/grid-title"]') ?? null
 );
 const isPanelOpen = () => Boolean(batchPanelProps()) || Boolean(panelButton('home.hidePlaylists') || panelButton('home.finishHidingPlaylists'));
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-// ---- 目录命令：真实的命令定义，配一个只有 scope 与 t 的 context（目录命令只用到这两样） ----
+// ---- 目錄命令：真實的命令定義，配一個只有 scope 與 t 的 context（目錄命令只用到這兩樣） ----
 const DIRECTORY_COMMANDS = COMMAND_PALETTE_COMMANDS.filter(command => command.scope === 'directory-surface');
 const directoryCommandContext = (): CommandPaletteContext => ({
     scope: {
@@ -263,12 +263,12 @@ const directoryCommandContext = (): CommandPaletteContext => ({
     shared: { t: (key: string, fallback?: string) => i18n.t(key, { defaultValue: fallback }) },
 }) as unknown as CommandPaletteContext;
 
-/** 安装 `window.__homeProbe`，返回卸载函数。 */
+/** 安裝 `window.__homeProbe`，返回解除安裝函式。 */
 export const installHomeProbeApi = (bindings: HarnessBindings): (() => void) => {
     const api: HomeProbeApi = {
         ...bindings,
-        // 模拟重启：隐藏 store 是模块级状态，重挂载不会重读存储；先从 localStorage 重读一遍，
-        // 「重启后仍隐藏」断言的才是持久化的那份。
+        // 模擬重啟：隱藏 store 是模組級狀態，重掛載不會重讀儲存；先從 localStorage 重讀一遍，
+        // 「重啟後仍隱藏」斷言的才是持久化的那份。
         remount: () => {
             useHiddenCollectionsStore.getState().hydrate();
             useNavidromeHomeSectionStore.getState().hydrate();
@@ -277,7 +277,7 @@ export const installHomeProbeApi = (bindings: HarnessBindings): (() => void) => 
         suite: () => useLibrarySuiteStore.getState().suite,
         homeSuite,
         suites: () => listLibrarySuites().map(suite => suite.id),
-        // 与 DEV 浮层在首页上点到的同一条：switchLibrarySuite（首页没有集合会话要冲刷）。
+        // 與 DEV 浮層在首頁上點到的同一條：switchLibrarySuite（首頁沒有集合會話要衝刷）。
         setSuite: suiteId => switchLibrarySuite('home', suiteId),
         chrome: () => {
             const handle = useLibrarySuiteChromeStore.getState().chrome;
@@ -338,7 +338,7 @@ export const installHomeProbeApi = (bindings: HarnessBindings): (() => void) => 
             if (!action || action.disabled) return false;
             return homeList()?.runAction(id) ?? false;
         },
-        // 与在文件选择框里选中这个文件一样：经本地列表的句柄交给首页动作控制器（结果不影响返回值，提示看回调账）。
+        // 與在檔案選擇框裡選中這個檔案一樣：經本地列表的控制程式碼交給首頁動作控制器（結果不影響返回值，提示看回調賬）。
         importPlaylistFile: async (fileName, text) => {
             const importPlaylistFile = homeList()?.importPlaylistFile;
             if (!importPlaylistFile) return false;
@@ -429,7 +429,7 @@ export const installHomeProbeApi = (bindings: HarnessBindings): (() => void) => 
             filter.setQuery(query);
             return true;
         },
-        // 地图开着（TUI：列表在场）时读它的目录会话；网格的地图关掉（会话已清）时为 null。
+        // 地圖開著（TUI：列表在場）時讀它的目錄會話；網格的地圖關掉（會話已清）時為 null。
         getQuery: () => {
             const sessionId = mapSessionId();
             return sessionId ? getLibraryDirectorySession(sessionId).query : null;
@@ -463,7 +463,7 @@ export const installHomeProbeApi = (bindings: HarnessBindings): (() => void) => 
             return true;
         },
         isBatchOpen: () => Boolean(currentDirectory()?.batchOpen),
-        // 批量面板开着（TUI：目录有批量）才有范围（面板是否在场仍看组件树；范围本身从会话现算）。
+        // 批次面板開著（TUI：目錄有批次）才有範圍（面板是否在場仍看元件樹；範圍本身從會話現算）。
         batchScope: (): HomeBatchScope | null => {
             const directory = currentDirectory();
             const scope = currentBatchScope();
@@ -482,7 +482,7 @@ export const installHomeProbeApi = (bindings: HarnessBindings): (() => void) => 
             useLibraryDirectorySessionStore.getState().setSelected(directory.sessionId, ids, selected);
             return true;
         },
-        // 与面板的「全选」（TUI 的 Ctrl+A）一样：选中的是当前筛选出的卡片。
+        // 與面板的「全選」（TUI 的 Ctrl+A）一樣：選中的是當前篩選出的卡片。
         batchSelectAll: (selected = true) => {
             const directory = currentDirectory();
             const scope = currentBatchScope();

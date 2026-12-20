@@ -4,16 +4,16 @@ import { appendNebbiaCredits } from '@/components/visualizer/nebbia/nebbiaCredit
 import type { NebbiaSourceLine } from '@/components/visualizer/nebbia/nebbiaChars';
 
 // test/unit/visualizer/nebbiaDrops.test.ts
-// 雾笺玻璃上的水珠：底鼓颠得密时大水珠不会几分钟里掉光，掉落的水珠不再接着原位置的甩痕；
-// 片尾的中文曲名能切成几个词（排版才能分两行）。
+// 霧箋玻璃上的水珠：底鼓顛得密時大水珠不會幾分鐘裡掉光，掉落的水珠不再接著原位置的甩痕；
+// 片尾的中文曲名能切成幾個詞（排版才能分兩行）。
 
 const W = 1920, H = 1080;
 type Drop = { y: number; w: number; fall: unknown; smear: { end: number | null } | null };
-// fieldDrops 是私有的，测试直接看
+// fieldDrops 是私有的，測試直接看
 const dropsOf = (motion: NebbiaGlassMotion) => (motion as unknown as { fieldDrops: Drop[] }).fieldDrops;
 const bigOnScreen = (motion: NebbiaGlassMotion) => dropsOf(motion).filter(d => d.w >= 26 && d.y < H).length;
 
-/** 按 30 帧每秒推进到 `until` 秒，每 `every` 秒颠一下；每次颠后检查 `onTrigger`。 */
+/** 按 30 幀每秒推進到 `until` 秒，每 `every` 秒顛一下；每次顛後檢查 `onTrigger`。 */
 const run = (motion: NebbiaGlassMotion, until: number, every: number, onTrigger?: () => void) => {
     const out: number[] = [];
     let next = 0;
@@ -32,7 +32,7 @@ describe('nebbia drops on the glass', () => {
         let falling = 0;
         run(motion, 210, 0.5, () => { falling = Math.max(falling, dropsOf(motion).filter(d => d.fall).length); });
         expect(bigOnScreen(motion)).toBeGreaterThan(before * 0.6);
-        // 震落的概率按颠簸间隔打折：同时往下淌的水珠不会堆成几十颗
+        // 震落的機率按顛簸間隔打折：同時往下淌的水珠不會堆成幾十顆
         expect(falling).toBeLessThan(50);
     });
 

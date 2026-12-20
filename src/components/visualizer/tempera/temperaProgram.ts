@@ -222,8 +222,8 @@ const buildShotChunks = (
             const spent = entry.segment.endTime - startTime;
             const isLast = order === usable.length - 1;
             if (!isLast && words < target && spent < 2.2) return;
-            // Never cut between two single-character Chinese words that touch: 我/想/你 counts as
-            // three words, and the word target alone would split 我想你 across two shots. The glue
+            // Never cut between two single-character Chinese words that touch: 我/想/您 counts as
+            // three words, and the word target alone would split 我想您 across two shots. The glue
             // may hold a chunk past the usual 2.2s, up to a hard cap, so a long run of single
             // characters still cannot grow unbounded.
             const next = usable[order + 1];

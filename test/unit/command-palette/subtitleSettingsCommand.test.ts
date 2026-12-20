@@ -3,8 +3,8 @@ import { COMMAND_PALETTE_COMMANDS, getCommandPaletteMatches } from '../../../src
 import { findCommandsByTrigger } from '../../../src/components/command-palette/search/commandSearchIndex';
 
 // test/unit/command-palette/subtitleSettingsCommand.test.ts
-// 字幕调节面板是一条要输入的 surface 命令：输到它的完整触发词再按空格，面板就直接进它。
-// 别的字幕命令的搜索词多以 subtitle / 字幕 开头，这条不能把这些词据为触发词，否则带空格的多词搜索会被它截走。
+// 字幕調節面板是一條要輸入的 surface 命令：輸到它的完整觸發詞再按空格，面板就直接進它。
+// 別的字幕命令的搜尋詞多以 subtitle / 字幕 開頭，這條不能把這些詞據為觸發詞，否則帶空格的多詞搜尋會被它截走。
 
 const triggersSubtitleSettings = (term: string, locale = 'en') => (
     findCommandsByTrigger(COMMAND_PALETTE_COMMANDS, term, locale).some(command => command.id === 'settings-subtitles')
@@ -27,6 +27,6 @@ describe('settings-subtitles', () => {
 
     it('用它自己的说法能找到它', () => {
         expect(getCommandPaletteMatches('subtitle settings')[0]?.command.id).toBe('settings-subtitles');
-        expect(getCommandPaletteMatches('字幕调节')[0]?.command.id).toBe('settings-subtitles');
+        expect(getCommandPaletteMatches('字幕調節')[0]?.command.id).toBe('settings-subtitles');
     });
 });

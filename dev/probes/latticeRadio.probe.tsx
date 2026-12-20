@@ -11,12 +11,12 @@ import { useLatticeSettingsStore } from '../../src/stores/useLatticeSettingsStor
 import { usePlaybackStore } from '../../src/stores/usePlaybackStore';
 
 // dev/probes/latticeRadio.probe.tsx
-// 私人 FM 下的 Lattice（电台墙）：本地模拟一个电台。队列每次走到最后两首时追加三首（像 FM 续歌），
-// 「不喜欢」切到下一首；封面是内联的 SVG 色块，取色不碰网络。
+// 私人 FM 下的 Lattice（電臺牆）：本地模擬一個電臺。佇列每次走到最後兩首時追加三首（像 FM 續歌），
+// 「不喜歡」切到下一首；封面是內聯的 SVG 色塊，取色不碰網路。
 
 const HUES = [12, 48, 96, 168, 204, 248, 292, 330];
 
-// ?rasterCovers：换成 1200 px、带噪点的 JPEG（和真实封面的最大档一样大），看卡片变大时光栅化的开销。
+// ?rasterCovers：換成 1200 px、帶噪點的 JPEG（和真實封面的最大檔一樣大），看卡片變大時光柵化的開銷。
 const RASTER_COVERS = new URLSearchParams(location.search).has('rasterCovers');
 const rasterCovers = new Map<number, string>();
 const rasterCover = (hue: number) => {
@@ -45,7 +45,7 @@ const rasterCover = (hue: number) => {
     return url;
 };
 
-// 一开始就画好，免得续歌那一下在画封面上卡住，混进要量的帧里。
+// 一開始就畫好，免得續歌那一下在畫封面上卡住，混進要量的幀裡。
 if (RASTER_COVERS) HUES.forEach(rasterCover);
 
 const coverFor = (index: number) => {
@@ -65,7 +65,7 @@ const songAt = (index: number): SongResult => ({
 
 const batchFrom = (start: number) => [songAt(start), songAt(start + 1), songAt(start + 2)];
 
-// 墙上的颜色都来自应用外壳写的主题变量（buildAppStyle）：轮换几套主题看强调色跟着换。
+// 牆上的顏色都來自應用外殼寫的主題變數（buildAppStyle）：輪換幾套主題看強調色跟著換。
 const THEMES: Theme[] = [
     DEFAULT_THEME,
     { ...DEFAULT_THEME, name: 'Teal accent', accentColor: '#2dd4bf' },
@@ -100,7 +100,7 @@ function LatticeRadioProbe() {
         usePlaybackStore.setState({ currentSong, isFmMode });
     }, [currentSong, isFmMode]);
 
-    // FM 续歌：走到最后两首时先追加一批，再往下走一首。
+    // FM 續歌：走到最後兩首時先追加一批，再往下走一首。
     const next = () => {
         const index = songs.findIndex(song => song.id === currentSong?.id);
         const queue = isFmMode && index >= songs.length - 2 ? [...songs, ...batchFrom(songs.length)] : songs;
@@ -115,7 +115,7 @@ function LatticeRadioProbe() {
     return <div style={{ ...appStyle, height: '100vh' }} data-plays={plays.join(',')} data-dislikes={dislikes} data-toggles={toggles}>
         <Lattice lyrics={{ lines: lyricLines }} controls={{ loopMode,
             playback: { prev, next,
-                // FM 里只在不循环 / 单曲循环之间切（#1225）；普通队列三态轮换。
+                // FM 裡只在不迴圈 / 單曲迴圈之間切（#1225）；普通佇列三態輪換。
                 toggleLoop: () => setLoopMode(value => (isFmMode
                     ? value === 'off' ? 'one' : 'off'
                     : value === 'off' ? 'all' : value === 'all' ? 'one' : 'off')),
@@ -135,7 +135,7 @@ function LatticeRadioProbe() {
             <button onClick={() => setIsFmMode(value => !value)}>Toggle FM</button>
             <button onClick={() => { setSongs(batchFrom(100)); setCurrentSong(songAt(100)); }}>Switch FM mode</button>
             <button onClick={() => setThemeIndex(value => (value + 1) % THEMES.length)}>Cycle theme</button>
-            {/* 普通队列用哪种墙（设置里的「墙面形态」）；私人 FM 下不看它。 */}
+            {/* 普通佇列用哪種牆（設定裡的「牆面形態」）；私人 FM 下不看它。 */}
             <button onClick={() => {
                 const settings = useLatticeSettingsStore.getState();
                 settings.handleSetLatticeWallForm(settings.latticeWallForm === 'radio' ? 'poster' : 'radio');

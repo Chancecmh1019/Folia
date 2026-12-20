@@ -1,7 +1,7 @@
 // test/manual/issue125-inject-invalid-embedded-cover.js
-// 粘贴到 Folia 的 devtools 窗口的 console 里面，然后点击 本地 -> All songs，在 v0.5.22版本之前应该可以触发黑屏崩溃
+// 貼上到 Folia 的 devtools 視窗的 console 裡面，然後點選 本地 -> All songs，在 v0.5.22版本之前應該可以觸發黑屏當機
 // https://github.com/Akarin520/folia-major/issues/125
-// 此脚本修改本地 indexedDB 中一首歌的 embeddedCover 为 plain object，从而复现此问题
+// 此指令碼修改本地 indexedDB 中一首歌的 embeddedCover 為 plain object，從而復現此問題
 
 (async () => {
   const DB_NAME = 'KineticPlayerDB';

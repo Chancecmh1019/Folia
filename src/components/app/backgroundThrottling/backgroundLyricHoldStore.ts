@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { lyricCurrentTime } from '../../../stores/motionSignals';
 
 // src/components/app/backgroundThrottling/backgroundLyricHoldStore.ts
-// Whether the lyric animation is held: 后台节流 is in force and the window is minimised or hidden,
+// Whether the lyric animation is held: 後臺節流 is in force and the window is minimised or hidden,
 // or the performance check is measuring the GPU from its own window (components/perfCheck/). The
 // playback bridge reads it every frame and stops moving the lyric clock and the audio bands; the
 // visualizer model reads it to draw as if playback were paused.

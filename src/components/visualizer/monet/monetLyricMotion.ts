@@ -13,11 +13,11 @@ export function resolveMonetGlow(time: number, start: number, end: number, lineE
     const tail = Math.max(lineEnd, end + 1.05);
     if (time <= peak) {
         const progress = clampMonetProgress((time - start) / rise);
-        // 使用 Smoothstep (ease-in-out) 曲线，让发光开始和到达峰值时都平滑过渡
+        // 使用 Smoothstep (ease-in-out) 曲線，讓發光開始和到達峰值時都平滑過渡
         return progress * progress * (3 - 2 * progress);
     }
     const remaining = 1 - clampMonetProgress((time - peak) / Math.max(0.18, tail - peak));
-    // 使用 Smoothstep (ease-in-out)，让衰退初期缓慢（有“驻留”感），然后再平滑消失
+    // 使用 Smoothstep (ease-in-out)，讓衰退初期緩慢（有“駐留”感），然後再平滑消失
     return remaining * remaining * (3 - 2 * remaining);
 }
 

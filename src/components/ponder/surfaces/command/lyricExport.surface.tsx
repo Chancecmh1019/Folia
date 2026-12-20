@@ -6,11 +6,11 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/command/lyricExport.surface.tsx
-// 命令面板里「导出歌词缓存」那一页。
+// 命令面板裡「匯出歌詞快取」那一頁。
 //
-// 只画结构：三节各一个小标题；「导出范围」和「导出格式」是并排两张可多选的卡，
-// 选中的卡描边加勾；LRC 的附带项是格式那一节右下一小块；开始按钮钉在底边操作栏。
-// 运行中那一层只换操作栏：按钮变成转圈的取消，进度文字亮起来。
+// 只畫結構：三節各一個小標題；「匯出範圍」和「匯出格式」是並排兩張可多選的卡，
+// 選中的卡描邊加勾；LRC 的附帶項是格式那一節右下一小塊；開始按鈕釘在底邊操作欄。
+// 執行中那一層只換操作欄：按鈕變成轉圈的取消，進度文字亮起來。
 
 type SurfaceProps = {
     accent: string;
@@ -25,7 +25,7 @@ const SectionHeading: React.FC<{ line: string; width: number }> = ({ line, width
     <span className="h-1 shrink-0 rounded-full opacity-45" style={{ width: `${width}%`, backgroundColor: line }} />
 );
 
-/** 一张可多选的卡：左上一行标题，下面一行说明，右上角一枚勾。 */
+/** 一張可多選的卡：左上一行標題，下面一行說明，右上角一枚勾。 */
 const OptionCard: React.FC<{ accent: string; line: string; outline: string; selected: boolean; width: number }> = ({
     accent, line, outline, selected, width,
 }) => (
@@ -60,7 +60,7 @@ const CardSection: React.FC<{
             <OptionCard accent={accent} line={line} outline={outline} selected width={36} />
             <OptionCard accent={accent} line={line} outline={outline} selected width={44} />
         </span>
-        {/* LRC 的附带项：缩在右半边，读起来就是「属于 LRC 那张卡的」。 */}
+        {/* LRC 的附帶項：縮在右半邊，讀起來就是「屬於 LRC 那張卡的」。 */}
         {extras && (
             <span className="ml-auto flex min-h-0 w-[48.5%] flex-1 items-center gap-[6%] rounded-lg border px-[4%]" style={{ borderColor: outline }}>
                 {[0, 1].map(index => (
@@ -126,7 +126,7 @@ const Body: React.FC<SurfaceProps & { running?: boolean }> = ({ accent, line, ou
     </>
 );
 
-/** 批量导出歌词。运行中那一层只换底边操作栏：按钮变成取消，进度文字亮起来。 */
+/** 批次匯出歌詞。執行中那一層只換底邊操作欄：按鈕變成取消，進度文字亮起來。 */
 const PonderLyricExportSurface: React.FC<SurfaceProps> = ({ accent, line, outline, registerStateNode }) => (
     <div className="absolute inset-0 overflow-hidden" data-ponder-lyric-export-structure>
         <PonderSurfaceBase registerStateNode={registerStateNode}>

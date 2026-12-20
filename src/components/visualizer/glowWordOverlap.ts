@@ -1,8 +1,8 @@
 import { GLOW_WORD_ACTIVE_SCALE } from './glowWordVariants';
 
 // src/components/visualizer/glowWordOverlap.ts
-// 流光、云阶的「防止文字重叠」（tuning 的 avoidOverlap）：GlowWord 的放大、旋转、偏移都走 transform，
-// 不占排版位置，所以放大的词会压到旁边。这里算一个词画出来时伸出排版框多少，各模式把它补成 margin。
+// 流光、雲階的「防止文字重疊」（tuning 的 avoidOverlap）：GlowWord 的放大、旋轉、偏移都走 transform，
+// 不佔排版位置，所以放大的詞會壓到旁邊。這裡算一個詞畫出來時伸出排版框多少，各模式把它補成 margin。
 
 /** The line box of a GlowWord, in em. GlowWord.tsx sets it; the overlap math needs the same value. */
 export const GLOW_WORD_LINE_HEIGHT = 1.22;

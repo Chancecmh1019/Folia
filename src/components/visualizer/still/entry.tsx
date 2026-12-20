@@ -12,7 +12,7 @@ export default defineVisualizer({
     labelFallback: 'Still',
     previewSeed: 'still',
     previewStartOffset: 0,
-    // 静止：三行静态歌词
+    // 靜止：三行靜態歌詞
     glyph: (
         <>
             <path d="M5 7.5h14" opacity="0.35" />
@@ -23,7 +23,7 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Still',
         description: 'Switch to the static low-resource visualizer',
-        keywords: ['still', 'static', 'low resource', '静止', '静态', '低占用'],
+        keywords: ['still', 'static', 'low resource', '靜止', '靜態', '低佔用'],
     },
     // No background, as VisualizerStill's own shell has none.
     background: false,

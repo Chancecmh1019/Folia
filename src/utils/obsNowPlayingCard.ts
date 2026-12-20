@@ -9,7 +9,7 @@ export type ObsNowPlayingCardMode = 'auto' | 'always';
 
 export interface ObsNowPlayingCardConfig {
     mode: ObsNowPlayingCardMode;
-    /** auto 模式下的显示时长（秒），3-60 */
+    /** auto 模式下的顯示時長（秒），3-60 */
     timeoutSec: number;
     /** Relative to the viewport, as stored; null keeps the default bottom-left spot. */
     position: NowPlayingCardPosition | null;

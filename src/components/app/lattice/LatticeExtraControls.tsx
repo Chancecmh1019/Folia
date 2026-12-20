@@ -6,8 +6,8 @@ import { useLatticePlaybackActions } from './LatticePlaybackProvider';
 
 // src/components/app/lattice/LatticeExtraControls.tsx
 // Transport and the main bar's configured slots share their handlers, icons and availability.
-// 私人 FM 里（电台墙）：打乱和队列两格本来就用不了，不画；末尾加一颗「不喜欢」。
-/** 私人 FM 里没有意义的槽位：队列由电台续上，不能打乱、不能编辑。 */
+// 私人 FM 裡（電臺牆）：打亂和佇列兩格本來就用不了，不畫；末尾加一顆「不喜歡」。
+/** 私人 FM 裡沒有意義的槽位：佇列由電臺續上，不能打亂、不能編輯。 */
 const FM_IDLE_SLOTS: ReadonlySet<PlayerControlSlotActionId> = new Set(['shuffle', 'queue']);
 
 export default function LatticeExtraControls({ disabled }: { disabled: boolean }) {

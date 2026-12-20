@@ -4,20 +4,20 @@ import type { PonderRelativeRect } from '../../../../types/ponder';
 import { relativeRectStyle } from '../relativeRectStyle';
 
 // src/components/ponder/surfaces/studio/studioParts.tsx
-// 歌词样式窗口和 Theme Park 是同一个外壳：一条标题栏，左边一块实时预览，右边一条窄设置栏，
-// 栏顶一行文字标签。这里是那几张合成界面共用的部件。
+// 歌詞樣式視窗和 Theme Park 是同一個外殼：一條標題欄，左邊一塊即時預覽，右邊一條窄設定欄，
+// 欄頂一行文字標籤。這裡是那幾張合成介面共用的部件。
 //
-// 里面还装着别的部件的框，描边一律用 inset box-shadow 而不是 border：绝对定位子元素的
-// 百分比按**内边距盒**算，而锚点按边框盒算 —— 一条 1px 的 border 就让两者差出 2px，
-// 正好是「骨架和真实元素错位」。box-shadow 不占盒模型，两边于是重合。
+// 裡面還裝著別的部件的框，描邊一律用 inset box-shadow 而不是 border：絕對定位子元素的
+// 百分比按**內邊距盒**算，而錨點按邊框盒算 —— 一條 1px 的 border 就讓兩者差出 2px，
+// 正好是「骨架和真實元素錯位」。box-shadow 不佔盒模型，兩邊於是重合。
 
 type Paint = { line: string; outline: string; accent: string };
 
 /**
- * 标题栏：左端一颗返回，旁边一条标题，其余由 children 摆。
+ * 標題欄：左端一顆返回，旁邊一條標題，其餘由 children 擺。
  *
- * children 的几何是「相对标题栏」的，所以它们必须渲染在这个框里面 ——
- * 摆到外面去，百分比就按整个窗口算，锚点和元素立刻错开小半屏。
+ * children 的幾何是「相對標題欄」的，所以它們必須渲染在這個框裡面 ——
+ * 擺到外面去，百分比就按整個視窗算，錨點和元素立刻錯開小半屏。
  */
 export const StudioHeader: React.FC<{
     rect: PonderRelativeRect;
@@ -32,7 +32,7 @@ export const StudioHeader: React.FC<{
     </div>
 );
 
-/** 左边那块实时预览：中间三行歌词，其余由 children 摆（几何相对这块预览）。 */
+/** 左邊那塊即時預覽：中間三行歌詞，其餘由 children 擺（幾何相對這塊預覽）。 */
 export const StudioSample: React.FC<Paint & {
     rect: PonderRelativeRect;
     marker: string;
@@ -56,7 +56,7 @@ export const StudioSample: React.FC<Paint & {
     </div>
 );
 
-/** 右边那条设置栏的外框：左边一道分隔线。几何相对整个窗口，里面的东西相对它。 */
+/** 右邊那條設定欄的外框：左邊一道分隔線。幾何相對整個視窗，裡面的東西相對它。 */
 export const StudioColumn: React.FC<{
     rect: PonderRelativeRect;
     outline: string;
@@ -70,7 +70,7 @@ export const StudioColumn: React.FC<{
 );
 
 /**
- * 右栏顶上那行文字标签：一格一条字，选中的那格字是亮的、底下一道线。几何相对右栏。
+ * 右欄頂上那行文字標籤：一格一條字，選中的那格字是亮的、底下一道線。幾何相對右欄。
  */
 export const StudioTextTabs: React.FC<{
     rects: readonly PonderRelativeRect[];
@@ -97,13 +97,13 @@ export const StudioTextTabs: React.FC<{
     </>
 );
 
-/** 右栏一行控件的几种形状：开关、滑杆、分段、下拉、一排小图。 */
+/** 右欄一行控制元件的幾種形狀：開關、滑桿、分段、下拉、一排小圖。 */
 export type StudioRowKind = 'toggle' | 'slider' | 'segmented' | 'select' | 'tiles';
 
 export type StudioRowSpec = {
     kind: StudioRowKind;
     on?: boolean;
-    /** 缩进一级：上一行开关管着的那一行。 */
+    /** 縮排一級：上一行開關管著的那一行。 */
     sub?: boolean;
     marker?: string;
 };

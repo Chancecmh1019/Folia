@@ -8,14 +8,14 @@ import { scratchpadCoverUrl } from './scratchpadCover';
 import { CARD_HEIGHT, CARD_WIDTH } from './canvasLayout';
 
 /**
- * 展开整页（设计稿 F）里卡片的三种样子：速记簿是笔记本上的一条记录（封面在上，红页边线、斜体的来源），
- * 播放历史是一张回忆相片（泛黄、暗角、微微歪着，底下写几点放的），播放队列是一格电影胶片（上下齿孔，片边印序号），
- * 评论是一张图书馆目录卡（红顶线、横格、编号，设计稿 G 组；用户定不要底部的穿孔圆点）。
- * 缺省是原来的卡片。样子全在 scratchpad.css，这里只多画胶片片边那一行、目录卡的编号与标签、给相片一个歪的角度。
+ * 展開整頁（設計稿 F）裡卡片的三種樣子：速記簿是筆記本上的一條記錄（封面在上，紅頁邊線、斜體的來源），
+ * 播放歷史是一張回憶相片（泛黃、暗角、微微歪著，底下寫幾點放的），播放佇列是一格電影膠片（上下齒孔，片邊印序號），
+ * 評論是一張圖書館目錄卡（紅頂線、橫格、編號，設計稿 G 組；使用者定不要底部的穿孔圓點）。
+ * 預設是原來的卡片。樣子全在 scratchpad.css，這裡只多畫膠片片邊那一行、目錄卡的編號與標籤、給相片一個歪的角度。
  */
 export type CardVariant = 'note' | 'photo' | 'film' | 'catalog';
 
-/** 相片歪的角度：按 key 固定挑一个（同一张相片每次都一样歪，挪动后也不变）。 */
+/** 相片歪的角度：按 key 固定挑一個（同一張相片每次都一樣歪，挪動後也不變）。 */
 const PHOTO_ROTATIONS = [-2.2, 1.4, -0.6, 2, -1.5, 0.8, -2.4, 1.7, -0.9, 1.1];
 const photoRotation = (key: string) => {
     let hash = 0;
@@ -23,7 +23,7 @@ const photoRotation = (key: string) => {
     return PHOTO_ROTATIONS[Math.abs(hash) % PHOTO_ROTATIONS.length];
 };
 
-/** 歌的时长写成 m:ss（胶片片边）。 */
+/** 歌的時長寫成 m:ss（膠片片邊）。 */
 const durationLabel = (ms: number) => {
     if (!Number.isFinite(ms) || ms <= 0) return '';
     const seconds = Math.round(ms / 1000);
@@ -31,30 +31,30 @@ const durationLabel = (ms: number) => {
 };
 
 // src/components/app/scratchpad/ScratchpadCard.tsx
-// 画布上的一张卡片。位置是两个 MotionValue（相对组网格原点）：平时弹簧动画到自己的格子；被拖的时候由画布在指针事件里
-// 直接 set（不进 React state），松手后再弹回新格子——这就是「自由拖动、吸附到索引位置」。卡片把自己的 MotionValue
-// 登记给画布（register），画布拖动时按 key 找到它们。
-// 速记簿、播放历史、播放队列三页的画布都用它：卡片只要 key 与歌，第二行的小字（meta）与「正在播放」记号可选。
+// 畫布上的一張卡片。位置是兩個 MotionValue（相對組網格原點）：平時彈簧動畫到自己的格子；被拖的時候由畫布在指標事件裡
+// 直接 set（不進 React state），鬆手後再彈回新格子——這就是「自由拖動、吸附到索引位置」。卡片把自己的 MotionValue
+// 登記給畫布（register），畫布拖動時按 key 找到它們。
+// 速記簿、播放歷史、播放佇列三頁的畫布都用它：卡片只要 key 與歌，第二行的小字（meta）與「正在播放」記號可選。
 
-/** 画布上的一张卡要的东西（速记簿的条目、播放历史的一次播放、播放队列的一行都合这个样子）。 */
+/** 畫布上的一張卡要的東西（速記簿的條目、播放歷史的一次播放、播放佇列的一行都合這個樣子）。 */
 export type CanvasEntry = {
-    /** 在这块画布里唯一，挪动之后不变。 */
+    /** 在這塊畫布裡唯一，挪動之後不變。 */
     key: string;
     song: SongResult;
-    /** 第二行的小字；缺省写歌手。 */
+    /** 第二行的小字；預設寫歌手。 */
     meta?: string;
-    /** 正在播放的那一首：画个记号。 */
+    /** 正在播放的那一首：畫個記號。 */
     isCurrent?: boolean;
-    /** 灰掉：封面去色、字变淡（播放队列画布里排在当前这首之前、已经放过的歌）。悬停、选中时复原。 */
+    /** 灰掉：封面去色、字變淡（播放佇列畫布裡排在當前這首之前、已經放過的歌）。懸停、選中時復原。 */
     isDimmed?: boolean;
-    /** 在播放队列里是第几首（从 1 起）：队列的胶片在片边印这个号。 */
+    /** 在播放佇列裡是第幾首（從 1 起）：佇列的膠片在片邊印這個號。 */
     position?: number;
-    /** 目录卡：左上角的编号（「No. 01」，调用方按语言排好）、一行标签、最新一条评论、计数（「3 条 · 2 处」）。 */
+    /** 目錄卡：左上角的編號（「No. 01」，呼叫方按語言排好）、一行標籤、最新一條評論、計數（「3 條 · 2 處」）。 */
     catalogNumber?: string;
     tagLine?: string;
     quote?: string;
     counts?: string;
-    /** 另外三页的卡片上那一小行：这首的标签与评论数（「#夜车 · 3 条」，commentCards 的 songNoteChipLine）。 */
+    /** 另外三頁的卡片上那一小行：這首的標籤與評論數（「#夜車 · 3 條」，commentCards 的 songNoteChipLine）。 */
     noteLine?: string;
 };
 
@@ -62,26 +62,26 @@ export type CardMotion = { x: MotionValue<number>; y: MotionValue<number> };
 
 type ScratchpadCardProps = {
     entry: CanvasEntry;
-    /** 该在的格子的左上角（拖动预览中是让位之后的格子）；拆成两个数，memo 才比得出没变。 */
+    /** 該在的格子的左上角（拖動預覽中是讓位之後的格子）；拆成兩個數，memo 才比得出沒變。 */
     slotX: number;
     slotY: number;
-    /** 正跟着指针走：不往格子上动画。 */
+    /** 正跟著指標走：不往格子上動畫。 */
     isMoving: boolean;
     isSelected: boolean;
     isFresh: boolean;
-    /** 拖着一摞卡时按下的那张：角标写一共挪几张（0 不写）。 */
+    /** 拖著一摞卡時按下的那張：角標寫一共挪幾張（0 不寫）。 */
     movingCount?: number;
-    /** 卡片的宽高（缺省 CARD_WIDTH × CARD_HEIGHT）。 */
+    /** 卡片的寬高（預設 CARD_WIDTH × CARD_HEIGHT）。 */
     width?: number;
     height?: number;
     variant?: CardVariant;
-    /** 胶片里正在播的那一格片边印的字。 */
+    /** 膠片里正在播的那一格片邊印的字。 */
     currentLabel?: string;
     playLabel: string;
     register: (key: string, motion: CardMotion | null) => void;
     onPointerDown: (entry: CanvasEntry, event: React.PointerEvent<HTMLDivElement>) => void;
     onPlay: (entry: CanvasEntry) => void;
-    /** 封面上的「评论」钮（给了才画）：看这首的评论与标签。 */
+    /** 封面上的「評論」鈕（給了才畫）：看這首的評論與標籤。 */
     onComment?: (entry: CanvasEntry) => void;
     commentLabel?: string;
 };
@@ -109,12 +109,12 @@ const ScratchpadCard: React.FC<ScratchpadCardProps> = ({
 }) => {
     const x = useMotionValue(slotX);
     const y = useMotionValue(slotY);
-    // 相片歪的角度也交给 framer：它把位移与旋转写进同一个 transform（先挪到格子、再绕自己的中心转）。用 CSS 的 rotate 属性的话，
-    // 它绕卡片挪动之前的位置（网格原点）转，越靠右甩得越远——第六格歪 1.7° 就低出十几像素，悬停摆正时整张往上跳（用户看到的）。
+    // 相片歪的角度也交給 framer：它把位移與旋轉寫進同一個 transform（先挪到格子、再繞自己的中心轉）。用 CSS 的 rotate 屬性的話，
+    // 它繞卡片挪動之前的位置（網格原點）轉，越靠右甩得越遠——第六格歪 1.7° 就低出十幾畫素，懸停擺正時整張往上跳（使用者看到的）。
     const photoTilt = variant === 'photo' ? photoRotation(entry.key) : 0;
     const rotate = useMotionValue(photoTilt);
     const calm = useReducedMotionFor('uiMicroMotion');
-    // 悬停时摆正，离开时歪回去（降低动态效果时不动）。
+    // 懸停時擺正，離開時歪回去（降低動態效果時不動）。
     const straighten = (straight: boolean) => {
         if (variant !== 'photo' || calm) return;
         animate(rotate, straight ? 0 : photoTilt, { duration: 0.26, ease: [0.22, 1, 0.36, 1] });
@@ -127,7 +127,7 @@ const ScratchpadCard: React.FC<ScratchpadCardProps> = ({
         return () => register(entry.key, null);
     }, [entry.key, register, x, y]);
 
-    // 不在被拖的时候，格子变了就弹过去（别的卡让位、松手吸附、窗口变宽换列数）。
+    // 不在被拖的時候，格子變了就彈過去（別的卡讓位、鬆手吸附、視窗變寬換列數）。
     useEffect(() => {
         if (isMoving) return;
         const toX = animate(x, slotX, SNAP);
@@ -176,7 +176,7 @@ const ScratchpadCard: React.FC<ScratchpadCardProps> = ({
                     className="scratchpad-card-play"
                     title={playLabel}
                     aria-label={playLabel}
-                    // 按下不交给卡片：这颗按钮不开始拖动，也不改选择。
+                    // 按下不交給卡片：這顆按鈕不開始拖動，也不改選擇。
                     onPointerDown={event => event.stopPropagation()}
                     onClick={() => onPlay(entry)}
                 >
@@ -194,7 +194,7 @@ const ScratchpadCard: React.FC<ScratchpadCardProps> = ({
                         <MessageSquareQuote aria-hidden="true" />
                     </button>
                 )}
-                {/* 这首的标签与评论数：贴在封面左上角的一小条（卡片高度是定的，不另起一行）。 */}
+                {/* 這首的標籤與評論數：貼在封面左上角的一小條（卡片高度是定的，不另起一行）。 */}
                 {variant !== 'catalog' && entry.noteLine && <span className="scratchpad-card-noteline">{entry.noteLine}</span>}
             </span>
             {movingCount > 1 && <span className="scratchpad-card-count" aria-hidden="true">{movingCount}</span>}
@@ -203,7 +203,7 @@ const ScratchpadCard: React.FC<ScratchpadCardProps> = ({
             )}
             <span className="scratchpad-card-name">{entry.song.name}</span>
             {variant === 'catalog' ? (
-                // 目录卡：歌手、一道点缀色的线、标签、最新一条评论（斜体，压在横格上）、计数。
+                // 目錄卡：歌手、一道點綴色的線、標籤、最新一條評論（斜體，壓在橫格上）、計數。
                 <>
                     <span className="scratchpad-card-meta">{entry.meta ?? getSongArtistLabel(entry.song)}</span>
                     <span className="scratchpad-card-rule" aria-hidden="true" />
@@ -215,7 +215,7 @@ const ScratchpadCard: React.FC<ScratchpadCardProps> = ({
                     </span>
                 </>
             ) : variant === 'film' ? (
-                // 胶片的片边：左边印序号（正在播的那一格印「▶ 正在播放」），右边印时长。
+                // 膠片的片邊：左邊印序號（正在播的那一格印「▶ 正在播放」），右邊印時長。
                 <span className="scratchpad-card-edge">
                     <span>{entry.isCurrent ? `▶ ${currentLabel}` : entry.position !== undefined ? `▸ ${entry.position}` : ''}</span>
                     <span>{durationLabel(entry.song.durationMs)}</span>
@@ -223,7 +223,7 @@ const ScratchpadCard: React.FC<ScratchpadCardProps> = ({
             ) : (
                 <span className="scratchpad-card-meta">{entry.meta ?? getSongArtistLabel(entry.song)}</span>
             )}
-            {/* 选中时左上角那颗勾（只在展开整页里画，scratchpad.css）。 */}
+            {/* 選中時左上角那顆勾（只在展開整頁裡畫，scratchpad.css）。 */}
             <span className="scratchpad-card-check" aria-hidden="true"><Check /></span>
         </motion.div>
     );

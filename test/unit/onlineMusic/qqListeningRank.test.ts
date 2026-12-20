@@ -2,8 +2,8 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createQqCore } from '../helpers/qqSource';
 
 // test/unit/onlineMusic/qqListeningRank.test.ts
-// QQ 的听歌排行：回包形状取自 qq-music-api 3.3.6 的 /user/listening-rank（{ items:[{ track, listenCount }] }）；
-// 数字与名字是虚构示例。core 由 createQqCore 建出（文字就是模组语言表的键名）。
+// QQ 的聽歌排行：回包形狀取自 qq-music-api 3.3.6 的 /user/listening-rank（{ items:[{ track, listenCount }] }）；
+// 數字與名字是虛構示例。core 由 createQqCore 建出（文字就是模組語言表的鍵名）。
 
 const requestMock = vi.hoisted(() => vi.fn());
 vi.mock('../../../sources/qq/core/qqTransport', async (importOriginal) => ({

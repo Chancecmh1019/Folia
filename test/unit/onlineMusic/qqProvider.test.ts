@@ -3,8 +3,8 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/onlineMusic/qqProvider.test.ts
-// QQ 音乐音源模组经注册着的音源跑（helpers/qqSource.ts）：测试拿到的是宿主的 provider（适配层组装的那一个），
-// transport 的几个出口用替身。原始条目经模组归一、再经宿主换成宿主的歌与集合（hostQqSong / hostQqCollection）。
+// QQ 音樂音源模組經註冊著的音源跑（helpers/qqSource.ts）：測試拿到的是宿主的 provider（適配層組裝的那一個），
+// transport 的幾個出口用替身。原始條目經模組歸一、再經宿主換成宿主的歌與集合（hostQqSong / hostQqCollection）。
 
 const requestMock = vi.hoisted(() => vi.fn());
 const musicuMock = vi.hoisted(() => vi.fn());
@@ -25,7 +25,7 @@ vi.mock('../../../sources/qq/core/qqTransport', async importOriginal => ({
     requestQqMusicu: musicuMock,
 }));
 
-// 登录确认后的续期在后台接着问后端（qqSessionRefresh.ts，有它自己的测试）；这里不让它占 requestMock 排好的回答。
+// 登入確認後的續期在後臺接著問後端（qqSessionRefresh.ts，有它自己的測試）；這裡不讓它佔 requestMock 排好的回答。
 vi.mock('../../../sources/qq/core/qqSessionRefresh', async importOriginal => ({
     ...await importOriginal<object>(),
     keepQqSessionFresh: () => { },
@@ -56,7 +56,7 @@ import { OnlineProviderError } from '@/types/onlineMusic';
 import type { UnifiedSong } from '@/types';
 
 const qqProvider = lazyQq();
-/** 迁之前 normalizeQqUser 的宿主形状。 */
+/** 遷之前 normalizeQqUser 的宿主形狀。 */
 const normalizeQqUser = (raw: unknown) => toHostUser(normalizeQqUserDto(raw));
 
 // Field shape of the verified `music.search.SearchCgiService` item consumed by the existing QQ search;
@@ -81,9 +81,9 @@ const PLAYLIST_ITEM = {
     bigpicUrl: 'https://img.example.test/big.jpg',
 };
 
-// 脱敏后的 `/login/status`（`GetLoginUserInfo`）响应，形状取自真实账号：
-// 账号字段全在 `data.profile.info` 里，顶层只有 errMsg 与几个运营位（挂件、横幅、动态头像入口）。
-// 🔴 整个响应里**没有 musicid / uin**，所以 `id` 只能是空串 —— 那不是映射漏了，是上游这条路由不给。
+// 脫敏後的 `/login/status`（`GetLoginUserInfo`）響應，形狀取自真實賬號：
+// 賬號欄位全在 `data.profile.info` 裡，頂層只有 errMsg 與幾個運營位（掛件、橫幅、動態頭像入口）。
+// 🔴 整個響應裡**沒有 musicid / uin**，所以 `id` 只能是空串 —— 那不是對映漏了，是上游這條路由不給。
 const LOGIN_STATUS_RESPONSE = {
     code: 200,
     data: {
@@ -115,7 +115,7 @@ const LOGIN_STATUS_RESPONSE = {
     },
 };
 
-// 脱敏后的 `/getAlbumInfo`（`fcg_v8_album_info_cp.fcg`）响应：一次同时给出专辑详情与完整曲目表。
+// 脫敏後的 `/getAlbumInfo`（`fcg_v8_album_info_cp.fcg`）響應：一次同時給出專輯詳情與完整曲目表。
 const ALBUM_INFO_RESPONSE = {
     response: {
         code: 0,
@@ -142,8 +142,8 @@ const ALBUM_INFO_RESPONSE = {
     },
 };
 
-// `music.musichallAlbum.AlbumListServer / GetAlbumList` 条目的宽松写法：
-// 同一批 musicu 模块里 mid 字段有 `albumMID` / `albumMid` 两种拼法，正规化两种都要认。
+// `music.musichallAlbum.AlbumListServer / GetAlbumList` 條目的寬鬆寫法：
+// 同一批 musicu 模組裡 mid 欄位有 `albumMID` / `albumMid` 兩種拼法，正規化兩種都要認。
 const SINGER_ALBUM_ITEM = {
     albumID: 8112,
     albumMID: '0016l2F430zMux',
@@ -155,8 +155,8 @@ const SINGER_ALBUM_ITEM = {
     songNum: 10,
 };
 
-// 实测 `/getSingerAlbum` 真实返回的条目形状（已脱敏）：mid 是小驼峰、曲目数字段叫
-// `totalNum` 且恒为 0，而且**条目里根本没有歌手 mid**，只有 `singerName` 一个字符串。
+// 實測 `/getSingerAlbum` 真實返回的條目形狀（已脫敏）：mid 是小駝峰、曲目數字段叫
+// `totalNum` 且恆為 0，而且**條目里根本沒有歌手 mid**，只有 `singerName` 一個字串。
 const SINGER_ALBUM_ITEM_UPSTREAM = {
     albumMid: '0016l2F430zMux',
     albumName: '乐与怒',
@@ -169,14 +169,14 @@ const SINGER_ALBUM_ITEM_UPSTREAM = {
     tags: null,
 };
 
-// 脱敏后的 `music.web_singer_info_svr / get_singer_detail_info` singer_info 区块。
+// 脫敏後的 `music.web_singer_info_svr / get_singer_detail_info` singer_info 區塊。
 const SINGER_INFO_BLOCK = {
     id: 4558,
     mid: '0025NhlN2yWrP4',
     name: 'Beyond',
 };
 
-// 简介与两个总数在上游是 singer_info 的兄弟字段，getArtistDetail 摊平后才交给正规化。
+// 簡介與兩個總數在上游是 singer_info 的兄弟欄位，getArtistDetail 攤平後才交給正規化。
 const SINGER_INFO_ITEM = {
     ...SINGER_INFO_BLOCK,
     total_song: 810,
@@ -194,7 +194,7 @@ describe('qqProvider', () => {
         transportState.hasSession = true;
         transportState.remoteBase = 'https://qq.example.test';
         resetQqProviderRuntimeCache();
-        // 注册着的模组是桌面版：到 main 入口的 diagnostics 这些调用由替身答（快照缺省是没有）。
+        // 註冊著的模組是桌面版：到 main 入口的 diagnostics 這些呼叫由替身答（快照預設是沒有）。
         answerQqBackend();
     });
 
@@ -241,7 +241,7 @@ describe('qqProvider', () => {
         expect((await getQqGuessYouLikeCatalog()).scenes[0].label).toBe('场景2');
     });
 
-    // 3.3.0 开放了推荐、歌单增删与收藏歌单，3.3.1 补上红心与收藏专辑，3.3.6 补上历史日推与歌曲不喜欢；后端没有的不能冒出来。
+    // 3.3.0 開放了推薦、歌單增刪與收藏歌單，3.3.1 補上紅心與收藏專輯，3.3.6 補上歷史日推與歌曲不喜歡；後端沒有的不能冒出來。
     it('declares the recommendations and mutations the backend has, without the ones it lacks', () => {
         expect(qqProvider.capabilities).toMatchObject({
             userLibrary: true,
@@ -255,7 +255,7 @@ describe('qqProvider', () => {
         });
         expect(qqProvider.capabilities.personalFmModes).toBeFalsy();
         expect(qqProvider.capabilities.historyRecommendations).toBe(true);
-        // 一行一项：各功能加自己的成员时互不挨着。
+        // 一行一項：各功能加自己的成員時互不挨著。
         expect(Object.keys(qqProvider.recommendations ?? {}).sort()).toEqual([
             'dislikeSong',
             'getDailySongs',
@@ -268,7 +268,7 @@ describe('qqProvider', () => {
             'preferenceEntries',
             'saveRecommendationPreferences',
         ].sort());
-        // 账号的音乐偏好同时影响私人 FM 和每日 30 首：三处入口都开。
+        // 賬號的音樂偏好同時影響私人 FM 和每日 30 首：三處入口都開。
         expect(qqProvider.capabilities.recommendationPreferences).toBe(true);
         expect(qqProvider.recommendations?.preferenceEntries).toEqual(['explore', 'personal-fm', 'daily']);
         expect(Object.keys(qqProvider.mutations ?? {}).sort()).toEqual([
@@ -297,13 +297,13 @@ describe('qqProvider', () => {
                 songMid: '003rJSwm3TechU',
                 albumMid: '0016l2F430zMux',
                 mediaMid: '001MediaMidFixture',
-                // 宿主把模组给的 lyricIds 记在这里（songmid 也是 QQ 歌词的 id）。
+                // 宿主把模組給的 lyricIds 記在這裡（songmid 也是 QQ 歌詞的 id）。
                 '@lyricIds': { qq: '003rJSwm3TechU' },
             },
         });
     });
 
-    // 上游同一条目里数字 id 与 mid 并存，选错一个的代价是专辑页 / 歌手页整片空白：
+    // 上游同一條目裡數字 id 與 mid 並存，選錯一個的代價是專輯頁 / 歌手頁整片空白：
     // `/getAlbumInfo?albummid=8112` 回的是 HTTP 200 加 `code: 1101 para error!`。
     it('picks the album and singer mid over the numeric ids that sit beside them', () => {
         const song = normalizeQqSong(SEARCH_ITEM);
@@ -320,12 +320,12 @@ describe('qqProvider', () => {
             catalogRef: { providerId: 'qq', kind: 'artist', id: '0025NhlN2yWrP4' },
         }]);
 
-        // 数字 id 一个都不该出现在身份位上。
+        // 數字 id 一個都不該出現在身份位上。
         expect(song.album.id).not.toBe(SEARCH_ITEM.album.id);
         expect(song.artists[0]?.id).not.toBe(SEARCH_ITEM.singer[0]?.id);
     });
 
-    // `/getAlbumInfo` 的曲目条目没有嵌套 album 节点，albummid 平铺在顶层。
+    // `/getAlbumInfo` 的曲目條目沒有巢狀 album 節點，albummid 平鋪在頂層。
     it('reads a flat albummid from an album track entry', () => {
         const song = normalizeQqSong({
             songmid: '000B3Ekk1I79hc',
@@ -344,7 +344,7 @@ describe('qqProvider', () => {
         expect(song.artists[0]).toMatchObject({ id: '0025NhlN2yWrP4' });
     });
 
-    // 上游一个 mid 都不给时，数字 id 只能留作显示用的键，且不得伪装成可导航的集合。
+    // 上游一個 mid 都不給時，數字 id 只能留作顯示用的鍵，且不得偽裝成可導航的集合。
     it('keeps a mid-less entry unnavigable instead of falling back to the numeric id', () => {
         const song = normalizeQqSong({
             songmid: '003rJSwm3TechU',
@@ -355,17 +355,17 @@ describe('qqProvider', () => {
 
         expect(song.album.id).toBe('8112');
         expect(song.album.catalogRef).toBeUndefined();
-        // 歌手连显示用的数字 id 都不保留（宿主给没有 id 的歌手空 id）：数字 id 会被误当成 singermid。
+        // 歌手連顯示用的數字 id 都不保留（宿主給沒有 id 的歌手空 id）：數字 id 會被誤當成 singermid。
         expect(song.artists).toEqual([{ id: '', name: 'Beyond' }]);
     });
 
-    // 缓存水合会把正规化结果再喂回来（宿主把存着的歌换回模组的歌再交给模组），mid 必须原样活下来。
+    // 快取水合會把正規化結果再喂回來（宿主把存著的歌換回模組的歌再交給模組），mid 必須原樣活下來。
     it('keeps album and artist mids across a normalize round trip', () => {
         const once = normalizeQqSongDto(SEARCH_ITEM);
         expect(normalizeQqSongDto(once)).toEqual(once);
     });
 
-    // 搜索条目的 `title` 带括号译名，`name` 是原名（2026-11-04 DoSearchForQQMusicLite 实测）。
+    // 搜尋條目的 `title` 帶括號譯名，`name` 是原名（2026-11-04 DoSearchForQQMusicLite 實測）。
     it('keeps the original name beside a bracketed title and offers it as the lyric search alias', async () => {
         const item = {
             ...SEARCH_ITEM,
@@ -393,7 +393,7 @@ describe('qqProvider', () => {
     });
 
     // GetSingerDetail as musicu answered it on 2026-12-13 (photos, wiki and other ex_info fields dropped). The singers'
-    // own records only: a cover's `desc` ("原唱: 爱缪") names another singer and is never read.
+    // own records only: a cover's `desc` ("原唱: 愛繆") names another singer and is never read.
     describe('lyrics@1.getArtistAliases', () => {
         const singer = (mid: string, name: string, foreignName: string) => ({
             basic_info: { singer_mid: mid, name, type: 1, singer_id: 1 },
@@ -500,7 +500,7 @@ describe('qqProvider', () => {
         expect(normalizeQqSongDto(song)).toEqual(song);
     });
 
-    // 「我喜欢」= 自建目录 201：首页特殊集合靠 isLiked 认它。收藏条目也带 dirId（创建者的目录号），不算。
+    // 「我喜歡」= 自建目錄 201：首頁特殊集合靠 isLiked 認它。收藏條目也帶 dirId（建立者的目錄號），不算。
     it('marks only the owned dirId 201 playlist as the liked collection', () => {
         expect(normalizeQqCollection(PLAYLIST_ITEM).isLiked).toBe(true);
         expect(normalizeQqCollection({ tid: 8, dirId: 202, dirName: '自建歌单', songNum: 1 }).isLiked).toBeUndefined();
@@ -559,18 +559,18 @@ describe('qqProvider', () => {
         expect(normalizeQqUser({ info: {}, banner: {}, errMsg: '' })).toEqual({ id: '', nickname: '' });
     });
 
-    // 🔴 微信凭据的 `musicid` 是占位的 0，真正的账号 ID 只在 `str_musicid` 里。
+    // 🔴 微信憑據的 `musicid` 是佔位的 0，真正的賬號 ID 只在 `str_musicid` 裡。
     it('ignores the placeholder account id a WeChat credential carries', () => {
         expect(normalizeQqUser({ data: { profile: { musicid: 0, str_musicid: '456' } } }))
             .toMatchObject({ id: '456' });
-        // 占位值是「这个字段没给」，不是一个可用的账号 ID。
+        // 佔位值是「這個欄位沒給」，不是一個可用的賬號 ID。
         expect(normalizeQqUser({ data: { profile: { musicid: 0, str_musicid: '0' } } }))
             .toMatchObject({ id: '' });
     });
 
     it('reads the display name and avatar out of the nested GetLoginUserInfo profile', () => {
-        // 真实 `/login/status` 的形状：账号字段全在 `data.profile.info` 里，
-        // 顶层只有 errMsg / banner / 各种运营位；整个响应没有 `avatarUrl` 这个名字。
+        // 真實 `/login/status` 的形狀：賬號欄位全在 `data.profile.info` 裡，
+        // 頂層只有 errMsg / banner / 各種運營位；整個響應沒有 `avatarUrl` 這個名字。
         const user = normalizeQqUser(LOGIN_STATUS_RESPONSE);
 
         expect(user).toEqual({
@@ -578,9 +578,9 @@ describe('qqProvider', () => {
             nickname: '多多绿🍵',
             avatarUrl: 'https://pic6.y.qq.com/qqmusic/avatar/6f4b366b-1739203735/140',
         });
-        // 缓存水合会把正规化结果再喂回来，那一份用的是 `avatarUrl`，不能因为只认 `info.logo` 而洗掉。
+        // 快取水合會把正規化結果再喂回來，那一份用的是 `avatarUrl`，不能因為只認 `info.logo` 而洗掉。
         expect(normalizeQqUser(user)).toEqual(user);
-        // 运营位里也有图片 URL（挂件、横幅），一个都不该被当成头像。
+        // 運營位裡也有圖片 URL（掛件、橫幅），一個都不該被當成頭像。
         expect(user.avatarUrl).not.toContain('pendant');
         expect(user.avatarUrl).not.toContain('music-file6');
     });
@@ -606,7 +606,7 @@ describe('qqProvider', () => {
         await expect(qqProvider.auth!.checkLogin!('qr-key')).resolves.toEqual({ state: 'waiting' });
         await expect(qqProvider.auth!.checkLogin!('qr-key')).resolves.toEqual({ state: 'scanned' });
         await expect(qqProvider.auth!.checkLogin!('qr-key')).resolves.toEqual({ state: 'confirmed' });
-        // 自然过期：不带失败字段的 800，或 failureReason=qr-timeout；后端要等多久再给码一并交出。
+        // 自然過期：不帶失敗欄位的 800，或 failureReason=qr-timeout；後端要等多久再給碼一併交出。
         await expect(qqProvider.auth!.checkLogin!('qr-key')).resolves.toEqual({ state: 'expired' });
         await expect(qqProvider.auth!.checkLogin!('qr-key')).resolves.toEqual({ state: 'expired', failure: { retryAfterMs: 30000 } });
         // An upstream rejection is not an expired code. The safety number is handed on as a fact for
@@ -617,11 +617,11 @@ describe('qqProvider', () => {
             failure: { case: 'retry-later', code: '800', message: 'QR login failed', upstreamCode: '50006', retryAfterMs: 31000 },
         });
 
-        // 803 带回的会话由 transport 存下（requestQq 里，qqTransport.test.ts 测它），这里 requestQq 是替身。
+        // 803 帶回的會話由 transport 存下（requestQq 裡，qqTransport.test.ts 測它），這裡 requestQq 是替身。
         expect(requestMock).toHaveBeenCalledWith('login_qr_check', { key: 'qr-key' });
     });
 
-    // 3.1.3 起后端用 failureReason 说停在哪里：手机上取消、在那里拒绝，都是这一边结束了这个码。
+    // 3.1.3 起後端用 failureReason 說停在哪裡：手機上取消、在那裡拒絕，都是這一邊結束了這個碼。
     it('reads a login canceled or turned down on the phone as the code ending, with the backend\'s wait', async () => {
         requestMock
             .mockResolvedValueOnce({ code: 800, message: 'QR code expired', failureStage: 'qr-event', failureReason: 'user-canceled', retryAfterMs: 30000 })
@@ -643,7 +643,7 @@ describe('qqProvider', () => {
             at, level: 'info', event: 'qq-auth.upstream-result',
             details: { phase: 'credential-exchange', httpStatus: 200, globalCode: 0, upstreamCode },
         });
-        // 桌面版的诊断快照：main 入口的 rpc `diagnostics`。
+        // 桌面版的診斷快照：main 入口的 rpc `diagnostics`。
         const stubDesktop = (authEvents: unknown[]) => {
             const { diagnostics } = answerQqBackend();
             diagnostics.mockReturnValue({ authEvents });
@@ -663,13 +663,13 @@ describe('qqProvider', () => {
             vi.unstubAllGlobals();
         });
 
-        // 微信通道的凭据交换没有回退：20279 直接在响应上。
+        // 微信通道的憑據交換沒有回退：20279 直接在響應上。
         it('reads the device limit straight off the response', async () => {
             requestMock.mockResolvedValueOnce({ ...validationFailure, failureStage: 'credential-exchange', upstreamCode: 20279 });
             expect(await caseOfCheck()).toBe('device-limit');
         });
 
-        // QQ 通道：响应里只剩验证那一步的 1000，20279 在主进程记下的本轮凭据交换里。
+        // QQ 通道：響應裡只剩驗證那一步的 1000，20279 在主程序記下的本輪憑據交換裡。
         it('finds the device limit in this round\'s credential exchange on desktop', async () => {
             await requestKey();
             const getLoginDiagnostics = stubDesktop([exchangeResult(Date.now() + 1000, 20279)]);
@@ -690,7 +690,7 @@ describe('qqProvider', () => {
             expect(await caseOfCheck()).not.toBe('device-limit');
         });
 
-        // 3.3.0：QQ 通道被再验证盖掉的换凭证结果在 primaryFailure 里，网页版也认得出来，不必问主进程。
+        // 3.3.0：QQ 通道被再驗證蓋掉的換憑證結果在 primaryFailure 裡，網頁版也認得出來，不必問主程序。
         it('reads the device limit out of primaryFailure without asking the desktop', async () => {
             const getLoginDiagnostics = stubDesktop([]);
             requestMock.mockResolvedValueOnce({
@@ -703,7 +703,7 @@ describe('qqProvider', () => {
             expect(getLoginDiagnostics).not.toHaveBeenCalled();
         });
 
-        // 登记过的错误键与上游码等价：后端只在通道、步骤、码都对得上时才给。
+        // 登記過的錯誤鍵與上游碼等價：後端只在通道、步驟、碼都對得上時才給。
         it('takes the registered error key as the device limit', async () => {
             requestMock.mockResolvedValueOnce({ ...validationFailure, failureStage: 'credential-exchange', upstreamCode: undefined, upstreamErrorKey: 'auth.device-limit' });
             expect(await caseOfCheck()).toBe('device-limit');
@@ -716,7 +716,7 @@ describe('qqProvider', () => {
             expect(await caseOfCheck()).not.toBe('device-limit');
         });
 
-        // 网页版没有主进程可问；取快照失败也只是少了这条提示。
+        // 網頁版沒有主程序可問；取快照失敗也只是少了這條提示。
         it('falls back to a plain failure without a desktop snapshot', async () => {
             requestMock.mockResolvedValueOnce(validationFailure);
             expect(await caseOfCheck()).not.toBe('device-limit');
@@ -831,7 +831,7 @@ describe('qqProvider', () => {
         await expect(qqProvider.auth!.cancelLogin!('qr-key')).resolves.toBeUndefined();
         expect(requestMock).toHaveBeenCalledExactlyOnceWith('login_qr_cancel', { key: 'qr-key' });
 
-        // 调用方在关窗时 fire-and-forget，抛出去只会让 UI 卡在一个用户无从处理的错误上。
+        // 呼叫方在關窗時 fire-and-forget，丟擲去只會讓 UI 卡在一個使用者無從處理的錯誤上。
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => { });
         requestMock.mockRejectedValueOnce(new OnlineProviderError('network', 'QQMusicApi request failed: 503', 'qq'));
         await expect(qqProvider.auth!.cancelLogin!('qr-key')).resolves.toBeUndefined();
@@ -856,8 +856,8 @@ describe('qqProvider', () => {
         expect(pastEnd).toMatchObject({ items: [], hasMore: false, nextOffset: 4 });
     });
 
-    // 条目形状取自 2026-08-08 对真实账号的实测：收藏专辑走的是 profile-asset CGI，
-    // 字段名与 `/getAlbumInfo` 那条不同（pic / songnum / pubtime 都是这条独有的拼写）。
+    // 條目形狀取自 2026-08-08 對真實賬號的實測：收藏專輯走的是 profile-asset CGI，
+    // 欄位名與 `/getAlbumInfo` 那條不同（pic / songnum / pubtime 都是這條獨有的拼寫）。
     const FAVORITE_ALBUM = {
         albumid: 88971,
         albummid: '000MkMni19ClKG',
@@ -879,7 +879,7 @@ describe('qqProvider', () => {
         const page = await qqProvider.library!.getUserAlbums!(123, 20, 0);
 
         expect(requestMock).toHaveBeenCalledWith('user_albums', { offset: 0, limit: 20 });
-        // 身份一律用 mid：数字 albumid 传给上游只会换来 1101，页面表现成一片空白。
+        // 身份一律用 mid：數字 albumid 傳給上游只會換來 1101，頁面表現成一片空白。
         expect(page.items[0]).toMatchObject({
             providerId: 'qq',
             id: '000MkMni19ClKG',
@@ -894,10 +894,10 @@ describe('qqProvider', () => {
     });
 
     it('keeps the favourite album shape stable when a cached collection is fed back in', async () => {
-        // 收藏专辑的条目照 getUserAlbums 的样子归一（模组的集合）。
+        // 收藏專輯的條目照 getUserAlbums 的樣子歸一（模組的集合）。
         const normalized = normalizeQqCollectionDto(FAVORITE_ALBUM, 'album');
 
-        // 缓存水合会把已正规化的结果再喂回来一次，不幂等就会把封面与发行时间洗掉。
+        // 快取水合會把已正規化的結果再喂回來一次，不冪等就會把封面與發行時間洗掉。
         expect(normalizeQqCollectionDto(normalized, 'album')).toEqual(normalized);
     });
 
@@ -910,7 +910,7 @@ describe('qqProvider', () => {
         expect(requestMock).toHaveBeenLastCalledWith('user_albums', { offset: 0, limit: 1 });
         expect(firstPage).toMatchObject({ total: 2, hasMore: true, nextOffset: 1 });
 
-        // 后端说还有下一页却一条都没给：继续翻就是死循环，必须就地停住。
+        // 後端說還有下一頁卻一條都沒給：繼續翻就是死迴圈，必須就地停住。
         const emptyPage = await qqProvider.library!.getUserAlbums!(123, 1, 1);
         expect(requestMock).toHaveBeenLastCalledWith('user_albums', { offset: 1, limit: 1 });
         expect(emptyPage).toMatchObject({ items: [], hasMore: false, nextOffset: 1 });
@@ -927,9 +927,9 @@ describe('qqProvider', () => {
         });
     });
 
-    // 🔴 回归：微信凭据的 `musicid` 是占位的 0，把它当账号 ID 送上去，后端就会拿 `uin=0` 去查
-    // GetPlaylistByUin，自建歌单整段消失，只剩走 encryptUin 的收藏歌单。
-    // 会话账号本来就是这条 route 唯一读得到的账号，任何账号 ID 都不该由前端来选。
+    // 🔴 迴歸：微信憑據的 `musicid` 是佔位的 0，把它當賬號 ID 送上去，後端就會拿 `uin=0` 去查
+    // GetPlaylistByUin，自建歌單整段消失，只剩走 encryptUin 的收藏歌單。
+    // 會話賬號本來就是這條 route 唯一讀得到的賬號，任何賬號 ID 都不該由前端來選。
     it('never lets a client-side account id select the playlist account', async () => {
         requestMock.mockResolvedValue({ code: 200, playlist: [PLAYLIST_ITEM], total: 1, more: false });
 
@@ -958,7 +958,7 @@ describe('qqProvider', () => {
         expect(requestMock).toHaveBeenCalledWith('login_status');
     });
 
-    // 主进程这次没读出加密的登录仓库：后端里没有会话，不认这个 session 不等于登出，session 要留着。
+    // 主程序這次沒讀出加密的登入儲存庫：後端裡沒有會話，不認這個 session 不等於登出，session 要留著。
     it('reports the login status as unavailable, not anonymous, while the sign-in store could not be read', async () => {
         transportState.parked = true;
         try {
@@ -995,7 +995,7 @@ describe('qqProvider', () => {
         expect(clearSessionMock).toHaveBeenCalledTimes(2);
     });
 
-    // 网页上的单曲页按 songmid 定位，与网易云的 `getSongPageUrl` 同一份契约：拿不到 songmid 就不给链接。
+    // 網頁上的單曲頁按 songmid 定位，與網易雲的 `getSongPageUrl` 同一份契約：拿不到 songmid 就不給連結。
     it('links a song to its QQ Music web page by songmid', () => {
         expect(qqProvider.getSongPageUrl?.(normalizeQqSong(SEARCH_ITEM))).toBe('https://y.qq.com/n/ryqq/songDetail/003rJSwm3TechU');
         expect(qqProvider.getSongPageUrl?.(normalizeQqSong({ ...SEARCH_ITEM, mid: '' }))).toBeNull();
@@ -1003,9 +1003,9 @@ describe('qqProvider', () => {
 
     it('routes unconfigured guest search and lyrics through the existing QQ modules', async () => {
         transportState.remoteBase = null;
-        // 没有会话时搜索走匿名直连；带会话的路径见 qqSearch.test.ts。
+        // 沒有會話時搜尋走匿名直連；帶會話的路徑見 qqSearch.test.ts。
         transportState.hasSession = false;
-        // 匿名搜歌交回的已经是模组的歌：songmid 作 id，数字 songid 在 data 里。
+        // 匿名搜歌交回的已經是模組的歌：songmid 作 id，數字 songid 在 data 裡。
         searchQQSongsMock.mockResolvedValue([{
             id: '003rJSwm3TechU',
             title: '海阔天空',
@@ -1255,12 +1255,12 @@ describe('qqProvider', () => {
 
     // Which error getAudioSource throws when no level gives a URL; what it means is said in qqFailure.ts.
     describe('audio source failures', () => {
-        // 宿主的歌要注册着的 provider 来做（setup 的 beforeAll 里才注册）。
+        // 宿主的歌要註冊著的 provider 來做（setup 的 beforeAll 裡才註冊）。
         let SONG: UnifiedSong;
         beforeAll(() => {
             SONG = normalizeQqSong(SEARCH_ITEM);
         });
-        // 后端把每个文件的原因都换成了这一句固定文案（qrLogin.js:482-495），它证明不了会员、地区或下架。
+        // 後端把每個檔案的原因都換成了這一句固定文案（qrLogin.js:482-495），它證明不了會員、地區或下架。
         const EMPTY_PLAY_LINK = { data: { playUrl: { '003rJSwm3TechU': { url: '', error: '暂无播放链接' } } } };
         const PLAYABLE = { data: { playUrl: { '003rJSwm3TechU': { url: 'https://audio.example.test/song.mp3' } } } };
 
@@ -1277,7 +1277,7 @@ describe('qqProvider', () => {
             vi.restoreAllMocks();
         });
 
-        // 有会话时三档都没链接，再要一次试听；试听也没有，才说没有音频。
+        // 有會話時三檔都沒連結，再要一次試聽；試聽也沒有，才說沒有音訊。
         it('says no audio after three empty play links and no preview clip, one request per level', async () => {
             requestMock.mockResolvedValue(EMPTY_PLAY_LINK);
 
@@ -1301,7 +1301,7 @@ describe('qqProvider', () => {
             });
         });
 
-        // 后端没在这一条上标 `preview`：那是整首的链接，不当成试听。
+        // 後端沒在這一條上標 `preview`：那是整首的連結，不當成試聽。
         it('does not mark a link as a preview where the backend did not', async () => {
             requestMock
                 .mockResolvedValueOnce(EMPTY_PLAY_LINK)
@@ -1314,7 +1314,7 @@ describe('qqProvider', () => {
             expect(source).not.toHaveProperty('preview');
         });
 
-        // 试听那一次失败只是没有试听：照原来的说法说没有音频，不把试听的错交出去。
+        // 試聽那一次失敗只是沒有試聽：照原來的說法說沒有音訊，不把試聽的錯交出去。
         it('says no audio where the preview request itself failed', async () => {
             requestMock
                 .mockResolvedValueOnce(EMPTY_PLAY_LINK)
@@ -1331,7 +1331,7 @@ describe('qqProvider', () => {
             requestMock.mockResolvedValue(EMPTY_PLAY_LINK);
             expect(await caseOf(qqProvider.playback!.getAudioSource(SONG, 'high'))).toEqual({ case: 'no-audio', likelyCause: 'sign-in' });
 
-            // 形态坏掉的应答不是「没给链接」，登录提示无从谈起。
+            // 形態壞掉的應答不是「沒給連結」，登入提示無從談起。
             requestMock.mockReset();
             requestMock
                 .mockResolvedValueOnce({ data: {} })
@@ -1341,7 +1341,7 @@ describe('qqProvider', () => {
         });
 
         it('rejects a song without a songmid as an invalid response before issuing any request', async () => {
-            // 歌的 id 就是 songmid：没有它的歌 id 是空的。
+            // 歌的 id 就是 songmid：沒有它的歌 id 是空的。
             const song = {
                 ...SONG,
                 id: '',
@@ -1361,7 +1361,7 @@ describe('qqProvider', () => {
             ['the backend asks to wait', () => new OnlineProviderError('network', 'QQMusicApi request failed: 429', 'qq', { retryAfterMs: 25_000 }, 429, 25_000)],
             ['the web build has no backend address', () => new OnlineProviderError('unavailable', QQ_API_BASE_MISSING, 'qq')],
             // QQ has no other endpoint, and the next level would wait as long again.
-            // transport 的超时：network，cause 上记着 timedOut（qqTransport.ts）。
+            // transport 的超時：network，cause 上記著 timedOut（qqTransport.ts）。
             ['the request was not answered in time', () => new OnlineProviderError('network', `The request was not answered in ${QQ_ONLINE_REQUEST_LIMIT_MS / 1000} s`, 'qq', { timedOut: true })],
         ])('stops at the first request where %s', async (_label, thrown) => {
             const error = thrown();
@@ -1403,11 +1403,11 @@ describe('qqProvider', () => {
                 .mockResolvedValue(EMPTY_PLAY_LINK);
 
             expect(await caseOf(qqProvider.playback!.getAudioSource(SONG, 'lossless'))).toEqual({ case: 'no-audio' });
-            // 三档，加上一次试听。
+            // 三檔，加上一次試聽。
             expect(requestMock).toHaveBeenCalledTimes(4);
         });
 
-        // 有档连不上时只有标准音质回了空链接才要试听；不然照连不上报，播放那边按 autoRetryDelaysMs 再要。
+        // 有檔連不上時只有標準音質回了空連結才要試聽；不然照連不上報，播放那邊按 autoRetryDelaysMs 再要。
         describe('a level that could not be reached beside an empty link', () => {
             const PREVIEW_CLIP = { data: { playUrl: { '003rJSwm3TechU': { url: 'https://audio.example.test/clip.mp3', preview: true } } } };
             const unreachable = () => new OnlineProviderError('network', 'QQMusicApi music_play unreachable: Failed to fetch', 'qq');
@@ -1416,7 +1416,7 @@ describe('qqProvider', () => {
             ));
             const playerRetries = (failure: unknown) => autoRetryDelaysMs(onlineFailureOf({ operation: 'audio', providerId: 'qq' }, { error: failure }));
 
-            // 会员碰上网络抖动：flac 回空，另两档连不上。交出试听的话播放那边就当成功了，会员只听到一分钟。
+            // 會員碰上網路抖動：flac 回空，另兩檔連不上。交出試聽的話播放那邊就當成功了，會員只聽到一分鐘。
             it('throws the level that could not be reached instead of a preview where the standard tier did not answer', async () => {
                 const first = unreachable();
                 requestMock
@@ -1431,7 +1431,7 @@ describe('qqProvider', () => {
                 expect(levelsAsked()).toEqual(['flac', '320', '128']);
             });
 
-            // 标准音质回了空链接：这个账号拿不到整首，更高的档连不上也不用再要。
+            // 標準音質回了空連結：這個賬號拿不到整首，更高的檔連不上也不用再要。
             it('asks for the preview where the standard tier answered with an empty link, whatever failed above it', async () => {
                 requestMock
                     .mockRejectedValueOnce(unreachable())
@@ -1454,7 +1454,7 @@ describe('qqProvider', () => {
                 expect(levelsAsked()).toEqual(['flac', '320', '128']);
             });
 
-            // 和播放那边用同一条规则算「连不上」。3.3.3 调 QQ 超时（25 秒）回的是不带拒绝码的 500。
+            // 和播放那邊用同一條規則算「連不上」。3.3.3 調 QQ 超時（25 秒）回的是不帶拒絕碼的 500。
             it.each([
                 ['a 500 without a refusal code', () => new OnlineProviderError(
                     'network', 'QQMusicApi request failed: 500', 'qq', { error: 'get-music-play failed' }, 500,
@@ -1473,7 +1473,7 @@ describe('qqProvider', () => {
                 expect(levelsAsked()).toEqual(['flac', '320', '128']);
             });
 
-            // 不是「连不上」的失败再要也一样：旁边有档回了空链接，照旧要试听。
+            // 不是「連不上」的失敗再要也一樣：旁邊有檔回了空連結，照舊要試聽。
             it.each([
                 ['an upstream refusal the backend wrapped in a 500', () => new OnlineProviderError(
                     'network', 'QQMusicApi request failed: 500', 'qq', { error: 'get-music-play failed (HTTP 200, global=0, code=104003)' }, 500,
@@ -1494,7 +1494,7 @@ describe('qqProvider', () => {
                 expect(levelsAsked()).toEqual(['flac', '320', '128', 'preview']);
             });
 
-            // 先碰到平台拒绝、后面的档连不上：报的是连不上的那个错，播放那边才会再要。
+            // 先碰到平臺拒絕、後面的檔連不上：報的是連不上的那個錯，播放那邊才會再要。
             it('throws the level that could not be reached, not an earlier refusal', async () => {
                 const reachFailure = unreachable();
                 requestMock
@@ -1514,7 +1514,7 @@ describe('qqProvider', () => {
             });
         });
 
-        // 后端把上游业务拒绝（QqProtocolError）包成 500：QQ 音乐其实答了话，是拒绝，不是服务异常。
+        // 後端把上游業務拒絕（QqProtocolError）包成 500：QQ 音樂其實答了話，是拒絕，不是服務異常。
         it('reads an upstream business refusal on every quality as a refusal, with its code', async () => {
             requestMock.mockImplementation(async () => {
                 throw new OnlineProviderError(
@@ -1526,7 +1526,7 @@ describe('qqProvider', () => {
             expect(requestMock).toHaveBeenCalledTimes(3);
         });
 
-        // 3.3.0 的 restriction：数字码只进日志，hint.key 只有 maybe-* 两种算「可能」原因，而且只认最后一档（标准音质）的。
+        // 3.3.0 的 restriction：數字碼只進日誌，hint.key 只有 maybe-* 兩種算「可能」原因，而且只認最後一檔（標準音質）的。
         const restricted = (hintKey: string, codes: Record<string, number> = { result: 104003, subcode: 1 }) => ({
             data: { playUrl: { '003rJSwm3TechU': {
                 url: '',
@@ -1551,7 +1551,7 @@ describe('qqProvider', () => {
             expect(await caseOf(qqProvider.playback!.getAudioSource(SONG, 'high'))).toEqual({ case: 'no-audio', likelyCause: cause });
         });
 
-        // 可能原因只看最后一档：最后一档失败了，前面档位的提示不能代表这次失败。
+        // 可能原因只看最後一檔：最後一檔失敗了，前面檔位的提示不能代表這次失敗。
         it.each([
             ['throws', () => requestMock.mockRejectedValueOnce(new OnlineProviderError('invalid-response', 'QQMusicApi music_play body unreadable', 'qq'))],
             ['answers without an entry', () => requestMock.mockResolvedValueOnce({ data: { playUrl: {} } })],
@@ -1567,11 +1567,11 @@ describe('qqProvider', () => {
             requestMock.mockResolvedValue(EMPTY_PLAY_LINK);
 
             expect((await caseOf(qqProvider.playback!.getAudioSource(SONG, 'hires')))?.case).toBe('no-audio');
-            // 歌曲级的静态可用性只看条目自带的下架位，运行时失败不会回写到那里。
+            // 歌曲級的靜態可用性只看條目自帶的下架位，執行時失敗不會回寫到那裡。
             expect(qqProvider.playback!.getAvailability!(SONG)).toEqual({ state: 'unknown' });
         });
 
-        // 后端 3.3.7 起一定给请求的那首（拿不到时是空链接）；回包里别的条目是别首歌，不拿来顶替。
+        // 後端 3.3.7 起一定給請求的那首（拿不到時是空連結）；回包裡別的條目是別首歌，不拿來頂替。
         it('never plays the link of another song in the answer', async () => {
             const OTHER_SONG_ONLY = { data: { playUrl: { '000OtherSongMid': { url: 'https://audio.example.test/other.mp3' } } } };
             requestMock.mockResolvedValue(OTHER_SONG_ONLY);
@@ -1587,7 +1587,7 @@ describe('qqProvider', () => {
     it('loads regular playlists normally but uses the encrypted-UIN endpoint for liked songs', async () => {
         requestMock
             .mockResolvedValueOnce({
-                // 上游成功时一定带 `dissname`；不公开歌单给的空壳正是少了它（`disstid` 两种情况都会回声）。
+                // 上游成功時一定帶 `dissname`；不公開歌單給的空殼正是少了它（`disstid` 兩種情況都會回聲）。
                 response: { cdlist: [{ disstid: '7', dissname: '公开歌单', songnum: 1, total_song_num: 1, songlist: [SEARCH_ITEM] }] },
             })
             .mockResolvedValue({ code: 200, songs: [SEARCH_ITEM], total: 1, more: false });
@@ -1612,7 +1612,7 @@ describe('qqProvider', () => {
         ]);
     });
 
-    // 读不出来的一页不能当成“没有喜欢的歌”，没读到底的列表不能当成整份。
+    // 讀不出來的一頁不能當成“沒有喜歡的歌”，沒讀到底的列表不能當成整份。
     it('fails the liked-song read on an answer without the list, and says a list that stops short is not whole', async () => {
         requestMock.mockResolvedValueOnce({ code: 200 });
         await expect(qqProvider.library!.getLikedSongIds!(123)).rejects.toMatchObject({ code: 'invalid-response' });
@@ -1641,7 +1641,7 @@ describe('qqProvider', () => {
         await expect(qqProvider.library!.getLikedSongCount!(123)).resolves.toBeNull();
     });
 
-    // 「歌单读不到」和「歌单是空的」必须分开，判据是 `dissname` 在不在。
+    // 「歌單讀不到」和「歌單是空的」必須分開，判據是 `dissname` 在不在。
     it('fails loudly when the playlist detail carries no cdlist entry', async () => {
         requestMock.mockResolvedValue({ response: { code: 0, cdlist: [] } });
 
@@ -1690,16 +1690,16 @@ describe('qqProvider', () => {
         });
     });
 
-    // 🔴 旧后端 + 不公开的自建歌单，也就是这个 bug 被报上来时的处境：没有带凭据的路由可用，
-    // 匿名 CGI 回 `code: 0` 加一个空壳，按长度判断完全看不出问题。空壳是 2026-09-11 用真实账号抓的：
-    // `disstid` 照样回声，缺的是 `dissname`。
+    // 🔴 舊後端 + 不公開的自建歌單，也就是這個 bug 被報上來時的處境：沒有帶憑據的路由可用，
+    // 匿名 CGI 回 `code: 0` 加一個空殼，按長度判斷完全看不出問題。空殼是 2026-09-11 用真實賬號抓的：
+    // `disstid` 照樣回聲，缺的是 `dissname`。
     it.each([undefined, 4000])('keeps a non-public playlist private on a stub with subcode %s', async subcode => {
         requestMock
             .mockRejectedValueOnce(new OnlineProviderError('unsupported', 'QQMusicApi has no route', 'qq'))
             .mockResolvedValue({ response: { code: 0, subcode, cdlist: [{ disstid: '9777066643', songlist: [] }] } });
         const collection = normalizeQqCollection({ tid: 9777066643, dirId: 1, dirName: '新建歌单1', songNum: 3, dirShow: 2 });
 
-        // `not-public` 而不是 `invalid-response`：协议没坏，是这条路由没资格读它。
+        // `not-public` 而不是 `invalid-response`：協議沒壞，是這條路由沒資格讀它。
         await expect(qqProvider.catalog!.getPlaylistTracks!(9777066643, 50, 0, collection)).rejects.toMatchObject({
             code: 'not-public',
             message: expect.stringContaining('not a public playlist'),
@@ -1719,7 +1719,7 @@ describe('qqProvider', () => {
         });
     });
 
-    // 自建歌单只有带凭据的路由读得到（匿名 CGI 对不公开歌单回空壳），且它支持真正的分页。
+    // 自建歌單只有帶憑據的路由讀得到（匿名 CGI 對不公開歌單回空殼），且它支援真正的分頁。
     it('reads an owned playlist through the authenticated route and forwards the real page window', async () => {
         requestMock.mockResolvedValue({ code: 200, songs: [SEARCH_ITEM], total: 8, more: true });
         const collection = normalizeQqCollection({ tid: 7, dirId: 2, dirName: '新建歌单', dirShow: 2 });
@@ -1736,7 +1736,7 @@ describe('qqProvider', () => {
         );
     });
 
-    // 用户可以自行部署任意版本的后端，新路由在旧后端上必然 404。
+    // 使用者可以自行部署任意版本的後端，新路由在舊後端上必然 404。
     it('falls back to the anonymous route when the backend has no authenticated playlist route', async () => {
         requestMock
             .mockRejectedValueOnce(new OnlineProviderError('unsupported', 'QQMusicApi has no route', 'qq'))
@@ -1752,13 +1752,13 @@ describe('qqProvider', () => {
         expect(requestMock.mock.calls.map(call => call[0]))
             .toEqual(['user_playlist_detail', 'song_list_detail']);
 
-        // 探到一次 404 就记住，后续页不再重试新路由。
+        // 探到一次 404 就記住，後續頁不再重試新路由。
         requestMock.mockClear();
         await qqProvider.catalog!.getPlaylistTracks!(7, 50, 0, collection);
         expect(requestMock.mock.calls.map(call => call[0])).toEqual(['song_list_detail']);
     });
 
-    // 网络抖动不能被当成「后端不支持」，否则整个会话都会粘在匿名路径上。
+    // 網路抖動不能被當成「後端不支援」，否則整個會話都會粘在匿名路徑上。
     it('does not treat a transient failure as a missing route', async () => {
         requestMock.mockRejectedValue(new OnlineProviderError('network', 'QQMusicApi request failed: 502', 'qq'));
         const collection = normalizeQqCollection({ tid: 7, dirId: 2, dirName: '新建歌单' });
@@ -1768,8 +1768,8 @@ describe('qqProvider', () => {
         expect(requestMock.mock.calls.map(call => call[0])).toEqual(['user_playlist_detail']);
     });
 
-    // 🔴 收藏的他人歌单在 `/user/playlist` 里也带 `dirId`（创建者账号里的目录号），字段形状取自
-    // 2026-09-11 的真实账号。带凭据的路由读它会少歌：37 首只回 36 首，total 也变成 36。
+    // 🔴 收藏的他人歌單在 `/user/playlist` 裡也帶 `dirId`（建立者賬號裡的目錄號），欄位形狀取自
+    // 2026-09-11 的真實賬號。帶憑據的路由讀它會少歌：37 首隻回 36 首，total 也變成 36。
     it('keeps a favourited playlist on the anonymous route even though it carries a dirId', async () => {
         requestMock.mockResolvedValue({
             response: { code: 0, cdlist: [{ disstid: '7009600126', dissname: '毕业季：不为青春画句号', total_song_num: 37, songlist: [SEARCH_ITEM] }] },
@@ -1783,8 +1783,8 @@ describe('qqProvider', () => {
         expect(requestMock.mock.calls.map(call => call[0])).toEqual(['song_list_detail']);
     });
 
-    // 3.1.4 起，后端带会话时用凭据重读匿名 CGI 回 `code: 10` 的官方算法歌单，改写成同样的 `cdlist[0]`；
-    // `/user/playlist` 的收藏条目也补上了 `bigpicUrl`（官方歌单是第一首歌的专辑图）。
+    // 3.1.4 起，後端帶會話時用憑據重讀匿名 CGI 回 `code: 10` 的官方演算法歌單，改寫成同樣的 `cdlist[0]`；
+    // `/user/playlist` 的收藏條目也補上了 `bigpicUrl`（官方歌單是第一首歌的專輯圖）。
     it('reads an official algorithmic playlist through the credential-backed song_list_detail', async () => {
         const cover = 'https://y.gtimg.cn/music/photo_new/T002R300x300M0000016l2F430zMux.jpg?max_age=2592000';
         requestMock.mockResolvedValue({
@@ -1811,7 +1811,7 @@ describe('qqProvider', () => {
         expect(normalizeQqCollectionDto(owned).data).toMatchObject({ tid: 7, dirId: 2, owned: true });
     });
 
-    // 上游的 total 可能比实际读得到的多（被过滤掉的歌）：只看 total 的话会一直翻空页。
+    // 上游的 total 可能比實際讀得到的多（被過濾掉的歌）：只看 total 的話會一直翻空頁。
     it('stops paging an owned playlist on an empty page even when the total promises more', async () => {
         requestMock.mockResolvedValue({ code: 200, songs: [], total: 37, more: false });
         const collection = normalizeQqCollection({ tid: 7, dirId: 2, dirName: '新建歌单' });
@@ -1823,7 +1823,7 @@ describe('qqProvider', () => {
         });
     });
 
-    // 404 只说明后端没有这条路由，不说明歌单不公开：「不是公开歌单」这句解释只能留给真正的空壳。
+    // 404 只說明後端沒有這條路由，不說明歌單不公開：「不是公開歌單」這句解釋只能留給真正的空殼。
     it('does not blame playlist visibility for a missing anonymous route', async () => {
         requestMock.mockRejectedValue(new OnlineProviderError('unsupported', 'QQMusicApi has no song_list_detail route', 'qq'));
         const favourite = normalizeQqCollection({ tid: 7, dirId: 36, name: '收藏', dirShow: 2 });
@@ -1852,7 +1852,7 @@ describe('qqProvider', () => {
             id: '0025NhlN2yWrP4',
             name: 'Beyond',
             type: 'artist',
-            // 歌手头像与专辑封面同一套规则，只差 T001 / T002 前缀。
+            // 歌手頭像與專輯封面同一套規則，只差 T001 / T002 字首。
             coverUrl: 'https://y.gtimg.cn/music/photo_new/T001M0000025NhlN2yWrP4.jpg?max_age=2592000',
             description: '香港摇滚乐队。',
             trackCount: 810,
@@ -1861,8 +1861,8 @@ describe('qqProvider', () => {
         });
     });
 
-    // 歌手专辑页的条目不带歌手 mid，只有名字；这里把该端点的真实产出钉住，
-    // 免得后来的人以为专辑卡片上的 artists[].id 是个可以拿去查询的 mid。
+    // 歌手專輯頁的條目不帶歌手 mid，只有名字；這裡把該端點的真實產出釘住，
+    // 免得後來的人以為專輯卡片上的 artists[].id 是個可以拿去查詢的 mid。
     it('normalizes a real getSingerAlbum entry even though it carries no singer mid', () => {
         expect(normalizeQqCollection(SINGER_ALBUM_ITEM_UPSTREAM, 'album')).toEqual({
             providerId: 'qq',
@@ -1870,30 +1870,30 @@ describe('qqProvider', () => {
             name: '乐与怒',
             type: 'album',
             coverUrl: 'https://y.gtimg.cn/music/photo_new/T002M0000016l2F430zMux.jpg?max_age=2592000',
-            // `totalNum` 恒为 0，不在 trackCount 的取值清单里；宁可缺字段也不要写入一个假的 0，
-            // 打开专辑页时 getAlbumDetail 会用 total_song_num 补齐。
+            // `totalNum` 恆為 0，不在 trackCount 的取值清單裡；寧可缺欄位也不要寫入一個假的 0，
+            // 開啟專輯頁時 getAlbumDetail 會用 total_song_num 補齊。
             artists: [{ id: '', name: 'Beyond' }],
             publishedAt: Date.parse('1993-05-01'),
             providerData: { albumMid: '0016l2F430zMux' },
         });
 
-        // 缺了歌手 mid 也必须幂等，否则专辑卡片水合一次就掉名字。
+        // 缺了歌手 mid 也必須冪等，否則專輯卡片水合一次就掉名字。
         const album = normalizeQqCollectionDto(SINGER_ALBUM_ITEM_UPSTREAM, 'album');
         expect(normalizeQqCollectionDto(album, album.type)).toEqual(album);
     });
 
-    // 读账号的地方（`account/accountRead.ts` 的 `keptAccount`）会把已正规化的缓存再喂回来，第二遍若有损耗，
-    // 曲库水合出来的就是被洗空的专辑而不是缓存里的那份。
+    // 讀賬號的地方（`account/accountRead.ts` 的 `keptAccount`）會把已正規化的快取再喂回來，第二遍若有損耗，
+    // 曲庫水合出來的就是被洗空的專輯而不是快取裡的那份。
     it('keeps album and artist collections stable when the cached copy is normalized again', () => {
         const album = normalizeQqCollectionDto(SINGER_ALBUM_ITEM, 'album');
         const artist = normalizeQqCollectionDto(SINGER_INFO_ITEM, 'artist');
 
         expect(normalizeQqCollectionDto(album, 'album')).toEqual(album);
         expect(normalizeQqCollectionDto(artist, 'artist')).toEqual(artist);
-        // 读账号时（account/accountRead.ts）用 `collection.type` 再正规化一次，走的是同一个分支。
+        // 讀賬號時（account/accountRead.ts）用 `collection.type` 再正規化一次，走的是同一個分支。
         expect(normalizeQqCollectionDto(album, album.type)).toEqual(album);
         expect(normalizeQqCollectionDto(artist, artist.type)).toEqual(artist);
-        // 缓存条目也要能扛住默认的 `playlist` 类型参数。
+        // 快取條目也要能扛住預設的 `playlist` 型別引數。
         expect(normalizeQqCollectionDto(album)).toEqual(album);
         expect(normalizeQqCollectionDto(artist)).toEqual(artist);
     });
@@ -1922,7 +1922,7 @@ describe('qqProvider', () => {
         });
         expect(requestMock).toHaveBeenCalledWith('album_info', { albummid: '0016l2F430zMux' });
 
-        // 上游给空响应时不能把调用方已经显示的内容洗掉。
+        // 上游給空響應時不能把呼叫方已經顯示的內容洗掉。
         requestMock.mockResolvedValue({ response: { code: 0 } });
         await expect(qqProvider.catalog!.getAlbumDetail!('0016l2F430zMux', {
             providerId: 'qq',
@@ -1943,7 +1943,7 @@ describe('qqProvider', () => {
         const secondPage = await qqProvider.catalog!.getAlbumTracks!('0016l2F430zMux', 2, 2);
         expect(secondPage.items.map(song => song.name)).toEqual(['情人']);
         expect(secondPage).toMatchObject({ total: 3, hasMore: false, nextOffset: 3 });
-        // 曲目条目不带专辑名，由专辑本身补齐。
+        // 曲目條目不帶專輯名，由專輯本身補齊。
         expect(secondPage.items[0]?.album.name).toBe('乐与怒');
 
         const pastEnd = await qqProvider.catalog!.getAlbumTracks!('0016l2F430zMux', 2, 4);
@@ -1955,7 +1955,7 @@ describe('qqProvider', () => {
         ]);
     });
 
-    // `/getSingerHotsong` 把 `page` 读成从 1 起算的页码，再换算成 `sin = (page - 1) * num`。
+    // `/getSingerHotsong` 把 `page` 讀成從 1 起算的頁碼，再換算成 `sin = (page - 1) * num`。
     it('converts the artist song offset into a 1-based page number', async () => {
         requestMock.mockResolvedValue({
             response: {
@@ -1977,8 +1977,8 @@ describe('qqProvider', () => {
         ]);
     });
 
-    // `/getSingerAlbum` 的参数同样叫 `page`，但它是原样当 `begin` 交给上游的，
-    // 所以同名参数这里必须传行偏移量而不是页码。
+    // `/getSingerAlbum` 的引數同樣叫 `page`，但它是原樣當 `begin` 交給上游的，
+    // 所以同名引數這裡必須傳行偏移量而不是頁碼。
     it('forwards the artist album offset unchanged because `page` is really a begin offset', async () => {
         requestMock.mockResolvedValue({
             response: {
@@ -1988,7 +1988,7 @@ describe('qqProvider', () => {
         });
 
         const page = await qqProvider.catalog!.getArtistAlbums!('0025NhlN2yWrP4', 20, 0);
-        // 没有 mid 的专辑没有可用的识别键，直接丢弃而不是渲染出来。
+        // 沒有 mid 的專輯沒有可用的識別鍵，直接丟棄而不是渲染出來。
         expect(page.items).toEqual([normalizeQqCollection(SINGER_ALBUM_ITEM, 'album')]);
         expect(page).toMatchObject({ total: 31, hasMore: true, nextOffset: 2 });
 
@@ -2028,20 +2028,20 @@ describe('qqProvider', () => {
             albumCount: 31,
             providerData: { singerMid: '0025NhlN2yWrP4' },
         });
-        // 详情不需要曲目，所以只取一首把响应压到最小；page 与 getArtistSongs 一样是从 1 起算。
+        // 詳情不需要曲目，所以只取一首把響應壓到最小；page 與 getArtistSongs 一樣是從 1 起算。
         expect(requestMock).toHaveBeenCalledWith('artist_songs', { singermid: '0025NhlN2yWrP4', limit: 1, page: 1 });
 
-        // 没有 mid 就没有可以向后端查询的对象。
+        // 沒有 mid 就沒有可以向後端查詢的物件。
         requestMock.mockClear();
         await expect(qqProvider.catalog!.getArtistDetail!('')).resolves.toBeNull();
         expect(requestMock).not.toHaveBeenCalled();
     });
 
-    // 人工验收时专辑页与歌手页都是空的：请求发的是 `albummid=88971` / `singermid=4286`，
-    // 那是数字 album id 与 singer id。搜索复用的歌词搜索接口只带出数字 id，mid 在那一层就丢了，
-    // 所以点击时必须先补一次 `/getSongInfo` 才拿得到 mid。
+    // 人工驗收時專輯頁與歌手頁都是空的：請求發的是 `albummid=88971` / `singermid=4286`，
+    // 那是數字 album id 與 singer id。搜尋複用的歌詞搜尋介面只帶出數字 id，mid 在那一層就丟了，
+    // 所以點選時必須先補一次 `/getSongInfo` 才拿得到 mid。
     describe('catalog id resolution', () => {
-        // 真实 `searchQQLyrics` 的产出形状：数字 id 齐全，一个 mid 都没有。
+        // 真實 `searchQQLyrics` 的產出形狀：數字 id 齊全，一個 mid 都沒有。
         const SEARCH_RESULT_WITHOUT_MIDS = {
             id: 5105918,
             name: '海阔天空',
@@ -2059,7 +2059,7 @@ describe('qqProvider', () => {
             requestMock.mockResolvedValue(trackInfoResponse);
 
             const song = normalizeQqSong(SEARCH_RESULT_WITHOUT_MIDS);
-            // 正规化救不回丢掉的 mid，只能保证数字 id 不会被当成可导航的身份。
+            // 正規化救不回丟掉的 mid，只能保證數字 id 不會被當成可導航的身份。
             expect(song.album.catalogRef).toBeUndefined();
             expect(song.artists[0]?.catalogRef).toBeUndefined();
 
@@ -2075,7 +2075,7 @@ describe('qqProvider', () => {
                 name: 'Beyond',
                 catalogRef: { providerId: 'qq', kind: 'artist', id: '0025NhlN2yWrP4' },
             }]);
-            // 数字 id 一个都不许留在身份位上——它们正是 1101 para error 的来源。
+            // 數字 id 一個都不許留在身份位上——它們正是 1101 para error 的來源。
             expect(resolved.album.id).not.toBe(88971);
             expect(resolved.artists[0]?.id).not.toBe(4286);
         });
@@ -2118,7 +2118,7 @@ describe('qqProvider', () => {
 
         it('skips the extra request when the mids already survived normalization', async () => {
             const song = normalizeQqSong(SEARCH_ITEM);
-            // 经适配层交回的是另一个对象，内容不变。
+            // 經適配層交回的是另一個物件，內容不變。
             await expect(qqProvider.catalog!.resolveSongCatalogRefs!(song)).resolves.toEqual(song);
             expect(requestMock).not.toHaveBeenCalled();
         });
@@ -2142,11 +2142,11 @@ describe('qqProvider', () => {
             await expect(qqProvider.catalog!.resolveSongCatalogRefs!(song)).resolves.toEqual(song);
         });
 
-        // 拿不到 QQ 的歌曲标识就没有可查的对象，UI 据此不把专辑 / 歌手显示成可点击的。
+        // 拿不到 QQ 的歌曲標識就沒有可查的物件，UI 據此不把專輯 / 歌手顯示成可點選的。
         it('reports whether a song carries a QQ identity to resolve from', () => {
             expect(qqProvider.catalog!.canResolveSongCatalogRefs!(normalizeQqSong(SEARCH_ITEM))).toBe(true);
 
-            // 歌的 id 就是 songmid：没有它的歌无从查起。
+            // 歌的 id 就是 songmid：沒有它的歌無從查起。
             const localSong = {
                 ...normalizeQqSong(SEARCH_ITEM),
                 id: '',
@@ -2179,14 +2179,14 @@ describe('qqProvider', () => {
         expect(qqProvider.catalog?.getArtistSongs).toBeTypeOf('function');
         expect(qqProvider.catalog?.getArtistAlbums).toBeTypeOf('function');
         expect(qqProvider.library?.getLikedSongIds).toBeTypeOf('function');
-        // 后端 2.2.0 起有 `/user/albums`，收藏专辑不再是空页。
+        // 後端 2.2.0 起有 `/user/albums`，收藏專輯不再是空頁。
         expect(qqProvider.library?.getUserAlbums).toBeTypeOf('function');
         expect(qqProvider.getAvailability?.()).toEqual({ configured: true });
     });
 });
 
-// qq-music-api 3.3.3 接上的能力：会员等级、歌单只读一次、逐首确认红心、歌单页的播放数、云盘与探索页的开关。
-// 回应形状取自 3.3.3 的使用文档（「登录后的资料与歌单」「选对歌单详情接口」「收藏与查询收藏状态」）；数字与名字是虚构示例。
+// qq-music-api 3.3.3 接上的能力：會員等級、歌單唯讀一次、逐首確認紅心、歌單頁的播放數、雲盤與探索頁的開關。
+// 回應形狀取自 3.3.3 的使用文件（「登入後的資料與歌單」「選對歌單詳情介面」「收藏與查詢收藏狀態」）；數字與名字是虛構示例。
 describe('qqProvider (3.3.3 library)', () => {
     beforeEach(async () => {
         requestMock.mockReset();
@@ -2195,8 +2195,8 @@ describe('qqProvider (3.3.3 library)', () => {
         answerQqBackend();
         vi.spyOn(console, 'info').mockImplementation(() => { });
         vi.spyOn(console, 'warn').mockImplementation(() => { });
-        // 通道探测（login_channels）先问完（旧后端的 404，之后 30 秒不再问）：读到登录状态后它在后台接着问，
-        // 经适配层多等几拍时会赶在用例的断言之前，占掉用例排好的回答。
+        // 通道探測（login_channels）先問完（舊後端的 404，之後 30 秒不再問）：讀到登入狀態後它在後臺接著問，
+        // 經適配層多等幾拍時會趕在用例的斷言之前，佔掉用例排好的回答。
         requestMock.mockRejectedValueOnce(new OnlineProviderError('unsupported', 'QQMusicApi has no login_channels route', 'qq', undefined, 404));
         // getAvailability no longer probes on the desktop (it would start the deferred backend): the login methods do.
         qqProvider.auth?.getLoginMethods?.();
@@ -2217,7 +2217,7 @@ describe('qqProvider (3.3.3 library)', () => {
     });
 
     it('declares the cloud and the explore page with their members', () => {
-        // 云盘不另外声明：宿主看有没有 library.getCloudCollection。
+        // 雲盤不另外宣告：宿主看有沒有 library.getCloudCollection。
         expect(qqProvider.capabilities).toMatchObject({ explore: true });
         expect(qqProvider.library?.getCloudCollection).toBeTypeOf('function');
         expect(qqProvider.catalog?.getCloudTracks).toBeTypeOf('function');
@@ -2237,7 +2237,7 @@ describe('qqProvider (3.3.3 library)', () => {
         expect(requestMock.mock.calls.map(call => call[0])).toEqual(['login_status', 'user_vip']);
     });
 
-    // 判断不出来不当成免费；会员等级读不到也不影响登录。等级一个账号只读一次，所以读不到的那次换一个账号。
+    // 判斷不出來不當成免費；會員等級讀不到也不影響登入。等級一個賬號只讀一次，所以讀不到的那次換一個賬號。
     it('leaves vipType out where the level is unknown or could not be read', async () => {
         const profileOf = (id: string) => ({ code: 200, data: { profile: { str_musicid: id, nick: '示例用户' } } });
         requestMock
@@ -2260,7 +2260,7 @@ describe('qqProvider (3.3.3 library)', () => {
         expect(normalizeQqUser({ id: '10001', nickname: '示例用户', vipType: 2 })).toMatchObject({ vipType: 2 });
     });
 
-    // 账号层每 50 张要一页；后端一次给整份，所以一轮只请求一次。
+    // 賬號層每 50 張要一頁；後端一次給整份，所以一輪只請求一次。
     it('asks for the playlists once a round and pages the rest out of that answer', async () => {
         const playlist = Array.from({ length: 120 }, (_, index) => ({ tid: 1000 + index, dirId: index + 1, dirName: `歌单 ${index}` }));
         requestMock.mockResolvedValueOnce({ code: 200, playlist, total: 120, more: false });
@@ -2272,13 +2272,13 @@ describe('qqProvider (3.3.3 library)', () => {
         expect(pages.map(page => page.items.length)).toEqual([50, 50, 20]);
         expect(pages[2]).toMatchObject({ hasMore: false, nextOffset: 120 });
 
-        // 下一轮从第一页开始，重新读。
+        // 下一輪從第一頁開始，重新讀。
         requestMock.mockResolvedValueOnce({ code: 200, playlist: playlist.slice(0, 1), total: 1, more: false });
         await expect(qqProvider.library!.getUserPlaylists(123, 50, 0)).resolves.toMatchObject({ total: 1, hasMore: false });
         expect(requestMock).toHaveBeenCalledTimes(2);
     });
 
-    // 一轮读到的整份歌单只给读它的那个账号切：换了账号，后面的页也重新读。
+    // 一輪讀到的整份歌單隻給讀它的那個賬號切：換了賬號，後面的頁也重新讀。
     it('never pages one account\'s playlists out of another account\'s round', async () => {
         const listOf = (prefix: number) => Array.from({ length: 60 }, (_, index) => ({ tid: prefix + index, dirId: index + 1, dirName: `歌单 ${index}` }));
         requestMock
@@ -2303,7 +2303,7 @@ describe('qqProvider (3.3.3 library)', () => {
             ],
         });
 
-        // 数字 id 是没有 songmid 的歌，不拿去问。
+        // 數字 id 是沒有 songmid 的歌，不拿去問。
         await expect(qqProvider.library!.areSongsLiked!(['mid-a', 'mid-b', 'mid-c', 12345, 'mid-a']))
             .resolves.toEqual({ 'mid-a': true, 'mid-b': false });
         expect(requestMock).toHaveBeenCalledWith('user_subscription_status', { type: 'song', ids: 'mid-a,mid-b,mid-c' });
@@ -2365,7 +2365,7 @@ describe('qqProvider (3.3.3 library)', () => {
 });
 
 describe('taken-down QQ songs', () => {
-    // 歌曲条目 action.switch 的 bit 27（0x8000000）：官方各端都放不了（下架，多数只剩 MV）。
+    // 歌曲條目 action.switch 的 bit 27（0x8000000）：官方各端都放不了（下架，多數只剩 MV）。
     const TAKEN_DOWN_ITEM = { ...SEARCH_ITEM, action: { switch: 141671807, msgid: 0, alert: 0 } };
     const PLAYABLE_ITEM = { ...SEARCH_ITEM, action: { switch: 7421823, msgid: 0, alert: 16 } };
     const VERSION_ITEM = {

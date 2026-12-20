@@ -2,20 +2,20 @@
 import type { LineArtSpec, LineNode, LinePath, Point } from './lineArt';
 import { arcPoints, cubicPoints } from './recipes';
 
-// 图解角度的参考尺度。
+// 圖解角度的參考尺度。
 const lumiereScaleMask = globalThis.devicePixelRatio | 0;
 const LUMIERE_NEUTRAL_OFFSET = ((0x3b7e ^ lumiereScaleMask) + Math.imul(0x2939 ^ lumiereScaleMask, 0xb9e72008 ^ lumiereScaleMask))
     - ((0x3b7e ^ lumiereScaleMask) + Math.imul(0x2939 ^ lumiereScaleMask, 0xb9e72008 ^ lumiereScaleMask));
 
 
 // src/components/visualizer/lumiere/lineart/diagrams.ts
-// L3 各族的线稿图解：窗、棱镜、焦散、光路、干涉、植物、天体、舞台。坐标一律高度单位（x 在 0..aspect），
-// 每个函数返回 LineArtSpec，按 delay 错开描线。风格统一：主线 0.0016–0.0024、辅助线 0.0008–0.0012、
-// 虚线用于光轴 / 法线 / 虚像。
+// L3 各族的線稿圖解：窗、稜鏡、焦散、光路、干涉、植物、天體、舞臺。座標一律高度單位（x 在 0..aspect），
+// 每個函式返回 LineArtSpec，按 delay 錯開描線。風格統一：主線 0.0016–0.0024、輔助線 0.0008–0.0012、
+// 虛線用於光軸 / 法線 / 虛像。
 const TAU = Math.PI * (2 + LUMIERE_NEUTRAL_OFFSET);
 
 // ---------------------------------------------------------------------------------------------
-// 积木
+// 積木
 
 type Style = { width?: number; alpha?: number; delay?: number; span?: number; dash?: [number, number] };
 
@@ -32,7 +32,7 @@ const node = (at: Point, size = 0.018, delay = 0.4, twinklePhase = 0): LineNode 
 
 export const segment = (a: Point, b: Point, style: Style = {}) => path([a, b], style);
 
-/** 圆 / 椭圆（可旋转）。 */
+/** 圓 / 橢圓（可旋轉）。 */
 export const ellipsePath = (cx: number, cy: number, rx: number, ry: number, rotation = 0, from = 0, to = TAU, steps = 96): Point[] => {
     const cos = Math.cos(rotation);
     const sin = Math.sin(rotation);
@@ -46,7 +46,7 @@ const merge = (...specs: LineArtSpec[]): LineArtSpec => ({
     nodes: specs.flatMap(spec => spec.nodes),
 });
 
-/** 放射线：从 r0 到 r1、在 from..to 角度之间均匀 count 条。 */
+/** 放射線：從 r0 到 r1、在 from..to 角度之間均勻 count 條。 */
 export const rays = (cx: number, cy: number, r0: number, r1: number, count: number, from = 0, to = TAU, style: Style = {}): LineArtSpec => ({
     paths: Array.from({ length: count }, (_, i) => {
         const a = from + ((to - from) * (i + (to - from >= TAU - 1e-6 ? 0 : 0.5))) / count;
@@ -65,7 +65,7 @@ const concentric = (cx: number, cy: number, radii: number[], style: Style = {}):
 // ---------------------------------------------------------------------------------------------
 // 窗隙
 
-/** 十字窗：窗框 + 十字窗棂。 */
+/** 十字窗：窗框 + 十字窗欞。 */
 export const crossWindow = (x: number, y: number, w: number, h: number, style: Style = {}): LineArtSpec => ({
     paths: [
         path([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], { width: 0.002, alpha: 0.55, ...style }),
@@ -75,7 +75,7 @@ export const crossWindow = (x: number, y: number, w: number, h: number, style: S
     nodes: [node([x + w / 2, y + h / 2], 0.02, (style.delay ?? 0) + 0.4)],
 });
 
-/** 拱窗：矩形窗身 + 半圆拱顶。 */
+/** 拱窗：矩形窗身 + 半圓拱頂。 */
 export const archWindow = (x: number, y: number, w: number, h: number, style: Style = {}): LineArtSpec => {
     const r = w / 2;
     const top = y + r;
@@ -88,7 +88,7 @@ export const archWindow = (x: number, y: number, w: number, h: number, style: St
     };
 };
 
-/** 玫瑰窗：外圈、内圈、辐条与花瓣。 */
+/** 玫瑰窗：外圈、內圈、輻條與花瓣。 */
 export const roseWindow = (cx: number, cy: number, r: number, style: Style = {}): LineArtSpec => merge(
     concentric(cx, cy, [r, r * 0.62, r * 0.22], { width: 0.0016, alpha: 0.55, ...style }),
     rays(cx, cy, r * 0.22, r, 12, 0, TAU, { delay: (style.delay ?? 0) + 0.2 }),
@@ -101,7 +101,7 @@ export const roseWindow = (cx: number, cy: number, r: number, style: Style = {})
     },
 );
 
-/** 门缝：两扇门的边线，中间一道缝。 */
+/** 門縫：兩扇門的邊線，中間一道縫。 */
 export const doorSlit = (cx: number, top: number, bottom: number, gap: number, style: Style = {}): LineArtSpec => ({
     paths: [
         segment([cx - gap / 2, top], [cx - gap / 2, bottom], { width: 0.0018, alpha: 0.55, ...style }),
@@ -111,7 +111,7 @@ export const doorSlit = (cx: number, top: number, bottom: number, gap: number, s
     nodes: [node([cx, top + 0.02], 0.02, (style.delay ?? 0) + 0.4)],
 });
 
-/** 方格：障子、格栅（diagonal 为斜向菱格）。 */
+/** 方格：障子、格柵（diagonal 為斜向菱格）。 */
 export const gridPanel = (x: number, y: number, w: number, h: number, cols: number, rows: number, diagonal = false, style: Style = {}): LineArtSpec => {
     const paths: LinePath[] = [path([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], { width: 0.0018, alpha: 0.5, ...style })];
     const inner: Style = { width: 0.0009, alpha: 0.32, delay: (style.delay ?? 0) + 0.15, span: 0.25 };
@@ -139,7 +139,7 @@ export const tallWindows = (x0: number, x1: number, y: number, h: number, count:
 );
 
 // ---------------------------------------------------------------------------------------------
-// 棱镜
+// 稜鏡
 
 /** 碎晶：散落的小三角晶片。 */
 export const shards = (aspect: number, random: () => number, count: number, style: Style = {}): LineArtSpec => ({
@@ -154,7 +154,7 @@ export const shards = (aspect: number, random: () => number, count: number, styl
     nodes: [],
 });
 
-/** 发射谱线：一排长短不一的竖线（下面一条刻度基线）。 */
+/** 發射譜線：一排長短不一的豎線（下面一條刻度基線）。 */
 export const spectrumLines = (x0: number, x1: number, y: number, h: number, random: () => number, count: number, style: Style = {}): LineArtSpec => ({
     paths: [
         segment([x0, y + h / 2], [x1, y + h / 2], { width: 0.001, alpha: 0.35, ...style }),
@@ -167,7 +167,7 @@ export const spectrumLines = (x0: number, x1: number, y: number, h: number, rand
     nodes: [],
 });
 
-/** 立方分光镜：正方形 + 对角的分光面。 */
+/** 立方分光鏡：正方形 + 對角的分光面。 */
 export const cubeSplitter = (cx: number, cy: number, size: number, style: Style = {}): LineArtSpec => ({
     paths: [
         path([[cx - size / 2, cy - size / 2], [cx + size / 2, cy - size / 2], [cx + size / 2, cy + size / 2], [cx - size / 2, cy + size / 2], [cx - size / 2, cy - size / 2]], { width: 0.002, alpha: 0.6, ...style }),
@@ -176,7 +176,7 @@ export const cubeSplitter = (cx: number, cy: number, size: number, style: Style 
     nodes: [node([cx, cy], 0.022, (style.delay ?? 0) + 0.35)],
 });
 
-/** 虹与霓：两道同心弧。 */
+/** 虹與霓：兩道同心弧。 */
 export const rainbowArcs = (cx: number, cy: number, r: number, style: Style = {}): LineArtSpec => ({
     paths: [
         path(arcPoints(cx, cy, r, Math.PI * 1.08, Math.PI * 1.92, 72), { width: 0.0018, alpha: 0.5, ...style }),
@@ -189,7 +189,7 @@ export const rainbowArcs = (cx: number, cy: number, r: number, style: Style = {}
 // ---------------------------------------------------------------------------------------------
 // 焦散
 
-/** 玻璃杯：杯口椭圆 + 杯身。 */
+/** 玻璃杯：杯口橢圓 + 杯身。 */
 export const glassCup = (cx: number, top: number, w: number, h: number, style: Style = {}): LineArtSpec => ({
     paths: [
         path(ellipsePath(cx, top, w / 2, w * 0.12), { width: 0.0016, alpha: 0.5, ...style }),
@@ -199,7 +199,7 @@ export const glassCup = (cx: number, top: number, w: number, h: number, style: S
     nodes: [node([cx - w * 0.3, top + h * 0.3], 0.016, (style.delay ?? 0) + 0.35)],
 });
 
-/** 涟漪：同心圆（扁）。 */
+/** 漣漪：同心圓（扁）。 */
 export const ripples = (cx: number, cy: number, r: number, count: number, style: Style = {}): LineArtSpec => ({
     paths: Array.from({ length: count }, (_, i) => path(ellipsePath(cx, cy, r * (i + 1) / count, r * 0.3 * (i + 1) / count), {
         width: 0.0012, alpha: 0.5 - i * 0.07, ...style, delay: (style.delay ?? 0) + i * 0.08,
@@ -207,7 +207,7 @@ export const ripples = (cx: number, cy: number, r: number, count: number, style:
     nodes: [node([cx, cy], 0.02, (style.delay ?? 0) + 0.3)],
 });
 
-/** 水面：一条起伏的线（从下往上看的水面）。 */
+/** 水面：一條起伏的線（從下往上看的水面）。 */
 export const waterline = (aspect: number, y: number, amplitude: number, waves: number, style: Style = {}): LineArtSpec => ({
     paths: [path(Array.from({ length: 121 }, (_, i) => {
         const x = (i / 120) * aspect;
@@ -216,7 +216,7 @@ export const waterline = (aspect: number, y: number, amplitude: number, waves: n
     nodes: [],
 });
 
-/** 放大镜：镜片圆 + 手柄。 */
+/** 放大鏡：鏡片圓 + 手柄。 */
 export const magnifier = (cx: number, cy: number, r: number, style: Style = {}): LineArtSpec => ({
     paths: [
         circle(cx, cy, r, { width: 0.0022, alpha: 0.6, ...style }),
@@ -226,7 +226,7 @@ export const magnifier = (cx: number, cy: number, r: number, style: Style = {}):
     nodes: [],
 });
 
-/** 水晶：六边形晶面与内部的刻面线。 */
+/** 水晶：六邊形晶面與內部的刻面線。 */
 export const crystal = (cx: number, cy: number, r: number, style: Style = {}): LineArtSpec => {
     const outer: Point[] = Array.from({ length: 7 }, (_, i) => [cx + Math.cos((i * TAU) / 6) * r, cy + Math.sin((i * TAU) / 6) * r * 1.3] as Point);
     return {
@@ -241,7 +241,7 @@ export const crystal = (cx: number, cy: number, r: number, style: Style = {}): L
 // ---------------------------------------------------------------------------------------------
 // 光路
 
-/** 透镜：双凸（convex）或双凹（concave）的轮廓 + 贯穿的光轴虚线。 */
+/** 透鏡：雙凸（convex）或雙凹（concave）的輪廓 + 貫穿的光軸虛線。 */
 export const lens = (cx: number, cy: number, h: number, convex: boolean, aspect: number, style: Style = {}): LineArtSpec => {
     const bulge = h * 0.18;
     const top: Point = [cx, cy - h / 2];
@@ -262,13 +262,13 @@ export const lens = (cx: number, cy: number, h: number, convex: boolean, aspect:
     };
 };
 
-/** 一条光线（折线），终点有闪点。 */
+/** 一條光線（折線），終點有閃點。 */
 export const rayPath = (points: Point[], style: Style = {}): LineArtSpec => ({
     paths: [path(points, { width: 0.0014, alpha: 0.6, span: 0.5, ...style })],
     nodes: [node(points[points.length - 1]!, 0.016, (style.delay ?? 0) + (style.span ?? 0.5), points.length)],
 });
 
-/** 焦点标记：小十字 + 标签位置的短横。 */
+/** 焦點標記：小十字 + 標籤位置的短橫。 */
 export const focusMark = (x: number, y: number, style: Style = {}): LineArtSpec => ({
     paths: [
         segment([x - 0.012, y], [x + 0.012, y], { width: 0.0012, alpha: 0.55, ...style }),
@@ -277,7 +277,7 @@ export const focusMark = (x: number, y: number, style: Style = {}): LineArtSpec 
     nodes: [node([x, y], 0.024, (style.delay ?? 0) + 0.3)],
 });
 
-/** 平面镜：一条粗线、背面的斜线阴影、法线虚线与入射 / 反射角的小弧。 */
+/** 平面鏡：一條粗線、背面的斜線陰影、法線虛線與入射 / 反射角的小弧。 */
 export const mirror = (cx: number, cy: number, length: number, angle: number, style: Style = {}): LineArtSpec => {
     const dx = Math.cos(angle) * length / 2;
     const dy = Math.sin(angle) * length / 2;
@@ -300,7 +300,7 @@ export const mirror = (cx: number, cy: number, length: number, angle: number, st
     };
 };
 
-/** 介质界面：一条横线，下半部分用细斜线表示另一种介质。 */
+/** 介質介面：一條橫線，下半部分用細斜線表示另一種介質。 */
 export const interfaceLine = (aspect: number, y: number, style: Style = {}): LineArtSpec => ({
     paths: [
         segment([aspect * 0.06, y], [aspect * 0.94, y], { width: 0.002, alpha: 0.55, ...style, span: 0.5 }),
@@ -312,7 +312,7 @@ export const interfaceLine = (aspect: number, y: number, style: Style = {}): Lin
     nodes: [],
 });
 
-/** 光具座：一条长刻度尺。 */
+/** 光具座：一條長刻度尺。 */
 export const ruler = (x0: number, x1: number, y: number, ticks: number, style: Style = {}): LineArtSpec => ({
     paths: [
         segment([x0, y], [x1, y], { width: 0.0016, alpha: 0.5, ...style, span: 0.5 }),
@@ -325,7 +325,7 @@ export const ruler = (x0: number, x1: number, y: number, ticks: number, style: S
     nodes: [],
 });
 
-/** 光纤：一条弯曲的双线管道。 */
+/** 光纖：一條彎曲的雙線管道。 */
 export const fiber = (points: [Point, Point, Point, Point], thickness: number, style: Style = {}): LineArtSpec => {
     const center = cubicPoints(...points, 60);
     const offset = (sign: number) => center.map(([x, y], i) => {
@@ -342,7 +342,7 @@ export const fiber = (points: [Point, Point, Point, Point], thickness: number, s
     };
 };
 
-/** 暗箱：一个盒子，正面开小孔，背面有倒立的箭头像。 */
+/** 暗箱：一個盒子，正面開小孔，背面有倒立的箭頭像。 */
 export const pinholeBox = (cx: number, cy: number, w: number, h: number, style: Style = {}): LineArtSpec => ({
     paths: [
         path([[cx - w / 2, cy - h / 2], [cx + w / 2, cy - h / 2], [cx + w / 2, cy + h / 2], [cx - w / 2, cy + h / 2], [cx - w / 2, cy - h / 2]], { width: 0.0018, alpha: 0.5, ...style }),
@@ -361,7 +361,7 @@ export const rings = (cx: number, cy: number, r: number, count: number, style: S
     cx, cy, Array.from({ length: count }, (_, i) => r * Math.sqrt((i + 1) / count)), style,
 );
 
-/** 光栅：一条带密集缝的横线。 */
+/** 光柵：一條帶密集縫的橫線。 */
 export const grating = (cx: number, y: number, width: number, slits: number, style: Style = {}): LineArtSpec => ({
     paths: [
         segment([cx - width / 2, y], [cx + width / 2, y], { width: 0.0022, alpha: 0.55, ...style }),
@@ -373,14 +373,14 @@ export const grating = (cx: number, y: number, width: number, slits: number, sty
     nodes: [],
 });
 
-/** 两个点源和各自的一圈圈波前。 */
+/** 兩個點源和各自的一圈圈波前。 */
 export const twoSources = (cx: number, cy: number, separation: number, r: number, style: Style = {}): LineArtSpec => merge(
     concentric(cx - separation / 2, cy, [r * 0.25, r * 0.5, r * 0.75, r], { alpha: 0.3, ...style }),
     concentric(cx + separation / 2, cy, [r * 0.25, r * 0.5, r * 0.75, r], { alpha: 0.3, ...style, delay: (style.delay ?? 0) + 0.1 }),
     { paths: [], nodes: [node([cx - separation / 2, cy], 0.024, 0.3), node([cx + separation / 2, cy], 0.024, 0.35, 1)] },
 );
 
-/** 莫尔：两组细平行线，第二组略转一个角度。 */
+/** 莫爾：兩組細平行線，第二組略轉一個角度。 */
 export const moire = (cx: number, cy: number, size: number, count: number, rotation: number, style: Style = {}): LineArtSpec => {
     const set = (angle: number, delay: number) => Array.from({ length: count }, (_, i) => {
         const t = -0.5 + i / (count - 1);
@@ -393,7 +393,7 @@ export const moire = (cx: number, cy: number, size: number, count: number, rotat
     return { paths: [...set(0, style.delay ?? 0), ...set(rotation, (style.delay ?? 0) + 0.2)], nodes: [] };
 };
 
-/** 驻波：几条上下对称的正弦（波腹与波节）。 */
+/** 駐波：幾條上下對稱的正弦（波腹與波節）。 */
 export const standingWave = (x0: number, x1: number, y: number, amplitude: number, loops: number, style: Style = {}): LineArtSpec => ({
     paths: [-1, -0.5, 0.5, 1].map((k, j) => path(Array.from({ length: 121 }, (_, i) => {
         const t = i / 120;
@@ -402,7 +402,7 @@ export const standingWave = (x0: number, x1: number, y: number, amplitude: numbe
     nodes: Array.from({ length: loops + 1 }, (_, i) => node([x0 + ((x1 - x0) * i) / loops, y], 0.014, (style.delay ?? 0) + 0.5, i)),
 });
 
-/** 偏振片：两个圆，里面各一组平行线（第二组转过一个角度）。 */
+/** 偏振片：兩個圓，裡面各一組平行線（第二組轉過一個角度）。 */
 export const polarizers = (cx: number, cy: number, r: number, gap: number, rotation: number, style: Style = {}): LineArtSpec => {
     const disc = (x: number, angle: number, delay: number): LinePath[] => [
         circle(x, cy, r, { width: 0.0016, alpha: 0.5, ...style, delay }),
@@ -418,9 +418,9 @@ export const polarizers = (cx: number, cy: number, r: number, gap: number, rotat
 };
 
 // ---------------------------------------------------------------------------------------------
-// 叶脉
+// 葉脈
 
-/** 一片大叶：外轮廓、主脉与多对侧脉。 */
+/** 一片大葉：外輪廓、主脈與多對側脈。 */
 export const bigLeaf = (cx: number, cy: number, length: number, angle: number, style: Style = {}): LineArtSpec => {
     const d: Point = [Math.cos(angle), Math.sin(angle)];
     const n: Point = [-d[1], d[0]];
@@ -442,7 +442,7 @@ export const bigLeaf = (cx: number, cy: number, length: number, angle: number, s
     return { paths, nodes: [node(at(1, 0), 0.026, (style.delay ?? 0) + 0.6)] };
 };
 
-/** 林冠：从画面上方垂下的枝条（递归分叉）。 */
+/** 林冠：從畫面上方垂下的枝條（遞迴分叉）。 */
 export const canopy = (aspect: number, random: () => number, style: Style = {}): LineArtSpec => {
     const paths: LinePath[] = [];
     const grow = (x: number, y: number, angle: number, length: number, depth: number, delay: number) => {
@@ -457,7 +457,7 @@ export const canopy = (aspect: number, random: () => number, style: Style = {}):
     return { paths, nodes: [] };
 };
 
-/** 蕨卷：对数螺线 + 两侧的小叶片。 */
+/** 蕨卷：對數螺線 + 兩側的小葉片。 */
 export const fernCurl = (cx: number, cy: number, r: number, style: Style = {}): LineArtSpec => {
     const spiral: Point[] = Array.from({ length: 140 }, (_, i) => {
         const t = i / 139;
@@ -473,7 +473,7 @@ export const fernCurl = (cx: number, cy: number, r: number, style: Style = {}): 
     return { paths: [path(stem, { width: 0.0016, alpha: 0.5, ...style }), path(spiral, { width: 0.0016, alpha: 0.55, ...style, delay: (style.delay ?? 0) + 0.1, span: 0.5 }), ...leaflets], nodes: [] };
 };
 
-/** 种子：椭圆种子 + 向下长的须根。 */
+/** 種子：橢圓種子 + 向下長的鬚根。 */
 export const seedRoots = (cx: number, cy: number, random: () => number, style: Style = {}): LineArtSpec => ({
     paths: [
         path(ellipsePath(cx, cy, 0.025, 0.035, 0.3), { width: 0.002, alpha: 0.6, ...style }),
@@ -487,7 +487,7 @@ export const seedRoots = (cx: number, cy: number, random: () => number, style: S
     nodes: [node([cx, cy - 0.04], 0.03, (style.delay ?? 0) + 0.2)],
 });
 
-/** 花：以中心为原点的一圈花瓣（每片一条闭合曲线）。 */
+/** 花：以中心為原點的一圈花瓣（每片一條閉合曲線）。 */
 export const bloom = (cx: number, cy: number, r: number, petals: number, style: Style = {}): LineArtSpec => ({
     paths: [
         ...Array.from({ length: petals }, (_, i) => {
@@ -506,7 +506,7 @@ export const bloom = (cx: number, cy: number, r: number, petals: number, style: 
     nodes: [node([cx, cy], 0.03, (style.delay ?? 0) + 0.5)],
 });
 
-/** 藤：一条向上攀的螺旋（正弦）+ 卷须。 */
+/** 藤：一條向上攀的螺旋（正弦）+ 卷鬚。 */
 export const vine = (x: number, bottom: number, top: number, amplitude: number, turns: number, style: Style = {}): LineArtSpec => ({
     paths: [
         path(Array.from({ length: 161 }, (_, i) => {
@@ -518,7 +518,7 @@ export const vine = (x: number, bottom: number, top: number, amplitude: number, 
     nodes: [node([x, top], 0.024, (style.delay ?? 0) + 0.7)],
 });
 
-/** 显微视野：一个大圆视野 + 里面一群细胞（小椭圆）。 */
+/** 顯微視野：一個大圓視野 + 裡面一群細胞（小橢圓）。 */
 export const cells = (cx: number, cy: number, r: number, random: () => number, count: number, style: Style = {}): LineArtSpec => ({
     paths: [
         circle(cx, cy, r, { width: 0.0022, alpha: 0.5, ...style }),
@@ -533,7 +533,7 @@ export const cells = (cx: number, cy: number, r: number, random: () => number, c
     nodes: [],
 });
 
-/** 分子：一个苯环（六边形 + 内圆）+ 几根键。 */
+/** 分子：一個苯環（六邊形 + 內圓）+ 幾根鍵。 */
 export const molecule = (cx: number, cy: number, r: number, style: Style = {}): LineArtSpec => {
     const hex: Point[] = Array.from({ length: 7 }, (_, i) => [cx + Math.cos((i * TAU) / 6 + Math.PI / 6) * r, cy + Math.sin((i * TAU) / 6 + Math.PI / 6) * r] as Point);
     return {
@@ -555,7 +555,7 @@ export const molecule = (cx: number, cy: number, r: number, style: Style = {}): 
 // ---------------------------------------------------------------------------------------------
 // 星象
 
-/** 轨道：一组同心椭圆（倾斜），每条上有一颗行星（闪点）。 */
+/** 軌道：一組同心橢圓（傾斜），每條上有一顆行星（閃點）。 */
 export const orbits = (cx: number, cy: number, radii: number[], tilt: number, flatten: number, random: () => number, style: Style = {}): LineArtSpec => ({
     paths: radii.map((r, i) => path(ellipsePath(cx, cy, r, r * flatten, tilt), { width: 0.0012, alpha: 0.45, ...style, delay: (style.delay ?? 0) + i * 0.07, span: 0.5 })),
     nodes: [
@@ -568,7 +568,7 @@ export const orbits = (cx: number, cy: number, radii: number[], tilt: number, fl
     ],
 });
 
-/** 星轨：围绕天极的一圈圈弧。 */
+/** 星軌：圍繞天極的一圈圈弧。 */
 export const starTrails = (cx: number, cy: number, random: () => number, count: number, maxR: number, style: Style = {}): LineArtSpec => ({
     paths: Array.from({ length: count }, (_, i) => {
         const r = maxR * (0.1 + random() * 0.9);
@@ -579,7 +579,7 @@ export const starTrails = (cx: number, cy: number, random: () => number, count: 
     nodes: [node([cx, cy], 0.03, (style.delay ?? 0) + 0.1)],
 });
 
-/** 六分仪：60° 的刻度弧、两条半径与一条视线。 */
+/** 六分儀：60° 的刻度弧、兩條半徑與一條視線。 */
 export const sextant = (cx: number, cy: number, r: number, style: Style = {}): LineArtSpec => merge(
     {
         paths: [
@@ -594,7 +594,7 @@ export const sextant = (cx: number, cy: number, r: number, style: Style = {}): L
     rays(cx, cy, r * 0.94, r, 30, Math.PI * 0.33, Math.PI * 0.67, { delay: (style.delay ?? 0) + 0.2, alpha: 0.4 }),
 );
 
-/** 星座：几颗星（闪点）连成折线。 */
+/** 星座：幾顆星（閃點）連成折線。 */
 export const constellation = (aspect: number, random: () => number, count: number, region: [number, number, number, number], style: Style = {}): LineArtSpec => {
     const [x0, y0, x1, y1] = region;
     const stars: Point[] = Array.from({ length: count }, () => [(x0 + random() * (x1 - x0)) * aspect, y0 + random() * (y1 - y0)] as Point);
@@ -605,7 +605,7 @@ export const constellation = (aspect: number, random: () => number, count: numbe
     };
 };
 
-/** 日冕 / 日食：一个圆盘（黑盘的边）+ 一圈长短不一的放射丝。 */
+/** 日冕 / 日食：一個圓盤（黑盤的邊）+ 一圈長短不一的放射絲。 */
 export const corona = (cx: number, cy: number, r: number, random: () => number, style: Style = {}): LineArtSpec => ({
     paths: [
         circle(cx, cy, r, { width: 0.0024, alpha: 0.65, ...style }),
@@ -620,7 +620,7 @@ export const corona = (cx: number, cy: number, r: number, random: () => number, 
     nodes: [node([cx + r * 0.7, cy - r * 0.7], 0.03, (style.delay ?? 0) + 0.5)],
 });
 
-/** 新月：两段弧围成的月牙。 */
+/** 新月：兩段弧圍成的月牙。 */
 export const crescent = (cx: number, cy: number, r: number, style: Style = {}): LineArtSpec => ({
     paths: [
         path(arcPoints(cx, cy, r, Math.PI * 0.35, Math.PI * 1.65, 60), { width: 0.002, alpha: 0.6, ...style }),
@@ -629,7 +629,7 @@ export const crescent = (cx: number, cy: number, r: number, style: Style = {}): 
     nodes: [],
 });
 
-/** 浑天仪：几个倾斜的环 + 一根轴。 */
+/** 渾天儀：幾個傾斜的環 + 一根軸。 */
 export const armillary = (cx: number, cy: number, r: number, style: Style = {}): LineArtSpec => ({
     paths: [
         circle(cx, cy, r, { width: 0.002, alpha: 0.55, ...style }),
@@ -641,7 +641,7 @@ export const armillary = (cx: number, cy: number, r: number, style: Style = {}):
     nodes: [node([cx, cy], 0.03, (style.delay ?? 0) + 0.3)],
 });
 
-/** 流星：几条斜向的光迹（头上有闪点）。 */
+/** 流星：幾條斜向的光跡（頭上有閃點）。 */
 export const meteors = (aspect: number, random: () => number, count: number, style: Style = {}): LineArtSpec => {
     const paths: LinePath[] = [];
     const nodes: LineNode[] = [];
@@ -659,7 +659,7 @@ export const meteors = (aspect: number, random: () => number, count: number, sty
 // ---------------------------------------------------------------------------------------------
 // 追光
 
-/** 灯头：光源处的小梯形灯罩（朝向光束方向）。 */
+/** 燈頭：光源處的小梯形燈罩（朝向光束方向）。 */
 export const lampHead = (x: number, y: number, angle: number, size: number, style: Style = {}): LineArtSpec => {
     const d: Point = [Math.cos(angle), Math.sin(angle)];
     const n: Point = [-d[1], d[0]];
@@ -673,7 +673,7 @@ export const lampHead = (x: number, y: number, angle: number, size: number, styl
     return { paths: [path([...corners, corners[0]!], { width: 0.0018, alpha: 0.55, span: 0.3, ...style })], nodes: [] };
 };
 
-/** 帷幕：两侧各一片带褶皱的幕布（竖向波浪线）。 */
+/** 帷幕：兩側各一片帶褶皺的幕布（豎向波浪線）。 */
 export const curtains = (aspect: number, gap: number, style: Style = {}): LineArtSpec => ({
     paths: [-1, 1].flatMap(side => Array.from({ length: 6 }, (_, i) => {
         const base = aspect / 2 + side * (gap / 2 + i * 0.05);
@@ -685,7 +685,7 @@ export const curtains = (aspect: number, gap: number, style: Style = {}): LineAr
     nodes: [],
 });
 
-/** 放映机：侧面的机身、两个片盘。 */
+/** 放映機：側面的機身、兩個片盤。 */
 export const projector = (x: number, y: number, size: number, style: Style = {}): LineArtSpec => ({
     paths: [
         path([[x - size, y - size * 0.3], [x, y - size * 0.3], [x, y + size * 0.3], [x - size, y + size * 0.3], [x - size, y - size * 0.3]], { width: 0.0018, alpha: 0.55, ...style }),
@@ -699,7 +699,7 @@ export const projector = (x: number, y: number, size: number, style: Style = {})
 // ---------------------------------------------------------------------------------------------
 // 通用
 
-/** 一条地平线（带短刻度）。 */
+/** 一條地平線（帶短刻度）。 */
 export const horizon = (aspect: number, y: number, style: Style = {}): LineArtSpec => ({
     paths: [
         segment([0, y], [aspect, y], { width: 0.0014, alpha: 0.4, ...style, span: 0.6 }),

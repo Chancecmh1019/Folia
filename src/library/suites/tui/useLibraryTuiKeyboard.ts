@@ -2,17 +2,17 @@ import { useEffect, useRef } from 'react';
 import { hasBlockingWindow } from '../../../utils/keyboardTargets';
 
 // src/library/suites/tui/useLibraryTuiKeyboard.ts
-// TUI 的按键。只用不可打印键：只要注册了命令筛选，单字符键都归命令面板（打字即筛选），
-// 空格又是全局的播放 / 暂停。守卫与网格一致：输入框和按钮里的按键不算，上层窗口打开时不抢，
-// Enter / Escape / Delete 不响应长按重复（按住 Delete 不能一路删下去）。
-// Enter 一族：Enter 播放、Shift+Enter 入队、Ctrl+Enter 播放全部、Ctrl+Shift+Enter 全部入队、
-// Alt+Enter 打开焦点行的专辑、Alt+Shift+Enter 打开焦点行的歌手（与歌手页歌曲栏同一组键）。
+// TUI 的按鍵。只用不可列印鍵：只要註冊了命令篩選，單字元鍵都歸命令面板（打字即篩選），
+// 空格又是全域性的播放 / 暫停。守衛與網格一致：輸入框和按鈕裡的按鍵不算，上層視窗開啟時不搶，
+// Enter / Escape / Delete 不響應長按重複（按住 Delete 不能一路刪下去）。
+// Enter 一族：Enter 播放、Shift+Enter 入隊、Ctrl+Enter 播放全部、Ctrl+Shift+Enter 全部入隊、
+// Alt+Enter 開啟焦點行的專輯、Alt+Shift+Enter 開啟焦點行的歌手（與歌手頁歌曲欄同一組鍵）。
 
 type LibraryTuiKeyboardHandlers = {
     isActive: boolean;
-    /** 命令面板的筛选框正开着：Enter 归它。 */
+    /** 命令面板的篩選框正開著：Enter 歸它。 */
     isFiltering: boolean;
-    /** 行内提示（改名、删除确认）开着：它自己处理 Enter / Escape，这里只让 Escape 关掉它，别的键都不抢。 */
+    /** 行內提示（改名、刪除確認）開著：它自己處理 Enter / Escape，這裡只讓 Escape 關掉它，別的鍵都不搶。 */
     isPromptOpen: boolean;
     rowCount: number;
     pageSize: number;
@@ -21,11 +21,11 @@ type LibraryTuiKeyboardHandlers = {
     onEnqueueFocused: () => void;
     onPlayScope: () => void;
     onEnqueueScope: () => void;
-    /** 删除（每日推荐是「不喜欢」）焦点条目；集合不支持时由调用方忽略。 */
+    /** 刪除（每日推薦是「不喜歡」）焦點條目；集合不支援時由呼叫方忽略。 */
     onDeleteFocused: () => void;
-    /** Alt+Enter：打开焦点行的专辑（suite 没声明 open-album 或这一行打不开时由调用方忽略）。 */
+    /** Alt+Enter：開啟焦點行的專輯（suite 沒宣告 open-album 或這一行打不開時由呼叫方忽略）。 */
     onOpenAlbumFocused?: () => void;
-    /** Alt+Shift+Enter：打开焦点行上第一个能打开的歌手。 */
+    /** Alt+Shift+Enter：開啟焦點行上第一個能開啟的歌手。 */
     onOpenArtistFocused?: () => void;
     onEscape: () => void;
 };
@@ -40,7 +40,7 @@ const isControlTarget = (target: EventTarget | null) => (
 );
 
 export const useLibraryTuiKeyboard = (handlers: LibraryTuiKeyboardHandlers) => {
-    // 监听只装一次，回调每次渲染换成最新的。
+    // 監聽只裝一次，回撥每次渲染換成最新的。
     const latest = useRef(handlers);
     latest.current = handlers;
 

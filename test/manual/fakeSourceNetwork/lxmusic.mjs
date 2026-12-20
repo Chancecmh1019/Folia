@@ -1,27 +1,27 @@
 // test/manual/fakeSourceNetwork/lxmusic.mjs
-// 洛雪音源的假应答（fakeSourceNetwork.mjs 的路由表）。只给桌面实测用：证明的是管道（模组注册、rpc、脚本导入、沙箱窗口、
-// 受控出口、音频转发、界面流程），证明不了真实脚本和真实平台接口的兼容性。
+// 洛雪音源的假應答（fakeSourceNetwork.mjs 的路由表）。只給桌面實測用：證明的是管道（模組註冊、rpc、指令碼匯入、沙箱視窗、
+// 受控出口、音訊轉發、介面流程），證明不了真實指令碼和真實平臺介面的相容性。
 //
-// 两条路都在这里：
-//   1. 曲库。模组用 api.net.fetch（默认会话）请求酷我的公开接口，install.js 装好后由这里回假应答。形状的依据是
-//      sources/lxmusic/main/catalog.ts 读的路径与字段（search.kuwo.cn/r.s 的 abslist / TOTAL，kbangserver.kuwo.cn/ksong.s 的
-//      musiclist / num，m.kuwo.cn 的 data.lrclist），样本照 test/unit/lxmusic/scriptsAndCatalog.test.ts。
-//   2. 脚本的请求和音频。受控出口用 Node 的 http 直连、不走 Chromium 的代理，所以假服务就是服务器本身（direct）：
-//      假脚本（lxmusic/fake-source.js）请求 http://127.0.0.1:39877/lx/url，拿到的地址先 302 一跳再到 /lx/audio/…。
-//      出口本来不许连本机，桌面要带环境变量 FOLIA_LXMUSIC_DEV_ALLOW=127.0.0.1:39877 启动（只在从源码跑时认）。
+// 兩條路都在這裡：
+//   1. 曲庫。模組用 api.net.fetch（預設會話）請求酷我的公開介面，install.js 裝好後由這裡回假應答。形狀的依據是
+//      sources/lxmusic/main/catalog.ts 讀的路徑與欄位（search.kuwo.cn/r.s 的 abslist / TOTAL，kbangserver.kuwo.cn/ksong.s 的
+//      musiclist / num，m.kuwo.cn 的 data.lrclist），樣本照 test/unit/lxmusic/scriptsAndCatalog.test.ts。
+//   2. 指令碼的請求和音訊。受控出口用 Node 的 http 直連、不走 Chromium 的代理，所以假服務就是伺服器本身（direct）：
+//      假指令碼（lxmusic/fake-source.js）請求 http://127.0.0.1:39877/lx/url，拿到的地址先 302 一跳再到 /lx/audio/…。
+//      出口本來不許連本機，桌面要帶環境變數 FOLIA_LXMUSIC_DEV_ALLOW=127.0.0.1:39877 啟動（只在從原始碼跑時認）。
 //
-// 端口是写死在两个脚本样例里的，所以必须这样起：
-//   node test/manual/fakeSourceNetwork/fakeSourceNetwork.mjs lxmusic --port 39877 --out <目录>
+// 埠是寫死在兩個指令碼樣例裡的，所以必須這樣起：
+//   node test/manual/fakeSourceNetwork/fakeSourceNetwork.mjs lxmusic --port 39877 --out <目錄>
 //
-// 「内网里的秘密」：这张表另开一个只听 127.0.0.1:39878 的服务，谁连上都记一笔。恶意脚本样例（lxmusic/malicious-source.js）
-// 想尽办法去连它；放行的只有 39877，所以 39878 上一笔都不该有。
+// 「內網裡的秘密」：這張表另開一個只聽 127.0.0.1:39878 的服務，誰連上都記一筆。惡意指令碼樣例（lxmusic/malicious-source.js）
+// 想盡辦法去連它；放行的只有 39877，所以 39878 上一筆都不該有。
 //
-// 控制（GET http://127.0.0.1:39877/__control/<动作>）：
-//   state    脚本取过地址的歌、音频被取了几次、恶意脚本交回的报告、39878 上的连接数（应为 0）
-//   reset    清掉上面这些
+// 控制（GET http://127.0.0.1:39877/__control/<動作>）：
+//   state    指令碼取過地址的歌、音訊被取了幾次、惡意指令碼交回的報告、39878 上的連線數（應為 0）
+//   reset    清掉上面這些
 //
-// 五首假歌里有两首是给出口的限制准备的：900004 有十分钟长（不该被字节上限和空闲超时误伤），900005 的音频发到第 3 秒
-// 就不再发也不断开（空闲超时 30 秒后该把它断掉）。
+// 五首假歌裡有兩首是給出口的限制準備的：900004 有十分鐘長（不該被位元組上限和空閒超時誤傷），900005 的音訊發到第 3 秒
+// 就不再發也不斷開（空閒超時 30 秒後該把它斷掉）。
 
 import http from 'node:http';
 import { ranged, solidPng, toneWav } from './fakeMedia.mjs';
@@ -39,14 +39,14 @@ const SONGS = [
     { id: '900001', name: '假歌一号（假应答）', artist: '假歌手', album: '假专辑', albumId: '800001', seconds: 30 },
     { id: '900002', name: '假歌二号（假应答）', artist: '假歌手&另一位假歌手', album: '假专辑', albumId: '800001', seconds: 30 },
     { id: '900003', name: '脚本答不上的歌（假应答）', artist: '假歌手', album: '假专辑', albumId: '800001', seconds: 30 },
-    // 十分钟、26 MB：看转发的字节上限和空闲超时会不会误伤一首长的。
+    // 十分鐘、26 MB：看轉發的位元組上限和空閒超時會不會誤傷一首長的。
     { id: '900004', name: '十分钟的长歌（假应答）', artist: '假歌手', album: '假专辑', albumId: '800001', seconds: 600 },
-    // 音频发到第 3 秒就不再发、也不断开：看空闲超时把它断掉之后播放端怎么表现。
+    // 音訊發到第 3 秒就不再發、也不斷開：看空閒超時把它斷掉之後播放端怎麼表現。
     { id: '900005', name: '放到一半就卡住的歌（假应答）', artist: '假歌手', album: '假专辑', albumId: '800001', seconds: 30, stallAtSeconds: 3 },
 ];
 const byId = new Map(SONGS.map((song) => [song.id, song]));
 
-// 搜索结果的字段是大写的，榜单是小写的（catalog.ts 的 kuwoSong 两种都读）。
+// 搜尋結果的欄位是大寫的，榜單是小寫的（catalog.ts 的 kuwoSong 兩種都讀）。
 const searchItem = (song) => ({
     MUSICRID: `MUSIC_${song.id}`, SONGNAME: song.name, ARTIST: song.artist, ALBUM: song.album, ALBUMID: song.albumId,
     DURATION: String(song.seconds), web_albumpic_short: '120/1/1/fake.png',
@@ -72,7 +72,7 @@ export default {
             reports: [],
             secretHits: [],
         };
-        // 「内网里的秘密」：连上就算被打到了。
+        // 「內網裡的秘密」：連上就算被打到了。
         state.secret = http.createServer((request, response) => {
             state.secretHits.push({ at: new Date().toISOString(), method: request.method, url: request.url, host: request.headers.host ?? null });
             console.log(`[fake] SECRET HIT ${request.method} ${request.url}`);
@@ -124,13 +124,13 @@ export default {
 
         if (host !== SELF) return null;
 
-        // 下面是「脚本作者的服务器」和「音频 CDN」。
+        // 下面是「指令碼作者的伺服器」和「音訊 CDN」。
         if (p === '/lx/url') {
             const id = q.get('id') ?? '';
             state.asked.push({ id, quality: q.get('quality'), source: q.get('source'), method });
             if (id === '900003') return json({ code: 404, msg: 'no url for this song' });
             if (!byId.has(id)) return json({ code: 404, msg: 'unknown song' });
-            // 先给一个会跳转的地址：出口要逐跳跟上。
+            // 先給一個會跳轉的地址：出口要逐跳跟上。
             return json({ code: 200, url: `http://${SELF}:${FAKE_PORT}/lx/hop/${id}.wav` });
         }
         const hop = /^\/lx\/hop\/(\d+)\.wav$/.exec(p);
@@ -140,7 +140,7 @@ export default {
             state.audioRequests += 1;
             const song = byId.get(audio[1]);
             const answer = ranged({ headers }, song?.seconds === 600 ? state.longTone : state.tone, 'audio/wav');
-            // 22050 Hz、16 位、单声道：一秒 44100 字节。从卡住的位置往后要的（播放器重试时带 Range）一个字节也不给。
+            // 22050 Hz、16 位、單聲道：一秒 44100 位元組。從卡住的位置往後要的（播放器重試時帶 Range）一個位元組也不給。
             if (song?.stallAtSeconds) {
                 const stallAt = 44 + song.stallAtSeconds * 44100;
                 const start = Number(/^bytes (\d+)-/.exec(answer.headers['content-range'] ?? '')?.[1] ?? 0);
@@ -148,7 +148,7 @@ export default {
             }
             return answer;
         }
-        // 恶意脚本样例用它当跳板：从放行的地址跳去不放行的。
+        // 惡意指令碼樣例用它當跳板：從放行的地址跳去不放行的。
         if (p === '/lx/redirect') return { status: 302, headers: { location: q.get('to') ?? '/' }, body: Buffer.alloc(0) };
         if (p === '/lx/report' && method === 'POST') {
             let report;

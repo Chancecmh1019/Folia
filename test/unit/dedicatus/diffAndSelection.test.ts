@@ -18,9 +18,9 @@ import { untrackedFiles } from '../../../dev/dedicatus/git.mjs';
 import { actualCounts, codeForMessage, selectNewFindings, staleSuppressions, toFindings } from '../../../dev/dedicatus/eslint/run.mjs';
 
 // test/unit/dedicatus/diffAndSelection.test.ts
-// Dedicatus 读 diff 的几处：文件头只在 `diff --git` 和第一个 hunk 之间认、改名、新写的行和挪过来的行；
-// `@note` 按整条注释（含续行）保护；ESLint 抑制计数超了以后只报新写的行，其余合成一条或交给目标分支；
-// 挪文件、拆文件时基线和抑制跟着代码搬家，不算增长。
+// Dedicatus 讀 diff 的幾處：檔案頭只在 `diff --git` 和第一個 hunk 之間認、改名、新寫的行和挪過來的行；
+// `@note` 按整條註釋（含續行）保護；ESLint 抑制計數超了以後只報新寫的行，其餘合成一條或交給目標分支；
+// 挪檔案、拆檔案時基線和抑制跟著程式碼搬家，不算增長。
 
 const source = (...lines: string[]) => lines.join('\n');
 
@@ -30,7 +30,7 @@ const diff = source(
     '--- a/src/a.ts',
     '+++ b/src/a.ts',
     '@@ -3,3 +2,1 @@',
-    // 内容行 `-- removed sql comment` 删掉后在 diff 里长得像文件头
+    // 內容行 `-- removed sql comment` 刪掉後在 diff 里長得像檔案頭
     '--- removed sql comment',
     '-// @note keep me',
     '-x();',
@@ -57,7 +57,7 @@ const diff = source(
 describe('dedicatus diff parsing', () => {
     const files = parseDiff(diff);
 
-    // 2026-11-08 云端实测：代理常在 git add 之前跑检查，git diff 不含未跟踪的新文件，里面的问题一条都不报
+    // 2026-11-08 雲端實測：代理常在 git add 之前跑檢查，git diff 不含未跟蹤的新檔案，裡面的問題一條都不報
     it('counts files not yet added to git as new, every line written', () => {
         const dir = mkdtempSync(path.join(tmpdir(), 'dedicatus-untracked-'));
         try {
@@ -123,9 +123,9 @@ describe('dedicatus diff parsing', () => {
             '+}',
         ));
         expect(addedFiles(split)).toEqual(new Set(['src/big/part.ts']));
-        // 连成一段的三行（中间的空行不打断）算挪过来的
+        // 連成一段的三行（中間的空行不打斷）算挪過來的
         expect(movedLines(split).get('src/big/part.ts')).toEqual(new Set([1, 2, 4]));
-        // 太短的 `}` 不算挪动：宁可当成新写的
+        // 太短的 `}` 不算挪動：寧可當成新寫的
         expect(writtenLines(split).get('src/big/part.ts')).toEqual(new Set([3, 5, 6]));
     });
 
@@ -248,8 +248,8 @@ describe('dedicatus @note guard', () => {
             '',
             '// 普通注释',
             '/**',
-            ' * @note 块注释',
-            ' * 续行',
+            ' * @note 塊註釋',
+            ' * 續行',
             ' */',
             'run();',
         ))).toEqual(new Set([2, 3, 7, 8, 9]));
@@ -381,19 +381,19 @@ describe('dedicatus eslint selection', () => {
         expect(keys(split)).toEqual(['D403:src/big/part.ts:2:1:@typescript-eslint/no-explicit-any', 'D002:src/big/part.ts:adopt']);
     });
 
-    // #1048 演习：新加的 isRemoteStageSource 让旧 hook 缺依赖，问题报在没改的依赖数组那一行
+    // #1048 演習：新加的 isRemoteStageSource 讓舊 hook 缺依賴，問題報在沒改的依賴陣列那一行
     it('claims hook dependency problems whose hook holds a written line, naming a written variable first', () => {
         const root = path.resolve('/repo');
         const source = [
             'export function useThing() {', //  1
-            '    const a = useCallback(() => {', //  2  旧的：多了 currentTime
+            '    const a = useCallback(() => {', //  2  舊的：多了 currentTime
             '        tick();', //  3
             '    }, [currentTime]);', //  4
             '    const b = useCallback(() => {', //  5
-            '        if (isRemoteStageSource()) stop();', //  6  新写的行
+            '        if (isRemoteStageSource()) stop();', //  6  新寫的行
             '    }, []);', //  7
             '    const c = useCallback(() => {', //  8
-            '        log(currentTime); // 改了注释', //  9  新写的行，但问题和它无关
+            '        log(currentTime); // 改了註釋', //  9  新寫的行，但問題和它無關
             '    }, [currentTime, setDuration]);', // 10
             '}', // 11
         ].join('\n');
@@ -414,7 +414,7 @@ describe('dedicatus eslint selection', () => {
             touched: new Set(['src/thing.ts']),
             writtenWords: new Map([['src/thing.ts', new Set(['if', 'isRemoteStageSource', 'stop', 'log', 'currentTime'])]]),
         });
-        // 只多了 1 条：认领 hook 里有新写的行、又点名了新写的变量的那条；输出里不带挑选用的字段
+        // 只多了 1 條：認領 hook 裡有新寫的行、又點名了新寫的變數的那條；輸出裡不帶挑選用的欄位
         expect(result.map(item => item.line)).toEqual([7]);
         expect(result[0]).not.toHaveProperty('span');
         expect(result[0]).not.toHaveProperty('names');
@@ -469,7 +469,7 @@ describe('dedicatus debt that moves with the code', () => {
         const newFiles = new Set(['src/big/part.ts']);
         const base = { 'src/big.ts': { r: { count: 5 } } };
         const current = { 'src/big.ts': { r: { count: 2 } }, 'src/big/part.ts': { r: { count: 4 } } };
-        // 新文件里只有 3 条落在挪过来的行上：多登记的那 1 条是新写的，照样算增长
+        // 新檔案裡只有 3 條落在挪過來的行上：多登記的那 1 條是新寫的，照樣算增長
         const result = suppressionGrowthWithTransfers(current, base, new Map(), newFiles, new Map([['src/big/part.ts\u0000r', 3]]));
         expect(result.transferred).toEqual([{ file: 'src/big/part.ts', rule: 'r', count: 3 }]);
         expect(result.growth).toEqual([{ file: 'src/big/part.ts', rule: 'r', before: 3, after: 4 }]);

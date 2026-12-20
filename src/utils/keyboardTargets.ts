@@ -1,32 +1,32 @@
 import { isPrimaryModifierPressed, isSecondaryModifierPressed } from './platform';
 
 // src/utils/keyboardTargets.ts
-// 全局快捷键的两个通用守卫：正在打字吗、有没有窗口接管了键盘。
+// 全域性快捷鍵的兩個通用守衛：正在打字嗎、有沒有視窗接管了鍵盤。
 //
-// 两者此前各有三份副本（usePlaybackInteractionBridge 内联一份 + 局部闭包一份、
-// usePlayerPanelTabShortcut 一份、useCommandPalette 导出一份），彼此还不完全一致 ——
-// bridge 那份内联判断漏了 <select>。集中到 utils 还有一个层次上的理由：
-// isTextEntryTarget 原先导出自 useCommandPalette，而那个模块会拉进整个 commandRegistry，
-// hooks 层去 import 它等于反向依赖组件层。
+// 兩者此前各有三份副本（usePlaybackInteractionBridge 內聯一份 + 區域性閉包一份、
+// usePlayerPanelTabShortcut 一份、useCommandPalette 匯出一份），彼此還不完全一致 ——
+// bridge 那份內聯判斷漏了 <select>。集中到 utils 還有一個層次上的理由：
+// isTextEntryTarget 原先匯出自 useCommandPalette，而那個模組會拉進整個 commandRegistry，
+// hooks 層去 import 它等於反向依賴元件層。
 
 /**
- * 事件目标是不是设置里正在录键的按键框（settings/kit/KeyCapture）。录键时每一个键都是它的，
- * 带修饰键的快捷键也要让路。
+ * 事件目標是不是設定里正在錄鍵的按鍵框（settings/kit/KeyCapture）。錄鍵時每一個鍵都是它的，
+ * 帶修飾鍵的快捷鍵也要讓路。
  *
- * 按键框自己的监听挂在 window 的捕获阶段，但比应用启动时就挂上的那些晚，拦不住它们；
- * 所以它在按钮上挂 data-folia-key-capture，先运行的监听来问这里。
+ * 按鍵框自己的監聽掛在 window 的捕獲階段，但比應用啟動時就掛上的那些晚，攔不住它們；
+ * 所以它在按鈕上掛 data-folia-key-capture，先執行的監聽來問這裡。
  */
 export const isKeyCaptureTarget = (target: EventTarget | null) => (
     target instanceof Element && target.matches('[data-folia-key-capture="true"]')
 );
 
 /**
- * 事件目标是不是正在接收文本输入。是的话，所有裸字母快捷键都必须让路。
+ * 事件目標是不是正在接收文本輸入。是的話，所有裸字母快捷鍵都必須讓路。
  *
- * 三种不是文本框的也算：展开着的下拉（components/shared/CustomSelect，焦点在它的按钮上，
- * 键入的字母是在找选项）、正在录键的按键框、打开着的菜单里的条目（settings/kit/Menu，
- * role="menu"：空格和回车是选这一条，方向键是换一条）。下拉和菜单在冒泡阶段拦键，拦不住
- * window 上捕获阶段的监听（思索的按住 G），菜单也不拦空格和回车，所以写在这里。
+ * 三種不是文本框的也算：展開著的下拉（components/shared/CustomSelect，焦點在它的按鈕上，
+ * 鍵入的字母是在找選項）、正在錄鍵的按鍵框、開啟著的選單裡的條目（settings/kit/Menu，
+ * role="menu"：空格和回車是選這一條，方向鍵是換一條）。下拉和選單在冒泡階段攔鍵，攔不住
+ * window 上捕獲階段的監聽（思索的按住 G），選單也不攔空格和回車，所以寫在這裡。
  */
 export const isTextEntryTarget = (target: EventTarget | null) => {
     if (!(target instanceof HTMLElement)) {
@@ -46,10 +46,10 @@ export const isTextEntryTarget = (target: EventTarget | null) => {
 const SLIDER_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End']);
 
 /**
- * 这一下按键是不是落在应用自己画的滑杆（role="slider"，比如面板的音量）上、并且是滑杆自己要用的键。
- * 是的话，方向键的全局快捷键（播放页的快退快进、上一首下一首）要让路，否则一下按键做两件事。
+ * 這一下按鍵是不是落在應用自己畫的滑桿（role="slider"，比如面板的音量）上、並且是滑桿自己要用的鍵。
+ * 是的話，方向鍵的全域性快捷鍵（播放頁的快退快進、上一首下一首）要讓路，否則一下按鍵做兩件事。
  *
- * 滑杆不算文本输入：焦点在它上面时空格和字母快捷键照常可用，所以不并进 isTextEntryTarget。
+ * 滑桿不算文本輸入：焦點在它上面時空格和字母快捷鍵照常可用，所以不併進 isTextEntryTarget。
  */
 export const isSliderKey = (event: Pick<KeyboardEvent, 'target' | 'key'>) => (
     event.target instanceof Element
@@ -58,22 +58,22 @@ export const isSliderKey = (event: Pick<KeyboardEvent, 'target' | 'key'>) => (
 );
 
 /**
- * 当前有没有模态窗口声明自己接管了键盘。
+ * 當前有沒有模態視窗宣告自己接管了鍵盤。
  *
- * 用 DOM 属性而不是共享 state，是这个仓库既有的约定：每个模态自己挂
- * data-folia-keyboard-window="true"，全局热键查一次属性即可让路，不需要谁去订阅谁。
+ * 用 DOM 屬性而不是共享 state，是這個儲存庫既有的約定：每個模態自己掛
+ * data-folia-keyboard-window="true"，全域性熱鍵查一次屬性即可讓路，不需要誰去訂閱誰。
  */
 export const hasBlockingWindow = () => Boolean(
     document.querySelector('[data-folia-keyboard-window="true"]')
 );
 
 /**
- * 把一次按键归一化成一个 "逻辑键码"（等价于 DOM 的 keyboard event code token）。
+ * 把一次按鍵歸一化成一個 "邏輯鍵碼"（等價於 DOM 的 keyboard event code token）。
  *
- * 正常情况下直接返回 event.code —— 它与键盘布局无关，是全局快捷键判定的权威来源。
- * 但软件注入的按键（比如只带 wVk、不带扫描码的 SendInput）在 Chromium 里会拿到空的
- * event.code，只剩 event.key 有值。这时用 event.key 反推出等价的 code token，
- * 让所有统一走 event.code 的快捷键照样命中。加了这段兜底，物理键盘的行为零变化。
+ * 正常情況下直接返回 event.code —— 它與鍵盤佈局無關，是全域性快捷鍵判定的權威來源。
+ * 但軟體注入的按鍵（比如只帶 wVk、不帶掃描碼的 SendInput）在 Chromium 裡會拿到空的
+ * event.code，只剩 event.key 有值。這時用 event.key 反推出等價的 code token，
+ * 讓所有統一走 event.code 的快捷鍵照樣命中。加了這段兜底，物理鍵盤的行為零變化。
  */
 export const effectiveKeyCode = (event: KeyboardEvent): string => {
     if (event.code) {
@@ -96,16 +96,16 @@ export const effectiveKeyCode = (event: KeyboardEvent): string => {
                 return '';
         }
     }
-    // 命名键（Escape / ArrowLeft / Tab / Enter 等）的 key 与 code token 同名，直接用。
+    // 命名鍵（Escape / ArrowLeft / Tab / Enter 等）的 key 與 code token 同名，直接用。
     return key;
 };
 
 /**
- * 这一下是不是打开命令面板的 Ctrl+K（macOS 上是 Cmd+K）。
+ * 這一下是不是開啟命令面板的 Ctrl+K（macOS 上是 Cmd+K）。
  *
- * 命令面板自己的监听器与「接管了键盘、但要给命令面板放行」的界面（模组的首页页面）共用这一个判定，
- * 两边不会对同一次按键得出不同结论。软件注入的按键可能没有 event.code，所以同时认 event.key。
- * 放在 utils 而不是 useCommandPalette：后者会拉进整个 commandRegistry（见文件头）。
+ * 命令面板自己的監聽器與「接管了鍵盤、但要給命令面板放行」的介面（模組的首頁頁面）共用這一個判定，
+ * 兩邊不會對同一次按鍵得出不同結論。軟體注入的按鍵可能沒有 event.code，所以同時認 event.key。
+ * 放在 utils 而不是 useCommandPalette：後者會拉進整個 commandRegistry（見檔案頭）。
  */
 export const isCommandPaletteShortcut = (event: KeyboardEvent): boolean => (
     (effectiveKeyCode(event) === 'KeyK' || event.key.toLowerCase() === 'k')
@@ -116,10 +116,10 @@ export const isCommandPaletteShortcut = (event: KeyboardEvent): boolean => (
 );
 
 /**
- * 当前有没有打开的对话框（components/shared/Sheet.tsx）。
+ * 當前有沒有開啟的對話方塊（components/shared/Sheet.tsx）。
  *
- * 比 hasBlockingWindow 窄。对话框画在所有窗口和命令面板之上，所以它开着时，连命令面板的
- * 打开键和空格的播放/暂停也要让路；别的窗口（歌词时间线、网格上的筛选框）开着时，这两样照常可用。
+ * 比 hasBlockingWindow 窄。對話方塊畫在所有視窗和命令面板之上，所以它開著時，連命令面板的
+ * 開啟鍵和空格的播放/暫停也要讓路；別的視窗（歌詞時間線、網格上的篩選框）開著時，這兩樣照常可用。
  */
 export const hasOpenSheet = () => Boolean(
     document.querySelector('[data-folia-sheet="true"]')

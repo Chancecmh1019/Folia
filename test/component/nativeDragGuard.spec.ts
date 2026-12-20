@@ -2,9 +2,9 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 // test/component/nativeDragGuard.spec.ts
-// #394：页面上有选区时，进度条和设置滑块不能被浏览器的原生 drag 抢走手势。
-// 这是只有真实浏览器里才会发生的事（选区拖拽、pointercancel），所以走组件探针，
-// 见 dev/probes/nativeDragGuard.probe.tsx。
+// #394：頁面上有選區時，進度條和設定滑塊不能被瀏覽器的原生 drag 搶走手勢。
+// 這是只有真實瀏覽器裡才會發生的事（選區拖拽、pointercancel），所以走元件探針，
+// 見 dev/probes/nativeDragGuard.probe.tsx。
 
 const ROOT = '[data-probe-guard]';
 const PROGRESS = '[data-probe="progress"] input[type="range"]';
@@ -12,12 +12,12 @@ const VOLUME = '[data-probe="volume"]';
 
 const readAttr = (page: Page, name: string) => page.locator(ROOT).getAttribute(name);
 
-/** 在整个页面（含滑块自己）上建立选区，等价于用户 Ctrl+A */
+/** 在整個頁面（含滑塊自己）上建立選區，等價於使用者 Ctrl+A */
 const selectEverything = (page: Page) => page.evaluate(() => {
     window.getSelection()?.selectAllChildren(document.querySelector('[data-probe-guard]')!);
 });
 
-/** 只选中封面图和标题文字，选区不包含滑块 */
+/** 只選中封面圖和標題文字，選區不包含滑塊 */
 const selectCoverAndText = (page: Page) => page.evaluate(() => {
     const range = document.createRange();
     range.setStartBefore(document.querySelector('[data-probe="cover"]')!);
@@ -27,7 +27,7 @@ const selectCoverAndText = (page: Page) => page.evaluate(() => {
     selection.addRange(range);
 });
 
-/** 从滑块 fromRatio 处按下，水平拖到 toRatio 处再松开 */
+/** 從滑塊 fromRatio 處按下，水平拖到 toRatio 處再鬆開 */
 async function dragSlider(page: Page, selector: string, fromRatio: number, toRatio: number): Promise<void> {
     const box = (await page.locator(selector).boundingBox())!;
     const y = box.y + box.height / 2;
@@ -52,7 +52,7 @@ test.describe('开启保护（产品默认）', () => {
         await selectEverything(page);
         await dragSlider(page, PROGRESS, 0.2, 0.8);
 
-        // 240s * 0.8 = 192s，容许落点取整误差
+        // 240s * 0.8 = 192s，容許落點取整誤差
         expect(await lastSeek(page)).toBeGreaterThan(180);
     });
 
@@ -81,7 +81,7 @@ test.describe('开启保护（产品默认）', () => {
         }
         const starts = (await readAttr(page, 'data-probe-dragstarts')) ?? '';
         const prevented = ((await readAttr(page, 'data-probe-dragprevented')) ?? '').split(',').filter(Boolean);
-        // 浏览器仍会派发 dragstart（先断言确实发生过，免得下面的断言空转），但每一次都必须被阻止
+        // 瀏覽器仍會派發 dragstart（先斷言確實發生過，免得下面的斷言空轉），但每一次都必須被阻止
         expect(starts.split(',').filter(Boolean).length).toBeGreaterThan(0);
         expect(prevented.every(value => value === 'true')).toBe(true);
     });
@@ -92,7 +92,7 @@ test.describe('开启保护（产品默认）', () => {
         const selected = await field.evaluate((el: HTMLInputElement) => el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0));
         expect(selected.length).toBeGreaterThan(0);
 
-        // 拖选：从文本框开头拖到中间，应得到一段选区
+        // 拖選：從文本框開頭拖到中間，應得到一段選區
         const box = (await field.boundingBox())!;
         await page.mouse.move(box.x + 6, box.y + box.height / 2);
         await page.mouse.down();
@@ -199,7 +199,7 @@ test.describe('关闭保护（复现 #394 的对照组）', () => {
         await selectEverything(page);
         await dragSlider(page, PROGRESS, 0.2, 0.8);
 
-        // 对照组只用来证明问题真实存在：seek 到不了拖动终点，且发生了原生 dragstart
+        // 對照組只用來證明問題真實存在：seek 到不了拖動終點，且發生了原生 dragstart
         const starts = (await readAttr(page, 'data-probe-dragstarts')) ?? '';
         expect(starts.length).toBeGreaterThan(0);
         expect(await lastSeek(page)).not.toBeGreaterThan(180);

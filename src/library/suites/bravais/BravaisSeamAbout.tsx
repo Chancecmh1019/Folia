@@ -3,19 +3,19 @@ import BravaisSeamBlurb from './BravaisSeamBlurb';
 import './bravaisAbout.css';
 
 // src/library/suites/bravais/BravaisSeamAbout.tsx
-// 完整信息条里「关于」这一节（设计稿 §10.2「描述」、§10.4）：像书勒口上的作者简介，没有小节标题，层次靠内容本身——
-// 可选的署名（歌手页：头像 + 名字 + 别名）一组，一段舒展的正文（BravaisSeamBlurb：4 行截断，点开 / 收起），
-// 最后一行不抢眼的附注（歌手页：「N 首歌 · M 张专辑」）。歌手页与集合页共用这一套，只是署名与附注不同。
-// 没有正文也没有署名时由调用方不渲染这一节（不占位）。
+// 完整資訊條裡「關於」這一節（設計稿 §10.2「描述」、§10.4）：像書勒口上的作者簡介，沒有小節標題，層次靠內容本身——
+// 可選的署名（歌手頁：頭像 + 名字 + 別名）一組，一段舒展的正文（BravaisSeamBlurb：4 行截斷，點開 / 收起），
+// 最後一行不搶眼的附註（歌手頁：「N 首歌 · M 張專輯」）。歌手頁與集合頁共用這一套，只是署名與附註不同。
+// 沒有正文也沒有署名時由呼叫方不渲染這一節（不佔位）。
 
 export type BravaisSeamAboutProps = {
-    /** 署名一行（歌手页的头像与名字）；集合页没有。 */
+    /** 署名一行（歌手頁的頭像與名字）；集合頁沒有。 */
     byline?: ReactNode;
-    /** 正文；没有就只剩署名与附注。 */
+    /** 正文；沒有就只剩署名與附註。 */
     text?: string;
-    /** 正文那一块挂的 data-* 属性（用例按它找），值是 expanded / collapsed。 */
+    /** 正文那一塊掛的 data-* 屬性（用例按它找），值是 expanded / collapsed。 */
     textAttribute: `data-${string}`;
-    /** 正文下面的附注（统计），一行。 */
+    /** 正文下面的附註（統計），一行。 */
     note?: string;
     noteAttribute?: `data-${string}`;
 } & { [attribute: `data-${string}`]: string | boolean | undefined };

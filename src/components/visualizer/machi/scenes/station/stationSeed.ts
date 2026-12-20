@@ -1,21 +1,21 @@
 import { createVisualizerRng } from '../../../visualizerSeedHash';
 
 // src/components/visualizer/machi/scenes/station/stationSeed.ts
-// 加油站停车场按歌变的东西（只依赖 seed，不碰 three）：三个车位停什么（至少一辆出租车）、车身颜色、出租车公司的配色、
-// 加油机旁和空地上有没有车、哪辆车打双闪、风向、水洼。
+// 加油站停車場按歌變的東西（只依賴 seed，不碰 three）：三個車位停什麼（至少一輛計程車）、車身顏色、計程車公司的配色、
+// 加油機旁和空地上有沒有車、哪輛車打雙閃、風向、水窪。
 
 export type StationStall = 'taxi' | 'sedan' | 'empty';
 
 export interface StationVariation {
     stalls: StationStall[];
-    /** 轿车、加油机旁的车、轻卡的颜色序号（在场景的车色表里取）。 */
+    /** 轎車、加油機旁的車、輕卡的顏色序號（在場景的車色表裡取）。 */
     carColors: number[];
     pumpColor: number;
     keiColor: number;
     taxiLivery: number;
     pumpCar: boolean;
     keiTruck: boolean;
-    /** 打双闪的车位（-1 是没有）。 */
+    /** 打雙閃的車位（-1 是沒有）。 */
     hazardStall: number;
     windYaw: number;
     windSlant: number;

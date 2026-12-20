@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // test/manual/wallpaper-watchdog-sim.ts
-// Standalone simulation of watchdog trigger point 2 ("wtl 崩溃后自动回退普通窗口"), runnable
+// Standalone simulation of watchdog trigger point 2 ("wtl 當機後自動回退普通視窗"), runnable
 // without Electron or a Wayland compositor:
 //
 //   1. A fake "windowtolayer" (a long-lived `sleep`) is spawned; its pid is handed to the wrapped

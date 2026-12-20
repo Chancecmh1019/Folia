@@ -1,7 +1,7 @@
 import type { FoliaPlaylist, FoliaPlaylistSummary } from '@/types/foliaPlaylist';
 
 // test/unit/helpers/foliaPlaylistSummary.ts
-// 单测里手写的一张完整歌单 → 界面常驻的那种摘要（存储里是写的时候算好的，见 foliaPlaylistStorage.ts）。
+// 單測裡手寫的一張完整歌單 → 介面常駐的那種摘要（儲存裡是寫的時候算好的，見 foliaPlaylistStorage.ts）。
 
 export const summaryOfFoliaPlaylist = (playlist: FoliaPlaylist): FoliaPlaylistSummary => {
     const { entries, ...info } = playlist;

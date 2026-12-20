@@ -2,8 +2,8 @@ import type { NebbiaChar } from './nebbiaChars';
 import { emitBlock, FLOW_GAP, hasTurned, measureBlock, STACK_GAP, type Block, type Measured, type PlacedItem } from './nebbiaBlocks';
 
 // src/components/visualizer/nebbia/nebbiaCompositions.ts
-// 雾笺照商籁的几种构图摆一句的几块：横条、两三行错落、十字、竖柱、刊头、徽章、竖排几列、环绕。
-// 阅读顺序始终和演唱顺序一致。每个构图返回各字的位置（基准字号 1）和转了 90° 的拉丁块数（用来少用它），放不下返回 null。
+// 霧箋照商籟的幾種構圖擺一句的幾塊：橫條、兩三行錯落、十字、豎柱、刊頭、徽章、豎排幾列、環繞。
+// 閱讀順序始終和演唱順序一致。每個構圖返回各字的位置（基準字號 1）和轉了 90° 的拉丁塊數（用來少用它），放不下返回 null。
 
 export interface CompositionContext { blocks: Block[]; h: number; chars: NebbiaChar[] }
 export interface CompositionResult { items: PlacedItem[]; vRot: number }
@@ -11,7 +11,7 @@ type Composition = (ctx: CompositionContext) => CompositionResult | null;
 
 const M = (ctx: CompositionContext, i: number, dir: 'h' | 'v') => measureBlock(ctx.blocks[i], ctx.chars, dir);
 
-/** 几行块：行内底边对齐，行与行按真实行高叠起来，shifts 是每行横向错开（× 最宽行宽）。 */
+/** 幾行塊：行內底邊對齊，行與行按真實行高疊起來，shifts 是每行橫向錯開（× 最寬行寬）。 */
 const flowRows = (ctx: CompositionContext, rows: number[][], shifts: number[]): CompositionResult => {
     const out: PlacedItem[] = [];
     const rowMs = rows.map(r => r.map(i => M(ctx, i, 'h')));
@@ -28,9 +28,9 @@ const flowRows = (ctx: CompositionContext, rows: number[][], shifts: number[]): 
 };
 
 export const COMPOSITIONS: Record<string, Composition> = {
-    // 横条：一行
+    // 橫條：一行
     ribbon: ctx => flowRows(ctx, [ctx.blocks.map((_, i) => i)], [0]),
-    // 两行错落：在块边界处按宽度对半分，上行往左、下行往右错开
+    // 兩行錯落：在塊邊界處按寬度對半分，上行往左、下行往右錯開
     lines2(ctx) {
         const n = ctx.blocks.length;
         if (n < 2) return null;
@@ -39,7 +39,7 @@ export const COMPOSITIONS: Record<string, Composition> = {
         ms.forEach((m, i) => { acc += m.w; if (i < n - 1 && Math.abs(acc - total / 2) < best) { best = Math.abs(acc - total / 2); cut = i + 1; } });
         return flowRows(ctx, [[...Array(cut).keys()], [...Array(n - cut).keys()].map(i => i + cut)], [-0.12, 0.12]);
     },
-    // 三行错落（长句）
+    // 三行錯落（長句）
     lines3(ctx) {
         const n = ctx.blocks.length;
         if (n < 3) return null;
@@ -53,12 +53,12 @@ export const COMPOSITIONS: Record<string, Composition> = {
         });
         return rows.length === 3 ? flowRows(ctx, rows, [-0.14, 0.1, -0.04]) : null;
     },
-    // 十字：上竖列 → 左横排 → 主词 → 右横排 → 下竖列，扫视顺序 = 演唱顺序
+    // 十字：上豎列 → 左橫排 → 主詞 → 右橫排 → 下豎列，掃視順序 = 演唱順序
     cross(ctx) {
         const { blocks, h } = ctx, n = blocks.length;
         if (n < 3 || n > 7) return null;
         const top = Math.floor(h / 2), right = Math.ceil((n - 1 - h) / 2);
-        if (top === 0 && h + right + 1 >= n) return null; // 没有竖着的部分就和横条一样了
+        if (top === 0 && h + right + 1 >= n) return null; // 沒有豎著的部分就和橫條一樣了
         const out: PlacedItem[] = [], hm = M(ctx, h, 'h');
         emitBlock(hm, 0, 0, out);
         let vRot = 0;
@@ -72,7 +72,7 @@ export const COMPOSITIONS: Record<string, Composition> = {
         for (let i = h + right + 1; i < n; i += 1) { const m = M(ctx, i, 'v'); vRot += hasTurned(m); emitBlock(m, 0, y + m.h / 2, out); y += m.h + STACK_GAP; }
         return { items: out, vRot };
     },
-    // 竖柱：主词竖着当柱子；前面的词竖排在柱子左边、后面的在右边（列从左往右读），上端对齐
+    // 豎柱：主詞豎著當柱子；前面的詞豎排在柱子左邊、後面的在右邊（列從左往右讀），上端對齊
     pillar(ctx) {
         const { blocks, h } = ctx, n = blocks.length;
         if (n < 2 || n > 6) return null;
@@ -81,7 +81,7 @@ export const COMPOSITIONS: Record<string, Composition> = {
         emitBlock(hm, 0, 0, out);
         const top = -hm.h / 2 + 0.15;
         const side = (from: number, to: number, dirX: number) => {
-            // 先按柱子高度分好列，再从柱子往外摆；左边的列倒过来摆，最早的一列在最外（最左）
+            // 先按柱子高度分好列，再從柱子往外擺；左邊的列倒過來擺，最早的一列在最外（最左）
             const cols: Measured[][] = [[]];
             let y = top;
             for (let i = from; i !== to; i += 1) {
@@ -102,7 +102,7 @@ export const COMPOSITIONS: Record<string, Composition> = {
         side(h + 1, n, 1);
         return { items: out, vRot };
     },
-    // 刊头：前面的词一行在主词上方当眉题，后面的词两两分到主词下方左右两栏
+    // 刊頭：前面的詞一行在主詞上方當眉題，後面的詞兩兩分到主詞下方左右兩欄
     header(ctx) {
         const { blocks, h } = ctx, n = blocks.length;
         if (n < 3 || n - 1 - h < 2) return null;
@@ -126,7 +126,7 @@ export const COMPOSITIONS: Record<string, Composition> = {
         }
         return { items: out, vRot: 0 };
     },
-    // 徽章：主词竖柱贴左边，其余词在柱子右边一行行排，过了柱子底再回到全宽
+    // 徽章：主詞豎柱貼左邊，其餘詞在柱子右邊一行行排，過了柱子底再回到全寬
     badge(ctx) {
         const { blocks, h } = ctx, n = blocks.length;
         if (n < 3 || n > 7 || h !== 0) return null;
@@ -144,7 +144,7 @@ export const COMPOSITIONS: Record<string, Composition> = {
         });
         return { items: out, vRot: hasTurned(hm) };
     },
-    // 竖排几列（只给中日文）：每块一列，从左往右读
+    // 豎排幾列（只給中日文）：每塊一列，從左往右讀
     columns(ctx) {
         const { blocks } = ctx, n = blocks.length;
         if (n < 2 || n > 5 || blocks.some(b => b.words.some(w => !w.cjk))) return null;
@@ -153,7 +153,7 @@ export const COMPOSITIONS: Record<string, Composition> = {
         blocks.forEach((_, i) => { const m = M(ctx, i, 'v'); emitBlock(m, x + m.w / 2, m.h / 2 + (i % 2) * 0.5, out); x += m.w + STACK_GAP; });
         return { items: out, vRot: 0 };
     },
-    // 环绕：主词在中间，其余词顺时针绕一圈，左右两侧竖排、上下横排，每块都离开已放下的块
+    // 環繞：主詞在中間，其餘詞順時針繞一圈，左右兩側豎排、上下橫排，每塊都離開已放下的塊
     orbit(ctx) {
         const { blocks, h } = ctx, n = blocks.length;
         if (n < 4 || n > 7) return null;
@@ -184,6 +184,6 @@ export const COMPOSITIONS: Record<string, Composition> = {
     },
 };
 
-/** 构图的额外偏好分（越小越常用）：十字、竖柱、刊头是商籁的招牌，多用；横条、两行最稳；环绕、徽章偶尔。 */
+/** 構圖的額外偏好分（越小越常用）：十字、豎柱、刊頭是商籟的招牌，多用；橫條、兩行最穩；環繞、徽章偶爾。 */
 export const COMPOSITION_BIAS: Record<string, number> = { ribbon: 12, lines2: 10, lines3: 14, cross: 0, pillar: 1, header: 1, badge: 4, columns: 2, orbit: 4 };
 export const SIMPLE_COMPOSITIONS = new Set(['ribbon', 'lines2', 'lines3']);

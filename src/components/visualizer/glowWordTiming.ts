@@ -2,8 +2,8 @@ import type { Line, Word as WordType } from '../../types';
 import { getLineRenderEndTime, getLineRenderHints } from '../../utils/lyrics/renderHints';
 
 // src/components/visualizer/glowWordTiming.ts
-// classic / partita 共用的逐词时序：把歌词管线给的 renderHints 整理成逐帧好用的 profile，
-// 再算出每个词的 active 结束时刻、显示时长，以及整行容器的入场 / 离场动画。
+// classic / partita 共用的逐詞時序：把歌詞管線給的 renderHints 整理成逐幀好用的 profile，
+// 再算出每個詞的 active 結束時刻、顯示時長，以及整行容器的入場 / 離場動畫。
 
 export interface GlowWordRenderProfile {
     renderHints: NonNullable<Line['renderHints']> | null;

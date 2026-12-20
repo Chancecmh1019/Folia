@@ -15,17 +15,17 @@ import { createHanabiText } from './text/lyricText';
 import type { BurstEvent, HanabiTextures, HanabiTuning, LaunchEvent, PixiModule, TextSpec } from './types';
 
 // src/components/visualizer/hanabi/credits.ts
-// 花火的片尾卡：最后一句唱完，一发升空尾迹从底边升起，在曲名上方开一朵大金冠，两侧跟着千輪；
-// 曲名作为一行「歌词」逐字弹出、带色带（与歌词同一个文字引擎），艺人在下、专辑在上慢慢显出。
-// PV 拼贴（tuning.collage > 0）：上方一条蕾丝花边、下方一条电影胶片、曲名四角的贴纸、金冠开花时蹦出的主题图标、往上飘的贴纸气球。
-// 全部只由片尾开始后的时间决定。
+// 花火的片尾卡：最後一句唱完，一發升空尾跡從底邊升起，在曲名上方開一朵大金冠，兩側跟著千輪；
+// 曲名作為一行「歌詞」逐字彈出、帶色帶（與歌詞同一個文字引擎），藝人在下、專輯在上慢慢顯出。
+// PV 拼貼（tuning.collage > 0）：上方一條蕾絲花邊、下方一條電影膠片、曲名四角的貼紙、金冠開花時蹦出的主題圖示、往上飄的貼紙氣球。
+// 全部只由片尾開始後的時間決定。
 
 const smooth = (value: number) => {
     const t = Math.min(1, Math.max(0, value));
     return t * t * (3 - 2 * t);
 };
 
-/** 大烟花开花 / 曲名第一个字被唱到的时刻（片尾卡内的时间）。 */
+/** 大煙花開花 / 曲名第一個字被唱到的時刻（片尾卡內的時間）。 */
 const BLOOM_AT = 1.1;
 const TITLE_START = 1.45;
 const TITLE_STEP = 0.12;
@@ -35,7 +35,7 @@ const clean = (value: string | null | undefined) => value?.trim() ?? '';
 
 export const hasHanabiCredits = (metadata: SongMetadata) => Boolean(clean(metadata.title) || clean(metadata.artist) || clean(metadata.album));
 
-/** 歌词 1.2 秒内淡出；片尾卡 0.3 秒起 0.8 秒淡入。 */
+/** 歌詞 1.2 秒內淡出；片尾卡 0.3 秒起 0.8 秒淡入。 */
 export const resolveHanabiCreditsFrame = (time: number, finalEndTime: number): CreditsFrame => {
     const elapsed = time - finalEndTime;
     if (elapsed <= 0) return { active: false, lyricAlpha: 1, lyricBlur: 0, posterAlpha: 0, posterOffsetY: 0, posterScale: 1 };
@@ -50,7 +50,7 @@ export const resolveHanabiCreditsFrame = (time: number, finalEndTime: number): C
     };
 };
 
-/** 曲名做成一行「歌词」：每个字依次被唱到。 */
+/** 曲名做成一行「歌詞」：每個字依次被唱到。 */
 const titleLine = (title: string): Line => {
     const chars = Array.from(title);
     const step = Math.min(TITLE_STEP, TITLE_SPAN / Math.max(chars.length, 1));
@@ -91,7 +91,7 @@ export const createHanabiCredits = (pixi: PixiModule, options: {
     tuning: HanabiTuning;
     textures: HanabiTextures;
     fontScale?: number;
-    /** 主题的 lucide 图标名（已加载）；金冠开花时蹦出第一个，不给用花。 */
+    /** 主題的 lucide 圖示名（已載入）；金冠開花時蹦出第一個，不給用花。 */
     icons?: readonly string[];
 }): HanabiCredits => {
     const { width, height, theme, tuning } = options;
@@ -104,7 +104,7 @@ export const createHanabiCredits = (pixi: PixiModule, options: {
     const sky = new pixi.Container();
     view.addChild(sky);
 
-    // 烟花：尾迹 0.65 秒从底边升起，1.1 秒在曲名上方开金冠，随后两侧千輪、最后一朵双层。
+    // 煙花：尾跡 0.65 秒從底邊升起，1.1 秒在曲名上方開金冠，隨後兩側千輪、最後一朵雙層。
     const fireworks = createFireworks(pixi, options.textures, {
         width, height, palette, amount: Math.max(0, tuning.sparkAmount), maxParticles: 1400,
     });
@@ -144,7 +144,7 @@ export const createHanabiCredits = (pixi: PixiModule, options: {
             palette,
             seed: 'hanabi:credits:title',
             enterAt: BLOOM_AT - 0.1,
-            // 片尾卡一直停在最后一帧，字不退场。
+            // 片尾卡一直停在最後一幀，字不退場。
             exitAt: 1e6,
             exitDuration: 1,
             motion: Math.max(0, tuning.textMotion),
@@ -181,7 +181,7 @@ export const createHanabiCredits = (pixi: PixiModule, options: {
         return { label, delay: item.delay, y: item.y * height };
     });
 
-    // 片尾卡的拼贴：坐标就是画面坐标，一直停在最后一帧（不退场）。
+    // 片尾卡的拼貼：座標就是畫面座標，一直停在最後一幀（不退場）。
     const collageCache = tuning.collage > 0 && !tuning.textOnly
         ? createCollageTextureCache(pixi, options.resolution, font)
         : null;
@@ -226,10 +226,10 @@ export const createHanabiCredits = (pixi: PixiModule, options: {
 
     const update = (elapsed: number) => {
         const time = Math.max(0, elapsed);
-        // 烟花层自己按时间窗挑还在燃烧的，不用每帧先筛一遍。
+        // 煙花層自己按時間窗挑還在燃燒的，不用每幀先篩一遍。
         fireworks.update(time, bursts, launches);
         text?.update(time);
-        // 贴纸气球一轮飘完再从头来：片尾卡可能停很久。
+        // 貼紙氣球一輪飄完再從頭來：片尾卡可能停很久。
         collage?.update(time < 8 ? time : 2.4 + ((time - 2.4) % 5.6));
         details.forEach(({ label, delay, y }) => {
             const k = smooth((time - delay) / 0.9);

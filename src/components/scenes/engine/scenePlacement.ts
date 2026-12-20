@@ -1,7 +1,7 @@
 import type { SceneManifest } from '../definition';
 
 // src/components/scenes/engine/scenePlacement.ts
-// 按清单决定借来的歌词样式和背景放在哪，以及显示时场景接不接用户选的那一个（选择器不看场景，存着的值不改）。
+// 按清單決定借來的歌詞樣式和背景放在哪，以及顯示時場景接不接使用者選的那一個（選擇器不看場景，存著的值不改）。
 
 export interface SceneLayerPlan {
     /** One box per surface that borrows something: the user's lyric style, the user's background, or both. */

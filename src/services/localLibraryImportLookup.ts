@@ -15,16 +15,16 @@ import {
 import { appDatabase } from './appDatabase';
 
 // src/services/localLibraryImportLookup.ts
-// 按索引预取一批导入歌曲定归属要用的库内数据（utils/localLibraryImportAssignment 的 ImportAssignmentLookup），
-// 读的量跟这一批的名字和文件夹有关，跟曲库总量无关。
+// 按索引預取一批匯入歌曲定歸屬要用的庫內資料（utils/localLibraryImportAssignment 的 ImportAssignmentLookup），
+// 讀的量跟這一批的名字和資料夾有關，跟曲庫總量無關。
 //
-// 必须在调用方的 Dexie 读写事务里调用（local_music、local_library_entities、local_library_assignments），
-// 这样读到的是同一个事务里的批前状态。这里只直接 await Dexie 自己的请求：写这段时在 fake-indexeddb 下实测过，
-// 事务里 await 不发请求的自定义 async 函数（命中缓存直接返回的、空的 id 列表）之后再读写，报 PrematureCommitError。
+// 必須在呼叫方的 Dexie 讀寫事務裡呼叫（local_music、local_library_entities、local_library_assignments），
+// 這樣讀到的是同一個事務裡的批前狀態。這裡只直接 await Dexie 自己的請求：寫這段時在 fake-indexeddb 下實測過，
+// 事務裡 await 不發請求的自定義 async 函式（命中快取直接返回的、空的 id 列表）之後再讀寫，報 PrematureCommitError。
 
 const byPrimaryKey = (left: string, right: string) => (left < right ? -1 : left > right ? 1 : 0);
 
-/** 预取一批歌的 ImportAssignmentLookup；preserveNonImportAssignments 与随后计算归属时传的一致。 */
+/** 預取一批歌的 ImportAssignmentLookup；preserveNonImportAssignments 與隨後計算歸屬時傳的一致。 */
 export const prefetchImportAssignmentLookup = async (
     songs: LocalSong[],
     preserveNonImportAssignments: boolean,
@@ -33,7 +33,7 @@ export const prefetchImportAssignmentLookup = async (
     const currentAssignments = new Map((await appDatabase.local_library_assignments.bulkGet(Array.from(batchSongIds)))
         .flatMap(assignment => (assignment ? [[assignment.songId, assignment] as const] : [])));
 
-    // 批内的名字：解析时按 clean 再规范化，歌手重叠按 getImportedArtistNames 的结果规范化，两种都收。
+    // 批內的名字：解析時按 clean 再規範化，歌手重疊按 getImportedArtistNames 的結果規範化，兩種都收。
     const artistNames = new Set<string>();
     const allNames = new Set<string>();
     const addCleaned = (name: string) => {
@@ -68,7 +68,7 @@ export const prefetchImportAssignmentLookup = async (
         }
     }));
 
-    // 同文件夹同名专辑：批前同一个上下文键的歌（批内的歌按它们新的键算），取 songId 顺序最后一条有专辑的归属。
+    // 同資料夾同名專輯：批前同一個上下文鍵的歌（批內的歌按它們新的鍵算），取 songId 順序最後一條有專輯的歸屬。
     const contextMembers = new Map<string, Set<string>>();
     songs.forEach(song => {
         const key = getLocalSongAlbumContextKey(song);
@@ -78,7 +78,7 @@ export const prefetchImportAssignmentLookup = async (
         const songIds = await appDatabase.local_music.where('albumContextKey').equals(key).primaryKeys();
         songIds.forEach(songId => { if (!batchSongIds.has(songId)) members.add(songId); });
     }
-    // 同一首在批内出现多次时按最后一次算（与写进库的那份一致）。
+    // 同一首在批內出現多次時按最後一次算（與寫進庫的那份一致）。
     new Map(songs.map(song => [song.id, song])).forEach(song => {
         const key = getLocalSongAlbumContextKey(song);
         if (key) contextMembers.get(key)?.add(song.id);
@@ -95,7 +95,7 @@ export const prefetchImportAssignmentLookup = async (
         contextAlbumIds.set(key, albumId);
     });
 
-    // 歌手重叠：只有存在没有上下文、也没有现有专辑的歌时才需要。
+    // 歌手重疊：只有存在沒有上下文、也沒有現有專輯的歌時才需要。
     const albumIdsByArtistEntity = new Map<string, Set<string>>();
     const overlapEntityIds = new Set(Array.from(artistAliasEntityIds.values()).flat());
     const needsOverlap = songs.some(song => {
@@ -117,7 +117,7 @@ export const prefetchImportAssignmentLookup = async (
         });
     }
 
-    // 补齐重定向链：从给定的 id 出发，沿 mergedInto 一直取到头。要取的 id 先同步算好，没有就不 await（见文件头）。
+    // 補齊重定向鏈：從給定的 id 出發，沿 mergedInto 一直取到頭。要取的 id 先同步算好，沒有就不 await（見檔案頭）。
     const missingIds = new Set<string>();
     const pendingOf = (ids: Iterable<string>) => Array.from(new Set(ids)).filter(id => !entitiesById.has(id) && !missingIds.has(id));
     const recordChainStep = (requested: string[], rows: Array<LocalLibraryEntity | undefined>) => {
@@ -148,7 +148,7 @@ export const prefetchImportAssignmentLookup = async (
         albumMembers: new Map(),
     };
 
-    // 专辑成员：只为需要按专辑推歌手的歌、它们会落到的现有专辑取。
+    // 專輯成員：只為需要按專輯推歌手的歌、它們會落到的現有專輯取。
     if (songs.some(song => needsAlbumArtistContext(song, lookup, preserveNonImportAssignments))) {
         const albumIds = planAlbumMemberLookups(songs, lookup, preserveNonImportAssignments);
         if (albumIds.length > 0) {

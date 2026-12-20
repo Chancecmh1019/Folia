@@ -3,7 +3,7 @@ import type { Texture } from 'pixi.js';
 import type { CreateHanabiTextures } from '../types';
 
 // src/components/visualizer/hanabi/mg/textures.ts
-// 整个单元共享的粒子纹理：画在 Canvas 2D 上、白色（着色靠 tint），按渲染倍率画，导出不糊。适配器持有，destroy 时释放。
+// 整個單元共享的粒子紋理：畫在 Canvas 2D 上、白色（著色靠 tint），按渲染倍率畫，匯出不糊。介面卡持有，destroy 時釋放。
 
 const canvasOf = (width: number, height: number) => {
     const canvas = document.createElement('canvas');
@@ -14,7 +14,7 @@ const canvasOf = (width: number, height: number) => {
 
 const WHITE = (alpha: number) => `rgba(255,255,255,${alpha})`;
 
-/** 实心小圆：边缘留一像素的软边抗锯齿。 */
+/** 實心小圓：邊緣留一畫素的軟邊抗鋸齒。 */
 const drawDot = (size: number) => {
     const { canvas, context } = canvasOf(size, size);
     const r = size / 2;
@@ -27,7 +27,7 @@ const drawDot = (size: number) => {
     return canvas;
 };
 
-/** 柔边光点：很亮的小芯 + 迅速衰减的光晕（星头、闪光、烟雾都用它）。 */
+/** 柔邊光點：很亮的小芯 + 迅速衰減的光暈（星頭、閃光、煙霧都用它）。 */
 const drawGlow = (size: number) => {
     const { canvas, context } = canvasOf(size, size);
     const r = size / 2;
@@ -43,7 +43,7 @@ const drawGlow = (size: number) => {
     return canvas;
 };
 
-/** 四角星：四条内凹的尖芒（MG 的干净几何）+ 小小的柔光芯。 */
+/** 四角星：四條內凹的尖芒（MG 的乾淨幾何）+ 小小的柔光芯。 */
 const drawStar4 = (size: number) => {
     const { canvas, context } = canvasOf(size, size);
     const c = size / 2;
@@ -66,7 +66,7 @@ const drawStar4 = (size: number) => {
     return canvas;
 };
 
-/** 纵向拖尾：上亮下暗（不到零，接成一串时不起珠子），横向软边。 */
+/** 縱向拖尾：上亮下暗（不到零，接成一串時不起珠子），橫向軟邊。 */
 const drawStreak = (width: number, height: number) => {
     const { canvas, context } = canvasOf(width, height);
     const vertical = context.createLinearGradient(0, 0, 0, height);
@@ -87,7 +87,7 @@ const drawStreak = (width: number, height: number) => {
     return canvas;
 };
 
-/** 细圆环（冲击波、散景的边）。 */
+/** 細圓環（衝擊波、散景的邊）。 */
 const drawRing = (size: number) => {
     const { canvas, context } = canvasOf(size, size);
     const c = size / 2;
@@ -100,7 +100,7 @@ const drawRing = (size: number) => {
     return canvas;
 };
 
-/** 实心方块：彩纸、网点、线条（拉伸成细长条就是一条硬边线）。 */
+/** 實心方塊：彩紙、網點、線條（拉伸成細長條就是一條硬邊線）。 */
 const drawSquare = (size: number) => {
     const { canvas, context } = canvasOf(size, size);
     context.fillStyle = WHITE(1);
@@ -108,7 +108,7 @@ const drawSquare = (size: number) => {
     return canvas;
 };
 
-/** 三角碎片：等边三角形，重心在纹理中心。 */
+/** 三角碎片：等邊三角形，重心在紋理中心。 */
 const drawTriangle = (size: number) => {
     const { canvas, context } = canvasOf(size, size);
     const c = size / 2;
@@ -127,7 +127,7 @@ const drawTriangle = (size: number) => {
     return canvas;
 };
 
-/** 樱花瓣：上宽下尖，顶端一个小缺口。 */
+/** 櫻花瓣：上寬下尖，頂端一個小缺口。 */
 const drawPetal = (width: number, height: number) => {
     const { canvas, context } = canvasOf(width, height);
     const cx = width / 2;

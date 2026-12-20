@@ -3,21 +3,21 @@ import { findHanabiParagraphIndexAtTime, type HanabiProgram } from './hanabiProg
 import { HANABI_TRANSITIONS, resolveHanabiEnterDuration, type HanabiTransitionFrame } from './hanabiTransitions';
 
 // src/components/visualizer/hanabi/hanabiSceneFrames.ts
-// 某一时刻哪些段落场景在画、各自套什么帧（透明度 / 缩放 / 模糊 / 纵向位移）。纯函数，只由 program 与时间决定。
-// 段落首尾相接，所以任何时刻只有「当前段落」一个场景，外加边界之后的进入窗口里正在退出的上一段（同绘光）：
-//   - 出场窗口（transitionOut.startTime..边界）：当前段套 resolveFrame('exit')；
-//   - 进入窗口（边界之后 resolveHanabiEnterDuration 秒）：新段套 resolveFrame('enter')，同时与出场接着往下走的
-//     上一段交叉渐变，边界两侧的画面是连续的，没有硬切，旧画面也不在边界上一下停住。
+// 某一時刻哪些段落場景在畫、各自套什麼幀（透明度 / 縮放 / 模糊 / 縱向位移）。純函式，只由 program 與時間決定。
+// 段落首尾相接，所以任何時刻只有「當前段落」一個場景，外加邊界之後的進入窗口裡正在退出的上一段（同繪光）：
+//   - 出場視窗（transitionOut.startTime..邊界）：當前段套 resolveFrame('exit')；
+//   - 進入視窗（邊界之後 resolveHanabiEnterDuration 秒）：新段套 resolveFrame('enter')，同時與出場接著往下走的
+//     上一段交叉漸變，邊界兩側的畫面是連續的，沒有硬切，舊畫面也不在邊界上一下停住。
 
 export interface HanabiLayerFrame extends HanabiTransitionFrame {
-    /** 段落序号。 */
+    /** 段落序號。 */
     index: number;
 }
 
 export interface HanabiSceneFrames {
-    /** 当前段落（场景缓存以它为中心）。 */
+    /** 當前段落（場景快取以它為中心）。 */
     activeIndex: number;
-    /** 从下往上画的层；通常一个，进入窗口里两个（上一段在下）。 */
+    /** 從下往上畫的層；通常一個，進入窗口裡兩個（上一段在下）。 */
     layers: HanabiLayerFrame[];
 }
 
@@ -28,7 +28,7 @@ const smooth = (value: number) => {
     return t * t * (3 - 2 * t);
 };
 
-/** beyondBoundary：边界之后还在淡出的旧段落，出场进度接着走过 1（上升转场的旧画面接着滑走，不在边界上停住）。 */
+/** beyondBoundary：邊界之後還在淡出的舊段落，出場進度接著走過 1（上升轉場的舊畫面接著滑走，不在邊界上停住）。 */
 const exitFrameOf = (program: HanabiProgram, index: number, time: number, beyondBoundary = false): HanabiTransitionFrame => {
     const out = program.paragraphs[index]?.transitionOut;
     if (!out || time < out.startTime) return IDLE;
@@ -36,7 +36,7 @@ const exitFrameOf = (program: HanabiProgram, index: number, time: number, beyond
     return HANABI_TRANSITIONS[out.kind].resolveFrame('exit', beyondBoundary ? progress : Math.min(progress, 1));
 };
 
-/** transitionsEnabled 为 false（静态模式）时段落之间硬切。没有段落时 layers 为空。 */
+/** transitionsEnabled 為 false（靜態模式）時段落之間硬切。沒有段落時 layers 為空。 */
 export const resolveHanabiSceneFrames = (
     program: HanabiProgram,
     time: number,
@@ -56,7 +56,7 @@ export const resolveHanabiSceneFrames = (
         if (progress >= 0 && progress < 1) {
             const enter = HANABI_TRANSITIONS[previousOut.kind].resolveFrame('enter', progress);
             const weight = smooth(progress);
-            // 上一段的出场接着走（上升按边界上的速度继续滑走、转走），随进入进度淡掉。
+            // 上一段的出場接著走（上升按邊界上的速度繼續滑走、轉走），隨進入進度淡掉。
             const leaving = exitFrameOf(program, activeIndex - 1, time, true);
             if (leaving.alpha * (1 - weight) > 0.002) {
                 layers.push({ index: activeIndex - 1, ...leaving, alpha: leaving.alpha * (1 - weight) });

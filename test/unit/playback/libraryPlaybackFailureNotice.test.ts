@@ -2,8 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/playback/libraryPlaybackFailureNotice.test.ts
-// 本地与 Navidrome 点歌失败各自弹一条错误消息；这里锁定它们同样报告一次
-// （hostExtensionHooks.notifyPlaybackFailed → Folium playback.failed），phase 'play'，没有原因码，不自动跳过。
+// 本地與 Navidrome 點歌失敗各自彈一條錯誤訊息；這裡鎖定它們同樣報告一次
+// （hostExtensionHooks.notifyPlaybackFailed → Folium playback.failed），phase 'play'，沒有原因碼，不自動跳過。
 
 const env = vi.hoisted(() => {
     const entries = new Map<string, string>();
@@ -22,7 +22,7 @@ const env = vi.hoisted(() => {
     return {
         navidromeConfig: null as unknown,
         streamUrlError: null as Error | null,
-        // Navidrome 匹配缓存的查询；用例用它在第一次网络等待之后才让加载失败。
+        // Navidrome 匹配快取的查詢；用例用它在第一次網路等待之後才讓載入失敗。
         matchLookup: null as (() => Promise<unknown>) | null,
     };
 });
@@ -180,8 +180,8 @@ describe('library playback failure reports', () => {
     });
 });
 
-// 等待期间用户换了歌（一次新的播放开始了，currentSong.ts 的 startPlay）：旧请求的失败已不是用户眼前的事，
-// 既不提示也不报告（否则按契约在 willAutoSkip 为 false 时调 next() 的模组会跳过用户的新歌）。
+// 等待期間使用者換了歌（一次新的播放開始了，currentSong.ts 的 startPlay）：舊請求的失敗已不是使用者眼前的事，
+// 既不提示也不報告（否則按契約在 willAutoSkip 為 false 時調 next() 的模組會跳過使用者的新歌）。
 describe('library playback failures of a replaced pick', () => {
     it('neither shows nor reports a local file read a newer play has replaced', async () => {
         const read = deferred<string | null>();

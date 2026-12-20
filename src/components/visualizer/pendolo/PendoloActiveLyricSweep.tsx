@@ -23,9 +23,9 @@ interface PendoloActiveLyricSweepProps {
     isChorus?: boolean;
     accentMix?: number;
     chorusGlowMultiplier?: number;
-    /** 歌词左右镜像：每一行贴右边排。 */
+    /** 歌詞左右映象：每一行貼右邊排。 */
     alignRight?: boolean;
-    /** 轮心视角下句子立起来：每一行居中排，中点对着刻度针。优先于 alignRight。 */
+    /** 輪心視角下句子立起來：每一行居中排，中點對著刻度針。優先於 alignRight。 */
     alignCenter?: boolean;
 }
 

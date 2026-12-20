@@ -29,8 +29,8 @@ import { BRAVAIS_BLOCK_SHAPE } from '@/library/suites/bravais/bravaisWallShape';
 import { resolveSeamRowFit } from '@/library/suites/bravais/useBravaisSeamRowFit';
 
 // test/unit/library/bravais/bravaisRowSeam.test.ts
-// 信息条横向：缝开在块行边界上（锚点是世界 y），墙上下分开。钉住 wall 引擎的 y 轴版本（块行边界、相机最小让位、贴边挤窄、
-// 相机范围、露出矩形、从缝的上下沿翻牌）、bravais 的帧几何与底板、有限拼贴的复用、布局记忆，以及哪几套内容走横向。
+// 資訊條橫向：縫開在塊行邊界上（錨點是世界 y），牆上下分開。釘住 wall 引擎的 y 軸版本（塊行邊界、相機最小讓位、貼邊擠窄、
+// 相機範圍、露出矩形、從縫的上下沿翻牌）、bravais 的幀幾何與底板、有限拼貼的複用、佈局記憶，以及哪幾套內容走橫向。
 
 const metrics = { cellSize: 128, gap: 8 };
 const view = { width: 1200, height: 800, scale: 0.5 };
@@ -208,7 +208,7 @@ describe('home row fit (horizontal home strip)', () => {
     });
 
     it('gives the page tools way one cell at a time after the account name and before the tab names', () => {
-        // 本页一组 0 / 1 / 2 格占的宽。
+        // 本頁一組 0 / 1 / 2 格佔的寬。
         const pageWidths = [0, 57, 101];
         const withPage = (available: number) => resolveSeamRowFit({ available, extras: 0, nav, account, pageWidths });
         expect(withPage(1001)).toMatchObject({ level: 'titled', accountCompact: false, pageRows: 2 });

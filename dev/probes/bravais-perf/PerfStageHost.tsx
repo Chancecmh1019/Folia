@@ -7,24 +7,24 @@ import type { PerfJob } from './perfConfig';
 import { buildCollectionLayers, buildHomeLayers, type PerfHomeTab } from './perfLayers';
 
 
-/** 探针下面挂的 visualizer 自己决定画不画文字，不跟「墙后的画面」的报告。 */
+/** 探針下面掛的 visualizer 自己決定畫不畫文字，不跟「牆後的畫面」的報告。 */
 const NOOP_BACKDROP = () => { };
 // dev/probes/bravais-perf/PerfStageHost.tsx
-// 挂一份真实的 BravaisStage（与宿主 GridViewOverlayHost 给的 props 同形），把合成的首页层 / 集合层推进 stage store，
-// 并给测量循环一个驱动（PerfDriver）：滚轮平移走真实的 useWallPointerPan 滚轮处理；过滤进出、换页签就是换层描述
-// （stage 按 decideDataUpdate / replace 自己决定怎么翻）；聚焦放大是点磁贴内容层（真实的 activate → expand）。
-// stage 子树包在 React.Profiler 里，提交次数与耗时记进外面给的计数器。
+// 掛一份真實的 BravaisStage（與宿主 GridViewOverlayHost 給的 props 同形），把合成的首頁層 / 集合層推進 stage store，
+// 並給測量迴圈一個驅動（PerfDriver）：滾輪平移走真實的 useWallPointerPan 滾輪處理；過濾進出、換頁籤就是換層描述
+// （stage 按 decideDataUpdate / replace 自己決定怎麼翻）；聚焦放大是點磁貼內容層（真實的 activate → expand）。
+// stage 子樹包在 React.Profiler 裡，提交次數與耗時記進外面給的計數器。
 
 export type PerfDriver = {
-    /** stage 根节点（section[data-library-stage="bravais"]）。 */
+    /** stage 根節點（section[data-library-stage="bravais"]）。 */
     root: () => HTMLElement | null;
-    /** 一次滚轮平移（屏幕像素；与触控板 / 滚轮同一条路径）。 */
+    /** 一次滾輪平移（螢幕畫素；與觸控板 / 滾輪同一條路徑）。 */
     wheel: (dx: number, dy: number) => void;
-    /** 集合层进 / 出过滤（有限态 ↔ 无限态）。 */
+    /** 集合層進 / 出過濾（有限態 ↔ 無限態）。 */
     toggleFilter: () => void;
-    /** 首页换页签（歌单 ↔ 专辑）。 */
+    /** 首頁換頁籤（歌單 ↔ 專輯）。 */
     switchTab: () => void;
-    /** 点另一个块里一张完整可见的曲目磁贴（展开聚焦卡）；找不到可点的返回 false。 */
+    /** 點另一個塊裡一張完整可見的曲目磁貼（展開聚焦卡）；找不到可點的返回 false。 */
     expandNext: () => boolean;
 };
 
@@ -41,9 +41,9 @@ type PerfStageHostProps = {
 const blockOf = (slotKey: string | undefined) => slotKey?.split(',').slice(0, 2).join(',') ?? '';
 
 /**
- * 下一张要点的曲目磁贴的内容层：中心在视口里（离四边至少 60px、底边让开播放条的 140px）、中心不在缝上、不在当前展开的
- * 块里，取离视口中心最近的。用 element.click() 派发（不做命中测试），所以只要求「在视口里」，展开后的相机 reveal 才不会
- * 走很远。
+ * 下一張要點的曲目磁貼的內容層：中心在視口裡（離四邊至少 60px、底邊讓開播放條的 140px）、中心不在縫上、不在當前展開的
+ * 塊裡，取離視口中心最近的。用 element.click() 派發（不做命中測試），所以只要求「在視口裡」，展開後的相機 reveal 才不會
+ * 走很遠。
  */
 const findExpandTarget = (root: HTMLElement): HTMLElement | null => {
     const view = root.getBoundingClientRect();
@@ -59,7 +59,7 @@ const findExpandTarget = (root: HTMLElement): HTMLElement | null => {
         const x = rect.left + rect.width / 2;
         const y = rect.top + rect.height / 2;
         const inside = x > view.left + 60 && x < view.right - 60 && y > view.top + 60 && y < view.bottom - 140;
-        // 只要求中心不在缝上：窄视口里大磁贴常常有一两像素压在缝边，按整块不相交算会一张都挑不出来。
+        // 只要求中心不在縫上：窄視口裡大磁貼常常有一兩畫素壓在縫邊，按整塊不相交算會一張都挑不出來。
         const clearOfSeam = !seam || seam.width < 1 || x < seam.left || x > seam.right;
         const distance = Math.hypot(x - centerX, y - centerY);
         if (inside && clearOfSeam && distance < bestDistance) {
@@ -76,7 +76,7 @@ const PerfStageHost: React.FC<PerfStageHostProps> = ({ job, covers, counters, on
     const [tab, setTab] = useState<PerfHomeTab>('playlist');
     const onSelectTab = useCallback((key: string) => setTab(key === 'albums' ? 'albums' : 'playlist'), []);
 
-    // 层描述只在条目数 / 封面变化时重建（真实 surface 也只在数据变化时换身份）。
+    // 層描述只在條目數 / 封面變化時重建（真實 surface 也只在資料變化時換身份）。
     const home = useMemo(() => buildHomeLayers(job.items, covers, onSelectTab), [covers, job.items, onSelectTab]);
     const collection = useMemo(() => buildCollectionLayers(job.items, covers), [covers, job.items]);
     const onHome = job.scenario === 'tab';
@@ -129,5 +129,5 @@ const PerfStageHost: React.FC<PerfStageHostProps> = ({ job, covers, counters, on
     );
 };
 
-// memo：探针自己的状态（进度文字等）变了不该让 stage 重渲染——否则 Profiler 量到的提交里混着探针的。
+// memo：探針自己的狀態（進度文字等）變了不該讓 stage 重渲染——否則 Profiler 量到的提交裡混著探針的。
 export default React.memo(PerfStageHost);

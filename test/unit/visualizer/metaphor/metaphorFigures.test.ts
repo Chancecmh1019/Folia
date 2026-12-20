@@ -22,8 +22,8 @@ import {
 } from '@/components/visualizer/metaphor/metaphorShapes';
 
 // test/unit/visualizer/metaphor/metaphorFigures.test.ts
-// 隐喻的线稿和版面（都是纯函数）：每种图各自画得出来、落在自己那一块里；一个 cue 的几张图摆在字外面；
-// 版面的网点层和规线、注记；注记排成字；一笔一笔冒出来；齐行的排版。
+// 隱喻的線稿和版面（都是純函式）：每種圖各自畫得出來、落在自己那一塊裡；一個 cue 的幾張圖擺在字外面；
+// 版面的網點層和規線、註記；註記排成字；一筆一筆冒出來；齊行的排版。
 
 const bounds: MetaphorRect = { x0: -3, y0: -1.5, x1: 3, y1: 1.5 };
 const inside = (x: number, y: number, pad = 0) => x > bounds.x0 - pad && x < bounds.x1 + pad && y > bounds.y0 - pad && y < bounds.y1 + pad;
@@ -37,7 +37,7 @@ describe('各种线稿', () => {
             for (const shape of figure.shapes) {
                 expect([shape.x, shape.y, shape.sx, shape.sy, shape.rot, shape.param, shape.born].every(Number.isFinite)).toBe(true);
                 expect(shape.ink).toBe(1);
-                // 细线、波浪线、点整个在图里；圆弧那一格的圆心可以在图外（探测器里弯的径迹、彗星的远轨道）
+                // 細線、波浪線、點整個在圖裡；圓弧那一格的圓心可以在圖外（探測器裡彎的徑跡、彗星的遠軌道）
                 if (shape.shape !== METAPHOR_SHAPE_ARC) expect(Math.hypot(shape.x - 10, shape.y + 4)).toBeLessThan(2 * 1.6);
             }
             expect(figure.notes.length).toBeGreaterThan(0);

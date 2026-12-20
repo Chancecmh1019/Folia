@@ -3,12 +3,12 @@ import { settingsPanel, settingsRegion } from './settingsSectionShared';
 import type { PonderAnchorSource, PonderSceneScript, PonderTargetDefinition } from '../../../../types/ponder';
 
 // src/components/ponder/targets/settings/lyricsSettings.target.ts
-// 设置 · 歌词里的「歌词来源」和「时间与过滤」。
+// 設定 · 歌詞裡的「歌詞來源」和「時間與過濾」。
 //
-// 两处会让人困惑：
-// 1. 「自动择优」开着时会去检索几家的歌词并优先用逐字的那份 —— 它会盖掉你在来源页
-//    手动选的那一份，而两处离得很远，手动选完发现没生效的人不会想到来这儿。
-// 2. 这里的「全局时间轴偏移」和来源页那个 ±250ms 的单曲偏移同名、不同作用域，
+// 兩處會讓人困惑：
+// 1. 「自動擇優」開著時會去檢索幾家的歌詞並優先用逐字的那份 —— 它會蓋掉您在來源頁
+//    手動選的那一份，而兩處離得很遠，手動選完發現沒生效的人不會想到來這兒。
+// 2. 這裡的「全域性時間軸偏移」和來源頁那個 ±250ms 的單曲偏移同名、不同作用域，
 //    而且是**相加**的。
 
 const anchors = {
@@ -19,7 +19,7 @@ const anchors = {
     globalOffset: settingsRegion(G.globalOffset, 'ponder.anchors.lyricsSource.globalOffset'),
 } satisfies Record<string, PonderAnchorSource>;
 
-/** 第一章：歌词从哪来，以及自动择优会盖掉什么。 */
+/** 第一章：歌詞從哪來，以及自動擇優會蓋掉什麼。 */
 const source: PonderSceneScript = {
     id: 'lyrics-settings-source',
     titleKey: 'ponder.scenes.lyricsSettingsSource',
@@ -50,7 +50,7 @@ const source: PonderSceneScript = {
     ],
 };
 
-/** 第二章：两个同名的偏移量。 */
+/** 第二章：兩個同名的偏移量。 */
 const offsets: PonderSceneScript = {
     id: 'lyrics-settings-offset',
     titleKey: 'ponder.scenes.lyricsSettingsOffset',

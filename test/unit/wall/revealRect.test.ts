@@ -4,8 +4,8 @@ import { getSeamGeometry } from '../../../src/components/wall/seamPlan';
 import type { WallView } from '../../../src/components/wall/wallView';
 
 // test/unit/wall/revealRect.test.ts
-// 聚焦卡 / 键盘焦点的「相机最小平移」（原型 revealRect 的移植）：矩形已在屏内时不动；只挪到刚好露出；
-// 两者都放得下时缝留在屏内；底边避开播放条安全区；放不下时矩形优先。
+// 聚焦卡 / 鍵盤焦點的「相機最小平移」（原型 revealRect 的移植）：矩形已在屏內時不動；只挪到剛好露出；
+// 兩者都放得下時縫留在屏內；底邊避開播放條安全區；放不下時矩形優先。
 
 const metrics = { cellSize: 128, gap: 8 };
 const view: WallView = { width: 1200, height: 800, scale: 0.5 };
@@ -23,7 +23,7 @@ describe('resolveRevealCenter', () => {
         const center = { x: 0, y: 0 };
         const rect = { x: 1500, y: -50, width: 400, height: 100 };
         const next = resolveRevealCenter({ rect, center, view, metrics, anchorX: null, seamWidth: 0, pad: 24 });
-        // 右边缘正好落在视口右边距上，纵向不动。
+        // 右邊緣正好落在視口右邊距上，縱向不動。
         expect(screenX(rect.x + rect.width, next.x)).toBeCloseTo(view.width - 24);
         expect(next.y).toBe(0);
     });
@@ -58,7 +58,7 @@ describe('resolveRevealCenter', () => {
         const anchorX = -2000;
         const rect = { x: 1800, y: -50, width: 300, height: 100 };
         const next = resolveRevealCenter({ rect, center, view, metrics, anchorX, seamWidth: 300, pad: 24 });
-        // 矩形在右半边：屏幕位置还要加上断开模式下右半边的让位。
+        // 矩形在右半邊：螢幕位置還要加上斷開模式下右半邊的讓位。
         expect(screenX(rect.x + rect.width, next.x)).toBeLessThanOrEqual(view.width);
     });
 });

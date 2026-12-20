@@ -14,7 +14,7 @@ import { buildHanabiText, lineWords } from '@/components/visualizer/hanabi/text/
 import { splitLyricGraphemes } from '@/utils/lyrics/graphemeTiming';
 
 // test/unit/visualizer/hanabi/hanabiText.test.ts
-// 花火文字引擎：排版不越界、scatter 不重叠、竖排方向、入场 / 退场曲线收敛、时间表、确定性，以及用假 Pixi 跑一遍整行。（取自 lumisynth）
+// 花火文字引擎：排版不越界、scatter 不重疊、豎排方向、入場 / 退場曲線收斂、時間表、確定性，以及用假 Pixi 跑一遍整行。（取自 lumisynth）
 
 const LAYOUTS: TextLayout[] = ['center', 'left', 'right', 'stagger', 'diagonal', 'scatter', 'vertical', 'vertical-split', 'arc'];
 const BLOCKS: BlockStyle[] = ['none', 'tile', 'band', 'slant', 'double', 'pill', 'split', 'ticket', 'marker', 'outline', 'circle', 'stair'];
@@ -54,7 +54,7 @@ const placeLine = (text: string, layout: TextLayout, block: BlockStyle, region =
     );
 };
 
-/** 字框（按字的转角）在屏幕上的外接矩形。 */
+/** 字框（按字的轉角）在螢幕上的外接矩形。 */
 const glyphAabb = (glyph: PlacedGlyph, pad = 0) => {
     const hw = glyph.boxW / 2 + pad, hh = glyph.boxH / 2 + pad;
     const c = Math.abs(Math.cos(glyph.rotation)), s = Math.abs(Math.sin(glyph.rotation));
@@ -183,7 +183,7 @@ describe('hanabi text animations', () => {
                 expect(enterPose(fx, 1, ctxFor({ motion })), fx).toEqual(restPose());
                 expect(enterPose(fx, 1.5, ctxFor({ motion })), fx).toEqual(restPose());
             }
-            // 终点附近已经很接近静止（不会在最后一帧跳一下）。
+            // 終點附近已經很接近靜止（不會在最後一幀跳一下）。
             const near = enterPose(fx, 0.995, ctxFor());
             expect(Math.abs(near.dx) + Math.abs(near.dy), fx).toBeLessThan(0.05);
             expect(Math.abs(near.scaleX - 1) + Math.abs(near.scaleY - 1), fx).toBeLessThan(0.06);
@@ -247,7 +247,7 @@ describe('hanabi text animations', () => {
             expect(Math.max(...schedule.landed), fx).toBeLessThanOrEqual(10 + window + 1e-9);
             expect(schedule.start[0]).toBe(10);
         }
-        // 时间充裕时不压缩。
+        // 時間充裕時不壓縮。
         const relaxed = scheduleEnter('pop', [0, 1, 2], 10, 0.1, 20);
         expect(relaxed.start).toEqual([10, 10.1, 10.2]);
         const exit = scheduleExit([0, 1, 2, -1], 30, 0.8);
@@ -256,7 +256,7 @@ describe('hanabi text animations', () => {
     });
 });
 
-// ─── 假 Pixi：只实现文字引擎用到的部分 ───
+// ─── 假 Pixi：只實現文字引擎用到的部分 ───
 
 class FakeContainer {
     children: FakeContainer[] = [];
@@ -357,7 +357,7 @@ describe('hanabi lyric text (fake pixi)', () => {
             pixi: fakePixi, width: 1920, height: 1080, resolution: 1, theme, line: makeLine('夜空に咲いた花火', 10, 0.2), regionWidth: 1100, regionHeight: 520,
             spec: specOf({}), palette, seed: 'lazy', enterAt: 9, exitAt: 14, exitDuration: 0.7, motion: 1, blockOpacity: 1,
         }, { measure: estimateAdvance, buildAtlas: lazyAtlas });
-        // 建好、算锚点（场景建的时候要用）都不画。
+        // 建好、算錨點（場景建的時候要用）都不畫。
         const prepared = make();
         prepared.anchors(9.5);
         expect(paints).toBe(0);
@@ -365,7 +365,7 @@ describe('hanabi lyric text (fake pixi)', () => {
         expect(prepared.prepare()).toBe(false);
         prepared.update(9.5);
         expect(paints).toBe(1);
-        // 没提前备的，第一次 update 补画。
+        // 沒提前備的，第一次 update 補畫。
         const late = make();
         late.update(9.5);
         expect(paints).toBe(2);
@@ -383,7 +383,7 @@ describe('hanabi lyric text (fake pixi)', () => {
             const layout = LAYOUTS[k % LAYOUTS.length]!;
             const { line, text } = build(specOf({ enter, exit, block, layout, sing: 'none' }));
             const times = [8, 9, 9.3, 9.7, 10, 10.5, 12, line.endTime + 0.6, line.endTime + 1.3, 30];
-            // 前进、后退各走一遍：同一时刻结果一样。
+            // 前進、後退各走一遍：同一時刻結果一樣。
             const forward = times.map(time => { text.update(time); return JSON.stringify(text.anchors(time)); });
             const backward = [...times].reverse().map(time => { text.update(time); return JSON.stringify(text.anchors(time)); }).reverse();
             expect(backward, enter).toEqual(forward);
@@ -399,7 +399,7 @@ describe('hanabi lyric text (fake pixi)', () => {
             });
             const after = text.anchors(line.endTime + 1.25);
             expect(after.every(anchor => anchor.alpha === 0), `${enter}/${exit}`).toBe(true);
-            // 强调换一种再建一次，确认也能跑。
+            // 強調換一種再建一次，確認也能跑。
             const other = build(specOf({ enter, exit, block, layout, sing }));
             for (let time = 8.8; time < line.endTime + 1.4; time += 0.1) other.text.update(time);
             other.text.destroy();
@@ -449,27 +449,27 @@ describe('hanabi lyric text (fake pixi)', () => {
 describe('hanabi glyph atlas limit (#929)', () => {
     it('只按用户选的超采样倍数放大 4096，再和 GPU 纹理上限、8192 取小；屏幕密度本身不放大', () => {
         try {
-            // GPU 还没报上来时按 4096 算，和原来一样。
+            // GPU 還沒報上來時按 4096 算，和原來一樣。
             expect(resolveGlyphAtlasLimit(1, undefined, 1)).toBe(4096);
             expect(resolveGlyphAtlasLimit(2, undefined, 1)).toBe(4096);
             setHanabiGlyphTextureLimit(16384);
-            // 倍数 1：1 倍屏、2 倍屏都和原来一样是 4096。
+            // 倍數 1：1 倍屏、2 倍屏都和原來一樣是 4096。
             expect(resolveGlyphAtlasLimit(1, undefined, 1)).toBe(4096);
             expect(resolveGlyphAtlasLimit(2, undefined, 2)).toBe(4096);
-            // 超采样：渲染倍率 ÷ 花火的像素密度。
+            // 超取樣：渲染倍率 ÷ 花火的畫素密度。
             expect(resolveGlyphAtlasLimit(1.5, undefined, 1)).toBe(6144);
             expect(resolveGlyphAtlasLimit(2, undefined, 1)).toBe(8192);
             expect(resolveGlyphAtlasLimit(3, undefined, 2)).toBe(6144);
             expect(resolveGlyphAtlasLimit(3, undefined, 1)).toBe(8192);
-            // 缩小分辨率时不往下压。
+            // 縮小解析度時不往下壓。
             expect(resolveGlyphAtlasLimit(0.5, undefined, 1)).toBe(4096);
             setHanabiGlyphTextureLimit(8192);
             expect(resolveGlyphAtlasLimit(1.5, undefined, 1)).toBe(6144);
-            // 不像样的上报不认。
+            // 不像樣的上報不認。
             setHanabiGlyphTextureLimit(Number.NaN);
             setHanabiGlyphTextureLimit(512);
             expect(resolveGlyphAtlasLimit(3, undefined, 1)).toBe(8192);
-            // 显式给了 maxCanvasPx 就用它。
+            // 顯式給了 maxCanvasPx 就用它。
             expect(resolveGlyphAtlasLimit(2, 1024)).toBe(1024);
         } finally {
             setHanabiGlyphTextureLimit(4096);

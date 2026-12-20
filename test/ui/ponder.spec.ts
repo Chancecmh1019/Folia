@@ -3,11 +3,11 @@ import { expect, test } from '@playwright/test';
 import { APP_VERSION, GUIDE_VERSION_STORAGE_KEY, waitForAppMounted } from '../helpers/appState';
 
 // test/ui/ponder.spec.ts
-// 思索在真实应用里的验证。这里只做 probe 做不到的那部分：
+// 思索在真實應用裡的驗證。這裡只做 probe 做不到的那部分：
 //
-// 选择器是整套机制最脆的一环 —— 它对重构完全透明，删掉一个属性不会有任何东西报错，
-// 只是从此没人能把教程调出来。契约测试 ponderSelectors（D515）从源码文本上守住属性还在，
-// 但「选择器在真实 DOM 里确实命中」只有把应用跑起来才知道，这就是本文件存在的理由。
+// 選擇器是整套機制最脆的一環 —— 它對重構完全透明，刪掉一個屬性不會有任何東西報錯，
+// 只是從此沒人能把教程調出來。契約測試 ponderSelectors（D515）從原始碼文本上守住屬性還在，
+// 但「選擇器在真實 DOM 裡確實命中」只有把應用跑起來才知道，這就是本檔案存在的理由。
 
 const openPlayerPage = async (page: Page, slots?: { primary: string; secondary: string }) => {
     await page.addInitScript(({ version, guideKey, slotPair }: {
@@ -37,8 +37,8 @@ const openPlayerPage = async (page: Page, slots?: { primary: string; secondary: 
 };
 
 /**
- * 底部控制条只在有当前歌曲时才挂载，两个槽位还要控制条展开才渲染。
- * 这里不去真的放一首歌 —— 要验证的是选择器命中不命中，不是播放链路。
+ * 底部控制條只在有當前歌曲時才掛載，兩個槽位還要控制條展開才渲染。
+ * 這裡不去真的放一首歌 —— 要驗證的是選擇器命中不命中，不是播放鏈路。
  */
 const showPlayerControls = async (page: Page) => {
     await page.evaluate(async () => {
@@ -50,13 +50,13 @@ const showPlayerControls = async (page: Page) => {
     });
     const bar = page.locator('[data-ponder="player-bar"]');
     await expect(bar).toHaveCount(1, { timeout: 5000 });
-    // 悬停让胶囊展开，槽位才会出现。用户要悬停某个槽位，本来也必须先经过这一步。
+    // 懸停讓膠囊展開，槽位才會出現。使用者要懸停某個槽位，本來也必須先經過這一步。
     const box = (await bar.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await expect(page.locator('[data-ponder-slots]')).toHaveCount(1, { timeout: 5000 });
 };
 
-/** 注册表里每个目标的 hoverSelector，从应用自己的模块里取，不在测试里抄一份。 */
+/** 登入檔裡每個目標的 hoverSelector，從應用自己的模組裡取，不在測試裡抄一份。 */
 const hoverSelectors = (page: Page) => page.evaluate(async () => {
     const registryPath = '/src/components/ponder/ponderRegistry.ts';
     const { PONDER_TARGET_LIST } = await import(registryPath);
@@ -66,7 +66,7 @@ const hoverSelectors = (page: Page) => page.evaluate(async () => {
 
 test.describe('思索 · 真实 DOM 里的选择器', () => {
     test('播放页上的目标都能命中真实元素', async ({ page }) => {
-        // 两个槽位分别设成 shuffle 和 volume，这两个目标才会在页面上存在。
+        // 兩個槽位分別設成 shuffle 和 volume，這兩個目標才會在頁面上存在。
         await openPlayerPage(page, { primary: 'shuffle', secondary: 'volume' });
         await showPlayerControls(page);
 
@@ -87,7 +87,7 @@ test.describe('思索 · 真实 DOM 里的选择器', () => {
         await openPlayerPage(page, { primary: 'shuffle', secondary: 'volume' });
         await showPlayerControls(page);
 
-        // 这才是这个目标按组件划分的意义：随便指向条上哪里都算数。
+        // 這才是這個目標按元件劃分的意義：隨便指向條上哪裡都算數。
         const bar = page.locator('[data-ponder="player-bar"]');
         await expect(bar).toHaveCount(1);
         await expect(page.locator('[data-ponder-slot]')).toHaveCount(2);
@@ -102,11 +102,11 @@ test.describe('思索 · 真实 DOM 里的选择器', () => {
 
         await page.getByTestId('panel-toggle').click();
         await expect(page.locator('[data-testid="unified-panel-surface"]')).toHaveCount(1, { timeout: 5000 });
-        // 面板默认开在控制页，封面那四颗按钮在封面页。
+        // 面板預設開在控制頁，封面那四顆按鈕在封面頁。
         await page.locator('[data-ponder-panel-tab-button="cover"]').click();
 
         const targets = await hoverSelectors(page);
-        // 封面四颗按钮和四个标签页各是一个目标，整块面板的选择器命中不了它们。
+        // 封面四顆按鈕和四個標籤頁各是一個目標，整塊面板的選擇器命中不了它們。
         const insidePanel = [
             'panel-cover-actions',
             'panel-cover-tab',
@@ -114,8 +114,8 @@ test.describe('思索 · 真实 DOM 里的选择器', () => {
             'panel-queue-tab',
             'panel-account-tab',
         ];
-        // 来源那一格只在当前这首有来源信息时才渲染，播放页这条 mock 歌曲没有，
-        // 所以它的选择器不在上面这组里 —— 那一格的存在性本身就是它那章要讲的事。
+        // 來源那一格只在當前這首有來源資訊時才渲染，播放頁這條 mock 歌曲沒有，
+        // 所以它的選擇器不在上面這組裡 —— 那一格的存在性本身就是它那章要講的事。
 
         for (const id of insidePanel) {
             const target = targets.find(entry => entry.id === id);
@@ -127,8 +127,8 @@ test.describe('思索 · 真实 DOM 里的选择器', () => {
         }
     });
 
-    // 随机那一章不再按槽位筛（合成胶囊里直接把按钮换成随机），但 data-ponder-slot 的值
-    // 仍然是槽位配置的唯一真源，改名了这里就该红。
+    // 隨機那一章不再按槽位篩（合成膠囊裡直接把按鈕換成隨機），但 data-ponder-slot 的值
+    // 仍然是槽位配置的唯一真源，改名了這裡就該紅。
     test('槽位按钮的 data-ponder-slot 跟着配置走', async ({ page }) => {
         await openPlayerPage(page, { primary: 'loop', secondary: 'like' });
         await showPlayerControls(page);
@@ -143,7 +143,7 @@ test.describe('思索 · 进入链路', () => {
         await openPlayerPage(page);
 
         const toggle = page.getByTestId('panel-toggle');
-        // 用配置的默认超时：播放页在并行全量里首帧可能超过 5s，这一步验的是思索，不是启动速度。
+        // 用配置的預設超時：播放頁在並行全量裡首幀可能超過 5s，這一步驗的是思索，不是啟動速度。
         await expect(toggle).toBeVisible();
         const box = (await toggle.boundingBox())!;
         await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

@@ -1,8 +1,8 @@
 'use strict';
 
-// HiFi 主进程的错误码：建带码的 Error、认码，给日志用的说明去掉查询串，把 mpv 的日志行和 end-file 归到错误码。
+// HiFi 主程序的錯誤碼：建帶碼的 Error、認碼，給日誌用的說明去掉查詢串，把 mpv 的日誌行和 end-file 歸到錯誤碼。
 
-/** 和 src/types/hifi.ts 的 HifiErrorCode 成员一致；主进程只回传码，文案在渲染端。 */
+/** 和 src/types/hifi.ts 的 HifiErrorCode 成員一致；主程序只回傳碼，文案在渲染端。 */
 const HIFI_ERROR_CODES = Object.freeze([
     'MPV_NOT_FOUND',
     'MPV_TOO_OLD',
@@ -26,19 +26,19 @@ const HIFI_ERROR_CODES = Object.freeze([
 
 const MAX_DETAIL_CHARS = 300;
 
-// 独占设备被别的程序占着：WASAPI 的 AUDCLNT_E_DEVICE_IN_USE、ALSA hw 的 EBUSY、CoreAudio 的 hog mode。
+// 獨佔裝置被別的程式佔著：WASAPI 的 AUDCLNT_E_DEVICE_IN_USE、ALSA hw 的 EBUSY、CoreAudio 的 hog mode。
 const DEVICE_BUSY_PATTERN = /AUDCLNT_E_DEVICE_IN_USE|Device or resource busy|device (is )?(busy|in use)|exclusive mode.*(busy|in use|denied)|hog ?mode/i;
-// PipeWire / PulseAudio 的流连不上输出节点（别的流独占着它、节点没了）：mpv 不报错，丢帧快进到结尾，像是放完了。
+// PipeWire / PulseAudio 的流連不上輸出節點（別的流獨佔著它、節點沒了）：mpv 不報錯，丟幀快進到結尾，像是放完了。
 const STREAM_LOST_PATTERN = /no target node available|Stream in error state|dropping frame due to pin disconnect/i;
-// 上面那几行出自这几个模块（丢帧那行记在 ao 名下）。
+// 上面那幾行出自這幾個模組（丟幀那行記在 ao 名下）。
 const STREAM_LOST_PREFIX = /^ao(\/(pipewire|pulse))?$/;
-// 只有报失败的级别才算数；我们只订阅了 warn 以上，这里再挡一次 info / v / debug。
+// 只有報失敗的級別才算數；我們只訂閱了 warn 以上，這裡再擋一次 info / v / debug。
 const FAILURE_LOG_LEVELS = new Set(['fatal', 'error', 'warn']);
 const FORMAT_UNSUPPORTED_PATTERN = /unrecognized file format|no audio or video data played|Failed to recognize/i;
 
 const isHifiErrorCode = value => typeof value === 'string' && HIFI_ERROR_CODES.includes(value);
 
-/** 只给日志的说明：去掉 URL 的用户信息、查询串和片段（Navidrome 的 stream 地址在查询串里带 u/t/s），合并空白，最多 300 字。 */
+/** 只給日誌的說明：去掉 URL 的使用者資訊、查詢串和片段（Navidrome 的 stream 地址在查詢串裡帶 u/t/s），合併空白，最多 300 字。 */
 const sanitizeDetail = text => {
     if (text === null || text === undefined) return '';
     const raw = text instanceof Error ? text.message : String(text);
@@ -50,7 +50,7 @@ const sanitizeDetail = text => {
         .slice(0, MAX_DETAIL_CHARS);
 };
 
-/** 带错误码的 Error：`.code` 是 HifiErrorCode（认不出的码记作 UNKNOWN），`.hifiDetail` 是去敏后的说明。 */
+/** 帶錯誤碼的 Error：`.code` 是 HifiErrorCode（認不出的碼記作 UNKNOWN），`.hifiDetail` 是去敏後的說明。 */
 const createHifiError = (code, detail) => {
     const errorCode = isHifiErrorCode(code) ? code : 'UNKNOWN';
     const hifiDetail = sanitizeDetail(detail);
@@ -66,14 +66,14 @@ const toHifiErrorCode = (error, fallback = 'UNKNOWN') => {
     return isHifiErrorCode(fallback) ? fallback : 'UNKNOWN';
 };
 
-/** 这条 mpv log-message 说的是 PipeWire / PulseAudio 的流连不上输出：mpv 这时照样往下放，声音全丢掉。 */
+/** 這條 mpv log-message 說的是 PipeWire / PulseAudio 的流連不上輸出：mpv 這時照樣往下放，聲音全丟掉。 */
 const isOutputStreamLost = line => {
     if (!line || typeof line.text !== 'string') return false;
     if (typeof line.level === 'string' && !FAILURE_LOG_LEVELS.has(line.level)) return false;
     return STREAM_LOST_PREFIX.test(typeof line.prefix === 'string' ? line.prefix : '') && STREAM_LOST_PATTERN.test(line.text);
 };
 
-/** 一条 mpv log-message 能说明的错误码；目前只认出“设备被占用”（含流连不上输出），其余为 null。 */
+/** 一條 mpv log-message 能說明的錯誤碼；目前只認出“裝置被佔用”（含流連不上輸出），其餘為 null。 */
 const classifyLogLine = line => {
     if (!line || typeof line.text !== 'string') return null;
     if (typeof line.level === 'string' && !FAILURE_LOG_LEVELS.has(line.level)) return null;
@@ -81,8 +81,8 @@ const classifyLogLine = line => {
 };
 
 /**
- * end-file 的错误码；reason 不是 error 时为 null。来源桥记下的错（sourceErrorCode）优先，因为 mpv 只看得到
- * 127.0.0.1 断了；音频输出起不来时看最近的日志分清“被占用”和“不可用”。fileError 也收 mpv 原样的 file_error。
+ * end-file 的錯誤碼；reason 不是 error 時為 null。來源橋記下的錯（sourceErrorCode）優先，因為 mpv 只看得到
+ * 127.0.0.1 斷了；音訊輸出起不來時看最近的日誌分清“被佔用”和“不可用”。fileError 也收 mpv 原樣的 file_error。
  */
 const classifyEndFile = (endFile, recentLogLines = [], sourceErrorCode = null) => {
     if (!endFile || endFile.reason !== 'error') return null;

@@ -6,9 +6,9 @@ import { BASE, DEG, LEVEL, PROPS, STORE } from './layout';
 import { boxAt, boxSpan, cylinderAt, group, mesh, roundedBox, sagWire, tubeBetween } from '../../engine/geometry/shapes';
 
 // src/components/visualizer/machi/scenes/konbini/props.ts
-// 街边道具 Group "Props"：自动贩卖机（两台）、空调外机（屋顶两台、侧墙两台，风扇会转）、路灯、电线杆与电线、
-// 立柱灯箱、反光镜、停车标志、垃圾箱、门口 A 字立牌；按歌变的自行车（菜篮车）和伞在 "SongProps" 里。
-// 每件都是一个命名 Group，在本地坐标里搭好再摆到 layout 里的位置。
+// 街邊道具 Group "Props"：自動販賣機（兩臺）、空調外機（屋頂兩臺、側牆兩臺，風扇會轉）、路燈、電線杆與電線、
+// 立柱燈箱、反光鏡、停車標誌、垃圾箱、門口 A 字立牌；按歌變的腳踏車（菜籃車）和傘在 "SongProps" 裡。
+// 每件都是一個命名 Group，在本地座標裡搭好再擺到 layout 裡的位置。
 
 export interface KonbiniPlacement {
     position: THREE.Vector3;
@@ -19,24 +19,24 @@ export interface KonbiniPlacement {
 
 export interface KonbiniPropsParts {
     group: THREE.Group;
-    /** 会转的风扇叶。 */
+    /** 會轉的風扇葉。 */
     fans: THREE.Object3D[];
-    /** 贩卖机陈列窗里的样品罐（实例色，和商品一起换主题色）。 */
+    /** 販賣機陳列窗裡的樣品罐（例項色，和商品一起換主題色）。 */
     productBatches: KonbiniProductBatch[];
-    /** 招牌模块要贴字的面。 */
+    /** 招牌模組要貼字的面。 */
     pylonFaces: KonbiniPlacement[];
     aFrameFaces: KonbiniPlacement[];
     vendingPanels: KonbiniPlacement[];
-    /** 路灯灯头（世界坐标）。 */
+    /** 路燈燈頭（世界座標）。 */
     streetLampHead: THREE.Vector3;
 }
 
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
-/** 自动贩卖机：机身、上部陈列窗（发光 + 样品罐）、按钮条、投币区、取物口。 */
+/** 自動販賣機：機身、上部陳列窗（發光 + 樣品罐）、按鈕條、投幣區、取物口。 */
 const buildVendingMachine = (materials: MachiMaterials, name: string, cans: { x: number; y: number; z: number; color: number }[]) => {
     const { width: w, depth: d, height: h } = PROPS.vending;
-    // 本地坐标：正面朝 +z，底面中心在原点。
+    // 本地座標：正面朝 +z，底面中心在原點。
     const parts: THREE.Object3D[] = [
         boxAt(materials.toon('vendingBody'), [w, h, d], [0, 0, 0], { radius: 0.05, name: 'Body' }),
         boxAt(materials.toon('darkMetal'), [w + 0.04, 0.08, d + 0.04], [0, 0, 0], { radius: 0.02, name: 'Plinth' }),
@@ -48,7 +48,7 @@ const buildVendingMachine = (materials: MachiMaterials, name: string, cans: { x:
     const glow = mesh(new THREE.PlaneGeometry(w - 0.12, windowHeight), materials.glow('vendingGlow'), { name: 'Display', castShadow: false, receiveShadow: false });
     glow.position.set(0, h - 0.2 - windowHeight / 2, d / 2 - 0.05);
     parts.push(glow);
-    // 按钮：两排小红灯。
+    // 按鈕：兩排小紅燈。
     const buttons = new THREE.InstancedMesh(roundedBox(0.05, 0.022, 0.02, 0.006), materials.glow('redLamp'), 16);
     buttons.name = 'Buttons';
     const matrix = new THREE.Matrix4();
@@ -58,7 +58,7 @@ const buildVendingMachine = (materials: MachiMaterials, name: string, cans: { x:
         buttons.setMatrixAt(index, matrix);
     }
     parts.push(buttons);
-    // 陈列窗里的样品罐：两层，每层 8 个。
+    // 陳列窗裡的樣品罐：兩層，每層 8 個。
     for (let row = 0; row < 2; row += 1) {
         for (let column = 0; column < 8; column += 1) {
             cans.push({
@@ -72,7 +72,7 @@ const buildVendingMachine = (materials: MachiMaterials, name: string, cans: { x:
     return group(name, ...parts);
 };
 
-/** 菜篮自行车（日式 mamachari）：本地坐标沿 +x 是车头。 */
+/** 菜籃腳踏車（日式 mamachari）：本地座標沿 +x 是車頭。 */
 const buildBicycle = (materials: MachiMaterials, name: string) => {
     const frame = materials.toon('bike');
     const metal = materials.toon('metal');
@@ -88,7 +88,7 @@ const buildBicycle = (materials: MachiMaterials, name: string) => {
         hub.rotation.x = Math.PI / 2;
         hub.position.copy(tire.position);
         parts.push(tire, rim, hub);
-        // 辐条：几根细杆。
+        // 輻條：幾根細杆。
         for (let index = 0; index < 6; index += 1) {
             const angle = (index * Math.PI) / 6;
             const a = tire.position.clone().add(v(Math.cos(angle) * (wheelRadius - 0.03), Math.sin(angle) * (wheelRadius - 0.03), 0));
@@ -105,7 +105,7 @@ const buildBicycle = (materials: MachiMaterials, name: string) => {
     const seatTop = v(-0.25, 0.86, 0);
     const headTop = v(0.42, 0.95, 0);
     const headLow = v(0.48, 0.66, 0);
-    // 女式低跨车架：下管弯得很低。
+    // 女式低跨車架：下管彎得很低。
     parts.push(
         tubeBetween(frame, bottomBracket, seatTop, 0.022, { name: 'SeatTube' }),
         tubeBetween(frame, bottomBracket, headLow, 0.026, { name: 'DownTube' }),
@@ -114,22 +114,22 @@ const buildBicycle = (materials: MachiMaterials, name: string) => {
         tubeBetween(frame, v(-0.22, 0.78, 0), v(rearX, axleY, 0.05), 0.014, { name: 'SeatStay' }),
         tubeBetween(metal, headLow, v(frontX, axleY, 0), 0.016, { name: 'Fork' }),
     );
-    // 车座、车把、链罩、后货架、前车篮。
+    // 車座、車把、鏈罩、後貨架、前車籃。
     parts.push(boxAt(rubber, [0.24, 0.06, 0.13], [seatTop.x - 0.02, seatTop.y, 0], { radius: 0.025, name: 'Saddle' }));
     parts.push(tubeBetween(metal, v(headTop.x - 0.12, headTop.y + 0.08, -0.26), v(headTop.x - 0.12, headTop.y + 0.08, 0.26), 0.014, { name: 'Handlebar' }));
     parts.push(tubeBetween(metal, headTop, v(headTop.x - 0.1, headTop.y + 0.08, 0), 0.016, { name: 'Stem' }));
     parts.push(boxAt(frame, [0.42, 0.09, 0.025], [-0.28, 0.28, 0.07], { radius: 0.02, name: 'ChainGuard' }));
     parts.push(boxAt(metal, [0.38, 0.02, 0.2], [rearX - 0.02, axleY + 0.36, 0], { radius: 0.006, name: 'Carrier' }));
     parts.push(boxAt(metal, [0.32, 0.22, 0.3], [frontX + 0.04, 0.82, 0], { radius: 0.02, name: 'Basket' }));
-    // 支架：后轮旁边一根斜撑。
+    // 支架：後輪旁邊一根斜撐。
     parts.push(tubeBetween(metal, v(rearX + 0.1, axleY - 0.05, 0.04), v(rearX + 0.25, 0.01, 0.14), 0.01, { name: 'Kickstand' }));
     const bike = group(name, ...parts);
-    // 用支架撑着，略微侧倾。
+    // 用支架撐著，略微側傾。
     bike.rotation.x = -4 * DEG;
     return bike;
 };
 
-/** 空调外机：机身、圆形出风格栅、会转的风扇叶、冷媒管。正面朝 +z。 */
+/** 空調外機：機身、圓形出風格柵、會轉的風扇葉、冷媒管。正面朝 +z。 */
 const buildAcUnit = (materials: MachiMaterials, name: string, fans: THREE.Object3D[]) => {
     const body = materials.toon('acUnit');
     const dark = materials.toon('darkMetal');
@@ -157,7 +157,7 @@ const buildAcUnit = (materials: MachiMaterials, name: string, fans: THREE.Object
     return group(name, ...parts);
 };
 
-/** 路灯：锥形灯杆、伸出的灯臂、灯头（底面发光）。 */
+/** 路燈：錐形燈杆、伸出的燈臂、燈頭（底面發光）。 */
 const buildStreetLamp = (materials: MachiMaterials) => {
     const { x, z, height, arm } = PROPS.streetLamp;
     const metal = materials.toon('metal');
@@ -177,7 +177,7 @@ const buildStreetLamp = (materials: MachiMaterials) => {
     return { group: lamp, head: v(x - arm - 0.12, LEVEL.lot + height - 0.02, z) };
 };
 
-/** 电线杆：混凝土杆、两层横担与瓷瓶、变压器、底部黄黑护套；电线顺着左边沿伸出底座。 */
+/** 電線杆：混凝土杆、兩層橫擔與瓷瓶、變壓器、底部黃黑護套；電線順著左邊沿伸出底座。 */
 const buildUtilityPole = (materials: MachiMaterials) => {
     const { x, z, height } = PROPS.utilityPole;
     const top = LEVEL.lot + height;
@@ -201,7 +201,7 @@ const buildUtilityPole = (materials: MachiMaterials) => {
         parts.push(cylinderAt(materials.toon('white'), 0.04, 0.1, [point.x, point.y, point.z], { radiusTop: 0.025, segments: 8, name: 'Insulator' }));
         wireEnds.push(point.clone().setY(point.y + 0.09));
     });
-    // 电线：往后沿左边出底座，往前跨过前路到对面边上；另一根接到店的前左角。
+    // 電線：往後沿左邊出底座，往前跨過前路到對面邊上；另一根接到店的前左角。
     const wire = materials.toon('wire');
     wireEnds.forEach((end, index) => {
         const backEnd = v(end.x + (index - 2) * 0.03, end.y - 0.3, -BASE.half);
@@ -215,7 +215,7 @@ const buildUtilityPole = (materials: MachiMaterials) => {
     return group('UtilityPole', ...parts);
 };
 
-/** 立柱灯箱：两根立柱托着一个双面灯箱（字面另挂）。 */
+/** 立柱燈箱：兩根立柱托著一個雙面燈箱（字面另掛）。 */
 const buildPylon = (materials: MachiMaterials) => {
     const { x, z, height } = PROPS.pylon;
     const box = { w: 1.35, h: 1.25, d: 0.32 };
@@ -242,7 +242,7 @@ const buildPylon = (materials: MachiMaterials) => {
     return { group: pylon, faces };
 };
 
-/** 路口的反光镜：橙色立杆、圆镜。 */
+/** 路口的反光鏡：橙色立杆、圓鏡。 */
 const buildCurveMirror = (materials: MachiMaterials) => {
     const { x, z, height } = PROPS.curveMirror;
     const pole = materials.toon('mirrorPole');
@@ -263,7 +263,7 @@ const buildCurveMirror = (materials: MachiMaterials) => {
     return mirror;
 };
 
-/** 停车标志：倒三角红牌、白边。 */
+/** 停車標誌：倒三角紅牌、白邊。 */
 const buildStopSign = (materials: MachiMaterials) => {
     const { x, z, height } = PROPS.stopSign;
     const shape = new THREE.Shape();
@@ -292,7 +292,7 @@ const buildStopSign = (materials: MachiMaterials) => {
     return sign;
 };
 
-/** 店前的分类垃圾箱：三个，盖子是招牌色。 */
+/** 店前的分類垃圾箱：三個，蓋子是招牌色。 */
 const buildTrash = (materials: MachiMaterials) => {
     const { x, z } = PROPS.trash;
     const lids = ['brand0', 'brand2', 'trim'] as const;
@@ -305,7 +305,7 @@ const buildTrash = (materials: MachiMaterials) => {
     return trash;
 };
 
-/** 伞架（几把收着的伞）与地上撑开晾着的一把伞。 */
+/** 傘架（幾把收著的傘）與地上撐開晾著的一把傘。 */
 const buildUmbrellas = (materials: MachiMaterials, variation: KonbiniVariation) => {
     const { x, z } = PROPS.umbrellaStand;
     const umbrella = materials.toon('umbrella');
@@ -336,7 +336,7 @@ const buildUmbrellas = (materials: MachiMaterials, variation: KonbiniVariation) 
     return result;
 };
 
-/** 门口的 A 字立牌：两块斜靠的板，正面贴主题名。 */
+/** 門口的 A 字立牌：兩塊斜靠的板，正面貼主題名。 */
 const buildAFrame = (materials: MachiMaterials) => {
     const { x, z } = PROPS.aFrame;
     const lean = 12 * DEG;
@@ -361,8 +361,8 @@ const buildAFrame = (materials: MachiMaterials) => {
 };
 
 /**
- * 按歌变的道具 Group "SongProps"：自行车（一到两辆、停在哪、颜色走调色板）、伞架里的伞、地上晾着的伞。
- * 换歌时整组换掉重建，其余道具不动。
+ * 按歌變的道具 Group "SongProps"：腳踏車（一到兩輛、停在哪、顏色走調色盤）、傘架裡的傘、地上晾著的傘。
+ * 換歌時整組換掉重建，其餘道具不動。
  */
 export const buildKonbiniSongProps = (materials: MachiMaterials, variation: KonbiniVariation) => {
     const parts: THREE.Object3D[] = [];
@@ -392,7 +392,7 @@ export const buildKonbiniProps = (materials: MachiMaterials): KonbiniPropsParts 
         machine.position.set(PROPS.vending.x + PROPS.vending.depth / 2 + 0.02, LEVEL.lot, z);
         machine.rotation.y = Math.PI / 2;
         localCans.forEach(can => {
-            // 本地 (x, z) 转到世界：绕 y 转 90°。
+            // 本地 (x, z) 轉到世界：繞 y 轉 90°。
             cans.push({ x: machine.position.x + can.z, y: LEVEL.lot + can.y, z: z - can.x, color: can.color });
         });
         vendingPanels.push({

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 chthollyphile
 // src/utils/textMeasureCache.ts
-// 各模式文字测量共用的两件小事：按插入顺序淘汰的有界缓存，以及按整段前缀累计字素偏移的循环骨架。
-// 测量本身（pretext 首行宽、pretext 自然宽加字距、canvas measureText）仍由各模式传入，结果与原实现逐位一致。
+// 各模式文字測量共用的兩件小事：按插入順序淘汰的有界快取，以及按整段字首累計字素偏移的迴圈骨架。
+// 測量本身（pretext 首行寬、pretext 自然寬加字距、canvas measureText）仍由各模式傳入，結果與原實現逐位一致。
 
 /**
  * Stores `value` under `key` in an insertion-ordered Map, first evicting the oldest entry when a new

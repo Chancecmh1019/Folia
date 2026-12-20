@@ -3,13 +3,13 @@ import type { MachiMaterials } from '../materials';
 import { group, mesh, roundedBox } from './shapes';
 
 // src/components/visualizer/machi/engine/geometry/plinth.ts
-// 三个场景共用的底座：分层的微缩台座（碎石层、土层、深色底框，四角圆），和贴在顶面上的路面 / 场地薄板
-// （湿地面材质装在这些薄板上）。
+// 三個場景共用的底座：分層的微縮臺座（碎石層、土層、深色底框，四角圓），和貼在頂面上的路面 / 場地薄板
+// （溼地面材質裝在這些薄板上）。
 
-/** 底座：12m 见方、0.6m 厚，顶面就是路面（y = 0）。 */
+/** 底座：12m 見方、0.6m 厚，頂面就是路面（y = 0）。 */
 export const MACHI_BASE = { half: 6, depth: 0.6, radius: 0.12 } as const;
 
-/** 台座：三层土石加一圈深色底框，四角圆。 */
+/** 臺座：三層土石加一圈深色底框，四角圓。 */
 export const buildMachiPlinth = (materials: MachiMaterials) => {
     const size = MACHI_BASE.half * 2;
     const layers = [
@@ -30,7 +30,7 @@ export const buildMachiPlinth = (materials: MachiMaterials) => {
 
 const SURFACE_LIFT = 0.002;
 
-/** 沿 x、z 的一片平板顶面（x0..x1、z0..z1，高 y）：会换成湿地面材质，所以是动的件、不合批。 */
+/** 沿 x、z 的一片平板頂面（x0..x1、z0..z1，高 y）：會換成溼地面材質，所以是動的件、不合批。 */
 export const machiSurface = (material: THREE.Material, x0: number, x1: number, z0: number, z1: number, y: number, name: string) => {
     const geometry = new THREE.PlaneGeometry(x1 - x0, z1 - z0, 1, 1);
     geometry.rotateX(-Math.PI / 2);

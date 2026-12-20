@@ -32,9 +32,9 @@ import {
 } from '@/library/core/collection/mutations/collectionMutations.service';
 
 // test/unit/library/core/localCollectionCover.test.ts
-// 本地集合的自定义封面：键在重新分组、重扫（歌变了）之后不变，首页分组与集合描述算出同一个键；自定义封面盖过
-// 自动封面、不随集合里的歌变化；恢复默认回到自动封面；存储的读写顺序（晚到的读取不盖掉这次设的）；
-// 能力只给本地文件夹 / 专辑 / 歌单，控制器把动作交给宿主的对话框端口。
+// 本地集合的自定義封面：鍵在重新分組、重掃（歌變了）之後不變，首頁分組與集合描述算出同一個鍵；自定義封面蓋過
+// 自動封面、不隨集合裡的歌變化；恢復預設回到自動封面；儲存的讀寫順序（晚到的讀取不蓋掉這次設的）；
+// 能力只給本地資料夾 / 專輯 / 歌單，控制器把動作交給宿主的對話方塊埠。
 
 const t = ((key: string) => key) as unknown as TFunction;
 const song = (id: string, folderName: string, patch: Partial<LocalSong> = {}): LocalSong => ({
@@ -78,7 +78,7 @@ describe('local collection cover keys', () => {
         expect(localCollectionCoverKey({ type: 'folder', id: 'folder-__all-songs__' })).toBe('folder:__all-songs__');
         expect(localCollectionCoverKey({ type: 'album', id: 'e-1', entityId: 'e-1' })).toBe('album:e-1');
         expect(localCollectionCoverKey({ type: 'playlist', id: 'playlist-p1', playlistId: 'p1' })).toBe('playlist:p1');
-        // 只带 id 的歌单描述（没有 playlistId）也落到同一个键上。
+        // 只帶 id 的歌單描述（沒有 playlistId）也落到同一個鍵上。
         expect(localCollectionCoverKey({ type: 'playlist', id: 'playlist-p1' })).toBe('playlist:p1');
     });
 
@@ -109,7 +109,7 @@ describe('local collection cover keys', () => {
             t,
             { entities: [entity('e-al', 'Album')], assignments: [assignment('s1', 'e-al')] },
         );
-        // 重扫：多了一首、封面换了、歌单改了名、界面换了语言（「全部歌曲」的名字变了）。
+        // 重掃：多了一首、封面換了、歌單改了名、介面換了語言（「全部歌曲」的名字變了）。
         const otherT = ((key: string) => `other:${key}`) as unknown as TFunction;
         const after = groupsOf(
             [song('s3', 'Root/A', { localCoverAssetId: 'c9' }), song('s1', 'Root/A', { localCoverAssetId: 'c2' }), song('s5', 'Root/A')],
@@ -182,13 +182,13 @@ describe('local collection cover resolution', () => {
             [UNKNOWN_LOCAL_ALBUM_KEY, 'asset://c3'],
         ]);
         const applied = applyLocalArtistAlbumCoverOverrides(derived.albums, overrides);
-        // 与首页那张专辑卡同一张图；「未知专辑」没有实体，不受影响。
+        // 與首頁那張專輯卡同一張圖；「未知專輯」沒有實體，不受影響。
         expect(applied.map(album => [album.id, album.coverUrl])).toEqual([
             ['e-al', applyLocalCollectionCoverOverrides([homeAlbum], overrides)[0].coverUrl],
             [UNKNOWN_LOCAL_ALBUM_KEY, 'asset://c3'],
         ]);
         expect(applied[0].coverUrl).toBe('blob:custom-album');
-        // 没有要换的（或已恢复默认）时原样返回，下游的 memo 不白算。
+        // 沒有要換的（或已恢復預設）時原樣返回，下游的 memo 不白算。
         expect(applyLocalArtistAlbumCoverOverrides(derived.albums, new Map())).toBe(derived.albums);
         expect(applyLocalArtistAlbumCoverOverrides(derived.albums, new Map([['folder:Root/A', 'blob:x']]))).toBe(derived.albums);
     });

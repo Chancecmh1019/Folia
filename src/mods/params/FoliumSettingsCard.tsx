@@ -88,16 +88,16 @@ export const FoliumSettingsCard: React.FC<FoliumSettingsCardProps> = ({
     const foliumTheme = useMemo(() => toFoliumTheme(theme, isDaylight), [theme, isDaylight]);
 
     /*
-     * 卡片底色/描边由主题算出来，两个地方都要用（卡片容器与 token），所以只算一次。
-     * theme 是对象 prop，父组件每次渲染都会换引用，因此这两行本身不 memo——
-     * 真正要 memo 的是下面那个 token。
+     * 卡片底色/描邊由主題算出來，兩個地方都要用（卡片容器與 token），所以只算一次。
+     * theme 是物件 prop，父元件每次渲染都會換引用，因此這兩行本身不 memo——
+     * 真正要 memo 的是下面那個 token。
      */
     const fieldBg = colorWithAlpha(theme.backgroundColor, isDaylight ? 0.24 : 0.34);
     const fieldBorder = colorWithAlpha(theme.secondaryColor, isDaylight ? 0.18 : 0.16);
     /*
-     * token 里带着 6 个内联 style 对象：每次渲染新建的话，父组件任何一次重渲染
-     * （主题、昼夜、任何设置变化）都会让表单拿到新的 style 引用，
-     * 于是所有字段的样式全部重算一遍。按输入 memo 掉，引用只随真正的依赖变。
+     * token 裡帶著 6 個內聯 style 物件：每次渲染新建的話，父元件任何一次重渲染
+     * （主題、晝夜、任何設定變化）都會讓表單拿到新的 style 引用，
+     * 於是所有欄位的樣式全部重算一遍。按輸入 memo 掉，引用只隨真正的依賴變。
      */
     const token: FoliumParamFieldToken = useMemo(() => ({
         label: 'text-xs opacity-70 truncate',

@@ -1,10 +1,10 @@
 import { makeTex, type Tex } from './nebbiaGlUtils';
 
 // src/components/visualizer/nebbia/nebbiaNoiseTex.ts
-// 主画面每个像素都要的三个静态噪声（擦痕边的细噪声、重新起雾的大块噪声、雾上的闪点），只跟像素位置有关，
-// 改尺寸时用自己的小程序（nebbiaShaders.ts 的 NEBBIA_NOISE_FS）一次算进一张画布大小的 RGBA8 纹理（R 细、G 大块、B 闪点），
-// 之后每帧取一次样代替五次 value noise。颠簸时玻璃有小数像素的偏移，取样是双线性插值，和现算差一点；8 位存储让擦痕边上偶尔差一两级。
-// 画布超过纹理尺寸上限，或还没算好时，主画面照旧现算（uNoiseOn 为假）。
+// 主畫面每個畫素都要的三個靜態噪聲（擦痕邊的細噪聲、重新起霧的大塊噪聲、霧上的閃點），只跟畫素位置有關，
+// 改尺寸時用自己的小程式（nebbiaShaders.ts 的 NEBBIA_NOISE_FS）一次算進一張畫布大小的 RGBA8 紋理（R 細、G 大塊、B 閃點），
+// 之後每幀取一次樣代替五次 value noise。顛簸時玻璃有小數畫素的偏移，取樣是雙線性插值，和現算差一點；8 位儲存讓擦痕邊上偶爾差一兩級。
+// 畫布超過紋理尺寸上限，或還沒算好時，主畫面照舊現算（uNoiseOn 為假）。
 
 export class NebbiaNoiseTex {
     readonly tex: Tex;
@@ -18,7 +18,7 @@ export class NebbiaNoiseTex {
         this.fb = gl.createFramebuffer()!;
     }
 
-    /** 画布的像素尺寸。 */
+    /** 畫布的畫素尺寸。 */
     resize(w: number, h: number) {
         const { gl } = this;
         const max = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
@@ -35,13 +35,13 @@ export class NebbiaNoiseTex {
     }
 
     /**
-     * 每帧在主画面之前调（全屏四边形已绑好）：改过尺寸就用 `prog`（NEBBIA_NOISE_FS）重算一次；返回主画面能不能取纹理（uNoiseOn）。
-     * 调完当前程序可能是 `prog`。
+     * 每幀在主畫面之前調（全屏四邊形已綁好）：改過尺寸就用 `prog`（NEBBIA_NOISE_FS）重算一次；返回主畫面能不能取紋理（uNoiseOn）。
+     * 調完當前程式可能是 `prog`。
      */
     update(prog: WebGLProgram): boolean {
         const { gl } = this;
         if (this.ok && this.dirty) {
-            // 画进这张时先从采样单元上卸下，不然算反馈环
+            // 畫進這張時先從取樣單元上卸下，不然算意見回饋環
             gl.activeTexture(gl.TEXTURE0 + this.tex.unit);
             gl.bindTexture(gl.TEXTURE_2D, null);
             gl.useProgram(prog);

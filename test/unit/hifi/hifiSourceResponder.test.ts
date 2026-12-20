@@ -3,7 +3,7 @@ import { createHifiSourceResponder, createSourceKey } from '@/services/hifi/hifi
 import type { HifiReadRequest, HifiReadResponse } from '@/types/hifi';
 
 // test/unit/hifi/hifiSourceResponder.test.ts
-// 源桥向渲染端要本地文件的字节：按偏移切片、越过文件尾截断、未知键和读失败各回对应状态。
+// 源橋向渲染端要本地檔案的位元組：按偏移切片、越過檔案尾截斷、未知鍵和讀失敗各回對應狀態。
 
 const BYTES = Uint8Array.from({ length: 10 }, (_, index) => index);
 

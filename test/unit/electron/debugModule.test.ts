@@ -271,7 +271,7 @@ describe('the runtime log file and the session-log switch', () => {
         fs.rmSync(root, { recursive: true, force: true });
     });
 
-    // D605 复核（2026-11-08）：调试通道只给第一方窗口；main.cjs 没注入判断时一律按不可信处理
+    // D605 複核（2026-11-08）：除錯通道只給第一方視窗；main.cjs 沒注入判斷時一律按不可信處理
     it('answers only first-party windows, and without a check injected answers no one', () => {
         const silent = vi.spyOn(console, 'log').mockImplementation(() => {});
         const build = (isTrustedSender?: (event: { sender: { id: number } }) => boolean) => {
@@ -290,7 +290,7 @@ describe('the runtime log file and the session-log switch', () => {
         const checked = build(event => event.sender.id === 1);
         expect(() => checked['debug-set-state'](popup, { sessionLog: true })).toThrow(/Untrusted renderer/);
         expect(() => checked['debug-get-state'](popup)).toThrow(/Untrusted renderer/);
-        // 单向的 send 通道不抛错（监听函数里抛错会变成主进程的未捕获异常），只是不处理
+        // 單向的 send 通道不拋錯（監聽函數里拋錯會變成主程序的未捕獲異常），只是不處理
         expect(checked['debug-runtime-lines'](popup, [{ at: 1, level: 'log', tag: 'X', text: 'x' }])).toBeUndefined();
         expect(checked['debug-get-state']({ sender: { id: 1 } })).toHaveProperty('logsRoot');
         const unchecked = build();

@@ -13,7 +13,7 @@ import {
 } from '@/library/suites/bravais/bravaisProjection';
 
 // test/unit/library/bravais/bravaisProjection.test.ts
-// core 数据 → 磁贴条目的纯投影：首页卡片的 key 与种类、集合曲目的条目键 / 序号 / 聚焦卡字段、正在播放与已在队列。
+// core 資料 → 磁貼條目的純投影：首頁卡片的 key 與種類、集合曲目的條目鍵 / 序號 / 聚焦卡欄位、正在播放與已在佇列。
 
 const card = (id: string | number, type?: string, extra: Partial<LibraryHomeCard> = {}): LibraryHomeCard => ({ id, name: `Card ${id}`, type, ...extra });
 
@@ -37,9 +37,9 @@ describe('home cards', () => {
         expect(items).toEqual([
             { key: 'card:playlist:1', kind: 'playlist', title: 'Card 1', subtitle: 'Curator', coverUrl: 'cover.jpg', badge: '[playlist] · 12', trackCountLabel: '12 tracks' },
             { key: 'card:album:2', kind: 'album', title: 'Card 2', subtitle: 'Artist', coverUrl: undefined, badge: '[album]' },
-            // 歌手不是集合：曲目数仍在副标题里（墙上歌手的副标题不显示，可访问名里还在）。
+            // 歌手不是集合：曲目數仍在副標題裡（牆上歌手的副標題不顯示，可訪問名裡還在）。
             { key: 'card:artist:3', kind: 'artist', title: 'Card 3', subtitle: '7 tracks · Artists', coverUrl: undefined, badge: '[artist]' },
-            // 每日推荐类的 feed 是集合，但曲目数未知（0）时标签只写种类。
+            // 每日推薦類的 feed 是集合，但曲目數未知（0）時標籤只寫種類。
             { key: 'card:radio:4', kind: 'feed', title: 'Card 4', subtitle: '', coverUrl: undefined, badge: '[feed]' },
         ]);
     });

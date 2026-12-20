@@ -137,7 +137,7 @@ export type LyricSettingsState = {
     localLyricFormatOrder: LocalLyricFileFormat[];
     globalLyricTimelineOffsetMs: number;
     lyricLineRules: LyricLineRule[];
-    // 开头制作人员信息的处理策略，与上面的通用逐行过滤是两套独立机制。
+    // 開頭製作人員資訊的處理策略，與上面的通用逐行過濾是兩套獨立機制。
     lyricStaffPolicy: LyricStaffPolicy;
     lyricStaffMinDwellSeconds: number;
     lyricStaffAbsorbMode: LyricStaffAbsorbMode;

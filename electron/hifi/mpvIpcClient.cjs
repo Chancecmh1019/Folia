@@ -3,12 +3,12 @@
 const { StringDecoder } = require('string_decoder');
 const { createHifiError, sanitizeDetail } = require('./hifiErrors.cjs');
 
-// mpv JSON IPC 的客户端：在一条双工连接上一行一个 JSON 收发，按 request_id 配对回复，按 observe id 分发属性变化。
+// mpv JSON IPC 的客戶端：在一條雙工連線上一行一個 JSON 收發，按 request_id 配對回覆，按 observe id 分發屬性變化。
 
 const DEFAULT_REQUEST_TIMEOUT_MS = 5000;
 const MALFORMED_LINE_LOG_CHARS = 120;
 
-/** 一行 mpv 输出解析成对象；空行、坏 JSON、不是对象的值都返回 null。 */
+/** 一行 mpv 輸出解析成物件；空行、壞 JSON、不是物件的值都返回 null。 */
 const parseMpvLine = line => {
     if (typeof line !== 'string') return null;
     const trimmed = line.trim();
@@ -21,7 +21,7 @@ const parseMpvLine = line => {
     }
 };
 
-// JSON.stringify 会把字符串里的换行转义，参数里的换行拆不开这一行。
+// JSON.stringify 會把字串裡的換行轉義，引數裡的換行拆不開這一行。
 const encodeMpvCommand = (args, requestId) => `${JSON.stringify({ command: args, request_id: requestId })}\n`;
 
 const createMpvIpcClient = ({
@@ -65,7 +65,7 @@ const createMpvIpcClient = ({
         else entry.resolve(data);
     };
 
-    // 连接断了（mpv 退出、出错或我们自己关）：所有还在等的请求按 MPV_CRASHED 拒掉，onClose 只触发一次。
+    // 連線斷了（mpv 退出、出錯或我們自己關）：所有還在等的請求按 MPV_CRASHED 拒掉，onClose 只觸發一次。
     const markClosed = (error, intentional) => {
         if (closed) return;
         closed = true;
@@ -131,19 +131,19 @@ const createMpvIpcClient = ({
     });
     socket.on('end', () => {
         if (closed) return;
-        // mpv 总以换行收尾；万一最后一行没有换行，也先把它处理掉再判连接已断。
+        // mpv 總以換行收尾；萬一最後一行沒有換行，也先把它處理掉再判連線已斷。
         consume(`${decoder.end()}\n`);
         markClosed(null, false);
     });
     socket.on('close', () => markClosed(null, false));
-    // 'error' 的监听一直挂着：关掉之后迟到的 EPIPE 也不能变成未捕获的异常。
+    // 'error' 的監聽一直掛著：關掉之後遲到的 EPIPE 也不能變成未捕獲的異常。
     socket.on('error', error => {
         if (closed) return;
         logWarn('[HiFi] ipc socket error', error);
         markClosed(error, false);
     });
 
-    /** 发一条命令，回复 success 时得到 data；mpv 报错时 Error 的 `.mpvError` 是它的原文。 */
+    /** 發一條命令，回覆 success 時得到 data；mpv 報錯時 Error 的 `.mpvError` 是它的原文。 */
     const command = args => {
         if (closed) return Promise.reject(createHifiError('MPV_CRASHED', 'ipc closed'));
         if (!Array.isArray(args) || args.length === 0) {
@@ -168,7 +168,7 @@ const createMpvIpcClient = ({
         });
     };
 
-    /** 订阅一个属性，得到这次分配的 observe id；同名属性只订阅一次，再调返回同一个 id。 */
+    /** 訂閱一個屬性，得到這次分配的 observe id；同名屬性只訂閱一次，再調返回同一個 id。 */
     const observeProperty = name => {
         if (typeof name !== 'string' || name === '') {
             return Promise.reject(new TypeError('mpv property name must be a non-empty string'));
@@ -176,7 +176,7 @@ const createMpvIpcClient = ({
         const existing = observeRequests.get(name);
         if (existing) return existing;
         const observeId = nextObserveId++;
-        // 先登记 id 再发命令：mpv 订阅后马上推一次当前值，可能早于回复到达。
+        // 先登記 id 再發命令：mpv 訂閱後馬上推一次當前值，可能早於回覆到達。
         observedNames.set(observeId, name);
         const request = command(['observe_property', observeId, name]).then(
             () => observeId,
@@ -196,7 +196,7 @@ const createMpvIpcClient = ({
         return () => eventListeners.delete(listener);
     };
 
-    /** 属性变化的回调；mpv 没带 data（属性暂不可用）时收到 undefined。 */
+    /** 屬性變化的回撥；mpv 沒帶 data（屬性暫不可用）時收到 undefined。 */
     const onPropertyChange = (name, listener) => {
         if (closed) return () => {};
         let listeners = propertyListeners.get(name);
@@ -208,7 +208,7 @@ const createMpvIpcClient = ({
         return () => propertyListeners.get(name)?.delete(listener);
     };
 
-    /** 连接断开时调一次，参数 { intentional, error }；已经断开时在下一个微任务里补调。 */
+    /** 連線斷開時調一次，引數 { intentional, error }；已經斷開時在下一個微任務裡補調。 */
     const onClose = listener => {
         if (closed) {
             let active = true;
@@ -221,7 +221,7 @@ const createMpvIpcClient = ({
         return () => closeListeners.delete(listener);
     };
 
-    // 主动关：先把写缓冲刷出去再半关（fd 模式下 mpv 读到 EOF 就退出），刷完再销毁。
+    // 主動關：先把寫緩衝刷出去再半關（fd 模式下 mpv 讀到 EOF 就退出），刷完再銷燬。
     const close = () => {
         if (closed) return;
         markClosed(null, true);
@@ -245,7 +245,7 @@ const createMpvIpcClient = ({
     };
 };
 
-/** Windows 上连 mpv 的命名管道：mpv 刚启动时管道还没建好，按间隔重试直到连上；signal 中止时不再重试。 */
+/** Windows 上連 mpv 的命名管道：mpv 剛啟動時管道還沒建好，按間隔重試直到連上；signal 中止時不再重試。 */
 const connectNamedPipe = (pipePath, {
     netModule = require('net'),
     attempts = 50,

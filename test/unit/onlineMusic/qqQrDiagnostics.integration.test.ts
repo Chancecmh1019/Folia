@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LibraryAccountAuthPort, LibraryAccountClock } from '@/library/core/account/account.contract';
 
 // test/unit/onlineMusic/qqQrDiagnostics.integration.test.ts
-// 正式的 transport、网页版的 QQ 音源（web/qq.ts 经适配层注册）与 core 的登录会话串起来，只把 HTTP 换成桩：后端回了什么，复制出来的报告里就有它说的
-// （失败阶段与原因、HTTP 状态、退避时长、窗口显示的那一种情况），而登录凭据（session 的值）永远不出现。
+// 正式的 transport、網頁版的 QQ 音源（web/qq.ts 經適配層註冊）與 core 的登入會話串起來，只把 HTTP 換成樁：後端回了什麼，複製出來的報告裡就有它說的
+// （失敗階段與原因、HTTP 狀態、退避時長、視窗顯示的那一種情況），而登入憑據（session 的值）永遠不出現。
 vi.mock('../../../sources/qq/core/qqLyricProvider', async importOriginal => ({
     ...await importOriginal<object>(),
     fetchQQLyrics: vi.fn(),
@@ -14,7 +14,7 @@ vi.mock('../../../sources/qq/core/qqLyricProvider', async importOriginal => ({
 const storage = new Map<string, string>();
 const fetchMock = vi.fn();
 
-/** 手动时钟：advance 按到期顺序触发计时器，每次触发前后排空微任务。 */
+/** 手動時鐘：advance 按到期順序觸發計時器，每次觸發前後排空微任務。 */
 const createManualClock = () => {
     let now = Date.UTC(2026, 9, 7, 12, 0, 0);
     let seq = 0;
@@ -110,7 +110,7 @@ describe('QQ QR copied report integration', () => {
             removeItem: (key: string) => storage.delete(key),
         };
         vi.stubGlobal('localStorage', localStorage);
-        // 页面存储（宿主的 pageStore）只在有 window 的地方读写 localStorage。
+        // 頁面儲存（宿主的 pageStore）只在有 window 的地方讀寫 localStorage。
         vi.stubGlobal('window', { localStorage });
         vi.spyOn(console, 'info').mockImplementation(() => { });
         vi.spyOn(console, 'warn').mockImplementation(() => { });

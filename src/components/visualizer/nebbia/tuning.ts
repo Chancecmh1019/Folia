@@ -17,26 +17,26 @@ import {
 } from './types';
 
 // src/components/visualizer/nebbia/tuning.ts
-// 雾笺的 tuning：默认值、在设置 store 里的字段、存在哪。渲染器经 read() 从 tuning 包里取（entry.tsx），没有具名 prop。
+// 霧箋的 tuning：預設值、在設定 store 裡的欄位、存在哪。渲染器經 read() 從 tuning 包裡取（entry.tsx），沒有具名 prop。
 
 declare module '../tuningDefinition' {
     interface VisualizerTuningSettings extends StoredTuningFields<'nebbiaTuning', 'handleSetNebbiaTuning', 'handleResetNebbiaTuning', NebbiaTuning> {}
 }
 
-/** 一组开关：只留认得的、按固定顺序排，一个都没有就用默认。 */
+/** 一組開關：只留認得的、按固定順序排，一個都沒有就用預設。 */
 const subsetOf = <T extends string>(choices: readonly T[], value: unknown, fallback: T[]): T[] => {
     const picked = Array.isArray(value) ? choices.filter(c => value.includes(c)) : [];
     return picked.length ? picked : [...fallback];
 };
 
-/** 早期存的单选（appearMode / fadeMode）换成开关。 */
+/** 早期存的單選（appearMode / fadeMode）換成開關。 */
 const LEGACY_APPEAR: Record<string, NebbiaTuning['appear']> = { auto: ['write', 'fade'], write: ['write'], fade: ['fade'] };
 const LEGACY_FADE: Record<string, NebbiaTuning['fade']> = { fog: ['fog'], fingers: ['fingers'], mix: ['fog', 'fingers'] };
 
 /**
- * 分辨率与抗锯齿（#929）。以前雾笺自己有一个分辨率滑块（`resolution`，0.5–2 倍，1 是原样），现在换成了共用的
- * 「跟随全局 / 指定倍数」：存档里有 `render` 就只看它；只有旧的 `resolution`、又不是 1 时，换成最接近的倍数
- * （两边一样近取大的那个，老用户调高是想要更清楚），这样调过的值保留下来；是 1 或没有就跟随全局。
+ * 解析度與抗鋸齒（#929）。以前霧箋自己有一個解析度滑塊（`resolution`，0.5–2 倍，1 是原樣），現在換成了共用的
+ * 「跟隨全域性 / 指定倍數」：存檔裡有 `render` 就只看它；只有舊的 `resolution`、又不是 1 時，換成最接近的倍數
+ * （兩邊一樣近取大的那個，老使用者調高是想要更清楚），這樣調過的值保留下來；是 1 或沒有就跟隨全域性。
  */
 const readRender = (render: unknown, legacyResolution: unknown): LyricRenderOverride => {
     if (render !== undefined) return normalizeLyricRenderOverride(render);
@@ -51,7 +51,7 @@ const readRender = (render: unknown, legacyResolution: unknown): LyricRenderOver
     return { ...override, scale };
 };
 
-/** 存着的值、导入或同步来的值，读成一份完整合法的 tuning：缺的、类型不对的用默认，数值夹进范围。 */
+/** 存著的值、匯入或同步來的值，讀成一份完整合法的 tuning：缺的、型別不對的用預設，數值夾進範圍。 */
 export const normalizeNebbiaTuning = (stored: unknown): NebbiaTuning => {
     const values = (stored && typeof stored === 'object' ? stored : {}) as Partial<Record<keyof NebbiaTuning | 'appearMode' | 'fadeMode' | 'resolution', unknown>>;
     const base = DEFAULT_NEBBIA_TUNING;
@@ -68,9 +68,9 @@ export const normalizeNebbiaTuning = (stored: unknown): NebbiaTuning => {
         fade: subsetOf(NEBBIA_FADE_STYLES, fade, base.fade),
         layouts: subsetOf(NEBBIA_LAYOUTS, values.layouts, base.layouts),
         behind,
-        // 没存过玻璃（旧的 tuning）时按窗外的默认搭配
+        // 沒存過玻璃（舊的 tuning）時按窗外的預設搭配
         glass: NEBBIA_GLASS.find(g => g === values.glass) ?? NEBBIA_GLASS_FOR[behind] ?? base.glass,
-        // 窗外可以全关：只有没存过（旧的 tuning）才用默认
+        // 窗外可以全關：只有沒存過（舊的 tuning）才用預設
         scenery: Array.isArray(values.scenery) ? NEBBIA_SCENERY.filter(c => (values.scenery as unknown[]).includes(c)) : [...base.scenery],
         rain: NEBBIA_RAIN.find(r => r === values.rain) ?? base.rain,
         credits: typeof values.credits === 'boolean' ? values.credits : base.credits,
@@ -97,8 +97,8 @@ export default defineVisualizerTuning<NebbiaTuning>({
     storage: {
         key: 'nebbia_tuning',
         read: normalizeNebbiaTuning,
-        // 先合并再归一化：设置面板、导入、同步走同一套校验。
-        // 导入或同步来的旧配置只有 resolution、没有 render：先迁成 render，不然 held 里已有的 render 会把它盖掉。
+        // 先合併再歸一化：設定面板、匯入、同步走同一套校驗。
+        // 匯入或同步來的舊配置只有 resolution、沒有 render：先遷成 render，不然 held 裡已有的 render 會把它蓋掉。
         merge: (held, patch) => {
             const legacyResolution = (patch as { resolution?: unknown }).resolution;
             const migrated = patch.render === undefined && legacyResolution !== undefined

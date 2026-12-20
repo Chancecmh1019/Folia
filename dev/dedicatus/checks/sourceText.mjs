@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 // dev/dedicatus/checks/sourceText.mjs
-// 读工作区里的文件文本。几项检查（D123、D448、D114、点名文件的 import 规矩）各自要读一大片 src，命令行入口给它们
-// 同一个带缓存的读取函数，一个文件只读一次；单测里各项检查默认直接读盘。
+// 讀工作區裡的檔案文本。幾項檢查（D123、D448、D114、點名檔案的 import 規矩）各自要讀一大片 src，命令列入口給它們
+// 同一個帶快取的讀取函式，一個檔案只讀一次；單測裡各項檢查預設直接讀盤。
 
-/** 读一个文件（仓库相对路径）；读不到是 null。 */
+/** 讀一個檔案（儲存庫相對路徑）；讀不到是 null。 */
 export const readText = (root, file) => {
     try {
         return fs.readFileSync(path.join(root, file), 'utf8');
@@ -13,7 +13,7 @@ export const readText = (root, file) => {
     }
 };
 
-/** 同一个目录下带缓存的读取函数：一次命令行运行里用，不管文件中途有没有变。 */
+/** 同一個目錄下帶快取的讀取函式：一次命令列執行裡用，不管檔案中途有沒有變。 */
 export function cachedReader(root) {
     const cache = new Map();
     return (file) => {

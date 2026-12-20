@@ -7,8 +7,8 @@ import { SliderRow, ToggleRow } from '../panelRows';
 import LyricRenderQualityRows from '../renderQuality/LyricRenderQualityRows';
 
 // src/components/visualizer/lumiere/LumiereSettingsPanel.tsx
-// 绘光的参数面板：光、氛围、文字、主题、性能、渲染（分辨率 / 抗锯齿，#929）几组，每组是设置套件的一个 Group；
-// 滑块遵循 VisPlayground 的草稿 / 松手提交语义。性能组的画质档只降图形组，渲染组的分辨率倍数乘在整张画布上，两者相乘。
+// 繪光的引數面板：光、氛圍、文字、主題、效能、渲染（解析度 / 抗鋸齒，#929）幾組，每組是設定套件的一個 Group；
+// 滑塊遵循 VisPlayground 的草稿 / 鬆手提交語義。效能組的畫質檔只降圖形組，渲染組的解析度倍數乘在整張畫布上，兩者相乘。
 
 type NumberKey = { [K in keyof LumiereTuning]: LumiereTuning[K] extends number ? K : never }[keyof LumiereTuning];
 type BooleanKey = { [K in keyof LumiereTuning]: LumiereTuning[K] extends boolean ? K : never }[keyof LumiereTuning];
@@ -46,7 +46,7 @@ const ATMOSPHERE_CONTROLS: ControlSpec[] = [
     toggle('overlayFrame', 'options.lumiereOverlayFrame'),
 ];
 
-// 邻行是二选一的分段控件，夹在未唱字透明度与崩解强度之间，所以文字组拆成前后两段。
+// 鄰行是二選一的分段控制元件，夾在未唱字透明度與崩解強度之間，所以文字組拆成前後兩段。
 const TEXT_CONTROLS_LEAD: ControlSpec[] = [
     toggle('textOnly', 'options.lumiereTextOnly', 'options.lumiereTextOnlyHint'),
     slider('unlitOpacity', 'options.lumiereUnlitOpacity', 0.05, 0.6, { step: 0.01 }),

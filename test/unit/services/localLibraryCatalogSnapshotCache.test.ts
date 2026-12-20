@@ -26,7 +26,7 @@ const buildAssignment = (songId: string, artistId: string): LocalLibraryAssignme
     updatedAt: 1,
 });
 
-// storagemutated 在事务 oncomplete 里同步触发，写 promise resolve 后再让一拍，确保监听已经跑过。
+// storagemutated 在事務 oncomplete 裡同步觸發，寫 promise resolve 後再讓一拍，確保監聽已經跑過。
 const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 
 describe('local library catalog snapshot cache', () => {

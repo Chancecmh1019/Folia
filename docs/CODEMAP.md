@@ -1,17 +1,17 @@
-# 代码地图
+# 程式碼地圖
 
-<!-- 这份文件由 `npm run codemap` 生成，不要手改。CI 会重新生成并比对。 -->
+<!-- 這份檔案由 `npm run codemap` 生成，不要手改。CI 會重新生成並比對。 -->
 
-全部内容由 TypeScript 编译器和模块图推导，不是人工维护的清单。
-想知道某个具体符号在哪，用 `node dev/mcp/ts-code-map/cli.mjs search '{"query":"..."}'`。
+全部內容由 TypeScript 編譯器和模組圖推導，不是人工維護的清單。
+想知道某個具體符號在哪，用 `node dev/mcp/ts-code-map/cli.mjs search '{"query":"..."}'`。
 
-文件里所有的量都只给**数量级**（向下取整到 2 的幂，写作 `512+`），排序也按量级。
-这是有意的：精确计数会让每个新文件、每条 import 都产生一次同步提交，而那些提交
-没有一条说明结构变了。要精确数字就问 `cli.mjs`，它是按需查询、不进版本库的。
+檔案裡所有的量都只給**數量級**（向下取整到 2 的冪，寫作 `512+`），排序也按量級。
+這是有意的：精確計數會讓每個新檔案、每條 import 都產生一次同步提交，而那些提交
+沒有一條說明結構變了。要精確數字就問 `cli.mjs`，它是按需查詢、不進版本庫的。
 
-## 区域分布
+## 區域分佈
 
-| 区域 | 文件数量级 |
+| 區域 | 檔案數量級 |
 | --- | --- |
 | components | 1024+ |
 | test/dev | 1024+ |
@@ -27,11 +27,11 @@
 | i18n | 8+ |
 | workers | 4+ |
 
-## 枢纽模块
+## 樞紐模組
 
-被 32 个以上模块依赖的文件。改动它们波及面最大，读代码时也最值得先看。
+被 32 個以上模組依賴的檔案。改動它們波及面最大，讀程式碼時也最值得先看。
 
-| 被依赖量级 | 模块 |
+| 被依賴量級 | 模組 |
 | --- | --- |
 | 1024+ | `src/types.ts` |
 | 256+ | `src/types/onlineMusic.ts` |
@@ -107,10 +107,10 @@
 | 32+ | `src/utils/lyrics/parserCore.ts` |
 | 32+ | `test/component/fixtures.ts` |
 
-## 动态注册点
+## 動態註冊點
 
-这些地方用 `import.meta.glob` 自动发现成员，**清单随目录变化，不要手写**。
-以下是当前的完整展开：
+這些地方用 `import.meta.glob` 自動發現成員，**清單隨目錄變化，不要手寫**。
+以下是當前的完整展開：
 
 ### `dev/probes/registry.ts`
 
@@ -354,19 +354,19 @@
 - `src/components/visualizer/tilt/tuning.ts`
 - `src/components/visualizer/tune/tuning.ts`
 
-## 分层边界违规
+## 分層邊界違規
 
-规则是人定的（见 `dev/dedicatus/rules.mjs`），拿真实的值导入图去比对；行首是 Dedicatus 的代码（`npm run dedicatus`）。
-`import type` 不算——它在运行时不存在。
+規則是人定的（見 `dev/dedicatus/rules.mjs`），拿真實的值匯入圖去比對；行首是 Dedicatus 的程式碼（`npm run dedicatus`）。
+`import type` 不算——它在執行時不存在。
 
-下面这些边的依赖方向本身就是错的：
+下面這些邊的依賴方向本身就是錯的：
 
-- D101 `src/stores/useVisualizerSettingsStore.ts` → `src/components/visualizer/registry.tsx`  —— store 不应依赖组件
+- D101 `src/stores/useVisualizerSettingsStore.ts` → `src/components/visualizer/registry.tsx`  —— store 不應依賴元件
 
-### 目录归属存疑
+### 目錄歸屬存疑
 
-这些边命中了规则，但目标模块在运行时根本不含 UI（不传递依赖 react）。
-依赖方向没问题，是文件住在了 UI 目录（`src/components/`、`src/library/` 的 suites / app）下面。修法是移动文件，不是改依赖。
+這些邊命中了規則，但目標模組在執行時根本不含 UI（不傳遞依賴 react）。
+依賴方向沒問題，是檔案住在了 UI 目錄（`src/components/`、`src/library/` 的 suites / app）下面。修法是移動檔案，不是改依賴。
 
 - D190 `src/stores/usePlaybackStore.ts` → `src/components/app/playback/createCoverUrlResolver.ts`
 

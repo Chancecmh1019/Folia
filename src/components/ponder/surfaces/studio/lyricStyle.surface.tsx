@@ -8,13 +8,13 @@ import { relativeRectStyle } from '../relativeRectStyle';
 import type { PonderSurfaceDeclarations, PonderSurfaceProps as SurfaceProps } from '../surfaceDeclarations';
 
 // src/components/ponder/surfaces/studio/lyricStyle.surface.tsx
-// 歌词样式那张图：歌词样式窗口的布局（设置直达打开的就是它），左边预览和样式架、右边一页设置。
+// 歌詞樣式那張圖：歌詞樣式視窗的佈局（設定直達開啟的就是它），左邊預覽和樣式架、右邊一頁設定。
 //
-// 左边一列和右栏是两个各自可换的槽位，而预览里又分背景和歌词两层 —— 这张图要讲的正是
-// 「换歌词样式，右栏整页跟着换」和「背景、歌词各换各的」，两件事都得能只动一半。
-// 结果层只能淡入，所以每个变体都是一整块左列或一整页右栏，替换对应的槽位。
+// 左邊一列和右欄是兩個各自可換的槽位，而預覽裡又分背景和歌詞兩層 —— 這張圖要講的正是
+// 「換歌詞樣式，右欄整頁跟著換」和「背景、歌詞各換各的」，兩件事都得能只動一半。
+// 結果層只能淡入，所以每個變體都是一整塊左列或一整頁右欄，替換對應的槽位。
 
-/** 预览槽位和右栏槽位在登记表里的名字。变体层用 replaces 指向它们。 */
+/** 預覽槽位和右欄槽位在登記表裡的名字。變體層用 replaces 指向它們。 */
 export const LYRIC_STYLE_PREVIEW_STATE = 'lyric-style-preview';
 export const LYRIC_STYLE_PANEL_STATE = 'lyric-style-panel';
 
@@ -24,7 +24,7 @@ type SubtitleVariant = 'translation' | 'romanization';
 
 type PaintProps = Pick<SurfaceProps, 'accent' | 'line' | 'outline'>;
 
-/** 两种背景：柔光色块和斜向条纹。形状差得够远，换了一眼就看得出来。 */
+/** 兩種背景：柔光色塊和斜向條紋。形狀差得夠遠，換了一眼就看得出來。 */
 const Background: React.FC<PaintProps & { variant: BackgroundVariant }> = ({ variant, accent, line }) => (
     variant === 'a' ? (
         <span
@@ -43,7 +43,7 @@ const Background: React.FC<PaintProps & { variant: BackgroundVariant }> = ({ var
     )
 );
 
-/** 通用底部副字幕。罗马音那一版换一种字形节奏，并且描出来，表示「这一条改过了」。 */
+/** 通用底部副字幕。羅馬音那一版換一種字形節奏，並且描出來，表示「這一條改過了」。 */
 const Subtitle: React.FC<PaintProps & { variant: SubtitleVariant }> = ({ variant, accent, line, outline }) => (
     <span
         data-ponder-lyric-style-subtitle
@@ -64,7 +64,7 @@ const Subtitle: React.FC<PaintProps & { variant: SubtitleVariant }> = ({ variant
     </span>
 );
 
-/** 样式 A：居中几行，当前行高亮。 */
+/** 樣式 A：居中幾行，當前行高亮。 */
 const LyricsA: React.FC<PaintProps> = ({ accent, line }) => (
     <span data-ponder-lyric-style-lyrics className="flex flex-col items-center justify-center gap-[10%]" style={relativeRectStyle(L.lyrics)}>
         {[64, 88, 52].map((width, index) => (
@@ -77,7 +77,7 @@ const LyricsA: React.FC<PaintProps> = ({ accent, line }) => (
     </span>
 );
 
-/** 样式 B：左对齐、错落倾斜的大字块。和 A 放在一起，说明「样式」换的是整套排版。 */
+/** 樣式 B：左對齊、錯落傾斜的大字塊。和 A 放在一起，說明「樣式」換的是整套排版。 */
 const LyricsB: React.FC<PaintProps> = ({ accent, line }) => (
     <span data-ponder-lyric-style-lyrics className="flex flex-col justify-center gap-[8%]" style={relativeRectStyle(L.lyrics)}>
         {[[0, 46], [18, 62], [8, 34]].map(([indent, width], index) => (
@@ -97,8 +97,8 @@ const LyricsB: React.FC<PaintProps> = ({ accent, line }) => (
 );
 
 /**
- * 莫奈：左边一列歌词，右边肖像。bare 是三件可隐藏的部件都关掉之后的样子：
- * 歌曲描述、肖像上的拖拽调整按钮、肖像下的音频图案。
+ * 莫奈：左邊一列歌詞，右邊肖像。bare 是三件可隱藏的部件都關掉之後的樣子：
+ * 歌曲描述、肖像上的拖拽調整按鈕、肖像下的音訊圖案。
  */
 const Monet: React.FC<PaintProps & { bare: boolean }> = ({ bare, accent, line, outline }) => (
     <>
@@ -146,10 +146,10 @@ const Monet: React.FC<PaintProps & { bare: boolean }> = ({ bare, accent, line, o
     </>
 );
 
-/** 样式架上各样式是第几张。莫奈在第二排。 */
+/** 樣式架上各樣式是第幾張。莫奈在第二排。 */
 const SHELF_INDEX: Record<StyleVariant, number> = { a: 3, b: 4, monet: 9, 'monet-bare': 9 };
 
-/** 左边一整列：预览里背景一层、歌词一层，自己排版的样式（莫奈）不带通用副字幕；下面样式架上描着当前这一张。 */
+/** 左邊一整列：預覽裡背景一層、歌詞一層，自己排版的樣式（莫奈）不帶通用副字幕；下面樣式架上描著當前這一張。 */
 const Preview: React.FC<PaintProps & {
     background: BackgroundVariant;
     style: StyleVariant;
@@ -175,28 +175,28 @@ const Preview: React.FC<PaintProps & {
     );
 };
 
-/** 右栏一页。 */
+/** 右欄一頁。 */
 const Panel: React.FC<PaintProps & { page: VisPage; marker: string; frameMarker?: string }> = ({ page, marker, frameMarker, ...paint }) => (
     <VisPanelFrame outline={paint.outline} marker={frameMarker}>
         <VisPanelPage page={page} marker={marker} {...paint} />
     </VisPanelFrame>
 );
 
-/** 样式 A 自己的那几项（「歌词动画」页）。 */
+/** 樣式 A 自己的那幾項（「歌詞動畫」頁）。 */
 const STYLE_A_PAGE: VisPage = {
     tab: 0,
     groups: [{ heading: true, rows: [{ kind: 'toggle', on: true }, { kind: 'segmented' }, { kind: 'slider' }, { kind: 'slider' }] }],
 };
 
-/** 样式 B：同一页，下面是完全不同的一组。 */
+/** 樣式 B：同一頁，下面是完全不同的一組。 */
 const STYLE_B_PAGE: VisPage = {
     tab: 0,
     groups: [{ heading: true, rows: [{ kind: 'slider' }, { kind: 'toggle' }, { kind: 'select' }, { kind: 'slider' }, { kind: 'toggle', on: true }] }],
 };
 
 /**
- * 莫奈，按真实的三组：歌词（字体缩放、关键词着色、显示歌曲描述）、肖像（肖像来源、肖像样式、
- * 拖拽调整按钮）、音频（显示音频图案、频谱样式）。要讲的三个开关在第三、第六、第七行。
+ * 莫奈，按真實的三組：歌詞（字型縮放、關鍵詞著色、顯示歌曲描述）、肖像（肖像來源、肖像樣式、
+ * 拖拽調整按鈕）、音訊（顯示音訊圖案、頻譜樣式）。要講的三個開關在第三、第六、第七行。
  */
 const monetPage = (on: boolean): VisPage => ({
     tab: 0,
@@ -227,7 +227,7 @@ const monetPage = (on: boolean): VisPage => ({
     ],
 });
 
-/** 左列槽位的变体：[结果层名, 背景, 样式, 副字幕]。 */
+/** 左列槽位的變體：[結果層名, 背景, 樣式, 副字幕]。 */
 const PREVIEW_VARIANTS = [
     ['preview-style-b', 'a', 'b', 'translation'],
     ['preview-monet', 'a', 'monet', 'translation'],
@@ -237,7 +237,7 @@ const PREVIEW_VARIANTS = [
     ['preview-romanization', 'a', 'a', 'romanization'],
 ] as const;
 
-/** 右栏槽位的变体：[结果层名, 那一页]。 */
+/** 右欄槽位的變體：[結果層名, 那一頁]。 */
 const PANEL_VARIANTS = [
     ['panel-style-b', STYLE_B_PAGE],
     ['panel-monet', monetPage(true)],
@@ -255,7 +255,7 @@ const PonderLyricStyleSurface: React.FC<SurfaceProps> = ({ accent, line, outline
                 <PonderSurfaceStateLayer state={LYRIC_STYLE_PREVIEW_STATE} registerStateNode={registerStateNode} visible>
                     <Preview background="a" style="a" marker="data-ponder-lyric-style-preview" {...paint} />
                 </PonderSurfaceStateLayer>
-                {/* 基础层停在「歌词动画」那一页：从控制页的歌词样式那一行点「更多设置」，落的就是这一页。 */}
+                {/* 基礎層停在「歌詞動畫」那一頁：從控制頁的歌詞樣式那一行點「更多設定」，落的就是這一頁。 */}
                 <PonderSurfaceStateLayer state={LYRIC_STYLE_PANEL_STATE} registerStateNode={registerStateNode} visible>
                     <Panel page={STYLE_A_PAGE} marker="data-ponder-lyric-style-rows" frameMarker="data-ponder-lyric-style-panel" {...paint} />
                 </PonderSurfaceStateLayer>

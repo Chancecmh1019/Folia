@@ -15,7 +15,7 @@ import { resolvePendoloClockworkAnchors, type PendoloClockworkFrameInput, type P
 import { PENDOLO_BEAT_OVERLAY_HEIGHT, resolvePendoloPartHeight } from './pendoloParallax';
 
 // src/components/visualizer/pendolo/pendoloBeatFxDraw.ts
-// Where 时计's beat effects land on the clockwork, and how each renderer draws them: the lit ticks,
+// Where 時計's beat effects land on the clockwork, and how each renderer draws them: the lit ticks,
 // the lit outermost dial, the jewel flares and the sparks as additive overlay geometry (a vertex list for WebGL, Canvas2D
 // calls for the fallback), the shockwave lens as a pass over the clockwork itself (shader uniforms
 // in WebGL; slices of the canvas redrawn in Canvas2D). Positions match pendoloClockworkDraw2d.ts /
@@ -47,7 +47,7 @@ interface Jewel {
     x: number;
     y: number;
     small: boolean;
-    /** 分层视差时这颗宝石离表盘平面的高度（轮盘半径的比例），亮斑要和宝石浮在同一层。 */
+    /** 分層視差時這顆寶石離錶盤平面的高度（輪盤半徑的比例），亮斑要和寶石浮在同一層。 */
     height: number;
 }
 
@@ -118,7 +118,7 @@ const hasOverlay = (fx: PendoloBeatFxDrawFrame) => {
 
 /**
  * Floats per overlay vertex: x, y (CSS px), r, g, b, a (premultiplied), u, v (u < -1 = solid),
- * height（分层视差的高度，轮盘半径的比例；着色器再乘视差强度）。
+ * height（分層視差的高度，輪盤半徑的比例；著色器再乘視差強度）。
  */
 export const PENDOLO_OVERLAY_STRIDE = 9;
 /** Enough for every tick, the dial twice, every jewel and two segments per spark, six vertices per quad. */
@@ -187,7 +187,7 @@ const pushLitRing = (
     light: number,
     color: readonly [number, number, number],
 ): number => {
-    // 被点亮的两圈（刻度底圈、最外圈）都在 main-static 里，贴着表盘平面（高度 0）
+    // 被點亮的兩圈（刻度底圈、最外圈）都在 main-static 裡，貼著錶盤平面（高度 0）
     const height = 0;
     const hot = heatPendoloBeatFxColor(color, 0.3 * light);
     for (let index = 0; index < DIAL_SEGMENTS; index += 1) {

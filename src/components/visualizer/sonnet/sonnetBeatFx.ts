@@ -11,7 +11,7 @@ import type { BeatFxEvent } from '../../../services/beatFx/clock';
 import type { SonnetAnimationCue } from './types';
 
 // src/components/visualizer/sonnet/sonnetBeatFx.ts
-// Sonnet's share of 智能动感模式 (`SmartBeatSettings`). Pure envelope math plus a per-runtime frame
+// Sonnet's share of 智慧動感模式 (`SmartBeatSettings`). Pure envelope math plus a per-runtime frame
 // reader; each effect follows its own signal:
 //   camera punch  <- beatImpact      (zoom + alternating tilt, layered on the shot camera)
 //   mono tear     <- downbeatImpact  (shares the transition glitch filter, combined with max)
@@ -19,9 +19,9 @@ import type { SonnetAnimationCue } from './types';
 //   icon pop      <- lyric segment onsets (replaces the band-driven icon breathing)
 //   line flash    <- treble band, smoothed, continuous
 // Constants are the ones approved on the live picture (a 159 BPM track); the mockup they started from
-// is not in the repo. The 轻拍 strength
+// is not in the repo. The 輕拍 strength
 // scales the first line, the 重拍 strength the next two and the downbeat's share of the zoom - both
-// the strength of Sonnet's effect 推镜裂光 (`sonnet.lensTear`), already applied to the two signals by
+// the strength of Sonnet's effect 推鏡裂光 (`sonnet.lensTear`), already applied to the two signals by
 // the beat clock (beatFxLive's `setBeatFxIntensities`); icon pop and line flash are not beats and
 // follow the switch only.
 //
@@ -121,7 +121,7 @@ export const resolveSonnetBeatFxFrame = (
     return out;
 };
 
-/** Whether this frame is a beat FX frame: 智能动感模式 on and the track's beats installed. */
+/** Whether this frame is a beat FX frame: 智慧動感模式 on and the track's beats installed. */
 export const isSonnetBeatFxActive = (smartBeatEnabled: boolean): boolean =>
     smartBeatEnabled && isBeatFxReady();
 

@@ -14,8 +14,8 @@ import {
 import type { LibraryHiddenCollections } from '@/library/core/directory/directory.contract';
 
 // test/unit/library/core/directoryVisibility.test.ts
-// 隐藏项的产品语义（见 directoryVisibility 的文件头）：只有歌单类可隐藏；按作用域记、互不影响；
-// 浏览视图去掉隐藏的，管理视图看全部或只看隐藏的；存储格式 Record<scope, id[]>，取消隐藏留空数组。
+// 隱藏項的產品語義（見 directoryVisibility 的檔案頭）：只有歌單類可隱藏；按作用域記、互不影響；
+// 瀏覽檢視去掉隱藏的，管理檢視看全部或只看隱藏的；儲存格式 Record<scope, id[]>，取消隱藏留空陣列。
 
 describe('directory item visibility', () => {
     it.each([
@@ -52,7 +52,7 @@ describe('filterDirectoryByVisibility', () => {
         { id: 7, type: 'radio' },
         { id: 'fo-1', type: 'folder' },
     ];
-    // 不可隐藏的条目即使 id 在隐藏表里也照常显示（文件夹不受隐藏影响）。
+    // 不可隱藏的條目即使 id 在隱藏表裡也照常顯示（資料夾不受隱藏影響）。
     const hidden = new Set(['pl-2', '7', 'fo-1']);
 
     it('browse drops hidden hideable items and keeps order', () => {
@@ -74,7 +74,7 @@ describe('filterDirectoryByVisibility', () => {
         const visible = filterDirectoryByVisibility(items, hidden, 'browse');
         expect(resolveVisibleDirectoryIndex(items, visible, 1)).toBe(1);
         expect(resolveVisibleDirectoryIndex(items, visible, 4)).toBe(2);
-        // 焦点落在隐藏的条目上、或越界：回到第一张。
+        // 焦點落在隱藏的條目上、或越界：回到第一張。
         expect(resolveVisibleDirectoryIndex(items, visible, 2)).toBe(0);
         expect(resolveVisibleDirectoryIndex(items, visible, 99)).toBe(0);
         expect(resolveSourceDirectoryIndex(items, visible, 2)).toBe(4);

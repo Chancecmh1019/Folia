@@ -1,6 +1,6 @@
 // .github/scripts/triage/io/execute.mjs
-// 把 Plan 落地到 GitHub。dry-run 不调用这里；执行顺序是：建缺失标签 → 改标签 → 评论 → 关闭，
-// 这样关闭失败时评论和标签至少已经说明了原因。
+// 把 Plan 落地到 GitHub。dry-run 不呼叫這裡；執行順序是：建缺失標籤 → 改標籤 → 評論 → 關閉，
+// 這樣關閉失敗時評論和標籤至少已經說明了原因。
 
 import { appendFileSync } from 'node:fs';
 import { findBotComment } from '../lib/comments.mjs';
@@ -13,14 +13,14 @@ async function ensureLabel(gh, config, name, known) {
         try {
             await gh.request('POST', '/labels', { name, color: spec.color, description: spec.description });
         } catch (error) {
-            // 422 表示同名标签已存在；已有标签的颜色和描述一律不改。
+            // 422 表示同名標籤已存在；已有標籤的顏色和描述一律不改。
             if (error.status !== 422) throw error;
         }
     }
     known.add(name);
 }
 
-// 执行一份 Plan。comments 可传入已拉取的评论列表，省一次请求。
+// 執行一份 Plan。comments 可傳入已拉取的評論列表，省一次請求。
 export async function executePlan(gh, plan, config, { comments, knownLabels = new Set() } = {}) {
     for (const name of plan.labelsAdd) await ensureLabel(gh, config, name, knownLabels);
     if (plan.labelsAdd.length) await gh.request('POST', `/issues/${plan.number}/labels`, { labels: plan.labelsAdd });

@@ -4,14 +4,14 @@ import { buildServiceStubModule, LOCAL_MUSIC_SERVICE_ROUTE } from '../../dev/pro
 import '../../dev/probes/homeBehavior/probeApi';
 
 // test/component/wallWheelSmoothing.spec.ts
-// 两面墙（Lattice 队列墙、bravais 墙）的滚轮：鼠标滚轮（像素模式的单轴大步长、或按行的 deltaMode = 1）平滑地追到目标，
-// 逐帧采样相机——多帧单调趋近、最终正好到位，而不是一帧跳到位；触控板式的小增量当帧直接跟手；降低动效时一帧到位；
-// bravais 有限拼贴（过滤）照常钳制在范围里。判别与参数在 src/components/wall/wallPanMotion.ts。
+// 兩面牆（Lattice 佇列牆、bravais 牆）的滾輪：滑鼠滾輪（畫素模式的單軸大步長、或按行的 deltaMode = 1）平滑地追到目標，
+// 逐幀取樣相機——多幀單調趨近、最終正好到位，而不是一幀跳到位；觸控板式的小增量當幀直接跟手；降低動效時一幀到位；
+// bravais 有限拼貼（過濾）照常鉗制在範圍裡。判別與引數在 src/components/wall/wallPanMotion.ts。
 
 type Axis = 'x' | 'y';
 type Sample = { x: number; y: number };
 
-/** 在世界层上装一个逐帧采样（先采一次当前值），之后每帧记一次 transform 的平移，记满 frames 帧、或装了新的采样时停。 */
+/** 在世界層上裝一個逐幀取樣（先採一次當前值），之後每幀記一次 transform 的平移，記滿 frames 幀、或裝了新的取樣時停。 */
 const startSampler = (world: Locator, frames = 72) => world.evaluate((node, total) => {
     const samples: Sample[] = [];
     const host = window as unknown as { __wheelSamples: Sample[] };
@@ -34,7 +34,7 @@ const readSamples = async (page: Page, frames = 72) => {
     return page.evaluate(() => (window as unknown as { __wheelSamples: Sample[] }).__wheelSamples);
 };
 
-/** 平滑：沿 axis 单调走向 start + distance、最终到位，途中至少 minFrames 帧停在两端之间（不是一帧跳到位）。 */
+/** 平滑：沿 axis 單調走向 start + distance、最終到位，途中至少 minFrames 幀停在兩端之間（不是一幀跳到位）。 */
 const expectSmooth = (samples: Sample[], axis: Axis, distance: number, minFrames = 4) => {
     const values = samples.map(sample => sample[axis]);
     const start = values[0];
@@ -53,7 +53,7 @@ const latticeX = (wall: Locator) => latticeWorld(wall).evaluate(node => new DOMM
 
 const mountLattice = async (mount: (id: string) => Promise<Locator>, page: Page) => {
     const wall = await mount('lattice');
-    // 开场的海报落地波次放完。
+    // 開場的海報落地波次放完。
     await page.waitForTimeout(1200);
     const box = (await wall.locator('.lattice-field').boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -137,7 +137,7 @@ const mountBravais = async (mount: (id: string) => Promise<unknown>, page: Page)
     await expect(stage(page)).toHaveAttribute('data-bravais-layer', 'home:playlist', { timeout: 15_000 });
     await expect(page.locator('[data-library-card]').first()).toBeAttached();
     await settled(page);
-    // 鼠标放在墙面上、缝的左边（缝不是墙的一部分，滚轮不经过它）。
+    // 滑鼠放在牆面上、縫的左邊（縫不是牆的一部分，滾輪不經過它）。
     const point = await page.evaluate(() => {
         const field = document.querySelector('.bravais-field')!.getBoundingClientRect();
         const seamRect = document.querySelector('[data-bravais-seam]')?.getBoundingClientRect();
@@ -182,7 +182,7 @@ test.describe('[bravais] wheel smoothing', () => {
     });
 
     test('a filtered (finite) collage keeps the wheel clamped inside its range, and a reverse notch moves at once', async ({ page }) => {
-        // 打开一张歌单，过滤出全部曲目（「Track」）：墙退化为有限拼贴，内容比一屏大，相机范围有余地。
+        // 開啟一張歌單，過濾出全部曲目（「Track」）：牆退化為有限拼貼，內容比一屏大，相機範圍有餘地。
         const slot = await page.evaluate(() => {
             const seamRect = document.querySelector('[data-bravais-seam]')?.getBoundingClientRect();
             const tiles = [...document.querySelectorAll<HTMLElement>('.bravais-tile[data-library-card^="card:playlist:"]')];
@@ -200,7 +200,7 @@ test.describe('[bravais] wheel smoothing', () => {
         await settled(page);
         await page.waitForTimeout(600);
         const resting = await bravaisY(page);
-        // 往下连滚 40 格（4000px）：相机一路单调往下，到范围的边上停住，不会滚出有限拼贴。
+        // 往下連滾 40 格（4000px）：相機一路單調往下，到範圍的邊上停住，不會滾出有限拼貼。
         await startSampler(bravaisWorld(page), 100_000);
         for (let notch = 0; notch < 40; notch++) await page.mouse.wheel(0, 100);
         await page.waitForTimeout(800);
@@ -212,7 +212,7 @@ test.describe('[bravais] wheel smoothing', () => {
         expect(edge).toBeGreaterThan(resting - 4000 + 100);
         await page.waitForTimeout(300);
         expect(await bravaisY(page)).toBeCloseTo(edge, 1);
-        // 顶在边上多滚的不攒着：反向一格立刻平滑地离开边缘，正好一格。
+        // 頂在邊上多滾的不攢著：反向一格立刻平滑地離開邊緣，正好一格。
         await startSampler(bravaisWorld(page), 60);
         await page.mouse.wheel(0, -100);
         expectSmooth(await readSamples(page, 60), 'y', 100);

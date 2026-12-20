@@ -1,7 +1,7 @@
 import { type Line } from '../../../types';
 
 // src/components/visualizer/cappella/cappellaTypes.ts
-// Cappella 聊天流的消息类型（标题 / 歌词 / 表情）、强度配置与气泡测量结果。
+// Cappella 聊天流的訊息型別（標題 / 歌詞 / 表情）、強度配置與氣泡測量結果。
 
 export type ChatSide = 'left' | 'right';
 
@@ -21,7 +21,7 @@ interface CappellaEmoMessage {
     lineIndex: number;
     side: ChatSide;
     avatarIndex: number;
-    /** 表情图片的 resolved URL */
+    /** 表情圖片的 resolved URL */
     emoImageUrl: string;
     activationStartTime: number;
     activationEndTime: number;
@@ -37,7 +37,7 @@ interface CappellaTitleMessage {
 
 export type CappellaMessage = CappellaTitleMessage | CappellaLineMessage | CappellaEmoMessage;
 
-/** 带有 line/lineIndex 的消息（lyric 和 emo），用于类型窄化 */
+/** 帶有 line/lineIndex 的訊息（lyric 和 emo），用於型別窄化 */
 export type CappellaTimedMessage = CappellaLineMessage | CappellaEmoMessage;
 
 export const isTimedMessage = (m: CappellaMessage): m is CappellaTimedMessage =>
@@ -92,15 +92,15 @@ export interface CappellaIntensityConfig {
 }
 
 export interface PreparedBubbleMetrics {
-    /** fullText 按 grapheme 拆出的显示字符，sizes 的下标与它的数量对应 */
+    /** fullText 按 grapheme 拆出的顯示字元，sizes 的下標與它的數量對應 */
     characters: string[];
-    /** sizes[n] 表示显示前 n 个字符时气泡应该拥有的 width/height */
+    /** sizes[n] 表示顯示前 n 個字元時氣泡應該擁有的 width/height */
     sizes: BubbleSize[];
-    /** 每个字符真实开始显示的时间，用来驱动文字 reveal */
+    /** 每個字元真實開始顯示的時間，用來驅動文字 reveal */
     revealTimes: number[];
-    /** revealTimes 整体提前一段时间，用来驱动气泡提前横向扩展 */
+    /** revealTimes 整體提前一段時間，用來驅動氣泡提前橫向擴充套件 */
     bubbleTargetTimes: number[];
-    /** 歌词最后一个字符完成淡入的时间，用来控制时间戳出现时机 */
+    /** 歌詞最後一個字元完成淡入的時間，用來控制時間戳出現時機 */
     timestampReadyTime: number;
 }
 

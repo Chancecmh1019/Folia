@@ -9,7 +9,7 @@ import LumiereSettingsPanel from './LumiereSettingsPanel';
 const VisualizerLumiere = React.lazy(() => import('./VisualizerLumiere'));
 
 // src/components/visualizer/lumiere/entry.tsx
-// Registers 绘光, the stage-lighting lyric director: volumetric light, fog, line art and lyrics lit by the beams.
+// Registers 繪光, the stage-lighting lyric director: volumetric light, fog, line art and lyrics lit by the beams.
 export default defineVisualizer({
     mode: 'lumiere',
     order: 25,
@@ -17,7 +17,7 @@ export default defineVisualizer({
     labelFallback: '繪光',
     previewSeed: 'lumiere',
     previewStartOffset: 0,
-    // 绘光：自顶而下的光柱照亮一行字
+    // 繪光：自頂而下的光柱照亮一行字
     glyph: (
         <>
             <path d="M10 3.5 6 15M14 3.5 18 15" opacity="0.5" />
@@ -27,7 +27,7 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Lumiere',
         description: 'Switch to Lumiere visualizer',
-        keywords: ['lumiere', '绘光', '光束', '舞台光', 'stage light', 'light pv'],
+        keywords: ['lumiere', '繪光', '光束', '舞臺光', 'stage light', 'light pv'],
     },
     usesWordSegmentation: true,
     // Deliberately unkeyed on the seed, like tempera: the runtime hands a track change over in

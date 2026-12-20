@@ -54,7 +54,7 @@ import { beatImpact, downbeatImpact } from '../../../stores/motionSignals';
 // stack (theme style, weight, uploaded custom font, fallback). The ACTIVE line renders as INDIVIDUAL
 // units (every CJK char / latin word its own plane), laid out by measuring the full line so kerning
 // is preserved; behind each unit sits an additive plane holding the cadenza (心象) glow raster of the
-// SAME glyph - registration is exact by construction. 辉光跟唱 follows the classic reveal model: the
+// SAME glyph - registration is exact by construction. 輝光跟唱 follows the classic reveal model: the
 // sung unit turns accent-coloured and lit, finished units return to plain bright, unsung units wait
 // dim; each unit's light swells/decays on its own smoothed envelope, breathing with the music.
 //
@@ -65,8 +65,8 @@ import { beatImpact, downbeatImpact } from '../../../stores/motionSignals';
 // are DAMPED per-frame (fog, lights, materials), so theme/AI theme changes and song switches glide
 // instead of snapping. All per-frame values are refs inside useFrame - never React state.
 //
-// 结构推导在 dioramaSceneLayout（纯函数），邻行栅格缓存在 dioramaLineRasterCache，每帧的写入在
-// dioramaSceneFrame，当前行逐单元平面在 DioramaActiveUnitPlanes；这里只做 React 装配与 useFrame 调度。
+// 結構推導在 dioramaSceneLayout（純函式），鄰行柵格快取在 dioramaLineRasterCache，每幀的寫入在
+// dioramaSceneFrame，當前行逐單元平面在 DioramaActiveUnitPlanes；這裡只做 React 裝配與 useFrame 排程。
 interface DioramaSceneProps {
     theme: Theme;
     // The continuous-tunnel sequencer + the sticky GLOBAL line index. The scene resolves each global
@@ -91,7 +91,7 @@ interface DioramaSceneProps {
     /** Background particle-mote layer toggle (from the diorama tuning panel). */
     showParticles: boolean;
     /** Background dust shell's two independent axes; the field clamps each to its cap and multiplies them
-     *  into the per-line mote count. 圆周 = motes around each ring, 径向 = layers across the shell thickness. */
+     *  into the per-line mote count. 圓周 = motes around each ring, 徑向 = layers across the shell thickness. */
     backgroundParticleCircumference: number;
     backgroundParticleRadial: number;
     /** Parent + per-family visibility for the staged point-cloud layer. */
@@ -103,20 +103,20 @@ interface DioramaSceneProps {
     /** One soft cluster aura, separate from the lyric sung-glow effect. */
     particleGlowEnabled: boolean;
     particleGlowIntensity: number;
-    /** Global lyric font-size scale (the 通用 字号 setting): scales the 3D text uniformly. */
+    /** Global lyric font-size scale (the 通用 字號 setting): scales the 3D text uniformly. */
     lyricsFontScale: number;
-    /** 普通辉光跟唱 EFFECTIVE strength (toggle off resolves to 0) - the soft cadenza glow. */
+    /** 普通輝光跟唱 EFFECTIVE strength (toggle off resolves to 0) - the soft cadenza glow. */
     glowIntensity: number;
-    /** 灵魂出窍跟唱 EFFECTIVE strength (toggle off resolves to 0) - the drifting ghost copy. */
+    /** 靈魂出竅跟唱 EFFECTIVE strength (toggle off resolves to 0) - the drifting ghost copy. */
     soulIntensity: number;
-    /** 当前字漂移 ON/OFF (already ANDed with the master 灵魂出窍 toggle upstream). ON lets the glyph being
+    /** 當前字漂移 ON/OFF (already ANDed with the master 靈魂出竅 toggle upstream). ON lets the glyph being
      *  sung right now drift at the same soulIntensity as the rest; OFF keeps it registered and clean (no
      *  doubling / reading obstruction) until it finishes. The already-sung detach flight is untouched
      *  either way. Has no strength of its own - it borrows soulIntensity. */
     soulActiveEnabled: boolean;
-    /** 渐变跟唱 EFFECTIVE strength (toggle off resolves to 0) - fill deepens with sung progress. */
+    /** 漸變跟唱 EFFECTIVE strength (toggle off resolves to 0) - fill deepens with sung progress. */
     gradientIntensity: number;
-    /** 关键字着色: the theme's keyword units take their own emphasis colour as their follow-sing TARGET -
+    /** 關鍵字著色: the theme's keyword units take their own emphasis colour as their follow-sing TARGET -
      *  hidden until the singing reaches them, never a resting colour. See the colour block in useFrame. */
     keywordColoringEnabled: boolean;
 }
@@ -154,17 +154,17 @@ const DioramaScene: React.FC<DioramaSceneProps> = ({
     const lineMatRefs = useRef<Map<number, THREE.MeshBasicMaterial>>(new Map());
     // The active line's per-unit planes. Each of the three follow-sing effects has its OWN render
     // path so they never stand in for each other: base material (plain glyph; the gradient effect
-    // tints it), glow material/mesh (additive cadenza glow raster - 普通辉光), and soul material/mesh
-    // (additive crisp ghost copy that drifts out - 灵魂出窍).
+    // tints it), glow material/mesh (additive cadenza glow raster - 普通輝光), and soul material/mesh
+    // (additive crisp ghost copy that drifts out - 靈魂出竅).
     const unitsGroupRef = useRef<THREE.Group>(null);
-    // The beat hop (智能动感模式): which unit of the active line jumps (the one sung when the last beat
+    // The beat hop (智慧動感模式): which unit of the active line jumps (the one sung when the last beat
     // fired, -1 none), and the clock's beat count it was picked at.
     const hopUnitRef = useRef(-1);
     const hopBeatsRef = useRef<number | null>(null);
     const unitPlanesRef = useRef<DioramaUnitPlanes>({ baseMats: [], glowMats: [], glowMeshes: [], soulMats: [], soulMeshes: [], unitGroups: [] });
     // Per-unit smoothed values (one slot per unit): lightVals drive the glow (fast release), soulVals
     // the ghost (slow release so it lingers and drifts after the word finishes). Both reset on a line
-    // change via prevActiveGlobalRef. 渐变跟唱 keeps no state here - it is a pure function of the clock.
+    // change via prevActiveGlobalRef. 漸變跟唱 keeps no state here - it is a pure function of the clock.
     const unitLightValsRef = useRef<Float32Array | null>(null);
     const unitSoulValsRef = useRef<Float32Array | null>(null);
     // Reset per-unit state when the ACTIVE global line changes. Keyed on the global index (not the line
@@ -272,7 +272,7 @@ const DioramaScene: React.FC<DioramaSceneProps> = ({
     // (see dioramaMoteField.ts). The buffer is fixed-size and recycled in place per-frame below, so the
     // draw cost is bounded by the density cap no matter how long the song is.
     const activeSegKey = activeSeg?.key ?? 'x';
-    // Two independent axes for the dust shell: 圆周 (motes around each ring) x 径向 (layers across the
+    // Two independent axes for the dust shell: 圓周 (motes around each ring) x 徑向 (layers across the
     // shell thickness). The per-line count is their product; the buffer is sized from it as before.
     const moteCircumference = resolveDioramaMoteCircumference(backgroundParticleCircumference);
     const moteRadial = resolveDioramaMoteRadial(backgroundParticleRadial);
@@ -310,7 +310,7 @@ const DioramaScene: React.FC<DioramaSceneProps> = ({
         [activeLine, activeLineTimeline],
     );
 
-    // 关键字着色. The keywords and their colours are the THEME's own `wordColors` - written by the AI
+    // 關鍵字著色. The keywords and their colours are the THEME's own `wordColors` - written by the AI
     // theme from the song's own lyrics, and the exact source every other visualizer draws from -
     // prepared by the shared matcher, then resolved onto units by character RANGE. What comes out is a
     // per-unit follow-sing TARGET, never a resting colour; see the colour block in useFrame.
@@ -470,7 +470,7 @@ const DioramaScene: React.FC<DioramaSceneProps> = ({
         }
 
         // Fit each lyric line to read well at the HERO distance (times its per-line staging scale and
-        // the global 字号 scale), then leave it alone - no billboarding, no live-distance rescale, so
+        // the global 字號 scale), then leave it alone - no billboarding, no live-distance rescale, so
         // camera motion is real. Widths are known synchronously from the raster layout.
         const { camera } = frameState;
         const aspect = camera instanceof THREE.PerspectiveCamera ? camera.aspect : 1;
@@ -491,8 +491,8 @@ const DioramaScene: React.FC<DioramaSceneProps> = ({
 
         // Per-unit reveal + the three INDEPENDENT follow-sing effects. The base reveal (dim -> bright
         // sweep) always runs; on top of it each effect has its own render path and its own effective
-        // strength (0 = its toggle is off): 普通辉光 lights the additive cadenza-glow plane, 灵魂出窍
-        // drives the additive ghost plane, 渐变 tints the base fill with the line's sung progress.
+        // strength (0 = its toggle is off): 普通輝光 lights the additive cadenza-glow plane, 靈魂出竅
+        // drives the additive ghost plane, 漸變 tints the base fill with the line's sung progress.
         // Disabling one never changes what the others draw. All per-frame writes are material
         // colour/opacity + mesh transforms - nothing ever re-rasterises during a line.
         const unitsGroup = unitsGroupRef.current;
@@ -522,7 +522,7 @@ const DioramaScene: React.FC<DioramaSceneProps> = ({
             activeLineWidthRef.current = activeUnitsRaster.lineWidth * fit;
             const life = resolveTextLife(unitsGroup.position.distanceTo(camPos));
             const now = currentTime.get();
-            // 智能动感模式: the word being sung jumps up on each beat and falls back as the beat fades
+            // 智慧動感模式: the word being sung jumps up on each beat and falls back as the beat fades
             // (dioramaBeatRipples.ts). Picked when the beat fires - the unit sung then, or the last one
             // begun if the beat lands between words - and kept through its fall, so moving on to the
             // next word does not cut the hop short. Off, or until the beats are in, every unit rests.

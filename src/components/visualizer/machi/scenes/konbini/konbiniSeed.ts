@@ -1,37 +1,37 @@
 import { createVisualizerRng } from '../../../visualizerSeedHash';
 
 // src/components/visualizer/machi/scenes/konbini/konbiniSeed.ts
-// 便利店按歌变的小东西：同一首歌每次都一样，换一首歌街角就换个样子（车停在哪、有没有第二辆、伞、海报版式、
-// 风向、水洼的位置、开门的节奏）。只依赖 seed，不碰 three。
+// 便利店按歌變的小東西：同一首歌每次都一樣，換一首歌街角就換個樣子（車停在哪、有沒有第二輛、傘、海報版式、
+// 風向、水窪的位置、開門的節奏）。只依賴 seed，不碰 three。
 
 export interface KonbiniVariation {
-    /** 第一辆自行车的车位（0 靠左、1 靠门），以及有没有第二辆。 */
+    /** 第一輛腳踏車的車位（0 靠左、1 靠門），以及有沒有第二輛。 */
     bikeSlot: 0 | 1;
     secondBike: boolean;
-    /** 自行车朝向的轻微偏角（弧度）。 */
+    /** 腳踏車朝向的輕微偏角（弧度）。 */
     bikeYaw: number;
-    /** 门口伞架里有没有伞、地上有没有一把撑开晾着的伞。 */
+    /** 門口傘架裡有沒有傘、地上有沒有一把撐開晾著的傘。 */
     umbrellaInStand: boolean;
     openUmbrella: boolean;
-    /** 玻璃海报版式 0..2。 */
+    /** 玻璃海報版式 0..2。 */
     posterLayout: number;
-    /** 雨的风向偏角（弧度，绕 y）与倾斜量（每米下落的水平位移）。 */
+    /** 雨的風向偏角（弧度，繞 y）與傾斜量（每米下落的水平位移）。 */
     windYaw: number;
     windSlant: number;
-    /** 水洼噪声的平移，让每首歌的水洼长在不同地方。 */
+    /** 水窪噪聲的平移，讓每首歌的水窪長在不同地方。 */
     puddleOffset: [number, number];
-    /** 水洼覆盖量 0..1。 */
+    /** 水窪覆蓋量 0..1。 */
     puddleAmount: number;
-    /** 间奏里偶尔开门的相位与间隔（秒）。 */
+    /** 間奏裡偶爾開門的相位與間隔（秒）。 */
     doorPhase: number;
     doorInterval: number;
-    /** 空调外机风扇转速（圈 / 秒）。 */
+    /** 空調外機風扇轉速（圈 / 秒）。 */
     fanSpeed: number;
-    /** 商品摆放的打乱种子。 */
+    /** 商品擺放的打亂種子。 */
     shelfSeed: number;
 }
 
-/** seed → 这首歌的街角变化。 */
+/** seed → 這首歌的街角變化。 */
 export const resolveKonbiniVariation = (seed: string | number): KonbiniVariation => {
     const random = createVisualizerRng(`machi:${seed}`);
     const pick = (min: number, max: number) => min + (max - min) * random();

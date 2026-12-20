@@ -11,7 +11,7 @@ import {
 } from '@/stores/useScratchpadStore';
 
 // test/unit/stores/scratchpadStore.test.ts
-// 速记簿的纯操作：追加去重、容量、舞台歌、本地歌只存引用、读坏存档、按来源分组与组内挪动。
+// 速記簿的純操作：追加去重、容量、舞臺歌、本地歌只存引用、讀壞存檔、按來源分組與組內挪動。
 
 const online = (id: number, name = `song ${id}`): SongResult => ({
     id, name, ar: [{ id: id + 1, name: 'artist' }], al: { id: id + 2, name: 'album', picUrl: '' }, dt: 1000,
@@ -76,7 +76,7 @@ describe('parseStoredScratchpad', () => {
 });
 
 describe('grouping and moving within a group', () => {
-    // 交错的两组：本地 a、在线 1、本地 b、在线 2、本地 c
+    // 交錯的兩組：本地 a、線上 1、本地 b、線上 2、本地 c
     const { entries } = appendScratchpadEntries([], [local('a'), online(1), local('b'), online(2), local('c')]);
     const names = (list: readonly { song: SongResult }[]) => list.map(entry => String(entry.song.name));
 
@@ -93,7 +93,7 @@ describe('grouping and moving within a group', () => {
 
     it('moves several keys together, in their own order, to an index counted without them', () => {
         const moved = moveWithinGroup(entries, 'local', ['local:c', 'local:a'], 1);
-        // 挪走 a、c 之后组里剩 [b]；插在 1 → [b, a, c]
+        // 挪走 a、c 之後組裡剩 [b]；插在 1 → [b, a, c]
         expect(names(moved)).toEqual(['b', 'song 1', 'a', 'song 2', 'c']);
     });
 

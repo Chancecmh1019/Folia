@@ -53,7 +53,7 @@ export const lyricExportCommands: CommandPaletteCommand[] = [
         description: 'Save every lyric on this device as .fia and enhanced LRC in one zip',
         // No bare `fia`: this command takes input, and `fia` would be a space-separated prefix of the
         // `fia file` keyword below, so typing that would land here instead.
-        keywords: ['lyric export', 'export lyrics', 'batch export', 'lyrics backup', 'fia zip', '导出歌词', '批量导出歌词', '歌词备份'],
+        keywords: ['lyric export', 'export lyrics', 'batch export', 'lyrics backup', 'fia zip', '匯出歌詞', '批次匯出歌詞', '歌詞備份'],
         icon: PackageOpen,
         requiresInput: true,
         surface: lyricExportSurface,
@@ -65,7 +65,7 @@ export const lyricExportCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Export current lyrics as .fia',
         description: 'Save this song’s lyrics in Folia’s lossless format, saved word segmentation included',
-        keywords: ['save lyrics', 'folia lyrics file', 'fia file', '导出当前歌词', '保存歌词'],
+        keywords: ['save lyrics', 'folia lyrics file', 'fia file', '匯出當前歌詞', '儲存歌詞'],
         icon: FileJson,
         isAvailable: hasLyricsOnScreen,
         execute: (_input, context) => exportCurrent('fia', context),
@@ -75,7 +75,7 @@ export const lyricExportCommands: CommandPaletteCommand[] = [
         group: 'settings',
         title: 'Export current lyrics as LRC',
         description: 'Save this song’s lyrics as an enhanced LRC other players can read',
-        keywords: ['save lrc', 'lrc file', 'enhanced lrc', '导出 lrc', '保存 lrc'],
+        keywords: ['save lrc', 'lrc file', 'enhanced lrc', '匯出 lrc', '保存 lrc'],
         icon: FileText,
         isAvailable: hasLyricsOnScreen,
         execute: (_input, context) => exportCurrent('lrc', context),

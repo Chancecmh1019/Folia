@@ -3,9 +3,9 @@ import type { Line } from '../../../src/types';
 // dev/probes/icu-folia/songs.ts
 // Whole Chinese songs for comparing the old default split (Intl.Segmenter) with icu-folia.
 //
-// 《送别》 is Li Shutong's 1915 lyric (public domain), a real song from start to end. 《晚风信》 was
-// written for this probe in the style of a modern pop lyric, so it carries what 《送别》's classical
-// diction does not: particles (的/了/着/地/吗), reduplication, idioms, a 的话 clause, interjections and
+// 《送別》 is Li Shutong's 1915 lyric (public domain), a real song from start to end. 《晚風信》 was
+// written for this probe in the style of a modern pop lyric, so it carries what 《送別》's classical
+// diction does not: particles (的/了/著/地/嗎), reduplication, idioms, a 的話 clause, interjections and
 // vocables. Neither is quoted from a copyrighted song.
 
 export interface ProbeSong {

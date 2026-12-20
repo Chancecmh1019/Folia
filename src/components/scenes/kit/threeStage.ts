@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import type { SceneContext, ScreenPoint, ScreenQuad, Vec3 } from '../definition';
 
 // src/components/scenes/kit/threeStage.ts
-// 可选工具箱：给用 three.js 的场景一块画布（透明底、跟着盒子的大小、按画质档的分辨率倍数），
-// 和把世界坐标（米）投到盒子像素上的 project——场景每帧用它把荧幕四个角交给 ctx.surfaces.place。
-// 不用 three.js 的场景不碰这个文件；契约里没有 three.js 的类型。
+// 可選工具箱：給用 three.js 的場景一塊畫布（透明底、跟著盒子的大小、按畫質檔的解析度倍數），
+// 和把世界座標（米）投到盒子畫素上的 project——場景每幀用它把熒幕四個角交給 ctx.surfaces.place。
+// 不用 three.js 的場景不碰這個檔案；契約裡沒有 three.js 的型別。
 
 export interface ThreeStageOptions {
     /** Transparent canvas, so the host's borrowed content can show through a hole. Default true. */

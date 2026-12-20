@@ -3,18 +3,18 @@ import type { CollectionResource, CollectionResourceSnapshot, CollectionUpdateHi
 import { createSnapshotGate, type SnapshotGate } from '../../shared/snapshotGate';
 
 // src/library/core/collection/resource/useCollectionResourceState.ts
-// renderer 订阅资源快照。紧急更新直接 setState，后台更新（大歌单分页）放进 transition；
-// holdBackground 为真时（网格拖拽中）后台更新先暂存，flushHeld 时再提交。
-// 资源对象换了（例如本地曲目变化后的新静态资源）就在渲染期直接取新快照，不等 effect，避免闪一帧旧数据。
-// holdPresentation / releasePresentation：renderer 的动画要求界面暂时停在当前这一帧（网格删卡的退出动画）时，
-// 这期间的一切更新（紧急的、后台的，连同资源对象换新）都先按住，最后一个 token 放开时提交最新的那份。
+// renderer 訂閱資源快照。緊急更新直接 setState，後臺更新（大歌單分頁）放進 transition；
+// holdBackground 為真時（網格拖拽中）後臺更新先暫存，flushHeld 時再提交。
+// 資源物件換了（例如本地曲目變化後的新靜態資源）就在渲染期直接取新快照，不等 effect，避免閃一幀舊資料。
+// holdPresentation / releasePresentation：renderer 的動畫要求介面暫時停在當前這一幀（網格刪卡的退出動畫）時，
+// 這期間的一切更新（緊急的、後臺的，連同資源物件換新）都先按住，最後一個 token 放開時提交最新的那份。
 
 type MirroredState = {
     resource: CollectionResource | null;
     snapshot: CollectionResourceSnapshot | null;
 };
 
-/** 经过门的一次通知：hint 单独拿出来，补读的那一份可以按紧急处理。 */
+/** 經過門的一次通知：hint 單獨拿出來，補讀的那一份可以按緊急處理。 */
 type GateOffer = { hint: CollectionUpdateHint; snapshot: CollectionResourceSnapshot };
 
 export const useCollectionResourceState = (
@@ -22,7 +22,7 @@ export const useCollectionResourceState = (
     { holdBackground }: { holdBackground?: () => boolean } = {},
 ) => {
     const [state, setState] = useState<MirroredState>(() => ({ resource, snapshot: resource?.getSnapshot() ?? null }));
-    // 展示保持的 token 存在这里而不是某一个门上：资源换新时新门要接着按住。
+    // 展示保持的 token 存在這裡而不是某一個門上：資源換新時新門要接著按住。
     const presentationTokensRef = useRef<Set<string>>(new Set());
     let current = state;
     if (state.resource !== resource && presentationTokensRef.current.size === 0) {
@@ -54,7 +54,7 @@ export const useCollectionResourceState = (
             const snapshot = resource.getSnapshot();
             gate.offer({ hint: snapshot.hint, snapshot });
         });
-        // 渲染与订阅之间可能已经有更新：订阅后补读一次。展示保持期间（例如保持中资源换了新的）经由门暂存。
+        // 渲染與訂閱之間可能已經有更新：訂閱後補讀一次。展示保持期間（例如保持中資源換了新的）經由門暫存。
         const latest = resource.getSnapshot();
         if (gate.isPresentationHeld()) gate.offer({ hint: 'urgent', snapshot: latest });
         else commit(latest);
@@ -75,7 +75,7 @@ export const useCollectionResourceState = (
         if (!presentationTokensRef.current.delete(token)) return;
         gateRef.current?.releasePresentation(token);
         if (presentationTokensRef.current.size > 0) return;
-        // 保持期间资源换了、新资源还没经门送来快照（或者换成了 null）：直接对齐到当前资源。
+        // 保持期間資源換了、新資源還沒經門送來快照（或者換成了 null）：直接對齊到當前資源。
         setState(previous => {
             const latest = resourceRef.current;
             return previous.resource === latest ? previous : { resource: latest, snapshot: latest?.getSnapshot() ?? null };

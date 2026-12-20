@@ -7,9 +7,9 @@ import { closeSettings } from '../stores/useSettingsModalStore';
 
 export const usePlayerBottomBarPositioningEntry = (navigateToPlayer: () => void): void => {
     const seq = usePlayerBottomBarLayoutStore(state => state.positioningRequest.seq);
-    // 只认没处理过的请求号。effect 也依赖 navigateToPlayer，而它的身份稳定与否取决于
-    // useAppNavigation 里三层深的 memo 链；少了这个守卫，那条链一旦断掉就会凭空
-    // 把用户拽回播放页并重新进入定位模式。
+    // 只認沒處理過的請求號。effect 也依賴 navigateToPlayer，而它的身份穩定與否取決於
+    // useAppNavigation 裡三層深的 memo 鏈；少了這個守衛，那條鏈一旦斷掉就會憑空
+    // 把使用者拽回播放頁並重新進入定位模式。
     const handledSeqRef = useRef(0);
 
     useEffect(() => {

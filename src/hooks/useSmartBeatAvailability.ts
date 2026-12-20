@@ -3,7 +3,7 @@ import { probeBeatThisGpu } from '../services/analysis/beatThisGpu';
 import type { SmartBeatMode } from '../types';
 
 // src/hooks/useSmartBeatAvailability.ts
-// Whether beat FX (智能动感模式, in every mode and background that draws them) can do anything on this
+// Whether beat FX (智慧動感模式, in every mode and background that draws them) can do anything on this
 // install, for a setting to say so next to its switch. The switch itself stays usable either way - it
 // is a preference - but a switch that is on and silently inert is the failure this is here to prevent.
 //

@@ -15,9 +15,9 @@ import {
 import { hasDirectorySessionState } from '@/library/core/directory/directorySession';
 
 // test/unit/library/core/homeLifetime.test.ts
-// 首页数据与目录会话的寿命跟着语义（P3.4）：换 suite 时旧的首页 surface 卸载、新的挂载，同一份首页资源被新 surface
-// 认领 / ensure，不再请求；只有首页真的离开（releaseLibraryHomeResources）或离开某个页签（invalidateLeftHomeTab）
-// 才作废。目录会话跟着「打开 / 关闭目录」：打开着的目录再打开一次（另一套 suite 接手）保留会话，关闭就丢掉。
+// 首頁資料與目錄會話的壽命跟著語義（P3.4）：換 suite 時舊的首頁 surface 解除安裝、新的掛載，同一份首頁資源被新 surface
+// 認領 / ensure，不再請求；只有首頁真的離開（releaseLibraryHomeResources）或離開某個頁籤（invalidateLeftHomeTab）
+// 才作廢。目錄會話跟著「開啟 / 關閉目錄」：開啟著的目錄再開啟一次（另一套 suite 接手）保留會話，關閉就丟掉。
 
 const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 
@@ -48,7 +48,7 @@ const createResources = () => {
 const songs = [{ id: '1' }] as LocalSong[];
 const ATTACH = { providerId: 'p', userId: 'u1', canUseAlbums: true, canUseRadio: true } as const;
 
-/** 一个首页 surface 挂载时做的事（任何 suite 都一样）：认领在线数据、ensure 当前页签的数据。 */
+/** 一個首頁 surface 掛載時做的事（任何 suite 都一樣）：認領線上資料、ensure 當前頁籤的資料。 */
 const mountSurface = (resources: LibraryHomeResources, tab: 'albums' | 'radio') => {
     attachOnlineHomeFeeds(resources, { ...ATTACH, tab });
     void resources.navidromeOverview.ensure();
@@ -64,7 +64,7 @@ describe('home resources across suites', () => {
         expect(navidromeAlbums).toHaveBeenCalled();
         const navidromeCalls = navidromeAlbums.mock.calls.length;
 
-        // 换 suite：旧 surface 卸载（不放掉任何东西），新 surface 挂载、认领同一份。
+        // 換 suite：舊 surface 解除安裝（不放掉任何東西），新 surface 掛載、認領同一份。
         mountSurface(resources, 'albums');
         await flush();
         expect(getUserAlbums).toHaveBeenCalledTimes(1);
@@ -134,7 +134,7 @@ describe('ensure on the page-scoped resources', () => {
         const trees = createLocalDirectoryTrees({ loadTrees });
         await Promise.all([trees.ensure(songs), trees.ensure(songs)]);
         expect(loadTrees).toHaveBeenCalledTimes(1);
-        // 服务自己读曲库的重读（恢复忽略目录之后）不改变「按哪份曲库读过」。
+        // 服務自己讀曲庫的重讀（恢復忽略目錄之後）不改變「按哪份曲庫讀過」。
         await trees.load();
         await trees.ensure(songs);
         expect(loadTrees).toHaveBeenCalledTimes(2);

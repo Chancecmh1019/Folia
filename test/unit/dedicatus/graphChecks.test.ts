@@ -9,33 +9,33 @@ import { BOUNDARY_RULES, GLOB_PINNED_REGISTRIES } from '../../../dev/dedicatus/r
 import { codeInfo } from '../../../dev/dedicatus/codes.mjs';
 
 // test/unit/dedicatus/graphChecks.test.ts
-// Dedicatus 的模块图检查：分层边界按规则的代码报，目标不含 UI 的报 D190，`import type` 不算；
-// 循环依赖（D301）只看加载时会执行的边，`import type` 和动态 `import()` 不构成环。
+// Dedicatus 的模組圖檢查：分層邊界按規則的程式碼報，目標不含 UI 的報 D190，`import type` 不算；
+// 迴圈依賴（D301）只看載入時會執行的邊，`import type` 和動態 `import()` 不構成環。
 
 const { fixtureFiles } = vi.hoisted(() => ({ fixtureFiles: [] as string[] }));
-// 图的文件清单平时来自 git ls-files；临时目录不是仓库，直接给定。
+// 圖的檔案清單平時來自 git ls-files；臨時目錄不是儲存庫，直接給定。
 vi.mock('../../../dev/mcp/ts-code-map/files.mjs', () => ({ listFiles: () => fixtureFiles }));
 
 const files: Record<string, string> = {
     'src/components/Panel.tsx': "import { useState } from 'react';\nexport const Panel = () => useState(0);\n",
     'src/components/pureMath.ts': 'export const mix = (a: number, b: number) => (a + b) / 2;\n',
-    // store 夹具用 .tsx：storeContract 会把测试里写成 src/stores/*.ts 的路径当作对 store 的引用去核对
-    // D101：store 值导入了一个真的含 UI 的组件
+    // store 夾具用 .tsx：storeContract 會把測試裡寫成 src/stores/*.ts 的路徑當作對 store 的引用去核對
+    // D101：store 值匯入了一個真的含 UI 的元件
     'src/stores/usePanelStore.tsx': "import { Panel } from '../components/Panel';\nexport const panel = Panel;\n",
-    // D190：store 值导入的东西住在 components 下，但运行时不含 UI
+    // D190：store 值匯入的東西住在 components 下，但執行時不含 UI
     'src/stores/useMixStore.tsx': "import { mix } from '../components/pureMath';\nexport const half = mix(1, 2);\n",
-    // 只有 import type：不算违规
+    // 只有 import type：不算違規
     'src/stores/useTypedStore.tsx': "import type { Panel } from '../components/Panel';\nexport type P = typeof Panel;\n",
-    // 两个文件互相值导入：环
+    // 兩個檔案互相值匯入：環
     'src/utils/ping.ts': "import { pong } from './pong';\nexport const ping = () => pong;\n",
     'src/utils/pong.ts': "import { ping } from './ping';\nexport const pong = () => ping;\n",
-    // 一边是动态 import()：不构成加载时的环
+    // 一邊是動態 import()：不構成載入時的環
     'src/utils/lazyA.ts': "export const loadB = () => import('./lazyB');\n",
     'src/utils/lazyB.ts': "import { loadB } from './lazyA';\nexport const again = loadB;\n",
-    // 一边是 import type：同样不构成环
+    // 一邊是 import type：同樣不構成環
     'src/utils/typeA.ts': "import type { B } from './typeB';\nexport type A = B;\nexport const a = 1;\n",
     'src/utils/typeB.ts': "import { a } from './typeA';\nexport type B = number;\nexport const b = a;\n",
-    // 同一个模块既动态 import() 又静态导入：那条静态边照样在加载期执行，环要报
+    // 同一個模組既動態 import() 又靜態匯入：那條靜態邊照樣在載入期執行，環要報
     'src/utils/mixedA.ts': "import { b } from './mixedB';\nexport const later = () => import('./mixedB');\nexport const a = b;\n",
     'src/utils/mixedB.ts': "import { a } from './mixedA';\nexport const b = 1;\nexport const again = () => a;\n",
 };

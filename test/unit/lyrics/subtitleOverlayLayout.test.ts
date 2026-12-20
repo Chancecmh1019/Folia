@@ -12,7 +12,7 @@ import {
 
 // test/unit/lyrics/subtitleOverlayLayout.test.ts
 // Pins which strings are bottom subtitle layouts, how the window's row controls edit one, and how a
-// user's 副字幕内容 becomes their first layout.
+// user's 副字幕內容 becomes their first layout.
 
 describe('subtitle overlay layout', () => {
     it('accepts one to three rows that open with the current line, the translation or the romanization', () => {

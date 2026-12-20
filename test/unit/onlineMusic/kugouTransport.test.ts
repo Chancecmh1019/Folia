@@ -7,10 +7,10 @@ import { createDesktopKugouTransport, createWebKugouTransport, type KugouTranspo
 import { describeKugouFailure, isKugouTimeout } from '../../../sources/kugou/core/kugouFailure';
 
 // test/unit/onlineMusic/kugouTransport.test.ts
-// 酷狗音源模组的两条 transport（sources/kugou/core/kugouTransport.ts），直接拿 createDesktopKugouTransport /
-// createWebKugouTransport 测：桌面版的 env.call 是到 main 入口的 rpc（这里由 bridge() 照 main/index.ts 的样子答
-// { ok, data } 或 { ok: false, message }），网页版直接 fetch 配好的 KuGouMusicApi。页面存储用一张表，键和宿主的
-// pageStore 一样（online_provider:kugou:<key>），错用宿主真的 createFoliumSourceError。
+// 酷狗音源模組的兩條 transport（sources/kugou/core/kugouTransport.ts），直接拿 createDesktopKugouTransport /
+// createWebKugouTransport 測：桌面版的 env.call 是到 main 入口的 rpc（這裡由 bridge() 照 main/index.ts 的樣子答
+// { ok, data } 或 { ok: false, message }），網頁版直接 fetch 配好的 KuGouMusicApi。頁面儲存用一張表，鍵和宿主的
+// pageStore 一樣（online_provider:kugou:<key>），錯用宿主真的 createFoliumSourceError。
 
 const storage = new Map<string, string>();
 const pageStore = (sourceId: string): FoliumSourcePageStore => {

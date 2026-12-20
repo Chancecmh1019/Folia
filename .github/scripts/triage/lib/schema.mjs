@@ -1,6 +1,6 @@
 // .github/scripts/triage/lib/schema.mjs
-// LLM 输出的手写校验器。枚举、类型、取值范围任何一项不对就整份作废，退回确定性路径；
-// 不引入 ajv，是为了让 workflow 保持零依赖。
+// LLM 輸出的手寫校驗器。列舉、型別、取值範圍任何一項不對就整份作廢，退回確定性路徑；
+// 不引入 ajv，是為了讓 workflow 保持零依賴。
 
 import { causeAppliesTo } from './login-diagnosis.mjs';
 import { neutralizeLlmText } from './sanitize.mjs';
@@ -16,7 +16,7 @@ function optionalConfidence(raw, key, errors) {
     return raw[key];
 }
 
-// 校验分类结果；返回 { ok, value, errors }。value 只包含已知字段，文本字段已经无害化。
+// 校驗分類結果；返回 { ok, value, errors }。value 只包含已知欄位，文本欄位已經無害化。
 export function validateClassification(raw, config) {
     const errors = [];
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, value: null, errors: ['输出不是 JSON 对象'] };
@@ -62,7 +62,7 @@ export function validateClassification(raw, config) {
             closeConfidence,
             outOfScopeTopic: config.outOfScope.some(item => item.id === topic) ? topic : null,
             needsErrorLog: raw.needs_error_log ?? null,
-            // bug 一律不算「愿望清单」，不论模型怎么填。
+            // bug 一律不算「願望清單」，不論模型怎麼填。
             wishlistConfidence: raw.type === 'bug' ? 0 : wishlistConfidence,
             tldr: boundedTldr.length > 0 ? boundedTldr : null,
             reason: neutralizeLlmText(raw.reason ?? '', 200),
@@ -70,7 +70,7 @@ export function validateClassification(raw, config) {
     };
 }
 
-// 校验登录诊断结果。causes 里不认识的 id、平台不适用的原因直接丢掉（LLM 偶尔会编 id），类型不对才整份作废。
+// 校驗登入診斷結果。causes 裡不認識的 id、平臺不適用的原因直接丟掉（LLM 偶爾會編 id），型別不對才整份作廢。
 export function validateDiagnosis(raw, playbook, provider) {
     const errors = [];
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, value: null, errors: ['输出不是 JSON 对象'] };

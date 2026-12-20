@@ -18,21 +18,21 @@ import {
 import type { LxScriptRecord } from './scripts.ts';
 
 // sources/lxmusic/main/index.ts
-// 洛雪音源模组的 main 入口。三块互不相通的东西接在一起：
-//   - 曲库（catalog.ts）：模组自己的代码请求四家平台的公开接口，地址写死在模组里，走 api.net.fetch（默认会话、
-//     跟系统代理），一律不带凭据（credentials: 'omit'）；
-//   - 脚本（scripts.ts、sandboxHost.ts）：用户导入的洛雪自定义源脚本存在模组自己的 api.storage，跑在隐藏沙箱窗口里，
-//     只用来给一首歌出播放地址（声明了的话也出歌词）；
-//   - 受控出口（egress.ts）：脚本的 lx.request 和它给的音频地址只从这里出去，拦本机与内网。音频不把脚本给的地址
-//     交给主窗口，交的是 folia-mod://lxmusic/_media/stream/…（api.media.serve），由出口带 Range 转发。
-// 没导入脚本时这里什么都不做：不开窗口、不联网（client 那边 getAvailability 答「没配好」，宿主不来问）。
-// 窗口经 folium.rpc 调这里（宿主只放主窗口的调用进来）；每个调用回 { ok: true, data } 或 { ok: false, code, message }。
+// 洛雪音源模組的 main 入口。三塊互不相通的東西接在一起：
+//   - 曲庫（catalog.ts）：模組自己的程式碼請求四家平臺的公開介面，地址寫死在模組裡，走 api.net.fetch（預設會話、
+//     跟系統代理），一律不帶憑據（credentials: 'omit'）；
+//   - 指令碼（scripts.ts、sandboxHost.ts）：使用者匯入的洛雪自定義源指令碼存在模組自己的 api.storage，跑在隱藏沙箱窗口裡，
+//     只用來給一首歌出播放地址（聲明瞭的話也出歌詞）；
+//   - 受控出口（egress.ts）：指令碼的 lx.request 和它給的音訊地址只從這裡出去，攔本機與內網。音訊不把指令碼給的地址
+//     交給主視窗，交的是 folia-mod://lxmusic/_media/stream/…（api.media.serve），由出口帶 Range 轉發。
+// 沒匯入指令碼時這裡什麼都不做：不開視窗、不聯網（client 那邊 getAvailability 答「沒配好」，宿主不來問）。
+// 視窗經 folium.rpc 調這裡（宿主只放主視窗的呼叫進來）；每個呼叫回 { ok: true, data } 或 { ok: false, code, message }。
 
-/** 签发出去的音频地址多久之内有效。 */
+/** 簽發出去的音訊地址多久之內有效。 */
 const STREAM_TTL_MS = 6 * 60 * 60 * 1000;
 const MAX_STREAMS = 256;
 const CATALOG_TIMEOUT_MS = 12_000;
-/** 曲库一个回答的上限（歌单详情一次给全，会有几 MB）。 */
+/** 曲庫一個回答的上限（歌單詳情一次給全，會有幾 MB）。 */
 const MAX_CATALOG_BYTES = 16 * 1024 * 1024;
 const MAX_PAGE = 100;
 
@@ -45,7 +45,7 @@ const failure = (error: unknown): RpcResult<never> => {
     return { ok: false, code: 'failed', message: error instanceof Error ? error.message : String(error) };
 };
 
-/** 开发时放行的本机假服务（`主机:端口`）：只在没打包的应用里读，正式版不认这个环境变量。 */
+/** 開發時放行的本機假服務（`主機:埠`）：只在沒打包的應用裡讀，正式版不認這個環境變數。 */
 const devAllowance = (): ((hostname: string, port: number) => boolean) => {
     const raw = (process as { defaultApp?: boolean }).defaultApp ? process.env.FOLIA_LXMUSIC_DEV_ALLOW : undefined;
     const allowed = new Set((raw ?? '').split(',').map(entry => entry.trim().toLowerCase()).filter(Boolean));
@@ -54,7 +54,7 @@ const devAllowance = (): ((hostname: string, port: number) => boolean) => {
 
 /** main 入口。 */
 export default function activate(api: FoliumSourceMainApi): void {
-    // 错误的文字有的来自脚本：只留一行、截短了再进日志。
+    // 錯誤的文字有的來自指令碼：只留一行、截短了再進日誌。
     const log = (message: string, error?: unknown) => {
         const detail = error === undefined ? '' : (error instanceof Error ? error.message : typeof error === 'string' ? error : 'unknown error').replace(/\s+/g, ' ').slice(0, 300);
         api.log.warn(detail ? `[LxMusic] ${message}: ${detail}` : `[LxMusic] ${message}`);
@@ -62,8 +62,8 @@ export default function activate(api: FoliumSourceMainApi): void {
     const allow = devAllowance();
     const rate = createRateGate(LIMITS.rate);
     const egress = createEgress({ allow, gate: (hostname, signal) => rate.take(hostname, signal) });
-    // 音频转发另用一套桶，也宽得多：那是播放器发起的请求（拖动时一连串带 Range 的），脚本催不动它；脚本把自己的额度
-    // 用光了也不该让歌放不出来。
+    // 音訊轉發另用一套桶，也寬得多：那是播放器發起的請求（拖動時一連串帶 Range 的），指令碼催不動它；指令碼把自己的額度
+    // 用光了也不該讓歌放不出來。
     const audioRate = createRateGate(LIMITS.audioRate);
     const audioEgress = createEgress({ allow, gate: (hostname, signal) => audioRate.take(hostname, signal) });
     const library = createScriptLibrary(api.storage);
@@ -74,12 +74,12 @@ export default function activate(api: FoliumSourceMainApi): void {
         hidden: options => api.windows.hidden(options),
         egress,
         concurrency: createConcurrencyGate(LIMITS.concurrency),
-        // 沙箱页面里的运行环境，和这个入口一起构建出来放在模组文件夹里。
+        // 沙箱頁面裡的執行環境，和這個入口一起建置出來放在模組資料夾裡。
         runtimeCode: () => (runtimeCode ??= fs.readFileSync(path.join(__dirname, 'sandbox.cjs'), 'utf8')),
         isAllowed: () => api.windows.mainWindowPresent(),
         log,
     });
-    // 隐藏窗口不能在主窗口走了之后让应用活着：跟着关，下次用到再开。
+    // 隱藏視窗不能在主視窗走了之後讓應用活著：跟著關，下次用到再開。
     api.windows.onMainWindowChanged((present) => { if (!present) sandbox.destroy(); });
     api.onBeforeUnload(() => sandbox.destroy());
     api.onBeforeUnload(() => { for (const stream of forwarding.keys()) stream.destroy(); });
@@ -132,10 +132,10 @@ export default function activate(api: FoliumSourceMainApi): void {
         return { script: { id: active.id, code, info: active.info }, record: active };
     };
 
-    // 签发出去的音频地址：`once` 参数 → 脚本给的真实地址。只在这次运行里有效。
+    // 簽發出去的音訊地址：`once` 引數 → 指令碼給的真實地址。只在這次執行裡有效。
     const streams = new Map<string, { url: string; expiresAt: number }>();
 
-    /** 脚本给的地址：只收 http(s)，字面上就是本机或内网的当场拒掉（解析之后的判定在出口里）。 */
+    /** 指令碼給的地址：只收 http(s)，字面上就是本機或內網的當場拒掉（解析之後的判定在出口裡）。 */
     const checkedMediaUrl = (value: unknown): string => {
         const raw = typeof value === 'string' ? value : (value as { url?: unknown } | null)?.url;
         if (typeof raw !== 'string' || raw.length > 4096) throw new CatalogError('invalid-response', 'the script returned no address');
@@ -149,7 +149,7 @@ export default function activate(api: FoliumSourceMainApi): void {
         return url.href;
     };
 
-    // rpc 的参数来自另一个进程，类型上写的不作数：id 要自己读。
+    // rpc 的引數來自另一個程序，型別上寫的不作數：id 要自己讀。
     const idOf = (song: unknown): string => {
         const id = song && typeof song === 'object' ? (song as { id?: unknown }).id : undefined;
         return typeof id === 'string' ? id : '';
@@ -178,7 +178,7 @@ export default function activate(api: FoliumSourceMainApi): void {
                 importedAt: Date.now(),
                 fileName,
             };
-            // 先在沙箱里跑一遍：它得声明自己支持哪几家，才算一个能用的脚本。
+            // 先在沙箱裡跑一遍：它得宣告自己支援哪幾家，才算一個能用的指令碼。
             let declared: unknown;
             try {
                 declared = await sandbox.load({ id: record.id, code, info: record.info });
@@ -220,7 +220,7 @@ export default function activate(api: FoliumSourceMainApi): void {
             const limit = Math.min(Math.max(Math.trunc(Number(input.limit)) || 30, 1), MAX_PAGE);
             const offset = Math.max(Math.trunc(Number(input.offset)) || 0, 0);
             const id = typeof input.id === 'string' ? input.id : '';
-            // 没导入脚本时什么都不请求：历史和歌单里留着的歌也一样（client 的 getAvailability 让宿主不来问，这里自己也守着）。
+            // 沒匯入指令碼時什麼都不請求：歷史和歌單裡留著的歌也一樣（client 的 getAvailability 讓宿主不來問，這裡自己也守著）。
             const { platform, active } = await library.state();
             if (!active || !platform) throw new CatalogError('unavailable', 'no script is imported');
             if (operation === 'tracks') return catalog.tracks(id, limit, offset);
@@ -248,7 +248,7 @@ export default function activate(api: FoliumSourceMainApi): void {
                 info: { type: lxQuality, musicInfo: buildMusicInfo(parsed.platform, parsed.nativeId, song) },
             });
             const url = checkedMediaUrl(answer);
-            // 字面上就是本机或内网的当场报出来，不等到播放器来取流才 502。
+            // 字面上就是本機或內網的當場報出來，不等到播放器來取流才 502。
             const target = new URL(url);
             const host = target.hostname.replace(/^\[|\]$/g, '');
             const reason = hostnameBlockReason(host);
@@ -268,9 +268,9 @@ export default function activate(api: FoliumSourceMainApi): void {
             const parsed = parseSongId(idOf(song));
             if (!parsed) return null;
             const state = await library.state();
-            // 没导入脚本时不联网，公开接口的歌词也不取。
+            // 沒匯入指令碼時不聯網，公開介面的歌詞也不取。
             if (!state.active) return null;
-            // 脚本声明了 lyric 的用脚本的（酷狗、QQ 只有这条路），否则用公开接口的；脚本答不上也退回公开接口。
+            // 指令碼聲明瞭 lyric 的用指令碼的（酷狗、QQ 只有這條路），否則用公開介面的；指令碼答不上也退回公開介面。
             if (state.active?.sources[parsed.platform]?.actions.includes('lyric')) {
                 try {
                     const { script } = await activeScript();
@@ -305,10 +305,10 @@ export default function activate(api: FoliumSourceMainApi): void {
         });
     }
 
-    // 宿主只把 GET 交过来。失败不带正文：调用方会把收到的正文当成这首歌的音频存起来。
+    // 宿主只把 GET 交過來。失敗不帶正文：呼叫方會把收到的正文當成這首歌的音訊存起來。
     const CORS = { 'access-control-allow-origin': '*' };
     const MAX_STREAM_BYTES = LIMITS.maxStreamBytes;
-    // 正在转发的音频流，和各自最近一次被读的时刻。
+    // 正在轉發的音訊流，和各自最近一次被讀的時刻。
     const forwarding = new Map<Readable, number>();
     api.media.serve('stream', async (read) => {
         const entry = streams.get(Object.hasOwn(read.query, 'once') ? read.query.once : '');
@@ -321,7 +321,7 @@ export default function activate(api: FoliumSourceMainApi): void {
             });
             const type = (answer.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
             const length = Number(answer.headers['content-length']);
-            // 取不到的歌有的平台回一张网页（200）：那不是音频。只认音频、视频容器和没说类型的二进制；大得离谱的也不要。
+            // 取不到的歌有的平臺回一張網頁（200）：那不是音訊。只認音訊、影片容器和沒說型別的二進位制；大得離譜的也不要。
             const isMedia = type === '' || type.startsWith('audio/') || type.startsWith('video/') || type === 'application/octet-stream' || type === 'application/ogg';
             if ((answer.statusCode !== 200 && answer.statusCode !== 206) || !isMedia || (Number.isFinite(length) && length > MAX_STREAM_BYTES)) {
                 answer.stream.destroy();
@@ -333,7 +333,7 @@ export default function activate(api: FoliumSourceMainApi): void {
             for (const name of ['content-length', 'content-range']) {
                 if (answer.headers[name]) headers[name] = answer.headers[name];
             }
-            // 满了就关掉最久没人读的那条：正在放的那首一直有人读，被丢下的（播放器没告诉我们它不要了的）才会排到最前。
+            // 滿了就關掉最久沒人讀的那條：正在放的那首一直有人讀，被丟下的（播放器沒告訴我們它不要了的）才會排到最前。
             while (forwarding.size >= LIMITS.maxStreams) {
                 const [stale] = [...forwarding.entries()].reduce((oldest, each) => (each[1] < oldest[1] ? each : oldest));
                 forwarding.delete(stale);
@@ -352,7 +352,7 @@ export default function activate(api: FoliumSourceMainApi): void {
             return { status: answer.statusCode, headers, body };
         } catch (error) {
             log('audio stream failed', error instanceof EgressBlockedError ? error.message : error);
-            // 太快了的让播放器稍后再来，别的照取不到算。
+            // 太快了的讓播放器稍後再來，別的照取不到算。
             return { status: error instanceof RateLimitedError ? 429 : 502, headers: CORS, body: '' };
         }
     });

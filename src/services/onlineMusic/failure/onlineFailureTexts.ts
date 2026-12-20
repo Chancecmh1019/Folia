@@ -3,23 +3,23 @@ import { omni } from '../omni';
 import type { OnlineFailure } from './onlineFailureCase';
 
 // src/services/onlineMusic/failure/onlineFailureTexts.ts
-// 一次失败给用的人看的三部分：标题（发生了什么，带平台的名字）、该做什么、平台的原话。每一种情况的标题和
-// 该做什么都是 i18n key，少写一种情况，编译不过。标题和登录失败的说法一样，但是另起的 key：登录的话改了，
-// 播放的话不跟着动。
+// 一次失敗給用的人看的三部分：標題（發生了什麼，帶平臺的名字）、該做什麼、平臺的原話。每一種情況的標題和
+// 該做什麼都是 i18n key，少寫一種情況，編譯不過。標題和登入失敗的說法一樣，但是另起的 key：登入的話改了，
+// 播放的話不跟著動。
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
 
-// 没有 `title` 的说这种请求「失败」。`title` 里有 {{provider}} 的（NAMES_PROVIDER），不知道平台时说 `bare`，
-// 没写 `bare` 也说「失败」。
+// 沒有 `title` 的說這種請求「失敗」。`title` 裡有 {{provider}} 的（NAMES_PROVIDER），不知道平臺時說 `bare`，
+// 沒寫 `bare` 也說「失敗」。
 const TEXTS: Record<OnlineFailureCaseId, { title?: string; bare?: string; note?: string; bareNote?: string }> = {
     unreachable: { title: 'failure.unreachable', note: 'failure.noteCheckNetwork' },
     'local-service-stopped': { title: 'failure.localServiceStopped', note: 'failure.noteRestartApp' },
-    // 标题自己就说了该做什么；不知道是哪个平台时标题只剩「播放失败」，才要这一句。
+    // 標題自己就說了該做什麼；不知道是哪個平臺時標題只剩「播放失敗」，才要這一句。
     'retry-later': { title: 'failure.retryLater', bareNote: 'failure.noteRetryLater' },
     'sign-in-needed': { title: 'failure.signInNeeded', bare: 'status.loginExpired', note: 'failure.noteSignIn' },
-    // 「该做什么」那句说的是现在唯一点这种名的那个平台的账号；再有平台点它，要给它自己的一句。
+    // 「該做什麼」那句說的是現在唯一點這種名的那個平臺的賬號；再有平臺點它，要給它自己的一句。
     'account-refused': { title: 'failure.accountRefused', note: 'failure.noteAccountRefused' },
-    // 这几句自己就说了该做什么。
+    // 這幾句自己就說了該做什麼。
     'subscription-required': { title: 'status.songSubscriptionRequired', bare: 'status.loginExpired' },
     'purchase-required': { title: 'status.songPurchaseRequired' },
     'entitlement-required': { title: 'status.songEntitlementRequired' },
@@ -34,23 +34,23 @@ const TEXTS: Record<OnlineFailureCaseId, { title?: string; bare?: string; note?:
     unknown: { note: 'failure.noteUnknown' },
 };
 
-// 标题里要填平台名字的几种。
+// 標題裡要填平臺名字的幾種。
 const NAMES_PROVIDER = new Set<OnlineFailureCaseId>(['unreachable', 'local-service-stopped', 'retry-later', 'sign-in-needed', 'account-refused', 'subscription-required', 'no-audio', 'refused']);
 
-// 发出请求时没有登录的账号：说登录后才能播放，不说登录已失效，也不说「重新」登录。
+// 發出請求時沒有登入的賬號：說登入後才能播放，不說登入已失效，也不說「重新」登入。
 const SIGNED_OUT = { title: 'failure.signInRequired', bare: 'status.songLoginRequired' };
 
-// 平台要求等多久而知道是几秒时说出秒数。
+// 平臺要求等多久而知道是幾秒時說出秒數。
 const WAIT_TITLE = { title: 'failure.retryLaterIn', bare: 'status.songRateLimited' };
 
-// 平台透出来的「可能」的原因，说在该做什么那一行。
+// 平臺透出來的「可能」的原因，說在該做什麼那一行。
 const LIKELY_NOTES = {
     'sign-in': 'failure.noteMaybeSignIn',
     subscription: 'failure.noteMaybeSubscription',
     region: 'failure.noteMaybeRegion',
 } as const;
 
-// MediaError 的码和它的名字。
+// MediaError 的碼和它的名字。
 const MEDIA_ERROR_NAMES: Record<string, string> = {
     1: 'MEDIA_ERR_ABORTED',
     2: 'MEDIA_ERR_NETWORK',
@@ -59,8 +59,8 @@ const MEDIA_ERROR_NAMES: Record<string, string> = {
 };
 
 /**
- * 引的话：平台的原话，带着它的码；只有码就引码；都没有而知道 HTTP 状态码就引它；什么都没有就不引。
- * 媒体元素的失败引的是 MediaError 的码和它的名字，浏览器自己的那句话只进日志。
+ * 引的話：平臺的原話，帶著它的碼；只有碼就引碼；都沒有而知道 HTTP 狀態碼就引它；什麼都沒有就不引。
+ * 媒體元素的失敗引的是 MediaError 的碼和它的名字，瀏覽器自己的那句話只進日誌。
  */
 export const onlineFailureQuote = (shown: OnlineFailure): { text: string; code?: string } | undefined => {
     const { message, code, httpStatus } = shown.facts;
@@ -70,7 +70,7 @@ export const onlineFailureQuote = (shown: OnlineFailure): { text: string; code?:
     return httpStatus === undefined ? undefined : { text: `HTTP ${httpStatus}` };
 };
 
-/** 一次失败给用的人看的标题、该做什么和引的话，都已经翻好。 */
+/** 一次失敗給用的人看的標題、該做什麼和引的話，都已經翻好。 */
 export const onlineFailureMessage = (shown: OnlineFailure, t: Translate): { title: string; note?: string; quote?: { text: string; code?: string } } => {
     const { signedOut, retryAfterMs, likelyCause } = shown.facts;
     const signInFirst = shown.case === 'sign-in-needed' && signedOut === true;

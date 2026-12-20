@@ -96,7 +96,7 @@ describe('what a local song shows as its artist and album', () => {
         });
     });
 
-    // 第二轮中-4：卡片、队列、播放器走 playbackAdapters：歌手专辑只看 assignment，再退到文件值。
+    // 第二輪中-4：卡片、佇列、播放器走 playbackAdapters：歌手專輯只看 assignment，再退到檔案值。
     it('shows no online artist or album on cards and in the queue', async () => {
         const song = await filled();
         const [card] = buildLocalQueue([song], undefined, await getLocalLibraryCatalogSnapshot());

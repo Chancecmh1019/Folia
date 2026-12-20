@@ -18,7 +18,7 @@ export default defineVisualizer({
     labelFallback: '鏡臺',
     previewSeed: 'diorama',
     previewStartOffset: 0,
-    // 镜台：不同景深上的方块
+    // 鏡臺：不同景深上的方塊
     glyph: (
         <>
             <rect x="3.5" y="12" width="5" height="5" rx="1" opacity="0.45" />
@@ -29,9 +29,9 @@ export default defineVisualizer({
     command: {
         title: 'Visualizer: Diorama',
         description: 'Switch to Diorama visualizer',
-        keywords: ['diorama', '镜台', '切换到可视化：镜台', '切换到可视化镜台'],
+        keywords: ['diorama', '鏡臺', '切換到視覺化：鏡臺', '切換到視覺化鏡臺'],
     },
-    // 智能动感模式: beat_this' beats spawn the particle ripples and drive the breath (dioramaBeatRipples.ts).
+    // 智慧動感模式: beat_this' beats spawn the particle ripples and drive the breath (dioramaBeatRipples.ts).
     beatEffects: [{
         id: BEAT_EFFECT_IDS.dioramaRipple,
         nameKey: 'options.beatEffect_dioramaRipple',

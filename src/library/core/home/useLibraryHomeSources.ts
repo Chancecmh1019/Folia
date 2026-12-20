@@ -23,26 +23,26 @@ import { builtinSourcesSettled } from '../../../services/onlineMusic/sourceReadi
 import { useLibraryAccountProviders } from '../account/useLibraryAccount';
 
 // src/library/core/home/useLibraryHomeSources.ts
-// 首页的来源与页签：当前页（搜索导航 store 持有）、当前在线来源（provider、账户、能力）、
-// 页签列表与不可用原因（规则在 core/home/homeSources，这里翻译）、私人 FM 卡上显示的当前模式。
-// 只订阅这几样（页签、页签显示开关、FM 模式），别的 store 写入不会让首页重渲染。
-// 两级页签：tabs 是全部的页，groups 把它们分进一级组（Folia、当前在线音源、本地、Navidrome），在线组的名字是当前
-// 音源的名字（换音源在账户 / 登录窗口里做，页签上不带切换器）；一个音源都没启用时组名是通用的词（noOnlineSources）。
+// 首頁的來源與頁籤：當前頁（搜尋導航 store 持有）、當前線上來源（provider、賬戶、能力）、
+// 頁籤列表與不可用原因（規則在 core/home/homeSources，這裡翻譯）、私人 FM 卡上顯示的當前模式。
+// 只訂閱這幾樣（頁籤、頁籤顯示開關、FM 模式），別的 store 寫入不會讓首頁重渲染。
+// 兩級頁籤：tabs 是全部的頁，groups 把它們分進一級組（Folia、當前線上音源、本地、Navidrome），線上組的名字是當前
+// 音源的名字（換音源在賬戶 / 登入窗口裡做，頁簽上不帶切換器）；一個音源都沒啟用時組名是通用的詞（noOnlineSources）。
 
 export type LibraryHomeSources = {
     tab: HomeViewTab;
     setTab: (tab: HomeViewTab) => void;
     isOnlineTab: boolean;
     online: LibraryHomeOnlineSource;
-    /** 全部的页，按页签条的顺序（各组的页挨着）。 */
+    /** 全部的頁，按頁籤條的順序（各組的頁挨著）。 */
     tabs: LibraryHomeTabView[];
-    /** 一级组（Folia 组只在 suite 要了它时有，见 folia 参数）。 */
+    /** 一級組（Folia 組只在 suite 要了它時有，見 folia 引數）。 */
     groups: LibraryHomeGroupView[];
-    /** 当前页所在的组。 */
+    /** 當前頁所在的組。 */
     group: LibraryHomeGroupKey;
-    /** 一个音源都没启用：在线组的名字是通用的词，界面引到「设置 → 音源」。 */
+    /** 一個音源都沒啟用：線上組的名字是通用的詞，介面引到「設定 → 音源」。 */
     noOnlineSources: boolean;
-    /** FM 卡上的当前模式（provider 不支持模式时为空）。 */
+    /** FM 卡上的當前模式（provider 不支援模式時為空）。 */
     personalFmModeLabel: string;
 };
 
@@ -51,19 +51,19 @@ export const useLibraryHomeSources = ({
     navidromeEnabled = false,
     folia = false,
 }: {
-    /** 在线账户 controller：当前平台与它的账户摘要来自快照（未变时身份稳定）。 */
+    /** 線上賬戶 controller：當前平臺與它的賬戶摘要來自快照（未變時身份穩定）。 */
     account: LibraryAccountController;
     /**
-     * 不再读：账户与歌单只取平台的账户摘要（Folium 2.0 方案 §7）。各 suite 仍把首页的账户交进来，留着这几个字段
-     * 免得改动冻结的 TUI。
+     * 不再讀：賬戶與歌單隻取平臺的賬戶摘要（Folium 2.0 方案 §7）。各 suite 仍把首頁的賬戶交進來，留著這幾個欄位
+     * 免得改動凍結的 TUI。
      */
     user?: ProviderUser | null;
     playlists?: ProviderCollection[];
     cloudPlaylist?: ProviderCollection | null;
     navidromeEnabled?: boolean;
     /**
-     * 这套首页有 Folia 组（网格与 Bravais 给 true）。没给的（冻结的 TUI）看到的是没有 Folia 的首页：页里没有它，
-     * 存下的当前页是 Folia 时按在线组上次停的那一页显示（不改存下的值，换回有 Folia 的 suite 仍在 Folia）。
+     * 這套首頁有 Folia 組（網格與 Bravais 給 true）。沒給的（凍結的 TUI）看到的是沒有 Folia 的首頁：頁裡沒有它，
+     * 存下的當前頁是 Folia 時按線上組上次停的那一頁顯示（不改存下的值，換回有 Folia 的 suite 仍在 Folia）。
      */
     folia?: boolean;
 }): LibraryHomeSources => {
@@ -96,16 +96,16 @@ export const useLibraryHomeSources = ({
         capabilities: { ...capabilities, userLibrary, playlists: canListPlaylists, userAlbums, recommendations, personalFmModes, explore },
         fallbackLabel: readOnlineProviderLabel(providerId),
         platformAvailable: true,
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- capabilities 每次读都是新对象，有意按下面用到的几个开关比较
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- capabilities 每次讀都是新物件，有意按下面用到的幾個開關比較
     }), [
-        // capabilities 每次读都是新对象：按用到的几个开关比较。
+        // capabilities 每次讀都是新物件：按用到的幾個開關比較。
         canListPlaylists, explore, personalFmModes, provider, providerId, recommendations, userAlbums, userLibrary,
     ]);
 
     // The explore tab is gone after a switch to a provider without one, and a stored choice of it
     // may be older than the switch.
     useEffect(() => {
-        // 只改存着的就是 explore 的情形：存的是 Folia、这里只是按在线组记住的页显示时不写（见 folia 参数）。
+        // 只改存著的就是 explore 的情形：存的是 Folia、這裡只是按線上組記住的頁顯示時不寫（見 folia 引數）。
         if (storedTab === 'explore' && !online.canUseExplore) setTab('playlist');
     }, [online.canUseExplore, setTab, storedTab]);
 
@@ -117,8 +117,8 @@ export const useLibraryHomeSources = ({
         localAvailability: { supported: localAvailability.supported, reason: localAvailability.reason },
     }), t), [localAvailability.reason, localAvailability.supported, navidromeEnabled, online, t, visibility]);
 
-    // 一个音源都没启用：在线组的名字是通用的词。启动时音源模组还在注册的那一会儿列表也是空的，等它们都有过机会
-    // 注册（builtinSourcesSettled）再下这个结论，免得「没有启用音源」闪一下。
+    // 一個音源都沒啟用：線上組的名字是通用的詞。啟動時音源模組還在註冊的那一會兒列表也是空的，等它們都有過機會
+    // 註冊（builtinSourcesSettled）再下這個結論，免得「沒有啟用音源」閃一下。
     const [sourcesSettled, setSourcesSettled] = useState(false);
     useEffect(() => {
         let live = true;

@@ -1,5 +1,5 @@
 // sources/kugou/main/deps.d.ts
-// KuGouMusicApi 不带类型：它导出的是一张「模块文件名 → 函数」的表。
+// KuGouMusicApi 不帶型別：它匯出的是一張「模組檔名 → 函式」的表。
 
 declare module 'kugoumusicapi' {
     const api: Record<string, unknown>;

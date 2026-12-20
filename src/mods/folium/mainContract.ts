@@ -286,7 +286,7 @@ export interface FoliumSourceMainApi extends FoliumMainApi {
     readonly shell: { openExternal(url: string): Promise<void> };
     /** A file the user picks, or null. */
     readonly dialog: { pickFile(options?: { filters?: Array<{ name: string; extensions: string[] }>; defaultPath?: string }): Promise<string | null> };
-    /** The host's versions, and its UI language now (`zh-CN`, `en`, …). */
+    /** The host's versions, and its UI language now (`zh-TW`, `en`, …). */
     readonly host: FoliumSourceHostInfo;
     /** Waited for (3 seconds at most) before the source is unloaded; its songs' playback has stopped by then. */
     onBeforeUnload(handler: () => void | Promise<void>): FoliumDisposer;

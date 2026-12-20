@@ -160,7 +160,7 @@ const TemperaImageLayerControls: React.FC<TemperaImageLayerControlsProps> = ({
         if (!isMountedRef.current) return;
         const words = POOL_RESULT_WORDS[verb];
         const notes: string[] = [];
-        // A batch where nothing landed has no plus side to state, and a leading "0 张" only
+        // A batch where nothing landed has no plus side to state, and a leading "0 張" only
         // buries the one count that does matter.
         if (added > 0) {
             notes.push(t(words.addedKey, { defaultValue: words.addedDefault, count: added }));

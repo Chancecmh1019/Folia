@@ -112,7 +112,7 @@ function drawSpokedWheel(
     ctx.restore();
 }
 
-/** Draws wireframe spiral hairspring (游丝). */
+/** Draws wireframe spiral hairspring (遊絲). */
 function drawHairspring(
     ctx: CanvasRenderingContext2D,
     cx: number,
@@ -221,7 +221,7 @@ export const drawPendoloClockwork2d = (
         ctx.globalAlpha = 0.42 * (isFullDecor ? 1.0 : 0.6); // Base opacity
         // Draw square image covering the circle
         const size = coverRadius * 2;
-        // 镜像时整个表盘被翻过，封面再翻回来，图里的字不是反的
+        // 映象時整個錶盤被翻過，封面再翻回來，圖裡的字不是反的
         if (input.mirrored) {
             ctx.translate(centerX, 0);
             ctx.scale(-1, 1);
@@ -368,7 +368,7 @@ export const drawPendoloClockwork2d = (
     );
 
     // Meshing Intermediate Transmission Gear (Lower-Left Offset)
-    // Turns with the wheel, plus 智能动感模式's beat turn (0 otherwise).
+    // Turns with the wheel, plus 智慧動感模式's beat turn (0 otherwise).
     const transAngle = -escapementAngle * 1.4 + transBeatAngle;
     drawGearTeeth(
         ctx, anchors.transCx, anchors.transCy, anchors.transR, 24, 7, transAngle,

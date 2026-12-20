@@ -4,11 +4,11 @@ const path = require('node:path');
 const { app } = require('electron');
 
 // test/manual/folium2DepsArchiveSmokeMain.cjs
-// 依赖归档冒烟的 Electron 主进程（folium2DepsArchiveSmoke.mjs 把它打进 resources/app.asar，像安装版的宿主代码一样
-// 在 asar 里跑）。逐个加载 resources/builtin-mods/ 下的样例模组的 index.cjs，用一个只有样例用到的几个成员的
-// 替身 api 调 activate，再调它的 rpc `smoke`：样例从自己目录里的 deps.<指纹>.asar 加载上游库、起后端、发一个不需要
-// 登录的请求。结果写进 FOLIA_DEPS_SMOKE_REPORT 指的文件。不开窗口；userData 放在系统临时目录里一个新建的目录，
-// 跑完删掉。
+// 依賴歸檔冒煙的 Electron 主程序（folium2DepsArchiveSmoke.mjs 把它打進 resources/app.asar，像安裝版的宿主程式碼一樣
+// 在 asar 裡跑）。逐個載入 resources/builtin-mods/ 下的樣例模組的 index.cjs，用一個只有樣例用到的幾個成員的
+// 替身 api 調 activate，再調它的 rpc `smoke`：樣例從自己目錄裡的 deps.<指紋>.asar 載入上游庫、起後端、發一個不需要
+// 登入的請求。結果寫進 FOLIA_DEPS_SMOKE_REPORT 指的檔案。不開視窗；userData 放在系統臨時目錄裡一個新建的目錄，
+// 跑完刪掉。
 
 const SMOKE_TIMEOUT_MS = 150000;
 const reportFile = process.env.FOLIA_DEPS_SMOKE_REPORT;
@@ -24,7 +24,7 @@ const withTimeout = (work, ms, label) => new Promise((resolve, reject) => {
     );
 });
 
-/** 样例用到的 api 成员：log、onDispose、rpc.handle、cache.dir。其余成员不在，样例用到就会抛错、在报告里看得到。 */
+/** 樣例用到的 api 成員：log、onDispose、rpc.handle、cache.dir。其餘成員不在，樣例用到就會拋錯、在報告裡看得到。 */
 const createApi = (modId) => {
     const handlers = new Map();
     const disposers = [];
@@ -99,7 +99,7 @@ const run = async () => {
     };
 };
 
-// 不管哪一步抛错（包括写报告本身），最后都要 app.exit：没有窗口，进程不会自己退。
+// 不管哪一步拋錯（包括寫報告本身），最後都要 app.exit：沒有視窗，程序不會自己退。
 const finish = async () => {
     let code = 0;
     try {
@@ -117,12 +117,12 @@ const finish = async () => {
         try {
             fs.rmSync(userData, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 });
         } catch {
-            // 还有文件开着（Windows）：留给系统清理临时目录。
+            // 還有檔案開著（Windows）：留給系統清理臨時目錄。
         }
         app.exit(code);
     }
 };
 void finish();
 
-// 没有窗口：别让「所有窗口都关了」之类的默认行为提前退出。
+// 沒有視窗：別讓「所有視窗都關了」之類的預設行為提前退出。
 app.on('window-all-closed', () => {});

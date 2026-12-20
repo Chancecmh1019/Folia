@@ -1,8 +1,8 @@
 import { context2d, drawIcon, fitFont, fontSpec, wrapText, type MachiFont } from '../../engine/signRaster';
 
 // src/components/visualizer/machi/scenes/konbini/konbiniSignPaint.ts
-// 便利店各块招牌的 Canvas 2D 画法：店招（图标 logo + 店名）、立柱灯箱、玻璃海报、窗内霓虹图标、广告塔顶的屋顶 logo、
-// 门口 A 字立牌。共用的字体、图标、缩字、折行在 engine/signRaster.ts。
+// 便利店各塊招牌的 Canvas 2D 畫法：店招（圖示 logo + 店名）、立柱燈箱、玻璃海報、窗內霓虹圖示、廣告塔頂的屋頂 logo、
+// 門口 A 字立牌。共用的字型、圖示、縮字、折行在 engine/signRaster.ts。
 
 export interface KonbiniFasciaPaint {
     font: MachiFont;
@@ -14,7 +14,7 @@ export interface KonbiniFasciaPaint {
     brand: readonly [string, string, string];
 }
 
-/** 前面店招：左边一个圆形 logo（主题图标），中间店名（曲名），右边小字 24H。 */
+/** 前面店招：左邊一個圓形 logo（主題圖示），中間店名（曲名），右邊小字 24H。 */
 export const paintKonbiniFascia = (canvas: HTMLCanvasElement, paint: KonbiniFasciaPaint) => {
     const context = context2d(canvas);
     const { width, height } = canvas;
@@ -36,7 +36,7 @@ export const paintKonbiniFascia = (canvas: HTMLCanvasElement, paint: KonbiniFasc
     context.fillStyle = paint.text;
     fitFont(context, paint.font, paint.title, textRight - textLeft, height * 0.6);
     context.fillText(paint.title, textLeft, height * 0.53);
-    // 右边：品牌色小块里写 24H。
+    // 右邊：品牌色小塊裡寫 24H。
     context.fillStyle = paint.brand[2];
     context.beginPath();
     context.roundRect(width - tagWidth - height * 0.15, height * 0.18, tagWidth, height * 0.64, height * 0.12);
@@ -55,7 +55,7 @@ export interface KonbiniPylonPaint {
     brand: readonly [string, string, string];
 }
 
-/** 立柱灯箱：上半品牌色带大图标，下半白底写 24 HOURS。 */
+/** 立柱燈箱：上半品牌色帶大圖示，下半白底寫 24 HOURS。 */
 export const paintKonbiniPylon = (canvas: HTMLCanvasElement, paint: KonbiniPylonPaint) => {
     const context = context2d(canvas);
     const { width, height } = canvas;
@@ -89,7 +89,7 @@ export interface KonbiniPosterPaint {
     tag: string;
 }
 
-/** 玻璃上的海报：色底、大图标、标题（歌手 / 专辑）、角上一个小标签。 */
+/** 玻璃上的海報：色底、大圖示、標題（歌手 / 專輯）、角上一個小標籤。 */
 export const paintKonbiniPoster = (canvas: HTMLCanvasElement, paint: KonbiniPosterPaint) => {
     const context = context2d(canvas);
     const { width, height } = canvas;
@@ -112,7 +112,7 @@ export const paintKonbiniPoster = (canvas: HTMLCanvasElement, paint: KonbiniPost
     fitFont(context, { ...paint.font, weight: Math.max(400, paint.font.weight - 300) }, paint.body, width * 0.8, width * 0.075);
     context.fillText(paint.body, width / 2, height * 0.86);
     context.globalAlpha = 1;
-    // 角上的小标签。
+    // 角上的小標籤。
     context.save();
     context.translate(width * 0.78, height * 0.07);
     context.rotate(0.22);
@@ -127,16 +127,16 @@ export const paintKonbiniPoster = (canvas: HTMLCanvasElement, paint: KonbiniPost
 };
 
 export interface KonbiniRoofLogoPaint {
-    /** 三角形顶点，按画布像素。 */
+    /** 三角形頂點，按畫布畫素。 */
     corners: { x: number; y: number }[];
     icon?: string;
     fallbacks: readonly string[];
     brand: readonly [string, string, string];
-    /** 图标朝向（画布里的旋转角，弧度）：让它从默认镜头看是正的。 */
+    /** 圖示朝向（畫布裡的旋轉角，弧度）：讓它從預設鏡頭看是正的。 */
     rotation: number;
 }
 
-/** 广告塔顶的屋顶 logo：品牌色三角、内圈一道第三色描边、中间一个大的主题图标。 */
+/** 廣告塔頂的屋頂 logo：品牌色三角、內圈一道第三色描邊、中間一個大的主題圖示。 */
 export const paintKonbiniRoofLogo = (canvas: HTMLCanvasElement, paint: KonbiniRoofLogoPaint) => {
     const context = context2d(canvas);
     const { width, height } = canvas;
@@ -175,7 +175,7 @@ export const paintKonbiniRoofLogo = (canvas: HTMLCanvasElement, paint: KonbiniRo
     context.restore();
 };
 
-/** 窗内霓虹：透明底上一个发光的图标线稿（加色混合贴在玻璃后面）。 */
+/** 窗內霓虹：透明底上一個發光的圖示線稿（加色混合貼在玻璃後面）。 */
 export const paintKonbiniNeon = (canvas: HTMLCanvasElement, icon: string | undefined, fallbacks: readonly string[], color: string) => {
     const context = context2d(canvas);
     const { width, height } = canvas;
@@ -202,7 +202,7 @@ export interface KonbiniAFramePaint {
     accent: string;
 }
 
-/** 门口 A 字立牌：黑板底、粉笔字。 */
+/** 門口 A 字立牌：黑板底、粉筆字。 */
 export const paintKonbiniAFrame = (canvas: HTMLCanvasElement, paint: KonbiniAFramePaint) => {
     const context = context2d(canvas);
     const { width, height } = canvas;

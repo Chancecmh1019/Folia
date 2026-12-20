@@ -3,27 +3,27 @@ import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 // test/unit/onlineMusic/qqServerlessClosure.test.ts
-// 三条部署 gate，都是为了避免「CI 绿 + 生产 404 / 部署被拒」这类只在真平台才暴露的问题：
-//   2. `./serverless` 的依赖闭包必须零 npm 包、零 `node:*`。
-//      Cloudflare 可以靠 `nodejs_compat` 容忍 node 内建，previous host Edge 没有对应开关，
-//      闭包一旦混进 `node:*` 就是部署阶段直接被拒 —— 那是最贵的发现时机。
-//   3. 闭包里的 `process.env.*` 必须由 Wrangler 编译期 define 消掉；否则 bundle 会成功、
-//      但 workerd 在初始化模块时才因 `process is not defined` 崩掉。
+// 三條部署 gate，都是為了避免「CI 綠 + 生產 404 / 部署被拒」這類只在真平臺才暴露的問題：
+//   2. `./serverless` 的依賴閉包必須零 npm 包、零 `node:*`。
+//      Cloudflare 可以靠 `nodejs_compat` 容忍 node 內建，previous host Edge 沒有對應開關，
+//      閉包一旦混進 `node:*` 就是部署階段直接被拒 —— 那是最貴的發現時機。
+//   3. 閉包裡的 `process.env.*` 必須由 Wrangler 編譯期 define 消掉；否則 bundle 會成功、
+//      但 workerd 在初始化模組時才因 `process is not defined` 崩掉。
 
 const repoRoot = path.resolve(__dirname, '../../..');
 const packageRoot = path.join(repoRoot, 'node_modules/@yakult-green-tea/qq-music-api/dist-esm/src');
 const serverlessEntry = path.join(packageRoot, 'serverless/index.js');
-// Durable Object 从这条子路径获取 MQTT 监听器。根导出 import 时会启动 Koa server，Worker
-// 碰不得，所以它必须是独立入口 —— 也就必须独立受同一套闭包约束。
+// Durable Object 從這條子路徑取得 MQTT 監聽器。根匯出 import 時會啟動 Koa server，Worker
+// 碰不得，所以它必須是獨立入口 —— 也就必須獨立受同一套閉包約束。
 const mqttEntry = path.join(packageRoot, 'serverless/mqtt.js');
 
-// 静态、有 `.js` 后缀的 ESM 产物，所以直接走导入图比起过一遍 bundler 更可靠：
-// `--external` / alias 成空模块 / 改 dynamic import 都能骗过 bundler 的 metafile，骗不过这里。
+// 靜態、有 `.js` 字尾的 ESM 產物，所以直接走匯入圖比起過一遍 bundler 更可靠：
+// `--external` / alias 成空模組 / 改 dynamic import 都能騙過 bundler 的 metafile，騙不過這裡。
 const IMPORT_SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*)['"]([^'"]+)['"]/g;
 const PROCESS_ENV_REFERENCE = /\bprocess\.env\.([A-Z0-9_]+)/g;
 const BUFFER_REFERENCE = /\bBuffer\s*(?:\.|\()/;
 
-/** 从入口出发遍历相对导入，回传（已访问文件, 非相对 specifier 集合）。 */
+/** 從入口出發遍歷相對匯入，回傳（已訪問檔案, 非相對 specifier 集合）。 */
 function walkImportGraph(entry: string): { files: string[]; external: string[] } {
     const seen = new Set<string>();
     const external = new Set<string>();
@@ -56,10 +56,10 @@ describe('QQ serverless deployment gates', () => {
 
         const { files, external } = walkImportGraph(entry);
 
-        // 闭包不为空才说明遍历真的走通了，否则这条 gate 会安静地永远为绿。
+        // 閉包不為空才說明遍歷真的走通了，否則這條 gate 會安靜地永遠為綠。
         expect(files.length).toBeGreaterThan(1);
-        // 非相对导入一个都不该有：既没有 npm 包（Workers 装不到），也没有 `node:*`
-        // （Cloudflare 能靠 nodejs_compat 容忍，previous host Edge 会在部署阶段直接拒收）。
+        // 非相對匯入一個都不該有：既沒有 npm 包（Workers 裝不到），也沒有 `node:*`
+        // （Cloudflare 能靠 nodejs_compat 容忍，previous host Edge 會在部署階段直接拒收）。
         expect(external).toEqual([]);
     });
 
@@ -84,8 +84,8 @@ describe('QQ serverless deployment gates', () => {
     });
 
     it('installs the Buffer global the Cloudflare QQ request path needs', async () => {
-        // MQTT codec 也是纯 Buffer 的，而 Durable Object 与入口同在一个 bundle、同一个 isolate，
-        // 所以 worker/bufferGlobal.ts 装上的全局同时管住了两条路径。worker/index.ts 随入口加载它由 D114 查
+        // MQTT codec 也是純 Buffer 的，而 Durable Object 與入口同在一個 bundle、同一個 isolate，
+        // 所以 worker/bufferGlobal.ts 裝上的全域性同時管住了兩條路徑。worker/index.ts 隨入口載入它由 D114 查
         // （dev/dedicatus/closures.mjs）。
         const { files } = walkImportGraph(serverlessEntry);
         files.push(...walkImportGraph(mqttEntry).files);

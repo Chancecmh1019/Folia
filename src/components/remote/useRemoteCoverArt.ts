@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 
 // src/components/remote/useRemoteCoverArt.ts
-// 遥控窗口的封面预读：提前把队列邻居的封面解码进浏览器缓存，
-// 真正切歌时封面（以及用同一张图做的卡片底色）同帧到位，过渡不会先空一拍再补图。
+// 遙控視窗的封面預讀：提前把佇列鄰居的封面解碼進瀏覽器快取，
+// 真正切歌時封面（以及用同一張圖做的卡片底色）同幀到位，過渡不會先空一拍再補圖。
 
 type UseRemoteCoverArtParams = {
     prevTrackCoverUrl: string | null;

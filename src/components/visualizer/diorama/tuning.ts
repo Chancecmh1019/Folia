@@ -55,7 +55,7 @@ export const resolveStoredDioramaTuning = (parsed: Partial<DioramaTuning>): Dior
     gradientEnabled: parsed.gradientEnabled ?? DEFAULT_DIORAMA_TUNING.gradientEnabled,
     gradientIntensity: Math.min(1.5, Math.max(0.1, parsed.gradientIntensity ?? DEFAULT_DIORAMA_TUNING.gradientIntensity)),
     keywordColoringEnabled: parsed.keywordColoringEnabled ?? DEFAULT_DIORAMA_TUNING.keywordColoringEnabled,
-    // 分辨率 / 抗锯齿覆盖（#929）：旧存档没有这一项就是全跟随全局。
+    // 解析度 / 抗鋸齒覆蓋（#929）：舊存檔沒有這一項就是全跟隨全域性。
     render: normalizeLyricRenderOverride(parsed.render),
 });
 

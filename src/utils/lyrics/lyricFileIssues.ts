@@ -6,7 +6,7 @@
 // of the line it translates, which is also the start time of the next original line.
 //
 //     [00:16.23]I ain't like no one you met before
-//     [00:20.08]我和你之前遇见的所有人都不一样      <- translation of the line above
+//     [00:20.08]我和您之前遇見的所有人都不一樣      <- translation of the line above
 //     [00:20.08]I'm running for the front
 //
 // splitCombinedTimeline treats lines that share a timestamp as "original, then translation", so every

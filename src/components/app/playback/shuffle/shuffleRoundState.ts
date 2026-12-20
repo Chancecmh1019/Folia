@@ -2,13 +2,13 @@ import { getStoredString, setStoredString } from '../../../../stores/storagePrim
 import type { ShuffleRoundState } from './shuffleRound';
 
 // src/components/app/playback/shuffle/shuffleRoundState.ts
-// 「一轮不重复」记着的那一轮，存在本机（重启后接着同一轮）。只记一轮：最近一次按轮洗出来的那队歌。
+// 「一輪不重複」記著的那一輪，存在本機（重啟後接著同一輪）。只記一輪：最近一次按輪洗出來的那隊歌。
 
 export const SHUFFLE_ROUND_STATE_KEY = 'folia_shuffle_round';
 
 const isStringArray = (value: unknown): value is string[] => Array.isArray(value) && value.every(item => typeof item === 'string');
 
-/** 读记着的那一轮；没有、或存的东西认不出来时为 null。 */
+/** 讀記著的那一輪；沒有、或存的東西認不出來時為 null。 */
 export const readShuffleRoundState = (): ShuffleRoundState | null => {
     try {
         const raw = getStoredString(SHUFFLE_ROUND_STATE_KEY, '');
@@ -23,7 +23,7 @@ export const readShuffleRoundState = (): ShuffleRoundState | null => {
     }
 };
 
-/** 写下这一轮。存不下（配额满、存储不可用）只记一行日志：一轮记不住不该让切歌或洗牌失败。 */
+/** 寫下這一輪。存不下（配額滿、儲存不可用）只記一行日誌：一輪記不住不該讓切歌或洗牌失敗。 */
 export const writeShuffleRoundState = (state: ShuffleRoundState): void => {
     try {
         setStoredString(SHUFFLE_ROUND_STATE_KEY, JSON.stringify(state));

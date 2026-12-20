@@ -9,11 +9,11 @@ import {
 } from '../shared/lyricRelay.mjs';
 import { relayLyricProxyRequest } from '../shared/lyricProxyRelay.mjs';
 
-// 当前文件：Node 歌词请求代理函数的 TypeScript 源文件（Docker 的 backend 跑它编出的 api/lyric-proxy.js）。
-// 匿名保底的请求（`use=fallback`）按 shared/lyricRelay.mjs 的放行表走；其余请求（网页版音源、封面）按 shared/lyricProxyRelay.mjs
-// 的放行表走。两种都只放行表里的端点、只转表里的头，回答一律是纯文本（封面是验过的图片类型），中转自己的拒绝与失败带 X-Folia-Relay。
-// 带哪几家保底由运行时的 FOLIA_LYRIC_FALLBACK_PLATFORMS 定；没设时按 APP_RELEASE_CHANNEL：Docker 的 backend 镜像设了 docker
-// （deploy/docker/images/backend.Dockerfile），是自托管的那几家，其余（Node）是公共网页站的那几家（shared/lyricFallbackHosts.mjs 的 defaults）。
+// 當前檔案：Node 歌詞請求代理函式的 TypeScript 原始檔（Docker 的 backend 跑它編出的 api/lyric-proxy.js）。
+// 匿名保底的請求（`use=fallback`）按 shared/lyricRelay.mjs 的放行表走；其餘請求（網頁版音源、封面）按 shared/lyricProxyRelay.mjs
+// 的放行表走。兩種都只放行表裡的端點、只轉表裡的頭，回答一律是純文本（封面是驗過的圖片型別），中轉自己的拒絕與失敗帶 X-Folia-Relay。
+// 帶哪幾家保底由執行時的 FOLIA_LYRIC_FALLBACK_PLATFORMS 定；沒設時按 APP_RELEASE_CHANNEL：Docker 的 backend 映象設了 docker
+// （deploy/docker/images/backend.Dockerfile），是自託管的那幾家，其餘（Node）是公共網頁站的那幾家（shared/lyricFallbackHosts.mjs 的 defaults）。
 
 // What the relay reads of a request and writes of a response: the same on Node and under Express (Docker).
 interface RelayRequest {

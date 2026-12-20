@@ -1,10 +1,10 @@
-/* dev/probes/bravais-perf/probe.css — bravais 性能探针的外壳：visualizer 在最下面，stage 盖在上面，面板浮在右上角。 */
+/* dev/probes/bravais-perf/probe.css — bravais 效能探針的外殼：visualizer 在最下面，stage 蓋在上面，面板浮在右上角。 */
 .bperf-root { position: fixed; inset: 0; overflow: hidden; background: var(--bg-color, #070707); }
 .bperf-visualizer { position: absolute; inset: 0; z-index: 0; }
 .bperf-stage { position: absolute; inset: 0; z-index: 1; }
 
-/* 缝的亚克力 blur：与 bravais.css 里 `.bravais-root.has-seam-blur .bravais-seam(-tab)` 同一条规则（那边由常量
-   BRAVAIS_SEAM_ACRYLIC_BLUR 开关，现在关着）。探针按任务的 seamBlur 在外层挂类名打开它，不改 suite 的常量。 */
+/* 縫的亞克力 blur：與 bravais.css 裡 `.bravais-root.has-seam-blur .bravais-seam(-tab)` 同一條規則（那邊由常量
+   BRAVAIS_SEAM_ACRYLIC_BLUR 開關，現在關著）。探針按任務的 seamBlur 在外層掛類名開啟它，不改 suite 的常量。 */
 .bperf-seam-blur .bravais-root.is-see-through .bravais-seam,
 .bperf-seam-blur .bravais-root.is-see-through .bravais-seam-tab { backdrop-filter: blur(18px); }
 

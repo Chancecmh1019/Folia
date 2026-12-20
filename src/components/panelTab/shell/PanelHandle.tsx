@@ -50,13 +50,13 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
     const toggleButtonRef = React.useRef<HTMLButtonElement | null>(null);
     const trackEndIconRef = React.useRef<HTMLDivElement | null>(null);
     const trackFillRef = React.useRef<HTMLDivElement | null>(null);
-    // 紧凑档（窗口窄于 960，progress-bar v3）里按钮挂到进度条胶囊的右端：缩成 40、去掉自己的底色，
-    // 位置由 bottomDock.css 按 <html data-bottom-layout> 平移过去。挂着时没有左滑开命令面板的手势：
-    // 滑轨会横在胶囊上；命令面板从点胶囊或快捷行最右那一格开。
+    // 緊湊檔（視窗窄於 960，progress-bar v3）裡按鈕掛到進度條膠囊的右端：縮成 40、去掉自己的底色，
+    // 位置由 bottomDock.css 按 <html data-bottom-layout> 平移過去。掛著時沒有左滑開命令面板的手勢：
+    // 滑軌會橫在膠囊上；命令面板從點膠囊或快捷行最右那一格開。
     const isDocked = useIsDockCompactWithCapsule();
     const canSlideOpenCommandPalette = !isOpen && Boolean(onOpenCommandPalette) && !isDocked;
-    // 按钮这一刻画不画（下面 AnimatePresence 的条件）。它被拿掉时浏览器不会补发 pointerleave：
-    // 不在这里清掉，胶囊会一直当作还在悬停、一直展开着。
+    // 按鈕這一刻畫不畫（下面 AnimatePresence 的條件）。它被拿掉時瀏覽器不會補發 pointerleave：
+    // 不在這裡清掉，膠囊會一直當作還在懸停、一直展開著。
     const isButtonShown = !hideToggleButton && (!isOpen || showOpenPanelCloseButton) && !isCommandPaletteOpen;
     React.useEffect(() => {
         if (!isButtonShown) releaseCompanionHover(true);
@@ -290,8 +290,8 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
             setShowGuideLine(false);
         }
     };
-    // 挂在胶囊上时，鼠标停在按钮上胶囊也算在悬停，不会从展开缩回去。只认鼠标和笔：
-    // 手指点完浏览器会补发 mouseenter，又没有对应的离开，胶囊就会一直展开着。
+    // 掛在膠囊上時，滑鼠停在按鈕上膠囊也算在懸停，不會從展開縮回去。只認滑鼠和筆：
+    // 手指點完瀏覽器會補發 mouseenter，又沒有對應的離開，膠囊就會一直展開著。
     const handleCompanionPointerEnter = (event: React.PointerEvent<HTMLDivElement>) => {
         if (isDocked && event.pointerType !== 'touch') {
             holdCompanionHover();
@@ -356,8 +356,8 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
                     data-testid="panel-toggle"
                     ref={layoutRef}
                     onUpdate={invalidateLayout}
-                    // 挂上、取下只动 CSS 的 translate / scale，尺寸观察和 framer 的 onUpdate 都不会响：
-                    // 平移走完再请模组的 player.layout 量一次，不然它拿到的是半路的位置。
+                    // 掛上、取下只動 CSS 的 translate / scale，尺寸觀察和 framer 的 onUpdate 都不會響：
+                    // 平移走完再請模組的 player.layout 量一次，不然它拿到的是半路的位置。
                     onTransitionEnd={invalidateLayout}
                     style={{ bottom: bottomBarBottomPx }}
                     className={`dock-companion dock-companion--panel ${isDocked ? 'is-docked' : ''} pointer-events-auto fixed right-0 z-[60] pr-4 md:pr-8 group w-20 flex justify-end`}
@@ -437,7 +437,7 @@ const PanelHandle: React.FC<PanelHandleProps> = ({
                                 border-none absolute right-0 top-0 z-10 ${isOpen
                     ? 'bg-white text-black shadow-lg'
                     : isDocked
-                    // 挂在胶囊上：胶囊的玻璃就是它的底，不再叠一层自己的。
+                    // 掛在膠囊上：膠囊的玻璃就是它的底，不再疊一層自己的。
                         ? `bg-transparent ${isDaylight ? 'text-zinc-900 hover:bg-black/5' : 'text-white hover:bg-white/10'}`
                         : `shadow-lg backdrop-blur-md ${isDaylight ? 'bg-white/70 text-zinc-900' : 'bg-black/40 text-white'}`}`}
                         >

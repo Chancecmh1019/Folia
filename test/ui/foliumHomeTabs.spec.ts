@@ -3,7 +3,7 @@ import { installBaseState, mockKugouApi, openApp } from './helpers/appFixtures';
 
 // test/ui/foliumHomeTabs.spec.ts
 // Exercise the real App palette listener across host navigation and owned ShadowRoot input.
-// 另外：打开页面时焦点交给页面的页签；命令面板里运行模组命令打开的页面，等面板关掉之后再拿焦点。
+// 另外：開啟頁面時焦點交給頁面的頁籤；命令面板裡執行模組命令開啟的頁面，等面板關掉之後再拿焦點。
 
 for (const suite of ['grid', 'bravais'] as const) {
     test(`${suite}: the global command palette remains reachable from an owned home page`, async ({ page }) => {
@@ -28,7 +28,7 @@ for (const suite of ['grid', 'bravais'] as const) {
             : page.locator('[data-bravais-tab="home-test:messages"]');
         await entry.click();
         const homePage = page.locator('[data-folium-home-page="home-test:messages"]');
-        // 真实 App 里没有常驻的接管键盘的窗口挡着：打开时焦点照常交给页面的页签。
+        // 真實 App 裡沒有常駐的接管鍵盤的視窗擋著：開啟時焦點照常交給頁面的頁籤。
         await expect(homePage.getByRole('button', { name: 'Home Messages', exact: true })).toBeFocused();
         const palette = page.getByTestId('command-palette-panel');
         await homePage.getByRole('button', { name: 'Back to library' }).press('ControlOrMeta+k');
@@ -49,8 +49,8 @@ for (const suite of ['grid', 'bravais'] as const) {
     });
 }
 
-// 命令面板里运行一个打开首页页面的模组命令：页面打开的那一刻焦点还在面板的输入框里（面板是接管键盘的窗口），
-// 页面不抢；面板关掉、淡出之后焦点空出来，再交给页面的页签。
+// 命令面板裡執行一個開啟首頁頁面的模組命令：頁面開啟的那一刻焦點還在面板的輸入框裡（面板是接管鍵盤的視窗），
+// 頁面不搶；面板關掉、淡出之後焦點空出來，再交給頁面的頁籤。
 for (const suite of ['grid', 'bravais'] as const) {
     test(`${suite}: a page opened by a mod command from the palette gets focus once the palette is gone`, async ({ page }) => {
         await installBaseState(page, { kugouMode: 'guest' });
@@ -66,7 +66,7 @@ for (const suite of ['grid', 'bravais'] as const) {
             const { homeTabsRegistry, selectFoliumHomeTab } = await import(homeTabsPath);
             const { commandsRegistry } = await import(commandsPath);
             useLibrarySuiteStore.getState().setSuite(value);
-            // 模组命令只在模组系统开着时进命令面板。
+            // 模組命令只在模組系統開著時進命令面板。
             useDesktopSettingsStore.setState({ modSystemEnabled: true });
             homeTabsRegistry.register('home-test', {
                 id: 'messages', label: { en: 'Home Messages' },

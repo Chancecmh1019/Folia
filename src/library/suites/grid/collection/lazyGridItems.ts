@@ -6,17 +6,17 @@ import type { SongResult } from '../../../../types';
 import { formatEntryKey } from '../../../core/collection/collectionEntries';
 
 // src/library/suites/grid/collection/lazyGridItems.ts
-// 网格项的**惰性**塑形。抽出来是为了两件事：这一段的正确性很细（id 里的重复序号、增量缓存），
-// 而它又必须与原来的 eager 版本产出**逐字段相同**的对象 —— 所以要有单测钉住，不能靠读代码相信。
+// 網格項的**惰性**塑形。抽出來是為了兩件事：這一段的正確性很細（id 裡的重複序號、增量快取），
+// 而它又必須與原來的 eager 版本產出**逐欄位相同**的物件 —— 所以要有單測釘住，不能靠讀程式碼相信。
 //
-// 为什么需要它：原来 `displayTracks.map(...)` 会把整张歌单都塑形一遍。5000 首实测 120ms，
-// 而网格一次只渲染视口附近的几十张卡；分页每来一页还会整表重算一次（累计 O(N²/Batch)），
-// 正好落在用户刚点开、转场还在飞的窗口里。
+// 為什麼需要它：原來 `displayTracks.map(...)` 會把整張歌單都塑形一遍。5000 首實測 120ms，
+// 而網格一次只渲染視口附近的幾十張卡；分頁每來一頁還會整表重算一次（累計 O(N²/Batch)），
+// 正好落在使用者剛點開、轉場還在飛的窗口裡。
 
-// 重复序号的扫描与条目键属于集合本身而不是网格，搬到了 library/core/collection/collectionEntries；
-// 调用方直接引用 core 的规则，这里只接收扫描结果并按需塑形网格项。
+// 重複序號的掃描與條目鍵屬於集合本身而不是網格，搬到了 library/core/collection/collectionEntries；
+// 呼叫方直接引用 core 的規則，這裡只接收掃描結果並按需塑形網格項。
 
-/** 一首曲目 → 一个网格项。与 GridView 早先的 eager 版本逐字段一致。 */
+/** 一首曲目 → 一個網格項。與 GridView 早先的 eager 版本逐欄位一致。 */
 export const shapeGridItem = (
     track: SongResult,
     index: number,
@@ -37,11 +37,11 @@ export const shapeGridItem = (
 });
 
 /**
- * 惰性数组：`length` 立刻可用（视口计算只要它），真对象在被按下标读到时才塑形并缓存。
+ * 惰性陣列：`length` 立刻可用（視口計算只要它），真物件在被按下標讀到時才塑形並快取。
  *
- * `has` 陷阱是**必须**的：底层数组是稀疏的（只设了 length），而 `map`/`filter`/`findIndex`
- * 会先用 `HasProperty` 跳过「空洞」—— 少了这个陷阱，搜索过滤会静默返回空数组、封面预加载
- * 会静默拿到 undefined。加上之后这些方法照常工作（它们本来就要读全部下标）。
+ * `has` 陷阱是**必須**的：底層陣列是稀疏的（只設了 length），而 `map`/`filter`/`findIndex`
+ * 會先用 `HasProperty` 跳過「空洞」—— 少了這個陷阱，搜尋過濾會靜默返回空陣列、封面預載入
+ * 會靜默拿到 undefined。加上之後這些方法照常工作（它們本來就要讀全部下標）。
  */
 export const createLazyGridItems = (
     tracks: SongResult[],

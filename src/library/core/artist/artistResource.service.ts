@@ -24,23 +24,23 @@ import {
 } from './artistModel';
 
 // src/library/core/artist/artistResource.service.ts
-// 歌手资源：原先 ArtistGridView 自己的加载（在线详情 + 热门歌曲 + 专辑分页、Navidrome getArtist + 前几张专辑的歌、
-// 本地按 catalog 派生），挪进 core，由宿主按 collectionKey 持有。
+// 歌手資源：原先 ArtistGridView 自己的載入（線上詳情 + 熱門歌曲 + 專輯分頁、Navidrome getArtist + 前幾張專輯的歌、
+// 本地按 catalog 派生），挪進 core，由宿主按 collectionKey 持有。
 //
-// - generation 归属：每次加载 / 续页领一张票，每个 await 之后先验票；reload、pause、dispose 都让旧票作废，
-//   被取代的加载从不写快照。（原先 Navidrome 分支在 getArtist 回来之后不验 generation，晚到的旧应答会把
-//   旧详情写回来。）
-// - 专辑分页：每页 50 张、页间隔 60ms、offset 上限 10000；某页失败记为 interrupted(failed) + 失败的 offset，
-//   retryAlbums 从那里续，详情与热门歌曲不重新请求。pause 时正在分页记为 interrupted(paused)，复用时 ensure 续上。
-// - 本地歌手：由宿主交来的 catalog 快照与歌曲同步派生；catalog 未就绪时保持 loading（原先歌手页自己的
-//   catalog 未就绪时直接返回，页面先闪一下空态）。
-// - 加载失败（在线详情 / 热门歌曲抛错、Navidrome 拿不到歌手或没有配置）记为 status 'error'（原先只打 console，
-//   页面落到空态）。
-// 上游调用全部经注入的 deps（默认装配在 artistResourceDeps，单测不经过它）。
+// - generation 歸屬：每次載入 / 續頁領一張票，每個 await 之後先驗票；reload、pause、dispose 都讓舊票作廢，
+//   被取代的載入從不寫快照。（原先 Navidrome 分支在 getArtist 回來之後不驗 generation，晚到的舊應答會把
+//   舊詳情寫回來。）
+// - 專輯分頁：每頁 50 張、頁間隔 60ms、offset 上限 10000；某頁失敗記為 interrupted(failed) + 失敗的 offset，
+//   retryAlbums 從那裡續，詳情與熱門歌曲不重新請求。pause 時正在分頁記為 interrupted(paused)，複用時 ensure 續上。
+// - 本地歌手：由宿主交來的 catalog 快照與歌曲同步派生；catalog 未就緒時保持 loading（原先歌手頁自己的
+//   catalog 未就緒時直接返回，頁面先閃一下空態）。
+// - 載入失敗（線上詳情 / 熱門歌曲拋錯、Navidrome 拿不到歌手或沒有配置）記為 status 'error'（原先只打 console，
+//   頁面落到空態）。
+// 上游呼叫全部經注入的 deps（預設裝配在 artistResourceDeps，單測不經過它）。
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
-/** Navidrome 的一个已连接的来源（配置在 deps 里闭包好，资源不碰配置）。 */
+/** Navidrome 的一個已連線的來源（配置在 deps 裡閉包好，資源不碰配置）。 */
 export type NavidromeArtistSource = {
     getArtist(artistId: string): Promise<(SubsonicArtist & { album?: SubsonicAlbum[] }) | null>;
     getAlbum(albumId: string): Promise<SubsonicAlbum | null>;
@@ -52,16 +52,16 @@ export type ArtistResourceDeps = {
     getArtistDetail(descriptor: LibraryCollectionDescriptor): Promise<ProviderCollection | null>;
     getArtistSongs(descriptor: LibraryCollectionDescriptor, page: { limit: number; offset: number }): Promise<ProviderPage<SongResult>>;
     getArtistAlbums(descriptor: LibraryCollectionDescriptor, page: { limit: number; offset: number }): Promise<ProviderPage<ProviderCollection>>;
-    /** 没有 Navidrome 配置时为 null。 */
+    /** 沒有 Navidrome 配置時為 null。 */
     connectNavidrome(): NavidromeArtistSource | null;
     local: {
         resolveCoverUrl(song: LocalSong): string | undefined;
         toTracks(songs: LocalSong[], catalog: LibraryArtistLocalLibrary['catalog']): SongResult[];
         applyCover(track: SongResult, coverUrl: string): SongResult;
     };
-    /** 在调用时读当前语言（详情里的「歌手」「本地歌手」与未知专辑名）。 */
+    /** 在呼叫時讀當前語言（詳情裡的「歌手」「本地歌手」與未知專輯名）。 */
     t: Translate;
-    /** 专辑页之间的间隔。 */
+    /** 專輯頁之間的間隔。 */
     wait(ms: number): Promise<void>;
     reportError?(message: string, error: unknown): void;
 };
@@ -79,7 +79,7 @@ const EMPTY: Omit<LibraryArtistSnapshot, 'key'> = {
 
 const sourceOf = (descriptor: LibraryCollectionDescriptor): LibraryArtistSource => descriptor.source;
 
-/** 为一个歌手（一个 collectionKey）创建资源。只创建对象，不发请求（请求由 ensure 触发）。 */
+/** 為一個歌手（一個 collectionKey）建立資源。只建立物件，不發請求（請求由 ensure 觸發）。 */
 export const createArtistResource = (
     key: string,
     initialDescriptor: LibraryCollectionDescriptor,
@@ -92,7 +92,7 @@ export const createArtistResource = (
     let paused = false;
     let disposed = false;
     let local: LibraryArtistLocalLibrary | undefined;
-    /** 最近一次派生用的本地输入（同一份 catalog 与歌曲不重复派生、不重复通知）。 */
+    /** 最近一次派生用的本地輸入（同一份 catalog 與歌曲不重複派生、不重複通知）。 */
     let derivedFrom: { catalog: unknown; songs: unknown } | null = null;
     const listeners = new Set<() => void>();
     const report = deps.reportError ?? ((message: string, error: unknown) => console.error(message, error));
@@ -102,11 +102,11 @@ export const createArtistResource = (
         listeners.forEach(listener => listener());
     };
 
-    /** 领一张新票；之前的票全部作废。 */
+    /** 領一張新票；之前的票全部作廢。 */
     const take = () => ++generation;
     const isCurrent = (ticket: number) => !disposed && ticket === generation;
 
-    // 在线专辑从 startOffset 往后翻页；每页之后验票，失败记下失败的 offset。
+    // 線上專輯從 startOffset 往後翻頁；每頁之後驗票，失敗記下失敗的 offset。
     const syncAlbums = async (ticket: number, startOffset: number) => {
         commit({ albumSync: { state: 'syncing', offset: startOffset } });
         for (let offset = startOffset; offset < ARTIST_ALBUM_OFFSET_CAP; offset += ARTIST_ALBUM_PAGE_SIZE) {
@@ -187,7 +187,7 @@ export const createArtistResource = (
         }
     };
 
-    // 本地歌手：catalog 就绪才派生；未就绪时保持 loading（不是空态）。读不出来的 catalog 不会再来：那时是读失败。
+    // 本地歌手：catalog 就緒才派生；未就緒時保持 loading（不是空態）。讀不出來的 catalog 不會再來：那時是讀失敗。
     const deriveLocal = (force = false) => {
         if (!local || !local.catalog.ready) {
             derivedFrom = null;
@@ -216,7 +216,7 @@ export const createArtistResource = (
         }
     };
 
-    // 从头加载：清空已有内容（与原来每次重新加载时一样先回到加载中）。
+    // 從頭載入：清空已有內容（與原來每次重新載入時一樣先回到載入中）。
     const start = () => {
         const ticket = take();
         paused = false;
@@ -253,7 +253,7 @@ export const createArtistResource = (
             }
             if (!paused) return;
             paused = false;
-            // 暂停时还在首屏加载：那次加载已经作废，从头来。
+            // 暫停時還在首屏載入：那次載入已經作廢，從頭來。
             if (snapshot.status === 'loading') {
                 start();
                 return;

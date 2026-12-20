@@ -7,15 +7,15 @@ import '../../dev/probes/homeBehavior/probeApi';
 import { BRAVAIS_NARROW_SEAM_VIEWPORT, selectHomePage, type BravaisHomeGroup, type BravaisOnlinePage } from './bravaisHomeNav';
 
 // test/component/bravaisSpecialCards.spec.ts
-// bravais 首页的特殊集合（我喜欢的音乐、云盘、私人 FM、每日推荐、全部歌曲、Folia 的「我喜欢」、Navidrome 随机 / 收藏）：
-// - 墙上那张卡左上角的类型标签换一身（is-special + data-bravais-special：强调色底、带小图标），普通卡片不变；
-// - 缝里中段底部的直达入口（fb11：竖排文字，显示种类的短名，并排成列；贴在账户入口 / 工具格上方）：只在那张集合此刻真有时出现（在线看当前页签的卡；provider 没有、未登录都不出现），
-//   点它与点墙上那张卡同一条打开路径——墙上（屏内）找得到那张卡就以它为起点磁贴，找不到（别的 section）就以缝为中心，
-//   不拿键盘焦点所在的那张不相干的磁贴当起点；私人 FM 直接播放；键盘可达（Tab 进缝、方向键、Enter）；
-// - 放不下时入口先于二级切换让位，挪进「⋯」菜单。
-// fixture：probe-a 的 public 在首页歌单列表上标成 isLiked（HOME_LIKED_PLAYLIST），只有 probe-a 有云盘；「我喜欢」
-// 是自带的聚合歌单（本地歌单并进 Folia 之后在 Folia 页签里，本地页签只剩「全部歌曲」）；Navidrome 的随机 / 收藏是概览里的虚拟歌单。
-// 首页是两级页签：歌单 / 电台 / 专辑是在线组里的二级切换（selectHomePage 先确保在在线组再点二级），Folia / 本地 / Navidrome 是一级。
+// bravais 首頁的特殊集合（我喜歡的音樂、雲盤、私人 FM、每日推薦、全部歌曲、Folia 的「我喜歡」、Navidrome 隨機 / 收藏）：
+// - 牆上那張卡左上角的型別標籤換一身（is-special + data-bravais-special：強調色底、帶小圖示），普通卡片不變；
+// - 縫裡中段底部的直達入口（fb11：豎排文字，顯示種類的短名，並排成列；貼在賬戶入口 / 工具格上方）：只在那張集合此刻真有時出現（線上看當前頁籤的卡；provider 沒有、未登入都不出現），
+//   點它與點牆上那張卡同一條開啟路徑——牆上（屏內）找得到那張卡就以它為起點磁貼，找不到（別的 section）就以縫為中心，
+//   不拿鍵盤焦點所在的那張不相干的磁貼當起點；私人 FM 直接播放；鍵盤可達（Tab 進縫、方向鍵、Enter）；
+// - 放不下時入口先於二級切換讓位，挪進「⋯」選單。
+// fixture：probe-a 的 public 在首頁歌單列表上標成 isLiked（HOME_LIKED_PLAYLIST），只有 probe-a 有云盤；「我喜歡」
+// 是自帶的聚合歌單（本地歌單並進 Folia 之後在 Folia 頁籤裡，本地頁籤只剩「全部歌曲」）；Navidrome 的隨機 / 收藏是概覽裡的虛擬歌單。
+// 首頁是兩級頁籤：歌單 / 電臺 / 專輯是線上組裡的二級切換（selectHomePage 先確保在線上組再點二級），Folia / 本地 / Navidrome 是一級。
 
 const stage = (page: Page) => page.locator('[data-library-stage="bravais"]');
 const seam = (page: Page) => page.locator('[data-bravais-seam]');
@@ -46,7 +46,7 @@ const showTab = async (page: Page, tab: BravaisOnlinePage | Exclude<BravaisHomeG
     await settled(page);
 };
 
-/** 焦点所在的缝里控件（动作名 / 一级页签 key / 二级切换 key）。 */
+/** 焦點所在的縫裡控制元件（動作名 / 一級頁籤 key / 二級切換 key）。 */
 const focusedAction = (page: Page) => page.evaluate(() => {
     const active = document.activeElement as HTMLElement | null;
     if (active?.dataset.bravaisSeamAction) return active.dataset.bravaisSeamAction;
@@ -57,14 +57,14 @@ const focusedAction = (page: Page) => page.evaluate(() => {
 
 const section = (page: Page, name: string) => seam(page).locator('[data-bravais-home-body]').getByRole('tab', { name, exact: true });
 
-/** 墙上每个 slot 此刻显示的条目（虚拟化：只有 DOM 里的）。 */
+/** 牆上每個 slot 此刻顯示的條目（虛擬化：只有 DOM 裡的）。 */
 const wallContent = (page: Page) => page.evaluate(() => Object.fromEntries(
     [...document.querySelectorAll<HTMLElement>('.bravais-tile')]
         .map(tile => [tile.dataset.bravaisSlot ?? '', tile.dataset.libraryCard ?? tile.dataset.libraryEntry ?? ''])
         .filter(([, entry]) => entry),
 ));
 
-/** 装一个记录器：换层翻牌里错开延迟最小（= 起点）的那张磁贴的 slot。 */
+/** 裝一個記錄器：換層翻牌裡錯開延遲最小（= 起點）的那張磁貼的 slot。 */
 const watchFlipOrigin = (page: Page) => page.evaluate(() => {
     const probe = window as unknown as { __flipOrigin: { slot: string | null; delay: number } };
     probe.__flipOrigin = { slot: null, delay: Number.POSITIVE_INFINITY };
@@ -88,7 +88,7 @@ const watchFlipOrigin = (page: Page) => page.evaluate(() => {
 });
 const flipOrigin = (page: Page) => page.evaluate(() => (window as unknown as { __flipOrigin: { slot: string | null; delay: number } }).__flipOrigin);
 
-// 按首页窄缝（120px）写的用例：视口钉在宽信息条的阈值（1100px）以下。
+// 按首頁窄縫（120px）寫的用例：視口釘在寬資訊條的閾值（1100px）以下。
 test.use({ viewport: BRAVAIS_NARROW_SEAM_VIEWPORT });
 
 test.describe('[bravais-only] special collections', () => {
@@ -103,7 +103,7 @@ test.describe('[bravais-only] special collections', () => {
             await expect(badge(itemKey)).toHaveClass(/\bis-special\b/);
             await expect(badge(itemKey)).toHaveAttribute('data-bravais-special', special);
             await expect(badge(itemKey).locator('svg')).toHaveCount(1);
-            // 文字仍是种类；集合的曲目数已知时带在后面（「Playlist · 12」，设计稿 §7.7）。
+            // 文字仍是種類；集合的曲目數已知時帶在後面（「Playlist · 12」，設計稿 §7.7）。
             await expect(badge(itemKey)).toHaveText(new RegExp(`^${text}( · \\d+)?$`));
         };
         const expectPlain = async (itemKey: string) => {
@@ -115,14 +115,14 @@ test.describe('[bravais-only] special collections', () => {
         await expectSpecial('card:playlist:public', 'liked', 'Playlist');
         await expectSpecial('card:cloud:cloud', 'cloud', 'Playlist');
         await expectPlain('card:playlist:owned');
-        // 强调色底：与普通标签的底色不同；层级与普通标签相同（2026-10-09 起叠色与熄灯一律盖住集合的标记）。
+        // 強調色底：與普通標籤的底色不同；層級與普通標籤相同（2026-10-09 起疊色與熄燈一律蓋住集合的標記）。
         const look = (itemKey: string) => badge(itemKey).evaluate(node => ({ background: getComputedStyle(node).backgroundColor, z: getComputedStyle(node).zIndex }));
         const special = await look('card:playlist:public');
         const plain = await look('card:playlist:owned');
         expect(special.background).not.toBe(plain.background);
         expect(special.z).toBe('auto');
 
-        // 种类区分（设计稿 §7.7）：歌单类的特殊卡照样是集合（叠页边），标签在普通位置。
+        // 種類區分（設計稿 §7.7）：歌單類的特殊卡照樣是集合（疊頁邊），標籤在普通位置。
         await expect(card(page, 'card:playlist:public')).toHaveAttribute('data-bravais-form', 'stack');
         expect(await badge('card:playlist:public').evaluate(node => getComputedStyle(node).left)).toBe('14px');
 
@@ -130,14 +130,14 @@ test.describe('[bravais-only] special collections', () => {
         await expectSpecial('card:radio:personal_fm', 'personal-fm', 'Radio');
         await expectSpecial('card:daily_recommendations:daily_recommendations', 'daily', 'Radio');
         await expectPlain(`card:playlist:rec-${PROBE_PROVIDER_A}-0`);
-        // 私人 FM 是直接播放的电台流，不是集合；每日推荐是一张曲目表，是集合。
+        // 私人 FM 是直接播放的電臺流，不是集合；每日推薦是一張曲目表，是集合。
         await expect(card(page, 'card:radio:personal_fm')).not.toHaveAttribute('data-bravais-form', /.*/);
         await expect(card(page, 'card:daily_recommendations:daily_recommendations')).toHaveAttribute('data-bravais-form', 'stack');
 
         await showTab(page, 'local');
         await expectSpecial(`card:folder:${HOME_ALL_SONGS_ID}`, 'all-songs', 'Folder');
         await expectPlain('card:folder:folder-Extra');
-        // 文件夹是集合：曲目数写进类型标签（副标题不再重复）。
+        // 資料夾是集合：曲目數寫進型別標籤（副標題不再重複）。
         const allSongs = card(page, `card:folder:${HOME_ALL_SONGS_ID}`);
         await expect(allSongs).toHaveAttribute('data-bravais-form', 'stack');
         await expect(allSongs.locator('.lattice-poster-badge')).toHaveText(`Folder · ${HOME_LOCAL_SONGS.length}`);
@@ -145,7 +145,7 @@ test.describe('[bravais-only] special collections', () => {
     });
 
     test('online tabs offer jump-ins only for the special collections that exist', async ({ page }) => {
-        // 歌单页签：我喜欢的音乐、云盘；横排文字是种类的短名（fb11；2026-10-09 改横排），卡片全名在 aria-label / title；与二级切换不同，它们是一组普通按钮。
+        // 歌單頁籤：我喜歡的音樂、雲盤；橫排文字是種類的短名（fb11；2026-10-09 改橫排），卡片全名在 aria-label / title；與二級切換不同，它們是一組普通按鈕。
         await expect(shortcutsGroup(page)).toHaveAttribute('role', 'group');
         await expect(shortcutsGroup(page)).toHaveAccessibleName('Jump to');
         expect(await shortcutKinds(page)).toEqual([
@@ -155,44 +155,44 @@ test.describe('[bravais-only] special collections', () => {
         await expect(shortcut(page, 'liked')).toHaveText('Liked Songs');
         await expect(shortcut(page, 'cloud')).toHaveText('Cloud Drive');
         await expect(shortcut(page, 'liked').locator('svg')).toHaveCount(0);
-        // 无描边、11px。
+        // 無描邊、11px。
         const look = await shortcut(page, 'liked').evaluate(node => {
             const label = node.querySelector('.is-label')!;
             const style = getComputedStyle(label);
             return { writing: style.writingMode, border: getComputedStyle(node).borderTopWidth, size: style.fontSize };
         });
-        // 横排（用户定，2026-10-09）。
+        // 橫排（使用者定，2026-10-09）。
         expect(look).toEqual({ writing: 'horizontal-tb', border: '0px', size: '11px' });
         const likedBox = (await shortcut(page, 'liked').boundingBox())!;
         const cloudBox = (await shortcut(page, 'cloud').boundingBox())!;
-        // 一行一个、上下排列（同一列居中）。
+        // 一行一個、上下排列（同一列居中）。
         expect(cloudBox.y).toBeGreaterThanOrEqual(likedBox.y + likedBox.height - 0.5);
         expect(Math.abs((likedBox.x + likedBox.width / 2) - (cloudBox.x + cloudBox.width / 2))).toBeLessThan(1);
-        // 靠下：入口一块的底边贴着账户入口（一个段间距，18px），不在中段中间。
+        // 靠下：入口一塊的底邊貼著賬戶入口（一個段間距，18px），不在中段中間。
         const jumpsBottom = await seam(page).locator('[data-bravais-home-jumps]').evaluate(node => node.getBoundingClientRect().bottom);
         const accountTop = await seam(page).locator('[data-bravais-account-slot]').evaluate(node => node.getBoundingClientRect().top);
         expect(accountTop - jumpsBottom).toBeGreaterThanOrEqual(17);
         expect(accountTop - jumpsBottom).toBeLessThan(26);
         await expect(seam(page).locator('[data-bravais-home-seam]')).toHaveAttribute('data-bravais-home-shortcuts', 'column');
 
-        // 电台页签：私人 FM、每日推荐。
+        // 電臺頁籤：私人 FM、每日推薦。
         await showTab(page, 'radio');
         expect((await shortcutKinds(page)).map(([kind]) => kind)).toEqual(['personal-fm', 'daily']);
         await expect(shortcut(page, 'personal-fm')).toHaveAttribute('aria-label', 'Personal FM');
 
-        // 收藏专辑页签：没有特殊集合，就没有入口。
+        // 收藏專輯頁籤：沒有特殊集合，就沒有入口。
         await showTab(page, 'albums');
         await expect(shortcutsGroup(page)).toHaveCount(0);
         await expect(seam(page).locator('[data-bravais-home-seam]')).not.toHaveAttribute('data-bravais-home-shortcuts', /.*/);
 
-        // probe-b 没有「我喜欢的音乐」、没有云盘：歌单页签没有入口。
+        // probe-b 沒有「我喜歡的音樂」、沒有云盤：歌單頁籤沒有入口。
         await showTab(page, 'playlist');
         expect(await page.evaluate(id => window.__homeProbe!.switchProvider(id), PROBE_PROVIDER_B)).toBe(true);
         await expect(page.locator('.bravais-tile[data-library-card="card:playlist:same"]').first()).toBeAttached();
         await settled(page);
         await expect(shortcutsGroup(page)).toHaveCount(0);
 
-        // 回到 probe-a 又有；退出登录（未登录：墙空着）就没有。
+        // 回到 probe-a 又有；退出登入（未登入：牆空著）就沒有。
         expect(await page.evaluate(id => window.__homeProbe!.switchProvider(id), PROBE_PROVIDER_A)).toBe(true);
         await expect(shortcut(page, 'liked')).toBeVisible();
         await page.evaluate(id => window.__homeProbe!.signOut(id), PROBE_PROVIDER_A);
@@ -212,13 +212,13 @@ test.describe('[bravais-only] special collections', () => {
         await expect(stage(page)).not.toHaveAttribute('data-bravais-layer', 'home:playlist');
         await expect(stage(page)).toHaveAttribute('data-bravais-shift', 'push');
         await settled(page);
-        // 起点磁贴是墙上那张「我喜欢的音乐」（翻牌从它开始），它原地成了新层的第 1 项。
+        // 起點磁貼是牆上那張「我喜歡的音樂」（翻牌從它開始），它原地成了新層的第 1 項。
         const origin = await flipOrigin(page);
         expect(origin.slot).not.toBeNull();
         expect(likedSlots).toContain(origin.slot);
         await expect(page.locator(`.bravais-tile[data-bravais-slot="${origin.slot}"] .lattice-poster-badge`)).toHaveText('01');
 
-        // 返回首页；电台页签的私人 FM：直接播放，不进新层。
+        // 返回首頁；電臺頁籤的私人 FM：直接播放，不進新層。
         await seam(page).locator('[data-bravais-seam-action="back"]').first().click();
         await expect.poll(() => stack(page)).toEqual([]);
         await settled(page);
@@ -234,13 +234,13 @@ test.describe('[bravais-only] special collections', () => {
 
     test('local and Navidrome jump-ins reach their collections from any section, centred on the seam when the card is not on the wall', async ({ page }) => {
         await showTab(page, 'local');
-        // 本地歌单并进 Folia 之后，本地页签的入口只剩「全部歌曲」；「我喜欢」的入口在 Folia 页签（本用例末尾）。
+        // 本地歌單並進 Folia 之後，本地頁籤的入口只剩「全部歌曲」；「我喜歡」的入口在 Folia 頁籤（本用例末尾）。
         expect((await shortcutKinds(page)).map(([kind, name]) => [kind, name])).toEqual([
             ['all-songs', 'All Songs'],
         ]);
-        // 二级切换与入口之间一道分隔线；入口排在二级切换下面（fb11：贴在中段底部，二级切换仍在上面居中）。
+        // 二級切換與入口之間一道分隔線；入口排在二級切換下面（fb11：貼在中段底部，二級切換仍在上面居中）。
         await expect(shortcut(page, 'all-songs')).toHaveText('All Songs');
-        // 与激活的二级切换区分：字号小一级、字重轻、颜色不是强调色。
+        // 與啟用的二級切換區分：字號小一級、字重輕、顏色不是強調色。
         const activeLabel = await seam(page).locator('[data-bravais-home-body] .bravais-seam-section.is-active .is-label').evaluate(node => {
             const style = getComputedStyle(node);
             return { size: parseFloat(style.fontSize), weight: Number(style.fontWeight), color: getComputedStyle(node.parentElement!).color };
@@ -257,16 +257,16 @@ test.describe('[bravais-only] special collections', () => {
         const shortcutsBox = (await shortcutsGroup(page).boundingBox())!;
         expect(shortcutsBox.y).toBeGreaterThanOrEqual(sectionsBox.y + sectionsBox.height);
 
-        // 切到「专辑」：全部歌曲不在墙上，入口照样在。
+        // 切到「專輯」：全部歌曲不在牆上，入口照樣在。
         await section(page, 'Albums').click();
         await settled(page);
         await expect(page.locator(`.bravais-tile[data-library-card="card:folder:${HOME_ALL_SONGS_ID}"]`)).toHaveCount(0);
-        // 键盘焦点放在墙上一张专辑卡上（往右挪几格，离开离缝最近的那张）。
+        // 鍵盤焦點放在牆上一張專輯卡上（往右挪幾格，離開離縫最近的那張）。
         await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
         for (let step = 0; step < 3; step += 1) await page.keyboard.press('ArrowRight');
         const focused = await page.locator('.bravais-tile[data-bravais-focused]').getAttribute('data-bravais-slot');
         expect(focused).not.toBeNull();
-        // 用键盘进缝、走到入口上按 Enter（墙上的键盘焦点还在那张专辑卡上）。
+        // 用鍵盤進縫、走到入口上按 Enter（牆上的鍵盤焦點還在那張專輯卡上）。
         await page.keyboard.press('Tab');
         for (let press = 0; press < 16 && (await focusedAction(page)) !== 'shortcut-all-songs'; press += 1) await page.keyboard.press('ArrowDown');
         expect(await focusedAction(page)).toBe('shortcut-all-songs');
@@ -283,7 +283,7 @@ test.describe('[bravais-only] special collections', () => {
         await expect(stage(page)).not.toHaveAttribute('data-bravais-layer', 'home:local');
         await expect(stage(page)).toHaveAttribute('data-bravais-shift', 'push');
         await settled(page);
-        // 没有起点磁贴：不拿键盘焦点所在的那张专辑卡当起点。
+        // 沒有起點磁貼：不拿鍵盤焦點所在的那張專輯卡當起點。
         const origin = await flipOrigin(page);
         expect(origin.slot).not.toBeNull();
         expect(origin.slot).not.toBe(focused);
@@ -292,7 +292,7 @@ test.describe('[bravais-only] special collections', () => {
         await settled(page);
         await expect(section(page, 'Albums')).toHaveAttribute('aria-selected', 'true');
 
-        // Navidrome：随机、收藏在歌单 section 里；从「专辑」section 点「随机」，集合类型仍是 random。
+        // Navidrome：隨機、收藏在歌單 section 裡；從「專輯」section 點「隨機」，集合型別仍是 random。
         await showTab(page, 'navidrome');
         await expect.poll(async () => (await shortcutKinds(page)).map(([kind]) => kind)).toEqual(['navidrome-random', 'navidrome-favorites']);
         await shortcut(page, 'navidrome-random').click();
@@ -301,8 +301,8 @@ test.describe('[bravais-only] special collections', () => {
         await expect.poll(() => stack(page)).toEqual([]);
         await settled(page);
 
-        // Folia 页签：「我喜欢」（自带的聚合歌单，原先是本地页签的入口）——墙上那张卡是特殊卡，缝里有它的直达入口；
-        // Folia 组没有二级切换，所以入口上面没有分隔线。点入口打开的就是那张歌单。
+        // Folia 頁籤：「我喜歡」（自帶的聚合歌單，原先是本地頁籤的入口）——牆上那張卡是特殊卡，縫裡有它的直達入口；
+        // Folia 組沒有二級切換，所以入口上面沒有分隔線。點入口開啟的就是那張歌單。
         await showTab(page, 'folia');
         expect((await shortcutKinds(page)).map(([kind, name]) => [kind, name])).toEqual([
             ['local-favorites', 'Liked Songs'],
@@ -321,7 +321,7 @@ test.describe('[bravais-only] special collections', () => {
     test('the jump-ins are reachable from the keyboard: Tab into the strip, arrows down past the tabs, Enter opens', async ({ page }) => {
         const focusedName = () => focusedAction(page);
         await page.keyboard.press('Tab');
-        // 进缝落在选中的一级页签（在线组）上。
+        // 進縫落在選中的一級頁籤（線上組）上。
         expect(await focusedName()).toBe('tab:online');
         const seen: (string | null)[] = [];
         for (let press = 0; press < 12 && (await focusedName()) !== 'shortcut-liked'; press += 1) {
@@ -329,7 +329,7 @@ test.describe('[bravais-only] special collections', () => {
             seen.push(await focusedName());
         }
         expect(await focusedName()).toBe('shortcut-liked');
-        // 方向键序列（DOM 顺序）：一级页签走完是在线组的二级切换（歌单 / 电台 / 专辑），紧接着是入口，下一个是云盘。
+        // 方向鍵序列（DOM 順序）：一級頁籤走完是線上組的二級切換（歌單 / 電臺 / 專輯），緊接著是入口，下一個是雲盤。
         expect(seen).toEqual(['tab:local', 'tab:navidrome', 'section:playlist', 'section:radio', 'section:albums', 'shortcut-liked']);
         await page.keyboard.press('ArrowDown');
         expect(await focusedName()).toBe('shortcut-cloud');
@@ -356,7 +356,7 @@ test.describe('[bravais-only] special collections', () => {
         }
         expect([...seenAt.keys()]).toEqual(order);
 
-        // 挪进菜单的入口：排在最前，图标 + 全名，后面一道分隔线；点它照样打开。
+        // 挪進選單的入口：排在最前，圖示 + 全名，後面一道分隔線；點它照樣開啟。
         await page.setViewportSize({ width: BRAVAIS_NARROW_SEAM_VIEWPORT.width, height: seenAt.get('untitled/menu')! });
         await expect(root).toHaveAttribute('data-bravais-home-shortcuts', 'menu');
         await expect(shortcutsGroup(page)).toHaveCount(0);
@@ -371,7 +371,7 @@ test.describe('[bravais-only] special collections', () => {
         await menu.locator('[data-bravais-seam-action="shortcut-all-songs"]').click();
         await expect.poll(async () => (await lastOpened(page))?.key).toBe(`local:folder:${HOME_ALL_SONGS_ID}`);
 
-        // 拉回高处：入口回到中段。
+        // 拉回高處：入口回到中段。
         await seam(page).locator('[data-bravais-seam-action="back"]').first().click();
         await expect.poll(() => stack(page)).toEqual([]);
         await page.setViewportSize({ width: BRAVAIS_NARROW_SEAM_VIEWPORT.width, height: 1100 });

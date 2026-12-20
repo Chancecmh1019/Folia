@@ -1,29 +1,29 @@
 // Copyright (c) 2026 chthollyphile
 // src/components/visualizer/lumiere/lumiereKernel.ts
-// 绘光原本依赖的 lumisynth 内核 / 编译器类型的最小子集：mood、段落性质、运镜变换、片尾卡帧、歌曲信息、音频帧。
-// folia 里没有内核，这些只是绘光自己的场景、编译与片尾卡之间的约定；运行时（VisualizerLumiere）按这里的含义去用。
+// 繪光原本依賴的 lumisynth 核心 / 編譯器型別的最小子集：mood、段落性質、運鏡變換、片尾卡幀、歌曲資訊、音訊幀。
+// folia 裡沒有核心，這些只是繪光自己的場景、編譯與片尾卡之間的約定；執行時（VisualizerLumiere）按這裡的含義去用。
 
-/** 光位的情绪：quiet / neutral / loud。 */
+/** 光位的情緒：quiet / neutral / loud。 */
 export type Mood = 'quiet' | 'neutral' | 'loud';
 
-/** 段落性质、段落边界与编译用的行：分段规则与花火共用，见 paragraphStructure.ts。 */
+/** 段落性質、段落邊界與編譯用的行：分段規則與花火共用，見 paragraphStructure.ts。 */
 export type { ParagraphBoundary, ParagraphKind, StructureLine } from '../paragraphStructure';
 
-/** 音频特征（0..1）：低频推光束亮度、高频推浮尘闪烁、整体响度推烟雾浓度。 */
+/** 音訊特徵（0..1）：低頻推光束亮度、高頻推浮塵閃爍、整體響度推煙霧濃度。 */
 export interface LumiereAudioFrame {
     bass: number;
     treble: number;
     power: number;
 }
 
-/** 片尾卡要显示的歌曲信息。 */
+/** 片尾卡要顯示的歌曲資訊。 */
 export interface SongMetadata {
     title: string | null;
     artist: string | null;
     album: string | null;
 }
 
-/** 片尾卡的时间线帧：歌词层的透明度与失焦、片尾卡本身的透明度、位移与缩放。 */
+/** 片尾卡的時間線幀：歌詞層的透明度與失焦、片尾卡本身的透明度、位移與縮放。 */
 export interface CreditsFrame {
     active: boolean;
     lyricAlpha: number;
@@ -33,7 +33,7 @@ export interface CreditsFrame {
     posterScale: number;
 }
 
-/** 仿射矩阵：x' = a·x + c·y + tx，y' = b·x + d·y + ty。 */
+/** 仿射矩陣：x' = a·x + c·y + tx，y' = b·x + d·y + ty。 */
 export interface Affine {
     a: number;
     b: number;
@@ -45,7 +45,7 @@ export interface Affine {
 
 export const IDENTITY: Affine = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
 
-/** 容器的变换参数（与 Pixi 相同的含义：先减 pivot，再缩放、旋转，最后移到 position）。 */
+/** 容器的變換引數（與 Pixi 相同的含義：先減 pivot，再縮放、旋轉，最後移到 position）。 */
 export interface TransformParams {
     x: number;
     y: number;
@@ -86,8 +86,8 @@ export const invert = (m: Affine): Affine => {
 export const applyAffine = (m: Affine, x: number, y: number) => ({ x: m.a * x + m.c * y + m.tx, y: m.b * x + m.d * y + m.ty });
 
 /**
- * 运镜变换：没有运镜的容器变换 rest → 当前的容器变换 current。返回的矩阵把「没有运镜时的画面坐标」映射到
- * 「有运镜时的画面坐标」。想让别的图层（素材、字幕装饰）跟着场景运镜，就把它的 `setFromMatrix` 设成这个矩阵
- * （或先乘上图层自己的变换再设）；场景自己的 view 已经在 update 里套过运镜，不需要再套。
+ * 運鏡變換：沒有運鏡的容器變換 rest → 當前的容器變換 current。返回的矩陣把「沒有運鏡時的畫面座標」對映到
+ * 「有運鏡時的畫面座標」。想讓別的圖層（素材、字幕裝飾）跟著場景運鏡，就把它的 `setFromMatrix` 設成這個矩陣
+ * （或先乘上圖層自己的變換再設）；場景自己的 view 已經在 update 裡套過運鏡，不需要再套。
  */
 export const cameraBetween = (rest: TransformParams, current: TransformParams): Affine => multiply(fromParams(current), invert(fromParams(rest)));

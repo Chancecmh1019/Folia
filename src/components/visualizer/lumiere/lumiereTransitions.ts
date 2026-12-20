@@ -3,28 +3,28 @@ import type { LumiereTransitionKind } from './program';
 import { LUMIERE_TRANSITION_KINDS } from './program';
 
 // src/components/visualizer/lumiere/lumiereTransitions.ts
-// 绘光的段落转场：熄灯 lights-out、闪白 flare-cut、拉焦 focus-pull。光学感主要在场景内部做（熄灯时场景自己
-// 在转场窗口里收光、开场星落），外层只配一个简单的帧：熄灯 = 透明度；闪白 = 轻微放大 + 模糊的峰值落在边界；
-// 拉焦 = 模糊出、模糊入。lumisynth 里这一帧由内核套在单元容器上，folia 没有内核，由运行时按同样的规则套：
-//   - 出场：transitionOut 窗口里对旧段落的容器套 resolveFrame('exit', 进度)；
-//   - 进场：边界之后 enterDuration 秒（上一段转场窗口的长度钳在 enterClamp）里对新段落的容器套 resolveFrame('enter', 进度)；
-//   运行时也可以简化成两段交叉渐变，只要熄灯的收光（场景的 fadeOut）照常生效。
+// 繪光的段落轉場：熄燈 lights-out、閃白 flare-cut、拉焦 focus-pull。光學感主要在場景內部做（熄燈時場景自己
+// 在轉場視窗裡收光、開場星落），外層只配一個簡單的幀：熄燈 = 透明度；閃白 = 輕微放大 + 模糊的峰值落在邊界；
+// 拉焦 = 模糊出、模糊入。lumisynth 裡這一幀由核心套在單元容器上，folia 沒有核心，由執行時按同樣的規則套：
+//   - 出場：transitionOut 窗口裡對舊段落的容器套 resolveFrame('exit', 進度)；
+//   - 進場：邊界之後 enterDuration 秒（上一段轉場視窗的長度鉗在 enterClamp）裡對新段落的容器套 resolveFrame('enter', 進度)；
+//   執行時也可以簡化成兩段交叉漸變，只要熄燈的收光（場景的 fadeOut）照常生效。
 
 export interface LumiereTransitionFrame {
     alpha: number;
     scale: number;
-    /** 模糊强度（逻辑像素，Pixi BlurFilter 的 strength）。 */
+    /** 模糊強度（邏輯畫素，Pixi BlurFilter 的 strength）。 */
     blur: number;
 }
 
 export interface LumiereTransitionDef {
     kind: LumiereTransitionKind;
     label: string;
-    /** 段落边界处的时长；gap 为两段之间的空隙（下一段开始 − 这一段最后一行唱完）。 */
+    /** 段落邊界處的時長；gap 為兩段之間的空隙（下一段開始 − 這一段最後一行唱完）。 */
     duration: (gap: number) => number;
-    /** 边界之后进入阶段时长的钳制（进入时长 = 上一段转场窗口的长度钳在这个区间里）。 */
+    /** 邊界之後進入階段時長的鉗制（進入時長 = 上一段轉場視窗的長度鉗在這個區間裡）。 */
     enterClamp: [number, number];
-    /** exit：0 → 1 走向边界；enter：0 → 1 离开边界。 */
+    /** exit：0 → 1 走向邊界；enter：0 → 1 離開邊界。 */
     resolveFrame: (phase: 'enter' | 'exit', progress: number) => LumiereTransitionFrame;
 }
 
@@ -44,7 +44,7 @@ export const LUMIERE_TRANSITIONS: Record<LumiereTransitionKind, LumiereTransitio
             : Math.min(1.1, Math.max(0.5, gap > 0 ? gap * 0.6 : 0.8))),
         enterClamp: kind === 'focus-pull' ? [0.3, 0.6] : [0.4, 0.9],
         resolveFrame: (phase: 'enter' | 'exit', progress: number): LumiereTransitionFrame => {
-            // 越靠近边界 near 越大。
+            // 越靠近邊界 near 越大。
             const near = phase === 'exit' ? smooth(progress) : 1 - smooth(progress);
             if (kind === 'lights-out') return { alpha: 1 - near, scale: 1, blur: 0 };
             if (kind === 'flare-cut') return { scale: 1 + 0.03 * near, blur: 7 * near * near, alpha: 1 - 0.35 * near * near };
@@ -53,13 +53,13 @@ export const LUMIERE_TRANSITIONS: Record<LumiereTransitionKind, LumiereTransitio
     } satisfies LumiereTransitionDef]),
 ) as Record<LumiereTransitionKind, LumiereTransitionDef>;
 
-/** 进入阶段的时长：上一段 transitionOut 窗口（startTime..endTime）的长度钳在转场的 enterClamp 里。 */
+/** 進入階段的時長：上一段 transitionOut 視窗（startTime..endTime）的長度鉗在轉場的 enterClamp 裡。 */
 export const resolveLumiereEnterDuration = (kind: LumiereTransitionKind, startTime: number, endTime: number) => {
     const [min, max] = LUMIERE_TRANSITIONS[kind].enterClamp;
     return Math.max(min, Math.min(max, endTime - startTime));
 };
 
-/** 选转场：不与这个模式上一次选的相同，按 (seed, 段落序号) 散列确定。 */
+/** 選轉場：不與這個模式上一次選的相同，按 (seed, 段落序號) 雜湊確定。 */
 export const chooseLumiereTransition = (seed: string, paragraphIndex: number, previous: LumiereTransitionKind | null): LumiereTransitionKind => {
     const choices = LUMIERE_TRANSITION_KINDS.filter(kind => kind !== previous);
     let hash = 0;

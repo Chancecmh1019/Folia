@@ -2,8 +2,8 @@ import { FOLIA_PROJECT_URL } from '../projectLinks';
 import { openOutsideLink } from '../../utils/system/outsideLink';
 
 // src/services/ponder/ponderActionUrl.ts
-// 打开一章附带的外部链接（`PonderSceneAction` 的 openUrl）。怎么到应用外面打开一个地址在
-// utils/system/outsideLink.ts；这里只管打不开的时候怎么办。
+// 開啟一章附帶的外部連結（`PonderSceneAction` 的 openUrl）。怎麼到應用外面開啟一個地址在
+// utils/system/outsideLink.ts；這裡只管打不開的時候怎麼辦。
 
 /** Web opens its own bundled guide; native installs open the maintained project documentation. */
 export const resolvePonderActionUrl = (url: string, desktop = false, origin?: string): string => {
@@ -17,7 +17,7 @@ export const resolvePonderActionUrl = (url: string, desktop = false, origin?: st
     return `${FOLIA_PROJECT_URL}#readme`;
 };
 
-/** 在系统浏览器里打开 url；失败只记日志，教程不该因为一个链接崩掉。 */
+/** 在系統瀏覽器裡開啟 url；失敗只記日誌，教程不該因為一個連結崩掉。 */
 export const openPonderActionUrl = (url: string): void => {
     const address = resolvePonderActionUrl(url, Boolean(window.electron?.openExternalUrl), window.location.origin);
     void openOutsideLink(address).catch((error: unknown) => {

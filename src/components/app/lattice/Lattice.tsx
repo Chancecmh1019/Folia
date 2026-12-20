@@ -34,8 +34,8 @@ import { LATTICE_WALL_ATTR } from '../../collectionFlight';
 // queue's place (useExploreWall.ts), and the queue stays what the player plays. The queue can also be drawn as
 // the radio wall (radio/RadioWall.tsx, a ring of cards): the wall form setting (useLatticeSettingsStore.latticeWallForm)
 // picks it for a plain queue, and Personal FM always has it, its cards played within the radio.
-// 翻牌交接（设计稿 §7「进入队列」，与资料库墙 bravais）：根节点挂 data-wall-handoff（in / out）与阶段。叠在资料库墙上面的
-// 这段时间里墙面底色不画（下面那面墙的墙面就是同一份），颗粒与暗角由上面这层统一画一份（见 Lattice.css）。
+// 翻牌交接（設計稿 §7「進入佇列」，與資料庫牆 bravais）：根節點掛 data-wall-handoff（in / out）與階段。疊在資料庫牆上面的
+// 這段時間裡牆面底色不畫（下面那面牆的牆面就是同一份），顆粒與暗角由上面這層統一畫一份（見 Lattice.css）。
 
 type LatticeProps = {
     controls: LatticePlaybackActions;
@@ -52,7 +52,7 @@ type LatticeProps = {
     queue: SongResult[];
     isDaylight: boolean;
     onBack: () => void;
-    /** 工具面板的「主页」：总是回首页（左上角返回仍是历史返回）；缺省时没有那一格。 */
+    /** 工具面板的「主頁」：總是回首頁（左上角返回仍是歷史返回）；預設時沒有那一格。 */
     onGoHome?: () => void;
     onOpenPlayer: () => void;
     /** `asFm`: a card of the radio wall, played within Personal FM (the queue stays the radio's). */
@@ -134,16 +134,16 @@ export default function Lattice({
     const handoffRole = resolveWallHandoffRole(handoffSession, 'lattice');
     const handoffPhase = handoffSession?.phase;
     const handoffFlip = handoffSession?.mode === 'flip';
-    // 墙面底色：进来时整段不画（资料库墙在下面），离开时开翻起不画（下面的资料库墙已经画好）。
+    // 牆面底色：進來時整段不畫（資料庫牆在下面），離開時開翻起不畫（下面的資料庫牆已經畫好）。
     const surfaceOff = handoffFlip && (handoffRole === 'in' || handoffPhase !== 'waiting');
-    // 颗粒与暗角：进来的 closing 里交给下面的资料库墙（两份叠着会压暗两遍），开翻起由这层画；离开时一直由这层画，
-    // 只有下面是透光档（没有颗粒）时颗粒在开翻后淡掉。
+    // 顆粒與暗角：進來的 closing 裡交給下面的資料庫牆（兩份疊著會壓暗兩遍），開翻起由這層畫；離開時一直由這層畫，
+    // 只有下面是透光檔（沒有顆粒）時顆粒在開翻後淡掉。
     const overlaysOff = handoffFlip && handoffRole === 'in' && handoffPhase === 'closing';
     const grainOff = overlaysOff || (handoffFlip && handoffRole === 'out' && handoffPhase !== 'waiting' && handoffSession?.seeThrough === true);
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
-            // 别处已经用掉的按键（defaultPrevented）与正在打字的输入框（例如工具面板队列浮岛的歌单名输入）里不接 Ctrl+B。
+            // 別處已經用掉的按鍵（defaultPrevented）與正在打字的輸入框（例如工具面板佇列浮島的歌單名輸入）裡不接 Ctrl+B。
             if (event.defaultPrevented
                 || isTextEntryTarget(event.target)
                 || event.repeat

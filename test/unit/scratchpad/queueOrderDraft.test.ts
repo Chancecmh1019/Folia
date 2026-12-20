@@ -3,7 +3,7 @@ import type { SongResult } from '../../../src/types';
 import { createQueueOrderDraft, QUEUE_SETTLE_MS } from '../../../src/components/app/scratchpad/useQueueOrderDraft';
 
 // test/unit/scratchpad/queueOrderDraft.test.ts
-// 速记簿「播放队列」拖动排序的草稿：停手才提交、再按下停表、队列只换了对象时接上、真被改了时放弃、flush 立刻提交。
+// 速記簿「播放佇列」拖動排序的草稿：停手才提交、再按下停表、佇列只換了物件時接上、真被改了時放棄、flush 立刻提交。
 
 const song = (id: string): SongResult => ({
     id: 0,
@@ -66,7 +66,7 @@ describe('createQueueOrderDraft', () => {
         const draft = make();
         const [a, b, c] = queue;
         draft.place([c, a, b]);
-        // 开播一首：正在播的那首换成新对象，顺序不变。
+        // 開播一首：正在播的那首換成新物件，順序不變。
         const freshA = song('a');
         queue = [freshA, b, c];
         draft.sync(queue);

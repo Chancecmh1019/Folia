@@ -8,8 +8,8 @@ import { getGlowWordActiveEndTime, getGlowWordDisplayDuration, type GlowWordRend
 import { GLOW_WORD_LINE_HEIGHT } from './glowWordOverlap';
 
 // src/components/visualizer/GlowWord.tsx
-// classic / partita 共用的单词组件：每个词只持有 waiting / active / passed 三态，状态变化才 setState；
-// 逐字 glow 层、正文层与合唱涟漪都由各模式传入的 variants 驱动。布局差异（右边距、对齐）由 layoutStyle 传入。
+// classic / partita 共用的單片語件：每個詞只持有 waiting / active / passed 三態，狀態變化才 setState；
+// 逐字 glow 層、正文層與合唱漣漪都由各模式傳入的 variants 驅動。佈局差異（右邊距、對齊）由 layoutStyle 傳入。
 
 export interface GlowWordProps<TConfig extends { id: string }> {
     word: WordType;

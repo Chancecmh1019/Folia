@@ -3,20 +3,20 @@ import type { LibraryNavigationContext } from '../../core/suite/suite.contract';
 import type { BravaisLayer } from './bravaisLayer';
 
 // src/library/suites/bravais/bravaisShift.ts
-// 换层的种类（设计稿 §7 转场语法，B11 补齐来源）：纯规则，useBravaisDisplay 按它选翻牌 / 波次。
-// - push / back：深度变深 / 变浅，从起点磁贴 / 缝翻牌；
-// - replace：同一深度换了层（首页换页签，整墙出场 → 入场）；
-// - enter：从搜索页或播放页打开集合（origin 为 search / player，下面没有首页墙）——整墙入场到集合层，没有起点磁贴；
-// - exit：从这样打开的集合回到来源（深度回到 0）——整墙出场（下面的首页层在搜索页 / 淡出的首页之下落回）。
-// 另外判断「同一个键、不同深度」算不算换层：N1 只折叠紧邻往返，栈里可以有重复的集合（A › B › A），面包屑从第 3 层
-// 跳回第 1 层时宿主不换 surface（同一个 collectionKey），层描述可能还是同一个对象，只有深度变了。
+// 換層的種類（設計稿 §7 轉場語法，B11 補齊來源）：純規則，useBravaisDisplay 按它選翻牌 / 波次。
+// - push / back：深度變深 / 變淺，從起點磁貼 / 縫翻牌；
+// - replace：同一深度換了層（首頁換頁籤，整牆出場 → 入場）；
+// - enter：從搜尋頁或播放頁開啟集合（origin 為 search / player，下面沒有首頁牆）——整牆入場到集合層，沒有起點磁貼；
+// - exit：從這樣開啟的集合回到來源（深度回到 0）——整牆出場（下面的首頁層在搜尋頁 / 淡出的首頁之下落回）。
+// 另外判斷「同一個鍵、不同深度」算不算換層：N1 只摺疊緊鄰往返，棧裡可以有重複的集合（A › B › A），麵包屑從第 3 層
+// 跳回第 1 層時宿主不換 surface（同一個 collectionKey），層描述可能還是同一個物件，只有深度變了。
 
 export type BravaisShiftKind = 'push' | 'back' | 'replace' | 'enter' | 'exit';
 
-/** 从这里打开的集合下面没有首页墙（搜索页 / 播放页）。 */
+/** 從這裡開啟的集合下面沒有首頁牆（搜尋頁 / 播放頁）。 */
 export const isSourceOrigin = (origin: CollectionNavigationOrigin | null | undefined) => origin === 'search' || origin === 'player';
 
-/** 深度变化 → 换层种类。origin 分别是换层前（显示着的那一层打开时）与换层后的导航来源。 */
+/** 深度變化 → 換層種類。origin 分別是換層前（顯示著的那一層開啟時）與換層後的導航來源。 */
 export const resolveShiftKind = ({
     fromDepth,
     toDepth,
@@ -34,9 +34,9 @@ export const resolveShiftKind = ({
 };
 
 /**
- * store 给的层正是导航此刻的那一层（首页层在深度 0；集合 / 歌手层的键等于导航栈顶的键）。只有对得上时，「键没变、
- * 深度变了」才算换层——换层交接的那一拍 store 里还是上一层的登记（键对不上），要等新层到了再换。
- * 没有 trail（旧调用方）时深度大于 0 一律对不上，保持只按键换层的旧行为。
+ * store 給的層正是導航此刻的那一層（首頁層在深度 0；集合 / 歌手層的鍵等於導航棧頂的鍵）。只有對得上時，「鍵沒變、
+ * 深度變了」才算換層——換層交接的那一拍 store 裡還是上一層的登記（鍵對不上），要等新層到了再換。
+ * 沒有 trail（舊呼叫方）時深度大於 0 一律對不上，保持只按鍵換層的舊行為。
  */
 export const layerMatchesNavigation = (layer: BravaisLayer, navigation: Pick<LibraryNavigationContext, 'depth' | 'trail'>) => (
     navigation.depth === 0

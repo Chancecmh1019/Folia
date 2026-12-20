@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { addressBlockReason, hostnameBlockReason, parseIpv6 } from '../../../sources/lxmusic/main/egressGuard';
 
 // test/unit/lxmusic/egressGuard.test.ts
-// 洛雪音源受控出口的地址判定：本机、内网、链路本地、运营商 NAT、各种包着 IPv4 的 IPv6 写法都要拦，公网地址放行。
+// 洛雪音源受控出口的地址判定：本機、內網、鏈路本地、運營商 NAT、各種包著 IPv4 的 IPv6 寫法都要攔，公網地址放行。
 
 describe('addressBlockReason', () => {
     it.each([

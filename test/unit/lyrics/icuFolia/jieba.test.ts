@@ -49,7 +49,7 @@ describe('jieba.ts reproduces jieba', () => {
 
 describe('the HMM length cap', () => {
     it('falls back to single characters for HMM words longer than the cap', () => {
-        // The dictionary leaves 天/钓/临 as leftovers and the HMM, uncapped, glues them into one word.
+        // The dictionary leaves 天/釣/臨 as leftovers and the HMM, uncapped, glues them into one word.
         expect(build().cut('杏花天钓临芳草地')).toContain('天钓临');
         const capped = build({ maxHmmWordLength: 2 }).cut('杏花天钓临芳草地');
         expect(capped).not.toContain('天钓临');

@@ -3,8 +3,8 @@ import { anchorPointToPx, resolvePonderAnchors } from '@/utils/ponder/resolvePon
 import type { PonderAnchorSource, PonderRect } from '@/types/ponder';
 
 // test/unit/ponder/resolvePonderAnchors.test.ts
-// readRect 是注入的，所以这里能在 node 环境下把三种锚点来源的换算全部验掉。
-// 最要紧的两条：derived 成环必须抛而不是栈溢出，dom 取不到时宁可少画一个框也不画错位置的框。
+// readRect 是注入的，所以這裡能在 node 環境下把三種錨點來源的換算全部驗掉。
+// 最要緊的兩條：derived 成環必須拋而不是棧溢位，dom 取不到時寧可少畫一個框也不畫錯位置的框。
 
 const viewport = { width: 1000, height: 800 };
 
@@ -82,7 +82,7 @@ describe('resolvePonderAnchors — derived', () => {
             },
         }, { '#t': toggle });
 
-        // 按钮中心 x = 224，左移 36 → 188；框宽 2 故 left = 187。
+        // 按鈕中心 x = 224，左移 36 → 188；框寬 2 故 left = 187。
         expect(out.threshold).toEqual({ left: 187, top: 296, width: 2, height: 56 });
     });
 
@@ -138,8 +138,8 @@ describe('resolvePonderAnchors — relative', () => {
         expect(out.header).toEqual({ left: 140, top: 176, width: 720, height: 48 });
     });
 
-    // 下面三条对应合成界面里的 inset / aspect-square 写法：两边算得不一样，
-    // 高亮就会落在真实元素旁边，这正是 relativeRectStyle 要避免的。
+    // 下面三條對應合成介面裡的 inset / aspect-square 寫法：兩邊算得不一樣，
+    // 高亮就會落在真實元素旁邊，這正是 relativeRectStyle 要避免的。
     it('right / bottom 从反方向贴边，和 CSS inset 同义', () => {
         const out = resolve({
             page: { kind: 'synthetic', rect: { left: 0, top: 0, width: 1, height: 1 } },
