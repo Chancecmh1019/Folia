@@ -3,7 +3,7 @@ import { useIsPresent } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import type { SongResult } from '../../../types';
 import type { LibraryActionId, LibraryCollectionSurfaceProps } from '../../core/suite/suite.contract';
-import { collectionKey } from '../../core/collection/collectionIdentity';
+import { collectionDisplayName, collectionKey } from '../../core/collection/collectionIdentity';
 import { NO_RENDERER_SURFACE_ACTIONS, buildCoreSurfaceParams, buildGridSurfaceState, runGridSurfaceAction } from '../../core/collection/collectionSurface';
 import { resolveDeclaredMutationActions } from '../../core/suite/librarySuites';
 import { resolveTrackAlbumLink, resolveTrackArtistLinks } from '../../core/shared/trackLinks';
@@ -79,10 +79,11 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
     ), [localSongsById, sortDirection, sortField, supportsLocalTrackSorting]);
     const view = useCollectionView({ tracks, committedQuery: filter.committedQuery, localSort });
     const mutationSnapshot = useCollectionMutationSnapshot(mutations);
+    const displayTitle = mutationSnapshot.renamedTo ?? collectionDisplayName(collection, () => t('home.cloud'));
     // 收進速記簿時記下的出處：改過名就用新名字（與縫裡的標題一致）。
     const actions = useCollectionActions({
         resource, snapshot, view, port: playback, collectionType: collection.type,
-        collectionName: mutationSnapshot.renamedTo ?? collection.name,
+        collectionName: displayTitle,
     });
 
     // 入口：suite 聲明瞭、控制器也說這個集合支援（宣告 ∩ 能力）。
@@ -184,7 +185,6 @@ const BravaisCollection: React.FC<LibraryCollectionSurfaceProps> = ({
     );
 
     // 表單態與結果提示。
-    const displayTitle = mutationSnapshot.renamedTo ?? collection.name;
     const latest = useRef({ trackByKey, actions, view, onOpenAlbum, onOpenArtist, onBack, onDone, declaredActions, focus, filter });
     latest.current = { trackByKey, actions, view, onOpenAlbum, onOpenArtist, onBack, onDone, declaredActions, focus, filter };
     const tracksFor = useCallback((scope: BravaisPlaylistScope): SongResult[] => {

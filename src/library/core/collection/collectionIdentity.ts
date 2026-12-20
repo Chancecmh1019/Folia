@@ -51,3 +51,16 @@ export const collectionRevision = (
 export const isCloudDriveCollection = (collection: Pick<OnlineGridViewCollectionDescriptor, 'type' | 'id'>): boolean => (
     collection.type === 'cloud' || Number(collection.id) === -100
 );
+
+/** Uploads is a Folia-controlled label, not the title of a user-created playlist. */
+export const collectionDisplayName = (
+    collection: { providerId?: string; type?: string; id: string | number; name: string },
+    uploadsLabel: () => string,
+): string => (
+    collection.providerId === 'ytm'
+    && collection.type === 'cloud'
+    && typeof collection.id === 'string'
+    && collection.id.startsWith('ytm-uploads:')
+        ? uploadsLabel()
+        : collection.name
+);
