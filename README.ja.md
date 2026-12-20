@@ -41,7 +41,7 @@
 
 ## 利用する環境を選ぶ
 
-公開中のプレビュー版 &nbsp; [v0.0.1-dev.3](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.3) &nbsp; · &nbsp; ソース &nbsp; **v0.0.1-dev.4**
+公開中のプレビュー版 &nbsp; [v0.0.1-dev.4](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.4) &nbsp; · &nbsp; ソース &nbsp; **v0.0.1-dev.4**
 
 | 環境 | 対象 | 入手方法 |
 | :--- | :--- | :--- |
@@ -51,7 +51,7 @@
 | **Linux** | x64 | [DEB](https://github.com/Chancecmh1019/Folia/releases) |
 
 > [!NOTE]
-> デスクトップ版は手動で更新してください。ウェブ版の機能は [v0.0.1-dev.3](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.3) と異なる場合があります。
+> デスクトップ版は手動で更新してください。ウェブ版の機能は [v0.0.1-dev.4](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.4) と異なる場合があります。
 
 ## 開発と拡張
 

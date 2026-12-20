@@ -1,18 +1,18 @@
 {
   "lastPublished": {
-    "version": "v0.0.1-dev.3",
-    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.3",
-    "sha": "73b71ff4404035076c1cebad14b09931dacbba5b",
-    "publishedAt": "2026-12-19T13:27:43Z",
+    "version": "v0.0.1-dev.4",
+    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.4",
+    "sha": "4bc80f9ed3deca18045579675fa0ed254b338269",
+    "publishedAt": "2026-12-20T07:09:42Z",
     "prerelease": true,
     "assets": [
-      "Folia-0.0.1-dev.3-linux-x64.deb",
-      "Folia-0.0.1-dev.3-macos-arm64.dmg",
-      "Folia-0.0.1-dev.3-web.tar.gz",
-      "Folia-0.0.1-dev.3-windows-x64-setup.exe",
+      "Folia-0.0.1-dev.4-linux-x64.deb",
+      "Folia-0.0.1-dev.4-macos-arm64.dmg",
+      "Folia-0.0.1-dev.4-web.tar.gz",
+      "Folia-0.0.1-dev.4-windows-x64-setup.exe",
       "SHA256SUMS.txt"
     ],
-    "limits": "Automatic installation is disabled. Windows installer is unsigned. macOS arm64 is ad-hoc signed, not notarized; ordinary downloaded first launch is not verified. YouTube Music private uploads are not playable natively."
+    "limits": "Automatic installation is disabled. Windows installer is unsigned; macOS arm64 is ad-hoc signed, not notarized. Browser-downloaded first launch was not verified for either. Real-account private upload playback and Mix personalization are unverified."
   },
   "publicReleaseNotes": "English only, without a language heading. In-app notes remain localized.",
   "initialCandidate": {
@@ -24,14 +24,23 @@
     "historical": true
   },
   "platforms": {
-    "Web": "Cloudflare Pages Production and the Web archive were verified at the published SHA.",
-    "Windows": "Published x64 setup; hosted installed playback continued after closing the window.",
-    "macOS": "Published arm64 DMG; hosted mount, copy and offline playback passed. Ordinary downloaded first launch was not verified.",
-    "Linux": "Published x64 DEB; hosted install, offline playback and removal passed."
+    "Web": "Production and archive verified at the published SHA; Chromium CI passed.",
+    "Windows": "Published unsigned x64 setup. Installed-player, offline playback and close-window CI passed; first launch from a browser download not verified.",
+    "macOS": "Published ad-hoc signed arm64 DMG. Hosted mount, copy and offline playback passed; ordinary downloaded first launch not verified.",
+    "Linux": "Published amd64 DEB; hosted install, offline playback and removal passed."
   },
   "firstScheduledEvaluationTaipei": "2026-12-15T17:00:00+08:00",
   "bootstrapExecutionTaipei": "2026-12-15T00:54:12+08:00",
   "currentCandidate": {
+    "version": "v0.0.1-dev.4",
+    "branch": "release/0.0.1-dev.4",
+    "pullRequest": 132,
+    "published": true,
+    "limits": "Automatic installation is disabled. Windows installer is unsigned; macOS arm64 is ad-hoc signed, not notarized. Browser-downloaded first launch was not verified for either. Real-account private upload playback and Mix personalization are unverified.",
+    "baseRelease": "v0.0.1-dev.3",
+    "sha": "4bc80f9ed3deca18045579675fa0ed254b338269"
+  },
+  "previousCandidate": {
     "version": "v0.0.1-dev.3",
     "branch": "fix/folia-player-desktop",
     "pullRequest": 126,
@@ -39,22 +48,6 @@
     "limits": "Automatic installation is disabled. Windows installer is unsigned. macOS arm64 is ad-hoc signed, not notarized; ordinary downloaded first launch is not verified. YouTube Music private uploads are not playable natively.",
     "baseRelease": "v0.0.1-dev.2",
     "sha": "73b71ff4404035076c1cebad14b09931dacbba5b"
-  },
-  "previousCandidate": {
-    "version": "v0.0.1-dev.2",
-    "branch": "release/desktop-0.0.1-dev.2",
-    "sha": "7c8daf91429cfd4cc4c34b235f139769c87f9c4f",
-    "pullRequest": 112,
-    "published": false,
-    "observedAt": "2026-12-17T11:28:12Z",
-    "ci": {
-      "Web": 50039626012,
-      "Windows": 50039615038,
-      "macOS": 50039615006,
-      "Linux": 50039615052,
-      "distribution": 50039625949
-    },
-    "limits": "All four hosted builds pass on this SHA. Windows and Linux install and play synthetic WAV/LRC; macOS mounts/installs/plays on an Apple Silicon runner but normal downloaded first launch remains unverified. Web built archive and Chromium smoke pass; previous host Production is not updated. Scope corrections after this snapshot require a new candidate and exact evidence."
   },
   "cadence": "Daily 17:00 Asia/Taipei; release sooner when qualified. Stable and Dev require Web, Windows, macOS and Linux from one source SHA and version.",
   "historicalWebCandidate": {
@@ -134,5 +127,20 @@
       "SHA256SUMS.txt"
     ],
     "limits": "Public release and checksums are separate from current Cloudflare deployment, exact downloaded-image acceptance and real provider accounts."
+  },
+  "priorPublishedDevThree": {
+    "version": "v0.0.1-dev.3",
+    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.3",
+    "sha": "73b71ff4404035076c1cebad14b09931dacbba5b",
+    "publishedAt": "2026-12-19T13:27:43Z",
+    "prerelease": true,
+    "assets": [
+      "Folia-0.0.1-dev.3-linux-x64.deb",
+      "Folia-0.0.1-dev.3-macos-arm64.dmg",
+      "Folia-0.0.1-dev.3-web.tar.gz",
+      "Folia-0.0.1-dev.3-windows-x64-setup.exe",
+      "SHA256SUMS.txt"
+    ],
+    "limits": "Automatic installation is disabled. Windows installer is unsigned. macOS arm64 is ad-hoc signed, not notarized; ordinary downloaded first launch is not verified. YouTube Music private uploads are not playable natively."
   }
 }

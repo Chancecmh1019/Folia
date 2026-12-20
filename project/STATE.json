@@ -30,11 +30,11 @@
     "dev2ProfileAndReleaseNotes": "Desktop apps now use Folia and migrate an absent destination from the known dev.1 folia-player directory without merging existing directories. Web and desktop share the localized 13-item dev.2 changelog compared with dev.1 fdb624d. Renderer catalogs match all 7,113 leaves in all four languages. NSIS four-language resources and migration are covered locally; run same-revision Windows x64, macOS arm64, Linux x64 and Web qualification before integration. Real source sessions, normal macOS notarized first launch and signed updater installation are not complete."
   },
   "release": {
-    "tag": "v0.0.1-dev.3",
-    "target": "73b71ff4404035076c1cebad14b09931dacbba5b",
-    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.3",
+    "tag": "v0.0.1-dev.4",
+    "target": "4bc80f9ed3deca18045579675fa0ed254b338269",
+    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.4",
     "kind": "prerelease",
-    "publishedAt": "2026-12-19T13:27:43Z"
+    "publishedAt": "2026-12-20T07:09:42Z"
   },
   "scopeDecision": {
     "asOf": "2026-12-18T10:12:00+08:00",
@@ -197,5 +197,18 @@
       "Cloudflare Production receipt before saying Web is live"
     ],
     "sha": "73b71ff4404035076c1cebad14b09931dacbba5b"
+  },
+  "dev4Release": {
+    "sha": "4bc80f9ed3deca18045579675fa0ed254b338269",
+    "pr": 132,
+    "webProduction": true,
+    "ci": {
+      "web": 50592991002,
+      "distribution": 50592991101,
+      "windows": 50592961820,
+      "macos": 50592961832,
+      "linux": 50592961799
+    },
+    "limits": "Automatic installation is disabled. Windows installer is unsigned; macOS arm64 is ad-hoc signed, not notarized. Browser-downloaded first launch was not verified for either. Real-account private upload playback and Mix personalization are unverified."
   }
 }

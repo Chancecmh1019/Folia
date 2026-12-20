@@ -41,7 +41,7 @@
 
 ## 選擇版本
 
-已發布的預覽版 &nbsp; [v0.0.1-dev.3](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.3) &nbsp; · &nbsp; 原始碼 &nbsp; **v0.0.1-dev.4**
+已發布的預覽版 &nbsp; [v0.0.1-dev.4](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.4) &nbsp; · &nbsp; 原始碼 &nbsp; **v0.0.1-dev.4**
 
 | 平台 | 支援環境 | 下載與使用 |
 | :--- | :--- | :--- |
@@ -51,7 +51,7 @@
 | **Linux** | x64 | [DEB](https://github.com/Chancecmh1019/Folia/releases) |
 
 > [!NOTE]
-> 桌面版目前需手動下載更新。網頁版的功能可能與 [v0.0.1-dev.3](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.3) 不同。
+> 桌面版目前需手動下載更新。網頁版的功能可能與 [v0.0.1-dev.4](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.4) 不同。
 
 ## 開發與擴充
 
