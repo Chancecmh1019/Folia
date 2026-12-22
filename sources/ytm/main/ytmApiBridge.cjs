@@ -1022,6 +1022,39 @@ function createYtmApiBridge({
     for (const item of items) if (item.privateUpload === true) ids.add(item.id);
     uploads.set(stored, ids);
   }
+  // A restored queue contains track IDs, never authorization. Share one page
+  // scan per sign-in and stop as soon as every waiting track is accounted for.
+  const uploadScans = new WeakMap();
+  async function verifyQueuedUpload(id) {
+    const stored = webRepo.get();
+    if (!stored || typeof id !== 'string' || !/^[\w-]{11}$/.test(id)) return false;
+    if (uploads.get(stored)?.has(id)) return true;
+    let scan = uploadScans.get(stored);
+    if (!scan) {
+      const wanted = new Set([id]);
+      const result = (async () => {
+        const seen = new Set();
+        let continuation;
+        do {
+          if (stored !== webRepo.get()) return;
+          const page = await handlers.user_upload_tracks({ owner: stored.user.id, continuation });
+          if (stored !== webRepo.get()) return;
+          for (const track of page.items) if (track.privateUpload) wanted.delete(track.id);
+          continuation = page.continuation;
+          if (!wanted.size || !continuation) return;
+          if (seen.has(continuation) || seen.size >= 500) {
+            throw ytmError('unavailable', 'Could not verify the rest of the upload collection');
+          }
+          seen.add(continuation);
+        } while (continuation);
+      })().finally(() => uploadScans.delete(stored));
+      scan = { wanted, result };
+      uploadScans.set(stored, scan);
+    }
+    scan.wanted.add(id);
+    await scan.result;
+    return stored === webRepo.get() && uploads.get(stored)?.has(id);
+  }
   const accountMixFeeds = new WeakMap();
   const requireAccountMix = (id, scope) => {
     const stored = webRepo.get();
@@ -1607,8 +1640,11 @@ function createYtmApiBridge({
     // says. That read goes beside the track's request, which does not wait for it.)
     async audio(params) {
       void readMembership();
-      const knownUpload = uploads.get(webRepo.get())?.has(params.id);
-      if (params.privateUpload && !knownUpload) throw ytmError('not-public', 'Reload your uploads');
+      const owner = webRepo.get();
+      const knownUpload = params.privateUpload ? await verifyQueuedUpload(params.id) : uploads.get(owner)?.has(params.id);
+      if (params.privateUpload && (!knownUpload || owner !== webRepo.get())) {
+        throw ytmError('not-public', 'This track is not in the current upload collection');
+      }
       return (knownUpload ? privateAudio : audio).issue(params.id, YTM_AUDIO_LEVELS.includes(params.quality) ? params.quality : 'high');
     },
   };
