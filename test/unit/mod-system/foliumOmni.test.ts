@@ -301,7 +301,7 @@ describe('folium.omni.listProviders', () => {
         const providers = omniOf().listProviders();
         // Folium 2.0: Bodian, a source mod now, keeps its place from before it moved (the registry order); a source
         // registered later (the demo one) comes after them.
-        expect(providers.map((provider) => provider.providerId)).toEqual(['kugou', 'qq', 'bodian', 'ytm', 'spotify', 'appleMusic', 'fnmusic', 'lxmusic', PLATFORM]);
+        expect(providers.map((provider) => provider.providerId)).toEqual(['qq', 'kugou', 'bodian', 'ytm', 'spotify', 'appleMusic', 'fnmusic', 'lxmusic', PLATFORM]);
         const selected = providers.find((provider) => provider.providerId === PLATFORM)!;
         expect(selected).toEqual({
             providerId: PLATFORM,

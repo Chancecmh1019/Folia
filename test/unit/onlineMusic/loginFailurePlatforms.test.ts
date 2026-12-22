@@ -197,7 +197,7 @@ describe('QQ Music', () => {
             'login.account-binding': 'login.case.accountBinding',
         };
         // The words are the source mod's own (sources/qq/locales), under its namespace.
-        const locales = await Promise.all(['en', 'in', 'vi', 'zh-CN'].map(name => import(`../../../sources/qq/locales/${name}.json`)));
+        const locales = await Promise.all(['en', 'ja', 'ko', 'zh-TW'].map(name => import(`../../../sources/qq/locales/${name}.json`)));
         for (const [key, note] of Object.entries(NOTES)) {
             vi.stubGlobal('fetch', answers({ code: 800, message: 'QR login failed', upstreamCode: 1000, failureHint: { key, message: `words for ${key}` }, retryAfterMs: 30000 }));
             const failed = await answered(() => omni.checkLogin('qq', 'qr-key'));
