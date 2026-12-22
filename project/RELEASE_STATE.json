@@ -1,18 +1,18 @@
 {
   "lastPublished": {
-    "version": "v0.0.1-dev.4",
-    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.4",
-    "sha": "4bc80f9ed3deca18045579675fa0ed254b338269",
-    "publishedAt": "2026-12-20T07:09:42Z",
+    "version": "v0.0.1-dev.5",
+    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.5",
+    "sha": "b793771bc0b802945747dd21e3a12fc014a615b8",
+    "publishedAt": "2026-12-22T13:22:50Z",
     "prerelease": true,
     "assets": [
-      "Folia-0.0.1-dev.4-linux-x64.deb",
-      "Folia-0.0.1-dev.4-macos-arm64.dmg",
-      "Folia-0.0.1-dev.4-web.tar.gz",
-      "Folia-0.0.1-dev.4-windows-x64-setup.exe",
+      "Folia-0.0.1-dev.5-linux-x64.deb",
+      "Folia-0.0.1-dev.5-macos-arm64.dmg",
+      "Folia-0.0.1-dev.5-web.tar.gz",
+      "Folia-0.0.1-dev.5-windows-x64-setup.exe",
       "SHA256SUMS.txt"
     ],
-    "limits": "Automatic installation is disabled. Windows installer is unsigned; macOS arm64 is ad-hoc signed, not notarized. Browser-downloaded first launch was not verified for either. Real-account private upload playback and Mix personalization are unverified."
+    "limits": "Windows is unsigned; macOS arm64 is ad-hoc signed and not notarized. First launch after an ordinary browser download is unverified. Real-account private uploads and Mix personalization remain unverified. Installation is manual."
   },
   "publicReleaseNotes": "English only, without a language heading. In-app notes remain localized.",
   "initialCandidate": {
@@ -24,14 +24,23 @@
     "historical": true
   },
   "platforms": {
-    "Web": "Production and archive verified at the published SHA; Chromium CI passed.",
-    "Windows": "Published unsigned x64 setup. Installed-player, offline playback and close-window CI passed; first launch from a browser download not verified.",
-    "macOS": "Published ad-hoc signed arm64 DMG. Hosted mount, copy and offline playback passed; ordinary downloaded first launch not verified.",
+    "Web": "Production build-info and archive verified at the published SHA; Chromium CI passed.",
+    "Windows": "Published unsigned x64 setup; installed-player CI passed. Ordinary browser-download first launch unverified.",
+    "macOS": "Published ad-hoc arm64 DMG; hosted mount, copy, start and offline playback passed. Not notarized; ordinary browser-download first launch unverified.",
     "Linux": "Published amd64 DEB; hosted install, offline playback and removal passed."
   },
   "firstScheduledEvaluationTaipei": "2026-12-15T17:00:00+08:00",
   "bootstrapExecutionTaipei": "2026-12-15T00:54:12+08:00",
   "currentCandidate": {
+    "version": "v0.0.1-dev.5",
+    "branch": "release/0.0.1-dev.5",
+    "pullRequest": 139,
+    "published": true,
+    "limits": "Windows is unsigned; macOS arm64 is ad-hoc signed and not notarized. First launch after an ordinary browser download is unverified. Real-account private uploads and Mix personalization remain unverified. Installation is manual.",
+    "baseRelease": "v0.0.1-dev.4",
+    "sha": "b793771bc0b802945747dd21e3a12fc014a615b8"
+  },
+  "previousCandidate": {
     "version": "v0.0.1-dev.4",
     "branch": "release/0.0.1-dev.4",
     "pullRequest": 132,
@@ -39,15 +48,6 @@
     "limits": "Automatic installation is disabled. Windows installer is unsigned; macOS arm64 is ad-hoc signed, not notarized. Browser-downloaded first launch was not verified for either. Real-account private upload playback and Mix personalization are unverified.",
     "baseRelease": "v0.0.1-dev.3",
     "sha": "4bc80f9ed3deca18045579675fa0ed254b338269"
-  },
-  "previousCandidate": {
-    "version": "v0.0.1-dev.3",
-    "branch": "fix/folia-player-desktop",
-    "pullRequest": 126,
-    "published": true,
-    "limits": "Automatic installation is disabled. Windows installer is unsigned. macOS arm64 is ad-hoc signed, not notarized; ordinary downloaded first launch is not verified. YouTube Music private uploads are not playable natively.",
-    "baseRelease": "v0.0.1-dev.2",
-    "sha": "73b71ff4404035076c1cebad14b09931dacbba5b"
   },
   "cadence": "Daily 17:00 Asia/Taipei; release sooner when qualified. Stable and Dev require Web, Windows, macOS and Linux from one source SHA and version.",
   "historicalWebCandidate": {
@@ -142,5 +142,20 @@
       "SHA256SUMS.txt"
     ],
     "limits": "Automatic installation is disabled. Windows installer is unsigned. macOS arm64 is ad-hoc signed, not notarized; ordinary downloaded first launch is not verified. YouTube Music private uploads are not playable natively."
+  },
+  "priorPublishedDevFour": {
+    "version": "v0.0.1-dev.4",
+    "url": "https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.4",
+    "sha": "4bc80f9ed3deca18045579675fa0ed254b338269",
+    "publishedAt": "2026-12-20T07:09:42Z",
+    "prerelease": true,
+    "assets": [
+      "Folia-0.0.1-dev.4-linux-x64.deb",
+      "Folia-0.0.1-dev.4-macos-arm64.dmg",
+      "Folia-0.0.1-dev.4-web.tar.gz",
+      "Folia-0.0.1-dev.4-windows-x64-setup.exe",
+      "SHA256SUMS.txt"
+    ],
+    "limits": "Automatic installation is disabled. Windows installer is unsigned; macOS arm64 is ad-hoc signed, not notarized. Browser-downloaded first launch was not verified for either. Real-account private upload playback and Mix personalization are unverified."
   }
 }

@@ -45,7 +45,7 @@ Choose a typeface and background. Follow each line or each word when the lyric f
 
 ## Choose your edition
 
-Published preview &nbsp; [v0.0.1-dev.4](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.4) &nbsp; · &nbsp; Source &nbsp; **v0.0.1-dev.5**
+Published preview &nbsp; [v0.0.1-dev.5](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.5) &nbsp; · &nbsp; Source &nbsp; **v0.0.1-dev.5**
 
 | Platform | Architecture | Get started |
 | :--- | :--- | :--- |
@@ -55,7 +55,7 @@ Published preview &nbsp; [v0.0.1-dev.4](https://github.com/Chancecmh1019/Folia/r
 | **Linux** | x64 | [DEB](https://github.com/Chancecmh1019/Folia/releases) |
 
 > [!NOTE]
-> Desktop updates require a manual download. The live web player may differ from [v0.0.1-dev.4](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.4).
+> Desktop updates require a manual download. The live web player may differ from [v0.0.1-dev.5](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.5).
 
 ## Develop and extend
 

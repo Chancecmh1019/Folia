@@ -45,7 +45,7 @@
 
 ## 버전 선택
 
-공개된 미리 보기 버전 &nbsp; [v0.0.1-dev.4](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.4) &nbsp; · &nbsp; 소스 코드 &nbsp; **v0.0.1-dev.5**
+공개된 미리 보기 버전 &nbsp; [v0.0.1-dev.5](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.5) &nbsp; · &nbsp; 소스 코드 &nbsp; **v0.0.1-dev.5**
 
 | 플랫폼 | 지원 환경 | 시작하기 |
 | :--- | :--- | :--- |
@@ -55,7 +55,7 @@
 | **Linux** | x64 | [DEB](https://github.com/Chancecmh1019/Folia/releases) |
 
 > [!NOTE]
-> 데스크톱 앱은 수동으로 업데이트하세요. 웹 플레이어는 [v0.0.1-dev.4](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.4) 버전과 다를 수 있습니다.
+> 데스크톱 앱은 수동으로 업데이트하세요. 웹 플레이어는 [v0.0.1-dev.5](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.5) 버전과 다를 수 있습니다.
 
 ## 개발 및 확장
 
