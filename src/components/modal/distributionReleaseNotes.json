@@ -2,34 +2,142 @@
   "byVersion": {
     "0.0.1-dev.5": {
       "intro": {
-        "en": "Browse your library in your preferred language.",
-        "zh-TW": "以您偏好的語言瀏覽音樂庫。",
-        "ja": "選択した言語でライブラリを閲覧できます。",
-        "ko": "선택한 언어로 보관함을 탐색하세요."
+        "en": "Changes in Folia v0.0.1-dev.5 since v0.0.1-dev.4.",
+        "zh-TW": "本文件列出 Folia v0.0.1-dev.4 至 v0.0.1-dev.5 的變更。",
+        "ja": "Folia v0.0.1-dev.4 から v0.0.1-dev.5 への変更点です。",
+        "ko": "Folia v0.0.1-dev.4에서 v0.0.1-dev.5까지의 변경 사항입니다."
       },
       "changes": [
+        {
+          "id": "desktop-update",
+          "kind": "feat",
+          "scope": "updates",
+          "summary": "Notify and download desktop updates",
+          "detail": {
+            "en": "Desktop checks periodically for eligible releases and can download an installer in the background and verify its SHA-256. Installation still requires a manual action.",
+            "zh-TW": "桌面版會定期檢查適用的版本，可在背景下載安裝檔並核對 SHA-256；安裝仍須手動啟動。",
+            "ja": "デスクトップ版は対象の更新を定期的に確認し、インストーラーをバックグラウンドでダウンロードして SHA-256 を検証できます。インストールは手動です。",
+            "ko": "데스크톱 앱은 적용 가능한 업데이트를 주기적으로 확인하고, 백그라운드에서 설치 파일을 내려받아 SHA-256을 검증할 수 있습니다. 설치는 직접 시작해야 합니다."
+          }
+        },
+        {
+          "id": "session-diagnostics",
+          "kind": "feat",
+          "scope": "ytm",
+          "summary": "Add redacted sign-in diagnostics",
+          "detail": {
+            "en": "Show session status for troubleshooting without exposing cookies or tokens. The sign-in policy is unchanged.",
+            "zh-TW": "提供已遮蔽敏感資訊的登入狀態，便於排查；不顯示 Cookie 或存取權杖，也不改變登入政策。",
+            "ja": "Cookie やトークンを表示せずにログイン状態を確認できます。ログイン方針は変更していません。",
+            "ko": "쿠키나 토큰을 노출하지 않고 로그인 상태를 확인할 수 있습니다. 로그인 정책은 변경하지 않았습니다."
+          }
+        },
+        {
+          "id": "docs-refresh",
+          "kind": "feat",
+          "scope": "docs",
+          "summary": "Refresh the four-language project pages",
+          "detail": {
+            "en": "Refresh the English, Traditional Chinese, Japanese and Korean README pages with light and dark artwork and clearer guide and download entry points.",
+            "zh-TW": "更新英文、繁體中文、日文及韓文專案首頁，加入淺色與深色主視覺，整理指南和下載入口。",
+            "ja": "英語・繁体字中国語・日本語・韓国語の README を刷新し、ライト・ダーク用の画像とガイド・ダウンロードへの導線を整えました。",
+            "ko": "영어, 번체 중국어, 일본어, 한국어 README를 개편해 밝은 테마와 어두운 테마용 이미지 및 안내서와 다운로드 링크를 정리했습니다."
+          }
+        },
         {
           "id": "ytm-library-labels",
           "kind": "fix",
           "scope": "library",
           "summary": "Localize YouTube Music library labels",
           "detail": {
-            "en": "Uploads and Liked Music follow the interface language even when the library is cached.",
-            "zh-TW": "切換介面語言後，「上傳內容」與「喜歡的音樂」會立即更新，即使音樂庫來自快取也一樣。",
-            "ja": "ライブラリがキャッシュされていても、アップロードと高く評価した音楽の表示が言語設定に従います。",
-            "ko": "캐시된 보관함에서도 업로드 및 좋아요 표시한 음악의 이름이 화면 언어에 맞게 바뀝니다."
+            "en": "Built-in Uploads and Liked Music follow the interface language in library cards, shortcuts and collection headings. User-created playlist names are preserved, and YouTube Music Uploads are distinct from other providers’ cloud drives.",
+            "zh-TW": "內建「上傳內容」與「喜歡的音樂」在音樂庫卡片、捷徑及清單標題中依介面語言顯示。保留自訂歌單名稱，並區分 YouTube Music 上傳內容與其他來源的雲端空間。",
+            "ja": "カード、ショートカット、コレクション見出しで「アップロード」と「高く評価した音楽」が画面の言語に従います。ユーザー作成のプレイリスト名は保持し、ほかのサービスのクラウド領域とは区別します。",
+            "ko": "기본 업로드 및 좋아요 표시한 음악의 이름이 보관함 카드, 바로가기, 목록 제목에서 화면 언어를 따릅니다. 직접 만든 재생목록 이름은 유지하며 다른 서비스의 클라우드 저장소와 구분합니다."
           }
         },
         {
           "id": "library-mixes",
           "kind": "fix",
           "scope": "ytm",
-          "summary": "Use the signed-in library for Mixes",
+          "summary": "Keep library and saved Mixes tied to the signed-in account",
           "detail": {
-            "en": "Newly loaded library Mixes use the current account. Playlist pagination is isolated by account.",
-            "zh-TW": "新載入的音樂庫合輯會使用目前登入的帳號，各帳號的播放清單分頁快取會分開儲存。",
-            "ja": "ライブラリから読み込んだミックスには現在のアカウントを使用し、プレイリストのキャッシュをアカウント別に管理します。",
-            "ko": "보관함에서 새로 불러온 믹스에는 현재 계정을 사용하며 재생목록 캐시를 계정별로 관리합니다."
+            "en": "Use account-scoped library requests, isolate playlist pagination by account, and check the original account before reopening saved Mixes after a restart. Personalization has not been tested with a real account.",
+            "zh-TW": "以目前登入的帳號讀取音樂庫，依帳號分隔歌單分頁快取，並在重新啟動後開啟已儲存的合輯前核對原帳號。尚未以真實帳號驗證個人化結果。",
+            "ja": "ライブラリの読み込みとプレイリストのページ管理をアカウントごとに分け、再起動後に保存済みのミックスを開く前に元のアカウントを確認します。実アカウントでのパーソナライズは未確認です。",
+            "ko": "보관함 조회와 재생목록 페이지 캐시를 계정별로 분리하고, 다시 시작한 뒤 저장한 믹스를 열기 전에 원래 계정을 확인합니다. 실제 계정의 맞춤 추천은 확인하지 않았습니다."
+          }
+        },
+        {
+          "id": "upload-restore",
+          "kind": "fix",
+          "scope": "ytm",
+          "summary": "Revalidate restored private uploads",
+          "detail": {
+            "en": "When reopening a private upload, check ownership through the current account’s paginated uploads. Playback with a real account is still unverified.",
+            "zh-TW": "重新開啟私人上傳曲目時，透過目前帳號的分頁上傳清單再次確認歸屬。尚未以真實帳號驗證播放。",
+            "ja": "非公開のアップロード曲を開き直す際に、現在のアカウントのアップロード一覧をページごとに確認します。実アカウントでの再生は未確認です。",
+            "ko": "비공개 업로드 곡을 다시 열 때 현재 계정의 업로드 목록을 페이지별로 조회해 소유 여부를 확인합니다. 실제 계정에서의 재생은 확인하지 않았습니다."
+          }
+        },
+        {
+          "id": "backup",
+          "kind": "fix",
+          "scope": "backup",
+          "summary": "Preserve legacy Ponder backup data",
+          "detail": {
+            "en": "Keep the legacy Ponder preference through backup and restore.",
+            "zh-TW": "備份與還原時保留舊版 Ponder 偏好設定。",
+            "ja": "バックアップと復元で旧版の Ponder 設定を保持します。",
+            "ko": "백업과 복원 시 이전 버전의 Ponder 설정을 유지합니다."
+          }
+        },
+        {
+          "id": "metadata",
+          "kind": "fix",
+          "scope": "desktop",
+          "summary": "Register existing metadata and language settings",
+          "detail": {
+            "en": "Register the existing desktop metadata channels and the metadata-language preference.",
+            "zh-TW": "補登記桌面版既有的曲目資訊通道與曲目資訊語言偏好。",
+            "ja": "デスクトップ版の既存メタデータ用チャンネルと、メタデータの言語設定を登録しました。",
+            "ko": "데스크톱 앱의 기존 메타데이터 통신 경로와 메타데이터 언어 설정을 등록했습니다."
+          }
+        },
+        {
+          "id": "maintainer-text",
+          "kind": "fix",
+          "scope": "i18n",
+          "summary": "Align Traditional Chinese tool messages and documentation",
+          "detail": {
+            "en": "Use Traditional Chinese wording in development diagnostics and triage replies. Align manifest test expectations with the localized messages.",
+            "zh-TW": "統一開發工具診斷與議題分流回覆的繁體中文用語，並同步音源清單測試的預期文字。",
+            "ja": "開発ツールの診断と課題の振り分け返信の繁体字中国語を整え、ソースマニフェストのテストを表示文言に合わせました。",
+            "ko": "개발 도구 진단과 이슈 분류 응답의 번체 중국어 문구를 다듬고 소스 매니페스트 테스트의 예상 문구를 맞췄습니다."
+          }
+        },
+        {
+          "id": "sync-hono",
+          "kind": "fix",
+          "scope": "sync",
+          "summary": "Update the optional sync server dependency",
+          "detail": {
+            "en": "Pin the optional sync server to Hono 4.13.26. The four player downloads do not add a new sync service.",
+            "zh-TW": "將選用的同步伺服器固定至 Hono 4.13.26；四平台播放器未新增同步服務。",
+            "ja": "オプションの同期サーバーを Hono 4.13.26 に固定しました。プレーヤーの配布物に同期サービスは追加していません。",
+            "ko": "선택형 동기화 서버의 Hono 버전을 4.13.26으로 고정했습니다. 플레이어 배포 파일에는 동기화 서비스를 추가하지 않았습니다."
+          }
+        },
+        {
+          "id": "release-scope",
+          "kind": "scope",
+          "scope": "release",
+          "summary": "Keep platform and account limits explicit",
+          "detail": {
+            "en": "Targets Windows x64, macOS Apple silicon, Linux x64 and Web. This release does not add guest YouTube Music streaming or unattended installation.",
+            "zh-TW": "涵蓋 Windows x64、macOS Apple 晶片、Linux x64 與 Web。不新增訪客 YouTube Music 串流或無須使用者操作的安裝。",
+            "ja": "Windows x64、macOS Apple シリコン、Linux x64、ウェブが対象です。ゲストでの YouTube Music 再生や無人インストールは追加していません。",
+            "ko": "Windows x64, macOS Apple Silicon, Linux x64 및 웹을 지원합니다. 게스트 YouTube Music 스트리밍과 무인 설치는 추가하지 않았습니다."
           }
         }
       ]
