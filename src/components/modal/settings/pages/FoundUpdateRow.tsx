@@ -95,13 +95,13 @@ export const FoundUpdateRow: React.FC<FoundUpdateRowProps> = ({ sub }) => {
                         {t(progressKey, { percent: Math.round(percent) })}
                     </Progress>
                 )}
-                {autoUpdateSupported && !electronSettings.ENABLE_AUTO_UPDATE && !isDownloading && !isDownloaded && (
+                {autoUpdateSupported && (!electronSettings.ENABLE_AUTO_UPDATE || updateStatus?.status === 'error') && !isDownloading && !isDownloaded && (
                     <Button variant="primary" onClick={() => void update.onDownloadUpdate()} disabled={!update.canDownloadUpdate}>
                         {t('options.downloadUpdate')}
                     </Button>
                 )}
                 {autoUpdateSupported && isDownloaded && (
-                    <Button variant="primary" onClick={() => void update.onInstallUpdate()}>{t('options.restartToInstallUpdate')}</Button>
+                    <Button variant="primary" onClick={() => void update.onInstallUpdate()}>{t(updateStatus?.revealDownload ? 'options.showUpdateFile' : 'options.restartToInstallUpdate')}</Button>
                 )}
             </Row>
         </Reveal>
