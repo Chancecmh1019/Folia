@@ -1013,8 +1013,6 @@ function createYtmApiBridge({
     }
     return stored;
   };
-  // Opaque, process-local provenance for Mix cards shown by the account feed.
-  // It is neither a credential nor a claim that a specific shelf is personalized.
   const uploads = new WeakMap();
   function rememberUploads(stored, items) {
     if (!stored || stored !== webRepo.get()) return;
@@ -1055,12 +1053,17 @@ function createYtmApiBridge({
     await scan.result;
     return stored === webRepo.get() && uploads.get(stored)?.has(id);
   }
-  const accountMixFeeds = new WeakMap();
+  // Per-sign-in provenance survives a restart without persisting any playlist
+  // IDs. Membership and queue reads still go through the current web account.
+  const mixScope = (stored, id) => {
+    const key = webRepo.mixKey(stored);
+    if (!key || !entityId(id)) throw ytmError('unavailable', 'The Mix account changed');
+    return crypto.createHmac('sha256', key).update(JSON.stringify([stored.user.id, id])).digest('base64url');
+  };
   const requireAccountMix = (id, scope) => {
     const stored = webRepo.get();
     if (!stored) throw ytmError('auth-required', 'Sign in to YouTube Music');
-    const feed = accountMixFeeds.get(stored);
-    if (!feed || scope !== feed.scope || !feed.ids.has(id)) {
+    if (scope !== mixScope(stored, id)) {
       throw ytmError('unavailable', 'Reopen the Mix from the current YouTube Music feed');
     }
     return stored;
@@ -1073,11 +1076,7 @@ function createYtmApiBridge({
   const webExplore = createWebExplore({ browse: body => readWithWeb(web => browseAccountHome(web, body)), log, warn });
   const scopeMix = (stored, collection) => {
     if (collection.mix !== true) return collection;
-    const feed = accountMixFeeds.get(stored) ?? { scope: crypto.randomUUID(), ids: new Set() };
-    accountMixFeeds.set(stored, feed);
-    feed.ids.add(collection.id);
-    if (feed.ids.size > 256) feed.ids.delete(feed.ids.values().next().value);
-    return { ...collection, accountMixScope: feed.scope };
+    return { ...collection, accountMixScope: mixScope(stored, collection.id) };
   };
 
   // An earlier version had a second sign-in: a code typed at Google's device page, answered with
