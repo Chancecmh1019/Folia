@@ -69,7 +69,7 @@ describe('the built-in manifest check catches', () => {
     });
 
     it('a mod the trusted table does not know', () => {
-        expect(checkBuiltinSourceDir(copy('fixture-source'))).toEqual([expect.stringContaining('模组 id "fixture-source" 不在受信表里')]);
+        expect(checkBuiltinSourceDir(copy('fixture-source'))).toEqual([expect.stringContaining('模組 id "fixture-source" 不在受信表里')]);
     });
 
     it('a folder that is not named after its short id', () => {
@@ -79,16 +79,16 @@ describe('the built-in manifest check catches', () => {
     it('a folder for a row no installation carries (retired or external)', () => {
         const dir = copy('probe');
         expect(checkBuiltinSourceDir(dir, { table: { 'fixture-source': { sources: ['probe'], external: { awesome: 'probe' } } } }))
-            .toEqual([expect.stringContaining('那一行标着 external')]);
+            .toEqual([expect.stringContaining('那一行標著 external')]);
         expect(checkBuiltinSourceDir(dir, { table: { 'fixture-source': { sources: ['probe'], retired: true } } }))
-            .toEqual([expect.stringContaining('那一行标着 retired')]);
+            .toEqual([expect.stringContaining('那一行標著 retired')]);
     });
 
     it('sources that differ from the row of the table', () => {
         const dir = copy('probe', (target) => editJson(path.join(target, 'mod.json'), (manifest) => {
             (manifest.sources as Record<string, unknown>[])[0].id = 'other';
         }));
-        expect(checkBuiltinSourceDir(dir, { table: TABLE })).toEqual(['sources 少了受信表里的 probe', 'sources 多了受信表里没有的 other']);
+        expect(checkBuiltinSourceDir(dir, { table: TABLE })).toEqual(['sources 少了受信表里的 probe', 'sources 多了受信表裡沒有的 other']);
     });
 
     it('a missing source name, a missing locale file, and an unexpected signature file', () => {
@@ -106,7 +106,7 @@ describe('the built-in manifest check catches', () => {
             '音源 probe 的名字含未支援的語言',
             'locales/ 缺 ko.json',
             'locales/ 含未支援的語言',
-            '内置副本不带签名文件（folium.sig.json）',
+            '內建副本不帶簽名檔案（folium.sig.json）',
         ]);
     });
 
@@ -123,6 +123,6 @@ describe('the built-in manifest check catches', () => {
         const root = fs.mkdtempSync(path.join(work, 'root-'));
         fs.mkdirSync(path.join(root, 'half-moved', 'client'), { recursive: true });
         fs.mkdirSync(path.join(root, '.cache'));
-        expect(Object.fromEntries(checkBuiltinSources(root))).toEqual({ 'half-moved': ['没有 mod.json'] });
+        expect(Object.fromEntries(checkBuiltinSources(root))).toEqual({ 'half-moved': ['沒有 mod.json'] });
     });
 });
