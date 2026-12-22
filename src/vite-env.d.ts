@@ -359,6 +359,7 @@ declare global {
     updateCheckSupportReason?: 'system' | 'channel' | null;
     platform?: string;
     updateCheckEnabled: boolean;
+    revealDownload?: boolean;
     autoUpdateEnabled: boolean;
     autoUpdateSupported: boolean;
     autoUpdateSupportReason?: 'system' | 'channel' | null;

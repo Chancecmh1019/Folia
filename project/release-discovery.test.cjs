@@ -48,3 +48,37 @@ test('reads only the owned GitHub API and constructs the release URL independent
   assert.deepEqual(result, { version: '0.0.2', url: `${base}/tag/v0.0.2`, via: 'github' });
   await assert.rejects(discoverPublishedRelease({ ...windows, readText: async () => '{}' }), /release list/);
 });
+
+test('development builds follow development releases unless a channel was explicitly selected', () => {
+  const { defaultReleaseMode } = require('../electron/releaseDiscovery.cjs');
+  assert.equal(defaultReleaseMode(undefined, windows.version), 'prerelease');
+  assert.equal(defaultReleaseMode('release', windows.version), 'release');
+  assert.equal(defaultReleaseMode('limo', windows.version), 'release');
+  assert.equal(defaultReleaseMode(undefined, '1.0.0'), 'release');
+});
+
+test('only exact GitHub assets with bounded size and SHA-256 support background downloads', () => {
+  const item = release('0.0.2');
+  const asset = item.assets[0];
+  const find = () => selectPublishedRelease([item], windows).download;
+  assert.equal(find(), undefined);
+  asset.digest = 'sha256:' + 'a'.repeat(64);
+  assert.deepEqual(find(), { url: asset.browser_download_url, bytes: 10, filename: asset.name, sha256: 'a'.repeat(64) });
+  asset.size = 2 ** 32;
+  assert.equal(find(), undefined);
+});
+
+test('background downloads verify bytes, reject tampering and clean partial files', async t => {
+  const { stageReleaseDownload } = require('../electron/releaseInstallStaging.cjs');
+  const { mkdtemp, rm, readdir } = require('node:fs/promises');
+  const dir = await mkdtemp(require('node:path').join(require('node:os').tmpdir(), 'folia-test-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const asset = { url: 'https://github.com/example', filename: 'test.exe', bytes: 3,
+    sha256: require('node:crypto').createHash('sha256').update('abc').digest('hex') };
+  const stage = data => stageReleaseDownload({ asset, stagingRoot: dir, fetchAsset: async () => new Response(data) });
+  await assert.rejects(stage('abd'), /checksum/);
+  await assert.rejects(stage('abcd'), /larger/);
+  const result = await stage('abc');
+  await result.dispose();
+  assert.deepEqual(await readdir(dir), []);
+});
