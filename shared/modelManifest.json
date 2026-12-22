@@ -25,6 +25,7 @@
     "updater's releases/latest is untouched); it is the one CI builds fetch from. The others follow it."
   ],
   "mirrors": [
+    "https://github.com/chthollyphile/folia-major/releases/download/models-v1/{file}",
     "https://hf-mirror.com/HUAI4236/folia-models/resolve/main/{file}",
     "https://huggingface.co/HUAI4236/folia-models/resolve/main/{file}",
     "https://github.com/AZURE-HUAI/folia-models/releases/download/weights-v1/{file}"
