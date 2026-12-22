@@ -1032,6 +1032,35 @@ describe('YouTube Music mixes and public playlists', () => {
         expect(unliked.map(([, body]: [string, any]) => body.target.videoId)).toEqual([MUSIC_VIDEO]);
     });
 
+    it('restores issued Mix cards only for the same stored sign-in', async () => {
+        const id = 'RDEMfixture';
+        const other = 'RDEMunknown';
+        const title = { runs: [{ text: 'Fixture Mix' }] };
+        const shelf = { musicCarouselShelfRenderer: { contents: [{
+            musicTwoRowItemRenderer: { title, navigationEndpoint: { watchPlaylistEndpoint: { playlistId: id } } },
+        }] } };
+        const feed = { ...asTheAccount, contents: { singleColumnBrowseResultsRenderer: { tabs: [{
+            tabRenderer: { content: { sectionListRenderer: { contents: [shelf] } } },
+        }] } } };
+        let queue: unknown = asTheAccount;
+        const { bridge, store, safeStorage } = setup({ web: true, configure: client => {
+            if (client.kind === 'web') client.actions.execute.mockImplementation(async (endpoint: string) => ({
+                data: endpoint === '/browse' ? feed : endpoint === '/next' ? queue : asTheAccount,
+            }));
+        } });
+        const page = await bridge.request('explore', {});
+        const { accountMixScope } = page.data.sections[0].items[0].collection;
+        expect(accountMixScope).toEqual(expect.any(String));
+        const params = { id, accountMixScope };
+        expect(await bridge.request('verify_account_mix', params)).toEqual({ ok: true, data: true });
+        expect(await bridge.request('mix', { id: other, accountMixScope })).toMatchObject({ ok: false, error: { code: 'unavailable' } });
+        const restarted = setup({ store, safeStorage });
+        expect(await restarted.bridge.request('verify_account_mix', params)).toEqual({ ok: true, data: true });
+        expect(await restarted.bridge.request('verify_account_mix', { ...params, id: other })).toMatchObject({ ok: false });
+        const replacement = setup({ web: true, store, safeStorage });
+        expect(await replacement.bridge.request('verify_account_mix', params)).toMatchObject({ ok: false });
+    });
+
     it('resolves an issued Mix card on the signed-in queue without falling back to a guest', async () => {
         const id = 'RDEMfixture';
         const other = 'RDEMunknown';

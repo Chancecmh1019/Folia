@@ -135,6 +135,14 @@ function createYtmWebSessionRepository({
     },
     // Whether the account has Premium was learnt anew (`user.premium`). The stored sign-in stays
     // the object it was: a request under way tells by it whether the sign-in changed meanwhile.
+    mixKey(stored) {
+      if (!stored || this.get() !== stored) return null;
+      if (!/^[a-f0-9]{64}$/.test(current.mixKey ?? '')) {
+        current.mixKey = require('node:crypto').randomBytes(32).toString('hex');
+        persist();
+      }
+      return Buffer.from(current.mixKey, 'hex');
+    },
     setPremium(premium) {
       if (!this.get() || current.user.premium === premium) return;
       current.user.premium = premium;
