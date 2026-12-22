@@ -11,6 +11,15 @@ import { createYtmSource } from './ytmProvider';
 
 /** client 入口。 */
 export default function activate(folium: FoliumClientApi): void {
+    folium.registries.commands?.register({
+        id: 'copy-session-diagnostics',
+        label: { en: 'Copy YouTube Music sign-in diagnostics', 'zh-TW': '複製 YouTube Music 登入診斷資訊',
+            ja: 'YouTube Music ログイン診断情報をコピー', ko: 'YouTube Music 로그인 진단 정보 복사' },
+        async run() {
+            const report = await requestYtm('session_diagnostics');
+            await navigator.clipboard.writeText(JSON.stringify(report, null, 2));
+        },
+    });
     const metadataLanguage = connectYtmMetadataLanguage(registerYtmMetadataLanguage(folium), language =>
         requestYtm('set_metadata_language', { language }));
     connectYtmTransport({

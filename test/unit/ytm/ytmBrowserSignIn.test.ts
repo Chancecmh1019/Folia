@@ -40,7 +40,7 @@ describe('the pipe reader', () => {
 });
 
 describe('the cookie filter', () => {
-    it('keeps youtube.com and its subdomains, and only the four fields', () => {
+    it('keeps youtube.com and its subdomains, and only the request fields plus expiry', () => {
         const kept = youtubeCookies([
             { name: 'SAPISID', value: 'a', domain: '.youtube.com', path: '/', expires: 1, httpOnly: false, secure: true },
             { name: 'host', value: 'b', domain: 'www.youtube.com', path: '/' },
@@ -48,7 +48,7 @@ describe('the cookie filter', () => {
             { name: 'bare', value: 'd', domain: 'youtube.com', path: '/' },
         ]);
         expect(kept).toEqual([
-            cookie('SAPISID', 'a', '.youtube.com'), cookie('host', 'b', 'www.youtube.com'),
+            { ...cookie('SAPISID', 'a', '.youtube.com'), expires: 1 }, cookie('host', 'b', 'www.youtube.com'),
             cookie('music', 'c', '.music.youtube.com'), cookie('bare', 'd', 'youtube.com'),
         ]);
     });
@@ -431,6 +431,7 @@ describe('readCookies', () => {
 
     it('starts the browser headless on the pipe, with no page to open', async () => {
         const { spawn } = fakeBrowser((message, browser) => {
+            if (message.method === 'Browser.getVersion') return browser.say({ id: message.id, result: { product: 'Chrome/135.0.1.2' } });
             if (message.method === 'Storage.getCookies') browser.say({ id: message.id, result: { cookies: [] } });
             else browser.emit('exit', 0, null);
         });
@@ -445,6 +446,7 @@ describe('readCookies', () => {
     it('gives the cookies of YouTube after the browser has closed, and logs no value', async () => {
         const lines: string[] = [];
         const { browser, spawn } = fakeBrowser((message, self) => {
+            if (message.method === 'Browser.getVersion') return self.say({ id: message.id, result: { product: 'Chrome/135.0.1.2' } });
             if (message.method === 'Storage.getCookies') {
                 // The browser's own news first, then the answer cut in two.
                 self.say({ method: 'Target.targetCreated', params: {} });
@@ -457,8 +459,9 @@ describe('readCookies', () => {
             }
         });
         const cookies = await reader(spawn, lines).readCookies(BROWSER, PROFILE);
-        expect(cookies).toEqual([{ name: 'SAPISID', value: 'secret-value-1', domain: '.youtube.com', path: '/' }]);
-        expect(browser.asked).toEqual(['Storage.getCookies', 'Browser.close']);
+        expect(cookies).toEqual([{ name: 'SAPISID', value: 'secret-value-1', domain: '.youtube.com', path: '/', expires: 1 }]);
+        expect(cookies).toHaveProperty('product', 'Chrome/135.0.1.2');
+        expect(browser.asked).toEqual(['Browser.getVersion', 'Storage.getCookies', 'Browser.close']);
         expect(browser.kill).not.toHaveBeenCalled();
         expect(lines.join('\n')).toContain('2 cookies, 1 of YouTube, signed in: true');
         expect(lines.join('\n')).not.toContain('secret-value');

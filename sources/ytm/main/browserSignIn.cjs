@@ -289,7 +289,7 @@ function youtubeCookies(cookies) {
   return cookies
     .filter(cookie => cookie && typeof cookie.name === 'string' && typeof cookie.value === 'string' && typeof cookie.domain === 'string'
       && isYoutubeHost(cookie.domain.replace(/^\./, '').toLowerCase()) && !keptForAnotherSite(cookie))
-    .map(cookie => ({ name: cookie.name, value: cookie.value, domain: cookie.domain, path: typeof cookie.path === 'string' ? cookie.path : '/' }));
+    .map(cookie => ({ ...(Number.isFinite(cookie.expires) ? { expires: cookie.expires } : {}), name: cookie.name, value: cookie.value, domain: cookie.domain, path: typeof cookie.path === 'string' ? cookie.path : '/' }));
 }
 
 // Whether a browser would send the cookie with a request to www.youtube.com/youtubei/. A domain
@@ -456,6 +456,7 @@ function createBrowserSignIn({
     }
 
     const read = createPipeReader();
+    let product;
     let cookies = null;
     let failure = null;
     let settled = false;
@@ -484,6 +485,7 @@ function createBrowserSignIn({
       }
       const kept = youtubeCookies(cookies);
       log(`[Ytm] The browser profile was read in ${now() - startedAt}ms: ${cookies.length} cookies, ${kept.length} of YouTube, signed in: ${isSignedIn(kept)}`);
+      Object.defineProperty(kept, 'product', { value: product });
       resolve(kept);
     };
 
@@ -501,6 +503,7 @@ function createBrowserSignIn({
           return;
         }
         // Anything but the answer to the first question is the browser's own news.
+        if (message?.id === 3) product = message.result?.product;
         if (message?.id !== 1 || cookies || failure) continue;
         if (!Array.isArray(message.result?.cookies)) {
           fail('protocol');
@@ -515,6 +518,7 @@ function createBrowserSignIn({
       settle();
     };
     child.once('exit', settle);
+    send(3, 'Browser.getVersion');
     send(1, 'Storage.getCookies');
   });
 

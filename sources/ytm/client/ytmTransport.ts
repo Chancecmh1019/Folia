@@ -7,7 +7,7 @@ import type { FoliumSourceError, FoliumSourceErrorCode, FoliumSourceErrorDetails
 // for why a sign-in failed rides on the error as its cause (ytmReasonOf), which ytmLoginFailure.ts reads.
 
 export type YtmOperation =
-    | 'login_status' | 'logout' | 'set_metadata_language'
+    | 'session_diagnostics' | 'login_status' | 'logout' | 'set_metadata_language'
     | 'web_login_start' | 'web_login_check' | 'web_login_cancel' | 'web_login_open'
     | 'search_songs' | 'search_albums' | 'search_playlists' | 'song_detail' | 'song_detail_en' | 'song_detail_zh' | 'song_detail_ja' | 'lyrics' | 'album' | 'artist' | 'playlist' | 'public_playlist' | 'user_playlists' | 'user_albums' | 'user_upload_albums' | 'user_upload_tracks' | 'verify_upload_owner' | 'audio'
     | 'explore' | 'recommended_home' | 'mix' | 'verify_account_mix' | 'playlist_edit' | 'list_save' | 'list_saved' | 'song_like' | 'song_versions' | 'played_as';
