@@ -550,8 +550,9 @@ export const GridView: React.FC<GridViewProps> = ({
         canAddNavidromeToPlaylist,
     } = mutationBranches;
     // 改名成功、宿主的描述還沒跟上時，顯示控制器記下的新名字（不改描述本身，它可能是導航棧裡共用的物件）。
-    const ytmLabel = ytmCollectionLabel(collection, t);
-    const collectionName = ytmLabel ?? mutationSnapshot.renamedTo ?? collection?.name;
+    const identity = collection as (NonNullable<Parameters<typeof ytmCollectionLabel>[0]> & { name?: string }) | undefined;
+    const ytmLabel = ytmCollectionLabel(identity, t);
+    const collectionName = ytmLabel ?? mutationSnapshot.renamedTo ?? identity?.name;
     // 收進速記簿時記下的出處：和標題一樣用改名後的名字。身份穩定：onCollectTrack 在卡片渲染的依賴裡。
     const onCollectTrack = useMemo(() => {
         if (!collectTrack) return undefined;
@@ -1585,8 +1586,9 @@ export const GridView: React.FC<GridViewProps> = ({
     const backgroundFailureSaid = backgroundFailure ? onlineFailureMessage(backgroundFailure, t) : null;
 
     const displayCollection = mutationSnapshot.renamedTo && collection ? { ...collection, name: mutationSnapshot.renamedTo } : collection;
-    const storedInfo = collectionDetail ? { ...displayCollection, ...collectionDetail } : displayCollection;
-    const infoCollection = ytmLabel && storedInfo ? { ...storedInfo, name: ytmLabel } : storedInfo;
+    const infoCollection = collectionDetail || ytmLabel
+        ? { ...displayCollection, ...collectionDetail, ...(ytmLabel ? { name: ytmLabel } : {}) }
+        : displayCollection;
     const coverUrl = infoCollection?.coverUrl || '';
     const infoPanelCoverUrl = infoCollection?.coverUrl || '';
     // 只有 tracks 模式下的合集才有切入面板，沒有面板時標題不做成可點控制元件

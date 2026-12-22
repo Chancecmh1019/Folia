@@ -26,7 +26,7 @@ async function fetchReleaseAsset(url, fetchAsset, signal) {
 // Returns a verified file in private staging, not an executable launch. Only
 // caller-owned main-process code may hold this path or dispose the directory.
 async function stageVerifiedWindowsUpdate({ trust, stagingRoot, fetchAsset = globalThis.fetch, signal }) {
-  return stageReleaseDownload({ asset: verifyInstallManifest(trust), stagingRoot, fetchAsset, signal });
+    return stageReleaseDownload({ asset: verifyInstallManifest(trust), stagingRoot, fetchAsset, signal });
 }
 
 // A GitHub digest is sufficient to reveal a download, never to authorize execution.
@@ -42,7 +42,7 @@ async function stageReleaseDownload({ asset, stagingRoot, fetchAsset = globalThi
     const limit = new Transform({
       transform(chunk, _encoding, done) {
         received += chunk.length;
-        if (received <= asset.bytes) progress?.(received, asset.bytes);
+                if (received <= asset.bytes) progress?.(received, asset.bytes);
         done(received > asset.bytes ? new Error('Installer is larger than the signed size.') : null, chunk);
       },
     });
