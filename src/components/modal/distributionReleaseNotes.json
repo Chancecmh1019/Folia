@@ -1,5 +1,39 @@
 {
   "byVersion": {
+    "0.0.1-dev.5": {
+      "intro": {
+        "en": "Browse your library in your preferred language.",
+        "zh-TW": "以您偏好的語言瀏覽音樂庫。",
+        "ja": "選択した言語でライブラリを閲覧できます。",
+        "ko": "선택한 언어로 보관함을 탐색하세요."
+      },
+      "changes": [
+        {
+          "id": "ytm-library-labels",
+          "kind": "fix",
+          "scope": "library",
+          "summary": "Localize YouTube Music library labels",
+          "detail": {
+            "en": "Uploads and Liked Music follow the interface language even when the library is cached.",
+            "zh-TW": "切換介面語言後，「上傳內容」與「喜歡的音樂」會立即更新，即使音樂庫來自快取也一樣。",
+            "ja": "ライブラリがキャッシュされていても、アップロードと高く評価した音楽の表示が言語設定に従います。",
+            "ko": "캐시된 보관함에서도 업로드 및 좋아요 표시한 음악의 이름이 화면 언어에 맞게 바뀝니다."
+          }
+        },
+        {
+          "id": "library-mixes",
+          "kind": "fix",
+          "scope": "ytm",
+          "summary": "Use the signed-in library for Mixes",
+          "detail": {
+            "en": "Newly loaded library Mixes use the current account. Playlist pagination is isolated by account.",
+            "zh-TW": "新載入的音樂庫合輯會使用目前登入的帳號，各帳號的播放清單分頁快取會分開儲存。",
+            "ja": "ライブラリから読み込んだミックスには現在のアカウントを使用し、プレイリストのキャッシュをアカウント別に管理します。",
+            "ko": "보관함에서 새로 불러온 믹스에는 현재 계정을 사용하며 재생목록 캐시를 계정별로 관리합니다."
+          }
+        }
+      ]
+    },
     "0.0.1-dev.4": {
       "intro": {
         "en": "This release improves YouTube Music account recovery, localized lyric matching, documentation and Folium module compatibility.",
@@ -169,7 +203,7 @@
           "summary": "Restore the automatic lyric source preference",
           "detail": {
             "en": "A settings backup retains the automatic lyric source mode, so restoring it carries over your chosen policy.",
-            "zh-TW": "設定備份會記住你選的自動歌詞來源模式，還原後不必再選一次。",
+            "zh-TW": "設定備份會記住您選擇的自動歌詞來源模式，還原後不必再選一次。",
             "ja": "設定のバックアップに歌詞ソースの自動選択モードが保存され、復元後も選び直す必要がありません。",
             "ko": "설정 백업에 자동 가사 소스 모드가 저장되어 복원 후 다시 선택할 필요가 없습니다."
           }

@@ -170,7 +170,7 @@ const fixed = (value: number, digits = 1) => value.toFixed(digits);
 
 /** 結果表 → Markdown（複製進交接記錄 / 報告）。 */
 export const formatPerfTable = (rows: readonly PerfRow[]) => {
-    const header = '| 条目 | 场景 | 档位 | 次数 | fps | p95 | p99 | >33ms | LoAF | 底板重画 | 新挂底板 | 磁贴渲染 | stage 提交 | 动画磁贴峰值 | 首块 ms | 首屏长任务 ms | JS 堆 MB | visualizer |';
+    const header = '| 條目 | 場景 | 檔位 | 次數 | fps | p95 | p99 | >33ms | LoAF | 底板重畫 | 新挂底板 | 磁貼渲染 | stage 提交 | 動畫磁貼峰值 | 首塊 ms | 首屏長任務 ms | JS 堆 MB | visualizer |';
     const divider = `|${' --- |'.repeat(18)}`;
     const lines = rows.map(row => `| ${row.items} | ${row.scenario} | ${row.look} | ${row.runs} | ${fixed(row.fps)} | ${fixed(row.p95)} | ${fixed(row.p99)} | ${fixed(row.over33, 0)} | ${fixed(row.loaf, 0)} | ${fixed(row.plateRedraws, 0)} | ${fixed(row.platesAdded, 0)} | ${fixed(row.tileRenders, 0)} | ${fixed(row.stageCommits, 0)} | ${fixed(row.peakAnimated, 0)} | ${fixed(row.firstTileMs, 0)} | ${fixed(row.mountLongTaskMs, 0)} | ${row.heapMB === null ? '—' : fixed(row.heapMB, 0)} | ${row.visualizer} |`);
     return [header, divider, ...lines].join('\n');

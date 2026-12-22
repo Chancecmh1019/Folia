@@ -135,6 +135,14 @@ function createYtmWebSessionRepository({
     },
     // Whether the account has Premium was learnt anew (`user.premium`). The stored sign-in stays
     // the object it was: a request under way tells by it whether the sign-in changed meanwhile.
+    mixKey(stored) {
+      if (!stored || this.get() !== stored) return null;
+      if (!/^[a-f0-9]{64}$/.test(current.mixKey ?? '')) {
+        current.mixKey = require('node:crypto').randomBytes(32).toString('hex');
+        persist();
+      }
+      return Buffer.from(current.mixKey, 'hex');
+    },
     setPremium(premium) {
       if (!this.get() || current.user.premium === premium) return;
       current.user.premium = premium;
@@ -164,7 +172,7 @@ function createYtmWebSessionRepository({
 // tried again (`sweepIfLeft`), and a quit waits for one under way (`quit`).
 function createYtmWebSignIn({
   // `exists` asks about the path itself: a link that points nowhere is there, and is removed.
-  browser, profileDir, accountOf, keep, browserName = desktopChromeName, exists = dir => Boolean(fs.lstatSync(dir, { throwIfNoEntry: false })),
+  browser, profileDir, accountOf, keep, onSignIn, browserName = desktopChromeName, exists = dir => Boolean(fs.lstatSync(dir, { throwIfNoEntry: false })),
   now = Date.now, log = (...args) => console.log(...args), warn = (...args) => console.warn(...args),
   // Told of each piece of work a quit is to wait for, as it begins (the promise `leaving` holds).
   onLeaving = () => {},
@@ -275,6 +283,7 @@ function createYtmWebSignIn({
       if (login.state !== 'waiting') return;
       step = SIGN_IN_REASONS.SESSION_SAVE_FAILED;
       keep({ ...signIn, user });
+      onSignIn?.(browserPath, cookies);
       login.user = user;
       conclude(login, 'confirmed', 'signed in');
     } catch (error) {

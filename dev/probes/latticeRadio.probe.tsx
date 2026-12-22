@@ -73,8 +73,8 @@ const THEMES: Theme[] = [
 ];
 
 const lyricLines: Line[] = [
-    { startTime: 0, endTime: 60, fullText: '电台在夜里慢慢转 The radio turns slowly at night', words: [
-        { text: '电台在夜里慢慢转', startTime: 0, endTime: 30 },
+    { startTime: 0, endTime: 60, fullText: '電臺在夜裡慢慢轉 The radio turns slowly at night', words: [
+        { text: '電臺在夜裡慢慢轉', startTime: 0, endTime: 30 },
         { text: ' The radio turns slowly at night', startTime: 30, endTime: 60 },
     ] },
 ];

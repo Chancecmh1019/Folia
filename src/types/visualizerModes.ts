@@ -70,9 +70,9 @@ export const assertBuiltinModeList = (
     const stale = declared.filter(mode => !discovered.includes(mode));
     if (missing.length === 0 && stale.length === 0) return;
     throw new Error(
-        `[${label}] src/types/visualizerModes.ts 的清单与 entry 目录不一致：`
+        `[${label}] src/types/visualizerModes.ts 的清單與 entry 目錄不一致：`
         + `${missing.length > 0 ? ` 缺少 ${missing.join(', ')}；` : ''}`
         + `${stale.length > 0 ? ` 多出 ${stale.join(', ')}；` : ''}`
-        + ' 改完模式目录请同步这份清单。',
+        + ' 改完模式目錄請同步這份清單。',
     );
 };

@@ -52,9 +52,9 @@ const LYRIC = [
     '[00:12.00]We count the windows, one by one',
 ].join('\n');
 const LYRIC_TRANSLATION = [
-    '[00:00.00]路灯在天黑之前低声作响',
-    '[00:06.00]蓝色的时刻落在公园里',
-    '[00:12.00]我们一扇一扇地数着窗',
+    '[00:00.00]路燈在天黑之前低聲作響',
+    '[00:06.00]藍色的時刻落在公園裡',
+    '[00:12.00]我們一扇一扇地數著窗',
 ].join('\n');
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
@@ -182,8 +182,8 @@ const LyricMatchWindowProbe: React.FC<ProbeProps> = (props) => {
 
 const probe: ProbeDefinition = {
     id: 'lyricMatchWindow',
-    title: '手动匹配歌词的窗口',
-    description: '本地、在线、Navidrome 三种歌曲的匹配窗口；搜索和歌词都由假的 fetch 回答。?kind=local|online|navidrome&theme=dark|light&scenario=ok|loading|empty|searchError',
+    title: '手動匹配歌詞的視窗',
+    description: '本地、線上、Navidrome 三种歌曲的匹配窗口；搜尋和歌詞都由假的 fetch 回答。?kind=local|online|navidrome&theme=dark|light&scenario=ok|loading|empty|searchError',
     Component: LyricMatchWindowProbe,
 };
 

@@ -39,11 +39,11 @@ const FIRST_WORDS = ['Alba', 'Brine', 'Cinder', 'Dapple', 'Ember', 'Fathom', 'Go
 /** [album, artist, year, the three colours of its covers, its four songs] */
 const ALBUMS = [
     ['Measured Nights', 'Folia Perf Rig', 2021, [[24, 60, 140], [230, 120, 60], [250, 220, 120]], ['Paper Lanterns', '清晨的站台', 'Second Window', '雨后的街']],
-    ['Glass Harbour', 'Tin Lighthouse', 2019, [[30, 110, 90], [150, 60, 150], [240, 240, 250]], ['Low Tide Signal', '玻璃港', 'Rope and Salt', '灯塔以北']],
-    ['Slow Machines', 'Aki Voss', 2023, [[120, 30, 50], [240, 190, 80], [255, 240, 220]], ['Idle Gear', '慢机器', 'Counterweight', '发条鸟']],
-    ['纸飞机', '南岸电台', 2020, [[40, 40, 110], [90, 200, 220], [250, 250, 200]], ['纸飞机', 'Fold Along The Line', '顺风', 'Landing On Tuesday']],
-    ['Orchard Static', 'Mira Halloway', 2018, [[60, 100, 30], [220, 210, 90], [250, 120, 90]], ['Windfall', '果园里的杂音', 'Ladder Song', '九月的收音机']],
-    ['Night Bus Home', 'The Quiet Fares', 2024, [[15, 20, 45], [200, 80, 120], [255, 210, 150]], ['Last Stop First', '夜班车', 'Window Seat', '终点站']],
+    ['Glass Harbour', 'Tin Lighthouse', 2019, [[30, 110, 90], [150, 60, 150], [240, 240, 250]], ['Low Tide Signal', '玻璃港', 'Rope and Salt', '燈塔以北']],
+    ['Slow Machines', 'Aki Voss', 2023, [[120, 30, 50], [240, 190, 80], [255, 240, 220]], ['Idle Gear', '慢機器', 'Counterweight', '發條鳥']],
+    ['紙飛機', '南岸電臺', 2020, [[40, 40, 110], [90, 200, 220], [250, 250, 200]], ['紙飛機', 'Fold Along The Line', '順風', 'Landing On Tuesday']],
+    ['Orchard Static', 'Mira Halloway', 2018, [[60, 100, 30], [220, 210, 90], [250, 120, 90]], ['Windfall', '果園裡的雜音', 'Ladder Song', '九月的收音機']],
+    ['Night Bus Home', 'The Quiet Fares', 2024, [[15, 20, 45], [200, 80, 120], [255, 210, 150]], ['Last Stop First', '夜班車', 'Window Seat', '終點站']],
 ];
 
 const SKETCH_ALBUMS = 30;

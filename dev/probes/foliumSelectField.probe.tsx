@@ -81,8 +81,8 @@ const FoliumSelectFieldProbe: React.FC = () => {
 
 const definition: ProbeDefinition = {
     id: 'foliumSelectField',
-    title: 'Folium 表单 · select 参数用宿主下拉',
-    description: 'compact 下拉与文本框等高；拦 mousedown 的容器里点别处能收起；Escape 只关菜单不惊动外层；长列表用键盘打开滚到当前项。',
+    title: 'Folium 表單 · select 引數用宿主下拉',
+    description: 'compact 下拉與文本框等高；攔 mousedown 的容器裡點別處能收起；Escape 只關選單不驚動外層；長列表用鍵盤開啟滾到當前項。',
     Component: FoliumSelectFieldProbe,
 };
 

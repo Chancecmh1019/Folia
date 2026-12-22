@@ -1,3 +1,4 @@
+import { BACKUP_ONLY_KEYS } from '../dedicatus/contracts/rendererKeysInUse';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -108,6 +109,7 @@ const SETTINGS_STORE = 'useVisualizerSettingsStore';
 describe('store contract', () => {
     it('keeps every localStorage key the stores read or write', () => {
         const keys = storeAndTuningKeys();
+        for (const key of BACKUP_ONLY_KEYS) keys.add(key);
         for (const { storage } of getStoredVisualizerTunings()) {
             keys.add(storage.key);
             storage.olderKeys?.forEach(key => keys.add(key));

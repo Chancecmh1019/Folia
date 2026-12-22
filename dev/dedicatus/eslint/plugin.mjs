@@ -39,9 +39,9 @@ const leadingText = node => {
 const noIconLibraries = {
     meta: {
         type: 'problem',
-        docs: { description: '图标只用 lucide-react（D412）' },
+        docs: { description: '圖示只用 lucide-react（D412）' },
         schema: [],
-        messages: { forbidden: 'D412：图标只用 lucide-react，不要从 {{source}} 引入。' },
+        messages: { forbidden: 'D412：圖示只用 lucide-react，不要從 {{source}} 引入。' },
     },
     create(context) {
         const check = (node, source) => {
@@ -62,9 +62,9 @@ const noIconLibraries = {
 const logModulePrefix = {
     meta: {
         type: 'suggestion',
-        docs: { description: '日志行首写 [模块名]（D413）' },
+        docs: { description: '日誌行首寫 [模組名]（D413）' },
         schema: [],
-        messages: { missing: 'D413：日志行首写 [模块名]，例如 console.{{method}}(\'[Playback] ...\')。' },
+        messages: { missing: 'D413：日誌行首寫 [模組名]，例如 console.{{method}}(\'[Playback] ...\')。' },
     },
     create(context) {
         return {
@@ -84,9 +84,9 @@ const logModulePrefix = {
 const logErrorObject = {
     meta: {
         type: 'suggestion',
-        docs: { description: '把错误本身交给 console，不要只交 .message（D414）' },
+        docs: { description: '把錯誤本身交給 console，不要只交 .message（D414）' },
         schema: [],
-        messages: { messageOnly: 'D414：把错误 {{name}} 整个交给 console，只交 {{name}}.message 会丢掉调用栈。' },
+        messages: { messageOnly: 'D414：把錯誤 {{name}} 整個交給 console，只交 {{name}}.message 會丟掉呼叫棧。' },
     },
     create(context) {
         const caught = [];
@@ -160,7 +160,7 @@ const objectLiteralKeys = (node, isSameObject = () => false) => {
 const credentialWriteSites = {
     meta: {
         type: 'problem',
-        docs: { description: '账号凭据只在登记过的入口写（D604）' },
+        docs: { description: '賬號憑據只在登記過的入口寫（D604）' },
         schema: [{
             type: 'object',
             properties: {
@@ -177,7 +177,7 @@ const credentialWriteSites = {
             additionalProperties: false,
         }],
         messages: {
-            unregistered: 'D604：账号凭据（{{key}}）只能在登记过的入口写，{{fn}} 不能写它。确实要在这里写的话，在 dev/dedicatus/credentialWriters.mjs 登记并说明为什么只会写入确认的登录。',
+            unregistered: 'D604：賬號憑據（{{key}}）只能在登記過的入口寫，{{fn}} 不能寫它。確實要在這裡寫的話，在 dev/dedicatus/credentialWriters.mjs 登記並說明為什麼只會寫入確認的登入。',
         },
     },
     create(context) {
@@ -196,7 +196,7 @@ const credentialWriteSites = {
             const keysHere = (allowed[fn] ?? []).map(item => item.toLowerCase());
             // `*` 只放行執行時才知道的鍵（`obj[key] = …`）：登記了 `*` 的函式照樣不能直接寫 token、userid。
             if (keysHere.includes(key.toLowerCase())) return;
-            context.report({ node, messageId: 'unregistered', data: { key: key === '*' ? '运行时才知道的键' : key, fn } });
+            context.report({ node, messageId: 'unregistered', data: { key: key === '*' ? '執行時才知道的鍵' : key, fn } });
         };
 
         const calleeName = callee => (callee.type === 'Identifier' ? callee.name
@@ -285,7 +285,7 @@ const matchesAny = (file, globs) => globs.some(glob => globToRegExp(glob).test(f
 const restrictedApis = {
     meta: {
         type: 'problem',
-        docs: { description: '某些 API 只能在登记过的地方用（dev/dedicatus/restrictedApis.mjs）' },
+        docs: { description: '某些 API 只能在登記過的地方用（dev/dedicatus/restrictedApis.mjs）' },
         schema: [{ type: 'object', properties: { entries: { type: 'array' } }, additionalProperties: false }],
         messages: { restricted: '{{code}}：{{message}}' },
     },
@@ -367,9 +367,9 @@ const insideDevGuard = (sourceCode, node) => {
 const registeredSites = {
     meta: {
         type: 'problem',
-        docs: { description: '某种写法只能出现在登记过的地方（dev/dedicatus/registeredSites.mjs）' },
+        docs: { description: '某種寫法只能出現在登記過的地方（dev/dedicatus/registeredSites.mjs）' },
         schema: [{ type: 'object', properties: { entries: { type: 'array' } }, additionalProperties: false }],
-        messages: { unregistered: '{{code}}：{{message}}（{{fn}} 没有登记）' },
+        messages: { unregistered: '{{code}}：{{message}}（{{fn}} 沒有登記）' },
     },
     create(context) {
         const file = repoPath(context);
@@ -464,13 +464,13 @@ const isInlineFunction = node => node?.type === 'ArrowFunctionExpression' || nod
 const preloadWindowIsolation = {
     meta: {
         type: 'problem',
-        docs: { description: '带 preload 的窗口建好后要隔离（D605）' },
+        docs: { description: '帶 preload 的視窗建好後要隔離（D605）' },
         schema: [{ type: 'object', properties: { isolate: { type: 'string' } }, additionalProperties: false }],
         messages: {
-            notIsolated: 'D605：带 preload 的窗口建好后要调 {{isolate}}({{name}})：否则它开出来的窗口会继承 preload，any 级别的 IPC 通道就不只有第一方窗口调得到了。',
-            unnamed: 'D605：带 preload 的窗口要先赋给一个变量，再调 {{isolate}}(变量)：别的写法看不出这个窗口有没有隔离。',
-            opaque: 'D605：new BrowserWindow 的选项和 webPreferences 要内联写成对象字面量：否则看不出窗口带不带 preload。',
-            weakened: 'D605：{{isolate}} 要拒掉 window.open（setWindowOpenHandler）并拦住导航（will-navigate）：{{missing}}。',
+            notIsolated: 'D605：帶 preload 的視窗建好後要調 {{isolate}}({{name}})：否則它開出來的視窗會繼承 preload，any 級別的 IPC 通道就不只有第一方視窗調得到了。',
+            unnamed: 'D605：帶 preload 的視窗要先賦給一個變數，再調 {{isolate}}(變數)：別的寫法看不出這個視窗有沒有隔離。',
+            opaque: 'D605：new BrowserWindow 的選項和 webPreferences 要內聯寫成物件字面量：否則看不出視窗帶不帶 preload。',
+            weakened: 'D605：{{isolate}} 要拒掉 window.open（setWindowOpenHandler）並攔住導航（will-navigate）：{{missing}}。',
         },
     },
     create(context) {
@@ -484,19 +484,19 @@ const preloadWindowIsolation = {
         };
         const openHandlerProblem = call => {
             const handler = call.arguments[0];
-            if (!isInlineFunction(handler)) return 'setWindowOpenHandler 的回调要内联写';
+            if (!isInlineFunction(handler)) return 'setWindowOpenHandler 的回撥要內聯寫';
             const returned = handler.body.type === 'BlockStatement'
                 ? ownNodes(sourceCode, handler, child => child.type === 'ReturnStatement').map(statement => statement.argument)
                 : [handler.body];
-            return returned.length > 0 && returned.every(deniesWindow) ? null : "setWindowOpenHandler 的回调每个 return 都要是 { action: 'deny' }";
+            return returned.length > 0 && returned.every(deniesWindow) ? null : "setWindowOpenHandler 的回撥每個 return 都要是 { action: 'deny' }";
         };
         const navigateProblem = call => {
             const handler = call.arguments[1];
             const event = handler?.params?.[0];
-            if (!isInlineFunction(handler) || event?.type !== 'Identifier') return 'will-navigate 的处理函数要内联写、第一个参数是事件';
+            if (!isInlineFunction(handler) || event?.type !== 'Identifier') return 'will-navigate 的處理函式要內聯寫、第一個引數是事件';
             const prevents = ownNodes(sourceCode, handler, child => isCallOf(child, 'preventDefault')
                 && child.callee.object.type === 'Identifier' && child.callee.object.name === event.name);
-            return prevents.length > 0 ? null : `will-navigate 的处理函数要调 ${event.name}.preventDefault()`;
+            return prevents.length > 0 ? null : `will-navigate 的處理函式要調 ${event.name}.preventDefault()`;
         };
         const checkIsolateBody = (node, name) => {
             if (name !== isolate) return;
@@ -567,9 +567,9 @@ const findVariable = (sourceCode, node, name) => {
 const windowRebuildHandoff = {
     meta: {
         type: 'problem',
-        docs: { description: '重建主窗口要带播放交接快照（D610）' },
+        docs: { description: '重建主視窗要帶播放交接快照（D610）' },
         schema: [{ type: 'object', additionalProperties: true }],
-        messages: { missing: 'D610：重建主窗口要带上 await {{factory}}() 得到的交接快照，否则外部播放器和队列会没人接手（#1128）。{{fn}}：{{why}}' },
+        messages: { missing: 'D610：重建主視窗要帶上 await {{factory}}() 得到的交接快照，否則外部播放器和佇列會沒人接手（#1128）。{{fn}}：{{why}}' },
     },
     create(context) {
         const options = context.options[0] ?? {};
@@ -581,11 +581,11 @@ const windowRebuildHandoff = {
                 const fn = enclosingFunctionName(context.sourceCode, node);
                 const handoff = node.arguments[1];
                 if (!handoff || (handoff.type === 'Literal' && handoff.value === null)) {
-                    if (!Object.hasOwn(options.withoutHandoff ?? {}, fn)) report(node, fn, '没有带快照，也没有登记成“窗口里还没在放歌”');
+                    if (!Object.hasOwn(options.withoutHandoff ?? {}, fn)) report(node, fn, '沒有帶快照，也沒有登記成“窗口裡還沒在放歌”');
                     return;
                 }
                 if (handoff.type !== 'Identifier') {
-                    report(node, fn, '快照要先存进一个变量');
+                    report(node, fn, '快照要先存進一個變數');
                     return;
                 }
                 const definition = findVariable(context.sourceCode, node, handoff.name)?.defs[0];
@@ -593,7 +593,7 @@ const windowRebuildHandoff = {
                 if (init?.type === 'AwaitExpression' && init.argument.type === 'CallExpression'
                     && init.argument.callee.type === 'Identifier' && init.argument.callee.name === options.handoffFactory) return;
                 if (definition?.type === 'Parameter' && Object.hasOwn(options.passthrough ?? {}, fn)) return;
-                report(node, fn, `${handoff.name} 不是 await ${options.handoffFactory}() 的结果`);
+                report(node, fn, `${handoff.name} 不是 await ${options.handoffFactory}() 的結果`);
             },
         };
     },
@@ -615,9 +615,9 @@ const RAW_TEXT_FUNCTIONS = new Set(['errorMessage', 'String']);
 const errorTextInUi = {
     meta: {
         type: 'suggestion',
-        docs: { description: '界面不直接显示错误原文（D444）' },
+        docs: { description: '介面不直接顯示錯誤原文（D444）' },
         schema: [{ type: 'object', properties: { notifiers: { type: 'array', items: { type: 'string' } } }, additionalProperties: false }],
-        messages: { raw: 'D444：界面不直接显示错误 {{name}} 的原文：按错误种类显示翻译后的提示（t(…)），原文交给 console.warn(\'[模块] …\', {{name}}) 写日志。' },
+        messages: { raw: 'D444：介面不直接顯示錯誤 {{name}} 的原文：按錯誤種類顯示翻譯後的提示（t(…)），原文交給 console.warn(\'[模組] …\', {{name}}) 寫日誌。' },
     },
     create(context) {
         const notifiers = new Set(context.options[0]?.notifiers ?? []);
@@ -715,9 +715,9 @@ const calledName = node => (node.callee.type === 'Identifier' ? node.callee.name
 const staleAfterAwait = {
     meta: {
         type: 'problem',
-        docs: { description: '播放路径等待之后要先复核令牌再写状态（D311）' },
+        docs: { description: '播放路徑等待之後要先複核令牌再寫狀態（D311）' },
         schema: [{ type: 'object', additionalProperties: true }],
-        messages: { stale: 'D311：等待之后直接 {{writer}}()：先问一次本次起播的令牌（{{tokens}}），不新鲜就不写，否则晚到的结果会盖掉新的播放（#619、#796、#1016）。' },
+        messages: { stale: 'D311：等待之后直接 {{writer}}()：先問一次本次起播的令牌（{{tokens}}），不新鮮就不寫，否則晚到的結果會蓋掉新的播放（#619、#796、#1016）。' },
     },
     create(context) {
         const options = context.options[0] ?? {};
@@ -1007,9 +1007,9 @@ const comparingUpdater = argument => {
 const hotCallbackState = {
     meta: {
         type: 'problem',
-        docs: { description: '高频回调里不无条件写状态（D440）' },
+        docs: { description: '高頻回撥裡不無條件寫狀態（D440）' },
         schema: [],
-        messages: { unguarded: 'D440：高频回调里无条件调用 {{setter}}()：每帧都会让组件重渲染。只在值真的变了时写（加判断），或改用 ref / MotionValue。' },
+        messages: { unguarded: 'D440：高頻回撥裡無條件呼叫 {{setter}}()：每幀都會讓元件重渲染。只在值真的變了時寫（加判斷），或改用 ref / MotionValue。' },
     },
     create(context) {
         const sourceCode = context.sourceCode;
@@ -1099,9 +1099,9 @@ const isRegistration = node => {
 const effectCleanup = {
     meta: {
         type: 'problem',
-        docs: { description: 'effect 里注册的东西要在 cleanup 里释放（D441）' },
+        docs: { description: 'effect 裡註冊的東西要在 cleanup 裡釋放（D441）' },
         schema: [],
-        messages: { missing: 'D441：effect 里注册了 {{what}}，却没有返回 cleanup：组件卸载后它还在跑。返回一个函数，在里面释放它。' },
+        messages: { missing: 'D441：effect 裡註冊了 {{what}}，卻沒有返回 cleanup：元件解除安裝後它還在跑。返回一個函式，在裡面釋放它。' },
     },
     create(context) {
         const visitorKeys = context.sourceCode.visitorKeys;
@@ -1156,7 +1156,7 @@ const uiLiteralText = {
         type: 'suggestion',
         docs: { description: '界面文字走 i18n（D443）' },
         schema: [{ type: 'object', properties: { allow: { type: 'array', items: { type: 'string' } } }, additionalProperties: false }],
-        messages: { literal: 'D443：界面文字“{{text}}”写死在代码里：最好走 t()，src/i18n/locales 下每个语言文件一起加。' },
+        messages: { literal: 'D443：界面文字“{{text}}”寫死在程式碼裡：最好走 t()，src/i18n/locales 下每個語言檔案一起加。' },
     },
     create(context) {
         const allowed = [...(context.options[0]?.allow ?? [])].sort((a, b) => b.length - a.length);

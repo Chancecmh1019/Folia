@@ -9,7 +9,7 @@ import { codeInfo } from './codes.mjs';
 export const BASELINE_FILE = 'dev/dedicatus/baseline.json';
 export const ESLINT_SUPPRESSIONS_FILE = 'eslint-suppressions.json';
 
-const NOTE = '已知的旧违规，只减不增：修好一条就跑 `npm run dedicatus -- --prune` 删掉；不要手动往里加（CI 会报 D001）。';
+const NOTE = '已知的舊違規，只減不增：修好一條就跑 `npm run dedicatus -- --prune` 刪掉；不要手動往裡加（CI 會報 D001）。';
 
 /**
  * 解析基線檔案的內容；格式不對拋錯（由呼叫方報 D004）。
@@ -19,7 +19,7 @@ const NOTE = '已知的旧违规，只减不增：修好一条就跑 `npm run de
 export function parseBaseline(text) {
     const data = JSON.parse(text);
     if (!data || !Array.isArray(data.entries) || data.entries.some(entry => typeof entry !== 'string')) {
-        throw new Error(`${BASELINE_FILE} 格式不对：需要 { "entries": string[] }`);
+        throw new Error(`${BASELINE_FILE} 格式不對：需要 { "entries": string[] }`);
     }
     return data.entries;
 }

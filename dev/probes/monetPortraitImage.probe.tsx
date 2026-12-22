@@ -39,8 +39,8 @@ const MonetPortraitImageProbe: React.FC = () => {
 
 const definition: ProbeDefinition = {
     id: 'monetPortraitImage',
-    title: 'Monet · 异步封面切换',
-    description: '模拟切歌后缓存封面晚于歌曲信息到达：新封面解码完成前旧封面必须一直留在画面上，指向失效 blob 时同样不能把画面清空。',
+    title: 'Monet · 非同步封面切換',
+    description: '模擬切歌后快取封面晚於歌曲資訊到達：新封面解碼完成前舊封面必須一直留在畫面上，指向失效 blob 時同樣不能把畫面清空。',
     Component: MonetPortraitImageProbe,
 };
 

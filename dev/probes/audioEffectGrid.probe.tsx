@@ -65,8 +65,8 @@ const AudioEffectGridProbe: React.FC = () => {
 
 const probe: ProbeDefinition = {
     id: 'audioEffectGrid',
-    title: '效果链滑块 / 噪声标注',
-    description: '看两个会自己发声的滑块（黑胶噪声、比特降质）有没有带上「噪声」标注，中性与激活两态、两种主题。',
+    title: '效果鏈滑塊 / 噪聲標註',
+    description: '看兩個會自己發聲的滑塊（黑膠噪聲、位元降質）有沒有帶上「噪聲」標註，中性與啟用兩態、兩種主題。',
     Component: AudioEffectGridProbe,
 };
 

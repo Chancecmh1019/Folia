@@ -68,7 +68,7 @@ const AccountBehaviorProbe: React.FC = () => {
 
 export default {
     id: 'accountBehavior',
-    title: '在线账户行为回归（真实 Home / 共用登录窗口 / 切换器）',
-    description: '假扫码 provider（可编排状态、TTL、多登录方式、刷新失败）+ 网易后端故障 + 真实的账户 controller 与宿主；Library v2 账户重构的回归闸门。',
+    title: '線上賬戶行為迴歸（真實 Home / 共用登入視窗 / 切換器）',
+    description: '假掃碼 provider（可編排狀態、TTL、多登入方式、重新整理失敗）+ 網易後端故障 + 真實的賬戶 controller 與宿主；Library v2 賬戶重構的迴歸閘門。',
     Component: AccountBehaviorProbe,
 } satisfies ProbeDefinition;

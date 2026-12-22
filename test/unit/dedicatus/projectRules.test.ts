@@ -403,33 +403,33 @@ describeWithLintRuntime('dedicatus project rules (ESLint)', async () => {
             "function isolateFirstPartyWindow(win) { win.webContents.setWindowOpenHandler(({ url }) => { void openExternalUrl(url); return { action: 'deny' }; }); win.webContents.on('will-navigate', (event, url) => { if (isSameAppPage(win.webContents.getURL(), url)) return; event.preventDefault(); void openExternalUrl(url); }); }",
         ],
         invalid: [
-            d605('function createRemote() { return new BrowserWindow({ webPreferences: { preload } }); }', '带 preload 的窗口要先赋给一个变量'),
+            d605('function createRemote() { return new BrowserWindow({ webPreferences: { preload } }); }', '帶 preload 的視窗要先賦給一個變數'),
             // 別的函數里調的隔離不算數
-            { ...d605('function createMain() { const win = new BrowserWindow({ webPreferences: { preload } }); isolateFirstPartyWindow(win); }\nfunction createRemote() { const win = new BrowserWindow({ webPreferences: { preload } }); return win; }', '带 preload 的窗口建好后要调'), errors: [{ message: /^D605：带 preload 的窗口建好后要调/, line: 2 }] },
-            d605("const win = new BrowserWindow({ webPreferences: { 'preload': preloadPath } });", '带 preload 的窗口建好后要调'),
+            { ...d605('function createMain() { const win = new BrowserWindow({ webPreferences: { preload } }); isolateFirstPartyWindow(win); }\nfunction createRemote() { const win = new BrowserWindow({ webPreferences: { preload } }); return win; }', '帶 preload 的視窗建好後要調'), errors: [{ message: /^D605：帶 preload 的視窗建好後要調/, line: 2 }] },
+            d605("const win = new BrowserWindow({ webPreferences: { 'preload': preloadPath } });", '帶 preload 的視窗建好後要調'),
             // 一個函數里建兩個視窗、只隔離一個
-            d605('function createBoth() { const main = new BrowserWindow({ webPreferences: { preload } }); const remote = new BrowserWindow({ webPreferences: { preload } }); isolateFirstPartyWindow(main); }', '带 preload 的窗口建好后要调 isolateFirstPartyWindow\\(remote\\)'),
+            d605('function createBoth() { const main = new BrowserWindow({ webPreferences: { preload } }); const remote = new BrowserWindow({ webPreferences: { preload } }); isolateFirstPartyWindow(main); }', '帶 preload 的視窗建好後要調 isolateFirstPartyWindow\\(remote\\)'),
             // 視窗沒有直接賦給變數：經工廠函式、掛在物件上
-            d605('function createWindow() { const build = () => new BrowserWindow({ webPreferences: { preload } }); const win = build(); isolateFirstPartyWindow(win); }', '带 preload 的窗口要先赋给一个变量'),
-            d605('function createWindow() { state.win = new BrowserWindow({ webPreferences: { preload } }); isolateFirstPartyWindow(state.win); }', '带 preload 的窗口要先赋给一个变量'),
+            d605('function createWindow() { const build = () => new BrowserWindow({ webPreferences: { preload } }); const win = build(); isolateFirstPartyWindow(win); }', '帶 preload 的視窗要先賦給一個變數'),
+            d605('function createWindow() { state.win = new BrowserWindow({ webPreferences: { preload } }); isolateFirstPartyWindow(state.win); }', '帶 preload 的視窗要先賦給一個變數'),
             // new electron.BrowserWindow
-            d605('function createRemote() { const win = new electron.BrowserWindow({ webPreferences: { preload } }); }', '带 preload 的窗口建好后要调'),
+            d605('function createRemote() { const win = new electron.BrowserWindow({ webPreferences: { preload } }); }', '帶 preload 的視窗建好後要調'),
             // 選項、webPreferences 不是內聯的物件字面量，或者展開了看不出內容的東西
-            d605('function createWindow() { const win = new BrowserWindow({ webPreferences }); }', 'new BrowserWindow 的选项和 webPreferences 要内联写'),
-            d605('function createWindow() { const win = new BrowserWindow({ webPreferences: preferences }); isolateFirstPartyWindow(win); }', 'new BrowserWindow 的选项和 webPreferences 要内联写'),
-            d605('function createWindow() { const win = new BrowserWindow(options); }', 'new BrowserWindow 的选项和 webPreferences 要内联写'),
-            d605('function createWindow() { const win = new BrowserWindow({ webPreferences: { sandbox: true }, ...options }); }', 'new BrowserWindow 的选项和 webPreferences 要内联写'),
-            d605('function createWindow() { const win = new BrowserWindow({ webPreferences: { sandbox: true, ...extra } }); }', 'new BrowserWindow 的选项和 webPreferences 要内联写'),
+            d605('function createWindow() { const win = new BrowserWindow({ webPreferences }); }', 'new BrowserWindow 的選項和 webPreferences 要內聯寫'),
+            d605('function createWindow() { const win = new BrowserWindow({ webPreferences: preferences }); isolateFirstPartyWindow(win); }', 'new BrowserWindow 的選項和 webPreferences 要內聯寫'),
+            d605('function createWindow() { const win = new BrowserWindow(options); }', 'new BrowserWindow 的選項和 webPreferences 要內聯寫'),
+            d605('function createWindow() { const win = new BrowserWindow({ webPreferences: { sandbox: true }, ...options }); }', 'new BrowserWindow 的選項和 webPreferences 要內聯寫'),
+            d605('function createWindow() { const win = new BrowserWindow({ webPreferences: { sandbox: true, ...extra } }); }', 'new BrowserWindow 的選項和 webPreferences 要內聯寫'),
             // 隔離函式被削弱
             d605("function isolateFirstPartyWindow(win) { win.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); }", ".*缺了 \\.on\\('will-navigate'"),
             d605("function isolateFirstPartyWindow(win) { win.webContents.on('will-navigate', (event) => event.preventDefault()); }", '.*缺了 setWindowOpenHandler'),
-            d605("function isolateFirstPartyWindow(win) { win.webContents.setWindowOpenHandler(() => ({ action: 'allow' })); win.webContents.on('will-navigate', () => {}); }", '.*每个 return 都要是.*处理函数要内联写'),
-            d605("function isolateFirstPartyWindow(win) { win.webContents.setWindowOpenHandler(({ url }) => { if (isSameAppPage(url)) return { action: 'allow' }; return { action: 'deny' }; }); win.webContents.on('will-navigate', (event) => event.preventDefault()); }", '.*每个 return 都要是'),
-            d605("function isolateFirstPartyWindow(win) { win.webContents.setWindowOpenHandler(() => { openExternalUrl(); }); win.webContents.on('will-navigate', (event) => event.preventDefault()); }", '.*每个 return 都要是'),
-            d605("function isolateFirstPartyWindow(win) { win.webContents.setWindowOpenHandler(denyAll); win.webContents.on('will-navigate', (event) => event.preventDefault()); }", '.*回调要内联写'),
-            d605("function isolateFirstPartyWindow(win) { win.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); win.webContents.on('will-navigate', (event, url) => { log(url); }); }", '.*要调 event\\.preventDefault\\(\\)'),
+            d605("function isolateFirstPartyWindow(win) { win.webContents.setWindowOpenHandler(() => ({ action: 'allow' })); win.webContents.on('will-navigate', () => {}); }", '.*每個 return 都要是.*處理函式要內聯寫'),
+            d605("function isolateFirstPartyWindow(win) { win.webContents.setWindowOpenHandler(({ url }) => { if (isSameAppPage(url)) return { action: 'allow' }; return { action: 'deny' }; }); win.webContents.on('will-navigate', (event) => event.preventDefault()); }", '.*每個 return 都要是'),
+            d605("function isolateFirstPartyWindow(win) { win.webContents.setWindowOpenHandler(() => { openExternalUrl(); }); win.webContents.on('will-navigate', (event) => event.preventDefault()); }", '.*每個 return 都要是'),
+            d605("function isolateFirstPartyWindow(win) { win.webContents.setWindowOpenHandler(denyAll); win.webContents.on('will-navigate', (event) => event.preventDefault()); }", '.*回撥要內聯寫'),
+            d605("function isolateFirstPartyWindow(win) { win.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); win.webContents.on('will-navigate', (event, url) => { log(url); }); }", '.*要調 event\\.preventDefault\\(\\)'),
             // preventDefault 寫在裡層函數里、或者不是對事件調的，不算
-            d605("const isolateFirstPartyWindow = (win) => { win.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); win.webContents.on('will-navigate', (event) => { later(() => event.preventDefault()); other.preventDefault(); }); };", '.*要调 event\\.preventDefault\\(\\)'),
+            d605("const isolateFirstPartyWindow = (win) => { win.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); win.webContents.on('will-navigate', (event) => { later(() => event.preventDefault()); other.preventDefault(); }); };", '.*要調 event\\.preventDefault\\(\\)'),
         ],
     });
 

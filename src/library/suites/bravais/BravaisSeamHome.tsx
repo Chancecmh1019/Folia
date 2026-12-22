@@ -196,8 +196,8 @@ export const HomeSeamShortcuts: React.FC<{
     measure?: boolean;
 }> = ({ shortcuts, entries, label, rule, onOpen, measure = false }) => {
     const { t } = useTranslation();
-    // A provider's extra radio goes by its own name (Guess You Like); the other kinds by their fixed short names.
-    const name = (shortcut: BravaisHomeShortcut) => ((shortcut.special === 'fm-station' || shortcut.itemKey.startsWith('card:cloud:ytm-uploads:')) && shortcut.label
+    // Use the localized card title for provider-specific radio and library shortcuts.
+    const name = (shortcut: BravaisHomeShortcut) => ((shortcut.special === 'fm-station' || shortcut.special === 'cloud' || shortcut.special === 'liked') && shortcut.label
         ? shortcut.label
         : t(`libraryBravaisHome.special.${shortcut.special}`));
     return (

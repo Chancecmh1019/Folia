@@ -58,9 +58,9 @@ describe('decideIssue', () => {
     it('asks for missing info on a bug and labels the module', () => {
         const plan = decide({ title: '[BUG] 歌词乱码', body: '**Bug 描述**\n导入的本地歌词显示为乱码', labels: ['bug'] }, { llm: { status: 'ok', value: llmValue({ needsErrorLog: true }) } });
         expect(plan.labelsAdd).toEqual(expect.arrayContaining(['needs-info', 'module: playback']));
-        expect(plan.upsert?.body).toContain('初步归属模块');
-        expect(plan.upsert?.body).toContain('Folia 版本号');
-        expect(plan.upsert?.body).toContain('报错信息');
+        expect(plan.upsert?.body).toContain('初步歸屬模組');
+        expect(plan.upsert?.body).toContain('Folia 版本號');
+        expect(plan.upsert?.body).toContain('報錯資訊');
     });
 
     it('does not ask UI interaction bugs for console errors', () => {
@@ -76,7 +76,7 @@ describe('decideIssue', () => {
         });
         expect(plan.close).toBeNull();
         expect(plan.labelsAdd).toEqual(expect.arrayContaining(['provider-request', 'module: omni']));
-        expect(plan.upsert?.body).toContain('添加新的平台需要对应平台的 API 后端');
+        expect(plan.upsert?.body).toContain('新增音樂平台需要相應的 API 後端');
     });
 
     it('falls back to keyword detection for provider requests without the LLM', () => {
@@ -120,7 +120,7 @@ describe('decideIssue', () => {
         const body = `**Bug 描述**\n${'很长的描述。'.repeat(300)}`;
         const plan = decide({ title: '[BUG] 长', body, labels: ['bug'] }, { llm: { status: 'ok', value: llmValue({ tldr: ['要点一', '要点二'] }) } });
         expect(plan.upsert?.body).toContain('### TL;DR');
-        expect(plan.upsert?.body).toContain('由 AI 自动生成');
+        expect(plan.upsert?.body).toContain('由 AI 自動生成');
         const followup = decide({ title: '[BUG] 长', body, labels: ['bug', 'needs-info'] }, {
             llm: { status: 'skipped' }, trigger: 'author-comment', previous: { kind: 'triage', module: 'playback', tldr: ['要点一'], bodyHash: 'h', missing: ['version'] },
         });
@@ -139,7 +139,7 @@ describe('decideIssue', () => {
             llm: { status: 'skipped' }, trigger: 'edited', previous: { kind: 'triage', module: 'playback', missing: ['version'], askedAt: daysAgo(3) },
         });
         expect(plan.labelsRemove).toContain('needs-info');
-        expect(plan.upsert?.body).toContain('已收到补充信息');
+        expect(plan.upsert?.body).toContain('已收到補充資訊');
     });
 
     it('only adds the module label for maintainer issues', () => {
@@ -176,8 +176,8 @@ describe('decideIssue wishlist', () => {
         const plan = run();
         expect(plan.close).toBeNull();
         expect(plan.labelsAdd).toContain('needs-rewrite');
-        expect(plan.upsert?.body).toContain('请拆分或改写这个 issue');
-        expect(plan.upsert?.body).toContain('7 天内');
+        expect(plan.upsert?.body).toContain('請拆分或改寫這個 issue');
+        expect(plan.upsert?.body).toContain('7 天內');
         expect(plan.upsert?.body).not.toMatch(/AI 写|AI 生成的内容/);
         // 新 issue 的 triage 評論本身會通知作者，不用再另發一條。
         expect(plan.comments).toEqual([]);
@@ -217,7 +217,7 @@ describe('decideIssue wishlist', () => {
         const plan = run({}, { trigger: 'rerun', previous: previousState(null) });
         expect(plan.labelsAdd).toContain('needs-rewrite');
         expect(plan.comments).toHaveLength(1);
-        expect(plan.comments[0]).toContain('请拆分或改写这个 issue');
+        expect(plan.comments[0]).toContain('請拆分或改寫這個 issue');
     });
 });
 
@@ -241,7 +241,7 @@ describe('decidePr', () => {
     it('reminds about the title format without labeling', () => {
         const plan = run({ title: '修复了一些问题' });
         expect(plan.labelsAdd).toEqual([]);
-        expect(plan.upsert?.body).toContain('标题格式');
+        expect(plan.upsert?.body).toContain('標題格式');
     });
 
     it('only removes type labels the bot added itself', () => {

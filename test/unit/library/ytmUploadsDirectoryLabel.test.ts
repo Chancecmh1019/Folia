@@ -29,7 +29,7 @@ const render = (id: string, name: string) => {
 };
 
 describe('TUI source type label', () => {
-    it.each(['上傳內容', 'UPLOADS', 'アップロード', '업로드'])('uses the localized YouTube Music uploads label (%s)', (label) => {
+    it.each(['上傳內容', 'Uploads', 'アップロード', '업로드'])('uses the localized YouTube Music uploads label (%s)', (label) => {
         const html = render('ytm-uploads:test-user', label);
         expect(html).toContain(`opacity-60">${label}</span>`);
         expect(html).not.toContain('雲盤');

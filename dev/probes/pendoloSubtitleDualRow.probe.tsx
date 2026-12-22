@@ -46,7 +46,7 @@ const PendoloSubtitleDualRowProbe: React.FC = () => {
     const treble = useMotionValue(0);
     const audioBands = React.useMemo(() => ({ bass, lowMid, mid, vocal, treble }), [bass, lowMid, mid, vocal, treble]);
     const lines = React.useMemo(
-        () => [0, 1, 2, 3].map(index => buildLine(index, index === 0 ? VARIANTS[variant] : { translation: `译文 ${index}` })),
+        () => [0, 1, 2, 3].map(index => buildLine(index, index === 0 ? VARIANTS[variant] : { translation: `譯文 ${index}` })),
         [variant],
     );
     const entry = getVisualizerRegistryEntry('pendolo');
@@ -84,8 +84,8 @@ const PendoloSubtitleDualRowProbe: React.FC = () => {
 
 const definition: ProbeDefinition = {
     id: 'pendoloSubtitleDualRow',
-    title: '时计副字幕双行（罗马音 + 翻译）',
-    description: '时计焦点行下「罗马音 + 翻译」两行叠放、罗马音在上、第二行更小更淡；缺一种数据只显示一行；单来源模式保持单行。',
+    title: '時計副字幕雙行（羅馬音 + 翻譯）',
+    description: '時計焦點行下「羅馬音 + 翻譯」兩行疊放、羅馬音在上、第二行更小更淡；缺一種資料只顯示一行；單來源模式保持單行。',
     Component: PendoloSubtitleDualRowProbe,
 };
 

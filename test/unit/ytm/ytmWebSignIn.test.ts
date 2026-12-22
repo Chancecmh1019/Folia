@@ -900,6 +900,30 @@ describe('YouTube Music desktop bridge with a web sign-in', () => {
         expect(webOnly.yt.created.map(client => client.kind)).toEqual(['web']);
     });
 
+    it('rejects stale library owners before reading private metadata', async () => {
+        const answer = vi.fn(() => ({ data: gridPage(playlistsTab) }));
+        const { bridge } = setup({ web: true, answer });
+        for (const operation of ['user_playlists', 'user_albums', 'user_upload_albums']) {
+            expect(await bridge.request(operation, { owner: 'another-listener' }))
+                .toMatchObject({ ok: false, error: { code: 'not-public' } });
+        }
+        expect(answer).not.toHaveBeenCalled();
+    });
+
+    it('binds library Mix cards to the current account feed', async () => {
+        const ids = ['RDTMAK5uy_fixture', 'RDReplayFixture', 'RDFeelGoodFixture'];
+        const cards = ids.map(id => playlistRow(id, id, []));
+        const { bridge } = setup({ web: true, answer: () => ({ data: gridPage(cards) }) });
+        const result = await bridge.request('user_playlists');
+        expect(result.data.items).toHaveLength(ids.length);
+        for (const [index, id] of ids.entries()) {
+            const card = result.data.items[index];
+            expect(card).toMatchObject({ id, mix: true, accountMixScope: expect.any(String) });
+            const params = { id, accountMixScope: card.accountMixScope };
+            expect(await bridge.request('verify_account_mix', params)).toMatchObject({ ok: true });
+        }
+    });
+
     it('answers the library tabs with the cards of their own kind: playlists on one, albums on the other', async () => {
         const answer = (_kind: string, _endpoint: string, body: any) => ({ data: body.continuation ? { continuationContents: { gridContinuation: { items: [playlistsTab[3]] } } } : gridPage(playlistsTab, 'grid-2') });
         const { bridge } = setup({ web: true, answer });

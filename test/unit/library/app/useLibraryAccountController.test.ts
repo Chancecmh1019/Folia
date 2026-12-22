@@ -161,8 +161,8 @@ describe('application account controller with Folium mod sources', () => {
             await Promise.resolve();
         });
 
-        // The first platform shown takes over (KuGou, in the built-in order).
-        expect(view!.activeProviderId).toBe('kugou');
+        // The first visible provider takes over until the selected mod returns.
+        expect(view!.activeProviderId).toBe(view!.providers[0].providerId);
         expect(view!.providers.some(provider => provider.providerId === MOD_PROVIDER_ID)).toBe(false);
         expect(storage.get('active_online_provider_id')).toBe(MOD_PROVIDER_ID);
 

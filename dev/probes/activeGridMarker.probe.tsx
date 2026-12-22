@@ -66,8 +66,8 @@ const ActiveGridMarkerProbe: React.FC = () => {
 
 const definition: ProbeDefinition = {
     id: 'activeGridMarker',
-    title: '活动网格标记（移形换影的测量范围）',
-    description: '两层网格同时在 DOM 里时，data-folia-active-grid 只落在正在进入的那一层上。',
+    title: '活動網格標記（移形換影的測量範圍）',
+    description: '兩層網格同時在 DOM 裡時，data-folia-active-grid 只落在正在進入的那一層上。',
     Component: ActiveGridMarkerProbe,
 };
 

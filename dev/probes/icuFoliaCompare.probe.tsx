@@ -114,7 +114,7 @@ const SideBySide: React.FC = () => {
                 <div key={seg} className="relative">
                     <iframe title={seg} src={src(seg)} className="h-full w-full border-0" />
                     <div className="pointer-events-none absolute left-2 top-2 rounded bg-black/70 px-2 py-1 text-xs text-white">
-                        {seg === 'icu' ? '旧：Intl.Segmenter' : '新：icu-folia'}
+                        {seg === 'icu' ? '舊：Intl.Segmenter' : '新：icu-folia'}
                     </div>
                 </div>
             ))}
@@ -124,9 +124,9 @@ const SideBySide: React.FC = () => {
 
 const definition: ProbeDefinition = {
     id: 'icuFoliaCompare',
-    title: '分词对比 · Intl.Segmenter vs icu-folia',
-    description: '同一首中文歌、同一时刻，用旧默认分词或 icu-folia 渲染一个按词排版的 visualizer。'
-        + ' 参数：seg=icu|folia|both（both 左右并排同步播放） song=wanfeng|songbie vis=<mode>（默认 tempera） t=<秒>（定格） speed=<倍速>',
+    title: '分詞對比 · Intl.Segmenter vs icu-folia',
+    description: '同一首中文歌、同一時刻，用舊預設分詞或 icu-folia 渲染一個按詞排版的 visualizer。'
+        + ' 引數：seg=icu|folia|both（both 左右並排同步播放） song=wanfeng|songbie vis=<mode>（預設 tempera） t=<秒>（定格） speed=<倍速>',
     Component: SEG === 'both' ? SideBySide : IcuFoliaCompareProbe,
 };
 

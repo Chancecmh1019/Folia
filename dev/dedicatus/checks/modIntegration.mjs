@@ -21,7 +21,7 @@ export function checkModIntegration(graph, registered = MOD_INTEGRATION_POINTS) 
                 code: 'D307',
                 file: from,
                 to,
-                message: '模组系统的接入点没登记：先写进 src/mods/README.md 的接入点表，再登记在 dev/dedicatus/modIntegrationPoints.mjs',
+                message: '模組系統的接入點沒登記：先寫進 src/mods/README.md 的接入點表，再登記在 dev/dedicatus/modIntegrationPoints.mjs',
                 key: `D307:${from}->${to}`,
             });
         }

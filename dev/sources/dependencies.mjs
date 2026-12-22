@@ -46,10 +46,10 @@ export const readSourcePackage = (sourceDir) => {
     const modes = new Map();
     for (const [name, mode] of Object.entries(declared)) {
         if (!specs.has(name)) {
-            throw new Error(`${file}: folia.dependencies 写了 ${name}，dependencies 里却没有它`);
+            throw new Error(`${file}: folia.dependencies 寫了 ${name}，dependencies 裡卻沒有它`);
         }
         if (!DEPENDENCY_MODES.includes(mode)) {
-            throw new Error(`${file}: ${name} 的做法 "${mode}" 不认识，只能是 ${DEPENDENCY_MODES.join(' / ')}`);
+            throw new Error(`${file}: ${name} 的做法 "${mode}" 不認識，只能是 ${DEPENDENCY_MODES.join(' / ')}`);
         }
         modes.set(name, mode);
     }
@@ -59,7 +59,7 @@ export const readSourcePackage = (sourceDir) => {
     const workers = folia.workers ?? {};
     for (const [name, entry] of Object.entries(workers)) {
         if (!/^[a-z][a-z0-9-]*$/.test(name) || name === 'index' || name === 'client' || name === 'vendor') {
-            throw new Error(`${file}: worker 名 "${name}" 不行（小写字母开头，只用小写字母、数字和连字符，不能是 index、client、vendor）`);
+            throw new Error(`${file}: worker 名 "${name}" 不行（小寫字母開頭，只用小寫字母、數字和連字元，不能是 index、client、vendor）`);
         }
         if (typeof entry !== 'string' || !fs.existsSync(path.join(sourceDir, entry))) {
             throw new Error(`${file}: worker "${name}" 的入口 ${entry} 不存在`);
@@ -67,7 +67,7 @@ export const readSourcePackage = (sourceDir) => {
         // worker 的入口是音源自己的程式碼：在音源目錄裡面（不能指到宿主或別的音源去）。
         const relative = path.relative(sourceDir, path.resolve(sourceDir, entry));
         if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative)) {
-            throw new Error(`${file}: worker "${name}" 的入口 ${entry} 不在音源目录里`);
+            throw new Error(`${file}: worker "${name}" 的入口 ${entry} 不在音源目錄裡`);
         }
     }
     return { pkg, specs, modes, workers };
@@ -93,7 +93,7 @@ export const locatePackage = (name, spec, ownerDir) => {
     if (typeof spec === 'string' && spec.startsWith('file:')) {
         const dir = path.resolve(ownerDir, spec.slice('file:'.length));
         if (!fs.existsSync(path.join(dir, 'package.json'))) {
-            throw new Error(`${name}: ${spec} 指向的目录里没有 package.json`);
+            throw new Error(`${name}: ${spec} 指向的目錄裡沒有 package.json`);
         }
         return fs.realpathSync(dir);
     }
@@ -107,7 +107,7 @@ export const checkPinnedVersion = (name, spec, dir) => {
     if (typeof spec !== 'string' || !/^\d+\.\d+\.\d+([-+].*)?$/.test(spec)) return;
     const installed = readJson(path.join(dir, 'package.json')).version;
     if (installed !== spec) {
-        throw new Error(`${name}: package.json 钉的是 ${spec}，装着的是 ${installed}（npm install 之后再构建）`);
+        throw new Error(`${name}: package.json 釘的是 ${spec}，裝著的是 ${installed}（npm install 之後再建置）`);
     }
 };
 
@@ -132,13 +132,13 @@ export const dependencyClosure = (roots, specs, sourceDir) => {
     const visit = (name, spec, ownerDir, required) => {
         const dir = locatePackage(name, spec, ownerDir);
         if (!dir) {
-            if (required) throw new Error(`${name}: 没有装（从 ${ownerDir} 往上找不到 node_modules/${name}）`);
+            if (required) throw new Error(`${name}: 沒有裝（從 ${ownerDir} 往上找不到 node_modules/${name}）`);
             return;
         }
         const stagePath = stagePathOf(name, dir);
         const known = closure.get(stagePath);
         if (known) {
-            if (known.dir !== dir) throw new Error(`${name}: 归档里的 ${stagePath} 对应两个目录（${known.dir}、${dir}）`);
+            if (known.dir !== dir) throw new Error(`${name}: 歸檔裡的 ${stagePath} 對應兩個目錄（${known.dir}、${dir}）`);
             return;
         }
         const pkg = readJson(path.join(dir, 'package.json'));
@@ -178,7 +178,7 @@ export const closureFiles = (closure) => {
     for (const [stagePath, entry] of [...closure.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
         for (const relative of packageFiles(entry.dir)) {
             if (relative.endsWith('.node')) {
-                throw new Error(`${entry.name}: ${relative} 是原生件，asar 里加载不了；把带原生件的包声明成 native`);
+                throw new Error(`${entry.name}: ${relative} 是原生件，asar 里載入不了；把帶原生件的包宣告成 native`);
             }
             files.push({ archivePath: `${stagePath}/${relative}`, from: path.join(entry.dir, relative) });
         }

@@ -12,8 +12,8 @@ import './lattice-performance/probe.css';
 // dev/probes/latticePerformance.probe.tsx — sequential, repeatable comparisons on the production Lattice wall.
 const STRATEGIES: Strategy[] = ['original', 'current', 'dom'];
 const SCENARIOS: Scenario[] = ['scale', 'reflow', 'pan'];
-const labels = { original: '原版 CSS', current: '目标宽度预测', dom: '旧的 DOM 测量',
-    scale: '局部连续缩放', reflow: '宽度 reflow', pan: '大范围移动' };
+const labels = { original: '原版 CSS', current: '目標寬度預測', dom: '舊的 DOM 測量',
+    scale: '區域性連續縮放', reflow: '寬度 reflow', pan: '大範圍移動' };
 
 function Trial({ job, done, phase }: { job: Job; done: (result?: Result, error?: string) => void; phase: (value: string) => void }) {
     const host = useRef<HTMLDivElement>(null);
@@ -76,7 +76,7 @@ function LatticePerformanceProbe() {
         if (!job) return;
         const hidden = () => {
             if (document.hidden) {
-                setJobs([]); setPhase('idle'); setError('页面进入后台，当前轮已取消；已完成结果保留。');
+                setJobs([]); setPhase('idle'); setError('頁面進入後臺，當前輪已取消；已完成結果保留。');
             }
         };
         document.addEventListener('visibilitychange', hidden);
@@ -96,7 +96,7 @@ function LatticePerformanceProbe() {
             <button disabled={!job} onClick={() => { setJobs([]); setPhase('idle'); }}>停止</button>
             <button disabled={!results.length} onClick={download}>匯出 JSON</button>
             <button disabled={Boolean(job)} onClick={() => setResults([])}>清空結果</button>
-            <output data-testid="perf-status">{job ? `${labels[job.strategy]} / ${labels[job.scenario]} / ${phase} / 剩余 ${jobs.length} 轮` : 'idle'}</output>
+            <output data-testid="perf-status">{job ? `${labels[job.strategy]} / ${labels[job.scenario]} / ${phase} / 剩余 ${jobs.length} 輪` : 'idle'}</output>
             {error && <p role="alert">{error}</p>}
             <p>RAF 間隔不是 GPU 耗時。DOM 讀取僅統計裁切高度校驗；測量總時不含 React 提交。相同裝置、視口下比較，保持頁面前臺。</p>
         </header>

@@ -6,14 +6,14 @@ import { kindName, location, rankSymbols, refineKind, withTruncation } from '../
 export default {
     name: 'find_symbol',
     description:
-        '按名称或模糊名称在整个 TypeScript 项目里查符号，返回 path:line 与种类。'
-        + '定位任何函数、组件、hook、store、类型时先用它，不要用 grep 扫全库。',
+        '按名稱或模糊名稱在整個 TypeScript 專案裡查符號，返回 path:line 與種類。'
+        + '定位任何函式、元件、hook、store、型別時先用它，不要用 grep 掃全庫。',
     inputSchema: {
         type: 'object',
         properties: {
-            query: { type: 'string', description: '符号名或其片段，大小写不敏感' },
+            query: { type: 'string', description: '符號名或其片段，大小寫不敏感' },
             kind: { type: 'string', description: '只保留某一种，如 function / class / interface / const' },
-            limit: { type: 'number', description: '最多返回多少条，默认 30' },
+            limit: { type: 'number', description: '最多返回多少條，預設 30' },
         },
         required: ['query'],
     },
@@ -35,7 +35,7 @@ export default {
             rows.push(symbol);
         }
 
-        if (rows.length === 0) return `没有匹配 "${query}" 的符号。`;
+        if (rows.length === 0) return `沒有匹配 "${query}" 的符號。`;
 
         // workspace/symbol 不帶宣告行文本，kind 又很粗糙（const 箭頭函式報成 var）。
         // 只為要顯示的這幾十行讀一次原始檔，按檔案快取，代價可以忽略。

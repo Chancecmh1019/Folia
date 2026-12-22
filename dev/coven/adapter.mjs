@@ -58,7 +58,7 @@ export function lintItems(suppressions, { rules, prefixes }) {
             const count = files.reduce((sum, file) => sum + suppressions[file][rule].count, 0);
             items.push({
                 key: lintKey(rule, prefix), kind: 'lint', code: ESLINT_RULE_CODES[rule] ?? 'D490', rule, action: 'refactor',
-                paths: [prefix], riskPaths: files, files, count, note: `${files.length} 个文件，${count} 处`,
+                paths: [prefix], riskPaths: files, files, count, note: `${files.length} 個檔案，${count} 處`,
             });
         }
     }
@@ -93,7 +93,7 @@ export function lintHints(suppressions, { maxPaths = 80 } = {}) {
     return {
         rules: [...rules].sort((a, b) => b[1] - a[1]).map(([rule, count]) => ({ value: rule, label: ESLINT_RULE_CODES[rule] ?? 'D490', count })),
         // 計數是這個目錄下所有規則的抑制合計（不隨選的規則變）
-        paths: [...dirs].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, maxPaths).map(([dir, count]) => ({ value: dir, label: '各规则合计', count })),
+        paths: [...dirs].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, maxPaths).map(([dir, count]) => ({ value: dir, label: '各規則合計', count })),
     };
 }
 
@@ -121,7 +121,7 @@ const readSuppressions = root => JSON.parse(fs.readFileSync(path.join(root, SUPP
 export function growthProblems({ baseEntries, headEntries, baseSuppressions, headSuppressions, renameMap, newFiles }) {
     const { growth } = baselineGrowthWithTransfers(headEntries, baseEntries, renameMap, newFiles);
     return [
-        ...growth.map(key => `基线多了 ${key}`),
+        ...growth.map(key => `基線多了 ${key}`),
         ...suppressionGrowth(headSuppressions, baseSuppressions, renameMap).map(entry => `${entry.file} 的 ${entry.rule} 抑制 ${entry.before} → ${entry.after}`),
     ];
 }
@@ -152,7 +152,7 @@ export function baselineShrink({ items, baseEntries, headEntries, baseSuppressio
         const stillFound = findingKeys.has(item);
         result[item] = {
             ok: !stillListed && !stillFound,
-            detail: stillFound ? 'Dedicatus 还能查出这条（只删了基线，没修代码？）' : stillListed ? '还在基线里（修好了的话跑 npm run dedicatus -- --prune）' : '已消掉',
+            detail: stillFound ? 'Dedicatus 還能查出這條（只刪了基線，沒修程式碼？）' : stillListed ? '還在基線裡（修好了的話跑 npm run dedicatus -- --prune）' : '已消掉',
         };
     }
     const baseCount = baseEntries.length + suppressionTotal(baseSuppressions);
@@ -186,19 +186,19 @@ function runDedicatus(ctx) {
     const args = ['dev/dedicatus/cli.mjs', '--json', '--base', ctx.mergeBase, '--all'];
     if (!fs.existsSync(path.join(ctx.worktree, 'dev/dedicatus/lint/node_modules'))) {
         // 在這次改動之前切出的整合分支上，worktree 裡的 coven:setup 還是舊版（要 --lint 才裝），所以直接給 lint:install
-        return { ok: false, summary: 'worktree 里没装 ESLint 隔离环境：在那里跑 npm run lint:install', findings: null };
+        return { ok: false, summary: 'worktree 裡沒裝 ESLint 隔離環境：在那里跑 npm run lint:install', findings: null };
     }
     const run = ctx.run(process.execPath, args);
     let parsed;
     try {
         parsed = JSON.parse(run.output.slice(run.output.indexOf('{')));
     } catch {
-        return { ok: false, summary: `Dedicatus 没有输出 JSON（退出码 ${run.status}）：${tail(run.output, 10)}`, findings: null };
+        return { ok: false, summary: `Dedicatus 沒有輸出 JSON（退出碼 ${run.status}）：${tail(run.output, 10)}`, findings: null };
     }
     const errors = parsed.fresh.filter(finding => finding.level === 'error');
     return {
         ok: errors.length === 0,
-        summary: errors.length === 0 ? `没有新的 error（warning ${parsed.fresh.length} 条）` : `${errors.length} 条新的 error：${errors.slice(0, 10).map(finding => `${finding.code} ${finding.file}${finding.line ? `:${finding.line}` : ''}`).join('；')}`,
+        summary: errors.length === 0 ? `沒有新的 error（warning ${parsed.fresh.length} 條）` : `${errors.length} 條新的 error：${errors.slice(0, 10).map(finding => `${finding.code} ${finding.file}${finding.line ? `:${finding.line}` : ''}`).join('；')}`,
         findings: parsed,
     };
 }
@@ -211,24 +211,24 @@ const checks = {
         deterministic: true,
         run(ctx) {
             const run = ctx.run(process.execPath, ['node_modules/typescript/bin/tsc', '--noEmit']);
-            return { ok: run.ok, summary: run.ok ? `通过（${run.seconds} 秒）` : `失败：${tail(run.output, 20)}` };
+            return { ok: run.ok, summary: run.ok ? `通過（${run.seconds} 秒）` : `失敗：${tail(run.output, 20)}` };
         },
     },
     unit: {
         deterministic: true,
         validate(verify) {
             const targets = [].concat(verify.target ?? []);
-            return targets.length === 0 || targets.some(target => !isRelativePath(target)) ? 'unit 要写 target（测试文件的相对路径）' : null;
+            return targets.length === 0 || targets.some(target => !isRelativePath(target)) ? 'unit 要寫 target（測試檔案的相對路徑）' : null;
         },
         run(ctx) {
             const run = ctx.run(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', '-c', 'vitest.config.ts', ...[].concat(ctx.criterion.verify.target)], vitestEnv());
-            return { ok: run.ok, summary: run.ok ? `通过（${run.seconds} 秒）` : `失败：${tail(run.output, 30)}` };
+            return { ok: run.ok, summary: run.ok ? `通過（${run.seconds} 秒）` : `失敗：${tail(run.output, 30)}` };
         },
     },
     dedicatus: {
         deterministic: true,
         // 不用寫 target：模組圖和改過的檔案的 ESLint 總是一起跑。舊契約裡的 graph、all 照樣認，跑的都是這一套
-        validate: verify => (verify.target !== undefined && !['graph', 'all'].includes(verify.target) ? 'dedicatus 不用写 target（模块图和 ESLint 总是一起跑）' : null),
+        validate: verify => (verify.target !== undefined && !['graph', 'all'].includes(verify.target) ? 'dedicatus 不用寫 target（模組圖和 ESLint 總是一起跑）' : null),
         run(ctx) {
             const result = dedicatusFor(ctx);
             return { ok: result.ok, summary: result.summary };
@@ -250,7 +250,7 @@ const checks = {
             const details = Object.entries(shrink.items).map(([item, entry]) => `${entry.ok ? '✓' : '✗'} ${item}：${entry.detail}`);
             return {
                 ok: shrink.ok && result.findings !== null,
-                summary: `${shrink.shrank ? '基线变小了' : 'D806 基线没有变小'}；${details.join('；')}`,
+                summary: `${shrink.shrank ? '基線變小了' : 'D806 基線沒有變小'}；${details.join('；')}`,
                 ...(shrink.shrank ? {} : { code: 'D806' }),
             };
         },
@@ -271,75 +271,75 @@ const PLANNER_EXAMPLE = `{
       "items": ["D102:src/utils/lyrics/lyricMatchSources.ts->src/stores/useOnlineProviderAccountStore.ts"],
       "risk": "R2",
       "action": "refactor",
-      "goal": "做什么、为什么（不写实现细节）",
+      "goal": "做什麼、為什麼（不寫實現細節）",
       "nonGoals": ["不做的事"],
       "scope": { "paths": ["src/utils/lyrics/", "test/unit/lyrics/"] },
       "criteria": [
-        { "id": "c1", "description": "条目从基线消掉，Dedicatus 查不出来", "verify": { "kind": "baseline" }, "passes": false },
-        { "id": "c2", "description": "模块图和改过的文件的 ESLint 都没有新的 error", "verify": { "kind": "dedicatus" }, "passes": false },
-        { "id": "c3", "description": "类型检查通过", "verify": { "kind": "typecheck" }, "passes": false },
-        { "id": "c4", "description": "相关单测通过", "verify": { "kind": "unit", "target": ["test/unit/lyrics/lyricMatchSources.test.ts"] }, "passes": false },
-        { "id": "c5", "description": "只是搬移和改引用，没有行为变化", "verify": { "kind": "review" }, "passes": false }
+        { "id": "c1", "description": "條目從基線消掉，Dedicatus 查不出來", "verify": { "kind": "baseline" }, "passes": false },
+        { "id": "c2", "description": "模組圖和改過的檔案的 ESLint 都沒有新的 error", "verify": { "kind": "dedicatus" }, "passes": false },
+        { "id": "c3", "description": "型別檢查通過", "verify": { "kind": "typecheck" }, "passes": false },
+        { "id": "c4", "description": "相關單測通過", "verify": { "kind": "unit", "target": ["test/unit/lyrics/lyricMatchSources.test.ts"] }, "passes": false },
+        { "id": "c5", "description": "只是搬移和改引用，沒有行為變化", "verify": { "kind": "review" }, "passes": false }
       ]
     }
   ],
   "order": ["lyric-match-sources"],
   "escalations": [
-    { "items": ["D190:…"], "code": "D812", "question": "要维护者决定的问题", "options": ["选项一", "选项二"], "lean": "你倾向哪个、为什么" }
+    { "items": ["D190:…"], "code": "D812", "question": "要維護者決定的問題", "options": ["選項一", "選項二"], "lean": "您傾向哪個、為什麼" }
   ]
 }`;
 
 const prompts = {
     planner: () => ({
-        itemsIntro: 'Dedicatus 基线的 key，或者 `lint:<规则>@<路径前缀>` 形式的 ESLint 抑制',
+        itemsIntro: 'Dedicatus 基線的 key，或者 `lint:<規則>@<路徑字首>` 形式的 ESLint 抑制',
         reading: [
-            '- `docs/repository-layout.md`：目录、模块边界。',
-            '- `skills/file-modularization/SKILL.md`：哪些文件不能挪、怎么挪。',
-            '- `skills/development-workflow/SKILL.md`：严重度标准、什么算简单修复。',
-            '- `dev/dedicatus/README.md`、`dev/dedicatus/rules.mjs`：每个代码的含义和规则。',
-            '- `docs/CODEMAP.md`：模块图。',
+            '- `docs/repository-layout.md`：目錄、模組邊界。',
+            '- `skills/file-modularization/SKILL.md`：哪些文件不能挪、怎麼挪。',
+            '- `skills/development-workflow/SKILL.md`：嚴重度標準、什麼算簡單修復。',
+            '- `dev/dedicatus/README.md`、`dev/dedicatus/rules.mjs`：每個程式碼的含義和規則。',
+            '- `docs/CODEMAP.md`：模組圖。',
             '',
-            '对每一条，用 rg 查引用方，也查目标文件是不是被**按路径**找到的（`import.meta.glob`、测试的收集范围、检查脚本扫的目录）。',
-            '要挪的文件，再查它在新位置要守哪些 ESLint 规则：有的规则按目录生效，`dev/dedicatus/eslint/` 和 `eslint-suppressions.json` 里看得到它现在被抑制了什么。',
+            '對每一條，用 rg 查引用方，也查目標檔案是不是被**按路徑**找到的（`import.meta.glob`、測試的收集範圍、檢查指令碼掃的目錄）。',
+            '要挪的文件，再查它在新位置要守哪些 ESLint 規則：有的規則按目錄生效，`dev/dedicatus/eslint/` 和 `eslint-suppressions.json` 裡看得到它現在被抑制了什麼。',
         ].join('\n'),
-        escalateWhen: '   - 修它要挪一个按路径被找到的文件（`import.meta.glob` 等）。这类文件不能挪，见 `file-modularization`。',
-        scopeNote: '基线和抑制文件不用写：它们总是允许改，但只许变小。',
+        escalateWhen: '   - 修它要挪一個按路徑被找到的檔案（`import.meta.glob` 等）。這類檔案不能挪，見 `file-modularization`。',
+        scopeNote: '基線和抑制檔案不用寫：它們總是允許改，但只許變小。',
         criteria: [
-            '   - 重构必须有一项 `{"kind":"baseline"}`：条目从基线消掉，Dedicatus 也查不出来。',
-            '   - 一项 `{"kind":"dedicatus"}`：模块图和改过的文件的 ESLint 都没有新的 error（和 CI 查的一样）。',
-            '   - 一项 `{"kind":"typecheck"}`。',
-            '   - 相关单测 `{"kind":"unit","target":["test/unit/…"]}`，只写确实存在的测试文件。',
-            '   - 一项 `{"kind":"review"}`：evaluator 读 diff，确认只是搬移和改引用，没有行为变化。',
-            '   - R3 再加一项 `{"kind":"preview"}` 或 `{"kind":"desktop"}`，写清楚真跑应用时要看的场景。',
+            '   - 重構必須有一項 `{"kind":"baseline"}`：條目從基線消掉，Dedicatus 也查不出來。',
+            '   - 一項 `{"kind":"dedicatus"}`：模組圖和改過的檔案的 ESLint 都沒有新的 error（和 CI 查的一樣）。',
+            '   - 一項 `{"kind":"typecheck"}`。',
+            '   - 相關單測 `{"kind":"unit","target":["test/unit/…"]}`，只寫確實存在的測試檔案。',
+            '   - 一項 `{"kind":"review"}`：evaluator 讀 diff，確認只是搬移和改引用，沒有行為變化。',
+            '   - R3 再加一項 `{"kind":"preview"}` 或 `{"kind":"desktop"}`，寫清楚真跑應用時要看的場景。',
         ].join('\n'),
         extraRules: [
-            '要挪文件的任务，在 `goal` 里写明“挪文件单独一个提交，只挪不改”。',
+            '要挪檔案的任務，在 `goal` 裡寫明“挪檔案單獨一個提交，只挪不改”。',
             '',
-            '挪出或挪进某个目录时，按路径生效的 ESLint 规则会变，旧路径上的抑制带不过去。例如组件里直接读写 `localStorage` 报 D411，挪进 `src/stores/` 以后报 D508。这类条目在 `goal` 里写清在新位置怎么满足规则；要放宽规则或者有几种做法要选的，升级。',
+            '挪出或挪進某個目錄時，按路徑生效的 ESLint 規則會變，舊路徑上的抑制帶不過去。例如元件裡直接讀寫 `localStorage` 報 D411，挪進 `src/stores/` 以後報 D508。這類條目在 `goal` 裡寫清在新位置怎麼滿足規則；要放寬規則或者有幾種做法要選的，升級。',
         ].join('\n'),
         example: PLANNER_EXAMPLE,
     }),
     generator: () => ({
-        setup: '先 cd 进你的 worktree 根目录，跑 `npm run coven:setup`（装依赖和 ESLint 隔离环境），不要链接主检出的 `node_modules`。有包装不上时不要自己想办法绕：`coven:setup` 已经按约定处理（比如云端装不上 KuGouMusicApi 时跳过它），verify 会记下来。',
+        setup: '先 cd 進您的 worktree 根目錄，跑 `npm run coven:setup`（裝依賴和 ESLint 隔離環境），不要連結主檢出的 `node_modules`。有包裝不上時不要自己想辦法繞：`coven:setup` 已經按約定處理（比如雲端裝不上 KuGouMusicApi 時跳過它），verify 會記下來。',
         steps: [
-            '- 按 `skills/development-workflow` 的第 1–3 步做：读相关代码 → 改 → 自检。只改 `scope.paths` 里的文件（基线和抑制文件除外）。',
-            '- 挪文件：单独一个提交，只挪不改。`git mv` 之后改引用路径的另起一个提交，做法见 `skills/file-modularization`。挪完跑 `npm run dedicatus -- --migrate-renames`。',
-            '- 修好一条违规后，跑 `npm run dedicatus -- --prune`（基线）或 `npm run lint:prune`（抑制）删掉对应的条目。',
-            '- 自检：`npm run typecheck`、契约里列的单测、`npm run dedicatus -- --all`（模块图加改过的文件的 ESLint，verify 和 CI 都查这个）。',
-            '- 提交信息写中文：类型和范围照 Conventional Commits，描述用中文。',
+            '- 按 `skills/development-workflow` 的第 1–3 步做：讀相關程式碼 → 改 → 自檢。只改 `scope.paths` 里的文件（基線和抑制檔案除外）。',
+            '- 挪文件：單獨一個提交，只挪不改。`git mv` 之後改引用路徑的另起一個提交，做法見 `skills/file-modularization`。挪完跑 `npm run dedicatus -- --migrate-renames`。',
+            '- 修好一條違規後，跑 `npm run dedicatus -- --prune`（基線）或 `npm run lint:prune`（抑制）刪掉對應的條目。',
+            '- 自檢：`npm run typecheck`、契約裡列的單測、`npm run dedicatus -- --all`（模組圖加改過的檔案的 ESLint，verify 和 CI 都查這個）。',
+            '- 提交資訊寫中文：型別和範圍照 Conventional Commits，描述用中文。',
         ].join('\n'),
-        commitExample: 'refactor(lyrics): 把歌词来源的登录判断交给调用方',
+        commitExample: 'refactor(lyrics): 把歌詞來源的登入判斷交給呼叫方',
         forbidden: [
-            '- 改 `dev/coven/`、`packages/coven/`、`dev/dedicatus/` 的规则、`docs/repository-layout.md`、`skills/`。',
+            '- 改 `dev/coven/`、`packages/coven/`、`dev/dedicatus/` 的規則、`docs/repository-layout.md`、`skills/`。',
             '- 碰 `.dev-credentials/`。',
             '- 加 `eslint-disable`。',
         ].join('\n'),
-        selfChecks: 'typecheck、单测、`dedicatus -- --all`',
+        selfChecks: 'typecheck、單測、`dedicatus -- --all`',
     }),
     evaluator: () => ({
-        reviewChecks: '   - review：diff 是不是只有搬移和改引用、没有行为变化；挪文件的提交是不是只挪不改；有没有出 `scope.paths`；有没有新加的 `eslint-disable`、基线条目或抑制条目。',
-        severity: ' `skills/development-workflow` 的严重度标准',
-        runApp: '必须真跑应用：浏览器预览（开发服务器 + `?skipStartup&mockSong`）或 skills/run-desktop，写清做了什么、看到了什么；没跑成就判不过。verify 结果里写了“没装某个包”的，涉及那个包的部分不算这次改动的问题。',
+        reviewChecks: '   - review：diff 是不是只有搬移和改引用、沒有行為變化；挪文件的提交是不是只挪不改；有沒有出 `scope.paths`；有沒有新加的 `eslint-disable`、基線條目或抑制條目。',
+        severity: ' `skills/development-workflow` 的嚴重度標準',
+        runApp: '必須真跑應用：瀏覽器預覽（開發伺服器 + `?skipStartup&mockSong`）或 skills/run-desktop，寫清做了什麼、看到了什麼；沒跑成就判不過。verify 結果裡寫了“沒裝某個包”的，涉及那個包的部分不算這次改動的問題。',
     }),
 };
 
@@ -347,18 +347,18 @@ export default defineAdapter({
     id: 'folia',
     sources: {
         baseline: {
-            describe: 'Dedicatus 基线（dev/dedicatus/baseline.json）里的条目：边界违规、循环依赖……',
+            describe: 'Dedicatus 基線（dev/dedicatus/baseline.json）裡的條目：邊界違規、迴圈依賴……',
             options: ['codes'],
             list: ({ root, options }) => baselineItems(loadBaseline(root), { codes: options.codes ?? [] }),
             hints: ({ root }) => baselineHints(loadBaseline(root)),
         },
         lint: {
-            describe: 'eslint-suppressions.json 里某条规则在某个目录下的抑制，每个“规则 × 目录”一项',
+            describe: 'eslint-suppressions.json 裡某條規則在某個目錄下的抑制，每個“規則 × 目錄”一項',
             options: ['rules', 'paths'],
             list({ root, options }) {
                 const rules = options.rules ?? [];
                 const prefixes = options.paths ?? [];
-                if (rules.length === 0 || prefixes.length === 0) throw new Error('lint 来源要配 --rules 和 --paths');
+                if (rules.length === 0 || prefixes.length === 0) throw new Error('lint 來源要配 --rules 和 --paths');
                 return lintItems(readSuppressions(root), { rules, prefixes });
             },
             hints: ({ root }) => lintHints(readSuppressions(root)),
@@ -370,7 +370,7 @@ export default defineAdapter({
         files: [BASELINE_FILE, SUPPRESSIONS_FILE],
         growth({ readBase, readHead, renameMap, newFiles }) {
             const deleted = [BASELINE_FILE, SUPPRESSIONS_FILE].filter(file => readBase(file) !== null && readHead(file) === null);
-            if (deleted.length > 0) return deleted.map(file => `删掉了 ${file}（账本只能变小，不能删）`);
+            if (deleted.length > 0) return deleted.map(file => `刪掉了 ${file}（賬本只能變小，不能刪）`);
             return growthProblems({
                 baseEntries: parseBaseline(readBase(BASELINE_FILE) ?? '{"entries":[]}'),
                 headEntries: parseBaseline(readHead(BASELINE_FILE) ?? '{"entries":[]}'),

@@ -42,7 +42,7 @@ function LoginAccountTabProbe(props: ProbeProps) {
         const store = useOnlineProviderAccountStore.getState();
         store.setActiveProviderId('netease');
         if (state === 'signed-in') {
-            store.updateAccount('netease', { status: 'authenticated', user: { id: '329184756', nickname: '青柠汽水', vipType: 11 }, error: undefined });
+            store.updateAccount('netease', { status: 'authenticated', user: { id: '329184756', nickname: '青檸汽水', vipType: 11 }, error: undefined });
         } else {
             store.clearAccount('netease', state === 'ran-out' ? 'auth-required' : undefined);
         }
@@ -70,7 +70,7 @@ function LoginAccountTabProbe(props: ProbeProps) {
 }
 
 export default {
-    id: 'loginAccountTab', title: '控制面板的账号页（登录相关的三种样子）',
-    description: '已登录（头像角上有平台的记号）、游客、登录失效；账号是样本。',
+    id: 'loginAccountTab', title: '控制面板的賬號頁（登入相關的三種樣子）',
+    description: '已登入（頭像角上有平臺的記號）、游客、登入失效；賬號是樣本。',
     Component: LoginAccountTabProbe,
 } satisfies ProbeDefinition;

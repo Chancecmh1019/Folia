@@ -19,7 +19,7 @@ export function resolveTsgoExe(root) {
         exeDir = path.join(path.dirname(require.resolve(`${platformPackage}/package.json`)), 'lib');
     } catch {
         throw new Error(
-            `找不到 ${platformPackage}。要么当前平台不受支持，要么 node_modules 里缺这个包（先跑 npm install）。`,
+            `找不到 ${platformPackage}。要麼當前平臺不受支援，要麼 node_modules 裡缺這個包（先跑 npm install）。`,
         );
     }
 
@@ -31,7 +31,7 @@ export function resolveTsgoExe(root) {
     }
 
     if (!fs.existsSync(exe)) {
-        throw new Error(`二进制不存在：${exe}`);
+        throw new Error(`二進位制不存在：${exe}`);
     }
     return exe;
 }

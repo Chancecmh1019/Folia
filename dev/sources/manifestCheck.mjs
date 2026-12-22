@@ -30,25 +30,25 @@ export const checkBuiltinSourceDir = (dir, { table = BUILTIN_SOURCE_TABLE } = {}
     try {
         raw = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
     } catch (error) {
-        return [`mod.json 读不出来：${error.message}`];
+        return [`mod.json 讀不出來：${error.message}`];
     }
     const validation = validateManifest(raw);
     if (!validation.ok) problems.push(...validation.errors.map((error) => `mod.json：${error}`));
     if (raw.folium !== 2) problems.push('mod.json：folium 要是 2');
     const declared = Array.isArray(raw.sources) ? raw.sources : [];
-    if (declared.length === 0) problems.push('mod.json：sources 要列出这个模组提供的音源');
+    if (declared.length === 0) problems.push('mod.json：sources 要列出這個模組提供的音源');
 
     const row = typeof raw.id === 'string' && Object.hasOwn(table, raw.id) ? table[raw.id] : null;
     if (!row) {
-        problems.push(`模组 id "${raw.id}" 不在受信表里（electron/modSystem/builtinSources.cjs）：内置音源的短 id 只由受信表认领`);
+        problems.push(`模組 id "${raw.id}" 不在受信表里（electron/modSystem/builtinSources.cjs）：內建音源的短 id 只由受信表認領`);
     } else {
-        if (row.retired || row.external) problems.push(`受信表里 ${raw.id} 那一行标着 ${row.retired ? 'retired' : 'external'}：没有安装包带它，sources/ 里不该有它的目录`);
+        if (row.retired || row.external) problems.push(`受信表里 ${raw.id} 那一行標著 ${row.retired ? 'retired' : 'external'}：沒有安裝包帶它，sources/ 裡不該有它的目錄`);
         if (!row.sources.includes(dirName)) problems.push(`目录名 "${dirName}" 不是受信表里 ${raw.id} 那一行的短音源 id（${row.sources.join('、')}）`);
         const ids = declared.map((entry) => entry?.id);
         const missing = row.sources.filter((id) => !ids.includes(id));
         const extra = ids.filter((id) => !row.sources.includes(id));
         if (missing.length > 0) problems.push(`sources 少了受信表里的 ${missing.join('、')}`);
-        if (extra.length > 0) problems.push(`sources 多了受信表里没有的 ${extra.join('、')}`);
+        if (extra.length > 0) problems.push(`sources 多了受信表裡沒有的 ${extra.join('、')}`);
     }
     for (const entry of declared) {
         const name = entry?.name;
@@ -65,7 +65,7 @@ export const checkBuiltinSourceDir = (dir, { table = BUILTIN_SOURCE_TABLE } = {}
         if (lacking.length > 0) problems.push(`locales/ 缺 ${lacking.map((language) => `${language}.json`).join('、')}`);
         if (files.some(file => file.endsWith('.json') && !SOURCE_LANGUAGES.includes(file.slice(0, -5)))) problems.push('locales/ 含未支援的語言');
     }
-    if (fs.existsSync(path.join(dir, 'folium.sig.json'))) problems.push('内置副本不带签名文件（folium.sig.json）');
+    if (fs.existsSync(path.join(dir, 'folium.sig.json'))) problems.push('內建副本不帶簽名檔案（folium.sig.json）');
     return problems;
 };
 
@@ -80,7 +80,7 @@ export const checkBuiltinSources = (root, options) => {
         if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
         const dir = path.join(root, entry.name);
         if (!fs.existsSync(path.join(dir, 'mod.json'))) {
-            found.set(entry.name, ['没有 mod.json']);
+            found.set(entry.name, ['沒有 mod.json']);
             continue;
         }
         const problems = checkBuiltinSourceDir(dir, options);

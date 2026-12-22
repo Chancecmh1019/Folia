@@ -10,7 +10,7 @@ export const WINDOW_REBUILD = {
     handoffFactory: 'requestWindowPlaybackHandoff',
     /** 把呼叫方取好的快照原樣往下傳的函式。 */
     passthrough: {
-        setMainWindowTransparentMode: '调用方（设置项、遥控窗口）先取好快照再传进来',
+        setMainWindowTransparentMode: '呼叫方（設定項、遙控視窗）先取好快照再傳進來',
     },
     /** 不帶快照也可以的地方：視窗剛建好，還沒開始放歌。 */
     withoutHandoff: {},

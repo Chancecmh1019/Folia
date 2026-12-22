@@ -22,7 +22,7 @@ const LINE_COUNT = 60;
 const SAMPLE = Array.from({ length: LINE_COUNT }, (_, index) => {
     const minutes = String(Math.floor(index * 3 / 60)).padStart(2, '0');
     const seconds = String(index * 3 % 60).padStart(2, '0');
-    return `[${minutes}:${seconds}.00]我想要说的话，你听见了吗`;
+    return `[${minutes}:${seconds}.00]我想要說的話，您聽見了嗎`;
 }).join('\n');
 
 /** 與命令面板 body 的 h-[min(496px,50vh)] 同形：高度由 CSS 給死，不隨內容變。 */
@@ -39,7 +39,7 @@ const LyricSegmentationSurfaceProbe: React.FC<{ lyricDelayMs?: number }> = ({ ly
         const lines: Record<string, string[]> = {};
         parsedLyrics.lines.forEach(line => {
             if (line.fullText) {
-                lines[getLyricLineSegmentationKey(line)] = ['我', '想要', '说', '的话', '，', '你', '听见', '了吗'];
+                lines[getLyricLineSegmentationKey(line)] = ['我', '想要', '說', '的話', '，', '您', '聽見', '了嗎'];
             }
         });
         return createLyricSegmentationRecord('local:probe', 'ai', lines);
@@ -85,8 +85,8 @@ const LyricSegmentationSurfaceProbe: React.FC<{ lyricDelayMs?: number }> = ({ ly
 
 const probe: ProbeDefinition = {
     id: 'lyricSegmentationSurface',
-    title: '歌词分词面板',
-    description: '固定高度的命令面板 body 里，逐行分词预览不能把盒子撑开',
+    title: '歌詞分詞面板',
+    description: '固定高度的命令面板 body 里，逐行分詞預覽不能把盒子撐開',
     Component: LyricSegmentationSurfaceProbe,
 };
 

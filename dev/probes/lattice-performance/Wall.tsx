@@ -6,8 +6,8 @@ import { PlayerState, type SongResult } from '../../../src/types';
 
 // dev/probes/lattice-performance/Wall.tsx — real virtualized wall, deterministic long titles, no network audio.
 const TITLES = ['Piano Sonata, Op. 27 No. 2, in C♯ minor, “Moonlight”',
-    '壤土下的安居 Cozy Home Underground', '锤砧间的音符 Notes From Striking the Anvil',
-    '新月的摇篮曲（其三）：眉间落英 Lullaby of the New Moon'];
+    '壤土下的安居 Cozy Home Underground', '錘砧間的音符 Notes From Striking the Anvil',
+    '新月的搖籃曲（其三）：眉間落英 Lullaby of the New Moon'];
 const noop = () => {};
 export function Wall({ count }: { count: number }) {
     const time = useMotionValue(0);

@@ -11,8 +11,8 @@ import '../../src/components/app/lattice/lyrics/LatticeLyrics.css';
 const TITLES = [
     'Piano Sonata, Op. 27 No. 2, in C♯ minor, “Moonlight”',
     '壤土下的安居 Cozy Home Underground',
-    '锤砧间的音符 Notes From Striking the Anvil',
-    '新月的摇篮曲（其三）：眉间落英 Lullaby of the New Moon',
+    '錘砧間的音符 Notes From Striking the Anvil',
+    '新月的搖籃曲（其三）：眉間落英 Lullaby of the New Moon',
 ];
 
 // The leading only resolves through the poster rules, so the probe mounts real posters

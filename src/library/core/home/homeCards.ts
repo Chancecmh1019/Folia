@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import type { ProviderCollection } from '../../../types/onlineMusic';
+import { collectionDisplayName } from '../collection/collectionIdentity';
 import type { LibraryHomeCard, LibraryHomeRadioFeed } from './homeModel.contract';
 
 // src/library/core/home/homeCards.ts
@@ -26,7 +27,7 @@ export const getProviderCollectionArtistLabel = (
 export const buildOnlinePlaylistCards = (collections: readonly ProviderCollection[], t: TFunction): LibraryHomeCard[] => (
     collections.map(collection => ({
         id: collection.id,
-        name: collection.name,
+        name: collectionDisplayName(collection, t),
         coverUrl: collection.coverUrl,
         trackCount: collection.trackCount,
         description: collection.creator?.nickname || t('home.playlists'),

@@ -46,41 +46,41 @@ function parseDiff(diff) {
 export default {
     name: 'change_context',
     description:
-        '总结当前 git 改动碰到了哪些符号，以及每个符号被谁引用。'
-        + 'review 自己或别人的改动、判断这次改动的波及范围时用它，不用手动读 diff 再逐个查引用。',
+        '總結當前 git 改動碰到了哪些符號，以及每個符號被誰引用。'
+        + 'review 自己或別人的改動、判斷這次改動的波及範圍時用它，不用手動讀 diff 再逐個查引用。',
     inputSchema: {
         type: 'object',
         properties: {
-            base: { type: 'string', description: '对比基线，如 main 或某个 commit。省略则看工作区相对 HEAD 的改动。' },
+            base: { type: 'string', description: '對比基線，如 main 或某個 commit。省略則看工作區相對 HEAD 的改動。' },
         },
     },
     async run({ client, root }, { base } = {}) {
         let diff = base
             ? git(root, ['diff', '--unified=0', '--no-color', '--no-prefix', `${base}...HEAD`])
             : git(root, ['diff', '--unified=0', '--no-color', '--no-prefix', 'HEAD']);
-        let scope = base ? `${base}...HEAD` : '工作区 vs HEAD';
+        let scope = base ? `${base}...HEAD` : '工作區 vs HEAD';
 
         if (!diff.trim() && !base) {
             diff = git(root, ['diff', '--unified=0', '--no-color', '--no-prefix', 'HEAD~1', 'HEAD']);
-            scope = 'HEAD~1..HEAD（工作区没有改动，退回看上一个 commit）';
+            scope = 'HEAD~1..HEAD（工作區沒有改動，退回看上一個 commit）';
         }
-        if (!diff.trim()) return `${scope}：没有改动。`;
+        if (!diff.trim()) return `${scope}：沒有改動。`;
 
         const perFile = parseDiff(diff);
-        const out = [`改动范围: ${scope}`, `涉及文件: ${perFile.size}`];
+        const out = [`改動範圍: ${scope}`, `涉及文件: ${perFile.size}`];
         const touched = [];
         let probed = 0;
 
         for (const [rel, ranges] of [...perFile].slice(0, MAX_FILES)) {
             if (!SOURCE_EXT.test(rel)) {
-                out.push('', `${rel}  (非源码，跳过符号分析)`);
+                out.push('', `${rel}  (非原始碼，跳過符號分析)`);
                 continue;
             }
             let symbols;
             try {
                 ({ symbols } = await outlineOf(client, rel));
             } catch {
-                out.push('', `${rel}  (读不到，可能已删除)`);
+                out.push('', `${rel}  (讀不到，可能已刪除)`);
                 continue;
             }
 
@@ -90,16 +90,16 @@ export default {
                 && ranges.some(([from, to]) =>
                     toDisplayLine(node.range.start.line) <= to && toDisplayLine(node.range.end.line) >= from));
 
-            out.push('', `${rel}  (${ranges.length} 处改动)`);
+            out.push('', `${rel}  (${ranges.length} 處改動)`);
             if (hit.length === 0) {
-                out.push('  改动不在任何顶层符号内（import、常量或文件级代码）');
+                out.push('  改動不在任何頂層符號內（import、常量或檔案級程式碼）');
                 continue;
             }
 
             for (const node of hit) {
                 touched.push(rel);
                 if (probed >= MAX_SYMBOLS_PROBED) {
-                    out.push(`  ${node.name}  (已达引用探测上限，未统计)`);
+                    out.push(`  ${node.name}  (已達引用探測上限，未統計)`);
                     continue;
                 }
                 probed++;
@@ -111,12 +111,12 @@ export default {
                 }).catch(() => null)) ?? [];
                 const files = new Set(refs.map(ref => client.relFor(ref.uri)));
                 const areas = [...new Set([...files].map(areaOf))].join(', ');
-                out.push(`  ${node.name}  被 ${refs.length} 处引用，分布在 ${files.size} 个文件${areas ? ` (${areas})` : ''}`);
+                out.push(`  ${node.name}  被 ${refs.length} 處引用，分布在 ${files.size} 個檔案${areas ? ` (${areas})` : ''}`);
             }
         }
 
-        if (perFile.size > MAX_FILES) out.push('', `… 还有 ${perFile.size - MAX_FILES} 个文件未展开`);
-        out.push('', `提示: 想看某个符号的完整影响面用 impact，看具体引用位置用 references。`);
+        if (perFile.size > MAX_FILES) out.push('', `… 還有 ${perFile.size - MAX_FILES} 個檔案未展開`);
+        out.push('', `提示: 想看某個符號的完整影響面用 impact，看具體引用位置用 references。`);
         return out.join('\n');
     },
 };

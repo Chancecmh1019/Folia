@@ -22,7 +22,7 @@ const ACTIVE_VARIANTS: Record<string, Pick<Line, 'romanization' | 'translation'>
     neither: {},
     long: {
         romanization: 'ohayou gozaimasu '.repeat(24).trim(),
-        translation: '早安，今天也请多多关照。'.repeat(24),
+        translation: '早安，今天也請多多關照。'.repeat(24),
     },
 };
 
@@ -99,8 +99,8 @@ const MonetSubtitleDualRowProbe: React.FC = () => {
 
 const definition: ProbeDefinition = {
     id: 'monetSubtitleDualRow',
-    title: 'Monet 副字幕双行（罗马音 + 翻译）',
-    description: '「罗马音 + 翻译」模式下当前歌词下方两行叠放、罗马音在上、第二行更小；只有一种数据时只显示一行；每行各自最多两行。',
+    title: 'Monet 副字幕雙行（羅馬音 + 翻譯）',
+    description: '「羅馬音 + 翻譯」模式下當前歌詞下方兩行疊放、羅馬音在上、第二行更小；只有一種資料時只顯示一行；每行各自最多兩行。',
     Component: MonetSubtitleDualRowProbe,
 };
 

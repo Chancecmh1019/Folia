@@ -10,27 +10,27 @@ import { LIBRARY_CORE, libraryLayerOf } from '../mcp/ts-code-map/libraryLayers.m
 // 一條邊只按第一條命中的規則報，所以管得窄的規則（點名檔案的）排在管得寬的前面。
 
 export const BOUNDARY_RULES = [
-    { code: 'D101', from: /^src\/stores\//, to: /^src\/(components|library\/(suites|app))\//, why: 'store 不应依赖组件' },
+    { code: 'D101', from: /^src\/stores\//, to: /^src\/(components|library\/(suites|app))\//, why: 'store 不應依賴元件' },
     {
         code: 'D102',
         from: /^src\/utils\//,
         to: /^src\/(components|hooks|stores|library\/(suites|app|core\/(state|bindings)))\//,
-        why: '纯变换不应依赖 UI 或状态',
+        why: '純變換不應依賴 UI 或狀態',
     },
     {
         code: 'D103',
         from: /^src\/types/,
         to: /^src\/(components|hooks|stores|services|library\/(suites|app|core\/(services|state|bindings)))\//,
-        why: '契约层不应依赖实现',
+        why: '契約層不應依賴實現',
     },
-    { code: 'D104', from: /^src\/services\//, to: /^src\/(components|library\/(suites|app))\//, why: 'service 不应依赖组件' },
+    { code: 'D104', from: /^src\/services\//, to: /^src\/(components|library\/(suites|app))\//, why: 'service 不應依賴元件' },
     // 共享 wall 引擎與內容無關：Lattice 與資料庫 suite 都用它。型別依賴同樣會把兩邊綁死，所以連 `import type` 一起查。
     {
         code: 'D105',
         from: /^src\/components\/wall\//,
         to: /^src\/(components\/app|library)\//,
         types: true,
-        why: 'wall 引擎不应依赖 Lattice（components/app）或资料库',
+        why: 'wall 引擎不應依賴 Lattice（components/app）或資料庫',
     },
     // 歌詞兩條，一個程式碼：解析只經 parserCore，lrcParser / yrcParser 是留給舊呼叫方式的兩個包裝，src 裡的程式碼不再 import 它們；
     // 多個歌詞來源的編排（autoMatchBestLyric、lyricMatchSources）不問“當前平臺”，來源由呼叫方傳進來，自己不碰 omni。
@@ -40,7 +40,7 @@ export const BOUNDARY_RULES = [
         to: /^src\/(utils\/(lrcParser|yrcParser)|services\/onlineMusic\/omni)\.ts$/,
         types: true,
         when: (from, to) => (LEGACY_LYRIC_PARSERS.test(to) ? !LEGACY_LYRIC_PARSERS.test(from) : LYRIC_ORCHESTRATION.test(from)),
-        why: '歌词解析经 parserCore（不 import 旧的 lrcParser / yrcParser 包装）；歌词多来源编排不依赖当前平台的 omni',
+        why: '歌詞解析經 parserCore（不 import 舊的 lrcParser / yrcParser 包裝）；歌詞多來源編排不依賴當前平臺的 omni',
     },
     // 失敗分類（failure/）是各平臺共用的：它只認 src/types、utils 和 onlineMusic 根上的共用檔案（omni 等），
     // 不認別的 service，也不認任何一個平臺（平臺的目錄、sources/）。平臺名字由 D123 管（這個目錄沒有登記額度）。
@@ -49,7 +49,7 @@ export const BOUNDARY_RULES = [
         from: /^src\/services\/onlineMusic\/failure\//,
         to: /^(sources\/|src\/services\/(?!onlineMusic\/(failure\/|[^/]+$)))/,
         types: true,
-        why: '失败分类不依赖别的 service，也不依赖任何平台',
+        why: '失敗分類不依賴別的 service，也不依賴任何平臺',
     },
     {
         code: 'D110',
@@ -60,7 +60,7 @@ export const BOUNDARY_RULES = [
         to: /^(src\/services\/onlineMusic\/(.*(Provider|Transport)|providerRegistry)\.ts|sources\/.*)$/,
         types: true,
         when: from => !from.startsWith(LIBRARY_CORE) || ['state', 'binding'].includes(libraryLayerOf(from)),
-        why: '普通调用应经过 omni，不应直连 provider adapter/transport',
+        why: '普通呼叫應經過 omni，不應直連 provider adapter/transport',
     },
     // Folium 2.0 方案 §6.1：儲存庫裡的音源模組（sources/<id>/）只用公開介面。`types: true`：連 `import type` 也算，
     // 它們只對著 mods/folium.d.ts 和 kit 編譯（sources/tsconfig.json 沒有 @/ 別名，相對路徑的 import type 在這裡攔）。
@@ -69,14 +69,14 @@ export const BOUNDARY_RULES = [
         from: /^sources\//,
         to: /^(src|electron|shared)\//,
         types: true,
-        why: '音源模组只用公开接口（mods/folium.d.ts、@folia/folium-source-kit），不 import 宿主',
+        why: '音源模組只用公開介面（mods/folium.d.ts、@folia/folium-source-kit），不 import 宿主',
     },
     {
         code: 'D131',
         from: /^(src|electron|shared)\//,
         to: /^sources\//,
         when: (from, to) => !(from.startsWith('src/services/onlineMusic/web/') && /^sources\/[^/]+\/core\//.test(to)),
-        why: '宿主只经 src/services/onlineMusic/web/* 用 sources/*/core（网页版的 adapter），别处经模组运行时和 omni',
+        why: '宿主只經 src/services/onlineMusic/web/* 用 sources/*/core（網頁版的 adapter），別處經模組執行時和 omni',
     },
     {
         code: 'D132',
@@ -84,7 +84,7 @@ export const BOUNDARY_RULES = [
         to: /^sources\/[^/]+\//,
         types: true,
         when: (from, to) => sourceOf(from) !== sourceOf(to),
-        why: '音源模组之间不互相 import：各自打成自己的 bundle，共用的放 packages/folium-source-kit',
+        why: '音源模組之間不互相 import：各自打成自己的 bundle，共用的放 packages/folium-source-kit',
     },
     // 宿主的匿名歌詞保底（packages/lyric-fallback）只經它的功能目錄接進來：那裡決定什麼時候能問一個平臺（開關、建置、
     // 熔斷）、請求怎麼發出去（中轉），別處直接用包就繞過了這些。包自己的檔案和測試不算。連 `import type` 也算：
@@ -94,7 +94,7 @@ export const BOUNDARY_RULES = [
         from: /^(?!(src\/services\/lyricFallback|packages\/lyric-fallback|test)\/)/,
         to: /^packages\/lyric-fallback\//,
         types: true,
-        why: '匿名歌词保底包只经 src/services/lyricFallback/ 取用：开关、熔断和中转都在那里',
+        why: '匿名歌詞保底包只經 src/services/lyricFallback/ 取用：開關、熔斷和中轉都在那裡',
     },
     // src/library：headless core 與 UI suites 分開。core 按功能分資料夾，層由檔名說（libraryLayers.mjs），
     // 與老目錄一一對應——contract≈types、model≈utils、service≈services、state≈stores、binding≈hooks；
@@ -105,7 +105,7 @@ export const BOUNDARY_RULES = [
         from: /^src\/library\/core\//,
         to: /^src\/(components\/|library\/(suites\/|app\/|registry\.))/,
         types: true,
-        why: 'library core 不应依赖 UI（suites、app、registry、components）',
+        why: 'library core 不應依賴 UI（suites、app、registry、components）',
     },
     {
         code: 'D202',
@@ -113,7 +113,7 @@ export const BOUNDARY_RULES = [
         to: /^src\/(?!types)/,
         when: (from, to) => libraryLayerOf(from) === 'contract' && libraryLayerOf(to) !== 'contract',
         types: true,
-        why: 'core 的契约（*.contract）只引用别的契约与 src/types 的数据类型',
+        why: 'core 的契約（*.contract）只引用別的契約與 src/types 的資料型別',
     },
     {
         code: 'D203',
@@ -122,7 +122,7 @@ export const BOUNDARY_RULES = [
         when: (from, to) => libraryLayerOf(from) === 'model'
             && (!to.startsWith(LIBRARY_CORE) || ['service', 'state', 'binding'].includes(libraryLayerOf(to))),
         types: true,
-        why: 'core 的纯变换（model）是叶子：不读状态、不调 service、不碰绑定',
+        why: 'core 的純變換（model）是叶子：不讀狀態、不調 service、不碰繫結',
     },
     {
         code: 'D204',
@@ -130,7 +130,7 @@ export const BOUNDARY_RULES = [
         to: /^src\/(hooks|library\/core)\//,
         when: (from, to) => ['service', 'state'].includes(libraryLayerOf(from)) && (to.startsWith('src/hooks/') || libraryLayerOf(to) === 'binding'),
         types: true,
-        why: 'core 的 service 与 state 不应依赖 React 绑定',
+        why: 'core 的 service 與 state 不應依賴 React 繫結',
     },
     {
         code: 'D205',
@@ -138,7 +138,7 @@ export const BOUNDARY_RULES = [
         to: /^src\/library\/suites\//,
         when: (from, to) => suiteOf(from) !== suiteOf(to),
         types: true,
-        why: 'suite 之间互不依赖',
+        why: 'suite 之間互不依賴',
     },
     {
         code: 'D206',
@@ -146,14 +146,14 @@ export const BOUNDARY_RULES = [
         to: /^src\/library\/core\//,
         when: (_from, to) => libraryLayerOf(to) === 'service',
         types: true,
-        why: 'suite 不直接用 core 的 service：资源与控制器由宿主（app）创建后传入',
+        why: 'suite 不直接用 core 的 service：資源與控制器由宿主（app）建立後傳入',
     },
     {
         code: 'D207',
         from: /^src\/(?!library\/(suites\/|registry\.))/,
         to: /^src\/library\/suites\//,
         types: true,
-        why: 'suite 只经 registry 使用：宿主与外壳按 surface 解析，不直接 import 某套 suite',
+        why: 'suite 只經 registry 使用：宿主與外殼按 surface 解析，不直接 import 某套 suite',
     },
 ];
 

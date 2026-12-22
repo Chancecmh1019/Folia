@@ -62,8 +62,8 @@ const WallpaperEntryConfirmProbe: React.FC = () => {
 
 const probe: ProbeDefinition = {
     id: 'wallpaperEntryConfirm',
-    title: 'Wallpaper mode · 进入前确认',
-    description: '第一次进入先弹确认，取消不进入、确认后才写入 wallpaper_mode；之后进入不再弹窗；退出不弹确认；文案说明退出方式。',
+    title: 'Wallpaper mode · 進入前確認',
+    description: '第一次進入先彈確認，取消不進入、確認後才寫入 wallpaper_mode；之後進入不再彈窗；退出不彈確認；文案說明退出方式。',
     Component: WallpaperEntryConfirmProbe,
 };
 

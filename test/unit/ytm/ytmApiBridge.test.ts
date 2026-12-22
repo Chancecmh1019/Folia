@@ -1032,6 +1032,35 @@ describe('YouTube Music mixes and public playlists', () => {
         expect(unliked.map(([, body]: [string, any]) => body.target.videoId)).toEqual([MUSIC_VIDEO]);
     });
 
+    it('restores issued Mix cards only for the same stored sign-in', async () => {
+        const id = 'RDEMfixture';
+        const other = 'RDEMunknown';
+        const title = { runs: [{ text: 'Fixture Mix' }] };
+        const shelf = { musicCarouselShelfRenderer: { contents: [{
+            musicTwoRowItemRenderer: { title, navigationEndpoint: { watchPlaylistEndpoint: { playlistId: id } } },
+        }] } };
+        const feed = { ...asTheAccount, contents: { singleColumnBrowseResultsRenderer: { tabs: [{
+            tabRenderer: { content: { sectionListRenderer: { contents: [shelf] } } },
+        }] } } };
+        let queue: unknown = asTheAccount;
+        const { bridge, store, safeStorage } = setup({ web: true, configure: client => {
+            if (client.kind === 'web') client.actions.execute.mockImplementation(async (endpoint: string) => ({
+                data: endpoint === '/browse' ? feed : endpoint === '/next' ? queue : asTheAccount,
+            }));
+        } });
+        const page = await bridge.request('explore', {});
+        const { accountMixScope } = page.data.sections[0].items[0].collection;
+        expect(accountMixScope).toEqual(expect.any(String));
+        const params = { id, accountMixScope };
+        expect(await bridge.request('verify_account_mix', params)).toEqual({ ok: true, data: true });
+        expect(await bridge.request('mix', { id: other, accountMixScope })).toMatchObject({ ok: false, error: { code: 'unavailable' } });
+        const restarted = setup({ store, safeStorage });
+        expect(await restarted.bridge.request('verify_account_mix', params)).toEqual({ ok: true, data: true });
+        expect(await restarted.bridge.request('verify_account_mix', { ...params, id: other })).toMatchObject({ ok: false });
+        const replacement = setup({ web: true, store, safeStorage });
+        expect(await replacement.bridge.request('verify_account_mix', params)).toMatchObject({ ok: false });
+    });
+
     it('resolves an issued Mix card on the signed-in queue without falling back to a guest', async () => {
         const id = 'RDEMfixture';
         const other = 'RDEMunknown';
@@ -1262,11 +1291,53 @@ describe('YouTube Music mixes and public playlists', () => {
             .filter(([endpoint]: [string]) => endpoint === '/browse').length;
         expect(await read()).toMatchObject({ ok: false, error: { code: 'unavailable', message: 'YouTube Music did not answer as the account' } });
         expect(calls()).toBe(1);
+        expect(await bridge.request('session_diagnostics')).toMatchObject({
+            ok: true, data: { firstFailure: { kind: 'guest', endpoint: 'browse' } },
+        });
         expect(await bridge.request('verify_upload_owner', { owner })).toEqual({ ok: true, data: true });
         expect(Object.keys(yt.clients)).toEqual(['web']);
         replyAsGuest = false;
         expect(await read()).toEqual({ ok: true, data: { items: [] } });
         expect(calls()).toBe(2);
+    });
+
+    it('revalidates queued private audio on a later upload page after restart', async () => {
+        const upload = { musicResponsiveListItemRenderer: { title: 'Private fixture' } };
+        const parsedUpload = { title: 'Private fixture', flex_columns: [{ title: { runs: [{ endpoint: { payload: {
+            videoId: 'upload00001', watchEndpointMusicSupportedConfigs: { watchEndpointMusicConfig: {
+                musicVideoType: 'MUSIC_VIDEO_TYPE_PRIVATELY_OWNED_TRACK',
+            } },
+        } } }] } }] };
+        const shelf = { musicShelfRenderer: { contents: [], continuations: [{ nextContinuationData: { continuation: 'private-page-2' } }] } };
+        const page = { ...asTheAccount, contents: { singleColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: {
+            selected: true, content: { sectionListRenderer: { contents: [{ itemSectionRenderer: { contents: [shelf] } }] } },
+        } }] } } };
+        const { bridge, yt } = setup({ web: true, configure: client => {
+            if (client.kind !== 'web') return;
+            client.actions.execute.mockImplementation(async (_endpoint: string, body: { continuation?: string }) => ({
+                data: body.continuation
+                    ? { ...asTheAccount, continuationContents: { musicShelfContinuation: { contents: [upload] } } }
+                    : page,
+            }));
+        } });
+        Object.assign(yt.libraries.Parser, { parseItem: vi.fn(() => parsedUpload) });
+
+        const params = { id: 'upload00001', privateUpload: '1', quality: 'high' };
+        const original = yt.libraries.Innertube.create.getMockImplementation()!;
+        yt.libraries.Innertube.create.mockImplementation(async options => {
+            const client = await original(options);
+            if (client.kind === 'member') client.getBasicInfo.mockResolvedValue({
+                playability_status: { status: 'OK' },
+                streaming_data: { adaptive_formats: [audioFormat(251, 160000)], server_abr_streaming_url: 'https://rr1.googlevideo.com/videoplayback?n=locked' },
+                player_config: { media_common_config: { media_ustreamer_request_config: { video_playback_ustreamer_config: 'ustreamer' } } },
+            });
+            return client;
+        });
+        const result = await bridge.request('audio', params);
+        expect(result).toMatchObject({ ok: true, data: { route: 'member' } });
+        expect(yt.clients.player).toBeUndefined();
+        expect(yt.clients.web.actions.execute).toHaveBeenCalledWith('/browse', expect.objectContaining({ continuation: 'private-page-2' }));
+        expect(yt.clients.guest).toBeUndefined();
     });
 
     it('reads all uploaded tracks for their active owner and rejects unissued or wrong-owner cursors', async () => {

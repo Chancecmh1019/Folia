@@ -33,9 +33,14 @@ export const storeKeysOf = (root: string): Set<string> => {
     return keys;
 };
 
+// Retired controls still carried by the settings bundle for older installations.
+// Each entry requires an export/import round trip in settingsBundle.test.ts.
+export const BACKUP_ONLY_KEYS = ['ponder_touch_button'] as const;
+
 /** Every renderer key in use: the D507 scan's `web:` keys and the stores' own scan, without the prefix. */
 export const rendererKeysInUse = (root: string): Set<string> => {
     const keys = storeKeysOf(root);
+    for (const key of BACKUP_ONLY_KEYS) keys.add(key);
     for (const key of scanStorageKeys(root)) {
         if (key.startsWith('web:')) keys.add(key.slice('web:'.length));
     }

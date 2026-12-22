@@ -22,7 +22,7 @@ const mnn = require('../../electron/analysis/mnn.cjs');
 
 const outDir = process.env.STEM_OUT_DIR;
 if (!outDir) {
-    console.error('用 node dev/stemSplit/run.mjs 启动（它先打包页面再设好 STEM_OUT_DIR）');
+    console.error('用 node dev/stemSplit/run.mjs 啟動（它先打包頁面再設好 STEM_OUT_DIR）');
     process.exit(2);
 }
 const repoRoot = path.join(__dirname, '..', '..');
@@ -46,7 +46,7 @@ ipcMain.handle('stem-config', () => ({
 }));
 
 ipcMain.handle('stem-pick', async () => {
-    const picked = await dialog.showOpenDialog({ properties: ['openFile'], filters: [{ name: '音频', extensions: ['mp3', 'flac', 'wav', 'm4a', 'ogg', 'opus', 'aac', 'ape', 'wma', 'dsf', 'dff'] }] });
+    const picked = await dialog.showOpenDialog({ properties: ['openFile'], filters: [{ name: '音訊', extensions: ['mp3', 'flac', 'wav', 'm4a', 'ogg', 'opus', 'aac', 'ape', 'wma', 'dsf', 'dff'] }] });
     return picked.canceled ? '' : picked.filePaths[0];
 });
 
@@ -61,13 +61,13 @@ ipcMain.handle('cpu-load', (_event, threads) => {
     const model = mnn.loadHtdemucs(weightsFile, { threads, scratchDir: app.getPath('temp') });
     const ms = performance.now() - started;
     cpu = { model, threads, fastCores };
-    console.log(`[stemSplit] CPU htdemucs 加载 ${ms.toFixed(0)} ms，${threads} 线程，${mnn.isa()}，rss ${(process.memoryUsage().rss / 1048576).toFixed(0)} MB`);
+    console.log(`[stemSplit] CPU htdemucs 載入 ${ms.toFixed(0)} ms，${threads} 執行緒，${mnn.isa()}，rss ${(process.memoryUsage().rss / 1048576).toFixed(0)} MB`);
     return { cached: false, ms, threads, isa: mnn.isa(), fastCores };
 });
 
 /** 一段 [2, 172032] 進，四個音源 [4, 2, 172032] 出，附上純推理時間。 */
 ipcMain.handle('cpu-run', async (_event, input) => {
-    if (!cpu) throw new Error('CPU 模型还没加载');
+    if (!cpu) throw new Error('CPU 模型還沒載入');
     const segment = cpu.model.inputShape(0)[2];
     const started = performance.now();
     const [{ data }] = await cpu.model.run([{ data: input, dims: [1, 2, segment] }]);
@@ -88,7 +88,7 @@ app.whenReady().then(() => {
         show: !auto,
         width: 1100,
         height: 860,
-        title: 'htdemucs 全曲分离原型',
+        title: 'htdemucs 全曲分離原型',
         webPreferences: { nodeIntegration: true, contextIsolation: false, backgroundThrottling: false },
     });
     win.setMenuBarVisibility(false);

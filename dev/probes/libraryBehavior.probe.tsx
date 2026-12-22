@@ -71,7 +71,7 @@ const LibraryBehaviorProbe: React.FC = () => {
 
 export default {
     id: 'libraryBehavior',
-    title: '集合详情行为回归（真实 GridViewOverlayHost）',
-    description: '假 provider + 本地/Navidrome fixture，覆盖分页、缓存、筛选、播放入队、编辑、导航恢复；重构期间每步跑的回归闸门。',
+    title: '集合詳情行為迴歸（真實 GridViewOverlayHost）',
+    description: '假 provider + 本地/Navidrome fixture，覆蓋分頁、快取、篩選、播放入隊、編輯、導航恢復；重構期間每步跑的迴歸閘門。',
     Component: LibraryBehaviorProbe,
 } satisfies ProbeDefinition;

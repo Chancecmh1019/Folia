@@ -3,11 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 // dev/dedicatus/eslint/changed.mjs
 // 本機的 lint 命令（lint:fix-style、lint:prune）只處理“這次改過的檔案”：相對目標分支的分叉點，含沒提交的改動和新檔案。
-// 目標分支先找指向主儲存庫（chthollyphile/folia-major）的遠端的 main（fork 裡 origin 往往是自己的 fork），
-// 再找 upstream/main、origin/main、main；命令列的 --base <ref> 可換。
-
-const UPSTREAM_REPO = /[/:]chthollyphile\/folia-major(\.git)?\/?$/i;
-const FALLBACK_BASES = ['upstream/main', 'origin/main', 'main'];
+const FALLBACK_BASES = ['origin/main', 'main', 'upstream/main'];
 
 const git = (root, args) => execFileSync('git', ['-c', 'core.quotePath=false', ...args], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
 
@@ -20,14 +16,7 @@ const refExists = (root, ref) => {
     }
 };
 
-/** 目標分支：指向主儲存庫的遠端的 main 優先。 */
-const findBase = root => {
-    const upstreamRemotes = git(root, ['remote', '-v']).split('\n')
-        .map(line => line.split(/\s+/))
-        .filter(([, url]) => url && UPSTREAM_REPO.test(url))
-        .map(([name]) => `${name}/main`);
-    return [...new Set([...upstreamRemotes, ...FALLBACK_BASES])].find(ref => refExists(root, ref)) ?? null;
-};
+const findBase = root => FALLBACK_BASES.find(ref => refExists(root, ref)) ?? null;
 
 /** `--base <ref>` 或 `--base=<ref>`；沒給是 undefined，給了但沒值是空字串。 */
 const baseArgument = args => {
@@ -49,13 +38,13 @@ export function resolveForkPoint(root, args) {
         return {
             error: base
                 ? `[Dedicatus] 找不到 ${base}：先 git fetch。`
-                : '[Dedicatus] 找不到主仓库的 main：先 git remote add upstream https://github.com/chthollyphile/folia-major.git && git fetch upstream，或者用 --base <ref> 指定。',
+                : '[Dedicatus] Fetch origin/main or specify --base <ref>.',
         };
     }
     try {
         return { base, forkPoint: git(root, ['merge-base', base, 'HEAD']).trim() };
     } catch {
-        return { error: `[Dedicatus] 算不出这个分支和 ${base} 的分叉点（浅克隆的话先 git fetch --unshallow），或者用 --base <ref> 指定。` };
+        return { error: `[Dedicatus] 算不出這個分支和 ${base} 的分叉點（淺克隆的話先 git fetch --unshallow），或者用 --base <ref> 指定。` };
     }
 }
 

@@ -91,13 +91,13 @@ const dependencyPolicy = (kind, context) => {
              */
             const bare = !specifier.startsWith('.') && !path.isAbsolute(specifier);
             if (bare && (specifier === 'electron' || specifier.startsWith('electron/'))) {
-                fail(`音源模组不直接用 electron：main 入口用宿主给的 api.*（${importer}）`);
+                fail(`音源模組不直接用 electron：main 入口用宿主給的 api.*（${importer}）`);
             }
             if (bare && kind === 'client' && isNodeBuiltin(specifier)) {
-                fail(`client 跑在窗口里，没有 Node 内置模块 ${specifier}（${importer}）`);
+                fail(`client 跑在窗口里，沒有 Node 內建模組 ${specifier}（${importer}）`);
             }
             if (bare && kind === 'client' && HOST_PROVIDED.has(packageNameOf(specifier))) {
-                fail(`${packageNameOf(specifier)} 由宿主注入，模组的 bundle 里不能再带一份：用 folium 交给 client 的那份（${importer}）`);
+                fail(`${packageNameOf(specifier)} 由宿主注入，模組的 bundle 裡不能再帶一份：用 folium 交給 client 的那份（${importer}）`);
             }
             // 依賴自己的其餘 import：它的事（打進 bundle 的包照 Node 的規矩找它的依賴）。宿主的檔案在 load 裡擋。
             const fromSource = !importer || isInside(importer, sourceDir) || isInside(importer, KIT_DIR);
@@ -116,40 +116,40 @@ const dependencyPolicy = (kind, context) => {
                 // 相對路徑也不能走出去拿宿主的程式碼（方案 §6.1；Dedicatus 的邊界規則在儲存庫裡另查一遍）。
                 const resolved = await this.resolve(specifier, importer, { skipSelf: true });
                 const file = resolved?.id;
-                if (file && HOST_DIRS.some((dir) => isInside(file, dir))) fail(`音源模组不 import 宿主的代码：${specifier}（${importer}）`);
+                if (file && HOST_DIRS.some((dir) => isInside(file, dir))) fail(`音源模組不 import 宿主的程式碼：${specifier}（${importer}）`);
                 return resolved;
             }
             if (specifier.startsWith('@/')) fail(`音源模组不 import 宿主的代码：${specifier} 是 src/ 的别名（${importer}）`);
 
             if (specifier === '@folia/folium-source-kit') return KIT_ENTRY;
             if (specifier === SOURCE_DEPS) {
-                if (kind === 'client') fail(`${SOURCE_DEPS} 只给 main 入口与 worker：client 里没有 deps 归档（${importer}）`);
-                if (!context.asarName) fail(`${SOURCE_DEPS} 是绑在 deps 归档上的 require，这个音源没有声明成 asar 的依赖（${importer}）`);
+                if (kind === 'client') fail(`${SOURCE_DEPS} 只給 main 入口與 worker：client 裡沒有 deps 歸檔（${importer}）`);
+                if (!context.asarName) fail(`${SOURCE_DEPS} 是綁在 deps 歸檔上的 require，這個音源沒有宣告成 asar 的依賴（${importer}）`);
                 return SOURCE_DEPS_ID;
             }
             if (specifier === '@folia/folium' || specifier.startsWith('@folia/folium/')) {
-                fail(`${specifier} 只有类型：写成 import type（${importer}）`);
+                fail(`${specifier} 只有型別：寫成 import type（${importer}）`);
             }
             if (specifier === 'electron' || specifier.startsWith('electron/')) {
-                fail(`音源模组不直接用 electron：main 入口用宿主给的 api.*（${importer}）`);
+                fail(`音源模組不直接用 electron：main 入口用宿主給的 api.*（${importer}）`);
             }
             if (isNodeBuiltin(specifier)) {
-                if (kind === 'client') fail(`client 跑在窗口里，没有 Node 内置模块 ${specifier}（${importer}）`);
+                if (kind === 'client') fail(`client 跑在窗口里，沒有 Node 內建模組 ${specifier}（${importer}）`);
                 return { id: specifier, external: true };
             }
             const name = packageNameOf(specifier);
             if (HOST_PROVIDED.has(name) && kind === 'client') {
-                fail(`${name} 由宿主注入，模组的 bundle 里不能再带一份：用 folium 交给 client 的那份（${importer}）`);
+                fail(`${name} 由宿主注入，模組的 bundle 裡不能再帶一份：用 folium 交給 client 的那份（${importer}）`);
             }
             if (!specs.has(name)) {
-                fail(`${name} 没有写进 ${path.join(sourceDir, 'package.json')} 的 dependencies（${importer}）`);
+                fail(`${name} 沒有寫進 ${path.join(sourceDir, 'package.json')} 的 dependencies（${importer}）`);
             }
             const mode = modes.get(name);
             if (mode === 'native') {
-                fail(`${name} 声明成 native：原生件不打包，经 api.native.load(name) / api.native.path(name) 引用，不要 import（${importer}）`);
+                fail(`${name} 宣告成 native：原生件不打包，經 api.native.load(name) / api.native.path(name) 引用，不要 import（${importer}）`);
             }
             if (mode !== 'bundle' && kind === 'client') {
-                fail(`${name} 声明成 ${mode}，那只给 main 入口：client 用到的依赖只能打进 bundle（${importer}）`);
+                fail(`${name} 宣告成 ${mode}，那隻給 main 入口：client 用到的依賴只能打進 bundle（${importer}）`);
             }
             if (mode === 'asar') return `${ASAR_PREFIX}${specifier}`;
             if (mode === 'vendor') {
@@ -167,7 +167,7 @@ const dependencyPolicy = (kind, context) => {
         load(id) {
             // 不管經哪條路解析到的（依賴的相對路徑、file: 指到儲存庫裡、worker 入口），宿主的檔案都不進音源的 bundle。
             if (!id.startsWith('\0') && HOST_DIRS.some((dir) => isInside(id.replace(/\?.*$/, ''), dir))) {
-                fail(`音源模组不 import 宿主的代码：${path.relative(ROOT, id)}`);
+                fail(`音源模組不 import 宿主的程式碼：${path.relative(ROOT, id)}`);
             }
             if (id.startsWith(MISSING_PREFIX)) {
                 // CommonJS（用到 module），所以只在被 require 時才執行、才拋，拋在包自己的 try 裡。
@@ -184,7 +184,7 @@ const dependencyPolicy = (kind, context) => {
             }
             if (id.startsWith(ASAR_PREFIX)) {
                 const specifier = id.slice(ASAR_PREFIX.length);
-                if (!context.asarName) fail(`内部错误：${specifier} 要从 deps 归档取，但没有归档`);
+                if (!context.asarName) fail(`內部錯誤：${specifier} 要從 deps 歸檔取，但沒有歸檔`);
                 // 模組目錄裡的歸檔：入口檔案就在模組目錄下，__dirname 就是模組目錄。
                 return [
                     "const { createRequire } = require('node:module');",
@@ -240,10 +240,10 @@ export const bundleEntry = async ({ input, kind, context }) => {
          * 同一行就失敗了。所以算建置錯誤。rolldown 在 generate 裡才解析，所以在它之後看。
          */
         if (unresolved.length > 0) {
-            throw new Error(`${input} 有解析不到的 import（安装包里没有 node_modules 可找）：\n${unresolved.join('\n')}`);
+            throw new Error(`${input} 有解析不到的 import（安裝包裡沒有 node_modules 可找）：\n${unresolved.join('\n')}`);
         }
         if (output.length !== 1 || output[0].type !== 'chunk') {
-            throw new Error(`${input} 打出了 ${output.length} 个文件（${output.map((item) => item.fileName).join('、')}）：一个入口只能打成一个文件`);
+            throw new Error(`${input} 打出了 ${output.length} 個檔案（${output.map((item) => item.fileName).join('、')}）：一個入口只能打成一個檔案`);
         }
         return { code: output[0].code, warnings };
     } finally {
@@ -271,7 +271,7 @@ function vendorEntry({ sourceDir, specs, vendorSpecifiers }) {
             const name = packageNameOf(specifier);
             const spec = specs.get(name);
             const dir = locatePackage(name, spec, sourceDir);
-            if (!dir) throw new Error(`${name}: 没有装（从 ${sourceDir} 往上找不到 node_modules/${name}）`);
+            if (!dir) throw new Error(`${name}: 沒有裝（從 ${sourceDir} 往上找不到 node_modules/${name}）`);
             return packageEntry(dir, specifier.slice(name.length + 1), ['node', 'import', 'module']);
         },
         load(id) {

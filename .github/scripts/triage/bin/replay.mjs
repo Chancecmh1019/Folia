@@ -7,7 +7,7 @@
 // GitHub token 取 GITHUB_TOKEN，沒有就用 `gh auth token`；DeepSeek key 取 DEEPSEEK_API_KEY，沒有就自動 --no-llm。
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadConfig, loadPrompts, loadTemplateLines } from '../io/context.mjs';
@@ -34,7 +34,10 @@ if (numbers.length === 0 || numbers.some(n => !Number.isInteger(n))) {
 }
 
 const token = process.env.GITHUB_TOKEN || execFileSync('gh', ['auth', 'token'], { encoding: 'utf8' }).trim();
-const repo = process.env.GITHUB_REPOSITORY || 'chthollyphile/folia-major';
+const { owner, repo: project } = JSON.parse(
+    readFileSync(new URL('../../../../package.json', import.meta.url), 'utf8'),
+).foliaDistribution.repository;
+const repo = process.env.GITHUB_REPOSITORY || [owner, project].join('/');
 const gh = createGitHub({ token, repo, readOnly: true });
 const config = loadConfig();
 const prompts = loadPrompts(config);

@@ -38,7 +38,7 @@ export const IMPORT_PINS = [
         files: inCore(['contract', 'model', 'service']),
         scope: 'value',
         forbidden: target => target === 'react' || target === 'framer-motion',
-        why: 'core 的契约、纯变换和 service 不含 React，也不含动画库',
+        why: 'core 的契約、純變換和 service 不含 React，也不含動畫庫',
     },
     {
         code: 'D201',
@@ -46,14 +46,14 @@ export const IMPORT_PINS = [
         present: [`${CORE}/collection/mutations/useCollectionMutations.ts`],
         scope: 'value',
         forbidden: target => target === 'framer-motion',
-        why: 'core 的 React 绑定不带动画库：动画是 suite 的事',
+        why: 'core 的 React 繫結不帶動畫庫：動畫是 suite 的事',
     },
     {
         code: 'D208',
         files: ['src/library/registry.ts'],
         scope: 'all',
         forbidden: target => !(target === 'react' || ['contract', 'model'].includes(layer(target) ?? '')),
-        why: 'registry 只做发现：除了 React 的类型，只引用 core 的契约和纯规则（suite 的 entry 由 glob 收集）',
+        why: 'registry 只做發現：除了 React 的型別，只引用 core 的契約和純規則（suite 的 entry 由 glob 收集）',
     },
     // 登入彈窗、確認框和它們的展示元件屬於渲染 account surface 的那套 suite；宿主只經 registry 解析。
     {
@@ -62,7 +62,7 @@ export const IMPORT_PINS = [
         scope: 'all',
         forbidden: target => /^src\/(components|assets)\//.test(target) || target === 'framer-motion',
         requires: ['src/library/registry'],
-        why: '账户宿主不认任何一套 suite 的组件：account surface 经 registry 解析',
+        why: '賬戶宿主不認任何一套 suite 的元件：account surface 經 registry 解析',
     },
     // 來源 / 頁籤、線上首頁資料、匯入、Navidrome 概覽、資料夾樹都在 core；網格的首頁檢視只做展示。
     {
@@ -71,7 +71,7 @@ export const IMPORT_PINS = [
         scope: 'all',
         forbidden: target => /^src\/services\/(localMusicService|foliaPlaylist\/\w+|localLibraryDirectoryTree|localLibraryAvailability|navidromeService)$/.test(target)
             || target === 'src/hooks/useLocalLibraryCatalog',
-        why: '网格的首页视图不直接调本地曲库 / Navidrome 的 service：数据由 core 的首页编排给',
+        why: '網格的首頁檢視不直接調本地曲庫 / Navidrome 的 service：資料由 core 的首頁編排給',
     },
     // 歌手頁的資料是宿主持有的歌手資源（core/artist/artistResource.service），本地歌手由宿主的 catalog 派生。
     {
@@ -81,7 +81,7 @@ export const IMPORT_PINS = [
         scope: 'all',
         forbidden: target => /^src\/services\/(onlineMusic\/omni|navidromeService|localCoverAssetUrl|playbackAdapters)$/.test(target)
             || target === 'src/hooks/useLocalLibraryCatalog',
-        why: '网格的歌手页自己不加载数据：歌手资源由宿主传入',
+        why: '網格的歌手頁自己不載入資料：歌手資源由宿主傳入',
     },
     // 下面三條：service 只用注入的上游，預設裝配集中在各自的 *Deps.service.ts，單測不經過它。
     {
@@ -89,20 +89,20 @@ export const IMPORT_PINS = [
         files: [`${CORE}/artist/artistResource.service.ts`],
         scope: 'value',
         forbidden: target => /onlineMusic\/omni$|navidromeService$|\/stores\//.test(target) || isState(target),
-        why: '歌手资源只用注入的上游：omni、Navidrome 和 store 在 artistResourceDeps 里装配',
+        why: '歌手資源只用注入的上游：omni、Navidrome 和 store 在 artistResourceDeps 裡裝配',
     },
     {
         code: 'D211',
         files: [`${CORE}/account/providerLoginSession.service.ts`, `${CORE}/account/providerAccountController.service.ts`],
         scope: 'all',
         forbidden: target => /onlineMusic\/omni$|\/stores\/|^react$/.test(target) || isState(target),
-        why: '扫码会话和账户 controller 只经注入的端口工作：omni 和 store 在 providerAccountDeps 里装配',
+        why: '掃碼會話和賬戶 controller 只經注入的埠工作：omni 和 store 在 providerAccountDeps 裡裝配',
     },
     {
         code: 'D211',
         files: [`${CORE}/collection/mutations/collectionMutations.service.ts`],
         scope: 'value',
         forbidden: target => /onlineMusic\/omni$|\/db$|\/stores\//.test(target) || isState(target),
-        why: '变更动作层只用注入的 omni 子集和缓存删除函数：默认装配在 collectionMutationDeps',
+        why: '變更動作層只用注入的 omni 子集和快取刪除函式：預設裝配在 collectionMutationDeps',
     },
 ];

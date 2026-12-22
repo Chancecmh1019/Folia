@@ -75,12 +75,12 @@ const roleRank = rel => ROLE_ORDER.find(([pattern]) => pattern.test(rel))?.[1] ?
  * 給了 file 就在該檔案內定位；沒給就走 workspace/symbol 全庫找並排序取最優。
  */
 export async function resolveTarget(client, { symbol: name, file, line }) {
-    if (!name) throw new Error('缺少 symbol 参数');
+    if (!name) throw new Error('缺少 symbol 引數');
 
     if (file) {
         const { uri, symbols } = await outlineOf(client, file);
         const hits = collectByName(symbols, name);
-        if (hits.length === 0) throw new Error(`${file} 里没有名为 ${name} 的符号`);
+        if (hits.length === 0) throw new Error(`${file} 裡沒有名為 ${name} 的符號`);
         const picked = (line && hits.find(h => (h.selectionRange ?? h.range).start.line === line - 1)) || hits[0];
         return {
             relPath: file,
@@ -96,7 +96,7 @@ export async function resolveTarget(client, { symbol: name, file, line }) {
     const exact = found.filter(s => s.name === name);
     const pool = exact.length ? exact : found.filter(s => s.name.toLowerCase() === name.toLowerCase());
     if (pool.length === 0) {
-        throw new Error(`全库没有找到符号 ${name}。先用 find_symbol 做模糊搜索确认名字。`);
+        throw new Error(`全庫沒有找到符號 ${name}。先用 find_symbol 做模糊搜尋確認名字。`);
     }
 
     const relOf = s => client.relFor(s.location.uri);

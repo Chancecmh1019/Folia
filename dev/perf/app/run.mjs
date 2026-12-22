@@ -685,7 +685,7 @@ const main = async () => {
     endRun({ finished: true });
 
     // The table first, from the folder the results are in: nothing after this can lose it.
-    const table = args.table ? path.resolve(args.table) : path.join(notesDir(), args.baseline ? '应用底数.md' : `应用试跑-${label}.md`);
+    const table = args.table ? path.resolve(args.table) : path.join(notesDir(), args.baseline ? '應用底數.md' : `應用試跑-${label}.md`);
     // A table that cannot be written must not turn a finished run into a failed one: the results are on disk.
     try {
         writeAppReport(working, table);

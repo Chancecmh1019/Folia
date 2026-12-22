@@ -54,7 +54,7 @@ export default function activate(folium) {
     });
     folium.registries.commands.register({
         id: 'export',
-        label: { 'zh-CN': '导出', en: 'Export' },
+        label: { 'zh-CN': '匯出', en: 'Export' },
         run: () => { throw new Error('ffmpeg exited with code 1'); },
     });
     folium.log.error('could not reach the lyrics server');
@@ -102,7 +102,7 @@ const FAILING_ID = 'probe-aurora';
 const QUIET_ID = 'probe-quiet';
 const dataUrl = (source: string) => `data:text/javascript,${encodeURIComponent(source)}`;
 const listedMods = (slow: boolean, skipped: boolean): ModRuntimeInfo[] => [
-    modInfo(FAILING_ID, '虹光歌词', dataUrl(FAILING_CLIENT)),
+    modInfo(FAILING_ID, '虹光歌詞', dataUrl(FAILING_CLIENT)),
     modInfo(QUIET_ID, 'Quiet Clock', slow ? dataUrl(SLOW_CLIENT) : null),
 ].map((mod) => (skipped ? { ...mod, status: 'skipped', clientUrl: null } : mod));
 /* What the main-process gate would have counted for the two Node entries. */
@@ -256,8 +256,8 @@ const ModFaultNoticeProbe: React.FC = () => {
 
 const probe: ProbeDefinition = {
     id: 'modFaultNotice',
-    title: '模组出错：提示和设置里那一行',
-    description: '一个界面代码会抛错的假模组经真的加载器启动：顶上是出错提示（两个按钮），view=row 时是「设置 → 模组」里它那一行（出错的地方、次数、开关、开销）；slow=1 加一个真的慢的模组（「慢」的标记），skipped=1 是这次不带模组启动时的样子。',
+    title: '模組出錯：提示和設定裡那一行',
+    description: '一個介面程式碼會拋錯的假模組經真的載入器啟動：頂上是出錯提示（兩個按鈕），view=row 時是「設定 → 模組」里它那一行（出錯的地方、次數、開關、開銷）；slow=1 加一個真的慢的模組（「慢」的標記），skipped=1 是這次不帶模組啟動時的樣子。',
     Component: ModFaultNoticeProbe,
 };
 

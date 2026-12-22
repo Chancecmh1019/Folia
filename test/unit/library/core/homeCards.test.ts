@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { TFunction } from 'i18next';
+import { createInstance, type TFunction } from 'i18next';
+import en from '@/i18n/locales/en';
+import ja from '@/i18n/locales/ja';
+import ko from '@/i18n/locales/ko';
+import zhTW from '@/i18n/locales/zh-TW';
+import { collectionDisplayName } from '@/library/core/collection/collectionIdentity';
+import { onlineHomeTitleKey } from '@/library/core/home/homeSources';
+import { homeCardToDirectoryItem } from '@/library/core/directory/directoryItems';
+import { projectHomeCardItem } from '@/library/suites/bravais/bravaisProjection';
+import { projectHomeShortcuts } from '@/library/suites/bravais/bravaisHomeProjection';
 import type { ProviderCollection } from '@/types/onlineMusic';
 import {
     buildOnlineAlbumCards,
@@ -32,6 +41,43 @@ describe('online home cards', () => {
             { id: 'a', name: 'Collection', coverUrl: undefined, trackCount: 3, description: 'Owner', summary: 'About', type: 'playlist', raw: owned },
             { id: 'cloud', name: 'Collection', coverUrl: undefined, trackCount: undefined, description: 't:home.playlists', summary: '', type: 'cloud', raw: cloud },
         ]);
+    });
+
+    it('localizes cached YouTube Music library labels for each UI language without renaming other collections', async () => {
+        const i18n = createInstance();
+        await i18n.init({
+            lng: 'zh-TW',
+            fallbackLng: false,
+            resources: {
+                'zh-TW': { translation: zhTW },
+                en: { translation: en },
+                ja: { translation: ja },
+                ko: { translation: ko },
+            },
+        });
+        const uploads = collection({ providerId: 'ytm', id: 'ytm-uploads:owner', type: 'cloud', name: '上傳內容' });
+        const liked = collection({ providerId: 'ytm', id: 'LM', name: '喜歡的音樂', isLiked: true });
+        const userPlaylist = collection({ providerId: 'ytm', type: 'playlist', name: '上傳內容' });
+        const otherCloud = collection({ providerId: 'qq', id: 'ytm-uploads:owner', type: 'cloud', name: '音樂雲端硬碟' });
+
+        for (const [locale, label, likedLabel, playlistsLabel] of [
+            ['ja', 'アップロード', '高く評価した音楽', 'プレイリスト'],
+            ['ko', '업로드', '좋아요 표시한 음악', '재생목록'],
+            ['en', 'Uploads', 'Liked Music', 'Playlists'],
+            ['zh-TW', '上傳內容', '喜歡的音樂', '歌單'],
+        ]) {
+            await i18n.changeLanguage(locale);
+            expect(i18n.t(onlineHomeTitleKey('playlist'))).toBe(playlistsLabel);
+            const cards = buildOnlinePlaylistCards([uploads, liked, userPlaylist, otherCloud], i18n.t);
+            expect(cards.map(card => card.name)).toEqual([label, likedLabel, userPlaylist.name, otherCloud.name]);
+            expect(projectHomeCardItem(cards[0], { kindLabel: String, trackCount: String }).title).toBe(label);
+            expect(homeCardToDirectoryItem(cards[0]).name).toBe(label);
+            expect(projectHomeShortcuts(cards, { source: 'online', hiddenIds: new Set(), isDirect: () => true }))
+                .toMatchObject([{ special: 'liked', label: likedLabel }, { special: 'cloud', label }]);
+            expect(collectionDisplayName(uploads, i18n.t)).toBe(label);
+            expect(collectionDisplayName(liked, i18n.t)).toBe(likedLabel);
+            expect(onlineCardCollection(cards[0])).toMatchObject({ id: uploads.id, name: '上傳內容', providerId: 'ytm' });
+        }
     });
 
     it('album cards are typed album and show the artists or the unknown-artist label', () => {

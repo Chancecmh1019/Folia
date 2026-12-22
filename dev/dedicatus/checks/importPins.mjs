@@ -36,7 +36,7 @@ export function checkImportPins(root, graph, { pins = IMPORT_PINS, read = file =
     const missing = (code, file) => findings.push({
         code,
         file: 'dev/dedicatus/importPins.mjs',
-        message: `登记的 ${file} 不在了（或者不再被这条规则选中）：文件挪了就改登记，否则这条规则不管事`,
+        message: `登記的 ${file} 不在了（或者不再被這條規則選中）：檔案挪了就改登記，否則這條規則不管事`,
         key: `${code}:${file}:missing`,
     });
 
@@ -55,7 +55,7 @@ export function checkImportPins(root, graph, { pins = IMPORT_PINS, read = file =
             }
             for (const required of pin.requires ?? []) {
                 if (counted.some(entry => entry.target === required)) continue;
-                findings.push({ code: pin.code, file, message: `${pin.why}（应当 import ${required}）`, key: `${pin.code}:${file}:requires:${required}` });
+                findings.push({ code: pin.code, file, message: `${pin.why}（應當 import ${required}）`, key: `${pin.code}:${file}:requires:${required}` });
             }
         }
     }

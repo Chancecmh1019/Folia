@@ -11,7 +11,7 @@ const literal = /(https?:\/\/[^\s<>"「」『』]+|`[^`]*`)/giu;
 export function traditionalMarketText(text: string): string {
     if (!han.test(text)) return text;
     return text.split(literal).map((part, index) => index % 2 ? part : part.replace(
-        chineseRuns, (run) => kana.test(run) ? run : toTaiwan(run).replaceAll('許可權', '權限'),
+        chineseRuns, (run) => kana.test(run) ? run : toTaiwan(run).replaceAll('許可權', '權限').replaceAll('你', '您'),
     )).join('');
 }
 

@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
 /** 名字末尾的通稱：不是哪一家平臺自己的詞。 */
-const GENERIC_TAIL = /\s*(?:音乐|音源|Music Source|Music|Source)$/i;
+const GENERIC_TAIL = /\s*(?:音樂|音乐|音源|Music Source|Music|Source)$/i;
 
 const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** 不帶 i 標誌的“不分大小寫”：後面那個“不跟小寫字母”的判斷要分大小寫。 */

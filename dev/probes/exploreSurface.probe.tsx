@@ -111,21 +111,21 @@ const previewCard = (type: string, index: number, name: string, wide: boolean, e
     collection: { providerId: PROVIDER_ID, id: `${type}-${index}`, type, name, coverUrl: cover(index * 61 + 200, wide), ...extra },
 });
 const previewSections = (): ProviderExploreSection[] => [
-    { id: 'picks', title: '为你推荐', items: [1, 2, 3, 4, 5, 6].map(previewSong), moreCursor: 'more-picks' },
-    { id: 'vault', title: '猜你喜欢', items: [previewSong(7)] },
-    { id: 'mixes', title: '为你打造的合辑', moreCursor: 'more-mixes', items: [
-        '我的超级合辑', 'YOASOBI 合辑', '日语流行精选', '深夜放松', '专注工作', '华语经典',
+    { id: 'picks', title: '為您推薦', items: [1, 2, 3, 4, 5, 6].map(previewSong), moreCursor: 'more-picks' },
+    { id: 'vault', title: '猜您喜歡', items: [previewSong(7)] },
+    { id: 'mixes', title: '為您打造的合輯', moreCursor: 'more-mixes', items: [
+        '我的超級合輯', 'YOASOBI 合輯', '日語流行精選', '深夜放松', '專注工作', '華語經典',
     ].map((name, index) => ({ ...previewCard('playlist', index + 1, name, true), isMix: true })) },
-    { id: 'artists', title: '你常听的艺人', items: ARTISTS.slice(0, 6).map((name, index) => previewCard('artist', index + 1, name, false)) },
-    { id: 'fresh', title: '新歌速递', items: [
+    { id: 'artists', title: '您常聽的藝人', items: ARTISTS.slice(0, 6).map((name, index) => previewCard('artist', index + 1, name, false)) },
+    { id: 'fresh', title: '新歌速遞', items: [
         previewSong(8), previewSong(9), previewSong(10), previewSong(11),
         previewCard('playlist', 20, '本周新歌', true), previewCard('playlist', 21, 'RELEASED', true),
     ] },
-    { id: 'albums', title: '专辑', items: [
+    { id: 'albums', title: '專輯', items: [
         ['THE BOOK', 'YOASOBI'], ['叶惠美', '周杰伦'], ['STRAY SHEEP', '米津玄師'], ['After Hours', 'The Weeknd'], ['盗作', 'ヨルシカ'],
     ].map(([name, artist], index) => previewCard('album', index + 1, name, false, { artists: [{ id: '', name: artist }] })) },
-    { id: 'hits', title: '热门单曲', items: [12, 13, 14, 15].map(previewSong) },
-    { id: 'next', title: '接着听', items: [previewSong(22)], moreCursor: 'more-next' },
+    { id: 'hits', title: '熱門單曲', items: [12, 13, 14, 15].map(previewSong) },
+    { id: 'next', title: '接著聽', items: [previewSong(22)], moreCursor: 'more-next' },
 ];
 
 // 開啟後，之後讀到的第一頁各欄的 id 和上一次讀到的一樣（契約沒有說 id 每次都換）。
@@ -270,8 +270,8 @@ const ExploreSurfaceProbe: React.FC = () => {
 
 const definition: ProbeDefinition = {
     id: 'exploreSurface',
-    title: '首页 · 探索',
-    description: '平台推荐页的分栏卡片。验证排版、明暗配色，以及点歌、点卡片、栏内“更多”、换一批（旧页留到新页读到、栏目顺序不变）、滚到底读下一页（含读失败后重试）、收起再回来时停在原处、应用自己的两栏（“最近播放”，以及听过不止一次的歌“再听一次”）。地址加 &sample=page 看照真实推荐页编的内容，加 &slow=800 看读取期间的样子。',
+    title: '首頁 · 探索',
+    description: '平臺推薦頁的分欄卡片。驗證排版、明暗配色，以及點歌、點卡片、欄內“更多”、換一批（舊頁留到新頁讀到、欄目順序不變）、滾到底讀下一頁（含讀失敗後重試）、收起再回來時停在原處、應用自己的兩欄（“最近播放”，以及聽過不止一次的歌“再聽一次”）。地址加 &sample=page 看照真實推薦頁編的內容，加 &slow=800 看讀取期間的樣子。',
     Component: ExploreSurfaceProbe,
 };
 

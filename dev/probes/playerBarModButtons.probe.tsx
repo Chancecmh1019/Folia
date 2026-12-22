@@ -104,8 +104,8 @@ const PlayerBarModButtonsProbe: React.FC = () => {
 
 const definition: ProbeDefinition = {
     id: 'playerBarModButtons',
-    title: '浮动播放条 · 模组按钮与胶囊加宽',
-    description: '模组在进度条两侧加按钮后，--folium-player-bar-extra 能否把轨道长度补回来（展开与收起两种状态）。',
+    title: '浮動播放條 · 模組按鈕與膠囊加寬',
+    description: '模組在進度條兩側加按鈕後，--folium-player-bar-extra 能否把軌道長度補回來（展開與收起兩種狀態）。',
     Component: PlayerBarModButtonsProbe,
 };
 

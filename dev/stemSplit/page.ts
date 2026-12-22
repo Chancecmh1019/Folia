@@ -85,12 +85,12 @@ const decode = (ffmpeg: string, file: string): Promise<Pcm> => new Promise((reso
     child.stderr.on('data', (chunk: Buffer) => { errText += chunk.toString(); });
     child.on('error', reject);
     child.on('close', (code: number) => {
-        if (code !== 0) return reject(new Error(`ffmpeg 退出码 ${code}：${errText.trim()}`));
+        if (code !== 0) return reject(new Error(`ffmpeg 退出碼 ${code}：${errText.trim()}`));
         const all = Buffer.concat(chunks);
         // 寫到管道時 data 塊的長度填不回去，所以找到 'data' 就讀到檔案尾。
         let at = 12;
         while (at + 8 <= all.byteLength && all.toString('latin1', at, at + 4) !== 'data') at += 8 + all.readUInt32LE(at + 4);
-        if (at + 8 > all.byteLength) return reject(new Error('ffmpeg 输出里找不到 WAV data 块'));
+        if (at + 8 > all.byteLength) return reject(new Error('ffmpeg 輸出裡找不到 WAV data 塊'));
         const body = all.subarray(at + 8);
         const frames = Math.floor(body.byteLength / 8);
         const interleaved = new Int32Array(body.buffer.slice(body.byteOffset, body.byteOffset + frames * 8));
@@ -142,16 +142,16 @@ const rmsDb = (channels: Float32Array[]) => {
 const readPacked = (file: Uint8Array): { weights: Uint8Array; manifest: HtdemucsWgslManifest } => {
     const view = new DataView(file.buffer, file.byteOffset, file.byteLength);
     const tail = file.byteLength - 16;
-    if (new TextDecoder().decode(file.subarray(tail, tail + 8)) !== 'FOLIABTW') throw new Error('不是打包的 htdemucs 导出');
+    if (new TextDecoder().decode(file.subarray(tail, tail + 8)) !== 'FOLIABTW') throw new Error('不是打包的 htdemucs 匯出');
     const at = Number(view.getBigUint64(tail + 8, true));
     return { weights: file.subarray(0, at), manifest: JSON.parse(new TextDecoder().decode(file.subarray(at, tail))) as HtdemucsWgslManifest };
 };
 
 const cpuRunner = (threads: number): Runner => ({
-    label: `CPU ${threads} 线程`,
+    label: `CPU ${threads} 執行緒`,
     async load() {
         const info = await ipc.cpuLoad(threads);
-        return { ms: info.ms, info: `MNN ${info.isa}，${threads} 线程${info.fastCores ? `，优先 ${info.fastCores} 个性能核` : ''}${info.cached ? '（已加载）' : ''}` };
+        return { ms: info.ms, info: `MNN ${info.isa}，${threads} 執行緒${info.fastCores ? `，優先 ${info.fastCores} 個性能核` : ''}${info.cached ? '（已載入）' : ''}` };
     },
     async run(input) {
         const started = performance.now();
@@ -159,7 +159,7 @@ const cpuRunner = (threads: number): Runner => ({
         return {
             get: (s, ch) => out.subarray((s * 2 + ch) * L, (s * 2 + ch + 1) * L),
             ms: performance.now() - started,
-            note: `模型 ${ms.toFixed(0)} ms，主进程 rss ${rssMb.toFixed(0)} MB`,
+            note: `模型 ${ms.toFixed(0)} ms，主程序 rss ${rssMb.toFixed(0)} MB`,
         };
     },
 });
@@ -175,29 +175,29 @@ const gpuRunner = (f16: boolean): Runner => {
             const cached = gpuModels.get(f16);
             if (cached) {
                 model = cached.model;
-                return { ms: 0, info: `${cached.info}（已加载）` };
+                return { ms: 0, info: `${cached.info}（已載入）` };
             }
             const started = performance.now();
             const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
-            if (!adapter) throw new Error('没有 WebGPU 适配器');
-            if (f16 && !adapter.features.has('shader-f16')) throw new Error('这块 GPU 不支持 shader-f16');
+            if (!adapter) throw new Error('沒有 WebGPU 适配器');
+            if (f16 && !adapter.features.has('shader-f16')) throw new Error('這塊 GPU 不支持 shader-f16');
             const device = await adapter.requestDevice({
                 requiredFeatures: f16 ? ['shader-f16'] : [],
                 requiredLimits: { maxBufferSize: adapter.limits.maxBufferSize, maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize },
             });
-            device.addEventListener('uncapturederror', (event) => log(`[stemSplit] GPU 错误：${event.error.message}`));
+            device.addEventListener('uncapturederror', (event) => log(`[stemSplit] GPU 錯誤：${event.error.message}`));
             void device.lost.then((lost) => {
-                log(`[stemSplit] GPU 设备丢失：${lost.reason} ${lost.message}`);
+                log(`[stemSplit] GPU 裝置丟失：${lost.reason} ${lost.message}`);
                 gpuModels.delete(f16);
             });
             const { weights, manifest } = readPacked(new Uint8Array(fs.readFileSync(config.weights)));
             model = await HtdemucsWgsl.create(device, weights, manifest, { f16, sources: [0, 1, 2, 3] });
-            const info = `${adapter.info.vendor} ${adapter.info.architecture || adapter.info.description}，显存占用 ${(model.bytes / 1048576).toFixed(0)} MB`;
+            const info = `${adapter.info.vendor} ${adapter.info.architecture || adapter.info.description}，視訊記憶體佔用 ${(model.bytes / 1048576).toFixed(0)} MB`;
             gpuModels.set(f16, { model, info });
             return { ms: performance.now() - started, info };
         },
         async run(input) {
-            if (!model) throw new Error('GPU 模型还没加载');
+            if (!model) throw new Error('GPU 模型還沒載入');
             const started = performance.now();
             const result = await model.run(input.subarray(0, L), input.subarray(L, 2 * L), { slice: 'none' });
             return {
@@ -287,19 +287,19 @@ const runOne = async (engine: Engine, file: string, setStatus: (text: string, fr
     const overallStarted = performance.now();
     let decodeCached = true;
     if (!pcm || pcm.file !== file) {
-        setStatus('解码中…', 0);
+        setStatus('解碼中…', 0);
         pcm = await decode(config.ffmpeg, file);
         decodeCached = false;
-        log(`[stemSplit] 解码 ${fmtMs(pcm.decodeMs)}，${(pcm.left.length / RATE).toFixed(1)} s`);
+        log(`[stemSplit] 解碼 ${fmtMs(pcm.decodeMs)}，${(pcm.left.length / RATE).toFixed(1)} s`);
     }
     const { left, right } = pcm;
     const seconds = left.length / RATE;
     const threads = Number($('threads', HTMLInputElement).value) || config.threads;
     const runner = engine === 'cpu' ? cpuRunner(threads) : gpuRunner(engine === 'gpu-f16');
 
-    setStatus(`${runner.label}：加载模型…`, 0);
+    setStatus(`${runner.label}：載入模型…`, 0);
     const loaded = await runner.load();
-    log(`[stemSplit] ${runner.label} 加载 ${fmtMs(loaded.ms)}（${loaded.info}）`);
+    log(`[stemSplit] ${runner.label} 載入 ${fmtMs(loaded.ms)}（${loaded.info}）`);
 
     const inferStarted = performance.now();
     const lines: string[] = [];
@@ -307,12 +307,12 @@ const runOne = async (engine: Engine, file: string, setStatus: (text: string, fr
         lines.push(`段 ${index + 1}/${count}：${ms.toFixed(0)} ms${note ? `（${note}）` : ''}`);
         const elapsed = performance.now() - inferStarted;
         const eta = (elapsed / (index + 1)) * (count - index - 1);
-        setStatus(`${runner.label}：段 ${index + 1}/${count}，这段 ${fmtMs(ms)}，已用 ${fmtMs(elapsed)}，约剩 ${fmtMs(eta)}`, (index + 1) / count);
+        setStatus(`${runner.label}：段 ${index + 1}/${count}，這段 ${fmtMs(ms)}，已用 ${fmtMs(elapsed)}，約剩 ${fmtMs(eta)}`, (index + 1) / count);
     });
     const separateMs = performance.now() - inferStarted;
     const inferMs = separated.segmentMs.reduce((a, b) => a + b, 0);
 
-    setStatus(`${runner.label}：写 WAV…`, 1);
+    setStatus(`${runner.label}：寫 WAV…`, 1);
     const dir = path.join(config.results, `${safeName(file)}-${engine}${engine === 'cpu' ? threads : ''}`);
     fs.mkdirSync(dir, { recursive: true });
     const writeStarted = performance.now();
@@ -364,7 +364,7 @@ const runOne = async (engine: Engine, file: string, setStatus: (text: string, fr
 const renderResults = () => {
     $('results', HTMLElement).innerHTML = results.map(r => `<tr>
         <td>${r.engine}</td><td>${(r.seconds / 60).toFixed(0)}:${String(Math.round(r.seconds % 60)).padStart(2, '0')}</td>
-        <td>${r.decodeCached ? '缓存' : fmtMs(r.decodeMs)}</td><td>${fmtMs(r.loadMs)}</td><td>${r.segments}</td>
+        <td>${r.decodeCached ? '快取' : fmtMs(r.decodeMs)}</td><td>${fmtMs(r.loadMs)}</td><td>${r.segments}</td>
         <td>${fmtMs(r.firstMs)}</td><td>${fmtMs(r.medianMs)}</td><td>${fmtMs(r.maxMs)}</td><td>${fmtMs(r.inferMs)}</td>
         <td>${fmtMs(r.stitchMs)}</td><td>${fmtMs(r.writeMs)}</td><td>${fmtMs(r.totalMs)}</td><td>${r.speed.toFixed(1)}×</td><td>${fmtDb(r.residualDb)}</td>
     </tr>`).join('');
@@ -372,9 +372,9 @@ const renderResults = () => {
     if (last) {
         $('detail', HTMLElement).textContent = [
             `${last.engine}：${last.loadInfo}`,
-            `输出：${last.dir}`,
-            `电平（RMS）：原曲 ${fmtDb(last.mixDb)}，人声 ${fmtDb(last.vocalsDb)}，伴奏 ${fmtDb(last.instrumentalDb)}`,
-            `倍速 = 歌长 ÷（推理 + 拼接）；首段含首次运行的预热。`,
+            `輸出：${last.dir}`,
+            `電平（RMS）：原曲 ${fmtDb(last.mixDb)}，人聲 ${fmtDb(last.vocalsDb)}，伴奏 ${fmtDb(last.instrumentalDb)}`,
+            `倍速 = 歌長 ÷（推理 + 拼接）；首段含首次執行的預熱。`,
             '',
             last.extra,
         ].join('\n');
@@ -398,7 +398,7 @@ const runSelected = async (engines: Engine[], file: string) => {
             const { result, stems, pcm: decoded } = await runOne(engine, file, setStatus);
             results.push(result);
             renderResults();
-            log(`[stemSplit] ${result.engine}：${result.segments} 段，首段 ${fmtMs(result.firstMs)}，中位 ${fmtMs(result.medianMs)}，最慢 ${fmtMs(result.maxMs)}，推理 ${fmtMs(result.inferMs)}，拼接 ${fmtMs(result.stitchMs)}，写盘 ${fmtMs(result.writeMs)}，${result.speed.toFixed(1)}× 实时，重建误差 ${fmtDb(result.residualDb)}；人声 ${fmtDb(result.vocalsDb)} 伴奏 ${fmtDb(result.instrumentalDb)} 原曲 ${fmtDb(result.mixDb)} → ${result.dir}`);
+            log(`[stemSplit] ${result.engine}：${result.segments} 段，首段 ${fmtMs(result.firstMs)}，中位 ${fmtMs(result.medianMs)}，最慢 ${fmtMs(result.maxMs)}，推理 ${fmtMs(result.inferMs)}，拼接 ${fmtMs(result.stitchMs)}，寫盤 ${fmtMs(result.writeMs)}，${result.speed.toFixed(1)}× 即時，重建誤差 ${fmtDb(result.residualDb)}；人聲 ${fmtDb(result.vocalsDb)} 伴奏 ${fmtDb(result.instrumentalDb)} 原曲 ${fmtDb(result.mixDb)} → ${result.dir}`);
             currentDir = result.dir;
             $('folder', HTMLButtonElement).disabled = false;
             // 無介面跑（STEM_AUTO）時沒有調音臺，四軌隨這次結果一起放掉。
@@ -406,9 +406,9 @@ const runSelected = async (engines: Engine[], file: string) => {
         }
         setStatus('完成', 1);
     } catch (error) {
-        console.error('[stemSplit] 分离失败', error);
-        log(`[stemSplit] 失败：${error instanceof Error ? error.stack ?? error.message : String(error)}`);
-        setStatus(`失败：${error instanceof Error ? error.message : String(error)}`);
+        console.error('[stemSplit] 分離失敗', error);
+        log(`[stemSplit] 失敗：${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+        setStatus(`失敗：${error instanceof Error ? error.message : String(error)}`);
         throw error;
     } finally {
         busy = false;
@@ -420,8 +420,8 @@ const main = async () => {
     config = await ipc.config();
     let file = config.file;
     $('threads', HTMLInputElement).value = String(config.threads);
-    $('file', HTMLElement).textContent = file || '未选择';
-    log(`[stemSplit] ${config.cpuModel}，${config.cores} 逻辑核；ffmpeg ${config.ffmpeg}`);
+    $('file', HTMLElement).textContent = file || '未選擇';
+    log(`[stemSplit] ${config.cpuModel}，${config.cores} 邏輯核；ffmpeg ${config.ffmpeg}`);
 
     $('pick', HTMLElement).addEventListener('click', () => void ipc.pick().then((picked) => {
         if (picked) {

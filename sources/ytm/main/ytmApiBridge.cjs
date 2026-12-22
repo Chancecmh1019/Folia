@@ -19,7 +19,7 @@ const metadataLanguages = require('../metadataLanguages.json');
 const YTM_OPERATIONS = Object.freeze([
   'login_status', 'logout',
   'set_metadata_language',
-  'web_login_start', 'web_login_check', 'web_login_open', 'web_login_cancel',
+  'session_diagnostics', 'web_login_start', 'web_login_check', 'web_login_open', 'web_login_cancel',
   'search_songs', 'search_albums', 'search_playlists', 'song_detail', 'song_detail_en', 'song_detail_zh', 'song_detail_ja', 'lyrics', 'album', 'artist', 'playlist', 'public_playlist', 'user_playlists', 'user_albums', 'user_upload_albums', 'user_upload_tracks', 'verify_upload_owner', 'play_upload', 'audio',
   'explore', 'recommended_home', 'mix', 'verify_account_mix', 'playlist_edit', 'list_save', 'list_saved', 'song_like', 'song_versions', 'played_as',
 ]);
@@ -281,15 +281,30 @@ function createYtmApiBridge({
 
   // The account's headers go with this session's requests to YouTube and nowhere else.
   const ownershipSignal = new AsyncLocalStorage();
-  const accountFetch = guardAccountHeaders((input, init) => {
+  const sessionReports = new WeakMap();
+  const clientReports = new WeakMap();
+  const reportFor = stored => {
+    if (!sessionReports.has(stored)) {
+      const report = require('./sessionDiagnostics.cjs').createDiagnostics(now);
+      report.start(stored.storedAt ?? now(), '', '', (stored.cookie ?? '').split(';').map(pair => ({ name: pair.split('=', 1)[0].trim() })));
+      sessionReports.set(stored, report);
+    }
+    return sessionReports.get(stored);
+  };
+  const accountFetch = report => guardAccountHeaders(async (input, init) => {
     const signal = ownershipSignal.getStore();
-    return fetch(input, signal ? { ...init, signal } : init);
+    const response = await fetch(input, signal ? { ...init, signal } : init);
+    report.observe(input, response);
+    return response;
   });
   // A session that asks as the account of a web sign-in: the library signs each request with the
   // cookie. Without `player` it loads no player script, and nothing is played through it.
-  const createWebSession = async (lang, { cookie, userAgent }, player = false) => {
+  const createWebSession = async (lang, stored, player = false) => {
+    const { cookie, userAgent } = stored;
     const { Innertube } = await library();
-    return Innertube.create({ ...(lang === 'ja-JP' ? { lang: 'ja', location: 'JP' } : { lang }), cookie, retrieve_player: player, fetch: accountFetch, user_agent: userAgent });
+    const client = await Innertube.create({ ...(lang === 'ja-JP' ? { lang: 'ja', location: 'JP' } : { lang }), cookie, retrieve_player: player, fetch: accountFetch(reportFor(stored)), user_agent: userAgent });
+    clientReports.set(client, reportFor(stored));
+    return client;
   };
   const webSession = lazySession('web', lang => createWebSession(lang, webRepo.get()),
     () => metadataLanguage() === 'ja' ? 'ja-JP' : pageLanguage());
@@ -322,7 +337,10 @@ function createYtmApiBridge({
   // An answer given as to a guest is not the account's: withWeb settles what it means.
   const askWeb = async (web, endpoint, body) => {
     const { data } = await web.actions.execute(endpoint, { client: 'YTMUSIC', parse: false, ...body });
-    if (webPages.signedInMarkOf(data) === '0') throw new AnsweredAsGuest('YouTube Music answered as to a guest');
+    clientReports.get(web)?.config(data?.IS_DBSC ?? data?.responseContext?.IS_DBSC);
+    if (webPages.signedInMarkOf(data) === '0') {
+      throw Object.assign(new AnsweredAsGuest('YouTube Music answered as to a guest'), { endpoint });
+    }
     return data;
   };
 
@@ -404,6 +422,7 @@ function createYtmApiBridge({
     } catch (error) {
       if (!isSignedOut(error)) throw error;
       if (webRepo.get() !== stored) throw overtaken();
+      reportFor(stored).failure(error.endpoint ?? '', isUnauthorized(error) ? '401' : 'guest');
       const verification = await confirmAccountRefusal(stored);
       if (webRepo.get() !== stored) throw overtaken();
       if (!isUnauthorized(error) || !verification.refused) {
@@ -424,6 +443,7 @@ function createYtmApiBridge({
         warn('[Ytm] A request was not answered as the account; session rejection was not confirmed and the sign-in was kept');
         throw ytmError('unavailable', ACCOUNT_READ_UNCONFIRMED);
       }
+      rejectedReport = reportFor(stored).copy();
       forgetWeb();
       warn('[Ytm] Google no longer accepts the stored web sign-in; it was removed');
       throw ytmError('auth-required', 'YouTube Music sign-in is no longer valid');
@@ -690,9 +710,15 @@ function createYtmApiBridge({
     if (params.continuation !== undefined && !boundedText(params.continuation, 8192)) throw ytmError('invalid-response', 'Invalid page token');
     return readWithWeb(async web => {
       const session = webRepo.get();
+      if (params.owner !== undefined && session?.user.id !== params.owner) {
+        throw ytmError('not-public', 'This YouTube Music library belongs to another account');
+      }
       const page = webPages.readGrid(await browseWeb(web, params.continuation ? { continuation: params.continuation } : { browseId: tabId }));
       const items = page.rows.map(row => webPages.collectionFromRow(row, privateAlbums))
-        .filter(item => item?.type === type && (!privateAlbums || item.privateUpload === true));
+        .filter(item => item?.type === type && (!privateAlbums || item.privateUpload === true))
+        .map(item => session && type === 'playlist' && item.id.startsWith('RD') && entityId(item.id)
+          ? scopeMix(session, { ...item, mix: true })
+          : item);
       const unknown = type === 'playlist'
         ? items.filter(item => !item.isOwned && item.id.startsWith('PL') && entityId(item.id))
         : [];
@@ -960,10 +986,15 @@ function createYtmApiBridge({
       if (!user) throw ytmError('invalid-response', 'YouTube Music account is missing', undefined, SIGN_IN_REASONS.ACCOUNT_MISSING);
       return user;
     },
+    onSignIn(path, cookies) {
+      const stored = webRepo.get();
+      if (stored) reportFor(stored).start(stored.storedAt, path, cookies.product, cookies);
+    },
     keep(signIn) {
       const savedWeb = webRepo.get();
       uploadPlayer?.close();
       webRepo.set(signIn);
+      rejectedReport = null;
       // The session in use asks as the account stored before; the next request builds one for this one.
       webSession.reset();
       memberSession.reset();
@@ -982,8 +1013,6 @@ function createYtmApiBridge({
     }
     return stored;
   };
-  // Opaque, process-local provenance for Mix cards shown by the account feed.
-  // It is neither a credential nor a claim that a specific shelf is personalized.
   const uploads = new WeakMap();
   function rememberUploads(stored, items) {
     if (!stored || stored !== webRepo.get()) return;
@@ -991,12 +1020,50 @@ function createYtmApiBridge({
     for (const item of items) if (item.privateUpload === true) ids.add(item.id);
     uploads.set(stored, ids);
   }
-  const accountMixFeeds = new WeakMap();
+  // A restored queue contains track IDs, never authorization. Share one page
+  // scan per sign-in and stop as soon as every waiting track is accounted for.
+  const uploadScans = new WeakMap();
+  async function verifyQueuedUpload(id) {
+    const stored = webRepo.get();
+    if (!stored || typeof id !== 'string' || !/^[\w-]{11}$/.test(id)) return false;
+    if (uploads.get(stored)?.has(id)) return true;
+    let scan = uploadScans.get(stored);
+    if (!scan) {
+      const wanted = new Set([id]);
+      const result = (async () => {
+        const seen = new Set();
+        let continuation;
+        do {
+          if (stored !== webRepo.get()) return;
+          const page = await handlers.user_upload_tracks({ owner: stored.user.id, continuation });
+          if (stored !== webRepo.get()) return;
+          for (const track of page.items) if (track.privateUpload) wanted.delete(track.id);
+          continuation = page.continuation;
+          if (!wanted.size || !continuation) return;
+          if (seen.has(continuation) || seen.size >= 500) {
+            throw ytmError('unavailable', 'Could not verify the rest of the upload collection');
+          }
+          seen.add(continuation);
+        } while (continuation);
+      })().finally(() => uploadScans.delete(stored));
+      scan = { wanted, result };
+      uploadScans.set(stored, scan);
+    }
+    scan.wanted.add(id);
+    await scan.result;
+    return stored === webRepo.get() && uploads.get(stored)?.has(id);
+  }
+  // Per-sign-in provenance survives a restart without persisting any playlist
+  // IDs. Membership and queue reads still go through the current web account.
+  const mixScope = (stored, id) => {
+    const key = webRepo.mixKey(stored);
+    if (!key || !entityId(id)) throw ytmError('unavailable', 'The Mix account changed');
+    return crypto.createHmac('sha256', key).update(JSON.stringify([stored.user.id, id])).digest('base64url');
+  };
   const requireAccountMix = (id, scope) => {
     const stored = webRepo.get();
     if (!stored) throw ytmError('auth-required', 'Sign in to YouTube Music');
-    const feed = accountMixFeeds.get(stored);
-    if (!feed || scope !== feed.scope || !feed.ids.has(id)) {
+    if (scope !== mixScope(stored, id)) {
       throw ytmError('unavailable', 'Reopen the Mix from the current YouTube Music feed');
     }
     return stored;
@@ -1009,11 +1076,7 @@ function createYtmApiBridge({
   const webExplore = createWebExplore({ browse: body => readWithWeb(web => browseAccountHome(web, body)), log, warn });
   const scopeMix = (stored, collection) => {
     if (collection.mix !== true) return collection;
-    const feed = accountMixFeeds.get(stored) ?? { scope: crypto.randomUUID(), ids: new Set() };
-    accountMixFeeds.set(stored, feed);
-    feed.ids.add(collection.id);
-    if (feed.ids.size > 256) feed.ids.delete(feed.ids.values().next().value);
-    return { ...collection, accountMixScope: feed.scope };
+    return { ...collection, accountMixScope: mixScope(stored, collection.id) };
   };
 
   // An earlier version had a second sign-in: a code typed at Google's device page, answered with
@@ -1033,7 +1096,12 @@ function createYtmApiBridge({
     log('[Ytm] A device sign-in of an earlier version was stored; it was removed, and its grant is given back to Google');
   };
 
+  let rejectedReport = null;
   const handlers = {
+    session_diagnostics() {
+      const stored = webRepo.get();
+      return stored ? reportFor(stored).copy() : rejectedReport;
+    },
     // The web sign-in (webSignIn.cjs): the listener signs in to YouTube Music in a browser of
     // their own. This answers once that browser was started; its end is what the sign-in waits for.
     web_login_start: () => webSignIn.start(),
@@ -1079,6 +1147,7 @@ function createYtmApiBridge({
 
     // Removes the sign-in from this computer. It does not end the listener's session with Google.
     async logout() {
+      rejectedReport = null;
       webSignIn.cancel('signed out');
       const saved = webRepo.get();
       forgetWeb();
@@ -1202,6 +1271,9 @@ function createYtmApiBridge({
     // Playlists are read as the signed-in account, which is the only way to see private ones.
     // The page is YouTube Music's own, with the rows a guest is given for a public playlist.
     async playlist(params) {
+      if (params.owner !== undefined && params.owner !== webRepo.get()?.user.id) {
+        throw ytmError('not-public', 'This library playlist belongs to another account');
+      }
       const id = entityId(params.id);
       if (!id) throw ytmError('invalid-response', 'Invalid playlist id');
       if (params.continuation !== undefined && !boundedText(params.continuation, 8192)) {
@@ -1567,8 +1639,11 @@ function createYtmApiBridge({
     // says. That read goes beside the track's request, which does not wait for it.)
     async audio(params) {
       void readMembership();
-      const knownUpload = uploads.get(webRepo.get())?.has(params.id);
-      if (params.privateUpload && !knownUpload) throw ytmError('not-public', 'Reload your uploads');
+      const owner = webRepo.get();
+      const knownUpload = params.privateUpload ? await verifyQueuedUpload(params.id) : uploads.get(owner)?.has(params.id);
+      if (params.privateUpload && (!knownUpload || owner !== webRepo.get())) {
+        throw ytmError('not-public', 'This track is not in the current upload collection');
+      }
       return (knownUpload ? privateAudio : audio).issue(params.id, YTM_AUDIO_LEVELS.includes(params.quality) ? params.quality : 'high');
     },
   };

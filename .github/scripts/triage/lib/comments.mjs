@@ -34,17 +34,17 @@ export function findBotComment(comments, botLogin, kind) {
     return null;
 }
 
-const FOOTER = '<sub>由 triage bot 自动处理。判断有误请直接回复，维护者会复核。</sub>';
+const FOOTER = '<sub>由 triage bot 自動處理。判斷有誤請直接回覆，維護者會複核。</sub>';
 
 const MISSING_ITEMS = {
-    version: 'Folia 版本号：打开 Folia，点击左上角问号按钮，复制中间一行表示版本号的文字',
-    deployment: '部署类型：electron 桌面版 / cloudflare / 其他在线部署',
-    errorLog: '报错信息：按 `Ctrl+Shift+I` 打开 devtools，切到 console，重现问题后复制红色报错（或截图）',
-    description: '问题描述与重现步骤',
-    qrDiagnostics: '扫码诊断信息：Folia 已把诊断复制到剪贴板，直接粘贴到这里即可',
+    version: 'Folia 版本號：開啟 Folia，點選左上角問號按鈕，複製中間一行表示版本號的文字',
+    deployment: '部署型別：electron 桌面版 / cloudflare / 其他線上部署',
+    errorLog: '報錯資訊：按 `Ctrl+Shift+I` 開啟 devtools，切到 console，重現問題後複製紅色報錯（或截圖）',
+    description: '問題描述與重現步驟',
+    qrDiagnostics: '掃碼診斷資訊：Folia 已把診斷複製到剪貼簿，直接貼上到這裡即可',
 };
 
-export const PROVIDER_REQUEST_TEXT = '添加新的平台需要对应平台的 API 后端。我们会尽可能支持用户需求较高的平台，但这类功能需要较长时间评估，因此无法保证实现。';
+export const PROVIDER_REQUEST_TEXT = '新增音樂平台需要相應的 API 後端。我們會盡可能支援使用者需求較高的平臺，但這類功能需要較長時間評估，因此無法保證實現。';
 
 // 掃碼登入診斷段落。已知原因的處理步驟出自維護者寫的 login-playbook.json；
 // AI 只貢獻 analysis 與 suggestions 兩段文字（已在 schema.mjs 無害化），並明確標註來源。
@@ -53,20 +53,20 @@ export function renderDiagnosisSection(diagnosis, playbook) {
     const causes = diagnosis.causes.map(id => byId.get(id)).filter(Boolean);
     const suggestions = diagnosis.suggestions ?? [];
     if (!causes.length && !diagnosis.analysis && !suggestions.length) return null;
-    const lines = ['### 登录问题初步诊断'];
+    const lines = ['### 登入問題初步診斷'];
     lines.push(diagnosis.analysis
-        ? `> 以下分析由 AI 根据诊断报告自动生成，可能不准确，维护者会复核。\n\n${diagnosis.analysis}`
-        : '根据诊断报告自动匹配到以下已知问题，维护者会复核。');
+        ? `> 以下分析由 AI 根據診斷報告自動生成，可能不準確，維護者會複核。\n\n${diagnosis.analysis}`
+        : '根據診斷報告自動匹配到以下已知問題，維護者會複核。');
     causes.forEach((cause, index) => {
         const heading = causes.length > 1 ? `可能原因 ${index + 1}` : '可能原因';
         lines.push(`**${heading}：${cause.title}**\n${cause.steps.map((step, n) => `${n + 1}. ${step}`).join('\n')}`);
     });
     if (suggestions.length) {
-        lines.push(`**${causes.length ? '其他排查建议' : '排查建议'}**（AI 生成）\n${suggestions.map(item => `- ${item}`).join('\n')}`);
+        lines.push(`**${causes.length ? '其他排查建議' : '排查建議'}**（AI 生成）\n${suggestions.map(item => `- ${item}`).join('\n')}`);
     }
     lines.push(diagnosis.needsMaintainer
-        ? '自动诊断不能完全解释这个问题，维护者会进一步排查。可以先试试上面的方法，有新进展请直接回复。'
-        : '按上面的方法处理后如果已经能正常登录，可以直接关闭本 issue；仍然失败请回复说明，维护者会跟进。');
+        ? '自動診斷不能完全解釋這個問題，維護者會進一步排查。可以先試試上面的方法，有新進展請直接回覆。'
+        : '按上面的方法處理後如果已經能正常登入，可以直接關閉本 issue；仍然失敗請回覆說明，維護者會跟進。');
     return lines.join('\n\n');
 }
 
@@ -76,12 +76,12 @@ const beijingDate = iso => new Date(Date.parse(iso) + 8 * 60 * 60 * 1000).toISOS
 // 請作者拆分或改寫的段落。只說內容的問題，不揣測是怎麼寫出來的：判斷可能有誤，措辭要經得起誤判。
 export function renderRewriteSection({ deadline, days }) {
     return [
-        '### 请拆分或改写这个 issue',
-        '这个 issue 一次提出了很多项彼此独立的需求，维护者没法逐条讨论、评估和跟进。请二选一：',
-        '- 改写成**一个**具体的需求：说明你遇到的实际场景、现在哪里不方便、希望怎样改，其余的先删掉；',
-        '- 或者把每一项拆成单独的 issue 分别提交，再把这里改成其中一项。',
+        '### 請拆分或改寫這個 issue',
+        '這個 issue 一次提出了很多項彼此獨立的需求，維護者沒法逐條討論、評估和跟進。請二選一：',
+        '- 改寫成**一個**具體的需求：說明您遇到的實際場景、現在哪裡不方便、希望怎樣改，其餘的先刪掉；',
+        '- 或者把每一項拆成單獨的 issue 分別提交，再把這裡改成其中一項。',
         '',
-        `请在 ${days} 天内（北京时间 ${beijingDate(deadline)} 前）编辑这个 issue，改好后标记会自动撤掉；到期仍未修改将自动关闭。`,
+        `請在 ${days} 天內（北京時間 ${beijingDate(deadline)} 前）編輯這個 issue，改好後標記會自動撤掉；到期仍未修改將自動關閉。`,
     ].join('\n');
 }
 
@@ -93,33 +93,33 @@ export function renderRewriteComment({ at, deadline, days }) {
 export function renderTriageComment({ state, module, moduleDescription, tldr, diagnosis, playbook, providerRequest, missing, infoReceived, related, reason, rateLimited, rewrite, rewriteReceived }) {
     const parts = [renderMarker(state)];
     if (module) {
-        parts.push(`**初步归属模块**：\`${module}\`（${moduleDescription}）\n<sub>自动判断，如有误维护者可直接修改 \`module: *\` 标签。</sub>`);
+        parts.push(`**初步歸屬模組**：\`${module}\`（${moduleDescription}）\n<sub>自動判斷，如有誤維護者可直接修改 \`module: *\` 標籤。</sub>`);
     }
     if (tldr?.length) {
-        parts.push(`### TL;DR\n> 由 AI 自动生成，可能不准确，以原文为准。\n\n${tldr.map(line => `- ${line}`).join('\n')}`);
+        parts.push(`### TL;DR\n> 由 AI 自動生成，可能不準確，以原文為準。\n\n${tldr.map(line => `- ${line}`).join('\n')}`);
     }
     const diagnosisSection = diagnosis && playbook ? renderDiagnosisSection(diagnosis, playbook) : null;
     if (diagnosisSection) parts.push(diagnosisSection);
     if (providerRequest) {
         const lines = [PROVIDER_REQUEST_TEXT];
-        for (const issue of providerRequest.inProgress) lines.push(`相关平台的支持正在开发中，进度见 #${issue}。`);
-        parts.push(`### 关于新平台支持\n${lines.join('\n\n')}`);
+        for (const issue of providerRequest.inProgress) lines.push(`相關平臺的支援正在開發中，進度見 #${issue}。`);
+        parts.push(`### 關於新平臺支援\n${lines.join('\n\n')}`);
     }
     if (rewrite) parts.push(renderRewriteSection(rewrite));
-    else if (rewriteReceived) parts.push('### 请拆分或改写这个 issue\n已收到修改，等待维护者处理。');
+    else if (rewriteReceived) parts.push('### 請拆分或改寫這個 issue\n已收到修改，等待維護者處理。');
     if (missing?.length) {
-        parts.push(`### 需要补充的信息\n为了定位问题，请补充以下内容（编辑 issue 或直接回复都可以）：\n${missing.map(key => `- [ ] ${MISSING_ITEMS[key]}`).join('\n')}\n\n超过 14 天未补充，issue 会被自动关闭。`);
+        parts.push(`### 需要補充的資訊\n為了定位問題，請補充以下內容（編輯 issue 或直接回覆都可以）：\n${missing.map(key => `- [ ] ${MISSING_ITEMS[key]}`).join('\n')}\n\n超過 14 天未補充，issue 會被自動關閉。`);
     } else if (infoReceived) {
-        parts.push('### 需要补充的信息\n已收到补充信息，等待维护者处理。');
+        parts.push('### 需要補充的資訊\n已收到補充資訊，等待維護者處理。');
     }
     if (related?.length) {
-        parts.push(`### 可能相关\n${related.map(number => `- #${number}`).join('\n')}`);
+        parts.push(`### 可能相關\n${related.map(number => `- #${number}`).join('\n')}`);
     }
     if (rateLimited) {
-        parts.push('<sub>当前自动分类请求较多，详细分类稍后补充。</sub>');
+        parts.push('<sub>當前自動分類請求較多，詳細分類稍後補充。</sub>');
     }
     if (reason) {
-        parts.push(`<details><summary>分类依据</summary>\n\n${reason}\n\n</details>`);
+        parts.push(`<details><summary>分類依據</summary>\n\n${reason}\n\n</details>`);
     }
     parts.push(FOOTER);
     return parts.join('\n\n');
@@ -131,23 +131,23 @@ export function renderDiagnosisComment({ at, reportHash, section }) {
 }
 
 const CLOSE_TEXT = {
-    'qr-aggregate': ({ target }) => `这份扫码登录诊断与 #${target} 属于同一类问题，已合并到 #${target} 统一跟踪。如果你认为是不同的问题，请直接回复说明。`,
+    'qr-aggregate': ({ target }) => `這份掃碼登入診斷與 #${target} 屬於同一類問題，已合併到 #${target} 統一跟蹤。如果您認為是不同的問題，請直接回覆說明。`,
     'web-deployment': ({ causes }) => [
-        '这份诊断来自自行部署的网页版：登录失败是因为这个网站没有配置音乐平台的 API 服务，或者连不上它。这是部署配置问题，不是 Folia 本身的 bug，已关闭。',
-        '如果你只是在使用别人部署的网站，请把诊断报告交给这个网站的部署者；如果你就是部署者，可以按下面的步骤处理：',
+        '這份診斷來自自行部署的網頁版：登入失敗是因為這個網站沒有配置音樂平臺的 API 服務，或者連不上它。這是部署配置問題，不是 Folia 本身的 bug，已關閉。',
+        '如果您只是在使用別人部署的網站，請把診斷報告交給這個網站的部署者；如果您就是部署者，可以按下面的步驟處理：',
         ...causes.map(cause => `**${cause.title}**\n${cause.steps.map((step, n) => `${n + 1}. ${step}`).join('\n')}`),
-        '在官方版本（[GitHub Releases](https://github.com/chthollyphile/folia-major/releases) 的桌面版，或官方 Docker 镜像）上也能复现的话，请用官方版本重新生成诊断后回复，维护者会复核。',
+        '在官方版本（Folia GitHub Releases 的桌面版，或官方 Docker 映像檔）上也能重現的話，請用官方版本重新生成診斷後回覆，維護者會複核。',
     ].join('\n\n'),
     'unofficial-build': () => [
-        '诊断报告显示这不是 Folia 仓库 CI 构建的官方版本，也不是文档里的自部署方式（`build: unofficial`），可能是他人打包、fork 或修改过的版本，本仓库无法排查其中的问题，已关闭。',
-        '请向提供这个版本的人反馈。如果在官方版本（[GitHub Releases](https://github.com/chthollyphile/folia-major/releases) 的桌面版，或官方 Docker 镜像）上也能复现，请用官方版本重新生成诊断后回复，维护者会复核。',
+        '診斷報告顯示這不是 Folia 儲存庫 CI 建置的官方版本，也不是文件裡的自部署方式（`build: unofficial`），可能是他人打包、fork 或修改過的版本，本儲存庫無法排查其中的問題，已關閉。',
+        '請將問題回報給這個版本的提供者。如果在官方版本（Folia GitHub Releases 的桌面版，或官方 Docker 映像檔）上也能重現，請用官方版本重新生成診斷後回覆，維護者會複核。',
     ].join('\n\n'),
-    duplicate: ({ target }) => `该 issue 与 #${target} 重复，已关闭，请在 #${target} 继续讨论。`,
-    invalid: () => '该 issue 没有有效内容，已关闭。请按模板重新填写后回复，或重新提交。',
-    out_of_scope: ({ topicDescription }) => `该请求属于「${topicDescription}」，超出 Folia 项目范围，已关闭。`,
-    'needs-info-timeout': ({ days }) => `超过 ${days} 天未补充所需信息，已自动关闭。补充信息后回复即可，维护者会复核。`,
-    'rewrite-timeout': ({ days }) => `超过 ${days} 天没有拆分或改写，已自动关闭。欢迎把其中最重要的一项需求单独整理成新的 issue 提交。`,
-    stale: ({ days }) => `该 issue 被标记为 stale 后 ${days} 天仍无活动，已自动关闭。如果问题依然存在，请回复说明。`,
+    duplicate: ({ target }) => `該 issue 與 #${target} 重複，已關閉，請在 #${target} 繼續討論。`,
+    invalid: () => '該 issue 沒有有效內容，已關閉。請按模板重新填寫後回覆，或重新提交。',
+    out_of_scope: ({ topicDescription }) => `該請求屬於「${topicDescription}」，超出 Folia 專案範圍，已關閉。`,
+    'needs-info-timeout': ({ days }) => `超過 ${days} 天未補充所需資訊，已自動關閉。補充資訊後回覆即可，維護者會複核。`,
+    'rewrite-timeout': ({ days }) => `超過 ${days} 天沒有拆分或改寫，已自動關閉。歡迎把其中最重要的一項需求單獨整理成新的 issue 提交。`,
+    stale: ({ days }) => `該 issue 被標記為 stale 后 ${days} 天仍無活動，已自動關閉。如果問題依然存在，請回覆說明。`,
 };
 
 export function renderCloseComment(reason, details) {
@@ -155,28 +155,28 @@ export function renderCloseComment(reason, details) {
 }
 
 export function renderStaleComment({ at, inactiveDays, closeAfterDays, willClose, isPullRequest = false }) {
-    const tail = willClose ? `${closeAfterDays} 天内仍无活动将自动关闭。` : `${isPullRequest ? 'PR' : '这类 issue'}不会被自动关闭。`;
-    return [renderMarker({ kind: 'stale', at }), `该条目已 ${inactiveDays} 天无活动，标记为 stale。${tail}回复即可取消标记。`, FOOTER].join('\n\n');
+    const tail = willClose ? `${closeAfterDays} 天內仍無活動將自動關閉。` : `${isPullRequest ? 'PR' : '這類 issue'}不會被自動關閉。`;
+    return [renderMarker({ kind: 'stale', at }), `該條目已 ${inactiveDays} 天無活動，標記為 stale。${tail}回覆即可取消標記。`, FOOTER].join('\n\n');
 }
 
 export function renderPrComment({ state, titleHint, pausedHits, scope }) {
     const parts = [renderMarker(state)];
     if (titleHint) {
-        parts.push('### 标题格式\nPR 标题建议使用 `类型(范围): 描述` 的格式，例如 `fix(qq): 修复扫码登录失败`。类型可选 feat / fix / docs / refactor / perf / test / chore。');
+        parts.push('### 標題格式\nPR 標題建議使用 `型別(範圍): 描述` 的格式，例如 `fix(qq): 修復掃碼登入失敗`。型別可選 feat / fix / docs / refactor / perf / test / chore。');
     }
     for (const hit of pausedHits ?? []) {
         const files = hit.files.slice(0, 10).map(file => `- \`${file}\``).join('\n');
-        const more = hit.files.length > 10 ? `\n- …以及另外 ${hit.files.length - 10} 个文件` : '';
-        parts.push(`### 涉及暂停接受的区域\n根据 #${hit.announcement}${hit.note ? `（${hit.note}）` : ''}，以下改动所在区域暂停接受 PR，合并前请先与维护者确认：\n${files}${more}`);
+        const more = hit.files.length > 10 ? `\n- …以及另外 ${hit.files.length - 10} 個檔案` : '';
+        parts.push(`### 涉及暫停接受的區域\n根据 #${hit.announcement}${hit.note ? `（${hit.note}）` : ''}，以下改動所在區域暫停接受 PR，合併前請先與維護者確認：\n${files}${more}`);
     }
     if (scope) {
-        parts.push(`### 改动规模\n排除 lockfile、代码地图和快照后，本 PR 改动 ${scope.lines} 行、${scope.files} 个文件，超过建议上限（${scope.maxLines} 行 / ${scope.maxFiles} 个文件）。建议拆成多个独立的 PR，便于审阅。`);
+        parts.push(`### 改動規模\n排除 lockfile、程式碼地圖和快照後，本 PR 改動 ${scope.lines} 行、${scope.files} 個檔案，超過建議上限（${scope.maxLines} 行 / ${scope.maxFiles} 個檔案）。建議拆成多個獨立的 PR，便於審閱。`);
     }
-    if (parts.length === 1) parts.push('之前提示的问题已解决。');
+    if (parts.length === 1) parts.push('之前提示的問題已解決。');
     parts.push(FOOTER);
     return parts.join('\n\n');
 }
 
 export function renderBreakerNotice({ windowKey, reasons, at }) {
-    return [renderMarker({ kind: 'breaker', windowKey, at }), `**triage 熔断已触发**（${windowKey}）\n\n${reasons.map(reason => `- ${reason}`).join('\n')}\n\n熔断期间新 issue 只走确定性规则，并打上 \`bot: rate-limited\`，解除后由定时任务补跑分类。`].join('\n\n');
+    return [renderMarker({ kind: 'breaker', windowKey, at }), `**triage 熔斷已觸發**（${windowKey}）\n\n${reasons.map(reason => `- ${reason}`).join('\n')}\n\n熔斷期間新 issue 只走確定性規則，並打上 \`bot: rate-limited\`，解除後由定時任務補跑分類。`].join('\n\n');
 }

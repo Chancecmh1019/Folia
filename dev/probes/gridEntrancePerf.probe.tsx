@@ -272,7 +272,7 @@ const GridEntrancePerfProbe: React.FC<GridEntrancePerfProbeProps> = ({
                     className={buttonClass}
                     onClick={() => setEntrance(current => !current)}
                 >
-                    入場動畫：{entrance ? '开' : '关（对照组）'}
+                    入場動畫：{entrance ? '開' : '關（對照組）'}
                 </button>
                 <button
                     type="button"
@@ -280,7 +280,7 @@ const GridEntrancePerfProbe: React.FC<GridEntrancePerfProbeProps> = ({
                     className={buttonClass}
                     onClick={() => { setPaging(current => !current); setReading(null); }}
                 >
-                    曲目到達：{paging ? '分页（150 + 每 100ms 1000 首）' : '一次给全'}
+                    曲目到達：{paging ? '分頁（150 + 每 100ms 1000 首）' : '一次給全'}
                 </button>
                 {[500, 2000, 5000].map(count => (
                     <button
@@ -295,8 +295,8 @@ const GridEntrancePerfProbe: React.FC<GridEntrancePerfProbeProps> = ({
                 ))}
                 <span className="text-xs text-zinc-400" data-probe-reading={reading ? JSON.stringify(reading) : ''}>
                     {reading
-                        ? `longtask ${reading.longTaskTotal.toFixed(0)}ms / 最大 ${reading.longTaskMax.toFixed(0)}ms ×${reading.longTaskCount}；掉帧 ${reading.slowFrames} 帧，最差 ${reading.worstFrame.toFixed(0)}ms；卡片 ${reading.cards}`
-                        : (running ? '测量中…' : '待测量')}
+                        ? `longtask ${reading.longTaskTotal.toFixed(0)}ms / 最大 ${reading.longTaskMax.toFixed(0)}ms ×${reading.longTaskCount}；掉幀 ${reading.slowFrames} 幀，最差 ${reading.worstFrame.toFixed(0)}ms；卡片 ${reading.cards}`
+                        : (running ? '測量中…' : '待測量')}
                 </span>
             </div>
 
@@ -331,8 +331,8 @@ const GridEntrancePerfProbe: React.FC<GridEntrancePerfProbeProps> = ({
 
 const definition: ProbeDefinition = {
     id: 'gridEntrancePerf',
-    title: '大歌单打开的帧预算（真实 GridView）',
-    description: '挂真实的 GridView + 2000/5000 首外部 tracks，测 longtask 与掉帧，用于判断级联入场的单帧成本。',
+    title: '大歌單開啟的幀預算（真實 GridView）',
+    description: '掛真實的 GridView + 2000/5000 首外部 tracks，測 longtask 與掉幀，用於判斷級聯入場的單幀成本。',
     Component: GridEntrancePerfProbe,
 };
 

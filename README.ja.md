@@ -1,9 +1,9 @@
 <p align="center"><a href="README.md">繁體中文</a> &nbsp; / &nbsp; <a href="README.en.md">English</a> &nbsp; / &nbsp; <a href="README.ja.md">日本語</a> &nbsp; / &nbsp; <a href="README.ko.md">한국어</a></p>
 
-<p align="center"><img src="docs/media/folia-cover.svg" width="100%" alt="Folia — Open Source Music Player"></p>
-
-<h2 align="center">音楽に合わせて、歌詞が動き出す。</h2>
-<p align="center">デスクトップでもブラウザーでも、音楽を整理してアルバムを再生し、全画面で同期歌詞を楽しめます。</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/folia-night.svg">
+  <img src="docs/media/folia-cover.svg" width="100%" alt="Folia · Open source music player">
+</picture>
 
 <p align="center">
   <a href="https://folia-one.pages.dev/"><strong>ウェブ版を開く</strong></a> &nbsp; · &nbsp;
@@ -14,24 +14,28 @@
 
 <p align="center">
   <a href="https://github.com/Chancecmh1019/Folia/actions/workflows/distribution-checks.yml"><img alt="Distribution checks" src="https://github.com/Chancecmh1019/Folia/actions/workflows/distribution-checks.yml/badge.svg?branch=main"></a>
-  <a href="https://github.com/Chancecmh1019/Folia/releases"><img alt="GitHub releases" src="https://img.shields.io/github/v/release/Chancecmh1019/Folia?include_prereleases&amp;label=release&amp;color=287560"></a>
-  <a href="LICENSE"><img alt="AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-287560"></a>
+  <a href="https://github.com/Chancecmh1019/Folia/releases"><img alt="GitHub releases" src="https://img.shields.io/github/v/release/Chancecmh1019/Folia?include_prereleases&amp;label=release&amp;color=5460bf"></a>
+  <a href="LICENSE"><img alt="AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-5460bf"></a>
 </p>
 
-## ライブラリから全画面の歌詞へ
+## 音楽に合わせて、歌詞が動き出す。
 
-![Folia の歌詞ビジュアライザー](docs/media/visualizer.png)
+デスクトップでもブラウザーでも、音楽を整理してアルバムを再生し、全画面で同期歌詞を楽しめます。
 
 <table>
 <tr>
-<td width="45%" valign="middle"><img src="test/ui/app.screenshot.spec.ts-snapshots/navidrome-home-linux.png" alt="Folia · Navidrome" width="100%"></td>
-<td width="55%" valign="middle">
+<td width="50%" valign="top">
+<img width="100%" src="test/ui/app.screenshot.spec.ts-snapshots/navidrome-home-linux.png" alt="Folia · Navidrome">
 
-**コレクションを整理**
+### コレクションを整理
 
 ローカルの音楽を取り込むか、Navidrome に接続します。ジャケットを眺めながら、聴きたい曲を再生キューに追加できます。
 
-**歌詞を追う**
+</td>
+<td width="50%" valign="top">
+<img width="100%" src="docs/media/visualizer.png" alt="Folia の歌詞ビジュアライザー">
+
+### 歌詞を追う
 
 書体と背景を選び、行ごとに歌詞を表示できます。単語ごとの時刻情報があれば、歌に合わせて文字が強調されます。
 
@@ -41,7 +45,7 @@
 
 ## 利用する環境を選ぶ
 
-公開中のプレビュー版 &nbsp; [v0.0.1-dev.4](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.4) &nbsp; · &nbsp; ソース &nbsp; **v0.0.1-dev.4**
+公開中のプレビュー版 &nbsp; [v0.0.1-dev.4](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.4) &nbsp; · &nbsp; ソース &nbsp; **v0.0.1-dev.5**
 
 | 環境 | 対象 | 入手方法 |
 | :--- | :--- | :--- |
@@ -79,8 +83,8 @@ npm run build
 
 ---
 
-<p align="center"><img src="public/icon.svg" width="42" alt="Folia"></p>
+<p align="center"><img src="public/icon.svg" width="36" alt="Folia"></p>
 <p align="center"><a href="https://github.com/chthollyphile/folia-major">オリジナル版</a> &nbsp; · &nbsp; 独自に保守されている配布版</p>
-<p align="center"><a href="CONTRIBUTORS.md">謝辞</a> &nbsp; · &nbsp; <a href="NOTICE">NOTICE</a> &nbsp; · &nbsp; <a href="LICENSE">AGPL-3.0</a></p>
+<p align="center"><a href="NOTICE">謝辞</a> &nbsp; · &nbsp; <a href="LICENSE">AGPL-3.0</a></p>
 
 [更新履歴](updates/latest.ja.md)

@@ -34,7 +34,7 @@ export function connect({ timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
         pending.clear();
     };
 
-    server.on('error', error => failAll(`MCP server 启动失败: ${error.message}`));
+    server.on('error', error => failAll(`MCP server 啟動失敗: ${error.message}`));
     server.on('exit', (code, signal) => failAll(`MCP server 已退出 (code=${code} signal=${signal})`));
 
     readline.createInterface({ input: server.stdout }).on('line', line => {
@@ -45,7 +45,7 @@ export function connect({ timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
         } catch {
             // stdout 混進了非 JSON（比如某個工具誤用了 console.log）。丟掉這一行，
             // 但絕不能讓異常冒到 readline 的事件回撥裡去——那會直接幹掉整個程序。
-            process.stderr.write(`[warn] 忽略非 JSON 输出: ${line.slice(0, 120)}\n`);
+            process.stderr.write(`[warn] 忽略非 JSON 輸出: ${line.slice(0, 120)}\n`);
             return;
         }
         const entry = pending.get(msg.id);
@@ -60,7 +60,7 @@ export function connect({ timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
         const id = ++nextId;
         const timer = setTimeout(() => {
             pending.delete(id);
-            reject(new Error(`${method} 超时（${timeoutMs}ms）——server 可能卡在某个工具里`));
+            reject(new Error(`${method} 超時（${timeoutMs}ms）——server 可能卡在某個工具裡`));
         }, timeoutMs);
         pending.set(id, { resolve, reject, timer });
         try {
@@ -68,7 +68,7 @@ export function connect({ timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
         } catch (error) {
             pending.delete(id);
             clearTimeout(timer);
-            reject(new Error(`写入 server stdin 失败: ${error.message}`));
+            reject(new Error(`寫入 server stdin 失敗: ${error.message}`));
         }
     });
 
@@ -83,7 +83,7 @@ export function connect({ timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
         request,
         notify,
         close() {
-            failAll('客户端主动关闭');
+            failAll('客戶端主動關閉');
             if (!server.killed) server.kill();
         },
         async handshake() {
@@ -96,9 +96,9 @@ export function connect({ timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
         },
         async callTool(name, args) {
             const message = await request('tools/call', { name, arguments: args ?? {} });
-            if (message.error) return { text: `协议错误: ${message.error.message}`, isError: true };
+            if (message.error) return { text: `協議錯誤: ${message.error.message}`, isError: true };
             return {
-                text: message.result?.content?.[0]?.text ?? '(无输出)',
+                text: message.result?.content?.[0]?.text ?? '(無輸出)',
                 isError: Boolean(message.result?.isError),
             };
         },
@@ -116,7 +116,7 @@ export async function runMain(main) {
         client.close();
         process.exit(0);
     } catch (error) {
-        process.stderr.write(`\n失败: ${error.message}\n`);
+        process.stderr.write(`\n失敗: ${error.message}\n`);
         client.close();
         process.exit(1);
     }

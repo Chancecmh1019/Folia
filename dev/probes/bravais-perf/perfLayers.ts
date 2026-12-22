@@ -40,7 +40,7 @@ export const loadPerfCovers = (): Promise<string[]> => {
     return coversPromise;
 };
 
-const ARTISTS = ['Aurora Lane', '青木 遥', 'The Driftwood', 'Mira Sol', '夜航星', 'Kestrel'];
+const ARTISTS = ['Aurora Lane', '青木 遙', 'The Driftwood', 'Mira Sol', '夜航星', 'Kestrel'];
 const NOOP = () => { };
 const EMPTY_KEYS: ReadonlySet<string> = new Set();
 

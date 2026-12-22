@@ -42,7 +42,7 @@ type ProbeProps = { state?: string; theme?: 'dark' | 'light'; count?: number; la
 
 /** When the played sign-in is scanned, confirmed and read: ms after the probe mounts. */
 const PLAY = { scanned: 300, confirmed: 300 + 1300, read: 300 + 2100 };
-const SAMPLE_USER = { id: '1840027715', nickname: '青柠汽水' };
+const SAMPLE_USER = { id: '1840027715', nickname: '青檸汽水' };
 
 // A pattern that looks like a QR code. It encodes nothing.
 const fakeCode = (): string => {
@@ -68,15 +68,15 @@ const row = (providerId: string, shortName: string, extra: Partial<ProviderAccou
     providerId, shortName, displayName: shortName, availability: { configured: true }, status: 'anonymous', user: null, collections: [], ...extra,
 });
 const PLATFORMS: ProviderAccountSummary[] = [
-    row('netease', '网易云'),
-    row('qq', 'QQ音乐', { status: 'authenticated', user: { id: '1840027715', nickname: '晚风' } }),
+    row('netease', '網易雲'),
+    row('qq', 'QQ音樂', { status: 'authenticated', user: { id: '1840027715', nickname: '晚風' } }),
     row('kugou', '酷狗', { error: 'auth-required' }),
-    row('bodian', '波点', { availability: { configured: false, reason: 'not-configured' } }),
+    row('bodian', '波點', { availability: { configured: false, reason: 'not-configured' } }),
     row('spotify', 'Spotify'),
     row('ytm', 'YouTube Music'),
 ];
 // Stand-ins, registered nowhere: each gets a mark from its own name.
-const STAND_INS = ['咪咕音乐', '汽水音乐', 'Apple Music', 'TIDAL', 'Deezer', 'A source with a very long name indeed'].map((name, index) => (
+const STAND_INS = ['咪咕音樂', '汽水音樂', 'Apple Music', 'TIDAL', 'Deezer', 'A source with a very long name indeed'].map((name, index) => (
     row(`stand-in-${index}`, name, index === 5 ? { requiresAccount: false } : {})
 ));
 
@@ -93,7 +93,7 @@ const CASES: Record<LoginCaseId, { on: string; step: LoginStep; scanned?: boolea
     'not-authorized': { on: 'spotify', step: 'check', detail: { case: 'not-authorized', mainCode: 'access-denied' } },
     unreachable: { on: 'kugou', step: 'start', detail: { httpStatus: 502 } },
     'no-answer': { on: 'netease', step: 'check', detail: { case: 'no-answer' } },
-    refused: { on: 'netease', step: 'check', detail: { code: '8821', message: '当前登录存在安全风险，请稍后再试' } },
+    refused: { on: 'netease', step: 'check', detail: { code: '8821', message: '當前登入存在安全風險，請稍後再試' } },
     'retry-later': { on: 'qq', step: 'check', detail: { case: 'retry-later', code: '800', message: 'QR login failed', upstreamCode: '50006', retryAfterMs: 31_000 } },
     'device-limit': { on: 'qq', step: 'check', detail: { case: 'device-limit', code: '20279' } },
     'wrong-scan-app': { on: 'qq', step: 'check', detail: { case: 'wrong-scan-app', code: '800', upstreamCode: '1000', message: 'QR login failed' } },
@@ -361,7 +361,7 @@ function LoginWindowProbe(props: ProbeProps) {
 }
 
 export default {
-    id: 'loginWindow', title: '登录窗口',
-    description: '任何一种样子和 18 种失败；状态是探针造的，不登录、不发请求。',
+    id: 'loginWindow', title: '登入視窗',
+    description: '任何一種樣子和 18 種失敗；狀態是探針造的，不登入、不發請求。',
     Component: LoginWindowProbe,
 } satisfies ProbeDefinition;

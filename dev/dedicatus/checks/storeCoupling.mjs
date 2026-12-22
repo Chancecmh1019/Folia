@@ -53,14 +53,14 @@ export function checkStoreCoupling(graph, {
                 code: 'D313',
                 file,
                 to: target,
-                message: `store 之间多了一条没登记的依赖（${from} → ${to}）：能不依赖就不依赖；确实要的话在 ${TABLE} 登记并写明原因`,
+                message: `store 之間多了一條沒登記的依賴（${from} → ${to}）：能不依賴就不依賴；確實要的話在 ${TABLE} 登記並寫明原因`,
                 key: `D313:${file}->${target}`,
             });
         }
     }
     for (const edge of allowed) {
         if (present.has(`${edge.from}->${edge.to}`)) continue;
-        findings.push({ code: 'D313', file: TABLE, message: `登记的边 ${edge.from} → ${edge.to} 已经不存在了：删掉这一条`, key: `D313:${edge.from}->${edge.to}:stale` });
+        findings.push({ code: 'D313', file: TABLE, message: `登記的邊 ${edge.from} → ${edge.to} 已經不存在了：刪掉這一條`, key: `D313:${edge.from}->${edge.to}:stale` });
     }
     return findings;
 }

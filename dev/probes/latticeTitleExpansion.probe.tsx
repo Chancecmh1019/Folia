@@ -10,7 +10,7 @@ import type { ProbeDefinition } from './definition';
 // The static title probe cannot show this: the poster's width is animated by the expansion spring,
 // and the reported artifact only appears while the fitted string has not caught up with it.
 const TITLES = ['束光似水 Light Shines Through Fingers as a Silver Stream',
-    '壤土下的安居 Cozy Home Underground', '锤砧间的音符 Notes From Striking the Anvil'];
+    '壤土下的安居 Cozy Home Underground', '錘砧間的音符 Notes From Striking the Anvil'];
 const noop = () => {};
 function Probe() {
     const time = useMotionValue(0);

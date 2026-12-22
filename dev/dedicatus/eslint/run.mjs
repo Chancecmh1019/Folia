@@ -56,7 +56,7 @@ const STYLE_CODES = new Set(['D430', 'D431', 'D432']);
 
 export function eslintBin(root) {
     const bin = path.join(root, RUNTIME, 'node_modules', 'eslint', 'bin', 'eslint.js');
-    if (!fs.existsSync(bin)) throw new Error('lint 环境还没装：先跑 npm run lint:install');
+    if (!fs.existsSync(bin)) throw new Error('lint 環境還沒裝：先跑 npm run lint:install');
     return bin;
 }
 
@@ -197,7 +197,7 @@ export function selectNewFindings(findings, { suppressions, written, moved = new
 
         if (written === null) {
             if (recorded === 0) selected.push(...group);
-            else selected.push(folded(code, file, rule, `${rule}：比抑制记录多了 ${group.length - recorded} 条（记录 ${recorded} 条，现在 ${group.length} 条）`));
+            else selected.push(folded(code, file, rule, `${rule}：比抑制記錄多了 ${group.length - recorded} 條（記錄 ${recorded} 條，現在 ${group.length} 條）`));
             continue;
         }
 
@@ -214,16 +214,16 @@ export function selectNewFindings(findings, { suppressions, written, moved = new
 
         const from = renamedFrom.get(file);
         if (recorded === 0 && from && suppressions?.[from]?.[rule]) {
-            flagOnce(file, { code: 'D002', file, message: `这个文件是从 ${from} 挪来的，旧违规的抑制还记在旧路径上（跑 npm run dedicatus -- --migrate-renames）`, key: `D002:${file}:migrate` });
+            flagOnce(file, { code: 'D002', file, message: `這個檔案是從 ${from} 挪來的，舊違規的抑制還記在舊路徑上（跑 npm run dedicatus -- --migrate-renames）`, key: `D002:${file}:migrate` });
             continue;
         }
         const movedHere = moved.get(file);
         if (newFiles.has(file) && movedHere && group.some(finding => movedHere.has(finding.line))) {
-            flagOnce(file, { code: 'D002', file, message: '这个新文件里有从别处挪来的旧违规，还没登记（跑 npm run dedicatus -- --adopt-moved）', key: `D002:${file}:adopt` });
+            flagOnce(file, { code: 'D002', file, message: '這個新檔案裡有從別處挪來的舊違規，還沒登記（跑 npm run dedicatus -- --adopt-moved）', key: `D002:${file}:adopt` });
             continue;
         }
         if (touched.has(file)) {
-            selected.push(folded(code, file, rule, `${rule}：另有 ${rest} 条不在新写的行上（目标分支上已有，或由别处的改动引起）`, 'notice'));
+            selected.push(folded(code, file, rule, `${rule}：另有 ${rest} 條不在新寫的行上（目標分支上已有，或由別處的改動引起）`, 'notice'));
         }
     }
     return selected.map(forOutput);
@@ -291,7 +291,7 @@ export function lintResults(root, extraArgs = [], targets = LINT_TARGETS) {
     const scoped = targets === LINT_TARGETS ? [] : ['--no-warn-ignored'];
     const run = spawnEslint(root, ['--format', 'json', '--output-file', output, ...scoped, ...extraArgs, ...targets], { capture: true });
     if (!fs.existsSync(output)) {
-        throw new Error(`ESLint 没有跑完（退出码 ${run.status}）：${(run.stderr || run.stdout || '').trim().slice(0, 2000)}`);
+        throw new Error(`ESLint 沒有跑完（退出碼 ${run.status}）：${(run.stderr || run.stdout || '').trim().slice(0, 2000)}`);
     }
     const results = JSON.parse(fs.readFileSync(output, 'utf8'));
     fs.rmSync(output, { force: true });
@@ -324,7 +324,7 @@ export async function runEslint(root, context = {}) {
         fresh.push({
             code: 'D002',
             file: ESLINT_SUPPRESSIONS_FILE,
-            message: `${files.length} 个文件的抑制记多了（违规已修好），跑 npm run lint:prune：${files.slice(0, 5).join('、')}${files.length > 5 ? ' 等' : ''}`,
+            message: `${files.length} 個檔案的抑制記多了（違規已修好），跑 npm run lint:prune：${files.slice(0, 5).join('、')}${files.length > 5 ? ' 等' : ''}`,
             key: `D002:${ESLINT_SUPPRESSIONS_FILE}`,
         });
     }
@@ -336,7 +336,7 @@ export async function runEslint(root, context = {}) {
                 code: 'D004',
                 level: 'warning',
                 file: ESLINT_SUPPRESSIONS_FILE,
-                message: `比较基点 ${base.slice(0, 9)} 上还没有 ${ESLINT_SUPPRESSIONS_FILE}：基点可能太旧（本机先 git fetch 再跑，或者用 --base 指定），这次没查它有没有变大（D001）`,
+                message: `比較基點 ${base.slice(0, 9)} 上還沒有 ${ESLINT_SUPPRESSIONS_FILE}：基點可能太舊（本機先 git fetch 再跑，或者用 --base 指定），這次沒查它有沒有變大（D001）`,
                 key: `D004:${ESLINT_SUPPRESSIONS_FILE}:stale-base`,
             });
         }
@@ -354,7 +354,7 @@ export async function runEslint(root, context = {}) {
             fresh.push({
                 code: 'D001',
                 file: ESLINT_SUPPRESSIONS_FILE,
-                message: `抑制计数变大：${entry.file} 的 ${entry.rule} 从 ${entry.before} 到 ${entry.after}（修掉违规而不是登记它）`,
+                message: `抑制計數變大：${entry.file} 的 ${entry.rule} 從 ${entry.before} 到 ${entry.after}（修掉違規而不是登記它）`,
                 key: `D001:${entry.file}:${entry.rule}`,
             });
         }

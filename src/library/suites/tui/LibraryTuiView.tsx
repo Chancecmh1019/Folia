@@ -6,7 +6,7 @@ import { isYtmUploadsReadFailure } from '../../../services/onlineMusic/ytmUpload
 import type { LibraryActionId, LibraryCollectionSurfaceProps } from '../../core/suite/suite.contract';
 import type { LibraryMutationResult } from '../../core/collection/mutations/mutations.contract';
 import { resolveDeclaredMutationActions } from '../../core/suite/librarySuites';
-import { collectionKey } from '../../core/collection/collectionIdentity';
+import { collectionDisplayName, collectionKey } from '../../core/collection/collectionIdentity';
 import { buildCoreSurfaceParams, buildGridSurfaceState, runGridSurfaceAction } from '../../core/collection/collectionSurface';
 import { useCollectionResourceState } from '../../core/collection/resource/useCollectionResourceState';
 import { useCollectionView } from '../../core/collection/useCollectionView';
@@ -125,7 +125,7 @@ const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
     const offers = (action: LibraryActionId) => offeredMutations.has(action);
     const canRemoveEntry = offers('remove-entry');
     const isDailyRecommendations = mutationSnapshot.branches.isDailyRecommendationsCollection;
-    const displayTitle = mutationSnapshot.renamedTo ?? collection.name;
+    const displayTitle = mutationSnapshot.renamedTo ?? collectionDisplayName(collection, t);
     const pendingKeys = useMemo(() => new Set(mutationSnapshot.pendingEntryKeys), [mutationSnapshot.pendingEntryKeys]);
     const [prompt, setPrompt] = useState<LibraryTuiPromptRequest | null>(null);
 
@@ -331,7 +331,7 @@ const LibraryTuiView: React.FC<LibraryCollectionSurfaceProps> = ({
                 <span>{t('libraryTui.columnTime')}</span>
                 <span />
             </div>
-            <div ref={listRegionRef} role="listbox" aria-label={collection.name} className="relative min-h-0 flex-1">
+            <div ref={listRegionRef} role="listbox" aria-label={displayTitle} className="relative min-h-0 flex-1">
                 {isEmpty ? (
                     <div className="px-4 py-6 text-[13px] opacity-50" data-tui-empty>{emptyText}</div>
                 ) : (

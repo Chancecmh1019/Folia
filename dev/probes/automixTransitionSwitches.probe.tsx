@@ -60,7 +60,7 @@ const AutomixTransitionSwitchesProbe: React.FC = () => {
                     className={buttonClass}
                     onClick={() => flip('ring', ringOn, toggleRing)}
                 >
-                    螢幕圓環：{ringOn ? '开' : '关'}
+                    螢幕圓環：{ringOn ? '開' : '關'}
                 </button>
                 <button
                     type="button"
@@ -69,7 +69,7 @@ const AutomixTransitionSwitchesProbe: React.FC = () => {
                     className={buttonClass}
                     onClick={() => flip('card', cardOn, toggleCard)}
                 >
-                    卡片描邊：{cardOn ? '开' : '关'}
+                    卡片描邊：{cardOn ? '開' : '關'}
                 </button>
                 {/* 真混音走的是這條：廣播一次，不碰開關 */}
                 <button type="button" data-probe-action="cue" className={buttonClass} onClick={() => announceTransition({ seconds: 10, crossover: 0.55, periodSec: 0.5 })}>
@@ -100,8 +100,8 @@ const AutomixTransitionSwitchesProbe: React.FC = () => {
 
 const definition: ProbeDefinition = {
     id: 'automixTransitionSwitches',
-    title: '过渡动画的两个开关',
-    description: '屏幕圆环和卡片描边各自一个开关：只开一个就只出一个，拨上就演示，混音中途关掉就立刻停。',
+    title: '過渡動畫的兩個開關',
+    description: '螢幕圓環和卡片描邊各自一個開關：只開一個就只出一個，撥上就演示，混音中途關掉就立刻停。',
     Component: AutomixTransitionSwitchesProbe,
 };
 

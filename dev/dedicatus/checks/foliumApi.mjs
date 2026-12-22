@@ -122,7 +122,7 @@ export function checkFoliumApi(files, { readBase, readCurrent }) {
             code: 'D513',
             file: FOLIUM_TYPES,
             line: entry.newLine || undefined,
-            message: `Folium ${oldVersion.major}.x 的稳定接口被删改：${entry.text.trim().slice(0, 80)}（只加不改；确要改，先改成实验接口，或升大版本）`,
+            message: `Folium ${oldVersion.major}.x 的穩定介面被刪改：${entry.text.trim().slice(0, 80)}（只加不改；确要改，先改成實驗介面，或升大版本）`,
             key: `D513:removed:${entry.text.trim()}`,
         })));
     }
@@ -131,7 +131,7 @@ export function checkFoliumApi(files, { readBase, readCurrent }) {
             code: 'D513',
             file: FOLIUM_TYPES,
             line: addedOnly[0].newLine,
-            message: `新增了 ${addedOnly.length} 行稳定接口，但 Folium 小版本没升（${FOLIUM_VERSION_FILE} 的 version.minor；只加 1.x 接口时是 foliumOneVersion.minor）`,
+            message: `新增了 ${addedOnly.length} 行穩定介面，但 Folium 小版本沒升（${FOLIUM_VERSION_FILE} 的 version.minor；只加 1.x 介面時是 foliumOneVersion.minor）`,
             key: 'D513:added',
         });
     }

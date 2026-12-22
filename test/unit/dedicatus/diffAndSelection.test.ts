@@ -345,7 +345,7 @@ describe('dedicatus eslint selection', () => {
         ];
         const result = selectNewFindings(findings, { suppressions, written: null });
         expect(result).toHaveLength(2);
-        expect(result[0].message).toContain('多了 1 条');
+        expect(result[0].message).toContain('多了 1 條');
         expect(result[1].key).toBe('D403:src/b.ts:1:1:@typescript-eslint/no-explicit-any');
     });
 

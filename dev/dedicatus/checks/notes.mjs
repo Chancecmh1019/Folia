@@ -70,7 +70,7 @@ export const NOTE_APPROVALS_FILE = 'dev/dedicatus/noteApprovals.json';
 function parseApprovals(text) {
     if (text === null) return [];
     const data = JSON.parse(text);
-    if (!Array.isArray(data?.approvals)) throw new Error('顶层要是 { "approvals": [...] }');
+    if (!Array.isArray(data?.approvals)) throw new Error('頂層要是 { "approvals": [...] }');
     return data.approvals;
 }
 
@@ -89,7 +89,7 @@ export function newNoteApprovals(currentText, baseText) {
     try {
         current = parseApprovals(currentText);
     } catch (error) {
-        return { files: new Set(), problems: [`读不出登记表：${error?.message ?? error}`] };
+        return { files: new Set(), problems: [`讀不出登記表：${error?.message ?? error}`] };
     }
     try {
         base = parseApprovals(baseText);
@@ -104,7 +104,7 @@ export function newNoteApprovals(currentText, baseText) {
         if (old.has(approvalKey(entry))) continue;
         const missing = ['file', 'reason', 'approvedBy'].filter(field => typeof entry?.[field] !== 'string' || entry[field].trim() === '');
         if (missing.length > 0) {
-            problems.push(`条目缺少 ${missing.join('、')}：${JSON.stringify(entry)}`);
+            problems.push(`條目缺少 ${missing.join('、')}：${JSON.stringify(entry)}`);
             continue;
         }
         files.add(entry.file.trim());
@@ -122,7 +122,7 @@ export function checkNotes(files, readOld, approvals = { files: new Set(), probl
     const findings = approvals.problems.map(problem => ({
         code: 'D506',
         file: NOTE_APPROVALS_FILE,
-        message: `@note 改动登记表有问题，没有放行：${problem}`,
+        message: `@note 改動登記表有問題，沒有放行：${problem}`,
         key: `D506:${NOTE_APPROVALS_FILE}:${problem}`,
     }));
     // findNoteChanges 給的 file 是改動後的路徑，刪掉的檔案是原路徑，和登記表的寫法一致
@@ -130,7 +130,7 @@ export function checkNotes(files, readOld, approvals = { files: new Set(), probl
         code: 'D506',
         file: entry.file,
         ...(entry.line ? { line: entry.line } : {}),
-        message: `@note 注释被删除或改写：${entry.text.length > 80 ? `${entry.text.slice(0, 80)}…` : entry.text}`,
+        message: `@note 註釋被刪除或改寫：${entry.text.length > 80 ? `${entry.text.slice(0, 80)}…` : entry.text}`,
         key: `D506:${entry.file}:${entry.text}`,
     }))];
 }

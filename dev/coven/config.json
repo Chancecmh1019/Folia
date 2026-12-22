@@ -1,9 +1,9 @@
 {
-    "note": "Coven 在 Folia 的运行配置（dev/coven/README.md；harness 的配置字段见 packages/coven/README.md）。HD0 由维护者 2026-11-08 定：角色模型如下；预算按 token（Max 订阅），每任务 200 万、整次不设；generator 不签名；认领用维护者本人账号；并发 1、租约 12 小时；PR 打 bot: skip；coven/run-* 有仓库规则（要求单测通过、禁止强推）；之后代号改成乐谱编目（packages/coven/src/catalogue.mjs），集成分支变成 coven/op<n>，规则的分支模式要跟着改成 coven/op*，并排除任务分支 coven/op*-no*（任务分支要能推送评审后的新提交）；占号标签 coven-op* 不要删。hd0Confirmed 为 false 时只能干跑。",
-    "hd0Confirmed": true,
+    "note": "Folia development configuration. Confirm the tracking issue and repository rules before enabling automation.",
+    "hd0Confirmed": false,
     "adapter": "./adapter.mjs",
     "baseBranch": "main",
-    "repo": "chthollyphile/folia-major",
+    "repo": "Chancecmh1019/Folia",
     "trackingIssue": 1156,
     "prLabels": ["bot: skip"],
     "leaseHours": 12,
@@ -24,7 +24,7 @@
         "evaluator": { "model": "opus", "effort": "high" }
     },
     "aeolian": {
-        "note": "Aeolian：维护者给 issue 打 aeolian: go、给 PR 打 aeolian: review 后，本机常驻的 npm run aeolian 拉下来判断、回复、关闭，实现、评审、开 PR、等 CI、合并（packages/coven/README.md 的 Aeolian 一节）。agents 登记可用的代理，roles 给两个角色（worker：判断、写契约、实现；reviewer：筛查外部 PR、评审、复核）各选一个，启动时 --agent 可以换；claude-acp 写级别用 Claude Code 的 auto 模式自己判断权限，别的代理来要权限时交给 judge（判断模型）。ignoreChecks 里的检查不算进 CI；requiredChecks 是 main 分支保护要求的检查，必须出现并成功；extraUnsafePaths：dev/、scripts/ 下有类型检查和 Dedicatus 会执行的脚本，外部 PR 改了就不在本机跑。",
+        "note": "Folia development configuration. Confirm the tracking issue and repository rules before enabling automation.",
         "pollSeconds": 300,
         "workspace": "../coven-worktrees/aeolian",
         "implement": true,
@@ -38,7 +38,7 @@
         "maxIntakeRounds": 3,
         "answerCloseConfidence": 0.8,
         "autoMergeMaxRisk": "R2",
-        "linkPrefixes": ["https://github.com/chthollyphile/folia-major"],
+        "linkPrefixes": ["https://github.com/Chancecmh1019/Folia"],
         "closeLabels": { "answer": ["bot: auto-closed"], "duplicate": ["duplicate", "bot: auto-closed"] },
         "needsInfoLabels": ["needs-info"],
         "readCommands": [

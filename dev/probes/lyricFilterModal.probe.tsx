@@ -14,11 +14,11 @@ import type { ProbeDefinition } from './definition';
  * 這類「校驗物件已經不在螢幕上了」的狀態，單測和整應用截圖都不容易盯住。
  */
 const SAMPLE = [
-    '[00:00.00]作词 Lyricist：A',
+    '[00:00.00]作詞 Lyricist：A',
     '[00:00.20]作曲 Composer：B',
-    '[00:00.40]编曲 Arranger：C',
-    '[00:03.00]第一句歌词',
-    '[00:07.00]第二句歌词',
+    '[00:00.40]編曲 Arranger：C',
+    '[00:03.00]第一句歌詞',
+    '[00:07.00]第二句歌詞',
 ].join('\n');
 
 const LyricFilterModalProbe: React.FC = () => {
@@ -47,8 +47,8 @@ const LyricFilterModalProbe: React.FC = () => {
 
 const probe: ProbeDefinition = {
     id: 'lyricFilterModal',
-    title: '歌词过滤面板',
-    description: '两套机制的开关归属，以及非法 staff 正则被收起后保存按钮能否恢复',
+    title: '歌詞過濾面板',
+    description: '兩套機制的開關歸屬，以及非法 staff 正則被收起後儲存按鈕能否恢復',
     Component: LyricFilterModalProbe,
 };
 
