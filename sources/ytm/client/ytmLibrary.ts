@@ -19,7 +19,7 @@ export const clearYtmLibraryCache = (): void => libraryPager.clear();
 const libraryPage = (operation: YtmOperation, type: string, userId: string, limit: number, offset: number) => libraryPager.page(
     JSON.stringify([operation, userId]), offset, limit,
     async continuation => {
-        const page = await requestYtm<YtmWirePage<YtmWireCollection>>(operation, { continuation });
+        const page = await requestYtm<YtmWirePage<YtmWireCollection>>(operation, { owner: userId, continuation });
         return { items: page.items.map(item => {
             const collection = normalizeYtmCollection(item, type);
             return { ...collection, data: { ...collection.data, libraryOwner: userId } };
@@ -35,7 +35,7 @@ const catalogAlbumPage = (userId: string, limit: number, offset: number) => libr
     async cursor => {
         const uploadPage = cursor?.startsWith(UPLOAD_PAGE) === true;
         const continuation = uploadPage ? cursor!.slice(UPLOAD_PAGE.length) || undefined : cursor;
-        const page = await requestYtm<YtmWirePage<YtmWireCollection>>(uploadPage ? 'user_upload_albums' : 'user_albums', { continuation });
+        const page = await requestYtm<YtmWirePage<YtmWireCollection>>(uploadPage ? 'user_upload_albums' : 'user_albums', { owner: userId, continuation });
         return {
             items: page.items.map(item => normalizeYtmCollection(item, 'album')),
             continuation: uploadPage ? (page.continuation ? UPLOAD_PAGE + page.continuation : undefined) : page.continuation ?? UPLOAD_PAGE,

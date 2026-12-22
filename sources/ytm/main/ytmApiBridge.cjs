@@ -690,6 +690,9 @@ function createYtmApiBridge({
     if (params.continuation !== undefined && !boundedText(params.continuation, 8192)) throw ytmError('invalid-response', 'Invalid page token');
     return readWithWeb(async web => {
       const session = webRepo.get();
+      if (params.owner !== undefined && session?.user.id !== params.owner) {
+        throw ytmError('not-public', 'This YouTube Music library belongs to another account');
+      }
       const page = webPages.readGrid(await browseWeb(web, params.continuation ? { continuation: params.continuation } : { browseId: tabId }));
       const items = page.rows.map(row => webPages.collectionFromRow(row, privateAlbums))
         .filter(item => item?.type === type && (!privateAlbums || item.privateUpload === true))

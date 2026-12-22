@@ -1249,8 +1249,8 @@ describe('YouTube Music catalog and library', () => {
         expect(await library.getUserAlbums!('user', 50, 1)).toMatchObject({ items: [], total: 1, hasMore: false });
         expect(await library.getUserPlaylists('user', 50, first.nextOffset)).toMatchObject({ items: [{ id: 'PLtwo' }], total: 2, hasMore: false });
         expect(request.mock.calls).toEqual([
-            ['user_playlists', { continuation: undefined }], ['user_albums', { continuation: undefined }],
-            ['user_upload_albums', { continuation: undefined }], ['user_playlists', { continuation: 'lists-2' }],
+            ['user_playlists', { owner: 'user', continuation: undefined }], ['user_albums', { owner: 'user', continuation: undefined }],
+            ['user_upload_albums', { owner: 'user', continuation: undefined }], ['user_playlists', { owner: 'user', continuation: 'lists-2' }],
         ]);
     });
 
