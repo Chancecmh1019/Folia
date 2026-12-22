@@ -18,16 +18,16 @@ const TYPE_MARKER = /(<|\bextends\s+|\bimplements\s+|\bsatisfies\s+|\bas\s+)\s*$
 export default {
     name: 'references',
     description:
-        '找一个符号的完整影响面：语义引用（按 write/read/type/test 分组）、同名的其他声明、'
-        + '以及只有文本命中的文件。判断「谁在用它」「改了会影响谁」时用它。'
-        + '文件列表不截断，只截断每组的代码行细节。',
+        '找一個符號的完整影響面：語義引用（按 write/read/type/test 分組）、同名的其他宣告、'
+        + '以及只有文本命中的文件。判斷「誰在用它」「改了會影響誰」時用它。'
+        + '檔案列表不截斷，只截斷每組的程式碼行細節。',
     inputSchema: {
         type: 'object',
         properties: {
-            symbol: { type: 'string', description: '符号名' },
-            file: { type: 'string', description: '限定声明所在文件，省略则全库找' },
-            line: { type: 'number', description: '同名符号消歧用的 1-based 行号' },
-            lines_per_group: { type: 'number', description: '每组最多显示几行代码细节，默认 12' },
+            symbol: { type: 'string', description: '符號名' },
+            file: { type: 'string', description: '限定宣告所在檔案，省略則全庫找' },
+            line: { type: 'number', description: '同名符號消歧用的 1-based 行號' },
+            lines_per_group: { type: 'number', description: '每組最多顯示幾行程式碼細節，預設 12' },
         },
         required: ['symbol'],
     },
@@ -92,18 +92,18 @@ export default {
             .filter(([rel]) => !accounted.has(rel))
             .sort((a, b) => b[1] - a[1]);
 
-        const out = [`${name}  声明于 ${location(target.relPath, target.position.line)}`];
+        const out = [`${name}  聲明於 ${location(target.relPath, target.position.line)}`];
         // 同名宣告有多個時必須說清楚選了哪個，否則「語義引用只有 2 處」會被當成完整答案。
         if (target.candidates?.length > 1) {
-            out.push(`注意: 有 ${target.candidates.length} 个文件各自声明了 ${name}。这里按分层角色挑了最可能是`
-                + '定义处的那个（stores/types 优先于 components），这只是启发式。要看别的用 file / line 限定：');
+            out.push(`注意: 有 ${target.candidates.length} 個檔案各自聲明瞭 ${name}。這裡按分層角色挑了最可能是`
+                + '定義處的那個（stores/types 優先於 components），這只是啟發式。要看別的用 file / line 限定：');
             for (const c of target.candidates.slice(0, 5)) {
-                out.push(`  ${c.rel}:${c.line}  (该文件内 ${c.weight} 处)${c.rel === target.relPath ? '  <- 当前' : ''}`);
+                out.push(`  ${c.rel}:${c.line}  (該檔案內 ${c.weight} 處)${c.rel === target.relPath ? '  <- 當前' : ''}`);
             }
         }
 
-        out.push('', `== 语义引用 (${refs.length} 处 / ${byFile.size} 个文件) ==`);
-        if (refs.length === 0) out.push('  无');
+        out.push('', `== 語義引用 (${refs.length} 處 / ${byFile.size} 個檔案) ==`);
+        if (refs.length === 0) out.push('  無');
         for (const [label, entries] of Object.entries(groups)) {
             if (entries.length === 0) continue;
             out.push(`${label} (${entries.length}):`);
@@ -111,22 +111,22 @@ export default {
         }
 
         if (declFiles.length > 0) {
-            out.push('', `== 同名的其他声明 (${declFiles.length} 个文件) ==`);
+            out.push('', `== 同名的其他宣告 (${declFiles.length} 個檔案) ==`);
             // 路徑很便宜，這裡絕不截斷——截斷檔案列表正是之前召回率只有 20% 的原因。
             for (const rel of declFiles.sort()) out.push(`  ${rel}`);
         }
 
         if (textOnly.length > 0) {
-            out.push('', `== 仅文本命中 (${textOnly.length} 个文件) ==`);
-            out.push('LSP 追不到：多半经 props 透传、对象展开（`...obj`）或局部别名使用。需人工确认。');
-            for (const [rel, count] of textOnly.slice(0, MAX_TEXTUAL_FILES)) out.push(`  ${rel}  (${count} 处)`);
+            out.push('', `== 僅文本命中 (${textOnly.length} 個檔案) ==`);
+            out.push('LSP 追不到：多半經 props 透傳、物件展開（`...obj`）或區域性別名使用。需人工確認。');
+            for (const [rel, count] of textOnly.slice(0, MAX_TEXTUAL_FILES)) out.push(`  ${rel}  (${count} 處)`);
             if (textOnly.length > MAX_TEXTUAL_FILES) {
-                out.push(`  … 还有 ${textOnly.length - MAX_TEXTUAL_FILES} 个（名字太常见，考虑换更具体的符号名）`);
+                out.push(`  … 還有 ${textOnly.length - MAX_TEXTUAL_FILES} 個（名字太常見，考慮換更具體的符號名）`);
             }
         }
 
         const total = new Set([target.relPath, ...byFile.keys(), ...declFiles, ...textOnly.map(([rel]) => rel)]).size;
-        out.push('', `合计 ${total} 个文件出现这个名字。语义部分精确，文本部分需人工确认。`);
+        out.push('', `合計 ${total} 個檔案出現這個名字。語義部分精確，文本部分需人工確認。`);
         return out.join('\n');
     },
 };

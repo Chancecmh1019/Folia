@@ -27,8 +27,8 @@ describe('dedicatus output for readers', () => {
             'D490 src/other.ts:7',
             'D430 src/cast.tsx:1',
         ]);
-        expect(findings[2].message).toContain('共 4 处');
-        expect(findings[4].message).toContain('5 处');
+        expect(findings[2].message).toContain('共 4 處');
+        expect(findings[4].message).toContain('5 處');
         expect(findings[4].message).toContain(FIX_STYLE_COMMAND);
     });
 

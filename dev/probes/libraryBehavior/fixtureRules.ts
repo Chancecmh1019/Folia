@@ -19,7 +19,7 @@ export const hasAlias = (index: number): boolean => index % 9 === 0;
 export const hasTranslatedName = (index: number): boolean => index % 11 === 0;
 
 export const PROBE_ALIAS = 'Alias Kite';
-export const PROBE_TRANSLATED_NAME = '译名';
+export const PROBE_TRANSLATED_NAME = '譯名';
 
 /** 歌單裡重複條目的位置：key 是上游原始位置，value 是那裡實際放的歌。 */
 export const DUPE_POSITIONS: Readonly<Record<number, number>> = { 20: 5, 40: 6, 160: 10, 200: 170 };

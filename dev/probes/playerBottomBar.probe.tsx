@@ -145,8 +145,8 @@ const PlayerBottomBarProbe: React.FC = () => {
 
 const definition: ProbeDefinition = {
     id: 'playerBottomBar',
-    title: '浮动播放条 · 底部基线定位与按钮槽位',
-    description: '定位模式下的拖动、虚线范围框、seek 是否被挡住，以及两个可自定义槽位的点击去向。',
+    title: '浮動播放條 · 底部基線定位與按鈕槽位',
+    description: '定位模式下的拖動、虛線範圍框、seek 是否被擋住，以及兩個可自定義槽位的點選去向。',
     Component: PlayerBottomBarProbe,
 };
 

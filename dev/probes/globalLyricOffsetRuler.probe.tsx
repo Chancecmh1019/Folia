@@ -39,8 +39,8 @@ const GlobalLyricOffsetRulerProbe: React.FC = () => {
 
 const definition: ProbeDefinition = {
     id: 'globalLyricOffsetRuler',
-    title: '全局时间偏移 · 刻度尺',
-    description: '中线固定、刻度带跟手的延迟校准尺。验证 mask 边缘、命中区与拖动跟手度。',
+    title: '全域性時間偏移 · 刻度尺',
+    description: '中線固定、刻度帶跟手的延遲校準尺。驗證 mask 邊緣、命中區與拖動跟手度。',
     Component: GlobalLyricOffsetRulerProbe,
 };
 

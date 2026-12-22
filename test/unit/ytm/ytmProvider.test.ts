@@ -617,6 +617,15 @@ describe('YouTube Music provider', () => {
         expect((await get(id, 1, 0, guest)).items[0].id).toBe('guestTrack1');
     });
 
+    it('reads saved library playlists through the account even when owned by someone else', async () => {
+        request.mockResolvedValueOnce({ items: [{ id: 'PLsaved', type: 'playlist', name: 'Saved', isOwned: false }] });
+        const page = await ytmProvider.library!.getUserPlaylists('listener', 50, 0);
+        request.mockResolvedValueOnce({ items: [tileSong()] });
+        await ytmProvider.catalog!.getPlaylistTracks!('PLsaved', 50, 0, page.items[0]);
+        expect(request.mock.calls.map(([operation]) => operation)).toEqual(['user_playlists', 'playlist']);
+        expect(request).toHaveBeenLastCalledWith('playlist', expect.objectContaining({ owner: 'listener' }));
+    });
+
     it('cuts a later page of a mix from the list its first page came from, however long ago that was', async () => {
         const mix = normalizeYtmCollection({ id: 'RDEMfixture', type: 'playlist', name: 'A mix', coverUrl: '', mix: true });
         const now = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);

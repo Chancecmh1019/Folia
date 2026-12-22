@@ -86,7 +86,7 @@ const NativeDragGuardProbe: React.FC<{ guard?: boolean }> = ({ guard = true }) =
 const probe: ProbeDefinition = {
     id: 'nativeDragGuard',
     title: 'Native drag guard (#394)',
-    description: '存在选区时拖动进度条与滑块：原生 drag 不得抢走 pointer 手势，文本框内的选择与拖拽保持可用。',
+    description: '存在選區時拖動進度條與滑塊：原生 drag 不得搶走 pointer 手勢，文本框內的選擇與拖拽保持可用。',
     Component: NativeDragGuardProbe as React.ComponentType,
 };
 

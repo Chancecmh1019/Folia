@@ -17,22 +17,22 @@ export const ALLOWED_STORE_EDGES = [
     {
         from: 'useVisualizerSettingsStore',
         to: 'useVisualizerAssetStore',
-        why: '清掉 monet / cappella 的素材时要把它的 tuning 退回默认，所以设置 store 驱动素材 store。反过来的边故意没有：会成环。'
-            + '这条边经样式的目录（cappella、monet、monet 背景）走，不是直接 import',
+        why: '清掉 monet / cappella 的素材時要把它的 tuning 退回預設，所以設定 store 驅動素材 store。反過來的邊故意沒有：會成環。'
+            + '這條邊經樣式的目錄（cappella、monet、monet 背景）走，不是直接 import',
     },
     {
         from: 'useHomeLayoutSettingsStore',
         to: 'useHomeCardPositionStore',
-        why: '关掉“记住首页卡片位置”要丢掉已经记下的位置，所以设置 store 驱动位置 store。反过来的边同样没有：位置 store 不 import 任何 store',
+        why: '關掉“記住首頁卡片位置”要丟掉已經記下的位置，所以設定 store 驅動位置 store。反過來的邊同樣沒有：位置 store 不 import 任何 store',
     },
     {
         from: 'useExploreFeedStore',
         to: 'exploreFeedMemory',
-        why: '探索页跨会话的记忆（分区顺序、拿掉的合集）：是这个 store 自己的模块，不是另一个 store，放在它旁边。别处不 import 它',
+        why: '探索頁跨會話的記憶（分割槽順序、拿掉的合集）：是這個 store 自己的模組，不是另一個 store，放在它旁邊。別處不 import 它',
     },
     {
         from: 'useSettingsModalStore',
         to: 'pinnedCommandPreferences',
-        why: '命令面板三个固定位的规整和持久化：设置弹窗 store 自己的持久化模块，不是另一个 store，放在它旁边',
+        why: '命令面板三個固定位的規整和持久化：設定彈窗 store 自己的持久化模組，不是另一個 store，放在它旁邊',
     },
 ];

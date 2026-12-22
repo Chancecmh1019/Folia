@@ -22,14 +22,14 @@ import { readText } from './sourceText.mjs';
 export const LIST_FILE = 'dev/dedicatus/platformNamePlaces.mjs';
 
 export const PLATFORM_NAMES = {
-    netease: /netease|网易/i,
+    netease: /netease|網易/i,
     qq: /qq/i,
     kugou: /kugou|酷狗/i,
-    bodian: /bodian|波点/i,
+    bodian: /bodian|波點/i,
     ytm: /ytm|youtube/i,
     spotify: /spotify/i,
-    appleMusic: /applemusic|apple music|苹果音乐/i,
-    fnmusic: /fnmusic|飞牛/i,
+    appleMusic: /applemusic|apple music|蘋果音樂/i,
+    fnmusic: /fnmusic|飛牛/i,
     lxmusic: /lxmusic|洛雪/i,
 };
 
@@ -141,7 +141,7 @@ export function checkPlatformNames(root, { prune = false, registry = PLATFORM_NA
         const after = lowerListText(before, places, registry);
         if (after !== before) {
             fs.writeFileSync(listPath, after);
-            console.error(`[Dedicatus] 已把 ${LIST_FILE} 里 ${lowered.length} 个偏高的数字降到现在的行数。`);
+            console.error(`[Dedicatus] 已把 ${LIST_FILE} 里 ${lowered.length} 個偏高的數字降到現在的行數。`);
             stale = [];
         }
     }
@@ -150,14 +150,14 @@ export function checkPlatformNames(root, { prune = false, registry = PLATFORM_NA
             code: 'D123',
             file,
             message: listed === 0 && !registry[file]
-                ? `平台目录之外的这个文件点名了 ${platform}（${counted} 行），它不在 ${LIST_FILE} 里：一个平台的规则留在那个平台的目录里`
-                : `点名 ${platform} 的有 ${counted} 行，登记的是 ${listed} 行：一个平台的规则留在那个平台的目录里（${LIST_FILE} 的数字只减不增）`,
+                ? `平臺目錄之外的這個檔案點名了 ${platform}（${counted} 行），它不在 ${LIST_FILE} 里：一個平臺的規則留在那個平臺的目錄裡`
+                : `點名 ${platform} 的有 ${counted} 行，登記的是 ${listed} 行：一個平臺的規則留在那個平臺的目錄裡（${LIST_FILE} 的數字只減不增）`,
             key: `D123:${file}:${platform}`,
         })),
         ...stale.map(({ file, platform, counted, listed }) => ({
             code: 'D123',
             file: LIST_FILE,
-            message: `${file} 点名 ${platform} 的只剩 ${counted} 行，登记的还是 ${listed} 行：把数字降下来（npm run dedicatus -- --prune）`,
+            message: `${file} 點名 ${platform} 的只剩 ${counted} 行，登記的還是 ${listed} 行：把數字降下來（npm run dedicatus -- --prune）`,
             key: `D123:${file}:${platform}:stale`,
         })),
     ];

@@ -292,8 +292,8 @@ const CollectionGridProbe: React.FC = () => {
 
 const definition: ProbeDefinition = {
     id: 'collectionGrid',
-    title: '歌单页：歌曲分批到达，定位正在播放的歌',
-    description: '真实的 GridView，歌由探针一页一页给。验证：滚到别处后再到一页不会把视图拉回原来那张卡片；页面自己的定位按钮只在这一页找，按下就回答（居中、没有、或没读完）；“回到开始播放的歌单”换到队列开始的那一张，歌读到之前不说“没有”。',
+    title: '歌單頁：歌曲分批到達，定位正在播放的歌',
+    description: '真實的 GridView，歌由探針一頁一頁給。驗證：滾到別處後再到一頁不會把檢視拉回原來那張卡片；頁面自己的定位按鈕只在這一頁找，按下就回答（居中、沒有、或沒讀完）；“回到開始播放的歌單”換到佇列開始的那一張，歌讀到之前不說“沒有”。',
     Component: CollectionGridProbe,
 };
 

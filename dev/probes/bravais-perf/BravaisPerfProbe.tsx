@@ -213,7 +213,7 @@ const BravaisPerfProbe: React.FC = () => {
                                 {[1, 2, 3, 4, 5, 6].map(value => <option key={value} value={value}>每塊 {value} 窗</option>)}
                             </select>
                             <select value={preview.scenario} onChange={event => setPreview(current => ({ ...current, scenario: event.target.value as PerfScenario }))}>
-                                {PERF_SCENARIOS.map(value => <option key={value} value={value}>{value === 'tab' ? '首页层' : `集合层（${value}）`}</option>)}
+                                {PERF_SCENARIOS.map(value => <option key={value} value={value}>{value === 'tab' ? '首頁層' : `集合層（${value}）`}</option>)}
                             </select>
                             <button type="button" onClick={() => void run()}>執行 URL 引數的矩陣（{buildPerfJobs(DEFAULTS).length} 輪）</button>
                         </fieldset>

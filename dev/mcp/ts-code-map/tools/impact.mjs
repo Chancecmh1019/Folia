@@ -9,17 +9,17 @@ const looksLikePath = value => value.includes('/') || /\.[a-z]+$/i.test(value);
 export default {
     name: 'impact',
     description:
-        '改一个符号或文件会波及哪些地方（blast radius），按目录分桶给出。'
-        + '动手改之前先问一下它，判断改动是局部的还是会扩散。'
-        + '符号模式会把所有同名声明和文本命中一起算进来，再沿模块依赖外扩。'
-        + '结果是传递闭包上界，会高估影响面，只作范围参考。',
+        '改一個符號或檔案會波及哪些地方（blast radius），按目錄分桶給出。'
+        + '動手改之前先問一下它，判斷改動是區域性的還是會擴散。'
+        + '符號模式會把所有同名宣告和文本命中一起算進來，再沿模組依賴外擴。'
+        + '結果是傳遞閉包上界，會高估影響面，只作範圍參考。',
     inputSchema: {
         type: 'object',
         properties: {
-            target: { type: 'string', description: '符号名，或文件路径' },
-            file: { type: 'string', description: '符号模式下限定声明所在文件，用于消歧' },
-            line: { type: 'number', description: '符号模式下消歧用的 1-based 行号' },
-            depth: { type: 'number', description: '模块依赖追几层，默认 2' },
+            target: { type: 'string', description: '符號名，或檔案路徑' },
+            file: { type: 'string', description: '符號模式下限定宣告所在檔案，用于消歧' },
+            line: { type: 'number', description: '符號模式下消歧用的 1-based 行號' },
+            depth: { type: 'number', description: '模組依賴追幾層，預設 2' },
         },
         required: ['target'],
     },
@@ -48,11 +48,11 @@ export default {
                 .filter(rel => !rel.startsWith('dev/mcp/'));
             const textual = [...textualHits(root, target).keys()];
 
-            out.push(`符号 ${target}  声明于 ${location(resolved.relPath, resolved.position.line)}  depth=${depth}`);
+            out.push(`符號 ${target}  聲明於 ${location(resolved.relPath, resolved.position.line)}  depth=${depth}`);
             if (resolved.alternatives > 0) {
-                out.push(`（另有 ${resolved.alternatives} 个同名符号，已一并计入；要只看某一个用 file/line 限定）`);
+                out.push(`（另有 ${resolved.alternatives} 個同名符號，已一併計入；要只看某一個用 file/line 限定）`);
             }
-            out.push('', `直接相关的文件 (${new Set([...direct, ...sameName, ...textual]).size}):`);
+            out.push('', `直接相關的檔案 (${new Set([...direct, ...sameName, ...textual]).size}):`);
             out.push(...renderBuckets([...new Set([...direct, ...sameName, ...textual])]));
             seedFiles = [...new Set([resolved.relPath, ...direct, ...sameName, ...textual])];
         }
@@ -60,11 +60,11 @@ export default {
         const downstream = closure(graph, seedFiles, 'reverse', depth);
         const indirect = [...downstream.keys()].filter(rel => !seedFiles.includes(rel));
 
-        out.push('', `再往外 ${depth} 层模块依赖 (${indirect.length}):`);
-        out.push(...(indirect.length ? renderBuckets(indirect) : ['  无']));
+        out.push('', `再往外 ${depth} 層模組依賴 (${indirect.length}):`);
+        out.push(...(indirect.length ? renderBuckets(indirect) : ['  無']));
 
         const total = new Set([...seedFiles, ...indirect]).size;
-        out.push('', `合计约 ${total} 个文件在影响范围内。这是传递闭包上界，实际受影响的通常更少。`);
+        out.push('', `合計約 ${total} 個檔案在影響範圍內。這是傳遞閉包上界，實際受影響的通常更少。`);
         return out.join('\n');
     },
 };

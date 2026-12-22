@@ -429,9 +429,9 @@ export const checkFoliumMod = (directory) => {
     if (signature.status === 'verified') {
         notes.push(`signed: the official signature matches these files (${signature.keyId})`);
     } else if (signature.status === 'invalid') {
-        notes.push(`signed, and the signature does not match (${signature.reason}): the files changed after signing, the app shows it as "签名不匹配"`);
+        notes.push(`signed, and the signature does not match (${signature.reason}): the files changed after signing, the app shows it as "簽名不匹配"`);
     } else {
-        notes.push('not signed: the app shows it as "未验证", which is what a mod is until Folium has reviewed and signed it');
+        notes.push('not signed: the app shows it as "未驗證", which is what a mod is until Folium has reviewed and signed it');
     }
     return result(manifest);
 };

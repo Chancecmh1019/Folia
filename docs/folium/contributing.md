@@ -90,7 +90,7 @@ npm run dev:electron
 export default function activate(folium) {
   folium.registries.visualizers.register({
     id: 'hello',
-    label: { 'zh-CN': '您好歌詞', en: 'Hello lyrics' },
+    label: { 'zh-TW': '您好歌詞', en: 'Hello lyrics' },
     mount: (container, ctx) => mountHello(folium, container, ctx),
   });
 }

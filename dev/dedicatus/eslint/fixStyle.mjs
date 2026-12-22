@@ -47,7 +47,7 @@ export function pickStyleFixTargets(changed, suppressions) {
 /** ESLint 的隔離環境沒裝時先裝。 */
 export const ensureRuntime = () => {
     if (fs.existsSync(path.join(root, 'dev/dedicatus/lint/node_modules/eslint'))) return true;
-    console.log('[Dedicatus] 先装 ESLint 的隔离环境（npm run lint:install，第一次要一会儿）…');
+    console.log('[Dedicatus] 先裝 ESLint 的隔離環境（npm run lint:install，第一次要一會兒）…');
     const result = spawnSync('npm', ['run', 'lint:install'], { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' });
     return result.status === 0;
 };
@@ -62,11 +62,11 @@ function main(args) {
     const changed = changedFiles(root, forkPoint);
     const { groups, skipped } = pickStyleFixTargets(changed, readSuppressions(root));
     const targets = groups.flatMap(group => group.files);
-    console.log(`[Dedicatus] 相对 ${base}（分叉点 ${forkPoint.slice(0, 9)}）改过 ${changed.length} 个文件，其中 ${targets.length} 个代码文件要看排版。`);
-    if (skipped.length > 0) console.log(`[Dedicatus] 跳过 ${skipped.length} 个旧风格的文件（风格旧账都还记着，不追究；整文件重排会让 diff 很难看）：${skipped.join('、')}`);
+    console.log(`[Dedicatus] 相對 ${base}（分叉點 ${forkPoint.slice(0, 9)}）改過 ${changed.length} 個檔案，其中 ${targets.length} 個程式碼檔案要看排版。`);
+    if (skipped.length > 0) console.log(`[Dedicatus] 跳過 ${skipped.length} 箇舊風格的檔案（風格舊賬都還記著，不追究；整檔案重排會讓 diff 很難看）：${skipped.join('、')}`);
     if (targets.length === 0) return 0;
     if (!ensureRuntime()) {
-        console.error('[Dedicatus] ESLint 的隔离环境没装上，先手动跑 npm run lint:install。');
+        console.error('[Dedicatus] ESLint 的隔離環境沒裝上，先手動跑 npm run lint:install。');
         return 2;
     }
     const before = new Map(targets.map(file => [file, fs.readFileSync(path.join(root, file), 'utf8')]));
@@ -79,18 +79,18 @@ function main(args) {
             '--fix', '--fix-type', 'layout', '--no-warn-ignored', '--pass-on-unpruned-suppressions', ...off, '-f', 'json', ...files,
         ], { capture: true });
         if (result.status === 2 || !result.stdout) {
-            console.error(result.stderr || '[Dedicatus] ESLint 没跑起来。');
+            console.error(result.stderr || '[Dedicatus] ESLint 沒跑起來。');
             const fixed = fixedSoFar();
-            if (fixed.length > 0) console.error(`[Dedicatus] 出错之前已经修好了这些文件的排版：${fixed.join('、')}`);
+            if (fixed.length > 0) console.error(`[Dedicatus] 出錯之前已經修好了這些檔案的排版：${fixed.join('、')}`);
             return 2;
         }
         remaining += JSON.parse(result.stdout).reduce((sum, entry) => sum + entry.errorCount + entry.warningCount, 0);
     }
     const fixed = fixedSoFar();
     console.log(fixed.length > 0
-        ? `[Dedicatus] 修好了 ${fixed.length} 个文件的排版（只动了空白和标点）：${fixed.join('、')}`
-        : '[Dedicatus] 排版本来就没问题，什么都没改。');
-    if (remaining > 0) console.log(`[Dedicatus] 这些文件还有 ${remaining} 个问题不是排版、不能自动修，跑 npm run lint 看。`);
+        ? `[Dedicatus] 修好了 ${fixed.length} 個檔案的排版（只動了空白和標點）：${fixed.join('、')}`
+        : '[Dedicatus] 排版本來就沒問題，什麼都沒改。');
+    if (remaining > 0) console.log(`[Dedicatus] 這些檔案還有 ${remaining} 個問題不是排版、不能自動修，跑 npm run lint 看。`);
     return 0;
 }
 

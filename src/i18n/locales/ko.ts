@@ -3597,7 +3597,8 @@ export default {
     "resultsFor": "검색 결과:",
     "noResults": "일치하는 항목을 찾을 수 없습니다.",
     "playlists": "재생목록",
-    "cloud": "업로드",
+    "cloud": "클라우드",
+    "ytmUploads": "업로드",
     "ytmLikedMusic": "좋아요 표시한 음악",
     "albums": "앨범",
     "allAlbums": "전체",
@@ -6398,7 +6399,7 @@ export default {
     },
     "special": {
       "liked": "좋아요 표시한 곡",
-      "cloud": "업로드",
+      "cloud": "클라우드",
       "personal-fm": "개인 맞춤 FM",
       "fm-station": "라디오",
       "daily": "오늘의 추천",
@@ -6512,7 +6513,7 @@ export default {
       "album": "앨범",
       "artist": "아티스트",
       "folder": "폴더",
-      "cloud": "업로드",
+      "cloud": "클라우드",
       "radio": "라디오",
       "daily_recommendations": "오늘의 추천",
       "personal_fm": "개인 맞춤 FM"

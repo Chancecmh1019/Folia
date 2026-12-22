@@ -64,9 +64,9 @@ export function mountPlayerLayoutDemo(container, ctx) {
     }
     chat.dataset.layoutDemoChat = '';
     dialog.dataset.layoutDemoDialog = '';
-    chat.textContent = Array.from({ length: 60 }, (_, index) => `示例用户 ${index + 1}：这条消息只用于检查控件避让。`).join('\n');
+    chat.textContent = Array.from({ length: 60 }, (_, index) => `示例使用者 ${index + 1}：這條訊息只用於檢查控制元件避讓。`).join('\n');
     chat.style.whiteSpace = 'pre-line';
-    dialog.textContent = '示例私信气泡\n窗口和侧栏变化时跟随可用空间。';
+    dialog.textContent = '示例私信氣泡\n視窗和側欄變化時跟隨可用空間。';
     dialog.style.whiteSpace = 'pre-line';
     let previous;
     const update = () => {

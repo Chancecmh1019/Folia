@@ -50,7 +50,7 @@ export class TsgoClient {
         this.proc.stdout.on('data', chunk => this.#onData(chunk));
         this.proc.stderr.resume();
         this.proc.on('exit', () => {
-            for (const { reject } of this.pending.values()) reject(new Error('tsgo 进程已退出'));
+            for (const { reject } of this.pending.values()) reject(new Error('tsgo 程序已退出'));
             this.pending.clear();
         });
 
@@ -123,7 +123,7 @@ export class TsgoClient {
         if (!entry) return;
         this.pending.delete(msg.id);
         clearTimeout(entry.timer);
-        if (msg.error) entry.reject(new Error(`${msg.error.message ?? 'LSP 错误'} (${msg.error.code})`));
+        if (msg.error) entry.reject(new Error(`${msg.error.message ?? 'LSP 錯誤'} (${msg.error.code})`));
         else entry.resolve(msg.result);
     }
 
@@ -137,7 +137,7 @@ export class TsgoClient {
         return new Promise((resolve, reject) => {
             const timer = setTimeout(() => {
                 this.pending.delete(id);
-                reject(new Error(`${method} 超时（${REQUEST_TIMEOUT_MS}ms）`));
+                reject(new Error(`${method} 超時（${REQUEST_TIMEOUT_MS}ms）`));
             }, REQUEST_TIMEOUT_MS);
             this.pending.set(id, { resolve, reject, timer });
             this.#send({ jsonrpc: '2.0', id, method, params });

@@ -208,8 +208,8 @@ function WallToolsIslandProbe() {
 
 const definition: ProbeDefinition = {
     id: 'wallToolsIsland',
-    title: '墙面工具 · 队列浮岛',
-    description: '就地挂墙面工具面板与队列浮岛，假宿主直接改播放 store（200 首）。验证开合与偏好、点歌、悬停动作、拖拽与键盘排序、清空 / 存为歌单、FM 与舞台只读、Esc 分层、明暗两套样式。',
+    title: '牆面工具 · 佇列浮島',
+    description: '就地掛牆面工具面板與佇列浮島，假宿主直接改播放 store（200 首）。驗證開合與偏好、點歌、懸停動作、拖拽與鍵盤排序、清空 / 存為歌單、FM 與舞臺只讀、Esc 分層、明暗兩套樣式。',
     Component: WallToolsIslandProbe,
 };
 

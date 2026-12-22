@@ -166,8 +166,8 @@ const ProbeBody: React.FC = () => {
 
 const probe: ProbeDefinition = {
     id: 'settingsNavigation',
-    title: '设置导航·类别侧栏与页眉目录',
-    description: '分组副标题、只列类别的侧栏、页眉里的本页目录和 scrollspy，以及窄屏的菜单按钮抽屉',
+    title: '設定導航·類別側欄與頁首目錄',
+    description: '分組副標題、只列類別的側欄、頁眉裡的本頁目錄和 scrollspy，以及窄屏的選單按鈕抽屜',
     Component: ProbeBody,
 };
 

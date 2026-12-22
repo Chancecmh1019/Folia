@@ -58,7 +58,7 @@ const HomeBehaviorProbe: React.FC = () => {
 
 export default {
     id: 'homeBehavior',
-    title: '首页与目录行为回归（真实 Home / Grid3D / GridMap）',
-    description: '首页档假 provider + 本地 / Navidrome 种子，覆盖条目、打开、GridMap 筛选、批量、隐藏、导入；P3 每步跑的回归闸门。',
+    title: '首頁與目錄行為迴歸（真實 Home / Grid3D / GridMap）',
+    description: '首頁檔假 provider + 本地 / Navidrome 种子，覆蓋條目、開啟、GridMap 篩選、批量、隱藏、匯入；P3 每步跑的迴歸閘門。',
     Component: HomeBehaviorProbe,
 } satisfies ProbeDefinition;

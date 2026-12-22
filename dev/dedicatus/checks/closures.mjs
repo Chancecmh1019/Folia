@@ -78,9 +78,9 @@ export function checkClosures(root, graph, { rules = CLOSURE_RULES, read = file 
     };
 
     for (const rule of rules) {
-        const mode = rule.dynamic ? '连动态 import() 一起走的闭包' : '随它一起加载的闭包';
+        const mode = rule.dynamic ? '連動態 import() 一起走的閉包' : '隨它一起載入的閉包';
         if (!graph.fileSet.has(rule.entry)) {
-            push({ code: 'D114', file: TABLE, message: `登记的入口 ${rule.entry} 不在了：入口挪了就改登记`, key: `D114:${rule.entry}:missing` });
+            push({ code: 'D114', file: TABLE, message: `登記的入口 ${rule.entry} 不在了：入口挪了就改登記`, key: `D114:${rule.entry}:missing` });
             continue;
         }
         const files = closureOf(rule.entry, rule.dynamic, rule.globs !== false);
@@ -90,25 +90,25 @@ export function checkClosures(root, graph, { rules = CLOSURE_RULES, read = file 
                 push({
                     code: 'D114',
                     file,
-                    message: `${rule.entry} 的闭包里有解析不到的说明符 ${specifier}：闭包会悄悄变小，登记的规则就查不全了`,
+                    message: `${rule.entry} 的閉包裡有解析不到的說明符 ${specifier}：閉包會悄悄變小，登記的規則就查不全了`,
                     key: `D114:${file}:unresolved:${specifier}`,
                 });
             }
             if (rule.forbidden.some(pattern => matches(pattern, file))) {
-                push({ code: 'D114', file: rule.entry, to: file, message: `${rule.why}（${mode}里出现了 ${file}）`, key: `D114:${rule.entry}->${file}:${rule.dynamic ? 'reachable' : 'loaded'}` });
+                push({ code: 'D114', file: rule.entry, to: file, message: `${rule.why}（${mode}裡出現了 ${file}）`, key: `D114:${rule.entry}->${file}:${rule.dynamic ? 'reachable' : 'loaded'}` });
             }
         }
         for (const file of rule.contains ?? []) {
             if (files.includes(file)) continue;
-            push({ code: 'D114', file: TABLE, message: `${rule.entry} ${mode}里没有 ${file}：闭包变小了，这条规则查不到东西，改登记或者查查为什么走不到`, key: `D114:${rule.entry}:lost:${file}:${rule.dynamic ? 'reachable' : 'loaded'}` });
+            push({ code: 'D114', file: TABLE, message: `${rule.entry} ${mode}裡沒有 ${file}：閉包變小了，這條規則查不到東西，改登記或者查查為什麼走不到`, key: `D114:${rule.entry}:lost:${file}:${rule.dynamic ? 'reachable' : 'loaded'}` });
         }
         for (const { match, only } of rule.packages ?? []) {
             const importing = files.filter(file => runtimeSpecifiers(file, rule.dynamic).some(entry => match.test(entry.specifier)));
             for (const file of importing.filter(candidate => !only.includes(candidate))) {
-                push({ code: 'D114', file: rule.entry, to: file, message: `${rule.why}（${mode}里的 ${file} import 了 ${match.source}，登记的只有 ${only.join('、')}）`, key: `D114:${rule.entry}->${file}:package:${match.source}` });
+                push({ code: 'D114', file: rule.entry, to: file, message: `${rule.why}（${mode}里的 ${file} import 了 ${match.source}，登記的只有 ${only.join('、')}）`, key: `D114:${rule.entry}->${file}:package:${match.source}` });
             }
             for (const file of only.filter(candidate => !importing.includes(candidate))) {
-                push({ code: 'D114', file: TABLE, message: `登记的 ${file} 已经不 import ${match.source}（或者不在 ${rule.entry} 的闭包里了）：改登记`, key: `D114:${rule.entry}:stale-package:${file}:${match.source}` });
+                push({ code: 'D114', file: TABLE, message: `登記的 ${file} 已經不 import ${match.source}（或者不在 ${rule.entry} 的閉包裡了）：改登記`, key: `D114:${rule.entry}:stale-package:${file}:${match.source}` });
             }
         }
     }

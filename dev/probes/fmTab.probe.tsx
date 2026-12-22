@@ -58,7 +58,7 @@ const FmTabProbe: React.FC = () => {
 const definition: ProbeDefinition = {
     id: 'fmTab',
     title: '播放面板 · 私人 FM',
-    description: 'FM 控制面板与模式入口胶囊。验证入口位置、明暗配色，以及不支持模式时入口是否消失。',
+    description: 'FM 控制面板與模式入口膠囊。驗證入口位置、明暗配色，以及不支援模式時入口是否消失。',
     Component: FmTabProbe,
 };
 

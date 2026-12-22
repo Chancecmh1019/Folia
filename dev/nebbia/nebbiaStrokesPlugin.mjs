@@ -53,8 +53,7 @@ ${CHANGE_NOTICE}
 
 The graphics text files this is made from are licensed by AnimCJK under the Arphic Public
 License only (ARPHICPL.TXT), and so is this file. The program that produces it from those
-files is dev/nebbia/nebbiaStrokesPlugin.mjs in the Folia repository
-<https://github.com/chthollyphile/folia-major>.
+files is dev/nebbia/nebbiaStrokesPlugin.mjs in the Folia repository.
 `;
 
 const sha256 = (buffer) => createHash('sha256').update(buffer).digest('hex');

@@ -53,7 +53,7 @@ export function checkStartupWeight(root, graph) {
             findings.push({
                 code: 'D306',
                 file,
-                message: `首屏闭包里静态引入了重型包 ${specifier}：改成 React.lazy / 动态 import()，或者别让首屏路径静态引用这个文件`,
+                message: `首屏閉包裡靜態引入了重型包 ${specifier}：改成 React.lazy / 動態 import()，或者別讓首屏路徑靜態引用這個檔案`,
                 key: `D306:${file}:${specifier}`,
             });
         }

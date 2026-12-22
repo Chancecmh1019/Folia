@@ -50,9 +50,9 @@ export function compressForReaders(fresh, { fold = true } = {}) {
     for (const group of groups.values()) {
         const [first] = group;
         if (rankOf(first) === 2) {
-            kept.push({ ...first, message: `${first.rule}：这个文件有 ${group.length} 处，都能自动修（${FIX_STYLE_COMMAND}）`, key: `${first.code}:${first.file}:style:${first.rule}` });
+            kept.push({ ...first, message: `${first.rule}：這個檔案有 ${group.length} 處，都能自動修（${FIX_STYLE_COMMAND}）`, key: `${first.code}:${first.file}:style:${first.rule}` });
         } else if (group.length > FOLD_AT) {
-            kept.push({ ...first, message: `${first.message}（这个文件里这条规则共 ${group.length} 处）`, key: `${first.code}:${first.file}:many:${first.rule}` });
+            kept.push({ ...first, message: `${first.message}（這個檔案裡這條規則共 ${group.length} 處）`, key: `${first.code}:${first.file}:many:${first.rule}` });
         } else {
             kept.push(...group);
         }
@@ -78,9 +78,9 @@ export function printText(result, { showKnown = false } = {}) {
     const lines = [];
     const { findings, styleCount } = compressForReaders(result.fresh, { fold: false });
     for (const finding of findings) lines.push(formatLine(finding));
-    if (styleCount > 0) lines.push('', `风格问题 ${styleCount} 处（缩进、引号、换行），都能自动修：${FIX_STYLE_COMMAND}`);
+    if (styleCount > 0) lines.push('', `風格問題 ${styleCount} 處（縮排、引號、換行），都能自動修：${FIX_STYLE_COMMAND}`);
     if (showKnown && result.known.length > 0) {
-        lines.push('', `基线内的已知问题（${result.known.length} 条）：`);
+        lines.push('', `基線內的已知問題（${result.known.length} 條）：`);
         for (const finding of result.known) lines.push(`  ${formatLine(finding)}`);
     }
     if (lines.length > 0) lines.push('');
@@ -90,8 +90,8 @@ export function printText(result, { showKnown = false } = {}) {
 
 export function summaryLine(result) {
     const errors = result.fresh.filter(finding => levelOf(finding) === 'error').length;
-    const parts = [`新问题 ${result.fresh.length} 条（error ${errors}）`];
-    if (result.knownCount !== undefined) parts.push(`基线内 ${result.knownCount} 条`);
+    const parts = [`新問題 ${result.fresh.length} 條（error ${errors}）`];
+    if (result.knownCount !== undefined) parts.push(`基線內 ${result.knownCount} 條`);
     parts.push(`模式 ${result.mode}`);
     return `Dedicatus：${parts.join('，')}`;
 }
@@ -121,9 +121,9 @@ export function printGithub(result) {
         out.push('```');
         for (const finding of findings.slice(0, SUMMARY_LIMIT)) out.push(`${finding.code} ${location(finding)}`);
         out.push('```');
-        if (findings.length > SUMMARY_LIMIT) out.push(`另有 ${findings.length - SUMMARY_LIMIT} 行，见注解 / ${findings.length - SUMMARY_LIMIT} more in annotations.`);
-        if (styleCount > 0) out.push('', `风格问题 ${styleCount} 处（缩进、引号、换行），都能自动修：\`${FIX_STYLE_COMMAND}\` / ${styleCount} style issues, all auto-fixable: \`${FIX_STYLE_COMMAND}\``);
-        out.push('', '代码说明见 `dev/dedicatus/README.md` 和 `dev/dedicatus/codes.mjs`。');
+        if (findings.length > SUMMARY_LIMIT) out.push(`另有 ${findings.length - SUMMARY_LIMIT} 行，見註解 / ${findings.length - SUMMARY_LIMIT} more in annotations.`);
+        if (styleCount > 0) out.push('', `風格問題 ${styleCount} 處（縮排、引號、換行），都能自動修：\`${FIX_STYLE_COMMAND}\` / ${styleCount} style issues, all auto-fixable: \`${FIX_STYLE_COMMAND}\``);
+        out.push('', '程式碼說明見 `dev/dedicatus/README.md` 和 `dev/dedicatus/codes.mjs`。');
     }
     fs.appendFileSync(summaryFile, `${out.join('\n')}\n`);
 }

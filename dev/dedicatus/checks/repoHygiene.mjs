@@ -58,16 +58,16 @@ export function checkTestFileReads(root, registry = TEST_FILE_READS) {
             findings.push({
                 code: 'D701',
                 file,
-                message: '这个单测读了文件但没登记：测行为就执行代码、不要读源码文本做断言；读的是数据（清单、语言表、夹具、生成物）或拿来执行的，登记在 dev/dedicatus/testFileReads.mjs 并写明读的是什么',
+                message: '這個單測讀了檔案但沒登記：測行為就執行程式碼、不要讀原始碼文本做斷言；讀的是資料（清單、語言表、夾具、生成物）或拿來執行的，登記在 dev/dedicatus/testFileReads.mjs 並寫明讀的是什麼',
                 key: `D701:${file}`,
             });
         } else if (!TEST_READ_KINDS.includes(entry.kind) || !entry.reads?.trim()) {
-            findings.push({ code: 'D701', file: 'dev/dedicatus/testFileReads.mjs', message: `${file} 的登记不完整：kind 只能是 ${TEST_READ_KINDS.join(' / ')}，reads 写明读的是什么`, key: `D701:${file}:entry` });
+            findings.push({ code: 'D701', file: 'dev/dedicatus/testFileReads.mjs', message: `${file} 的登記不完整：kind 只能是 ${TEST_READ_KINDS.join(' / ')}，reads 寫明讀的是什麼`, key: `D701:${file}:entry` });
         }
     }
     for (const file of registered.keys()) {
         if (!reading.has(file)) {
-            findings.push({ code: 'D701', file: 'dev/dedicatus/testFileReads.mjs', message: `登记的 ${file} 已经不读文件（或不存在）了，删掉这一条`, key: `D701:${file}:stale` });
+            findings.push({ code: 'D701', file: 'dev/dedicatus/testFileReads.mjs', message: `登記的 ${file} 已經不讀檔案（或不存在）了，刪掉這一條`, key: `D701:${file}:stale` });
         }
     }
     return findings;
@@ -81,29 +81,29 @@ export function checkFormalModels(root, registry = FORMAL_MODELS) {
     for (const { module, model, invariants } of registry) {
         models.add(model);
         if (!exists(root, module)) {
-            findings.push({ code: 'D702', file: table, message: `登记的模块 ${module} 不存在了：挪了就改路径，删了就连模型一起删`, key: `D702:${module}:module` });
+            findings.push({ code: 'D702', file: table, message: `登記的模組 ${module} 不存在了：挪了就改路徑，刪了就連模型一起刪`, key: `D702:${module}:module` });
             continue;
         }
         const text = read(root, model);
         if (text === null) {
-            findings.push({ code: 'D702', file: table, message: `${module} 登记的模型 ${model} 不存在`, key: `D702:${module}:model` });
+            findings.push({ code: 'D702', file: table, message: `${module} 登記的模型 ${model} 不存在`, key: `D702:${module}:model` });
             continue;
         }
         if (!model.startsWith(FORMAL_MODEL_DIR) || !model.endsWith(FORMAL_MODEL_SUFFIX)) {
-            findings.push({ code: 'D702', file: table, message: `模型 ${model} 要放在 ${FORMAL_MODEL_DIR} 下、以 ${FORMAL_MODEL_SUFFIX} 结尾，否则单测不会跑它`, key: `D702:${module}:place` });
+            findings.push({ code: 'D702', file: table, message: `模型 ${model} 要放在 ${FORMAL_MODEL_DIR} 下、以 ${FORMAL_MODEL_SUFFIX} 結尾，否則單測不會跑它`, key: `D702:${module}:place` });
         }
         // 模型要檢查真的程式碼：檔案裡得出現被檢查模組的路徑（去掉副檔名的末兩段，import 和 vi.mock 都這樣寫）。
         const stem = module.replace(/\.[^./]+$/, '').split('/').slice(-2).join('/');
         if (!text.includes(stem) || !/\bexplore\s*[<(]/.test(text)) {
-            findings.push({ code: 'D702', file: model, message: `这个模型没有用 explore() 检查 ${module}（文件里找不到 ${stem}）`, key: `D702:${module}:unused` });
+            findings.push({ code: 'D702', file: model, message: `這個模型沒有用 explore() 檢查 ${module}（文件里找不到 ${stem}）`, key: `D702:${module}:unused` });
         }
         if (!invariants?.trim()) {
-            findings.push({ code: 'D702', file: table, message: `${module} 的登记没写模型保证了什么（invariants）`, key: `D702:${module}:invariants` });
+            findings.push({ code: 'D702', file: table, message: `${module} 的登記沒寫模型保證了什麼（invariants）`, key: `D702:${module}:invariants` });
         }
     }
     for (const file of listFiles(root, FORMAL_MODEL_DIR)) {
         if (file.endsWith(FORMAL_MODEL_SUFFIX) && !models.has(file)) {
-            findings.push({ code: 'D702', file, message: `这个模型没登记在 ${table}`, key: `D702:${file}:unregistered` });
+            findings.push({ code: 'D702', file, message: `這個模型沒登記在 ${table}`, key: `D702:${file}:unregistered` });
         }
     }
     return findings;
@@ -163,14 +163,14 @@ export function checkDocReferences(root, docs = ruleDocFiles(root), exemptions =
                 line: reference.line,
                 message: reference.kind === 'script'
                     ? `提到的 npm run ${reference.value} 不在 package.json 里`
-                    : `提到的 ${reference.value} 不存在：改成现在的路径，或者删掉这句`,
+                    : `提到的 ${reference.value} 不存在：改成現在的路徑，或者刪掉這句`,
                 key: `D703:${doc}:${reference.value}`,
             });
         }
     }
     for (const entry of exemptions) {
         if (!used.has(`${entry.doc}\u0000${entry.reference}`)) {
-            findings.push({ code: 'D703', file: 'dev/dedicatus/ruleDocs.mjs', message: `例外 ${entry.doc} → ${entry.reference} 已经用不上了，删掉`, key: `D703:${entry.doc}:${entry.reference}:stale` });
+            findings.push({ code: 'D703', file: 'dev/dedicatus/ruleDocs.mjs', message: `例外 ${entry.doc} → ${entry.reference} 已經用不上了，刪掉`, key: `D703:${entry.doc}:${entry.reference}:stale` });
         }
     }
     return findings;
@@ -200,12 +200,12 @@ export function checkSkillIndex(root) {
         const text = read(root, file) ?? '';
         const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? '';
         const name = /^name:\s*(.+)$/m.exec(frontmatter)?.[1].trim();
-        if (name !== dir) findings.push({ code: 'D704', file, message: `frontmatter 的 name（${name ?? '没有'}）要等于目录名 ${dir}`, key: `D704:${dir}:name` });
+        if (name !== dir) findings.push({ code: 'D704', file, message: `frontmatter 的 name（${name ?? '沒有'}）要等於目錄名 ${dir}`, key: `D704:${dir}:name` });
         if (!/^description:\s*\S/m.test(frontmatter)) findings.push({ code: 'D704', file, message: 'frontmatter 缺 description：代理靠它决定要不要读这个 skill', key: `D704:${dir}:description` });
-        if (!listed.has(dir)) findings.push({ code: 'D704', file: SKILL_INDEX, message: `skills/${dir} 没列在“維護工具索引”里`, key: `D704:${dir}:unlisted` });
+        if (!listed.has(dir)) findings.push({ code: 'D704', file: SKILL_INDEX, message: `skills/${dir} 沒列在“維護工具索引”里`, key: `D704:${dir}:unlisted` });
     }
     for (const name of listed) {
-        if (!present.has(name)) findings.push({ code: 'D704', file: SKILL_INDEX, message: `索引里的 skill ${name} 没有 skills/${name}/SKILL.md`, key: `D704:${name}:missing` });
+        if (!present.has(name)) findings.push({ code: 'D704', file: SKILL_INDEX, message: `索引里的 skill ${name} 沒有 skills/${name}/SKILL.md`, key: `D704:${name}:missing` });
     }
     return findings;
 }

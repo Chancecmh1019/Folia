@@ -38,7 +38,7 @@ const buildLines = (count: number): Line[] => {
             startTime: start,
             endTime: start + SECONDS_PER_LINE - 0.1,
             fullText: words.map(word => word.text).join(' '),
-            translation: `译文 ${index} ${words.slice(0, 3).map(word => word.text).join('')}`,
+            translation: `譯文 ${index} ${words.slice(0, 3).map(word => word.text).join('')}`,
             isChorus: index % 4 === 0,
         });
     }
@@ -49,16 +49,16 @@ const SECONDS_PER_LINE = 3;
 
 /** 中文長短句（2–32 字，含逗號與中英混排），測豎排 / 橫排的折行與縮字。 */
 const CJK_LINES = [
-    '迷失在无边际这幽深的森林',
-    '风吹过',
-    '我们慢慢走回去，星河与风一起落在很远很远的地方',
-    '光落在晨雾里',
-    '你说夜色会把所有的名字都轻轻藏起来',
+    '迷失在無邊際這幽深的森林',
+    '風吹過',
+    '我們慢慢走回去，星河與風一起落在很遠很遠的地方',
+    '光落在晨霧裡',
+    '您說夜色會把所有的名字都輕輕藏起來',
     '晚安',
-    '在城市尽头等一场迟到的雨',
-    '把回忆折成纸船放进河流',
-    '轻轻唱 hello again 在无人的街角',
-    '我听见远方的海潮一遍一遍拍打着沉默的礁石和那座早已熄灭多年的灯塔',
+    '在城市盡頭等一場遲到的雨',
+    '把回憶折成紙船放進河流',
+    '輕輕唱 hello again 在無人的街角',
+    '我聽見遠方的海潮一遍一遍拍打著沉默的礁石和那座早已熄滅多年的燈塔',
 ];
 
 /** 與 buildLines 同樣的節奏，但歌詞是 CJK_LINES 迴圈、逐字計時（分詞交給 Intl.Segmenter）。 */
@@ -334,14 +334,14 @@ const VisualizerMemoryProbe: React.FC = () => {
 
 const definition: ProbeDefinition = {
     id: 'visualizerMemory',
-    title: 'Visualizer · 内存长跑台架',
-    description: '用加速时间轴长时间驱动单个 visualizer，配合 npm run manual:visualizer-memory 采样各进程内存。'
-        + ' 参数：vis=<mode> speed=<倍速> lines=<行数> switch=<切歌间隔秒> heavy=1 notext=1 freeze=1 ablate=canvas|gears'
-        + ' tail=<秒> start=<秒> keywords=1 daylight=1 meta=1 quality=full|balanced|low（后四个给绘光这类读主题关键字 / 片尾卡 / 画质的模式）'
-        + ' cjk=1（中文长短句歌词，测折行） dark=<0..1>（绘光暗场强度）'
-        + ' postprocess=1（商籁开启后处理，测滤镜纹理池缩放释放）'
-        + ' long=1（80 行约 5 分钟的中英混排长歌，带段落空隙） seamless=1（绘光轨迹过渡：整首歌一个单元） textonly=1（绘光仅显示歌词文字） mix=<0..1>（绘光主题色占比） colors=<强调>,<主>,<次>（覆盖主题色，十六进制不带 #） bloom=<0..2>（绘光辉光倍率） hanabi=<JSON>（花火 tuning 覆盖）'
-        + ' tuning=<JSON>（所选样式的 tuning 覆盖） intensity=calm|normal|chaotic（主题动效强度）',
+    title: 'Visualizer · 記憶體長跑臺架',
+    description: '用加速時間軸長時間驅動單個 visualizer，配合 npm run manual:visualizer-memory 取樣各程序記憶體。'
+        + ' 引數：vis=<mode> speed=<倍速> lines=<行數> switch=<切歌間隔秒> heavy=1 notext=1 freeze=1 ablate=canvas|gears'
+        + ' tail=<秒> start=<秒> keywords=1 daylight=1 meta=1 quality=full|balanced|low（後四個給繪光這類讀主題關鍵字 / 片尾卡 / 畫質的模式）'
+        + ' cjk=1（中文長短句歌詞，測折行） dark=<0..1>（繪光暗場強度）'
+        + ' postprocess=1（商籟開啟後處理，測濾鏡紋理池縮放釋放）'
+        + ' long=1（80 行約 5 分鐘的中英混排長歌，帶段落空隙） seamless=1（繪光軌跡過渡：整首歌一個單元） textonly=1（繪光僅顯示歌詞文字） mix=<0..1>（繪光主題色佔比） colors=<強調>,<主>,<次>（覆蓋主題色，十六進位制不帶 #） bloom=<0..2>（繪光輝光倍率） hanabi=<JSON>（花火 tuning 覆蓋）'
+        + ' tuning=<JSON>（所選樣式的 tuning 覆蓋） intensity=calm|normal|chaotic（主題動效強度）',
     Component: VisualizerMemoryProbe,
 };
 

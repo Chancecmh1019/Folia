@@ -27,7 +27,7 @@ for (let i = 0; i < args.length; i++) {
 }
 
 if (!hasPath && args.includes('--fix')) {
-    console.error('[Dedicatus] --fix 要给路径（例如 npm run lint:fix -- src/foo.ts）：不给路径会把全仓十几万处旧风格一起改掉。');
+    console.error('[Dedicatus] --fix 要給路徑（例如 npm run lint:fix -- src/foo.ts）：不給路徑會把全倉十幾萬處舊風格一起改掉。');
     process.exitCode = 2;
 } else {
     const result = spawnEslint(root, hasPath ? args : [...args, ...LINT_TARGETS]);

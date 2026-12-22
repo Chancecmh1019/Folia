@@ -5,21 +5,21 @@ import { outlineOf } from '../resolve.mjs';
 export default {
     name: 'file_outline',
     description:
-        '列出一个文件的符号结构（带行号），用来代替通读大文件。'
-        + '想知道某文件里有什么、某个东西在第几行时用它，不要直接 Read 整个文件。'
-        + '默认只列顶层；要看某个符号的成员用 inspect_symbol。',
+        '列出一個檔案的符號結構（帶行號），用來代替通讀大檔案。'
+        + '想知道某檔案裡有什麼、某個東西在第幾行時用它，不要直接 Read 整個檔案。'
+        + '預設只列頂層；要看某個符號的成員用 inspect_symbol。',
     inputSchema: {
         type: 'object',
         properties: {
-            file: { type: 'string', description: '仓库相对路径，如 src/components/app/Home.tsx' },
-            depth: { type: 'number', description: '展开层数，默认 1（只列顶层）' },
-            limit: { type: 'number', description: '最多输出多少行，默认 200' },
+            file: { type: 'string', description: '儲存庫相對路徑，如 src/components/app/Home.tsx' },
+            depth: { type: 'number', description: '展開層數，預設 1（只列頂層）' },
+            limit: { type: 'number', description: '最多輸出多少行，預設 200' },
         },
         required: ['file'],
     },
     async run({ client }, { file, depth = 1, limit = 200 }) {
         const { symbols, lines } = await outlineOf(client, file);
-        if (symbols.length === 0) return `${file} 里没有可列出的顶层符号。`;
+        if (symbols.length === 0) return `${file} 裡沒有可列出的頂層符號。`;
 
         const rows = [];
         const walk = (nodes, level) => {
@@ -32,6 +32,6 @@ export default {
         };
         walk(symbols, 0);
 
-        return `${file}  (${lines.length} 行, ${symbols.length} 个顶层符号)\n${withTruncation(rows.slice(0, limit), rows.length, limit)}`;
+        return `${file}  (${lines.length} 行, ${symbols.length} 個頂層符號)\n${withTruncation(rows.slice(0, limit), rows.length, limit)}`;
     },
 };

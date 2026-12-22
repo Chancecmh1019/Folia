@@ -52,9 +52,9 @@ describe('folia aeolian hooks', () => {
     });
 
     it('reads the triage bot\'s own conclusion from its hidden marker', () => {
-        const body = `${renderMarker({ kind: 'triage', module: 'playback', missing: ['version'], reason: '播放失败' })}\n正文`;
+        const body = `${renderMarker({ kind: 'triage', module: 'playback', missing: ['version'], reason: '播放失敗' })}\n正文`;
         const facts = triageFacts([{ author: 'github-actions[bot]', body }, { author: 'someone', body: renderMarker({ kind: 'triage', module: 'fake' }) }]);
-        expect(facts).toContain('模块：playback');
+        expect(facts).toContain('模組：playback');
         expect(facts).toContain('version');
         expect(facts).not.toContain('fake');
         expect(triageFacts([])).toBeNull();

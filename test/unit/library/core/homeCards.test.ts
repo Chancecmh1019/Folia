@@ -63,7 +63,7 @@ describe('online home cards', () => {
         for (const [locale, label, likedLabel, playlistsLabel] of [
             ['ja', 'アップロード', '高く評価した音楽', 'プレイリスト'],
             ['ko', '업로드', '좋아요 표시한 음악', '재생목록'],
-            ['en', 'UPLOADS', 'Liked Music', 'Playlists'],
+            ['en', 'Uploads', 'Liked Music', 'Playlists'],
             ['zh-TW', '上傳內容', '喜歡的音樂', '歌單'],
         ]) {
             await i18n.changeLanguage(locale);

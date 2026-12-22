@@ -49,7 +49,7 @@ const PagePonderProbe: React.FC<{ home?: boolean }> = ({ home = false }) => {
 
 export default {
     id: 'pagePonder',
-    title: '实际 library suite 页面上的 Ponder',
-    description: '复用真实首页与集合探针，覆盖无目标、教程入口与切回网格。',
+    title: '實際 library suite 頁面上的 Ponder',
+    description: '複用真實首頁與集合探針，覆蓋無目標、教程入口與切回網格。',
     Component: PagePonderProbe,
 } satisfies ProbeDefinition;

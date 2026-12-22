@@ -41,7 +41,7 @@ Folia 的線上平臺（網易雲、QQ 音樂、酷狗……）在 Folium 2 里�
   "sources": [
     {
       "id": "main",
-      "name": { "zh-CN": "我的音源", "en": "My source" },
+      "name": { "zh-TW": "我的音源", "en": "My source" },
       "requires": ["search@1", "songs@1", "playback.audio@1"]
     }
   ]

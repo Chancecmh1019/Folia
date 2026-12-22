@@ -53,7 +53,7 @@ export const isCloudDriveCollection = (collection: Pick<OnlineGridViewCollection
 );
 
 type CollectionDisplayIdentity = { providerId?: string; type?: string; id: string | number };
-type YtmCollectionLabelKey = 'home.cloud' | 'home.ytmLikedMusic';
+type YtmCollectionLabelKey = 'home.ytmUploads' | 'home.ytmLikedMusic';
 
 /** Resolve only built-in YouTube Music labels; ordinary playlist names belong to their creators. */
 export const ytmCollectionLabel = (
@@ -62,7 +62,7 @@ export const ytmCollectionLabel = (
 ): string | undefined => {
     if (collection?.providerId !== 'ytm') return undefined;
     if (collection.type === 'cloud' && typeof collection.id === 'string' && collection.id.startsWith('ytm-uploads:')) {
-        return t('home.cloud');
+        return t('home.ytmUploads');
     }
     return collection.type === 'playlist' && collection.id === 'LM' ? t('home.ytmLikedMusic') : undefined;
 };

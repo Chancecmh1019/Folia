@@ -21,20 +21,20 @@ const MAX_CHARS_PER_CALL = 6000;
 export default {
     name: 'batch',
     description:
-        '一次执行多个 ts-code-map 工具调用，结果一起返回。'
-        + '决定总耗时的是往返次数而不是单次快慢，所以只要你能一次想清楚要问什么，就用它——'
-        + '比如同时 outline 三个文件再查两个符号的引用。最多 12 个调用。',
+        '一次執行多個 ts-code-map 工具呼叫，結果一起返回。'
+        + '決定總耗時的是往返次數而不是單次快慢，所以只要您能一次想清楚要問什麼，就用它——'
+        + '比如同時 outline 三個檔案再查兩個符號的引用。最多 12 個呼叫。',
     inputSchema: {
         type: 'object',
         properties: {
             calls: {
                 type: 'array',
-                description: '要执行的调用列表，按顺序执行',
+                description: '要執行的呼叫列表，按順序執行',
                 items: {
                     type: 'object',
                     properties: {
                         tool: { type: 'string', description: '工具名（不能是 batch 自己）' },
-                        args: { type: 'object', description: '该工具的参数' },
+                        args: { type: 'object', description: '該工具的引數' },
                     },
                     required: ['tool'],
                 },
@@ -43,9 +43,9 @@ export default {
         required: ['calls'],
     },
     async run(ctx, { calls }) {
-        if (!Array.isArray(calls) || calls.length === 0) return 'calls 不能为空。';
+        if (!Array.isArray(calls) || calls.length === 0) return 'calls 不能為空。';
         if (calls.length > MAX_CALLS) {
-            return `一次最多 ${MAX_CALLS} 个调用，收到 ${calls.length} 个。拆成两批。`;
+            return `一次最多 ${MAX_CALLS} 個呼叫，收到 ${calls.length} 個。拆成兩批。`;
         }
 
         const chunks = [];
@@ -58,12 +58,12 @@ export default {
             try {
                 const result = await ctx.runTool(call.tool, call.args ?? {});
                 const clipped = result.length > MAX_CHARS_PER_CALL
-                    ? `${result.slice(0, MAX_CHARS_PER_CALL)}\n…（本条结果过长已截断，单独调用 ${call.tool} 可看全）`
+                    ? `${result.slice(0, MAX_CHARS_PER_CALL)}\n…（本條結果過長已截斷，單獨呼叫 ${call.tool} 可看全）`
                     : result;
                 chunks.push(`${label}\n${clipped}`);
             } catch (error) {
                 // 單個呼叫失敗不該讓整批作廢——其餘結果通常還是有用的。
-                chunks.push(`${label}\n错误: ${error.message}`);
+                chunks.push(`${label}\n錯誤: ${error.message}`);
             }
         }
         return chunks.join('\n\n────────────────────\n\n');

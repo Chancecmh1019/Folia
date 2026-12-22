@@ -41,8 +41,8 @@ const lyricLines: Line[] = [
         { text: '壤土下的安居', startTime: 0, endTime: 4 },
         { text: ' Cozy Home Underground', startTime: 4, endTime: 8 },
     ] },
-    { startTime: 8, endTime: 16, fullText: '锤砧间的音符 Notes From Striking the Anvil', words: [
-        { text: '锤砧间的音符', startTime: 8, endTime: 12 },
+    { startTime: 8, endTime: 16, fullText: '錘砧間的音符 Notes From Striking the Anvil', words: [
+        { text: '錘砧間的音符', startTime: 8, endTime: 12 },
         { text: ' Notes From Striking the Anvil', startTime: 12, endTime: 16 },
     ] },
 ];

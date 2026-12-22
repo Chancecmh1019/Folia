@@ -16,8 +16,8 @@ const namedAnywhere = (pattern, flags = '') => [
 ];
 
 /** 渲染程序裡 AI 文本服務的門面：四類名字都只有它認識（D112）。 */
-const AI_DOOR = { path: 'src/services/aiText.ts', why: 'AI 文本服务的门面本身' };
-const AI_DOOR_MESSAGE = '渲染进程经 src/services/aiText.ts 用 AI 文本服务，别处不写';
+const AI_DOOR = { path: 'src/services/aiText.ts', why: 'AI 文本服務的門面本身' };
+const AI_DOOR_MESSAGE = '渲染程序經 src/services/aiText.ts 用 AI 文本服務，別處不寫';
 
 /** 內建平臺的 id 和名字，讀配置時從 sources/<id>/mod.json 取（D124）。 */
 const PLATFORM_WORD = platformWordPattern(readSourcePlatforms());
@@ -32,7 +32,7 @@ const MOD_FOLDER_FILES = ['modDigest', 'modSignature', 'zipInstall', 'modFiles',
 export const RESTRICTED_APIS = [
     {
         code: 'D312',
-        message: '判断“等待期间队列有没有被换掉”不比较 playQueue 的引用：加入、删除、重排、本地库刷新都会换引用，补歌和模式切换会被静默丢掉（#760）。用 wholeQueueWritesSoFar()、queueStartsSoFar() 或起播令牌。',
+        message: '判斷“等待期間佇列有沒有被換掉”不比較 playQueue 的引用：加入、刪除、重排、本地庫重新整理都會換引用，補歌和模式切換會被靜默丟掉（#760）。用 wholeQueueWritesSoFar()、queueStartsSoFar() 或起播令牌。',
         selectors: [
             "BinaryExpression[operator=/^[!=]==$/] > Identifier[name='playQueue']",
             "BinaryExpression[operator=/^[!=]==$/] > MemberExpression[property.name='playQueue']",
@@ -41,7 +41,7 @@ export const RESTRICTED_APIS = [
     },
     {
         code: 'D508',
-        message: '不直接读写 localStorage / sessionStorage，用 src/stores/storagePrimitives.ts（读写失败、隐私模式、Node 差异都在那里处理）。',
+        message: '不直接讀寫 localStorage / sessionStorage，用 src/stores/storagePrimitives.ts（讀寫失敗、隱私模式、Node 差異都在那裡處理）。',
         selectors: [
             'Identifier[name=/^(localStorage|sessionStorage)$/]:not(MemberExpression[computed=false] > Identifier.property):not(Property > Identifier.key):not(TSPropertySignature > Identifier.key)',
             'MemberExpression[computed=false][object.name=/^(window|globalThis|self)$/][property.name=/^(localStorage|sessionStorage)$/]',
@@ -50,12 +50,12 @@ export const RESTRICTED_APIS = [
         exclude: [
             { path: 'src/stores/storagePrimitives.ts', why: '儲存讀寫的原語本身' },
             { path: 'src/components/**', why: '元件裡由 D411 管（含義是“元件直讀儲存”），不重複報' },
-            { path: 'src/**/*.d.ts', why: '类型声明' },
+            { path: 'src/**/*.d.ts', why: '型別宣告' },
         ],
     },
     {
         code: 'D606',
-        message: '不用 (window as any).electron 绕过类型：在 src/vite-env.d.ts 的 window.electron 里声明这个方法，让 preload、主进程、类型三处对得上（#874）。',
+        message: '不用 (window as any).electron 繞過型別：在 src/vite-env.d.ts 的 window.electron 裡宣告這個方法，讓 preload、主程序、型別三處對得上（#874）。',
         selectors: ["MemberExpression[property.name='electron'] > TSAsExpression.object[typeAnnotation.type='TSAnyKeyword'][expression.name='window']"],
         include: ['src/**'],
     },
@@ -100,74 +100,74 @@ export const RESTRICTED_APIS = [
         include: ['src/**'],
         exclude: [
             { path: 'src/utils/system/outsideLink.ts', why: '統一的外鏈入口本身' },
-            { path: 'src/**/*.d.ts', why: '类型声明' },
+            { path: 'src/**/*.d.ts', why: '型別宣告' },
         ],
     },
     {
         code: 'D445',
-        message: '按词切分歌词用 src/utils/lyrics/icuFolia/segmenter.ts（segmentLyricWords / segmentTextWords），不另建 granularity: word 的分割器：用户的精细分词才能一次覆盖所有模式。',
+        message: '按詞切分歌詞用 src/utils/lyrics/icuFolia/segmenter.ts（segmentLyricWords / segmentTextWords），不另建 granularity: word 的分割器：使用者的精細分詞才能一次覆蓋所有模式。',
         selectors: [
             "NewExpression > ObjectExpression.arguments > Property[key.name='granularity'][value.value='word']",
         ],
         include: ['src/**'],
         exclude: [
-            { path: 'src/utils/lyrics/icuFolia/segmenter.ts', why: '统一的分词器本身' },
-            { path: 'src/library/suites/bravais/BravaisSeamPoster.tsx', why: '海报标题排版，不是歌词' },
+            { path: 'src/utils/lyrics/icuFolia/segmenter.ts', why: '統一的分詞器本身' },
+            { path: 'src/library/suites/bravais/BravaisSeamPoster.tsx', why: '海報標題排版，不是歌詞' },
         ],
     },
     {
         code: 'D112',
-        message: `${AI_DOOR_MESSAGE}我们的 AI 网页路由（/api/generate-theme、/api/segment-lyrics）。`,
+        message: `${AI_DOOR_MESSAGE}我們的 AI 網頁路由（/api/generate-theme、/api/segment-lyrics）。`,
         selectors: namedAnywhere('\\x2Fapi\\x2F(?:generate-theme|segment-lyrics)'),
         include: ['src/**'],
         exclude: [AI_DOOR],
     },
     {
         code: 'D112',
-        message: `${AI_DOOR_MESSAGE}桌面桥上的 AI 方法（generateTheme、segmentLyrics、testAiConnection、listAiModels）。`,
+        message: `${AI_DOOR_MESSAGE}桌面橋上的 AI 方法（generateTheme、segmentLyrics、testAiConnection、listAiModels）。`,
         selectors: namedAnywhere('\\b(?:generateTheme|segmentLyrics|testAiConnection|listAiModels)\\b'),
         include: ['src/**'],
         exclude: [
             AI_DOOR,
-            { path: 'src/vite-env.d.ts', why: '给 TypeScript 声明桥上的方法' },
-            { path: 'src/components/app/wall-tools/useAppWallToolsHost.ts', why: '上游的墙面工具直接向桥要主题；待挪到 services/aiText 后面' },
+            { path: 'src/vite-env.d.ts', why: '給 TypeScript 宣告橋上的方法' },
+            { path: 'src/components/app/wall-tools/useAppWallToolsHost.ts', why: '上游的牆面工具直接向橋要主題；待挪到 services/aiText 后面' },
             { path: 'src/components/wall/useWallToolsCommonActions.ts', why: '同上' },
             { path: 'src/components/wall/wallToolsHost.ts', why: '同上' },
         ],
     },
     {
         code: 'D112',
-        message: `${AI_DOOR_MESSAGE} AI 服务的地址：各家的主机名写在 shared/ai/ 的适配器里。`,
+        message: `${AI_DOOR_MESSAGE} AI 服務的地址：各家的主機名寫在 shared/ai/ 的适配器里。`,
         selectors: namedAnywhere('generativelanguage\\.googleapis\\.com|api\\.openai\\.com|api\\.deepseek\\.com|api\\.anthropic\\.com|moonshot\\.(?:cn|ai)|bigmodel\\.cn|api\\.z\\.ai|dashscope|tencent(?:cloud)?maas|xiaomimimo'),
         include: ['src/**'],
         exclude: [
             AI_DOOR,
-            { path: 'src/utils/openAIEndpoint.ts', why: '上游的端点核对：存着的 AI 密钥是不是还对着这个地址' },
+            { path: 'src/utils/openAIEndpoint.ts', why: '上游的端點核對：存着的 AI 金鑰是不是還對著這個地址' },
         ],
     },
     {
         code: 'D112',
-        message: `${AI_DOOR_MESSAGE}存着的 AI 设置的名字（GEMINI_API_*、OPENAI_API_*、AI_PROVIDER）。`,
+        message: `${AI_DOOR_MESSAGE}存着的 AI 設定的名字（GEMINI_API_*、OPENAI_API_*、AI_PROVIDER）。`,
         selectors: namedAnywhere('\\b(?:GEMINI|OPENAI)_API_\\w+|\\b(?:VITE_)?AI_PROVIDER\\b', 'i'),
         include: ['src/**'],
         exclude: [
             AI_DOOR,
-            { path: 'src/services/runtimeConfig.ts', why: '读网页部署选了哪家服务（构建时的 VITE_AI_PROVIDER）' },
-            { path: 'src/components/modal/SettingsModal.tsx', why: '设置表单：按存储名显示和保存 AI 设置' },
-            { path: 'src/components/modal/settings/pages/settingsPageContext.ts', why: '表单状态的类型，对话框交给画表单的页面' },
-            { path: 'src/components/modal/settings/pages/ai/AiProviderSettings.tsx', why: '画 AI 设置表单的页面' },
-            { path: 'src/utils/openAIEndpoint.ts', why: '上游的端点核对：存着的 AI 密钥是不是还对着这个地址' },
+            { path: 'src/services/runtimeConfig.ts', why: '讀網頁部署選了哪家服務（建置時的 VITE_AI_PROVIDER）' },
+            { path: 'src/components/modal/SettingsModal.tsx', why: '設定表單：按儲存名顯示和儲存 AI 設定' },
+            { path: 'src/components/modal/settings/pages/settingsPageContext.ts', why: '表單狀態的型別，對話方塊交給畫表單的頁面' },
+            { path: 'src/components/modal/settings/pages/ai/AiProviderSettings.tsx', why: '畫 AI 設定表單的頁面' },
+            { path: 'src/utils/openAIEndpoint.ts', why: '上游的端點核對：存着的 AI 金鑰是不是還對著這個地址' },
         ],
     },
     {
         code: 'D112',
-        message: '主进程里转交 AI 请求的两个文件不写服务细节（主机名、模型名、密钥的请求头和设置名）：请求由 electron/aiTextClient.cjs 发，各家的细节在 shared/ai/ 的适配器里。',
+        message: '主程序裡轉交 AI 請求的兩個檔案不寫服務細節（主機名、模型名、金鑰的請求頭和設定名）：請求由 electron/aiTextClient.cjs 發，各家的細節在 shared/ai/ 的适配器里。',
         selectors: namedAnywhere('generativelanguage\\.googleapis\\.com|api\\.openai\\.com|api\\.deepseek\\.com|gemini-\\d|gpt-\\d|deepseek-v\\d|x-goog-api-key|(?:GEMINI|OPENAI)_API_KEY', 'i'),
         include: ['electron/main.cjs', 'electron/preload.cjs'],
     },
     {
         code: 'D124',
-        message: '登录窗口和共用的登录文件不点名平台（id 或名字）：一个平台自己的规则写在它的 adapter 里，经 omni 问。',
+        message: '登入視窗和共用的登入檔案不點名平臺（id 或名字）：一個平臺自己的規則寫在它的 adapter 里，經 omni 問。',
         selectors: namedAnywhere(PLATFORM_WORD),
         include: [
             'src/components/login/**',
@@ -178,7 +178,7 @@ export const RESTRICTED_APIS = [
     },
     {
         code: 'D131',
-        message: '主进程不 require 音源模组（sources/）里的文件：主进程只经模组运行时用音源。',
+        message: '主程序不 require 音源模組（sources/）里的文件：主程序只經模組執行時用音源。',
         selectors: [
             "CallExpression[callee.name='require'][arguments.0.value=/\\bsources\\x2F/]",
             "CallExpression[callee.name='require'] > TemplateLiteral > TemplateElement[value.raw=/\\bsources\\x2F/]",
@@ -187,24 +187,24 @@ export const RESTRICTED_APIS = [
     },
     {
         code: 'D446',
-        message: 'store 里不放 MotionValue：逐帧变的值进了 store 状态，整棵树会按帧率重渲染。实例放 src/stores/motionSignals.ts。',
+        message: 'store 里不放 MotionValue：逐幀變的值進了 store 狀態，整棵樹會按幀率重渲染。例項放 src/stores/motionSignals.ts。',
         selectors: [
             'CallExpression[callee.name=/^(motionValue|useMotionValue)$/]',
             'CallExpression[callee.property.name=/^(motionValue|useMotionValue)$/]',
         ],
         include: ['src/stores/**', 'src/library/core/**/use*Store.ts'],
-        exclude: [{ path: 'src/stores/motionSignals.ts', why: '唯一可以持有 MotionValue 的模块：它只存实例，不存值' }],
+        exclude: [{ path: 'src/stores/motionSignals.ts', why: '唯一可以持有 MotionValue 的模組：它只存例項，不存值' }],
     },
     {
         code: 'D447',
-        message: 'textShadow 的关键帧数组只写在 wordGlow.ts：framer-motion 会连半径一起逐帧插值，那里只在开关关着时才这样做。',
+        message: 'textShadow 的關鍵幀陣列只寫在 wordGlow.ts：framer-motion 會連半徑一起逐幀插值，那裡只在開關關著時才這樣做。',
         selectors: ["Property[key.name='textShadow'] > ArrayExpression.value"],
         include: ['src/components/visualizer/**'],
-        exclude: [{ path: 'src/components/visualizer/**/wordGlow.ts', why: '带开关的发光模块本身' }],
+        exclude: [{ path: 'src/components/visualizer/**/wordGlow.ts', why: '帶開關的發光模組本身' }],
     },
     {
         code: 'D605',
-        message: '窗口不关 contextIsolation、不开 nodeIntegration：页面里的脚本会拿到 Node 和 preload 的全部权限。',
+        message: '視窗不關 contextIsolation、不開 nodeIntegration：頁面裡的指令碼會拿到 Node 和 preload 的全部許可權。',
         // 值不是字面的 true / false 的也報（`!0`、變數）：看不出來的就當成放開了。鍵名寫成字串、['…'] 的也認
         selectors: [
             "ObjectExpression > Property:matches([key.name='contextIsolation'], [key.value='contextIsolation'])[value.value!=true]",
@@ -214,19 +214,19 @@ export const RESTRICTED_APIS = [
     },
     {
         code: 'D612',
-        message: '主进程不调 app.setDesktopName：Linux 的桌面身份由 package.json 的 desktopName 定，Electron 启动时自己应用，再设一次会和它不一致。',
+        message: '主程序不調 app.setDesktopName：Linux 的桌面身份由 package.json 的 desktopName 定，Electron 啟動時自己應用，再設一次會和它不一致。',
         selectors: ["MemberExpression[computed=false][property.name='setDesktopName']"],
         include: ['electron/**'],
     },
     {
         code: 'D614',
-        message: '读写模组目录的文件用 ./rawFs.cjs（original-fs），不 require fs：模组目录里的 .asar 是一个文件，要照文件算哈希、验签、安装和量大小。',
+        message: '讀寫模組目錄的檔案用 ./rawFs.cjs（original-fs），不 require fs：模組目錄裡的 .asar 是一個檔案，要照文件算哈希、驗籤、安裝和量大小。',
         selectors: ["CallExpression[callee.name='require'][arguments.0.value=/^(?:node:)?fs(?:\\x2Fpromises)?$/]"],
         include: MOD_FOLDER_FILES,
     },
     {
         code: 'D614',
-        message: 'builtinSources.cjs 用普通的 fs，不用 rawFs / original-fs：它读的是应用自己的 package.json，打包后在 asar 里，要认 asar 的 fs 才读得到。',
+        message: 'builtinSources.cjs 用普通的 fs，不用 rawFs / original-fs：它讀的是應用自己的 package.json，打包后在 asar 里，要認 asar 的 fs 才讀得到。',
         selectors: ["CallExpression[callee.name='require'][arguments.0.value=/rawFs|^original-fs$/]"],
         include: ['electron/modSystem/builtinSources.cjs'],
     },

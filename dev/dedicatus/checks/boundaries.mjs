@@ -51,7 +51,7 @@ export function checkBoundaries(graph, pinnedRegistries = GLOB_PINNED_REGISTRIES
             code: 'D190',
             file: edge.from,
             to: edge.to,
-            message: `目标在运行时不含 UI，是文件住错了目录（命中 ${edge.rule}：${edge.why}）`,
+            message: `目標在執行時不含 UI，是檔案住錯了目錄（命中 ${edge.rule}：${edge.why}）`,
             key: `D190:${edge.from}->${edge.to}`,
         })),
     ];

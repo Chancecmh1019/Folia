@@ -32,10 +32,10 @@ function LoginHomeProbe(props: ProbeProps) {
     const state = props.state ?? query.get('state') ?? 'signed-out';
     const isDaylight = (props.theme ?? query.get('theme')) === 'light';
     const providers = [
-        row('netease', '网易云', state === 'signed-in'
-            ? { status: 'authenticated', user: { id: '329184756', nickname: '青柠汽水' } }
+        row('netease', '網易雲', state === 'signed-in'
+            ? { status: 'authenticated', user: { id: '329184756', nickname: '青檸汽水' } }
             : state === 'ran-out' ? { error: 'auth-required' } : {}),
-        row('qq', 'QQ音乐'), row('kugou', '酷狗'), row('bodian', '波点'), row('ytm', 'YouTube Music'), row('spotify', 'Spotify'),
+        row('qq', 'QQ音樂'), row('kugou', '酷狗'), row('bodian', '波點'), row('ytm', 'YouTube Music'), row('spotify', 'Spotify'),
     ];
     const account = probeAccountController(providers, 'netease');
     const { t } = useTranslation();
@@ -59,7 +59,7 @@ function LoginHomeProbe(props: ProbeProps) {
 }
 
 export default {
-    id: 'loginHome', title: '主页的登录入口',
-    description: '没有人登录时的标题、提示和登录按钮，右下角的切换器；账号是样本。',
+    id: 'loginHome', title: '主頁的登入入口',
+    description: '沒有人登入時的標題、提示和登入按鈕，右下角的切換器；賬號是樣本。',
     Component: LoginHomeProbe,
 } satisfies ProbeDefinition;

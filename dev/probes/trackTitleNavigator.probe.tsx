@@ -75,8 +75,8 @@ const TrackTitleNavigatorProbe: React.FC = () => {
 
 const definition: ProbeDefinition = {
     id: 'trackTitleNavigator',
-    title: '浮动播放条 · 标题切歌箭头',
-    description: '悬浮预览相邻曲名、切歌确认窗口、箭头命中区。带 260ms 异步切歌延迟。',
+    title: '浮動播放條 · 標題切歌箭頭',
+    description: '懸浮預覽相鄰曲名、切歌確認視窗、箭頭命中區。帶 260ms 非同步切歌延遲。',
     Component: TrackTitleNavigatorProbe,
 };
 

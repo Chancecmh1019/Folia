@@ -107,7 +107,7 @@ const mainOf = (id, types) => `// ${id}/index.cjs
 
 /** @param {MainApi} api */
 module.exports = function activate(api) {
-  api.rpc.handle('hello', () => \`\${api.manifest.name} 的 main 入口在 Node \${process.version} 里运行\`);
+  api.rpc.handle('hello', () => \`\${api.manifest.name} 的 main 入口在 Node \${process.version} 裡執行\`);
 };
 `;
 

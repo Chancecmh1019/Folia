@@ -201,13 +201,13 @@ const CollectionMorphProbe: React.FC = () => {
                 </button>
                 <button type="button" data-probe-action="close" className={buttonClass} onClick={reset}>清空導航與計劃</button>
                 <button type="button" data-probe-action="destination" className={buttonClass} onClick={() => { reset(); setDestination(current => (current === 'artist' ? 'playlist' : 'artist')); }}>
-                    目標：{destination === 'artist' ? '歌手页（圆形头像）' : '歌单（替身卡）'}
+                    目標：{destination === 'artist' ? '歌手頁（圓形頭像）' : '歌單（替身卡）'}
                 </button>
                 <button type="button" data-probe-action="slow-tracks" className={buttonClass} onClick={() => { reset(); setTracksAfterMs(current => (current === 60 ? 1500 : 60)); }}>
                     曲目：{tracksAfterMs} ms 后到
                 </button>
                 <button type="button" data-probe-action="toggle-stale" className={buttonClass} onClick={() => setWithStalePage(value => !value)}>
-                    舊頁：{withStalePage ? '在 DOM 里' : '已卸载'}
+                    舊頁：{withStalePage ? '在 DOM 里' : '已解除安裝'}
                 </button>
                 <button type="button" data-probe-action="reduce" className={buttonClass} onClick={() => useMotionSettingsStore.getState().handleToggleReducedMotionSurface('collectionMorph', true)}>
                     強制降級
@@ -263,8 +263,8 @@ const CollectionMorphProbe: React.FC = () => {
 
 const definition: ProbeDefinition = {
     id: 'collectionMorph',
-    title: '歌单展开的移形换影转场',
-    description: '被点的卡片（外框、封面、标题）→ 详情页替身卡（含歌手圆形头像落点）、返回时其余卡片散开、活动页限定、曲目晚到与降级。',
+    title: '歌單展開的移形換影轉場',
+    description: '被點的卡片（外框、封面、標題）→ 詳情頁替身卡（含歌手圓形頭像落點）、返回時其餘卡片散開、活動頁限定、曲目晚到與降級。',
     Component: CollectionMorphProbe,
 };
 

@@ -13,8 +13,8 @@ import type { ProbeDefinition } from './definition';
 
 const AI_THEME: DualTheme = {
     light: {
-        name: '暮霭破晓',
-        description: '推开窗是一整片蓝，我忽然不想去任何地方了。',
+        name: '暮靄破曉',
+        description: '推開窗是一整片藍，我忽然不想去任何地方了。',
         backgroundColor: '#eef2f3',
         primaryColor: '#21353d',
         accentColor: '#2d4fbe',
@@ -26,8 +26,8 @@ const AI_THEME: DualTheme = {
         provider: 'AI',
     },
     dark: {
-        name: '暮霭子夜',
-        description: '深夜的海把所有声音都吞掉了，只剩下呼吸。',
+        name: '暮靄子夜',
+        description: '深夜的海把所有聲音都吞掉了，只剩下呼吸。',
         backgroundColor: '#0f1a1f',
         primaryColor: '#e7edef',
         accentColor: '#5975d1',
@@ -116,8 +116,8 @@ const ThemeParkProbe: React.FC = () => {
 
 const definition: ProbeDefinition = {
     id: 'themePark',
-    title: 'Theme Park · 完整主题编辑器',
-    description: '四个编辑 tab、AI / 自定义目标切换、词语配色与歌词图标编辑，以及实时可视化预览。',
+    title: 'Theme Park · 完整主題編輯器',
+    description: '四個編輯 tab、AI / 自定義目標切換、詞語配色與歌詞圖示編輯，以及即時視覺化預覽。',
     Component: ThemeParkProbe,
 };
 

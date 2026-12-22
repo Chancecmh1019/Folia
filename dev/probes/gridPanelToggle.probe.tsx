@@ -79,8 +79,8 @@ const ProbeBody: React.FC = () => {
 
 const probe: ProbeDefinition = {
     id: 'gridPanelToggle',
-    title: 'Grid 标题·左侧面板开关提示',
-    description: '方向图标、hover 推出的"展开/收起"文案，以及首次进入时的一次性提示动画',
+    title: 'Grid 標題·左側面板開關提示',
+    description: '方向圖示、hover 推出的"展開/收起"文案，以及首次進入時的一次性提示動畫',
     Component: ProbeBody,
 };
 

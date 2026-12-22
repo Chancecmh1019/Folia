@@ -34,7 +34,7 @@ export const selectSourceIds = (available, bundled = process.env.FOLIA_BUNDLED_S
     const wanted = bundled.split(',').map((id) => id.trim()).filter(Boolean);
     const unknown = wanted.filter((id) => !available.includes(id));
     if (unknown.length > 0) {
-        throw new Error(`FOLIA_BUNDLED_SOURCES 里的 ${unknown.join('、')} 不在 sources/ 里（有的是：${available.join('、') || '无'}）`);
+        throw new Error(`FOLIA_BUNDLED_SOURCES 里的 ${unknown.join('、')} 不在 sources/ 里（有的是：${available.join('、') || '無'}）`);
     }
     return available.filter((id) => wanted.includes(id));
 };

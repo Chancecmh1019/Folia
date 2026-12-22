@@ -16,9 +16,9 @@ const BravaisPerfProbeEntry: React.FC = () => (
 
 const definition: ProbeDefinition = {
     id: 'bravaisPerf',
-    title: 'Bravais · 性能探针（真实 stage）',
-    description: '真实 BravaisStage + 合成首页 / 集合层，底下可挂绘光 visualizer；条目数 × 透光三档 × 每块窗数 × 场景（静止 / 大范围拖动 / 小范围拖动 / 整面翻牌 / 连续放大 / 换页签）'
-        + '自动跑并导出 JSON。参数：items= looks= windows= scenarios= blur= repeats= seconds= vis= quality= text= fps= autorun=1（见 bravais-perf/README.md）',
+    title: 'Bravais · 效能探針（真實 stage）',
+    description: '真實 BravaisStage + 合成首頁 / 集合層，底下可掛繪光 visualizer；條目數 × 透光三檔 × 每塊窗數 × 場景（靜止 / 大範圍拖動 / 小範圍拖動 / 整面翻牌 / 連續放大 / 換頁籤）'
+        + '自動跑並匯出 JSON。引數：items= looks= windows= scenarios= blur= repeats= seconds= vis= quality= text= fps= autorun=1（見 bravais-perf/README.md）',
     Component: BravaisPerfProbeEntry,
 };
 

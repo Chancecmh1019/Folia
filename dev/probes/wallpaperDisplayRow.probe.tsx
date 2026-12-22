@@ -124,8 +124,8 @@ const WallpaperDisplayRowProbe: React.FC = () => {
 
 const probe: ProbeDefinition = {
     id: 'wallpaperDisplayRow',
-    title: '设置·桌面页：壁纸显示器',
-    description: '多块显示器时画出排布图和「自动」；一块时这一行不出现；选中的戴强调色的框，方向键只移焦点。',
+    title: '設定·桌面頁：桌布顯示器',
+    description: '多塊顯示器時畫出排布圖和「自動」；一塊時這一行不出現；選中的戴強調色的框，方向鍵只移焦點。',
     Component: WallpaperDisplayRowProbe,
 };
 

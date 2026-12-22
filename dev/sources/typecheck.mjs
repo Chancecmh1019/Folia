@@ -31,7 +31,7 @@ let failed = false;
 for (const project of projects) {
     const result = spawnSync(process.execPath, [tsc, '-p', project], { cwd: ROOT, stdio: 'inherit' });
     if (result.status !== 0) {
-        console.error(`[typecheck] ${project} 没有通过`);
+        console.error(`[typecheck] ${project} 沒有通過`);
         failed = true;
     }
 }

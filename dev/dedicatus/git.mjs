@@ -30,7 +30,7 @@ export function resolveBase(root, ref) {
     try {
         git(root, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
     } catch {
-        throw new Error(`找不到比较基点 ${ref}（浅克隆的话要多取一层历史，本机先 git fetch）`);
+        throw new Error(`找不到比較基點 ${ref}（淺克隆的話要多取一層歷史，本機先 git fetch）`);
     }
     try {
         return git(root, ['merge-base', ref, 'HEAD']).trim();
@@ -76,7 +76,7 @@ export function extractTree(root, ref, pathspecs) {
         return { dir, cleanup };
     } catch (error) {
         cleanup();
-        throw new Error(`解不开比较基点 ${ref} 的代码：${error?.message ?? error}`, { cause: error });
+        throw new Error(`解不開比較基點 ${ref} 的程式碼：${error?.message ?? error}`, { cause: error });
     }
 }
 

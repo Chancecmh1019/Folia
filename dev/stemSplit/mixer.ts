@@ -8,9 +8,9 @@ export const RATE = 44100;
 /** 模型自己的音源順序，與 page.ts 的 SOURCES 一致。 */
 export const STEMS = [
     { key: 'drums', label: '鼓' },
-    { key: 'bass', label: '贝斯' },
+    { key: 'bass', label: '貝斯' },
     { key: 'other', label: '其他' },
-    { key: 'vocals', label: '人声' },
+    { key: 'vocals', label: '人聲' },
 ] as const;
 
 export const GAIN_MIN = 0;
@@ -225,7 +225,7 @@ export const createMixer = () => {
 
     const render = () => {
         const at = position();
-        playButton.textContent = playing ? '暂停' : '播放';
+        playButton.textContent = playing ? '暫停' : '播放';
         if (!seeking) seek.value = String(at);
         timeLabel.textContent = `${fmtTime(seeking ? Number(seek.value) : at)} / ${fmtTime(duration())}`;
         if (!playing) peakLabel.textContent = '';

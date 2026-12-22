@@ -68,6 +68,7 @@ export const STORAGE_KEYS = [
     'main:WINDOW_IS_MAXIMIZED',
     'main:YTM_SESSION_V1',
     'main:YTM_WEB_SESSION_V1',
+    'main:ytm-metadata-language',
     'main:enable_player_page_native_blur',
     'main:fnmusic-config',
     'main:fnmusic-device-id',

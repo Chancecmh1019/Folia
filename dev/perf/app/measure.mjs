@@ -505,7 +505,7 @@ export const measureSongs = async (session, library, { burnMs = 0, short = false
     };
 
     // Albums whose first songs have different lyrics one after the other, so the new words are told from the old.
-    const order = ['Glass Harbour', 'Measured Nights', 'Night Bus Home', 'Orchard Static', '纸飞机', 'Slow Machines'].map(name => albumOf(library, name));
+    const order = ['Glass Harbour', 'Measured Nights', 'Night Bus Home', 'Orchard Static', '紙飛機', 'Slow Machines'].map(name => albumOf(library, name));
     const first = order[0];
     keep('firstPlay', await playAlbum(first));
     await session.sample();

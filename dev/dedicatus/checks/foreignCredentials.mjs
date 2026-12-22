@@ -5,10 +5,10 @@
 /** 新增的程式碼裡出現這些寫法就報。 */
 export const FOREIGN_CREDENTIAL_PATTERNS = [
     { pattern: /CryptUnprotectData|ProtectedData\s*\]?\s*::\s*Unprotect|\bUnprotect\s*\(/, what: 'Windows DPAPI 解密' },
-    { pattern: /\bos_crypt\b|encrypted_key/, what: 'Chromium 系浏览器的 cookie 加密密钥' },
-    { pattern: /['"`]Local State['"`]/, what: 'Chromium 系浏览器的 Local State 文件' },
-    { pattern: /(Google[\\/]+Chrome|Microsoft[\\/]+Edge|BraveSoftware|Mozilla[\\/]+Firefox|NetEase[\\/]+CloudMusic|Tencent[\\/]+QQMusic|KuGou)[\\/]+.*(User Data|Cookies|Network|Profiles)/i, what: '别的应用的数据目录' },
-    { pattern: /require\(\s*['"`][^'"`]*(Program Files|AppData)[^'"`]*\.node['"`]\s*\)/i, what: '加载别的应用自带的原生模块' },
+    { pattern: /\bos_crypt\b|encrypted_key/, what: 'Chromium 系瀏覽器的 cookie 加密金鑰' },
+    { pattern: /['"`]Local State['"`]/, what: 'Chromium 系瀏覽器的 Local State 文件' },
+    { pattern: /(Google[\\/]+Chrome|Microsoft[\\/]+Edge|BraveSoftware|Mozilla[\\/]+Firefox|NetEase[\\/]+CloudMusic|Tencent[\\/]+QQMusic|KuGou)[\\/]+.*(User Data|Cookies|Network|Profiles)/i, what: '別的應用的資料目錄' },
+    { pattern: /require\(\s*['"`][^'"`]*(Program Files|AppData)[^'"`]*\.node['"`]\s*\)/i, what: '載入別的應用自帶的原生模組' },
 ];
 
 /**
@@ -31,7 +31,7 @@ export function checkForeignCredentials(files) {
                 code: 'D611',
                 file: file.newPath,
                 line: entry.newLine,
-                message: `疑似读取别的应用的凭据（${hit.what}）：这类代码不允许进仓库（#725），确有误报请维护者确认`,
+                message: `疑似讀取別的應用的憑據（${hit.what}）：這類程式碼不允許進儲存庫（#725），確有誤報請維護者確認`,
                 key: `D611:${file.newPath}:${entry.newLine}`,
             });
         }

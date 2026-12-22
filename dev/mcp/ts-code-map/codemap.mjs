@@ -76,21 +76,21 @@ function collect(root) {
 
 function render({ areas, hubs, registries, violations, misplaced }) {
     const out = [];
-    out.push('# 代码地图');
+    out.push('# 程式碼地圖');
     out.push('');
-    out.push('<!-- 这份文件由 `npm run codemap` 生成，不要手改。CI 会重新生成并比对。 -->');
+    out.push('<!-- 這份檔案由 `npm run codemap` 生成，不要手改。CI 會重新生成並比對。 -->');
     out.push('');
-    out.push('全部内容由 TypeScript 编译器和模块图推导，不是人工维护的清单。');
-    out.push('想知道某个具体符号在哪，用 `node dev/mcp/ts-code-map/cli.mjs search \'{"query":"..."}\'`。');
+    out.push('全部內容由 TypeScript 編譯器和模組圖推導，不是人工維護的清單。');
+    out.push('想知道某個具體符號在哪，用 `node dev/mcp/ts-code-map/cli.mjs search \'{"query":"..."}\'`。');
     out.push('');
-    out.push('文件里所有的量都只给**数量级**（向下取整到 2 的幂，写作 `512+`），排序也按量级。');
-    out.push('这是有意的：精确计数会让每个新文件、每条 import 都产生一次同步提交，而那些提交');
-    out.push('没有一条说明结构变了。要精确数字就问 `cli.mjs`，它是按需查询、不进版本库的。');
+    out.push('檔案裡所有的量都只給**數量級**（向下取整到 2 的冪，寫作 `512+`），排序也按量級。');
+    out.push('這是有意的：精確計數會讓每個新檔案、每條 import 都產生一次同步提交，而那些提交');
+    out.push('沒有一條說明結構變了。要精確數字就問 `cli.mjs`，它是按需查詢、不進版本庫的。');
     out.push('');
 
-    out.push('## 区域分布');
+    out.push('## 區域分佈');
     out.push('');
-    out.push('| 区域 | 文件数量级 |');
+    out.push('| 區域 | 檔案數量級 |');
     out.push('| --- | --- |');
     const areaTiers = [...areas].map(([area, count]) => [area, magnitude(count)]);
     for (const [area, tier] of areaTiers.sort((a, b) => b[1] - a[1] || byText(a[0], b[0]))) {
@@ -98,19 +98,19 @@ function render({ areas, hubs, registries, violations, misplaced }) {
     }
     out.push('');
 
-    out.push('## 枢纽模块');
+    out.push('## 樞紐模組');
     out.push('');
-    out.push(`被 ${HUB_MIN_DEPS} 个以上模块依赖的文件。改动它们波及面最大，读代码时也最值得先看。`);
+    out.push(`被 ${HUB_MIN_DEPS} 個以上模組依賴的檔案。改動它們波及面最大，讀程式碼時也最值得先看。`);
     out.push('');
-    out.push('| 被依赖量级 | 模块 |');
+    out.push('| 被依賴量級 | 模組 |');
     out.push('| --- | --- |');
     for (const hub of hubs) out.push(`| ${hub.tier}+ | \`${hub.file}\` |`);
     out.push('');
 
-    out.push('## 动态注册点');
+    out.push('## 動態註冊點');
     out.push('');
-    out.push('这些地方用 `import.meta.glob` 自动发现成员，**清单随目录变化，不要手写**。');
-    out.push('以下是当前的完整展开：');
+    out.push('這些地方用 `import.meta.glob` 自動發現成員，**清單隨目錄變化，不要手寫**。');
+    out.push('以下是當前的完整展開：');
     out.push('');
     for (const [registry, members] of [...registries].sort((a, b) => byText(a[0], b[0]))) {
         // 不寫成員數：清單就在下面，數一下就有，而寫出來等於每加一個成員都多改一行。
@@ -120,25 +120,25 @@ function render({ areas, hubs, registries, violations, misplaced }) {
         out.push('');
     }
 
-    out.push('## 分层边界违规');
+    out.push('## 分層邊界違規');
     out.push('');
-    out.push('规则是人定的（见 `dev/dedicatus/rules.mjs`），拿真实的值导入图去比对；行首是 Dedicatus 的代码（`npm run dedicatus`）。');
-    out.push('`import type` 不算——它在运行时不存在。');
+    out.push('規則是人定的（見 `dev/dedicatus/rules.mjs`），拿真實的值匯入圖去比對；行首是 Dedicatus 的程式碼（`npm run dedicatus`）。');
+    out.push('`import type` 不算——它在執行時不存在。');
     out.push('');
     if (violations.length === 0) {
-        out.push('当前没有违规。');
+        out.push('當前沒有違規。');
     } else {
-        out.push('下面这些边的依赖方向本身就是错的：');
+        out.push('下面這些邊的依賴方向本身就是錯的：');
         out.push('');
         for (const v of violations) out.push(`- ${v.code} \`${v.from}\` → \`${v.to}\`  —— ${v.why}`);
     }
     out.push('');
 
     if (misplaced.length > 0) {
-        out.push('### 目录归属存疑');
+        out.push('### 目錄歸屬存疑');
         out.push('');
-        out.push('这些边命中了规则，但目标模块在运行时根本不含 UI（不传递依赖 react）。');
-        out.push('依赖方向没问题，是文件住在了 UI 目录（`src/components/`、`src/library/` 的 suites / app）下面。修法是移动文件，不是改依赖。');
+        out.push('這些邊命中了規則，但目標模組在執行時根本不含 UI（不傳遞依賴 react）。');
+        out.push('依賴方向沒問題，是文件住在了 UI 目錄（`src/components/`、`src/library/` 的 suites / app）下面。修法是移動檔案，不是改依賴。');
         out.push('');
         for (const v of misplaced) out.push(`- D190 \`${v.from}\` → \`${v.to}\``);
         out.push('');
@@ -158,9 +158,9 @@ if (process.argv.includes('--check')) {
         console.log('docs/CODEMAP.md 是最新的。');
         process.exit(0);
     }
-    console.error('docs/CODEMAP.md 与代码不一致。跑 `npm run codemap` 重新生成并提交。');
+    console.error('docs/CODEMAP.md 與程式碼不一致。跑 `npm run codemap` 重新生成並提交。');
     process.exit(1);
 }
 
 fs.writeFileSync(outputPath, rendered);
-console.log(`已写入 docs/CODEMAP.md (${Buffer.byteLength(rendered)} 字节)`);
+console.log(`已寫入 docs/CODEMAP.md (${Buffer.byteLength(rendered)} 位元組)`);

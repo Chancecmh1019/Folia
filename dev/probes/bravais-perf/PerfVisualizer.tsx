@@ -10,12 +10,12 @@ import { DEFAULT_LUMIERE_TUNING, type Line, type LumiereRenderQuality, type Visu
 // （useVisualizerRendererModel 只在播放頁 showText），true 是播放頁 / 早先臺架的更重的對照。
 
 const CJK_LINES = [
-    '迷失在无边际这幽深的森林',
-    '风吹过',
-    '我们慢慢走回去，星河与风一起落在很远很远的地方',
-    '光落在晨雾里',
-    '你说夜色会把所有的名字都轻轻藏起来',
-    '在城市尽头等一场迟到的雨',
+    '迷失在無邊際這幽深的森林',
+    '風吹過',
+    '我們慢慢走回去，星河與風一起落在很遠很遠的地方',
+    '光落在晨霧裡',
+    '您說夜色會把所有的名字都輕輕藏起來',
+    '在城市盡頭等一場遲到的雨',
 ];
 const SECONDS_PER_LINE = 3;
 

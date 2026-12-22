@@ -54,7 +54,7 @@ describe('login playbook rules', () => {
     it('extracts the last report from body and author comments', () => {
         const first = report('qq', { appVersion: '0.7.16' });
         const second = report('qq', { appVersion: '0.7.17' });
-        expect(extractQrReport([`前言${first}`, '无关评论', second])).toContain('app: 0.7.17');
+        expect(extractQrReport([`前言${first}`, '無關評論', second])).toContain('app: 0.7.17');
         expect(extractQrReport(['没有报告'])).toBeNull();
     });
 
@@ -151,8 +151,8 @@ describe('login diagnosis in issue triage', () => {
         });
         const { plan } = await result;
         expect(completeJson).toHaveBeenCalledTimes(1);
-        expect(plan.upsert?.body).toContain('### 登录问题初步诊断');
-        expect(plan.upsert?.body).toContain('由 AI 根据诊断报告自动生成');
+        expect(plan.upsert?.body).toContain('### 登入問題初步診斷');
+        expect(plan.upsert?.body).toContain('由 AI 根據診斷報告自動生成');
         expect(plan.upsert?.body).toContain('凭据交换阶段返回 20279。');
         expect(plan.upsert?.body).toContain('设置 → 设备管理');
         expect(plan.close).toBeNull();
@@ -160,7 +160,7 @@ describe('login diagnosis in issue triage', () => {
 
     it('falls back to the rules when the LLM is unavailable or returns garbage', async () => {
         const offline = await run({ title: '[QR login] netease login failed', body: networkResetReport }).result;
-        expect(offline.plan.upsert?.body).toContain('根据诊断报告自动匹配到以下已知问题');
+        expect(offline.plan.upsert?.body).toContain('根據診斷報告自動匹配到以下已知問題');
         expect(offline.plan.upsert?.body).toContain('换一个网络');
 
         const garbage = await run({ title: '[QR login] netease login failed', body: networkResetReport }, { llmReply: { causes: 'x' } }).result;
@@ -172,7 +172,7 @@ describe('login diagnosis in issue triage', () => {
         const { plan } = await run({ title: '[QR login] netease login failed', body: webMissingApiReport }).result;
         expect(plan.close).toEqual({ reason: 'web-deployment', stateReason: 'not_planned' });
         expect(plan.labelsAdd).toEqual(expect.arrayContaining(['deployment config', 'bot: auto-closed']));
-        expect(plan.comments[0]).toContain('部署配置问题');
+        expect(plan.comments[0]).toContain('部署配置問題');
         expect(plan.comments[0]).toContain('VITE_KUGOU_API_BASE');
 
         const unreachable = await run({ title: '[QR login] kugou login failed', body: webFetchFailedReport('Mozilla/5.0 (Linux; Android 16; wv) Chrome/148 Mobile Safari/537.36') }).result;
@@ -205,7 +205,7 @@ describe('login diagnosis in issue triage', () => {
         const { plan } = await run({ title: '[QR login] qq login failed', body: unofficial }).result;
         expect(plan.close).toEqual({ reason: 'unofficial-build', stateReason: 'not_planned' });
         expect(plan.labelsAdd).toEqual(expect.arrayContaining(['unofficial build', 'bot: auto-closed']));
-        expect(plan.comments[0]).toContain('不是 Folia 仓库 CI 构建的官方版本');
+        expect(plan.comments[0]).toContain('不是 Folia 儲存庫 CI 建置的官方版本');
     });
 
     it('keeps self-hosted reports open unless the deployment itself is broken', async () => {
@@ -232,8 +232,8 @@ describe('login diagnosis in issue triage', () => {
         const { plan } = await run({ title: '[QR login] qq login failed', body: report('qq') }, {
             llmReply: { causes: [], analysis: '扫码后上游拒绝，原因不明。', suggestions: ['退出 QQ 音乐客户端后重试'], needs_maintainer: true },
         }).result;
-        expect(plan.upsert?.body).toContain('**排查建议**（AI 生成）');
-        expect(plan.upsert?.body).toContain('维护者会进一步排查');
+        expect(plan.upsert?.body).toContain('**排查建議**（AI 生成）');
+        expect(plan.upsert?.body).toContain('維護者會進一步排查');
     });
 
     it('skips the LLM for old reports that get merged into the aggregate issue', async () => {

@@ -192,8 +192,8 @@ const probePosterCover = (seed: string): string => {
  * ?covers=1 時歌手專輯也有曲目與詳情（手動點檢從歌手頁點進專輯看海報）：每三張裡有一張是中文名，詳情帶封面、年份、
  * 流派、總時長與一句簡介，十首歌都用專輯封面。用例不帶這個引數，歌手專輯仍然是空的。
  */
-const PROBE_CJK_ALBUM_NAMES = ['晚风信', '把今天折进口袋', '海边的第七个夏天', '无人知晓的城市'];
-const PROBE_GENRES = ['独立民谣', 'Dream Pop', '电子', 'Post-Rock'];
+const PROBE_CJK_ALBUM_NAMES = ['晚風信', '把今天折進口袋', '海邊的第七個夏天', '無人知曉的城市'];
+const PROBE_GENRES = ['獨立民謠', 'Dream Pop', '電子', 'Post-Rock'];
 const probeArtistAlbumName = (index: number): string => (
     PROBE_COVERS && index % 3 === 0 ? PROBE_CJK_ALBUM_NAMES[(index / 3) % PROBE_CJK_ALBUM_NAMES.length] : artistAlbumName(index)
 );
@@ -220,7 +220,7 @@ const ensureProbeArtistAlbum = (providerId: string, id: string) => {
         id,
         name: album.name,
         songs,
-        description: index % 2 === 0 ? '我把今天的心事折进口袋，留给晚风。' : undefined,
+        description: index % 2 === 0 ? '我把今天的心事折進口袋，留給晚風。' : undefined,
         detail: {
             coverUrl,
             artists: [{ id: rule.artistId, name: rule.name }],

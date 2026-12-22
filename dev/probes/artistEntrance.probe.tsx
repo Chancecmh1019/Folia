@@ -193,8 +193,8 @@ const ArtistEntranceProbe: React.FC = () => {
 
 const definition: ProbeDefinition = {
     id: 'artistEntrance',
-    title: '歌手页的入场',
-    description: '真的歌手页和转场，假的平台：资料、歌曲、专辑、图片各晚到一段时间。看头像和其余卡片是怎么出现的。',
+    title: '歌手頁的入場',
+    description: '真的歌手頁和轉場，假的平台：資料、歌曲、專輯、圖片各晚到一段時間。看頭像和其餘卡片是怎麼出現的。',
     Component: ArtistEntranceProbe,
 };
 

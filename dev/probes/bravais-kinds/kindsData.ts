@@ -101,14 +101,14 @@ const drawCover = (id: string, portrait: boolean): Promise<string> => new Promis
 const TRACKS: [string, string][] = [
     ['夜に駆ける', 'YOASOBI'], ['カタオモイ', 'Aimer'], ['Lemon', '米津玄師'], ['残響散歌', 'Aimer'], ['群青', 'YOASOBI'],
     ['晴天', '周杰伦'], ['稻香', '周杰伦'], ['KICK BACK', '米津玄師'], ['春泥棒', 'ヨルシカ'], ['ただ君に晴れ', 'ヨルシカ'],
-    ['阿楚姑娘', '许巍'], ['蓝莲花', '许巍'], ['Pretender', 'Official髭男dism'], ['Subtitle', 'Official髭男dism'],
+    ['阿楚姑娘', '許巍'], ['藍蓮花', '許巍'], ['Pretender', 'Official髭男dism'], ['Subtitle', 'Official髭男dism'],
     ['水星', 'tofubeats'], ['白日', 'King Gnu'], ['逆夢', 'King Gnu'], ['花に亡霊', 'ヨルシカ'], ['勇者', 'YOASOBI'],
     ['平凡之路', '朴树'], ['那些花儿', '朴树'], ['Plastic Love', '竹内まりや'], ['真夜中のドア', '松原みき'], ['愛にできることはまだあるかい', 'RADWIMPS'],
 ];
 const ALBUMS: [string, string, number][] = [
     ['THE BOOK', 'YOASOBI · 2021', 12], ['Walpurgis', 'Aimer · 2021', 14], ['STRAY SHEEP', '米津玄師 · 2020', 15],
     ['盗作', 'ヨルシカ · 2020', 14], ['CEREMONY', 'King Gnu · 2020', 13], ['叶惠美', '周杰伦 · 2003', 11],
-    ['时光·漫步', '许巍 · 2002', 10], ['我去2000年', '朴树 · 1999', 10], ['Editorial', 'Official髭男dism · 2021', 14],
+    ['時光·漫步', '許巍 · 2002', 10], ['我去2000年', '朴樹 · 1999', 10], ['Editorial', 'Official髭男dism · 2021', 14],
     ['VARIETY', '竹内まりや · 1984', 11], ['人間開花', 'RADWIMPS · 2016', 15], ['LOST CORNER', '米津玄師 · 2024', 20],
 ];
 const ARTISTS = ['YOASOBI', 'Aimer', '米津玄師', 'ヨルシカ', '周杰伦', '许巍', 'King Gnu', '朴树'];
@@ -174,18 +174,18 @@ export const buildKindsItems = (
     const albums = ALBUMS.map(([name, description, trackCount], index) => card({ id: `a${index}`, type: 'album', name, description, trackCount, coverUrl: cover(`album-${index}`) }));
     const artists = ARTISTS.map((name, index) => card({ id: `r${index}`, type: 'artist', name, description: 'Artist', trackCount: 20 + index, coverUrl: cover(`artist-${index}`) }));
     artists.push(
-        card({ id: 'no-cover', type: 'artist', name: '无头像歌手', trackCount: 3 }),
-        card({ id: 'broken-cover', type: 'artist', name: '坏头像歌手', trackCount: 4, coverUrl: KINDS_BROKEN_COVER_URL }),
+        card({ id: 'no-cover', type: 'artist', name: '無頭像歌手', trackCount: 3 }),
+        card({ id: 'broken-cover', type: 'artist', name: '壞頭像歌手', trackCount: 4, coverUrl: KINDS_BROKEN_COVER_URL }),
     );
-    if (extraArtistCover) artists.push(card({ id: 'extra-cover', type: 'artist', name: '跨源头像歌手', trackCount: 5, coverUrl: extraArtistCover }));
-    const playlists = PLAYLISTS.map(([name, trackCount], index) => card({ id: `p${index}`, type: 'playlist', name, description: '我的歌单', trackCount, coverUrl: cover(`playlist-${index}`) }));
+    if (extraArtistCover) artists.push(card({ id: 'extra-cover', type: 'artist', name: '跨源頭像歌手', trackCount: 5, coverUrl: extraArtistCover }));
+    const playlists = PLAYLISTS.map(([name, trackCount], index) => card({ id: `p${index}`, type: 'playlist', name, description: '我的歌單', trackCount, coverUrl: cover(`playlist-${index}`) }));
     // 曲目數未知的歌單：書脊上不寫字。
-    playlists.push(card({ id: 'p-unknown', type: 'playlist', name: '曲目数未知', description: '我的歌单', coverUrl: cover('playlist-0') }));
+    playlists.push(card({ id: 'p-unknown', type: 'playlist', name: '曲目數未知', description: '我的歌單', coverUrl: cover('playlist-0') }));
     const specials: BravaisItem[] = [
-        { ...card({ id: 'liked', type: 'playlist', name: '我喜欢的音乐', trackCount: 321, coverUrl: cover('liked') }), special: 'liked' },
-        { ...card({ id: 'daily_recommendations', type: 'daily_recommendations', name: '每日推荐', description: '根据你的口味生成', trackCount: 30, coverUrl: cover('daily') }), special: 'daily' },
+        { ...card({ id: 'liked', type: 'playlist', name: '我喜歡的音樂', trackCount: 321, coverUrl: cover('liked') }), special: 'liked' },
+        { ...card({ id: 'daily_recommendations', type: 'daily_recommendations', name: '每日推荐', description: '根據您的口味生成', trackCount: 30, coverUrl: cover('daily') }), special: 'daily' },
         { ...card({ id: 'personal_fm', type: 'radio', name: '私人 FM', description: '私人 FM', coverUrl: cover('fm') }, { direct: true }), special: 'personal-fm', direct: true },
-        card({ id: 'folder-Music', type: 'folder', name: 'Music', description: '文件夹', trackCount: 42, coverUrl: cover('folder') }),
+        card({ id: 'folder-Music', type: 'folder', name: 'Music', description: '資料夾', trackCount: 42, coverUrl: cover('folder') }),
     ];
 
     // 效能對比的最壞情況：整面牆都是歌手（雙色調，含兩位取色回退的），迴圈鋪滿。

@@ -13,6 +13,7 @@ exports[`store contract > keeps every localStorage key the stores read or write 
   "auto_hide_cursor_with_player_chrome",
   "auto_hide_player_chrome",
   "auto_use_best_lyric",
+  "automatic_lyric_source_mode_v1",
   "background_opacity",
   "background_throttling",
   "cadenza_tuning",

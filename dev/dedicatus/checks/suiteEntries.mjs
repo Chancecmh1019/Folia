@@ -50,7 +50,7 @@ export function checkSuiteEntries(root, graph, {
                     code: 'D309',
                     file,
                     to: target,
-                    message: `默认 suite 的 entry 静态引入了 ${specifier}：改成 React.lazy，或者写明原因加进 dev/dedicatus/suiteEntries.mjs 的清单`,
+                    message: `預設 suite 的 entry 靜態引入了 ${specifier}：改成 React.lazy，或者寫明原因加進 dev/dedicatus/suiteEntries.mjs 的清單`,
                     key: `D309:${file}->${target}`,
                 });
             }
@@ -61,19 +61,19 @@ export function checkSuiteEntries(root, graph, {
                 code: 'D309',
                 file,
                 to: specifierTarget(file, specifier),
-                message: `非默认 suite 的 entry 只能静态 import react，这里静态引入了 ${specifier}：组件、转场、store 一律 React.lazy(() => import('./…'))`,
+                message: `非預設 suite 的 entry 只能靜態 import react，這裡靜態引入了 ${specifier}：元件、轉場、store 一律 React.lazy(() => import('./…'))`,
                 key: `D309:${file}->${specifierTarget(file, specifier)}`,
             });
         }
         if (!specifiers.some(entry => entry.dynamic)) {
-            findings.push({ code: 'D309', file, message: '这个 entry 没有一处动态 import()：suite 的组件要用 React.lazy 加载', key: `D309:${file}:no-lazy` });
+            findings.push({ code: 'D309', file, message: '這個 entry 沒有一處動態 import()：suite 的元件要用 React.lazy 載入', key: `D309:${file}:no-lazy` });
         }
         for (const value of stageValues(source)) {
             if (isLazyStageValue(source, value)) continue;
             findings.push({
                 code: 'D309',
                 file,
-                message: `stage（${value}）不是 React.lazy：宿主只挂生效 suite 的 stage，lazy 才能保证没选它的人不加载它的代码`,
+                message: `stage（${value}）不是 React.lazy：宿主只挂生效 suite 的 stage，lazy 才能保證沒選它的人不載入它的程式碼`,
                 key: `D309:${file}:stage:${value}`,
             });
         }

@@ -78,7 +78,7 @@ export function checkCycles(graph) {
             findings.push({
                 code: 'D301',
                 file,
-                message: `处在循环依赖里（${component.length} 个文件的环）`,
+                message: `處在迴圈依賴裡（${component.length} 個檔案的環）`,
                 key: `D301:${file}`,
             });
         }

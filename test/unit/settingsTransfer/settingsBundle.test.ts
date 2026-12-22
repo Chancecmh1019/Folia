@@ -71,6 +71,13 @@ describe('stored setting values', () => {
 });
 
 describe('building a bundle', () => {
+    it.each(['on', 'off'])('preserves the retired Ponder touch preference (%s) for older installations', async value => {
+        seed({ ponder_touch_button: value });
+        const text = serializeSettingsBundle(await buildSettingsBundle());
+        expect(parseSettingsBundle(text).bundle.settings.general).toMatchObject({ ponder_touch_button: value });
+        expect(encodeStoredSetting('ponder_touch_button', value)).toBe(value);
+    });
+
     it('carries the stored settings, grouped, and nothing that is not set', async () => {
         seed({ default_theme_daylight: 'true', auto_hide_player_chrome: 'true' });
         const bundle = await buildSettingsBundle();

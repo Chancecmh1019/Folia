@@ -54,8 +54,8 @@ const ProbeBody: React.FC = () => {
 
 const probe: ProbeDefinition = {
     id: 'settingsHelpActions',
-    title: 'Help · 版本更新与页面思索入口',
-    description: '验证两个入口各自打开 release notes 和 Help 页面级 Ponder。',
+    title: 'Help · 版本更新與頁面思索入口',
+    description: '驗證兩個入口各自開啟 release notes 和 Help 頁面級 Ponder。',
     Component: ProbeBody,
 };
 

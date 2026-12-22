@@ -28,7 +28,7 @@ export const location = (relPath, lspLine) => `${relPath}:${toDisplayLine(lspLin
  */
 export function withTruncation(lines, total, limit, hint = 'limit') {
     if (total <= lines.length) return lines.join('\n');
-    return [...lines, `… 还有 ${total - lines.length} 条未显示（提高 ${hint} 查看）`].join('\n');
+    return [...lines, `… 還有 ${total - lines.length} 條未顯示（提高 ${hint} 查看）`].join('\n');
 }
 
 /** 摺疊 hover 返回的 markdown 程式碼塊，壓成一行簽名。 */
@@ -123,7 +123,7 @@ export function renderBuckets(paths, perBucket = 5) {
     for (const [area, items] of [...buckets].sort((a, b) => b[1].length - a[1].length)) {
         out.push(`  ${area} (${items.length}):`);
         for (const rel of items.slice(0, perBucket)) out.push(`    ${rel}`);
-        if (items.length > perBucket) out.push(`    … 还有 ${items.length - perBucket} 个`);
+        if (items.length > perBucket) out.push(`    … 還有 ${items.length - perBucket} 個`);
     }
     return out;
 }

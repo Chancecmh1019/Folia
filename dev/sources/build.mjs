@@ -73,11 +73,11 @@ const readSourceManifest = (sourceDir, entries) => {
     const problems = [];
     const validation = validateManifest(raw);
     if (!validation.ok) problems.push(...validation.errors);
-    if (raw.folium !== 2) problems.push('mod.folium 必须是 2（音源模组只给 Folium 2）');
-    if (!Array.isArray(raw.sources) || raw.sources.length === 0) problems.push('mod.sources 要列出这个模组提供的音源');
+    if (raw.folium !== 2) problems.push('mod.folium 必須是 2（音源模組只給 Folium 2）');
+    if (!Array.isArray(raw.sources) || raw.sources.length === 0) problems.push('mod.sources 要列出這個模組提供的音源');
     const expect = (field, present, value) => {
-        if (present && raw[field] !== value) problems.push(`有 ${field === 'main' ? 'main/' : `${field}/`} 目录，mod.${field} 要写成 "${value}"`);
-        if (!present && raw[field] !== undefined && raw[field] !== null) problems.push(`mod.${field} 写了 "${raw[field]}"，源码目录里却没有对应的入口或目录`);
+        if (present && raw[field] !== value) problems.push(`有 ${field === 'main' ? 'main/' : `${field}/`} 目錄，mod.${field} 要寫成 "${value}"`);
+        if (!present && raw[field] !== undefined && raw[field] !== null) problems.push(`mod.${field} 寫了 "${raw[field]}"，原始碼目錄裡卻沒有對應的入口或目錄`);
     };
     expect('client', Boolean(entries.client), 'client.mjs');
     expect('main', Boolean(entries.main), 'index.cjs');
@@ -137,12 +137,12 @@ export const buildSource = async (sourceDir, { outRoot = DEFAULT_OUT_ROOT, cache
     const { specs, modes, workers } = readSourcePackage(sourceDir);
     const entries = sourceEntries(sourceDir, workers);
     const manifest = readSourceManifest(sourceDir, entries);
-    if (!entries.client) throw new Error(`${sourceDir}: 音源模组要有 client/index.ts（音源只由 client 注册）`);
+    if (!entries.client) throw new Error(`${sourceDir}: 音源模組要有 client/index.ts（音源只由 client 註冊）`);
 
     for (const [name, spec] of specs) {
         const dir = locatePackage(name, spec, sourceDir);
         if (dir) checkPinnedVersion(name, spec, dir);
-        else if (modes.get(name) !== 'native') throw new Error(`${name}: 没有装（从 ${sourceDir} 往上找不到 node_modules/${name}）`);
+        else if (modes.get(name) !== 'native') throw new Error(`${name}: 沒有裝（從 ${sourceDir} 往上找不到 node_modules/${name}）`);
     }
 
     const outputs = [];
@@ -150,7 +150,7 @@ export const buildSource = async (sourceDir, { outRoot = DEFAULT_OUT_ROOT, cache
     let asarName = null;
     let archive = null;
     if (asarRoots.length > 0) {
-        if (!entries.main && entries.workers.length === 0) throw new Error(`${sourceDir}: 声明了 asar 依赖（${asarRoots.join('、')}），却没有 main 入口或 worker`);
+        if (!entries.main && entries.workers.length === 0) throw new Error(`${sourceDir}: 聲明瞭 asar 依賴（${asarRoots.join('、')}），卻沒有 main 入口或 worker`);
         const closureStartedAt = performance.now();
         const closure = dependencyClosure(asarRoots, specs, sourceDir);
         const shape = closureShape(closure);
@@ -179,7 +179,7 @@ export const buildSource = async (sourceDir, { outRoot = DEFAULT_OUT_ROOT, cache
         const closureMs = Math.round(performance.now() - closureStartedAt) - packMs;
         archive = { name: asarName, bytes, packages: closure.size, files: fileCount, packed, closureMs, packMs };
         if (packed) {
-            log(`${id}: ${asarName}（${closure.size} 个包、${fileCount} 个文件、${(bytes / 1048576).toFixed(1)} MB，闭包 ${closureMs} ms、打包 ${packMs} ms）`);
+            log(`${id}: ${asarName}（${closure.size} 個包、${fileCount} 個檔案、${(bytes / 1048576).toFixed(1)} MB，閉包 ${closureMs} ms、打包 ${packMs} ms）`);
         }
     }
 
@@ -223,7 +223,7 @@ export const buildSource = async (sourceDir, { outRoot = DEFAULT_OUT_ROOT, cache
         try {
             fs.rmSync(path.join(outDir, ...name.split('/')), { force: true });
         } catch (error) {
-            log(`${id}: 旧文件 ${name} 还删不掉（多半是开着的应用还读着它），下次构建再删：${error.code ?? error.message}`);
+            log(`${id}: 舊檔案 ${name} 還刪不掉（多半是開著的應用還讀著它），下次建置再刪：${error.code ?? error.message}`);
         }
     }
     const hash = crypto.createHash('sha256');
@@ -256,7 +256,7 @@ export const buildSources = async ({
     const dirs = [...selected.map((id) => path.join(root, id)), ...extra.map((dir) => path.resolve(dir))];
     const names = dirs.map((dir) => path.basename(dir));
     const duplicate = names.find((name, index) => names.indexOf(name) !== index);
-    if (duplicate) throw new Error(`两个音源目录同名：${duplicate}`);
+    if (duplicate) throw new Error(`兩個音源目錄同名：${duplicate}`);
     fs.mkdirSync(outRoot, { recursive: true });
     const results = [];
     for (const dir of dirs) results.push(await buildSource(dir, { outRoot, cache }));
@@ -266,10 +266,10 @@ export const buildSources = async ({
         for (const name of builtDirsIn(outRoot).filter((name) => !names.includes(name))) {
             try {
                 fs.renameSync(path.join(outRoot, name), path.join(outRoot, `.${name}.stale-${process.pid}`));
-                log(`${name}: 这次不带，删掉旧产物`);
+                log(`${name}: 這次不帶，刪掉舊產物`);
             } catch (error) {
                 // 開著的應用還讀著它的歸檔（Windows 上改不了有開啟檔案的目錄）：這次原樣留著，下次建置再刪。
-                log(`${name}: 这次不带，旧产物还挪不开（多半是开着的应用还读着它），下次构建再删：${error.code ?? error.message}`);
+                log(`${name}: 這次不帶，舊產物還挪不開（多半是開著的應用還讀著它），下次建置再刪：${error.code ?? error.message}`);
             }
         }
         for (const entry of fs.readdirSync(outRoot, { withFileTypes: true })) {
@@ -300,7 +300,7 @@ export const watchSources = async (options = {}) => {
         const { results } = await buildSources({ root, outRoot, extra, bundled, cache });
         results.forEach(report);
     } catch (error) {
-        log(`构建失败：${error.message}`);
+        log(`建置失敗：${error.message}`);
     }
     const extraDirs = extra.map((dir) => path.resolve(dir));
     const dirOf = (id) => extraDirs.find((dir) => path.basename(dir) === id) ?? path.join(root, id);
@@ -317,7 +317,7 @@ export const watchSources = async (options = {}) => {
                 try {
                     report(await buildSource(dirOf(id), { outRoot, cache }));
                 } catch (error) {
-                    log(`${id}: 构建失败：${error.message}`);
+                    log(`${id}: 建置失敗：${error.message}`);
                 }
             }
         });
@@ -340,7 +340,7 @@ export const watchSources = async (options = {}) => {
     watchDir(root, (parts) => (parts.length > 1 ? [parts[0]] : []));
     extraDirs.forEach((dir) => watchDir(dir, () => [path.basename(dir)]));
     watchDir(path.join(ROOT, 'packages/folium-source-kit/src'), everything);
-    log(`盯着 ${path.relative(ROOT, root) || '.'}${extraDirs.length > 0 ? ` 和 ${extraDirs.length} 个另加的目录` : ''}，改了文件只重建那一个`);
+    log(`盯着 ${path.relative(ROOT, root) || '.'}${extraDirs.length > 0 ? ` 和 ${extraDirs.length} 個另加的目錄` : ''}，改了檔案只重建那一個`);
     return () => {
         clearTimeout(timer);
         watchers.forEach((watcher) => watcher.close());
@@ -354,7 +354,7 @@ const parseArgs = (argv) => {
         const arg = argv[index];
         const value = () => {
             const next = argv[index + 1];
-            if (next === undefined) throw new Error(`${arg} 后面要跟一个路径`);
+            if (next === undefined) throw new Error(`${arg} 後面要跟一個路徑`);
             index += 1;
             return next;
         };
@@ -363,7 +363,7 @@ const parseArgs = (argv) => {
         else if (arg === '--stamp') options.stamp = value();
         else if (arg === '--root') options.root = path.resolve(value());
         else if (arg === '--out') options.outRoot = path.resolve(value());
-        else throw new Error(`不认识的参数 ${arg}`);
+        else throw new Error(`不認識的引數 ${arg}`);
     }
     return options;
 };
@@ -379,7 +379,7 @@ const main = async () => {
         result.warnings.forEach((warning) => log(`${result.id}: ${warning}`));
         log(`${result.id}: ${result.changed.length > 0 ? `built (${result.fingerprint})` : 'unchanged'}`);
     }
-    if (results.length === 0) log(`${path.relative(ROOT, options.root)} 里没有要构建的音源`);
+    if (results.length === 0) log(`${path.relative(ROOT, options.root)} 裡沒有要建置的音源`);
     if (options.stamp) {
         stampBundledSources(options.stamp, bundledIds);
         log(`foliaBundledSources = ${JSON.stringify(bundledIds)} → ${options.stamp}`);

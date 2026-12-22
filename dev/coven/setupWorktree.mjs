@@ -10,7 +10,7 @@ import path from 'node:path';
 
 /** 可能在某些環境裝不上、少了它也能做大部分驗證的包。 */
 export const BLOCKABLE_PACKAGES = [
-    { name: 'kugoumusicapi', why: '酷狗的 API 包，从 GitHub 下载 tarball，部分云端环境会被挡（403）', affects: '涉及酷狗的单测和真跑' },
+    { name: 'kugoumusicapi', why: '酷狗的 API 包，從 GitHub 下載 tarball，部分雲端環境會被擋（403）', affects: '涉及酷狗的單測和真跑' },
 ];
 
 /**
@@ -69,8 +69,8 @@ export function setupWorktree(worktree, { lint = false } = {}) {
     if (first.status !== 0) {
         const lock = JSON.parse(fs.readFileSync(path.join(worktree, 'package-lock.json'), 'utf8'));
         const blocked = blockedPackagesIn(outputOf(first), lock);
-        if (blocked.length === 0) throw new Error(`npm ci 失败，而且不是登记过的被挡的包：\n${outputOf(first).split('\n').slice(-30).join('\n')}`);
-        console.log(`装不上 ${blocked.map(entry => entry.name).join('、')}（${blocked.map(entry => entry.why).join('；')}），去掉它们再装一次。`);
+        if (blocked.length === 0) throw new Error(`npm ci 失敗，而且不是登記過的被擋的包：\n${outputOf(first).split('\n').slice(-30).join('\n')}`);
+        console.log(`裝不上 ${blocked.map(entry => entry.name).join('、')}（${blocked.map(entry => entry.why).join('；')}），去掉它們再裝一次。`);
         const pkg = JSON.parse(fs.readFileSync(path.join(worktree, 'package.json'), 'utf8'));
         const stripped = withoutPackages(pkg, lock, blocked.map(entry => entry.name));
         // 放在 worktree 旁邊（同一個盤，挪 node_modules 只是改名；也不會讓 worktree 多出未跟蹤的檔案）
@@ -81,7 +81,7 @@ export function setupWorktree(worktree, { lint = false } = {}) {
             // 專案的 npm 設定（registry、allow-remote 之類）要跟過去，兩次安裝的行為才一致
             if (fs.existsSync(path.join(worktree, '.npmrc'))) fs.copyFileSync(path.join(worktree, '.npmrc'), path.join(temp, '.npmrc'));
             const second = npm(temp, ['ci', '--ignore-scripts', '--no-audit', '--no-fund']);
-            if (second.status !== 0) throw new Error(`去掉 ${blocked.map(entry => entry.name).join('、')} 以后 npm ci 还是失败：\n${outputOf(second).split('\n').slice(-30).join('\n')}`);
+            if (second.status !== 0) throw new Error(`去掉 ${blocked.map(entry => entry.name).join('、')} 以后 npm ci 還是失敗：\n${outputOf(second).split('\n').slice(-30).join('\n')}`);
             // 舊的 node_modules 先挪進臨時目錄留著，新的挪進去成功了再刪（worktree 和臨時目錄不在一個檔案系統上時 rename 會失敗）；
             // 備份在臨時目錄裡，finally 一起清掉，worktree 裡不會留下未跟蹤的目錄
             const target = path.join(worktree, 'node_modules');
@@ -91,7 +91,7 @@ export function setupWorktree(worktree, { lint = false } = {}) {
                 fs.renameSync(path.join(temp, 'node_modules'), target);
             } catch (error) {
                 if (fs.existsSync(backup)) fs.renameSync(backup, target);
-                throw new Error(`没能把装好的 node_modules 挪进 worktree：${error.message}`, { cause: error });
+                throw new Error(`沒能把裝好的 node_modules 挪進 worktree：${error.message}`, { cause: error });
             }
             fs.rmSync(backup, { recursive: true, force: true });
         } finally {
@@ -101,9 +101,9 @@ export function setupWorktree(worktree, { lint = false } = {}) {
     if (lint) {
         console.log('npm run lint:install …');
         const result = npm(worktree, ['run', 'lint:install']);
-        if (result.status !== 0) throw new Error(`lint:install 失败：\n${outputOf(result).split('\n').slice(-30).join('\n')}`);
+        if (result.status !== 0) throw new Error(`lint:install 失敗：\n${outputOf(result).split('\n').slice(-30).join('\n')}`);
     }
-    console.log('worktree 准备好了。');
+    console.log('worktree 準備好了。');
 }
 
 /** 少裝了哪些登記過的包（verify 寫進結果，evaluator 據此判斷某些失敗是不是環境造成的）。 */
@@ -114,5 +114,5 @@ export function missingPackageNotes(worktree) {
     const declared = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.optionalDependencies };
     return BLOCKABLE_PACKAGES
         .filter(entry => declared[entry.name] && !fs.existsSync(path.join(worktree, 'node_modules', entry.name)))
-        .map(entry => `没装 ${entry.name}（${entry.why}）：${entry.affects}可能因此失败，这类失败不算这次改动的`);
+        .map(entry => `沒裝 ${entry.name}（${entry.why}）：${entry.affects}可能因此失敗，這類失敗不算這次改動的`);
 }

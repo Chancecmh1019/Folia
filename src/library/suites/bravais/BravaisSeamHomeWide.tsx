@@ -104,7 +104,7 @@ const Jumps: React.FC<{
 }> = ({ shortcuts, entries, label, openShortcut }) => {
     const { t } = useTranslation();
     if (shortcuts.length === 0 && entries.length === 0) return null;
-    const name = (shortcut: BravaisHomeShortcut) => ((shortcut.special === 'fm-station' || shortcut.itemKey.startsWith('card:cloud:ytm-uploads:')) && shortcut.label
+    const name = (shortcut: BravaisHomeShortcut) => ((shortcut.special === 'fm-station' || shortcut.special === 'cloud' || shortcut.special === 'liked') && shortcut.label
         ? shortcut.label
         : t(`libraryBravaisHome.special.${shortcut.special}`));
     return (

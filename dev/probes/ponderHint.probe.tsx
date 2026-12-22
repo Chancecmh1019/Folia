@@ -142,8 +142,8 @@ const ProbeBody: React.FC = () => {
 
 const probe: ProbeDefinition = {
     id: 'ponderHint',
-    title: '思索·悬停提示与长按 G',
-    description: '600ms 悬停出胶囊、400ms 长按进教程、输入框里禁用、三档可见性，以及光标跟随不触发重渲染',
+    title: '思索·懸停提示與長按 G',
+    description: '600ms 懸停出膠囊、400ms 長按進教程、輸入框裡停用、三檔可見性，以及游標跟隨不觸發重渲染',
     Component: ProbeBody,
 };
 

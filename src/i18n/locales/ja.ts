@@ -3597,7 +3597,8 @@ export default {
     "resultsFor": "検索結果：",
     "noResults": "該当する項目が見つかりませんでした。",
     "playlists": "プレイリスト",
-    "cloud": "アップロード",
+    "cloud": "クラウド",
+    "ytmUploads": "アップロード",
     "ytmLikedMusic": "高く評価した音楽",
     "albums": "アルバム",
     "allAlbums": "すべて",
@@ -6398,7 +6399,7 @@ export default {
     },
     "special": {
       "liked": "お気に入りの曲",
-      "cloud": "アップロード",
+      "cloud": "クラウド",
       "personal-fm": "パーソナル FM",
       "fm-station": "ラジオ",
       "daily": "今日のおすすめ",
@@ -6512,7 +6513,7 @@ export default {
       "album": "アルバム",
       "artist": "アーティスト",
       "folder": "フォルダー",
-      "cloud": "アップロード",
+      "cloud": "クラウド",
       "radio": "ラジオ",
       "daily_recommendations": "今日のおすすめ",
       "personal_fm": "パーソナル FM"

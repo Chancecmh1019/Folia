@@ -692,7 +692,10 @@ function createYtmApiBridge({
       const session = webRepo.get();
       const page = webPages.readGrid(await browseWeb(web, params.continuation ? { continuation: params.continuation } : { browseId: tabId }));
       const items = page.rows.map(row => webPages.collectionFromRow(row, privateAlbums))
-        .filter(item => item?.type === type && (!privateAlbums || item.privateUpload === true));
+        .filter(item => item?.type === type && (!privateAlbums || item.privateUpload === true))
+        .map(item => session && type === 'playlist' && item.id.startsWith('RD') && entityId(item.id)
+          ? scopeMix(session, { ...item, mix: true })
+          : item);
       const unknown = type === 'playlist'
         ? items.filter(item => !item.isOwned && item.id.startsWith('PL') && entityId(item.id))
         : [];
@@ -1202,6 +1205,9 @@ function createYtmApiBridge({
     // Playlists are read as the signed-in account, which is the only way to see private ones.
     // The page is YouTube Music's own, with the rows a guest is given for a public playlist.
     async playlist(params) {
+      if (params.owner !== undefined && params.owner !== webRepo.get()?.user.id) {
+        throw ytmError('not-public', 'This library playlist belongs to another account');
+      }
       const id = entityId(params.id);
       if (!id) throw ytmError('invalid-response', 'Invalid playlist id');
       if (params.continuation !== undefined && !boundedText(params.continuation, 8192)) {

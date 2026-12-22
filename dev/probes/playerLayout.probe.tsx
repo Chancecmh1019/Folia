@@ -144,8 +144,8 @@ const PlayerLayoutProbe: React.FC = () => {
 };
 
 const definition: ProbeDefinition = {
-    id: 'playerLayout', title: '播放器覆盖层 · 公开几何与控件避让',
-    description: '示例模组声明 player.layout 后只通过 ctx.getLayout() 定位，检查隐藏返回按钮唤出、侧栏、卡片、Toast、底栏移动和页面切换。',
+    id: 'playerLayout', title: '播放器覆蓋層 · 公開幾何與控制元件避讓',
+    description: '示例模組宣告 player.layout 後只通過 ctx.getLayout() 定位，檢查隱藏返回按鈕喚出、側欄、卡片、Toast、底欄移動和頁面切換。',
     Component: PlayerLayoutProbe,
 };
 export default definition;

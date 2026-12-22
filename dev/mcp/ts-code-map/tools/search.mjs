@@ -53,13 +53,13 @@ function scanFiles(root, tokens, cap) {
 export default {
     name: 'search',
     description:
-        '不确定要找什么时的默认入口：先按符号找，没有再按文件名，最后退回全文搜索。'
-        + '支持自然语言多词查询（如 "lyric font size settings"），会按命中词数排序。'
-        + '已经知道确切符号名就直接用 find_symbol。',
+        '不確定要找什麼時的預設入口：先按符號找，沒有再按檔名，最后退回全文搜索。'
+        + '支援自然語言多詞查詢（如 "lyric font size settings"），會按命中詞數排序。'
+        + '已經知道確切符號名就直接用 find_symbol。',
     inputSchema: {
         type: 'object',
         properties: {
-            query: { type: 'string', description: '符号名、文件名片段，或几个描述性关键词' },
+            query: { type: 'string', description: '符號名、文件名片段，或幾個描述性關鍵詞' },
         },
         required: ['query'],
     },
@@ -77,8 +77,8 @@ export default {
             const raw = literal.ok
                 ? literal.out.split('\n').filter(Boolean).map(l => l.replace(/^\.\//, ''))
                 : scanFiles(root, [query.toLowerCase()], TEXT_LIMIT * 5);
-            if (raw.length === 0) return `字面量 "${query}" 没有出现在源码里。`;
-            return `字面量精确匹配 (${raw.length} 处，未分词):\n`
+            if (raw.length === 0) return `字面量 "${query}" 沒有出現在原始碼裡。`;
+            return `字面量精确匹配 (${raw.length} 處，未分詞):\n`
                 + withTruncation(raw.slice(0, TEXT_LIMIT).map(l => l.slice(0, 180)), raw.length, TEXT_LIMIT);
         }
 
@@ -103,7 +103,7 @@ export default {
         const direct = (await client.request('workspace/symbol', { query })) ?? [];
         if (direct.length > 0) {
             const ranked = rankSymbols(direct, query, relOf);
-            return `符号命中 (${direct.length}):\n${withTruncation(ranked.slice(0, SYMBOL_LIMIT).map(renderSymbol), ranked.length, SYMBOL_LIMIT, 'find_symbol 的 limit')}`;
+            return `符號命中 (${direct.length}):\n${withTruncation(ranked.slice(0, SYMBOL_LIMIT).map(renderSymbol), ranked.length, SYMBOL_LIMIT, 'find_symbol 的 limit')}`;
         }
 
         if (tokens.length > 1) {
@@ -149,10 +149,10 @@ export default {
 
             if (unique.length > 0) {
                 const rows = unique.slice(0, SYMBOL_LIMIT).map(({ symbol, hit, dupes }) =>
-                    `${renderSymbol(symbol)}   [命中 ${hit}/${tokens.length} 词${dupes ? `，另有 ${dupes} 处同名` : ''}]`);
-                return `没有整串匹配的符号。按关键词 [${tokens.join(', ')}] 找到 ${unique.length} 个相关符号（按名字命中度排序）:\n`
+                    `${renderSymbol(symbol)}   [命中 ${hit}/${tokens.length} 詞${dupes ? `，另有 ${dupes} 處同名` : ''}]`);
+                return `沒有整串匹配的符號。按關鍵詞 [${tokens.join(', ')}] 找到 ${unique.length} 個相關符號（按名字命中度排序）:\n`
                     + withTruncation(rows, unique.length, SYMBOL_LIMIT)
-                    + '\n\n提示: 这一层是模糊匹配。锁定文件后用 file_outline 看全貌，比继续猜符号名快。';
+                    + '\n\n提示: 這一層是模糊匹配。鎖定檔案後用 file_outline 看全貌，比繼續猜符號名快。';
             }
         }
 
@@ -165,10 +165,10 @@ export default {
                 .map(f => ({ f, hit: tokens.filter(t => f.toLowerCase().includes(t)).length }))
                 .filter(e => e.hit >= 2)
                 .sort((a, b) => b.hit - a.hit)
-                .map(e => `${e.f}   [命中 ${e.hit}/${tokens.length} 词]`);
+                .map(e => `${e.f}   [命中 ${e.hit}/${tokens.length} 詞]`);
         }
         if (named.length > 0) {
-            return `没有符号匹配。文件名命中 (${named.length}):\n${withTruncation(named.slice(0, FILE_LIMIT), named.length, FILE_LIMIT)}`;
+            return `沒有符號匹配。文件名命中 (${named.length}):\n${withTruncation(named.slice(0, FILE_LIMIT), named.length, FILE_LIMIT)}`;
         }
 
         // --- 第三層：全文。多詞時取最長的詞交給 rg，其餘在 JS 裡過濾。 ---
@@ -189,9 +189,9 @@ export default {
             hits = scanFiles(root, tokens.length ? tokens : [lowered], TEXT_LIMIT * 5);
         }
 
-        if (hits.length === 0) return `"${query}" 在符号、文件名、全文里都没有命中。`;
+        if (hits.length === 0) return `"${query}" 在符號、文件名、全文裡都沒有命中。`;
         const rows = hits.slice(0, TEXT_LIMIT).map(l => l.slice(0, 180));
-        return `没有符号或文件名匹配。全文命中 (${hits.length}${rg.ok ? '' : '，rg 不可用，已用 JS 扫描'}):\n`
+        return `沒有符號或檔名匹配。全文命中 (${hits.length}${rg.ok ? '' : '，rg 不可用，已用 JS 掃描'}):\n`
             + withTruncation(rows, hits.length, TEXT_LIMIT);
     },
 };

@@ -58,7 +58,7 @@ export function checkI18nKeys(root, { files = listFiles(root), read = file => re
     if (localeText === null) return [];
     const locale = parseLocale(localeText);
     if (!locale) {
-        return [{ code: 'D448', file: LOCALE_FILE, message: '读不出这份语言表（要是 `export default { … }`，里面一个对象字面量）：t() 的键这次没法核对', key: 'D448:locale-unreadable' }];
+        return [{ code: 'D448', file: LOCALE_FILE, message: '讀不出這份語言表（要是 `export default { … }`，裡面一個物件字面量）：t() 的鍵這次沒法核對', key: 'D448:locale-unreadable' }];
     }
     /** @type {{ code: string, file: string, line?: number, message: string, key: string }[]} */
     const findings = [];
@@ -67,7 +67,7 @@ export function checkI18nKeys(root, { files = listFiles(root), read = file => re
         const text = read(file);
         if (text === null) continue;
         for (const { key, line } of missingKeysIn(text, locale)) {
-            findings.push({ code: 'D448', file, line, message: `t('${key}') 的键不在 zh-CN 里：每个语言文件一起加上，或者改成已有的键`, key: `D448:${file}:${key}` });
+            findings.push({ code: 'D448', file, line, message: `t('${key}') 的鍵不在 zh-CN 里：每個語言檔案一起加上，或者改成已有的鍵`, key: `D448:${file}:${key}` });
         }
     }
     return findings;

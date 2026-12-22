@@ -102,10 +102,10 @@ const NowPlayingToastTransitionBorderProbe: React.FC = () => {
                     照抄設定頁開關（同步廣播）
                 </button>
                 <button type="button" className={buttonClass} onClick={() => setTransitionBorder(v => !v)}>
-                    描邊：{transitionBorder ? '开' : '关'}
+                    描邊：{transitionBorder ? '開' : '關'}
                 </button>
                 <button type="button" data-probe-action="next-up" className={buttonClass} onClick={() => setIsNextUp(v => !v)}>
-                    接下來播放：{isNextUp ? '开' : '关'}
+                    接下來播放：{isNextUp ? '開' : '關'}
                 </button>
                 {/* 交接：預告的那首開始播了。卡片上的內容前後不變，只有標籤要換。 */}
                 <button
@@ -172,8 +172,8 @@ const NowPlayingToastTransitionBorderProbe: React.FC = () => {
 
 const definition: ProbeDefinition = {
     id: 'nowPlayingToastTransitionBorder',
-    title: 'Now playing 卡片的混音进度描边',
-    description: 'automix 过渡动画和歌曲信息卡片同时开着时，全屏圆环让位给卡片边框上的进度描边。',
+    title: 'Now playing 卡片的混音進度描邊',
+    description: 'automix 過渡動畫和歌曲資訊卡片同時開著時，全屏圓環讓位給卡片邊框上的進度描邊。',
     Component: NowPlayingToastTransitionBorderProbe,
 };
 

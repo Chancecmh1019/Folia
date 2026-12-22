@@ -51,7 +51,7 @@ export interface WebSourceManifest {
     [field: string]: unknown;
 }
 
-/** `virtual:folia-source/<id>`: the mod's manifest and its locales (zh-TW made from zh-CN). */
+/** `virtual:folia-source/<id>`: the mod's manifest and its four supported locales. */
 export interface WebSourcePackage {
     manifest: WebSourceManifest;
     locales: Record<string, Record<string, unknown>>;

@@ -66,7 +66,7 @@ describe('folia scope sources', () => {
         };
         const items = lintItems(suppressions, { rules: ['@stylistic/indent', '@stylistic/quotes', '@stylistic/eol-last'], prefixes: ['src/demo/'] });
         expect(items).toEqual([
-            expect.objectContaining({ key: lintKey('@stylistic/indent', 'src/demo/'), code: 'D430', files: ['src/demo/a.ts', 'src/demo/b.ts'], riskPaths: ['src/demo/a.ts', 'src/demo/b.ts'], count: 5, note: '2 个文件，5 处' }),
+            expect.objectContaining({ key: lintKey('@stylistic/indent', 'src/demo/'), code: 'D430', files: ['src/demo/a.ts', 'src/demo/b.ts'], riskPaths: ['src/demo/a.ts', 'src/demo/b.ts'], count: 5, note: '2 個檔案，5 處' }),
             expect.objectContaining({ key: 'lint:@stylistic/quotes@src/demo/', code: 'D431', count: 1 }),
         ]);
         expect(baseRisk(items[0])).toBe('R0');
@@ -90,7 +90,7 @@ describe('folia scope sources', () => {
             { value: '@stylistic/indent', label: 'D430', count: 5 },
         ]);
         // 目錄到第三層，按抑制數排，截到 maxPaths；根目錄下的檔案不算目錄
-        expect(hints.paths).toEqual([{ value: 'src/', label: '各规则合计', count: 6 }, { value: 'src/demo/', label: '各规则合计', count: 6 }, { value: 'src/demo/deep/', label: '各规则合计', count: 2 }]);
+        expect(hints.paths).toEqual([{ value: 'src/', label: '各規則合計', count: 6 }, { value: 'src/demo/', label: '各規則合計', count: 6 }, { value: 'src/demo/deep/', label: '各規則合計', count: 2 }]);
         expect(typeof adapter.sources.lint.hints).toBe('function');
     });
 });
@@ -103,7 +103,7 @@ describe('folia ledger and baseline check', () => {
         // 只刪了基線，程式碼沒修：Dedicatus 還能查出來（D190 是 warning，光看有沒有 error 會漏）
         const cheated = baselineShrink({ ...base, items: [item], headEntries: ['D301:x.ts'], findingKeys: new Set([item]) });
         expect(cheated.ok).toBe(false);
-        expect(cheated.items[item].detail).toContain('只删了基线');
+        expect(cheated.items[item].detail).toContain('只刪了基線');
         // 基線一條沒少
         expect(baselineShrink({ ...base, items: [item], headEntries: [item, 'D301:x.ts'], findingKeys: new Set([item]) })).toMatchObject({ ok: false, shrank: false });
     });
@@ -117,7 +117,7 @@ describe('folia ledger and baseline check', () => {
             renameMap: new Map<string, string>(),
             newFiles: new Set<string>(),
         };
-        expect(growthProblems(ledgers)).toEqual(['基线多了 D102:new.ts->z.ts', 'src/utils/b.ts 的 @stylistic/indent 抑制 0 → 1']);
+        expect(growthProblems(ledgers)).toEqual(['基線多了 D102:new.ts->z.ts', 'src/utils/b.ts 的 @stylistic/indent 抑制 0 → 1']);
         // 挪檔案時條目跟著改名走，不算增長
         expect(growthProblems({
             ...ledgers,
@@ -132,7 +132,7 @@ describe('folia ledger and baseline check', () => {
         const base = { 'dev/dedicatus/baseline.json': '{"entries":["D102:a->b"]}', 'eslint-suppressions.json': '{}' };
         const growth = adapter.ledger!.growth;
         expect(growth({ readBase: read(base), readHead: read({ 'eslint-suppressions.json': '{}' }), renameMap: new Map(), newFiles: new Set() }))
-            .toEqual(['删掉了 dev/dedicatus/baseline.json（账本只能变小，不能删）']);
+            .toEqual(['刪掉了 dev/dedicatus/baseline.json（賬本只能變小，不能刪）']);
         expect(growth({ readBase: read(base), readHead: read({ ...base, 'dev/dedicatus/baseline.json': '{"entries":[]}' }), renameMap: new Map(), newFiles: new Set() })).toEqual([]);
     });
 
@@ -145,9 +145,9 @@ describe('folia ledger and baseline check', () => {
     });
 
     it('checks the shape of unit and dedicatus criteria', () => {
-        expect(adapter.checks.unit.validate?.({ kind: 'unit', target: ['test/unit/a.test.ts; curl evil'] })).toContain('unit 要写 target');
+        expect(adapter.checks.unit.validate?.({ kind: 'unit', target: ['test/unit/a.test.ts; curl evil'] })).toContain('unit 要寫 target');
         expect(adapter.checks.unit.validate?.({ kind: 'unit', target: ['test/unit/a.test.ts'] })).toBeNull();
-        expect(adapter.checks.dedicatus.validate?.({ kind: 'dedicatus', target: 'everything' })).toContain('不用写 target');
+        expect(adapter.checks.dedicatus.validate?.({ kind: 'dedicatus', target: 'everything' })).toContain('不用寫 target');
         // 舊契約裡的 graph、all 照樣認
         expect(adapter.checks.dedicatus.validate?.({ kind: 'dedicatus' })).toBeNull();
         expect(adapter.checks.dedicatus.validate?.({ kind: 'dedicatus', target: 'graph' })).toBeNull();
@@ -193,8 +193,8 @@ describe('folia role prompts', () => {
     const contract = {
         task: 'op3-no1', title: 'lyric-match-sources', items: [ITEM], risk: 'R3', action: 'refactor', goal: 'g', nonGoals: [], scope: { paths: ['src/utils/lyrics/'] },
         criteria: [
-            { id: 'c1', description: '基线', verify: { kind: 'baseline' }, passes: false },
-            { id: 'c2', description: '模块图和 lint', verify: { kind: 'dedicatus', target: 'all' }, passes: false },
+            { id: 'c1', description: '基線', verify: { kind: 'baseline' }, passes: false },
+            { id: 'c2', description: '模組圖和 lint', verify: { kind: 'dedicatus', target: 'all' }, passes: false },
         ],
     };
     const state = {
@@ -210,21 +210,21 @@ describe('folia role prompts', () => {
         expect(planner).toContain('`skills/file-modularization/SKILL.md`');
         expect(planner).toContain('{"kind":"baseline"}');
         expect(planner).toContain('"title": "lyric-match-sources"');
-        expect(planner).toContain('挪进 `src/stores/` 以后报 D508');
+        expect(planner).toContain('挪進 `src/stores/` 以後報 D508');
         expect(checked.worktree.flags).toEqual([]);
         const generator = renderTemplate(readTemplate('generator'), generatorVars(state, config, checked, contract, null));
         // 準備步驟總是裝 ESLint 隔離環境（verify 每次都跑 ESLint）；裝不上的包不要自己繞
-        expect(generator).toContain('`npm run coven:setup`（装依赖和 ESLint 隔离环境）');
+        expect(generator).toContain('`npm run coven:setup`（裝依賴和 ESLint 隔離環境）');
         expect(generator).not.toContain('--lint');
         expect(generator).toContain('`npm run dedicatus -- --all`');
-        expect(generator).toContain('不要自己想办法绕');
+        expect(generator).toContain('不要自己想辦法繞');
         expect(generator).toContain('npm run dedicatus -- --migrate-renames');
-        expect(generator).toContain('先 cd 进你的 worktree 根目录');
-        expect(generator).toContain('提交信息写中文');
+        expect(generator).toContain('先 cd 進您的 worktree 根目錄');
+        expect(generator).toContain('提交資訊寫中文');
         const verify = { mergeBase: 'abc', head: 'def1234', checks: [] };
         const evaluator = renderTemplate(readTemplate('evaluator'), evaluatorVars(state, config, checked, contract, verify, 'D:/wt'));
         expect(evaluator).toContain('`?skipStartup&mockSong`');
-        expect(evaluator).toContain('`skills/development-workflow` 的严重度标准');
+        expect(evaluator).toContain('`skills/development-workflow` 的嚴重度標準');
     });
 });
 
@@ -262,7 +262,7 @@ describe('folia worktree setup', () => {
             fs.writeFileSync(path.join(worktree, 'package.json'), JSON.stringify({ dependencies: { kugoumusicapi: 'x' } }));
             expect(missingPackageNotes(worktree)).toEqual([]);
             fs.mkdirSync(path.join(worktree, 'node_modules'));
-            expect(missingPackageNotes(worktree)).toEqual([expect.stringContaining('没装 kugoumusicapi')]);
+            expect(missingPackageNotes(worktree)).toEqual([expect.stringContaining('沒裝 kugoumusicapi')]);
             fs.mkdirSync(path.join(worktree, 'node_modules', 'kugoumusicapi'));
             expect(missingPackageNotes(worktree)).toEqual([]);
         } finally {

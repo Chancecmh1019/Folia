@@ -13,7 +13,7 @@
 ## 目錄
 
 - **客戶端入口**：[許可權一覽](#許可權一覽) · [FoliumContextKind](#foliumcontextkind) · [FoliumHostInfo](#foliumhostinfo) · [FoliumStorage](#foliumstorage) · [FoliumSecretAccess](#foliumsecretaccess) · [FoliumRpc](#foliumrpc) · [FoliumLogger](#foliumlogger) · [FoliumClientApi](#foliumclientapi) · [FoliumClientModule](#foliumclientmodule)
-- **登入檔與條目**：[登入檔一覽](#登入檔一覽) · [FoliumVisualizerDef](#foliumvisualizerdef) · [FoliumTuningDef](#foliumtuningdef) · [FoliumCommandContext](#foliumcommandcontext) · [FoliumCommandDef](#foliumcommanddef) · [FoliumBackgroundContext](#foliumbackgroundcontext) · [FoliumBackgroundDef](#foliumbackgrounddef) · [FoliumStageSlot](#foliumstageslot) · [FoliumStageLayerDef](#foliumstagelayerdef) · [FoliumSettingsSectionDef](#foliumsettingssectiondef) · [FoliumPlayerPanelTabDef](#foliumplayerpaneltabdef) · [FoliumHomeTabDef](#foliumhometabdef) · [FoliumProgressContext](#foliumprogresscontext) · [FoliumProgressButtonSlot](#foliumprogressbuttonslot) · [FoliumProgressButtonDef](#foliumprogressbuttondef) · [FoliumProgressLayerDef](#foliumprogresslayerdef) · [FoliumStyleDef](#foliumstyledef) · [FoliumRegistryHandle](#foliumregistryhandle) · [FoliumSettingsSectionHandle](#foliumsettingssectionhandle) · [FoliumRegistry](#foliumregistry) · [FoliumRegistries](#foliumregistries)
+- **註冊表與項目**：[註冊表一覽](#註冊表一覽) · [FoliumVisualizerDef](#foliumvisualizerdef) · [FoliumTuningDef](#foliumtuningdef) · [FoliumCommandContext](#foliumcommandcontext) · [FoliumCommandDef](#foliumcommanddef) · [FoliumBackgroundContext](#foliumbackgroundcontext) · [FoliumBackgroundDef](#foliumbackgrounddef) · [FoliumStageSlot](#foliumstageslot) · [FoliumStageLayerDef](#foliumstagelayerdef) · [FoliumSettingsSectionDef](#foliumsettingssectiondef) · [FoliumPlayerPanelTabDef](#foliumplayerpaneltabdef) · [FoliumHomeTabDef](#foliumhometabdef) · [FoliumProgressContext](#foliumprogresscontext) · [FoliumProgressButtonSlot](#foliumprogressbuttonslot) · [FoliumProgressButtonDef](#foliumprogressbuttondef) · [FoliumProgressLayerDef](#foliumprogresslayerdef) · [FoliumStyleDef](#foliumstyledef) · [FoliumRegistryHandle](#foliumregistryhandle) · [FoliumSettingsSectionHandle](#foliumsettingssectionhandle) · [FoliumRegistry](#foliumregistry) · [FoliumRegistries](#foliumregistries)
 - **宿主容器與上下文**：[FoliumMount](#foliummount) · [FoliumSize](#foliumsize) · [FoliumMountHelpers](#foliummounthelpers) · [FoliumPanelContext](#foliumpanelcontext) · [FoliumSettingsPanelContext](#foliumsettingspanelcontext) · [FoliumClock](#foliumclock) · [FoliumSurface](#foliumsurface) · [FoliumAudioBands](#foliumaudiobands) · [FoliumAudio](#foliumaudio) · [FoliumDisplay](#foliumdisplay) · [FoliumStageContext](#foliumstagecontext)
 - **事件**：[事件一覽](#事件一覽) · [FoliumEventPriority](#foliumeventpriority) · [FoliumPlaybackFailureReason](#foliumplaybackfailurereason) · [FoliumNotificationEvents](#foliumnotificationevents) · [FoliumLyricsTransformEvent](#foliumlyricstransformevent) · [FoliumBeforePlayEvent](#foliumbeforeplayevent) · [FoliumOmniLyricsEvent](#foliumomnilyricsevent) · [FoliumOmniAudioEvent](#foliumomniaudioevent) · [FoliumHookEvents](#foliumhookevents) · [FoliumEventMap](#foliumeventmap) · [FoliumEvents](#foliumevents)
 - **服務**：[FoliumPlaybackService](#foliumplaybackservice) · [FoliumFileHandle](#foliumfilehandle) · [FoliumIconOptions](#foliumiconoptions) · [FoliumUiService](#foliumuiservice) · [FoliumFetchInit](#foliumfetchinit) · [FoliumFetchResponse](#foliumfetchresponse) · [FoliumLyricsService](#foliumlyricsservice) · [FoliumNetService](#foliumnetservice) · [FoliumAccountState](#foliumaccountstate) · [FoliumAccountService](#foliumaccountservice) · [FoliumSongKey](#foliumsongkey) · [FoliumOmniProviderInfo](#foliumomniproviderinfo) · [FoliumOmniPage](#foliumomnipage) · [FoliumSongResolution](#foliumsongresolution) · [FoliumSongDetails](#foliumsongdetails) · [FoliumOmniLyrics](#foliumomnilyrics) · [FoliumCollectionKey](#foliumcollectionkey) · [FoliumCollection](#foliumcollection) · [FoliumOmniErrorCode](#foliumomnierrorcode) · [FoliumOmniService](#foliumomniservice) · [FoliumEqualizerBand](#foliumequalizerband) · [FoliumEqualizerPresetId](#foliumequalizerpresetid) · [FoliumEqualizerCustomId](#foliumequalizercustomid) · [FoliumEqualizerUserMode](#foliumequalizerusermode) · [FoliumEqualizerMode](#foliumequalizermode) · [FoliumEqualizerState](#foliumequalizerstate) · [FoliumEqualizerChangeOrigin](#foliumequalizerchangeorigin) · [FoliumEqualizerRefusal](#foliumequalizerrefusal) · [FoliumEqualizerWriteResult](#foliumequalizerwriteresult) · [FoliumEqualizerService](#foliumequalizerservice) · [FoliumLyricRenderScale](#foliumlyricrenderscale) · [FoliumLyricAntialias](#foliumlyricantialias) · [FoliumLyricRenderQuality](#foliumlyricrenderquality) · [FoliumRenderQualityChangeOrigin](#foliumrenderqualitychangeorigin) · [FoliumRenderQualityRefusal](#foliumrenderqualityrefusal) · [FoliumRenderQualityWriteResult](#foliumrenderqualitywriteresult) · [FoliumVisualizerChangeOrigin](#foliumvisualizerchangeorigin) · [FoliumVisualizerWriteRefusal](#foliumvisualizerwriterefusal) · [FoliumTuningKeyInfo](#foliumtuningkeyinfo) · [FoliumTuningValue](#foliumtuningvalue) · [FoliumVisualizerTuning](#foliumvisualizertuning) · [FoliumBeatEffectSource](#foliumbeateffectsource) · [FoliumBeatEffectPartInfo](#foliumbeateffectpartinfo) · [FoliumBeatEffectInfo](#foliumbeateffectinfo) · [FoliumVisualizerModeInfo](#foliumvisualizermodeinfo) · [FoliumBeatEffectState](#foliumbeateffectstate) · [FoliumSmartBeatMode](#foliumsmartbeatmode) · [FoliumBeatEffectsState](#foliumbeateffectsstate) · [FoliumBeatEffectPatch](#foliumbeateffectpatch) · [FoliumModeWriteResult](#foliummodewriteresult) · [FoliumTuningWriteResult](#foliumtuningwriteresult) · [FoliumBeatEffectsWriteResult](#foliumbeateffectswriteresult) · [FoliumBackgroundInfo](#foliumbackgroundinfo) · [FoliumAnimationIntensity](#foliumanimationintensity) · [FoliumBackgroundWriteResult](#foliumbackgroundwriteresult) · [FoliumAnimationIntensityWriteResult](#foliumanimationintensitywriteresult) · [FoliumVisualizerService](#foliumvisualizerservice)
@@ -186,11 +186,11 @@ The shape of a client entry module.
 
 相關：[FoliumClientApi](#foliumclientapi) · [FoliumDisposer](#foliumdisposer)
 
-## 登入檔與條目
+## 註冊表與項目
 
 `folium.registries.<名稱>.register(def)` 返回 [FoliumRegistryHandle](#foliumregistryhandle)。條目 id 由宿主加上名稱空間成為 `<modid>:<id>`；模組停用時宿主自動撤下它註冊的一切。
 
-### 登入檔一覽
+### 註冊表一覽
 
 本表由宿主裡那張條目種類表（`src/mods/folium/kinds.ts`）生成。
 
@@ -572,7 +572,7 @@ interface FoliumPanelContext extends FoliumMountHelpers
 
 | 成員 | 型別 | 說明 |
 | --- | --- | --- |
-| `readonly locale` | `string` | The UI locale, e.g. `zh-CN`. |
+| `readonly locale` | `string` | The UI locale, e.g. `zh-TW`. |
 | `getTheme()` | `(): FoliumTheme` | The current theme. |
 | `onChange()` | `(listener: () => void): FoliumDisposer` | 繼承自 [FoliumMountHelpers](#foliummounthelpers)。Calls `listener` when a value this context reads through a getter changes; each context says which. Read the new values through the getters inside the listener. |
 | `onFrame()` | `(listener: (timestamp: number) => void): FoliumDisposer` | 繼承自 [FoliumMountHelpers](#foliummounthelpers)。Calls `listener` once for every frame the app draws, with the time the app's frame loop began that frame (milliseconds on the `performance.now()` clock; a little later than the number the browser passes to a `requestAnimationFrame` callback). It runs on the app's own frame loop, shared by every mod. A listener runs at most once a frame: one subscribed while a frame runs starts with the next frame. |
@@ -594,7 +594,7 @@ interface FoliumSettingsPanelContext extends FoliumPanelContext
 | 成員 | 型別 | 說明 |
 | --- | --- | --- |
 | `readonly settings` | `FoliumSettingAccess` | Read and write the values the schema describes. |
-| `readonly locale` | `string` | 繼承自 [FoliumPanelContext](#foliumpanelcontext)。The UI locale, e.g. `zh-CN`. |
+| `readonly locale` | `string` | 繼承自 [FoliumPanelContext](#foliumpanelcontext)。The UI locale, e.g. `zh-TW`. |
 | `getTheme()` | `(): FoliumTheme` | 繼承自 [FoliumPanelContext](#foliumpanelcontext)。The current theme. |
 | `onChange()` | `(listener: () => void): FoliumDisposer` | 繼承自 [FoliumMountHelpers](#foliummounthelpers)。Calls `listener` when a value this context reads through a getter changes; each context says which. Read the new values through the getters inside the listener. |
 | `onFrame()` | `(listener: (timestamp: number) => void): FoliumDisposer` | 繼承自 [FoliumMountHelpers](#foliummounthelpers)。Calls `listener` once for every frame the app draws, with the time the app's frame loop began that frame (milliseconds on the `performance.now()` clock; a little later than the number the browser passes to a `requestAnimationFrame` callback). It runs on the app's own frame loop, shared by every mod. A listener runs at most once a frame: one subscribed while a frame runs starts with the next frame. |
@@ -2383,7 +2383,7 @@ type FoliumText = string | FoliumLabel | FoliumTextKey
 ### FoliumTextKey
 
 Folium 2: a key of the mod's own locale files (manifest `locales`: one `<language>.json` each, e.g.
-`zh-CN.json`, `en.json`), as `folium.i18n.key` makes it. Frozen. `{{name}}` in the text takes `params`.
+`zh-TW.json`, `en.json`), as `folium.i18n.key` makes it. Frozen. `{{name}}` in the text takes `params`.
 
 | 成員 | 型別 | 說明 |
 | --- | --- | --- |
@@ -3836,7 +3836,7 @@ interface FoliumSourceMainApi extends FoliumMainApi
 | `readonly windows` | `FoliumSourceWindows` | Hidden windows, and whether the main window is there. |
 | `readonly shell` | `{ openExternal(url: string): Promise<void> }` | Opens an http(s) address in the system's browser. |
 | `readonly dialog` | `{ pickFile(options?: { filters?: Array<{ name: string; extensions: string[] }>; defaultPath?: string }): Promise<string \| null> }` | A file the user picks, or null. |
-| `readonly host` | `FoliumSourceHostInfo` | The host's versions, and its UI language now (`zh-CN`, `en`, …). |
+| `readonly host` | `FoliumSourceHostInfo` | The host's versions, and its UI language now (`zh-TW`, `en`, …). |
 | `onBeforeUnload()` | `(handler: () => void \| Promise<void>): FoliumDisposer` | Waited for (3 seconds at most) before the source is unloaded; its songs' playback has stopped by then. |
 | `onBeforeQuit()` | `(handler: () => void \| Promise<void>): FoliumDisposer` | Waited for (3 seconds at most) when the app quits. |
 | `onPlayersOrphaned()` | `(handler: () => void): FoliumDisposer` | The main window went and no window takes its playback over: pause what plays outside the app. |
@@ -4115,7 +4115,7 @@ type FoliumId = string
 
 ### FoliumLabel
 
-Localized text keyed by locale (`zh-CN`, `zh-TW`, `en`, `in`); the host falls back to `en`, then to any entry.
+Localized text keyed by locale (`zh-TW`, `en`, `ja`, `ko`); the host falls back to `en`, then to any entry.
 
 ```ts
 type FoliumLabel = Record<string, string | undefined>

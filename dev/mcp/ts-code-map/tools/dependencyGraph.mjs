@@ -21,7 +21,7 @@ function typeOnlyAtLevel1(graph, starts, rel, direction) {
 }
 
 function renderSide(label, hits, starts, graph, direction) {
-    if (hits.size === 0) return [`${label}: 无`];
+    if (hits.size === 0) return [`${label}: 無`];
 
     const byLevel = new Map();
     for (const [rel, level] of hits) {
@@ -31,14 +31,14 @@ function renderSide(label, hits, starts, graph, direction) {
 
     const out = [`${label} (${hits.size}):`];
     for (const [level, items] of [...byLevel].sort((a, b) => a[0] - b[0])) {
-        out.push(`  第 ${level} 层 (${items.length}):`);
+        out.push(`  第 ${level} 層 (${items.length}):`);
         const rows = items.slice(0, PER_LEVEL).map(rel => {
             const typeish = level === 1 && typeOnlyAtLevel1(graph, starts, rel, direction);
             const viaGlob = level === 1 && starts.some(start => graph.globEdges.has(
                 direction === 'reverse' ? edgeKey(rel, start) : edgeKey(start, rel)));
-            return `    ${rel}${typeish ? '  (仅类型)' : ''}${viaGlob ? '  (经 import.meta.glob 自动注册)' : ''}`;
+            return `    ${rel}${typeish ? '  (僅型別)' : ''}${viaGlob ? '  (經 import.meta.glob 自動註冊)' : ''}`;
         });
-        out.push(withTruncation(rows, items.length, PER_LEVEL, '本层上限 25（不是 depth）'));
+        out.push(withTruncation(rows, items.length, PER_LEVEL, '本層上限 25（不是 depth）'));
     }
     return out;
 }
@@ -46,15 +46,15 @@ function renderSide(label, hits, starts, graph, direction) {
 export default {
     name: 'dependency_graph',
     description:
-        '看一个文件或目录的模块依赖：正向（它 import 了谁）和反向（谁 import 了它）。'
-        + '判断模块边界、找某个 service 的全部使用方时用它。图每次实时重建，不会过期。'
-        + '纯 `import type` 的边标记为「仅类型」；`import.meta.glob` 自动注册的边也会展开并标出来。',
+        '看一個檔案或目錄的模組依賴：正向（它 import 了誰）和反向（誰 import 了它）。'
+        + '判斷模組邊界、找某個 service 的全部使用方時用它。圖每次即時重建，不會過期。'
+        + '純 `import type` 的邊標記為「僅型別」；`import.meta.glob` 自動註冊的邊也會展開並標出來。',
     inputSchema: {
         type: 'object',
         properties: {
-            target: { type: 'string', description: '文件路径或目录，如 src/services/onlineMusic/omni.ts 或 src/stores' },
-            direction: { type: 'string', description: 'forward（依赖谁）/ reverse（被谁依赖）/ both，默认 both' },
-            depth: { type: 'number', description: '追几层，默认 1' },
+            target: { type: 'string', description: '檔案路徑或目錄，如 src/services/onlineMusic/omni.ts 或 src/stores' },
+            direction: { type: 'string', description: 'forward（依賴誰）/ reverse（被誰依賴）/ both，預設 both' },
+            depth: { type: 'number', description: '追幾層，預設 1' },
         },
         required: ['target'],
     },
@@ -67,17 +67,17 @@ export default {
             : graph.files.filter(f => f.startsWith(`${normalised}/`));
 
         if (starts.length === 0) {
-            return `${target} 不是图里的源文件或目录。图只收录 git 跟踪的 ts/tsx/js/jsx/mjs/cjs。`;
+            return `${target} 不是圖裡的原始檔或目錄。圖只收錄 git 跟蹤的 ts/tsx/js/jsx/mjs/cjs。`;
         }
 
-        const scope = starts.length === 1 ? starts[0] : `${normalised}/  (${starts.length} 个文件)`;
+        const scope = starts.length === 1 ? starts[0] : `${normalised}/  (${starts.length} 個檔案)`;
         const out = [`${scope}  depth=${depth}`];
 
         if (direction !== 'reverse') {
-            out.push('', ...renderSide('正向依赖（它 import 的）', closure(graph, starts, 'forward', depth), starts, graph, 'forward'));
+            out.push('', ...renderSide('正向依賴（它 import 的）', closure(graph, starts, 'forward', depth), starts, graph, 'forward'));
         }
         if (direction !== 'forward') {
-            out.push('', ...renderSide('反向依赖（import 它的）', closure(graph, starts, 'reverse', depth), starts, graph, 'reverse'));
+            out.push('', ...renderSide('反向依賴（import 它的）', closure(graph, starts, 'reverse', depth), starts, graph, 'reverse'));
         }
         return out.join('\n');
     },

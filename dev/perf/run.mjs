@@ -848,10 +848,10 @@ const main = async () => {
     if (args.plan) {
         if (process.platform === 'darwin') {
             // The table is written for Windows' counters (report.mjs); the macOS results are the JSON.
-            log('on macOS there is no 画面底数 table to write: run the baseline and read the JSON under claude-notes/perf/data/');
+            log('on macOS there is no 畫面底數 table to write: run the baseline and read the JSON under claude-notes/perf/data/');
             return;
         }
-        const table = path.join(notesDir(), '画面底数.md');
+        const table = path.join(notesDir(), '畫面底數.md');
         if (fs.existsSync(path.join(notesDir(), 'data', 'baseline'))) {
             log(`a baseline exists already; ${table} left as it is`);
         } else {
@@ -911,10 +911,10 @@ const main = async () => {
             if (process.platform === 'darwin') {
                 // report.mjs writes the Windows table (its GPU columns, the laptop/old passes); the
                 // macOS numbers stay in the JSON, where no column can read n/a as 0.
-                log(`results in ${placed} (no 画面底数 table on macOS: report.mjs is written for Windows' counters)`);
+                log(`results in ${placed} (no 畫面底數 table on macOS: report.mjs is written for Windows' counters)`);
             } else {
-                const table = path.join(notesDir(), label === 'baseline' ? '画面底数.md' : `画面底数-${label}.md`);
-                writeReport(placed, table, label === 'baseline' ? {} : { heading: `这一轮的名字是 ${label}，不是底数（底数是不带 --label、电脑空着时跑的那一轮）` });
+                const table = path.join(notesDir(), label === 'baseline' ? '畫面底數.md' : `畫面底數-${label}.md`);
+                writeReport(placed, table, label === 'baseline' ? {} : { heading: `這一輪的名字是 ${label}，不是底數（底數是不帶 --label、電腦空著時跑的那一輪）` });
                 log(`table written to ${table}`);
                 log(`results in ${placed}`);
             }

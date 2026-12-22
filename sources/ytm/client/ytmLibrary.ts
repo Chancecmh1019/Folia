@@ -16,11 +16,14 @@ const LIKED_PAGE_ROWS = 100;
 const libraryPager = createYtmPager<FoliumSourceCollection>();
 export const clearYtmLibraryCache = (): void => libraryPager.clear();
 
-const libraryPage = (operation: YtmOperation, type: string, limit: number, offset: number) => libraryPager.page(
-    operation, offset, limit,
+const libraryPage = (operation: YtmOperation, type: string, userId: string, limit: number, offset: number) => libraryPager.page(
+    JSON.stringify([operation, userId]), offset, limit,
     async continuation => {
         const page = await requestYtm<YtmWirePage<YtmWireCollection>>(operation, { continuation });
-        return { items: page.items.map(item => normalizeYtmCollection(item, type)), continuation: page.continuation };
+        return { items: page.items.map(item => {
+            const collection = normalizeYtmCollection(item, type);
+            return { ...collection, data: { ...collection.data, libraryOwner: userId } };
+        }), continuation: page.continuation };
     },
 );
 
@@ -64,11 +67,11 @@ export const createYtmLibrary = (store: FoliumSourcePageStore | null, uploadTitl
         await requestYtm('verify_upload_owner', { owner: user.id });
         return {
             id: `ytm-uploads:${user.id}`, type: 'cloud',
-            name: uploadTitle?.() || 'UPLOADS', data: { uploadOwner: user.id },
+            name: uploadTitle?.() || 'Uploads', data: { uploadOwner: user.id },
         };
     },
     async getUserPlaylists(userId, limit, offset) {
-        const page = await libraryPage('user_playlists', 'playlist', limit, offset);
+        const page = await libraryPage('user_playlists', 'playlist', userId, limit, offset);
         const owned = readOwned(store, userId);
         // What this read settled replaces what was kept: found to be the account's, or found not to be.
         const found = page.items.filter(item => item.isOwned === true && !owned.has(item.id));

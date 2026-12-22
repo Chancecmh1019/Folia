@@ -1,9 +1,9 @@
 <p align="center"><a href="README.md">繁體中文</a> &nbsp; / &nbsp; <a href="README.en.md">English</a> &nbsp; / &nbsp; <a href="README.ja.md">日本語</a> &nbsp; / &nbsp; <a href="README.ko.md">한국어</a></p>
 
-<p align="center"><img src="docs/media/folia-cover.svg" width="100%" alt="Folia — Open Source Music Player"></p>
-
-<h2 align="center">See the words as the music plays.</h2>
-<p align="center">Organize your library, play an album and follow synchronized lyrics on desktop or in a browser.</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/folia-night.svg">
+  <img src="docs/media/folia-cover.svg" width="100%" alt="Folia · Open source music player">
+</picture>
 
 <p align="center">
   <a href="https://folia-one.pages.dev/"><strong>Open web player</strong></a> &nbsp; · &nbsp;
@@ -14,24 +14,28 @@
 
 <p align="center">
   <a href="https://github.com/Chancecmh1019/Folia/actions/workflows/distribution-checks.yml"><img alt="Distribution checks" src="https://github.com/Chancecmh1019/Folia/actions/workflows/distribution-checks.yml/badge.svg?branch=main"></a>
-  <a href="https://github.com/Chancecmh1019/Folia/releases"><img alt="GitHub releases" src="https://img.shields.io/github/v/release/Chancecmh1019/Folia?include_prereleases&amp;label=release&amp;color=287560"></a>
-  <a href="LICENSE"><img alt="AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-287560"></a>
+  <a href="https://github.com/Chancecmh1019/Folia/releases"><img alt="GitHub releases" src="https://img.shields.io/github/v/release/Chancecmh1019/Folia?include_prereleases&amp;label=release&amp;color=5460bf"></a>
+  <a href="LICENSE"><img alt="AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-5460bf"></a>
 </p>
 
-## From your library to full-screen lyrics
+## See the words as the music plays.
 
-![Folia lyric visualizations](docs/media/visualizer.png)
+Organize your library, play an album and follow synchronized lyrics on desktop or in a browser.
 
 <table>
 <tr>
-<td width="45%" valign="middle"><img src="test/ui/app.screenshot.spec.ts-snapshots/navidrome-home-linux.png" alt="Folia · Navidrome" width="100%"></td>
-<td width="55%" valign="middle">
+<td width="50%" valign="top">
+<img width="100%" src="test/ui/app.screenshot.spec.ts-snapshots/navidrome-home-linux.png" alt="Folia · Navidrome">
 
-**Bring your collection together**
+### Bring your collection together
 
 Import local files or connect to Navidrome. Browse album artwork and queue the tracks you want to hear next.
 
-**Follow each line**
+</td>
+<td width="50%" valign="top">
+<img width="100%" src="docs/media/visualizer.png" alt="Folia lyric visualizations">
+
+### Follow each line
 
 Choose a typeface and background. Follow each line or each word when the lyric file includes word timing.
 
@@ -41,7 +45,7 @@ Choose a typeface and background. Follow each line or each word when the lyric f
 
 ## Choose your edition
 
-Published preview &nbsp; [v0.0.1-dev.4](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.4) &nbsp; · &nbsp; Source &nbsp; **v0.0.1-dev.4**
+Published preview &nbsp; [v0.0.1-dev.4](https://github.com/Chancecmh1019/Folia/releases/tag/v0.0.1-dev.4) &nbsp; · &nbsp; Source &nbsp; **v0.0.1-dev.5**
 
 | Platform | Architecture | Get started |
 | :--- | :--- | :--- |
@@ -79,8 +83,8 @@ npm run build
 
 ---
 
-<p align="center"><img src="public/icon.svg" width="42" alt="Folia"></p>
+<p align="center"><img src="public/icon.svg" width="36" alt="Folia"></p>
 <p align="center"><a href="https://github.com/chthollyphile/folia-major">Original project</a> &nbsp; · &nbsp; Independently maintained edition</p>
-<p align="center"><a href="CONTRIBUTORS.md">Credits</a> &nbsp; · &nbsp; <a href="NOTICE">NOTICE</a> &nbsp; · &nbsp; <a href="LICENSE">AGPL-3.0</a></p>
+<p align="center"><a href="NOTICE">Credits</a> &nbsp; · &nbsp; <a href="LICENSE">AGPL-3.0</a></p>
 
 [Release notes](updates/latest.en.md)

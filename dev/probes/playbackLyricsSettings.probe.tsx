@@ -56,8 +56,8 @@ const PlaybackLyricsSettingsProbe: React.FC = () => {
 
 const probe: ProbeDefinition = {
     id: 'playbackLyricsSettings',
-    title: '设置·歌词页',
-    description: '歌词过滤入口与全局时间偏移同组、相邻渲染是否一致',
+    title: '設定·歌詞頁',
+    description: '歌詞過濾入口與全域性時間偏移同組、相鄰渲染是否一致',
     Component: PlaybackLyricsSettingsProbe,
 };
 

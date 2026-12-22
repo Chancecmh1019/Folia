@@ -55,9 +55,9 @@ function validateArgs(tool, args) {
     const missing = required.filter(key => args[key] === undefined);
     if (missing.length > 0) {
         const unknown = Object.keys(args).filter(key => !known.includes(key));
-        const hint = unknown.length > 0 ? `。收到的是 ${unknown.map(k => `\`${k}\``).join('、')}，可能是名字写错了` : '';
+        const hint = unknown.length > 0 ? `。收到的是 ${unknown.map(k => `\`${k}\``).join('、')}，可能是名字寫錯了` : '';
         throw new Error(
-            `${tool.name} 缺少必填参数 ${missing.map(k => `\`${k}\``).join('、')}${hint}。`
+            `${tool.name} 缺少必填引數 ${missing.map(k => `\`${k}\``).join('、')}${hint}。`
             + `\n该工具接受: ${known.map(k => (required.includes(k) ? `${k}(必填)` : k)).join('、')}`,
         );
     }
@@ -71,7 +71,7 @@ async function callTool(params) {
     const args = params.arguments ?? {};
     validateArgs(tool, args);
     const text = await tool.run(ctx, args);
-    return { content: [{ type: 'text', text: text || '(空结果)' }] };
+    return { content: [{ type: 'text', text: text || '(空結果)' }] };
 }
 
 async function handle(message) {
@@ -100,10 +100,10 @@ async function handle(message) {
                 return reply(id, await callTool(params));
             } catch (error) {
                 // 工具級失敗作為結果回傳（isError），不是協議錯誤 —— agent 需要讀到原因才能改引數重試。
-                return reply(id, { content: [{ type: 'text', text: `错误: ${error.message}` }], isError: true });
+                return reply(id, { content: [{ type: 'text', text: `錯誤: ${error.message}` }], isError: true });
             }
         default:
-            if (isRequest) replyError(id, -32601, `未实现的方法: ${method}`);
+            if (isRequest) replyError(id, -32601, `未實現的方法: ${method}`);
     }
 }
 

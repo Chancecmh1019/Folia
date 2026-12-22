@@ -46,8 +46,8 @@ export const ProbeControlPanel: React.FC<{ harness: LibraryProbeHarness }> = ({ 
             <h2 className="mb-1 text-sm font-bold">Library behavior probe</h2>
             <p className="mb-3 text-zinc-500">
                 {harness.sandbox
-                    ? 'sandbox: 本地曲库与 Navidrome 配置写进本源存储'
-                    : '非沙盒：只用内存数据。加 &sandbox 可开全部 fixture（会写本源 IndexedDB）'}
+                    ? 'sandbox: 本地曲庫與 Navidrome 配置寫進本源儲存'
+                    : '非沙盒：只用記憶體資料。加 &sandbox 可開全部 fixture（會寫本源 IndexedDB）'}
                 {' · '}{harness.ready ? 'ready' : 'seeding…'}
             </p>
 

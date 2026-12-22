@@ -29,44 +29,44 @@ import type { ProbeDefinition } from './definition';
  */
 const LONG_INTRO = [
     '[00:00.00]某首歌 - 某歌手',
-    '[00:01.00]作词 : A',
+    '[00:01.00]作詞 : A',
     '[00:01.20]作曲 : B',
-    '[00:01.40]编曲 : C',
+    '[00:01.40]編曲 : C',
     '[00:01.60]制作人 : D',
-    '[00:40.00]第一句歌词',
-    '[00:44.00]第二句歌词',
+    '[00:40.00]第一句歌詞',
+    '[00:44.00]第二句歌詞',
 ].join('\n');
 
 // 真實檔案長這樣：詞表只認得開頭幾條，後面是任意樂器/職位，中間還夾著 "#" 分隔行。
 const SHORT_INTRO = [
-    '[00:00.00]作词 Lyricist：A',
+    '[00:00.00]作詞 Lyricist：A',
     '[00:00.10]#',
     '[00:00.20]作曲 Composer：B',
     '[00:00.30]#',
-    '[00:00.40]斯瓦希里语顾问 Swahili Language Consultant：C',
+    '[00:00.40]斯瓦希里語顧問 Swahili Language Consultant：C',
     '[00:00.50]#',
-    '[00:00.60]乐队 Orchestra：D',
+    '[00:00.60]樂隊 Orchestra：D',
     '[00:00.70]//',
-    '[00:03.00]第一句歌词',
-    '[00:07.00]第二句歌词',
+    '[00:03.00]第一句歌詞',
+    '[00:07.00]第二句歌詞',
 ].join('\n');
 
 // 塊前一條短標題行、塊後一條詞表認不出來的短行，用來看吸收把塊撐大之後的效果。
 // 行尾那句 "Ah~" 是反向對照：字數也很短，但唱足了三秒，按耗時應被放過。
 const NEIGHBOURS = [
     '[00:00.00]某首歌 - 某歌手',
-    '[00:01.00]作词 : A',
+    '[00:01.00]作詞 : A',
     '[00:01.20]作曲 : B',
     '[00:01.40]Genshin Folk Ensemble',
     '[00:04.00]Ah~~~~~~',
-    '[00:07.00]第一句歌词',
-    '[00:11.00]第二句歌词',
+    '[00:07.00]第一句歌詞',
+    '[00:11.00]第二句歌詞',
 ].join('\n');
 
 const SAMPLES = [
-    { id: 'long-intro', label: '长前奏', lrc: LONG_INTRO },
+    { id: 'long-intro', label: '長前奏', lrc: LONG_INTRO },
     { id: 'short-intro', label: '短前奏', lrc: SHORT_INTRO },
-    { id: 'neighbours', label: '块外相邻行', lrc: NEIGHBOURS },
+    { id: 'neighbours', label: '塊外相鄰行', lrc: NEIGHBOURS },
 ] as const;
 
 const LyricStaffSectionProbe: React.FC = () => {
@@ -151,8 +151,8 @@ const LyricStaffSectionProbe: React.FC = () => {
 
 const probe: ProbeDefinition = {
     id: 'lyricStaffSection',
-    title: '开头制作人员信息设置',
-    description: '策略三态、每行停留滑块和自定义正则是否实时驱动判定结果与预览标记',
+    title: '開頭製作人員資訊設定',
+    description: '策略三態、每行停留滑塊和自定義正則是否即時驅動判定結果與預覽標記',
     Component: LyricStaffSectionProbe,
 };
 

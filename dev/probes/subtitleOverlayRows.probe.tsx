@@ -88,8 +88,8 @@ const SubtitleOverlayRowsProbe: React.FC = () => {
 
 const definition: ProbeDefinition = {
     id: 'subtitleOverlayRows',
-    title: '底部字幕单行 / 双行 / 三行',
-    description: '各种行布局从上到下排、第一行之后小一档；缺数据的行省略不留空；「下一句」依次取接下来的两句。',
+    title: '底部字幕單行 / 雙行 / 三行',
+    description: '各種行佈局從上到下排、第一行之後小一檔；缺資料的行省略不留空；「下一句」依次取接下來的兩句。',
     Component: SubtitleOverlayRowsProbe,
 };
 

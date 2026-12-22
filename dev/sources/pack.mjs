@@ -64,10 +64,10 @@ const listFiles = (dir) => {
     const walk = (relative) => {
         for (const entry of fs.readdirSync(path.join(dir, relative), { withFileTypes: true })) {
             const child = relative ? `${relative}/${entry.name}` : entry.name;
-            if (entry.isSymbolicLink()) throw new Error(`${child} 是符号链接，打不进包`);
+            if (entry.isSymbolicLink()) throw new Error(`${child} 是符號連結，打不進包`);
             if (entry.isDirectory()) walk(child);
             else if (entry.isFile()) found.push(child);
-            else throw new Error(`${child} 不是普通文件，打不进包`);
+            else throw new Error(`${child} 不是普通文件，打不進包`);
         }
     };
     walk('');
@@ -91,7 +91,7 @@ export const listPackable = (distRoot = DEFAULT_DIST_ROOT) => {
 export const findPackable = (packable, wanted) => {
     const hit = packable.find((item) => item.name === wanted || item.manifest.id === wanted);
     if (!hit) {
-        throw new Error(`没有构建好的 ${wanted}（先 npm run sources:build；能打的有：${packable.map((item) => item.name).join('、') || '无'}）`);
+        throw new Error(`沒有建置好的 ${wanted}（先 npm run sources:build；能打的有：${packable.map((item) => item.name).join('、') || '無'}）`);
     }
     return hit;
 };
@@ -164,16 +164,16 @@ export const loadSigningKey = (keyText, keyId, trustedKeys = TRUSTED_SIGNING_KEY
             privateKey = crypto.createPrivateKey(trimmed);
         }
     } catch (error) {
-        throw new Error(`读不了私钥（要 PEM 或 JWK 的 Ed25519 私钥）：${error.message}`, { cause: error });
+        throw new Error(`讀不了私鑰（要 PEM 或 JWK 的 Ed25519 私鑰）：${error.message}`, { cause: error });
     }
-    if (privateKey.asymmetricKeyType !== 'ed25519') throw new Error(`私钥要是 Ed25519 的，这把是 ${privateKey.asymmetricKeyType}`);
+    if (privateKey.asymmetricKeyType !== 'ed25519') throw new Error(`私鑰要是 Ed25519 的，這把是 ${privateKey.asymmetricKeyType}`);
     const id = keyId || jwkKeyId;
-    if (!id) throw new Error('给了私钥就要给它的 keyId（--key-id 或 FOLIUM_SIGNING_KEY_ID）');
+    if (!id) throw new Error('給了私鑰就要給它的 keyId（--key-id 或 FOLIUM_SIGNING_KEY_ID）');
     const trusted = trustedKeys.find((key) => key.keyId === id);
-    if (!trusted) throw new Error(`受信公钥表里没有 ${id}：用它签的包装上会标「签名不匹配」（unknown-key）`);
-    if (trusted.revoked) throw new Error(`${id} 已吊销`);
+    if (!trusted) throw new Error(`受信公鑰表裡沒有 ${id}：用它籤的包裝上會標「簽名不匹配」（unknown-key）`);
+    if (trusted.revoked) throw new Error(`${id} 已吊銷`);
     const publicX = crypto.createPublicKey(privateKey).export({ format: 'jwk' }).x;
-    if (publicX !== trusted.publicKey.x) throw new Error(`这把私钥和受信公钥表里的 ${id} 不是一对`);
+    if (publicX !== trusted.publicKey.x) throw new Error(`這把私鑰和受信公鑰表裡的 ${id} 不是一對`);
     return { privateKey, keyId: id, channel: trusted.channel === undefined ? 'release' : trusted.channel };
 };
 
@@ -204,28 +204,28 @@ const LIBRESPOT_PACKAGE = '@lox-audioserver/node-librespot';
 const NATIVE_SOURCES = Object.freeze({
     librespot: (system, root) => {
         const prebuild = Object.hasOwn(LIBRESPOT_PREBUILDS, system) ? LIBRESPOT_PREBUILDS[system] : null;
-        if (!prebuild) return { none: `${LIBRESPOT_PACKAGE} 没有 ${system} 的现成构建` };
+        if (!prebuild) return { none: `${LIBRESPOT_PACKAGE} 沒有 ${system} 的現成建置` };
         let packageDir;
         try {
             packageDir = path.dirname(path.dirname(createRequire(path.join(root, 'package.json')).resolve(LIBRESPOT_PACKAGE)));
         } catch {
-            throw new Error(`没装 ${LIBRESPOT_PACKAGE}（根目录 package.json 的 optionalDependencies）：npm ci 装上再打，或 --no-native`);
+            throw new Error(`沒裝 ${LIBRESPOT_PACKAGE}（根目錄 package.json 的 optionalDependencies）：npm ci 裝上再打，或 --no-native`);
         }
         // 包自己的載入器（dist/index.js 再 require ./types）、package.json（版本與許可）、這個系統的 .node。
         const wanted = ['package.json', 'dist/index.js', 'dist/types.js', `prebuilds/${prebuild}/librespot_addon.node`];
         const absent = wanted.filter((file) => !fs.existsSync(path.join(packageDir, ...file.split('/'))));
-        if (absent.length > 0) throw new Error(`${packageDir} 里没有 ${absent.join('、')}：重新 npm ci，或 --no-native`);
+        if (absent.length > 0) throw new Error(`${packageDir} 裡沒有 ${absent.join('、')}：重新 npm ci，或 --no-native`);
         return { files: wanted.map((file) => ({ from: path.join(packageDir, ...file.split('/')), to: file })) };
     },
     'apple-music-companion': (system, root) => {
         if (system.startsWith('darwin-')) {
-            return { none: 'macOS 的伴侣程序是签名的 .app，经 zip 解到用户目录后签名与可执行位保不保得住没验证，不带' };
+            return { none: 'macOS 的伴侶程式是簽名的 .app，經 zip 解到使用者目錄後簽名與可執行位保不保得住沒驗證，不帶' };
         }
-        if (system !== 'win32-x64') return { none: `${system} 没有伴侣程序` };
+        if (system !== 'win32-x64') return { none: `${system} 沒有伴侶程式` };
         const folder = path.join(root, 'build', 'apple-music-native', 'windows');
         const absent = WINDOWS_COMPANION_FILES.filter((file) => !fs.existsSync(path.join(folder, file)));
         if (absent.length > 0) {
-            throw new Error(`build/apple-music-native/windows 里没有 ${absent.join('、')}：在 Windows 上先构建伴侣程序`
+            throw new Error(`build/apple-music-native/windows 裡沒有 ${absent.join('、')}：在 Windows 上先建置伴侶程式`
                 + '（powershell -NoProfile -ExecutionPolicy Bypass -File sources/appleMusic/native/windows/buildCompanion.ps1，要 .NET SDK），或 --no-native');
         }
         return { files: WINDOWS_COMPANION_FILES.map((file) => ({ from: path.join(folder, file), to: file })) };
@@ -246,7 +246,7 @@ export const nativeFilesFor = (manifest, system, root = ROOT) => {
     const carried = [];
     const skipped = [];
     for (const name of names) {
-        const source = Object.hasOwn(NATIVE_SOURCES, name) ? NATIVE_SOURCES[name](system, root) : { none: '打包脚本不认识这个原生件' };
+        const source = Object.hasOwn(NATIVE_SOURCES, name) ? NATIVE_SOURCES[name](system, root) : { none: '打包指令碼不認識這個原生件' };
         if (source.none) {
             skipped.push({ name, reason: source.none });
             continue;
@@ -255,7 +255,7 @@ export const nativeFilesFor = (manifest, system, root = ROOT) => {
         const entry = modNativeRelativePath(name, system);
         const prefix = `native/${name}/${system}/`;
         if (!entry || !source.files.some((file) => `${prefix}${file.to}` === entry)) {
-            throw new Error(`${name} 在 ${system} 上的入口和宿主的 MOD_NATIVE_ENTRIES 对不上`);
+            throw new Error(`${name} 在 ${system} 上的入口和宿主的 MOD_NATIVE_ENTRIES 對不上`);
         }
         source.files.forEach((file) => files.set(`${prefix}${file.to}`, file.from));
         carried.push(name);
@@ -271,38 +271,38 @@ const runtimeNotes = ({ manifest, files, sizes, signature, sourceVersion, native
     const notes = [];
     const row = Object.hasOwn(BUILTIN_SOURCE_TABLE, manifest.id) ? BUILTIN_SOURCE_TABLE[manifest.id] : null;
     files.filter((file) => /^deps\.[0-9a-f]+\.asar$/.test(file)).forEach((file) => {
-        notes.push(`带 deps 归档 ${file}（${megabytes(sizes.get(file))}）：装上后入口从 userData/mods/${manifest.id}/ 里的这份读上游库，和内置副本一样`);
+        notes.push(`帶 deps 歸檔 ${file}（${megabytes(sizes.get(file))}）：裝上後入口從 userData/mods/${manifest.id}/ 裡的這份讀上游庫，和內建副本一樣`);
     });
     (native?.carried ?? []).forEach((name) => {
         const bytes = [...native.files.keys()].filter((file) => file.startsWith(`native/${name}/`)).reduce((sum, file) => sum + sizes.get(file), 0);
-        notes.push(`带原生件 ${name}（${system}，${megabytes(bytes)}，在 native/${name}/${system}/）：接管时 api.native 用包里这份；`
-            + '安装包带着这个音源时，覆盖副本仍用应用带的那份；只能装在这个系统上用');
+        notes.push(`帶原生件 ${name}（${system}，${megabytes(bytes)}，在 native/${name}/${system}/）：接管時 api.native 用包裡這份；`
+            + '安裝包帶著這個音源時，覆蓋副本仍用應用帶的那份；只能裝在這個系統上用');
     });
     (native?.skipped ?? []).forEach(({ name, reason }) => {
-        notes.push(`不带原生件 ${name}：${reason}；接管时 api.native 报 native-not-in-mod，靠它的功能用不了`);
+        notes.push(`不帶原生件 ${name}：${reason}；接管時 api.native 報 native-not-in-mod，靠它的功能用不了`);
     });
     if (!native && (manifest.native ?? []).length > 0) {
-        notes.push(`没带原生件（--no-native）：接管时 ${manifest.native.join('、')} 报 native-not-in-mod，靠它的功能用不了`);
+        notes.push(`沒帶原生件（--no-native）：接管時 ${manifest.native.join('、')} 報 native-not-in-mod，靠它的功能用不了`);
     }
     if (!row) {
-        notes.push('不在受信表里：没有 claims，装上后是第三方音源 folium.<模组 id>.<名字>');
+        notes.push('不在受信表里：沒有 claims，裝上後是第三方音源 folium.<模組 id>.<名字>');
         return notes;
     }
     (row.legacyMediaSchemes ?? []).forEach((scheme) => {
-        notes.push(`旧媒体协议 ${scheme}:// 只交给内置副本：接管时存下的这类地址回 404`);
+        notes.push(`舊媒體協議 ${scheme}:// 只交給內建副本：接管時存下的這類地址回 404`);
     });
     if (row.external) {
-        notes.push('受信表里这一行是 external：没有安装包带它，这个包（签不签名都行）经确认接管它的短 id 和旧登录');
+        notes.push('受信表裡這一行是 external：沒有安裝包帶它，這個包（籤不簽名都行）經確認接管它的短 id 和舊登入');
     }
     if (row.retired && signature?.status !== 'verified') {
-        notes.push('受信表里这一行已退役（retired）：没有官方签名不能接管，装上后只能以 folium.<模组 id>.<名字> 运行，拿不到旧登录');
+        notes.push('受信表裡這一行已退役（retired）：沒有官方簽名不能接管，裝上後只能以 folium.<模組 id>.<名字> 執行，拿不到舊登入');
     }
     if (!signature) {
-        notes.push('未签名：只能在安装包不带它时经确认接管；安装包带着它时不会覆盖内置副本（要官方签名）');
+        notes.push('未簽名：只能在安裝包不帶它時經確認接管；安裝包帶著它時不會覆蓋內建副本（要官方簽名）');
     } else if (signature.status !== 'verified') {
-        notes.push(`签名状态是 ${signature.status}：覆盖内置副本只认 verified，这个包只能用来接管`);
+        notes.push(`簽名狀態是 ${signature.status}：覆蓋內建副本只認 verified，這個包只能用來接管`);
     } else if (compareVersionStrings(manifest.version, sourceVersion) <= 0) {
-        notes.push(`版本 ${manifest.version} 不高于构建出的 ${sourceVersion}：覆盖内置副本要版本更高（--version）`);
+        notes.push(`版本 ${manifest.version} 不高於建置出的 ${sourceVersion}：覆蓋內建副本要版本更高（--version）`);
     }
     return notes;
 };
@@ -311,15 +311,15 @@ const runtimeNotes = ({ manifest, files, sizes, signature, sourceVersion, native
 const checkLimits = (files, sizes, limits, { reserveFiles = 0 } = {}) => {
     // reserveFiles：之後還要加進包的檔案（簽名檔案），先給它留出位置。
     if (files.length + reserveFiles > limits.maxFiles) {
-        throw new Error(`${files.length + reserveFiles} 个文件${reserveFiles ? `（含签名文件）` : ''}，超过「从 zip 安装」的上限 ${limits.maxFiles}`);
+        throw new Error(`${files.length + reserveFiles} 個檔案${reserveFiles ? `（含簽名檔案）` : ''}，超過「從 zip 安裝」的上限 ${limits.maxFiles}`);
     }
     let total = 0;
     for (const file of files) {
         const size = sizes.get(file);
-        if (size > limits.maxFileBytes) throw new Error(`${file} 有 ${megabytes(size)}，超过单个文件的上限 ${megabytes(limits.maxFileBytes)}`);
+        if (size > limits.maxFileBytes) throw new Error(`${file} 有 ${megabytes(size)}，超過單個檔案的上限 ${megabytes(limits.maxFileBytes)}`);
         total += size;
     }
-    if (total > limits.maxTotalBytes) throw new Error(`合计 ${megabytes(total)}，超过上限 ${megabytes(limits.maxTotalBytes)}`);
+    if (total > limits.maxTotalBytes) throw new Error(`合計 ${megabytes(total)}，超過上限 ${megabytes(limits.maxTotalBytes)}`);
     return total;
 };
 
@@ -364,26 +364,26 @@ export const packSource = (distDir, options = {}) => {
     const extra = files.filter((file) => !expected.includes(file));
     const missing = expected.filter((file) => !files.includes(file));
     if (extra.length > 0 || missing.length > 0) {
-        const sample = (list) => list.slice(0, 5).join('、') + (list.length > 5 ? ` 等 ${list.length} 个` : '');
+        const sample = (list) => list.slice(0, 5).join('、') + (list.length > 5 ? ` 等 ${list.length} 個` : '');
         throw new Error([
-            `${distDir} 的文件和 ${BUILD_STAMP} 里记的对不上`,
+            `${distDir} 的文件和 ${BUILD_STAMP} 裡記的對不上`,
             extra.length > 0 ? `多出 ${sample(extra)}` : null,
             missing.length > 0 ? `缺 ${sample(missing)}` : null,
-            '先重新 npm run sources:build；重新构建删不掉多出的旧文件时，多半是开着的应用占着它们，关掉应用再构建',
+            '先重新 npm run sources:build；重新建置刪不掉多出的舊檔案時，多半是開著的應用佔著它們，關掉應用再建置',
         ].filter(Boolean).join('；'));
     }
 
     const manifest = packedManifest(built, { version, folia });
     const validation = validateManifest(manifest);
     if (!validation.ok) throw new Error(`包里的 mod.json 不合格：${validation.errors.join('; ')}`);
-    if (manifest.folium !== 2 || !Array.isArray(manifest.sources)) throw new Error(`${built.id} 不是音源模组（Folium 2 且声明了 sources）`);
+    if (manifest.folium !== 2 || !Array.isArray(manifest.sources)) throw new Error(`${built.id} 不是音源模組（Folium 2 且聲明瞭 sources）`);
 
     // 包裡每個檔案從哪拷：建置產物，加上這個系統的原生件（native/<名字>/<系統>/，建置產物裡沒有 native/）。
     const from = new Map(files.map((file) => [file, path.join(distDir, ...file.split('/'))]));
     const native = options.native === false ? null : nativeFilesFor(manifest, system, nativeRoot);
     if (native) {
         for (const [file, source] of native.files) {
-            if (from.has(file)) throw new Error(`构建产物里已经有 ${file}`);
+            if (from.has(file)) throw new Error(`建置產物裡已經有 ${file}`);
             from.set(file, source);
         }
     }
@@ -425,7 +425,7 @@ export const packSource = (distDir, options = {}) => {
             // 用宿主自己的驗籤走一遍：籤壞了在這裡就知道，不等裝上。
             signature = verifyModSignature(stageDir, manifest, { keys: trustedKeys, revokedDigests: [] });
             if (signature.status !== 'verified' && signature.status !== 'beta') {
-                throw new Error(`签完自己验不过：${signature.reason ?? signature.status}`);
+                throw new Error(`簽完自己驗不過：${signature.reason ?? signature.status}`);
             }
         }
 
@@ -436,7 +436,7 @@ export const packSource = (distDir, options = {}) => {
         }
         const archive = zipSync(entries, { level: 6 });
         if (archive.byteLength > limits.maxArchiveBytes) {
-            throw new Error(`包有 ${megabytes(archive.byteLength)}，超过「从 zip 安装」的上限 ${megabytes(limits.maxArchiveBytes)}`);
+            throw new Error(`包有 ${megabytes(archive.byteLength)}，超過「從 zip 安裝」的上限 ${megabytes(limits.maxArchiveBytes)}`);
         }
         fs.mkdirSync(outRoot, { recursive: true });
         const zipPath = path.join(outRoot, `${manifest.id}-${manifest.version}${systemTag ? `-${systemTag}` : ''}${signingKey ? '' : '-unsigned'}.zip`);
@@ -471,7 +471,7 @@ export const parseArgs = (argv) => {
         const arg = argv[index];
         const value = () => {
             const next = argv[index + 1];
-            if (next === undefined) throw new Error(`${arg} 后面要跟一个值`);
+            if (next === undefined) throw new Error(`${arg} 後面要跟一個值`);
             index += 1;
             return next;
         };
@@ -491,13 +491,13 @@ export const parseArgs = (argv) => {
         else if (arg.startsWith('--')) throw new Error(`不认识的参数 ${arg}`);
         else options.ids.push(arg);
     }
-    if (options.all && options.ids.length > 0) throw new Error('--all 和具体的 id 只给一种');
+    if (options.all && options.ids.length > 0) throw new Error('--all 和具體的 id 只給一種');
     return options;
 };
 
 const printList = (packable) => {
     if (packable.length === 0) {
-        log('dist-mods/ 里没有构建好的音源，先 npm run sources:build');
+        log('dist-mods/ 裡沒有建置好的音源，先 npm run sources:build');
         return;
     }
     log('能打的音源（npm run sources:pack -- <id> 或 --all）：');
@@ -506,9 +506,9 @@ const printList = (packable) => {
         const bytes = files.reduce((sum, file) => sum + fs.statSync(path.join(item.dir, file)).size, 0);
         const extras = [
             files.some((file) => /^deps\.[0-9a-f]+\.asar$/.test(file)) ? 'deps 归档' : '',
-            (item.manifest.native ?? []).length > 0 ? `原生件 ${item.manifest.native.join('、')}（按系统带，--system）` : '',
+            (item.manifest.native ?? []).length > 0 ? `原生件 ${item.manifest.native.join('、')}（按系統帶，--system）` : '',
         ].filter(Boolean);
-        log(`  ${item.name.padEnd(12)} 模组 ${item.manifest.id} ${item.manifest.version}  ${megabytes(bytes)}${extras.length > 0 ? `  ${extras.join('，')}` : ''}`);
+        log(`  ${item.name.padEnd(12)} 模組 ${item.manifest.id} ${item.manifest.version}  ${megabytes(bytes)}${extras.length > 0 ? `  ${extras.join('，')}` : ''}`);
     }
 };
 
@@ -520,19 +520,19 @@ const main = () => {
         return;
     }
     const targets = options.all ? packable : options.ids.map((id) => findPackable(packable, id));
-    if (targets.length === 0) throw new Error('dist-mods/ 里没有构建好的音源，先 npm run sources:build');
+    if (targets.length === 0) throw new Error('dist-mods/ 裡沒有建置好的音源，先 npm run sources:build');
     const keyText = signingKeyText({ keyFile: options.keyFile });
     const signingKey = keyText ? loadSigningKey(keyText, options.keyId ?? process.env.FOLIUM_SIGNING_KEY_ID ?? null) : null;
     if (!signingKey) {
-        log('没有给私钥（--key <文件>、FOLIUM_SIGNING_KEY 或 FOLIUM_SIGNING_KEY_FILE）：打的是未签名的包，只能用来接管安装包不带的音源');
+        log('沒有給私鑰（--key <文件>、FOLIUM_SIGNING_KEY 或 FOLIUM_SIGNING_KEY_FILE）：打的是未簽名的包，只能用來接管安裝包不帶的音源');
     }
     for (const target of targets) {
         const result = packSource(target.dir, {
             outRoot: options.outRoot, version: options.version, folia: options.folia, signingKey, system: options.system, native: options.native,
         });
-        const signed = result.signature ? `已签名（${result.signature.status}，${signingKey.keyId}）` : '未签名';
-        log(`${target.name}: ${path.relative(ROOT, result.zipPath)}  ${megabytes(result.archiveBytes)}（解开 ${megabytes(result.totalBytes)}，${result.files.length} 个文件），${signed}`);
-        log(`  签名摘要 ${result.digest}`);
+        const signed = result.signature ? `已簽名（${result.signature.status}，${signingKey.keyId}）` : '未簽名';
+        log(`${target.name}: ${path.relative(ROOT, result.zipPath)}  ${megabytes(result.archiveBytes)}（解開 ${megabytes(result.totalBytes)}，${result.files.length} 個檔案），${signed}`);
+        log(`  簽名摘要 ${result.digest}`);
         result.notes.forEach((note) => log(`  - ${note}`));
     }
 };

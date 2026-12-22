@@ -52,14 +52,9 @@ export const clearYtmCatalogCache = (): void => {
 const PUBLIC_PAGE = 'public ';
 
 // The songs of a playlist, of the liked list or of a library album without a catalog id.
-// A list is read as a guest of YouTube Music where that read has it: the same songs in the same
-// order as the account's read gives (measured 2026-10-07 against the read of the device sign-in
-// the app had then, not again since). A list that is not public has no rows there and is read as
-// the account, 100 rows a request like the guest's (2026-10-09). `asAccount` skips the guest
-// read: for the account's own playlist, usually private, which has to show a change the account
-// just made (how soon the guest read shows one was not measured). The liked list is never public.
-export const ytmPlaylistTracks = (id: string, limit: number, offset: number, asAccount = false) => trackPager.page(
-    `playlist:${asAccount ? 'account:' : ''}${id}`, offset, limit,
+// Library cards use the signed-in account. Public cards may use public pagination.
+export const ytmPlaylistTracks = (id: string, limit: number, offset: number, asAccount = false, owner?: string) => trackPager.page(
+    JSON.stringify(['playlist', asAccount ? 'account' : 'guest', owner, id]), offset, limit,
     async continuation => {
         if (continuation === undefined ? !asAccount && id !== 'LM' : continuation.startsWith(PUBLIC_PAGE)) {
             // The first page falls back to the account's read; a further page has no such read to fall back to.
@@ -73,7 +68,7 @@ export const ytmPlaylistTracks = (id: string, limit: number, offset: number, asA
                 return { items: page.items.map(normalizeYtmSong), continuation: page.continuation ? `${PUBLIC_PAGE}${page.continuation}` : undefined };
             }
         }
-        const page = await requestYtm<YtmWirePage<YtmWireSong>>('playlist', { id, continuation });
+        const page = await requestYtm<YtmWirePage<YtmWireSong>>('playlist', { id, continuation, ...(owner === undefined ? {} : { owner }) });
         return { items: page.items.map(normalizeYtmSong), continuation: page.continuation };
     },
 );
@@ -149,7 +144,13 @@ export const ytmCatalog: FoliumSourceCatalog = {
     // A mix (a card of the explore page) has no playlist page; it is read as a queue.
     async getPlaylistTracks(id, limit, offset, collection) {
         const mix = ytmMixOf(collection);
-        if (!mix) return ytmPlaylistTracks(id, limit, offset, collection?.isOwned === true);
+        if (!mix) {
+            const owner = collection?.data?.libraryOwner;
+            if (typeof owner === 'string') {
+                return ytmPlaylistTracks(id, limit, offset, true, owner);
+            }
+            return ytmPlaylistTracks(id, limit, offset, collection?.isOwned === true);
+        }
         const scope = mix.accountMixScope;
         const verify = () => requestYtm('verify_account_mix', { id, accountMixScope: scope });
         if (scope !== undefined) await verify();

@@ -66,7 +66,7 @@ function parseArgs(argv) {
         else if (arg === '--github') options.format = 'github';
         else if (arg === '--base') {
             options.base = argv[++i];
-            if (!options.base) throw new Error('--base 后面要跟一个 git ref');
+            if (!options.base) throw new Error('--base 後面要跟一個 git ref');
         } else if (arg === '--no-base') options.base = null;
         else if (arg === '--prune') options.prune = true;
         else if (arg === '--migrate-renames') options.migrate = true;
@@ -76,7 +76,7 @@ function parseArgs(argv) {
         else if (arg === '--show-known') options.showKnown = true;
         else if (arg === '--mode') options.mode = argv[++i];
         else if (arg === '') continue;
-        else throw new Error(`不认识的参数：${arg}`);
+        else throw new Error(`不認識的引數：${arg}`);
     }
     // --all 不論和 --lint 誰先誰後都是兩樣都跑；只有 --lint 時才只跑 ESLint。
     options.runGraph = options.all || !options.lint;
@@ -129,9 +129,9 @@ function baseGraphState(context) {
 
 /** 挪了檔案以後，把基線和 ESLint 抑制裡的舊路徑換成新路徑（不增不減）。 */
 function migrateRenames(context) {
-    if (!context.base) throw new Error('--migrate-renames 需要比较基点（--base <ref>，或本机有 origin/main）');
+    if (!context.base) throw new Error('--migrate-renames 需要比較基點（--base <ref>，或本機有 origin/main）');
     if (context.renameMap.size === 0) {
-        console.error('[Dedicatus] 和比较基点比没有改名的文件，不用迁移。');
+        console.error('[Dedicatus] 和比較基點比沒有改名的檔案，不用遷移。');
         return;
     }
     saveBaseline(root, migrateBaseline(loadBaseline(root), context.renameMap));
@@ -141,15 +141,15 @@ function migrateRenames(context) {
         const migrated = migrateSuppressions(JSON.parse(raw), context.renameMap);
         fs.writeFileSync(suppressionsPath, JSON.stringify(migrated, null, 2) + (raw.endsWith('\n') ? '\n' : ''));
     }
-    console.error(`[Dedicatus] 已按 ${context.renameMap.size} 个改名迁移 ${BASELINE_FILE} 和 ${ESLINT_SUPPRESSIONS_FILE}。`);
+    console.error(`[Dedicatus] 已按 ${context.renameMap.size} 個改名遷移 ${BASELINE_FILE} 和 ${ESLINT_SUPPRESSIONS_FILE}。`);
 }
 
 /** 拆檔案以後：把新檔案裡現有的違規登記進基線和 ESLint 抑制，再刪掉別處記多了的。只是搬家，CI 會按挪過來的行核對。 */
 async function adoptMoved(context) {
-    if (!context.base) throw new Error('--adopt-moved 需要比较基点（--base <ref>，或本机有 origin/main）');
+    if (!context.base) throw new Error('--adopt-moved 需要比較基點（--base <ref>，或本機有 origin/main）');
     const files = [...context.newFiles];
     if (files.length === 0) {
-        console.error('[Dedicatus] 和比较基点比没有新建的文件，不用登记。');
+        console.error('[Dedicatus] 和比較基點比沒有新建的檔案，不用登記。');
         return;
     }
     const graph = buildModuleGraph(root);
@@ -159,7 +159,7 @@ async function adoptMoved(context) {
     saveBaseline(root, [...loadBaseline(root).filter(key => present.has(key)), ...adopted]);
     const { adoptSuppressions, scopedLintTargets } = await import('./eslint/run.mjs');
     const linted = adoptSuppressions(root, files, scopedLintTargets(context.files));
-    console.error(`[Dedicatus] 已登记 ${adopted.length} 条基线、${linted} 个文件的 ESLint 抑制，并删掉了记多的条目。`);
+    console.error(`[Dedicatus] 已登記 ${adopted.length} 條基線、${linted} 個檔案的 ESLint 抑制，並刪掉了記多的條目。`);
 }
 
 /** 比較基點上沒有某個記賬檔案時的提醒（warning，不阻斷）。 */
@@ -167,7 +167,7 @@ const staleBaseWarning = (base, file) => ({
     code: 'D004',
     level: 'warning',
     file,
-    message: `比较基点 ${base.slice(0, 9)} 上还没有 ${file}：基点可能太旧（本机先 git fetch 再跑，或者用 --base 指定），这次没查它有没有变大（D001）`,
+    message: `比較基點 ${base.slice(0, 9)} 上還沒有 ${file}：基點可能太舊（本機先 git fetch 再跑，或者用 --base 指定），這次沒查它有沒有變大（D001）`,
     key: `D004:${file}:stale-base`,
 });
 
@@ -203,16 +203,16 @@ function finishGraphChecks(options, context, entries, comparison, baseState) {
         const stale = new Set(allStale);
         entries = entries.filter(key => !stale.has(key));
         saveBaseline(root, entries);
-        console.error(`[Dedicatus] 已从 ${BASELINE_FILE} 删掉 ${allStale.length} 条已经修好的条目。`);
+        console.error(`[Dedicatus] 已從 ${BASELINE_FILE} 刪掉 ${allStale.length} 條已經修好的條目。`);
         comparison.stale = [];
     }
 
     const fresh = [...comparison.fresh];
     for (const key of comparison.stale) {
-        fresh.push({ code: 'D002', file: BASELINE_FILE, message: `已经修好、但还在基线里：${key}（跑 npm run dedicatus -- --prune；挪了文件的话跑 --migrate-renames）`, key: `D002:${key}` });
+        fresh.push({ code: 'D002', file: BASELINE_FILE, message: `已經修好、但還在基線裡：${key}（跑 npm run dedicatus -- --prune；挪了檔案的話跑 --migrate-renames）`, key: `D002:${key}` });
     }
     for (const key of comparison.unknown) {
-        fresh.push({ code: 'D003', file: BASELINE_FILE, message: `基线条目的代码不存在或已废弃：${key}`, key: `D003:${key}` });
+        fresh.push({ code: 'D003', file: BASELINE_FILE, message: `基線條目的程式碼不存在或已廢棄：${key}`, key: `D003:${key}` });
     }
 
     // 7xx（單測讀檔案、形式化模型、規則文件）只讀工作區，不進基線，有沒有比較基點都查。
@@ -225,7 +225,7 @@ function finishGraphChecks(options, context, entries, comparison, baseState) {
         if (baseEntries === null) fresh.push(staleBaseWarning(context.base, BASELINE_FILE));
         const { growth } = baselineGrowthWithTransfers(entries, baseEntries, context.renameMap, context.newFiles);
         for (const key of growth) {
-            fresh.push({ code: 'D001', file: BASELINE_FILE, message: `基线新增了条目：${key}（基线只减不增，修掉违规而不是登记它）`, key: `D001:${key}` });
+            fresh.push({ code: 'D001', file: BASELINE_FILE, message: `基線新增了條目：${key}（基線只減不增，修掉違規而不是登記它）`, key: `D001:${key}` });
         }
         const readBase = baseState?.readOld ?? (file => showAt(root, context.base, file));
         const readCurrent = file => (fs.existsSync(path.join(root, file)) ? fs.readFileSync(path.join(root, file), 'utf8') : null);
@@ -269,7 +269,7 @@ async function main() {
 
     for (const finding of fresh) {
         if (!CODE_PATTERN.test(finding.code) || !codeInfo(finding.code)) {
-            throw new Error(`检查产生了未登记的代码 ${finding.code}（${finding.file}）：先在 codes.mjs 登记`);
+            throw new Error(`檢查產生了未登記的程式碼 ${finding.code}（${finding.file}）：先在 codes.mjs 登記`);
         }
     }
 
@@ -287,7 +287,7 @@ main().catch(error => {
     // （2026-11-08 雲端實測：被 OOM 殺掉的 lint 只留一條 D004，退出碼卻是 0，代理以為過了）。
     // 只有 GitHub Actions 上的 report 模式例外：模組圖檢查在必需的 “Run unit tests” 任務裡，工具自己的故障不擋 PR，註解照樣標紅。
     const text = String(error?.message ?? error);
-    console.error(`[Dedicatus] D004 配置或运行出错：${text}`);
+    console.error(`[Dedicatus] D004 配置或執行出錯：${text}`);
     if (process.env.GITHUB_ACTIONS) console.log(`::error title=D004::${text.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')}`);
     process.exitCode = process.env.GITHUB_ACTIONS && activeMode === 'report' ? 0 : 2;
 });

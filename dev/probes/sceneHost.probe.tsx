@@ -27,7 +27,7 @@ const boxes = defineScene({
         engine: '^1.0',
         id: 'mod:probe:boxes',
         version: '1.0.0',
-        name: { en: 'Probe boxes', 'zh-CN': '探针方块' },
+        name: { en: 'Probe boxes', 'zh-CN': '探針方塊' },
         surfaces: [{ id: 'screen', aspect: 16 / 9 }],
         lyrics: { style: { surface: 'screen' }, exclude: ['still'] },
         background: { host: 'none' },
@@ -103,7 +103,7 @@ const boxes = defineScene({
 });
 
 const broken = defineScene({
-    manifest: { ...boxes.manifest, id: 'mod:probe:broken', name: { en: 'Probe broken', 'zh-CN': '探针坏场景' } },
+    manifest: { ...boxes.manifest, id: 'mod:probe:broken', name: { en: 'Probe broken', 'zh-CN': '探針壞場景' } },
     load: () => Promise.reject(new Error('probe: this scene fails to load on purpose')),
 });
 
@@ -216,7 +216,7 @@ const SceneHostProbe: React.FC = () => {
 const probe: ProbeDefinition = {
     id: 'sceneHost',
     title: 'Scene host',
-    description: '场景宿主挂一个 2D 场景、把歌词样式贴到荧幕表面上，场景加载抛错或 WebGL 丢两次时回到歌词样式。',
+    description: '場景宿主掛一個 2D 場景、把歌詞樣式貼到熒幕表面上，場景載入拋錯或 WebGL 丟兩次時回到歌詞樣式。',
     Component: SceneHostProbe,
 };
 
