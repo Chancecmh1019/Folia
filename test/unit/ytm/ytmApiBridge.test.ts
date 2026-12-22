@@ -1272,6 +1272,45 @@ describe('YouTube Music mixes and public playlists', () => {
         expect(calls()).toBe(2);
     });
 
+    it('revalidates queued private audio on a later upload page after restart', async () => {
+        const upload = { musicResponsiveListItemRenderer: { title: 'Private fixture' } };
+        const parsedUpload = { title: 'Private fixture', flex_columns: [{ title: { runs: [{ endpoint: { payload: {
+            videoId: 'upload00001', watchEndpointMusicSupportedConfigs: { watchEndpointMusicConfig: {
+                musicVideoType: 'MUSIC_VIDEO_TYPE_PRIVATELY_OWNED_TRACK',
+            } },
+        } } }] } }] };
+        const shelf = { musicShelfRenderer: { contents: [], continuations: [{ nextContinuationData: { continuation: 'private-page-2' } }] } };
+        const page = { ...asTheAccount, contents: { singleColumnBrowseResultsRenderer: { tabs: [{ tabRenderer: {
+            selected: true, content: { sectionListRenderer: { contents: [{ itemSectionRenderer: { contents: [shelf] } }] } },
+        } }] } } };
+        const { bridge, yt } = setup({ web: true, configure: client => {
+            if (client.kind !== 'web') return;
+            client.actions.execute.mockImplementation(async (_endpoint: string, body: { continuation?: string }) => ({
+                data: body.continuation
+                    ? { ...asTheAccount, continuationContents: { musicShelfContinuation: { contents: [upload] } } }
+                    : page,
+            }));
+        } });
+        Object.assign(yt.libraries.Parser, { parseItem: vi.fn(() => parsedUpload) });
+
+        const params = { id: 'upload00001', privateUpload: '1', quality: 'high' };
+        const original = yt.libraries.Innertube.create.getMockImplementation()!;
+        yt.libraries.Innertube.create.mockImplementation(async options => {
+            const client = await original(options);
+            if (client.kind === 'member') client.getBasicInfo.mockResolvedValue({
+                playability_status: { status: 'OK' },
+                streaming_data: { adaptive_formats: [audioFormat(251, 160000)], server_abr_streaming_url: 'https://rr1.googlevideo.com/videoplayback?n=locked' },
+                player_config: { media_common_config: { media_ustreamer_request_config: { video_playback_ustreamer_config: 'ustreamer' } } },
+            });
+            return client;
+        });
+        const result = await bridge.request('audio', params);
+        expect(result).toMatchObject({ ok: true, data: { route: 'member' } });
+        expect(yt.clients.player).toBeUndefined();
+        expect(yt.clients.web.actions.execute).toHaveBeenCalledWith('/browse', expect.objectContaining({ continuation: 'private-page-2' }));
+        expect(yt.clients.guest).toBeUndefined();
+    });
+
     it('reads all uploaded tracks for their active owner and rejects unissued or wrong-owner cursors', async () => {
         const upload = { musicResponsiveListItemRenderer: { title: 'Private fixture' } };
         const parsedUpload = { title: 'Private fixture', flex_columns: [{ title: { runs: [{ endpoint: { payload: {
