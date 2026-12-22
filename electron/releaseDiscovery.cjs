@@ -18,6 +18,11 @@ function normalizeReleaseMode(value) {
   return value === 'prerelease' ? 'prerelease' : 'release';
 }
 
+function defaultReleaseMode(value, version) {
+    if (value === undefined && /-dev\.\d+$/.test(version)) return 'prerelease';
+    return normalizeReleaseMode(value);
+}
+
 function ownReleaseUrl(version) {
   const tag = `v${version}`;
   return TAG.test(tag) ? `${RELEASES}/tag/${tag}` : RELEASES;
@@ -37,12 +42,16 @@ function selectPublishedRelease(releases, { mode, platform, arch, version }) {
     if (release.prerelease !== isDevelopment || (isDevelopment && normalizeReleaseMode(mode) !== 'prerelease')) continue;
     if (compareVersions(candidate, version) <= 0 || (latest && compareVersions(candidate, latest.version) <= 0)) continue;
     const assets = Array.isArray(release.assets) ? release.assets : [];
-    const validAsset = name => assets.some(asset =>
+        const validAsset = name => assets.find(asset =>
       asset?.state === 'uploaded' && asset.name === name &&
       Number.isSafeInteger(asset.size) && asset.size > 0 &&
       asset.browser_download_url === `${RELEASES}/download/${tag}/${name}`);
     if (!validAsset(`Folia-${candidate}-${suffix}`) || !validAsset('SHA256SUMS.txt')) continue;
     latest = { version: candidate, url: ownReleaseUrl(candidate), via: 'github' };
+        const asset = validAsset(`Folia-${candidate}-${suffix}`);
+        if (asset.size <= 1024 ** 3 && typeof asset.digest === 'string' && /^sha256:[a-f0-9]{64}$/.test(asset.digest)) {
+            latest.download = { url: asset.browser_download_url, bytes: asset.size, filename: asset.name, sha256: asset.digest.slice(7) };
+        }
   }
   return latest;
 }
@@ -53,4 +62,4 @@ async function discoverPublishedRelease({ readText, ...options }) {
   });
   return selectPublishedRelease(JSON.parse(raw), options);
 }
-module.exports = { discoverPublishedRelease, normalizeReleaseMode, ownReleaseUrl, selectPublishedRelease };
+module.exports = { defaultReleaseMode, supportsDownload: (platform, arch) => !!platforms[platform + ':' + arch], discoverPublishedRelease, normalizeReleaseMode, ownReleaseUrl, selectPublishedRelease };

@@ -97,7 +97,7 @@ const {
   getUpdateProviderConfig,
   resolveReleaseChannel,
 } = require('./updateChannels.cjs');
-const { discoverPublishedRelease, normalizeReleaseMode, ownReleaseUrl } = require('./releaseDiscovery.cjs');
+const { discoverPublishedRelease, defaultReleaseMode, supportsDownload, ownReleaseUrl } = require('./releaseDiscovery.cjs');
 const { discoverIndependentUpdateVersion, settleWithin } = require('./updateCheckMirrors.cjs');
 const { readNetRequestText } = require('./netRequestText.cjs');
 const { bindSafeNetFetch } = require('./safeNetFetch.cjs');
@@ -2728,8 +2728,10 @@ function getPublicSettings() {
     // Shown only: it is written through folia-mods:set-community (a native confirmation), never save-settings.
     [COMMUNITY_MODS_SETTING_KEY]: readStoredBoolean(COMMUNITY_MODS_SETTING_KEY, false),
     [BACKGROUND_THROTTLING_SETTING_KEY]: readStoredBoolean(BACKGROUND_THROTTLING_SETTING_KEY, false),
+    [ENABLE_UPDATE_CHECK_SETTING_KEY]: getUpdateCheckEnabled(),
+    [ENABLE_AUTO_UPDATE_SETTING_KEY]: getAutoUpdateEnabled(),
     [UPDATE_CHANNEL_SETTING_KEY]: distributionConfig.releaseDiscoveryEnabled
-      ? normalizeReleaseMode(store.get(UPDATE_CHANNEL_SETTING_KEY)) : getCurrentReleaseChannel().id,
+      ? defaultReleaseMode(store.get(UPDATE_CHANNEL_SETTING_KEY), app.getVersion()) : getCurrentReleaseChannel().id,
     'enable_player_page_native_blur': NATIVE_BLUR_SUPPORTED && store.get('enable_player_page_native_blur') === true,
     'wallpaper_attach_mode': process.platform === 'win32' ? wallpaperWindowsAttachMode : null,
     [GPU_PREFERENCE_SETTING_KEY]: normalizeGpuPreference(store.get(GPU_PREFERENCE_SETTING_KEY)),
@@ -3907,7 +3909,7 @@ function getUpdateCheckEnabled() {
 }
 
 function getAutoUpdateEnabled() {
-  return Boolean(store.get(ENABLE_AUTO_UPDATE_SETTING_KEY));
+  return getUpdateCheckEnabled() && readStoredBoolean(ENABLE_AUTO_UPDATE_SETTING_KEY, distributionConfig.releaseDiscoveryEnabled);
 }
 
 function normalizeVersion(value) {
@@ -3966,6 +3968,10 @@ function getDevUpdatePreviewVersion() {
   return `${match[1]}.${match[2]}.${Number(match[3]) + 1}`;
 }
 
+function canDownloadRelease() {
+  return distributionConfig.releaseDiscoveryEnabled && isPackagedUpdateRuntime() && supportsDownload(process.platform, process.arch);
+}
+
 function isAutoUpdaterSupported() {
   return (
     !distributionConfig.releaseDiscoveryEnabled &&
@@ -3978,7 +3984,7 @@ function isAutoUpdaterSupported() {
 }
 
 function getAutoUpdateSupportReason() {
-  if (distributionConfig.releaseDiscoveryEnabled) return 'system';
+  if (distributionConfig.releaseDiscoveryEnabled) return canDownloadRelease() ? null : 'system';
   if (!getCurrentReleaseChannel().updateEnabled) {
     return 'channel';
   }
@@ -4015,13 +4021,14 @@ function getUpdateStatus() {
 
   return {
     ...updateState,
-    supported: isDevPreview || isAutoUpdaterSupported(),
+    supported: isDevPreview || canDownloadRelease() || isAutoUpdaterSupported(),
     updateCheckSupported: isDevPreview || isUpdateCheckSupported(),
     updateCheckSupportReason: isDevPreview ? null : getUpdateCheckSupportReason(),
     platform: process.platform,
     updateCheckEnabled: getUpdateCheckEnabled(),
+    revealDownload: canDownloadRelease(),
     autoUpdateEnabled: getAutoUpdateEnabled(),
-    autoUpdateSupported: isDevPreview || isAutoUpdaterSupported(),
+    autoUpdateSupported: isDevPreview || canDownloadRelease() || isAutoUpdaterSupported(),
     autoUpdateSupportReason: isDevPreview ? null : getAutoUpdateSupportReason(),
     lastSeenVersion: store.get(LAST_SEEN_UPDATE_VERSION_SETTING_KEY) || null,
     updateSeen: Boolean(
@@ -4181,6 +4188,7 @@ function configureAutoUpdaterChannel(updater) {
 }
 
 async function downloadAvailableUpdate() {
+  if (canDownloadRelease()) return downloadRelease();
   if (isDevUpdatePreviewEnabled()) {
     setUpdateState(isDevUpdatePreviewGithubFailed()
       ? { status: 'error', error: 'net::ERR_CONNECTION_RESET', downloadProgress: null, githubFailed: true }
@@ -4324,11 +4332,83 @@ function readUpdateMetadataText(url, signal, requestHeaders = {}) {
 
 // Finds the newest version without the updater, only through this distribution's GitHub release path.
 let releaseDiscoveryGeneration = 0;
+let releaseCandidate;
+let activeDownload;
+let completedDownload;
+let lastNotification;
+
+function clearReleaseDownload() {
+  activeDownload?.abort();
+  activeDownload = undefined;
+  const old = completedDownload;
+  completedDownload = undefined;
+  if (old) void old.dispose().catch(() => console.warn('[Updater] Could not remove cached download'));
+}
+
+function notifyRelease(version, ready) {
+  if (!getUpdateCheckEnabled() || !version || getUpdateStatus().updateSeen) return;
+  const key = version + (ready ? '-ready' : '-available');
+  if (key === lastNotification) return;
+  try {
+    const { Notification } = require('electron');
+    if (!Notification.isSupported()) return;
+    const notification = new Notification({ title: 'Folia ' + version, body: ready ? 'Download verified. Show installer in folder.' : 'A new release is available.' });
+    notification.on('click', () => {
+      if (ready && completedDownload && releaseCandidate?.version === version) shell.showItemInFolder(completedDownload.path);
+      else void openUpdateReleasePage(version);
+    });
+    notification.show();
+    lastNotification = key;
+  } catch {
+    console.warn('[Updater] Desktop notification unavailable');
+  }
+}
+
+async function downloadRelease() {
+  if (!getUpdateCheckEnabled() || activeDownload || completedDownload || !releaseCandidate ||
+      releaseCandidate.version !== updateState.availableVersion) return getUpdateStatus();
+  if (!releaseCandidate.download) {
+    notifyRelease(releaseCandidate.version, false);
+    return getUpdateStatus();
+  }
+  const controller = new AbortController();
+  activeDownload = controller;
+  const { signal } = controller;
+  setUpdateState({ status: 'downloading', error: null, downloadProgress: null });
+  try {
+    let previous = -1;
+    const file = await require('./releaseInstallStaging.cjs').stageReleaseDownload({
+      asset: releaseCandidate.download, stagingRoot: app.getPath('temp'), signal,
+      progress(transferred, total) {
+        const percent = Math.floor(100 * transferred / total);
+        if (signal.aborted || previous === percent) return;
+        previous = percent;
+        setUpdateState({ downloadProgress: { percent, transferred, total, mode: 'full', fallback: false } });
+      },
+    });
+    if (signal.aborted) await file.dispose();
+    else {
+      completedDownload = file;
+      setUpdateState({ status: 'downloaded', downloadProgress: null });
+      notifyRelease(releaseCandidate.version, true);
+    }
+  } catch {
+    if (!signal.aborted) {
+      setUpdateState({ status: 'error', downloadProgress: null, error: 'Could not download or verify the installer.', githubFailed: true });
+      notifyRelease(releaseCandidate.version, false);
+    }
+  } finally {
+    if (activeDownload === controller) activeDownload = undefined;
+  }
+  return getUpdateStatus();
+}
 async function checkForPublishedRelease() {
+  if (activeDownload || completedDownload) return getUpdateStatus();
+  releaseCandidate = undefined;
   const generation = ++releaseDiscoveryGeneration;
-  const mode = normalizeReleaseMode(store.get(UPDATE_CHANNEL_SETTING_KEY));
+  const mode = defaultReleaseMode(store.get(UPDATE_CHANNEL_SETTING_KEY), app.getVersion());
   const apply = patch => {
-    if (generation === releaseDiscoveryGeneration && normalizeReleaseMode(store.get(UPDATE_CHANNEL_SETTING_KEY)) === mode) {
+    if (generation === releaseDiscoveryGeneration && defaultReleaseMode(store.get(UPDATE_CHANNEL_SETTING_KEY), app.getVersion()) === mode) {
       setUpdateState(patch);
     }
     return getUpdateStatus();
@@ -4337,8 +4417,13 @@ async function checkForPublishedRelease() {
   try {
     const found = await discoverPublishedRelease({ readText: readUpdateMetadataText, mode,
       platform: process.platform, arch: process.arch, version: app.getVersion() });
-    return apply({ status: found ? 'available' : 'latest', availableVersion: found?.version ?? null,
+    if (generation !== releaseDiscoveryGeneration) return getUpdateStatus();
+    releaseCandidate = found;
+    apply({ status: found ? 'available' : 'latest', availableVersion: found?.version ?? null,
       updateUrl: found?.url ?? FOLIA_RELEASES_URL, error: null, lastCheckedAt: Date.now(), checkedVia: 'github', githubFailed: false });
+    if (found && canDownloadRelease() && getAutoUpdateEnabled()) return downloadRelease();
+    if (found) notifyRelease(found.version, false);
+    return getUpdateStatus();
   } catch (error) {
     return apply({ status: 'error', availableVersion: null, updateUrl: FOLIA_RELEASES_URL,
       error: error instanceof Error ? error.message : String(error), lastCheckedAt: Date.now(), githubFailed: true });
@@ -6339,7 +6424,7 @@ app.whenReady().then(async () => {
     callback('deny');
   });
 
-  setupAutoUpdater();
+  if (!distributionConfig.releaseDiscoveryEnabled) setupAutoUpdater();
   try {
     await stageApi.startStageServerIfNeeded();
   } catch (error) {
@@ -6547,6 +6632,11 @@ app.whenReady().then(async () => {
   screen.on('display-removed', scheduleWallpaperDisplaysChanged);
   screen.on('display-metrics-changed', scheduleWallpaperDisplaysChanged);
   scheduleStartupUpdateCheck();
+  if (distributionConfig.releaseDiscoveryEnabled && isPackagedUpdateRuntime()) {
+    setInterval(() => {
+      if (getUpdateCheckEnabled() && updateState.status !== 'checking') void checkForUpdates();
+    }, 6 * 60 * 60 * 1000).unref();
+  }
   voiceInputPauseMonitor.syncState();
 
   try {
@@ -6953,6 +7043,8 @@ ipcMain.handle('save-settings', firstParty('save-settings', (event, key, value) 
 
   if (key === ENABLE_UPDATE_CHECK_SETTING_KEY) {
     releaseDiscoveryGeneration++;
+    releaseCandidate = undefined;
+    clearReleaseDownload();
     if (Boolean(nextValue)) {
       checkForUpdates().catch((error) => {
         setUpdateState({
@@ -6966,6 +7058,10 @@ ipcMain.handle('save-settings', firstParty('save-settings', (event, key, value) 
   }
 
   if (key === ENABLE_AUTO_UPDATE_SETTING_KEY) {
+    if (!nextValue && activeDownload) {
+      clearReleaseDownload();
+      setUpdateState({ status: 'available', downloadProgress: null });
+    }
     publishUpdateStatus();
     if (Boolean(nextValue) && updateState.availableVersion) {
       downloadAvailableUpdate().catch((error) => {
@@ -6979,6 +7075,8 @@ ipcMain.handle('save-settings', firstParty('save-settings', (event, key, value) 
 
   if (key === UPDATE_CHANNEL_SETTING_KEY) {
     releaseDiscoveryGeneration++;
+    releaseCandidate = undefined;
+    clearReleaseDownload();
     const updater = distributionConfig.releaseDiscoveryEnabled ? null : ensureAutoUpdater();
     if (updater) {
       configureAutoUpdaterChannel(updater);
@@ -7193,6 +7291,11 @@ ipcMain.handle('updates-download', firstParty('updates-download', () => {
 }));
 
 ipcMain.handle('updates-quit-and-install', firstParty('updates-quit-and-install', () => {
+  if (distributionConfig.releaseDiscoveryEnabled) {
+    if (!completedDownload || updateState.status !== 'downloaded') return false;
+    shell.showItemInFolder(completedDownload.path);
+    return true;
+  }
   const updater = ensureAutoUpdater();
   if (!isAutoUpdaterSupported() || !updater || updateState.status !== 'downloaded') {
     return false;
@@ -7726,6 +7829,7 @@ ipcMain.handle('global-shortcuts-set', (event, accelerators) => {
 });
 
 app.on('will-quit', () => {
+  clearReleaseDownload();
   stageApi.dispose();
   globalShortcutController?.dispose();
   hifiSession.killSync();
