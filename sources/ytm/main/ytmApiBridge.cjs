@@ -19,7 +19,7 @@ const metadataLanguages = require('../metadataLanguages.json');
 const YTM_OPERATIONS = Object.freeze([
   'login_status', 'logout',
   'set_metadata_language',
-  'web_login_start', 'web_login_check', 'web_login_open', 'web_login_cancel',
+  'session_diagnostics', 'web_login_start', 'web_login_check', 'web_login_open', 'web_login_cancel',
   'search_songs', 'search_albums', 'search_playlists', 'song_detail', 'song_detail_en', 'song_detail_zh', 'song_detail_ja', 'lyrics', 'album', 'artist', 'playlist', 'public_playlist', 'user_playlists', 'user_albums', 'user_upload_albums', 'user_upload_tracks', 'verify_upload_owner', 'play_upload', 'audio',
   'explore', 'recommended_home', 'mix', 'verify_account_mix', 'playlist_edit', 'list_save', 'list_saved', 'song_like', 'song_versions', 'played_as',
 ]);
@@ -281,15 +281,30 @@ function createYtmApiBridge({
 
   // The account's headers go with this session's requests to YouTube and nowhere else.
   const ownershipSignal = new AsyncLocalStorage();
-  const accountFetch = guardAccountHeaders((input, init) => {
+  const sessionReports = new WeakMap();
+  const clientReports = new WeakMap();
+  const reportFor = stored => {
+    if (!sessionReports.has(stored)) {
+      const report = require('./sessionDiagnostics.cjs').createDiagnostics(now);
+      report.start(stored.storedAt ?? now(), '', '', (stored.cookie ?? '').split(';').map(pair => ({ name: pair.split('=', 1)[0].trim() })));
+      sessionReports.set(stored, report);
+    }
+    return sessionReports.get(stored);
+  };
+  const accountFetch = report => guardAccountHeaders(async (input, init) => {
     const signal = ownershipSignal.getStore();
-    return fetch(input, signal ? { ...init, signal } : init);
+    const response = await fetch(input, signal ? { ...init, signal } : init);
+    report.observe(input, response);
+    return response;
   });
   // A session that asks as the account of a web sign-in: the library signs each request with the
   // cookie. Without `player` it loads no player script, and nothing is played through it.
-  const createWebSession = async (lang, { cookie, userAgent }, player = false) => {
+  const createWebSession = async (lang, stored, player = false) => {
+    const { cookie, userAgent } = stored;
     const { Innertube } = await library();
-    return Innertube.create({ ...(lang === 'ja-JP' ? { lang: 'ja', location: 'JP' } : { lang }), cookie, retrieve_player: player, fetch: accountFetch, user_agent: userAgent });
+    const client = await Innertube.create({ ...(lang === 'ja-JP' ? { lang: 'ja', location: 'JP' } : { lang }), cookie, retrieve_player: player, fetch: accountFetch(reportFor(stored)), user_agent: userAgent });
+    clientReports.set(client, reportFor(stored));
+    return client;
   };
   const webSession = lazySession('web', lang => createWebSession(lang, webRepo.get()),
     () => metadataLanguage() === 'ja' ? 'ja-JP' : pageLanguage());
@@ -322,7 +337,10 @@ function createYtmApiBridge({
   // An answer given as to a guest is not the account's: withWeb settles what it means.
   const askWeb = async (web, endpoint, body) => {
     const { data } = await web.actions.execute(endpoint, { client: 'YTMUSIC', parse: false, ...body });
-    if (webPages.signedInMarkOf(data) === '0') throw new AnsweredAsGuest('YouTube Music answered as to a guest');
+    clientReports.get(web)?.config(data?.IS_DBSC ?? data?.responseContext?.IS_DBSC);
+    if (webPages.signedInMarkOf(data) === '0') {
+      throw Object.assign(new AnsweredAsGuest('YouTube Music answered as to a guest'), { endpoint });
+    }
     return data;
   };
 
@@ -404,6 +422,7 @@ function createYtmApiBridge({
     } catch (error) {
       if (!isSignedOut(error)) throw error;
       if (webRepo.get() !== stored) throw overtaken();
+      reportFor(stored).failure(error.endpoint ?? '', isUnauthorized(error) ? '401' : 'guest');
       const verification = await confirmAccountRefusal(stored);
       if (webRepo.get() !== stored) throw overtaken();
       if (!isUnauthorized(error) || !verification.refused) {
@@ -424,6 +443,7 @@ function createYtmApiBridge({
         warn('[Ytm] A request was not answered as the account; session rejection was not confirmed and the sign-in was kept');
         throw ytmError('unavailable', ACCOUNT_READ_UNCONFIRMED);
       }
+      rejectedReport = reportFor(stored).copy();
       forgetWeb();
       warn('[Ytm] Google no longer accepts the stored web sign-in; it was removed');
       throw ytmError('auth-required', 'YouTube Music sign-in is no longer valid');
@@ -966,10 +986,15 @@ function createYtmApiBridge({
       if (!user) throw ytmError('invalid-response', 'YouTube Music account is missing', undefined, SIGN_IN_REASONS.ACCOUNT_MISSING);
       return user;
     },
+    onSignIn(path, cookies) {
+      const stored = webRepo.get();
+      if (stored) reportFor(stored).start(stored.storedAt, path, cookies.product, cookies);
+    },
     keep(signIn) {
       const savedWeb = webRepo.get();
       uploadPlayer?.close();
       webRepo.set(signIn);
+      rejectedReport = null;
       // The session in use asks as the account stored before; the next request builds one for this one.
       webSession.reset();
       memberSession.reset();
@@ -1039,7 +1064,12 @@ function createYtmApiBridge({
     log('[Ytm] A device sign-in of an earlier version was stored; it was removed, and its grant is given back to Google');
   };
 
+  let rejectedReport = null;
   const handlers = {
+    session_diagnostics() {
+      const stored = webRepo.get();
+      return stored ? reportFor(stored).copy() : rejectedReport;
+    },
     // The web sign-in (webSignIn.cjs): the listener signs in to YouTube Music in a browser of
     // their own. This answers once that browser was started; its end is what the sign-in waits for.
     web_login_start: () => webSignIn.start(),
@@ -1085,6 +1115,7 @@ function createYtmApiBridge({
 
     // Removes the sign-in from this computer. It does not end the listener's session with Google.
     async logout() {
+      rejectedReport = null;
       webSignIn.cancel('signed out');
       const saved = webRepo.get();
       forgetWeb();

@@ -1262,6 +1262,9 @@ describe('YouTube Music mixes and public playlists', () => {
             .filter(([endpoint]: [string]) => endpoint === '/browse').length;
         expect(await read()).toMatchObject({ ok: false, error: { code: 'unavailable', message: 'YouTube Music did not answer as the account' } });
         expect(calls()).toBe(1);
+        expect(await bridge.request('session_diagnostics')).toMatchObject({
+            ok: true, data: { firstFailure: { kind: 'guest', endpoint: 'browse' } },
+        });
         expect(await bridge.request('verify_upload_owner', { owner })).toEqual({ ok: true, data: true });
         expect(Object.keys(yt.clients)).toEqual(['web']);
         replyAsGuest = false;
