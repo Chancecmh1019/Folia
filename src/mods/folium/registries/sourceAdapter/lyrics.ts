@@ -62,8 +62,9 @@ export const buildLyrics = (kit: SourceAdapterKit, lyrics: FoliumSourceLyrics): 
             getChorusRanges: async (songId) => toChorusRanges(await kit.run('getChorusRanges', () => getChorusRanges(String(songId)))),
         } : {}),
         ...(getSearchAlias ? {
-            getSearchAlias: async (song) => {
-                const answer = record(await kit.run('getSearchAlias', () => getSearchAlias(toSourceSong(song))));
+            ...(lyrics.supportsAlternateAlias === true ? { supportsAlternateAlias: true } : {}),
+            getSearchAlias: async (song, alternate) => {
+                const answer = record(await kit.run('getSearchAlias', () => alternate ? getSearchAlias(toSourceSong(song), true) : getSearchAlias(toSourceSong(song))));
                 if (!answer || typeof answer.title !== 'string' || typeof answer.artist !== 'string') return null;
                 return { song, title: answer.title, artist: answer.artist, ...(typeof answer.album === 'string' ? { album: answer.album } : {}) };
             },

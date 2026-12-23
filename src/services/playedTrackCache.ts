@@ -52,7 +52,7 @@ export const cachePlayedTrackAssets = async (
     src: string | null,
     coverUrl?: string | null,
 ): Promise<PlayedTrackCacheResult> => {
-    if (!song) return NOTHING_WRITTEN;
+    if (!song || song.itemKind === 'private-upload') return NOTHING_WRITTEN;
 
     const result: PlayedTrackCacheResult = { audio: false, cover: false };
 

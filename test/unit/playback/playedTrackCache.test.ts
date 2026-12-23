@@ -77,6 +77,12 @@ class HeaderReader {
 // about on its own: chaining them is what left a track whose audio was still cached unable to ever
 // get its cover back.
 describe('cachePlayedTrackAssets', () => {
+    it('does not persist an account-private upload in the shared cache', async () => {
+        const written = await cachePlayedTrackAssets({ ...onlineSong, itemKind: 'private-upload' }, 'https://cdn.example/private.mp3');
+        expect(written).toEqual({ audio: false, cover: false });
+        expect(saveAudioBlob).not.toHaveBeenCalled();
+    });
+
     const onlineSong = {
         id: '1',
         name: 'Song',

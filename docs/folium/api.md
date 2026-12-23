@@ -208,7 +208,7 @@ The shape of a client entry module.
 | `progressLayers` | 疊在進度條軌道上的圖層 | [FoliumProgressLayerDef](#foliumprogresslayerdef) | — | 不生效 | `progress-layer` |
 | `styles` | 模組 CSS，只針對公開 part | [FoliumStyleDef](#foliumstyledef) | — | 不生效 | — |
 
-「匯出窗口裡不生效」的登入檔在匯出窗口裡照常呼叫、照常返回控制程式碼，但什麼都不登記，所以同一份程式碼兩邊都能跑。
+「匯出窗口裡不生效」的登入檔在匯出窗口裡照常呼叫、照常返回控制代碼，但什麼都不登記，所以同一份程式碼兩邊都能跑。
 需要許可權的登入檔，模組沒有在 `mod.json` 裡宣告這個許可權時，`register` 拋 `permission-denied:<許可權>`。
 最後一列是這種條目的容器外層 `data-folium-kind` 屬性的取值（沒有容器的寫 —）。
 
@@ -2988,7 +2988,8 @@ Folium 2: `lyrics@1`.
 | `getLyrics()` | `(song: FoliumSourceSong, context?: { userId?: string \| null }): Promise<FoliumSourceLyricsResult \| null>` | The lyrics of one of its songs; `context.userId` is the signed-in account's id, where there is one. |
 | `readonly prefersOwnWordByWord?` | `boolean` | Its own word timing is the one to keep over another source's. |
 | `getChorusRanges?()` | `(songId: string): Promise<Array<{ startTime: number; endTime: number }>>` | The chorus spans of a song by id, seconds. |
-| `getSearchAlias?()` | `(song: FoliumSourceSong): Promise<FoliumSourceLyricAlias \| null>` | Another title and artist of the same song; null where there are none. |
+| `getSearchAlias?()` | `(song: FoliumSourceSong, alternate?: boolean): Promise<FoliumSourceLyricAlias \| null>` | Another title and artist of the same song; null where there are none. |
+| `supportsAlternateAlias?` | `boolean` | Can supply a second catalog language when the first alias did not match. |
 | `getAlternateArtistName?()` | `(song: FoliumSourceSong): Promise<string \| null>` | Another name the song's artist goes by elsewhere; null where there is none. |
 | `getArtistAliases?()` | `(songs: FoliumSourceSong[]): Promise<Record<string, string[]>>` | Folium 2.2. With `crossSource`: the other names the artists of these songs go by (an artist's name in its own language, where the source writes it in another), by artist id (the `id` of the songs' `artists`). Only what the source lists in the artist's own record: never names read from a song's description, its lyrics or its album (a cover's "original by" names another artist). The host asks it in one call, for the few songs of a search whose title and length match a song being matched but whose artist does not, and keeps the answer a while; a name counts only as the song's artist written the same, and only when the lengths match. Leave out the artists with none; an artist id the songs do not have is not read. A host before 2.2 does not ask it. |
 | `songIdOf?()` | `(id: string): string \| null` | With `crossSource`: the id to fetch a song's lyrics by when only its id is known (a song picked for a local song before), or null when `id` cannot be one of the source's songs. With it, such a song is fetched by its id without a search, and a local song matched to one of the source's songs keeps that match as its identity. Synchronous; ids are text (do not make one a number). |

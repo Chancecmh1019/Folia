@@ -468,7 +468,7 @@ describe('YouTube Music provider', () => {
         request.mockResolvedValueOnce({ sections: [{ title: 'More', items: [{ kind: 'song', song: tileSong('pageSongA02') }] }] })
             .mockResolvedValueOnce({ items: [wireSong('seedAAAAAAA', { name: 'As the radio names it' }), ...radio(30)] });
         const second = await ytmProvider.explore!.getFeed(first.nextCursor);
-        expect(request).toHaveBeenLastCalledWith('mix', { id: 'RDAMVMseedAAAAAAA', videoId: 'seedAAAAAAA' });
+        expect(request).toHaveBeenLastCalledWith('mix', { id: 'RDAMVMseedAAAAAAA', videoId: 'seedAAAAAAA', accountRoute: 'auto' });
         // Its heading names the song as the radio does, in the app's language.
         expect(i18n.t('folium-mod/ytm:exploreSimilar', { name: 'As the radio names it' })).toContain('As the radio names it');
         expect(second.sections.map(section => section.title)).toEqual([i18n.t('folium-mod/ytm:exploreSimilar', { name: 'As the radio names it' }), 'More']);
@@ -554,7 +554,7 @@ describe('YouTube Music provider', () => {
         // The page after it asks with the next song.
         request.mockResolvedValueOnce({ sections: [] }).mockResolvedValueOnce({ items: radio(20, 50) });
         await ytmProvider.explore!.getFeed(second.nextCursor);
-        expect(request).toHaveBeenLastCalledWith('mix', { id: 'RDAMVMwaitSeed002', videoId: 'waitSeed002' });
+        expect(request).toHaveBeenLastCalledWith('mix', { id: 'RDAMVMwaitSeed002', videoId: 'waitSeed002', accountRoute: 'auto' });
     });
 
     it('makes at most twelve such shelves for one read of the page', async () => {
@@ -841,6 +841,25 @@ describe('YouTube Music provider', () => {
         // The cross-source lookup still has to run when YouTube's own lyrics cannot be reached.
         request.mockRejectedValueOnce(new Error('offline'));
         expect(await ytmProvider.lyrics!.getLyrics(song)).toEqual({ lyrics: null, isPureMusic: false });
+    });
+
+    it('cleans filename-only uploaded titles without changing catalog titles', () => {
+        const file = wireSong('m9SMT5ipbxk', { name: '07 - Night Sky.flac', artists: [] });
+        expect(normalizeYtmSong({ ...file, privateUpload: true }).name).toBe('Night Sky');
+        expect(normalizeYtmSong(file).name).toBe('07 - Night Sky.flac');
+    });
+
+    it.each(['Live', 'Remix', 'Instrumental', 'Cover'])('rejects a mismatched %s recording for lyric search', async version => {
+        const original = normalizeYtmSong(wireSong('m9SMT5ipbxk', { name: 'Night Sky' }));
+        request.mockResolvedValueOnce(wireSong('m9SMT5ipbxk', { name: '夜空 (' + version + ')' }));
+        await expect(ytmProvider.lyrics!.getSearchAlias!(original)).resolves.toBeNull();
+    });
+
+    it('restores an old library RD card without reading a public playlist', async () => {
+        const card = normalizeYtmCollection({ id: 'RDTMAK5uy_old', type: 'playlist', name: 'My Supermix', coverUrl: '' });
+        request.mockResolvedValue({ items: [] });
+        await ytmProvider.catalog!.getPlaylistTracks!(card.id, 20, 0, card);
+        expect(request).toHaveBeenCalledExactlyOnceWith('mix', { id: card.id, accountRoute: 'auto' });
     });
 
     it('keeps a Japanese artist alias even when the title is unchanged', async () => {

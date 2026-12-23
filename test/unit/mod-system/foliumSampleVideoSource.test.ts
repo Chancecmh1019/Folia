@@ -58,7 +58,7 @@ const MOD_ID = 'sample-video-source';
 const SOURCE = `folium.${MOD_ID}.clips`;
 
 const mod: ModRuntimeInfo = {
-    id: MOD_ID, name: '示范视频源（样例）', version: '1.0.0', author: null, description: null, permissions: [],
+    id: MOD_ID, name: '示範影片來源（範例）', version: '1.0.0', author: null, description: null, permissions: [],
     status: 'loaded', error: null, enabled: true, trustStale: false,
     signature: { status: 'unsigned', reason: null, keyId: null, keyLabel: null, signedAt: null },
     devSource: false, experimental: [], embedOrigins: [], folia: null, hasMain: true, clientUrl: null,
@@ -141,11 +141,11 @@ describe('sample-video-source through omni and the external route', () => {
     });
 
     it('routeOf: its videos play on the surface, its song as the host\'s audio', async () => {
-        const video = await find('测试图卡 A');
+        const video = await find('測試圖卡 A');
         expect(video.itemKind).toBe('video');
         expect(omni.canPlayExternally(video)).toBe(true);
         expect(omni.playsOnSurface(video)).toBe(true);
-        const song = await find('间奏');
+        const song = await find('間奏');
         expect(song.itemKind).toBeUndefined();
         expect(omni.canPlayExternally(song)).toBe(false);
         expect(omni.playsOnSurface(song)).toBe(false);
@@ -154,16 +154,16 @@ describe('sample-video-source through omni and the external route', () => {
     });
 
     it('itemKinds: a video has no lyrics, no like, no report, and keeps automix and the audio cache away', async () => {
-        const video = await find('彩条');
+        const video = await find('彩條');
         expect(itemTraits(video)).toEqual({ kind: 'video', lyrics: 'none', likable: false, reported: false, route: 'surface' });
-        const song = await find('间奏');
+        const song = await find('間奏');
         expect(itemTraits(song)).toEqual({ kind: 'song', lyrics: 'match', likable: true, reported: true, route: 'audio' });
         expect(externalBlocksAutomix({ playbackRoute: 'web', playQueue: [song, video], currentSong: song, loopMode: 'off', isFmMode: false })).toBe(true);
         expect(externalBlocksAutomix({ playbackRoute: 'web', playQueue: [song], currentSong: song, loopMode: 'off', isFmMode: false })).toBe(false);
     });
 
     it('puts the picture in before the player is told to play, and drives the player through the contract', async () => {
-        const video = await find('测试图卡 A');
+        const video = await find('測試圖卡 A');
         connectedAtPlay.length = 0;
         await beginExternalPlayback(video, 2);
         // The <video> was in the box (on the page) when the player was told to play.
@@ -196,7 +196,7 @@ describe('sample-video-source through omni and the external route', () => {
     });
 
     it('moves the picture to the next clip, and pauses it as the window hands it over', async () => {
-        const next = await find('彩条');
+        const next = await find('彩條');
         await beginExternalPlayback(next, 0);
         const shown = picture();
         expect(shown.songKey).toBe(`online:${SOURCE}:v-b`);
@@ -222,18 +222,18 @@ describe('sample-video-source through omni and the external route', () => {
     });
 
     it('starts a handed-over clip again at the position the snapshot left it', async () => {
-        const video = await find('测试图卡 C');
+        const video = await find('測試圖卡 C');
         expect(await restartSurfaceAfterHandoff(video, 3, () => true)).toBe(true);
         const shown = picture();
         expect(shown.songKey).toBe(`online:${SOURCE}:v-c`);
         expect(shown.video?.currentTime).toBe(3);
         expect(shown.video?.paused).toBe(false);
         // An audio song is not one: nothing starts.
-        expect(await restartSurfaceAfterHandoff(await find('间奏'), 3, () => true)).toBe(false);
+        expect(await restartSurfaceAfterHandoff(await find('間奏'), 3, () => true)).toBe(false);
     });
 
     it('keeps paused a clip the listener paused while it was handed over, when the window is not replaced', async () => {
-        await beginExternalPlayback(await find('彩条'), 1);
+        await beginExternalPlayback(await find('彩條'), 1);
         const shown = picture();
         handOverExternalPlayback();
         await settle();
@@ -244,7 +244,7 @@ describe('sample-video-source through omni and the external route', () => {
     });
 
     it('pauses a restart that this window was replaced in the middle of', async () => {
-        const video = await find('测试图卡 A');
+        const video = await find('測試圖卡 A');
         const restarting = restartSurfaceAfterHandoff(video, 4, () => true);
         handOverExternalPlaybackDuringRestore();
         expect(await restarting).toBe(true);

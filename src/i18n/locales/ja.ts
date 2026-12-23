@@ -3716,6 +3716,8 @@ export default {
     "visualizerWorkbench": "歌詞アニメーションラボ",
     "visualizerTemporary": "一時作業スペース",
     "visualizerMode": "モード",
+    "visualizerDirector": "ディレクター",
+    "director": {"another": "別のバージョン", "lock": "スタイルを固定", "poster": "ポスターを保存", "save": "構成を書き出す", "load": "構成を読み込む", "invalid": "この曲には使用できません。", "immersive": "没入モード", "seek": "現在の行の先頭へ"},
     "visualizerStill": "静止",
     "visualizerTune": "調整",
     "options": "オプション",
@@ -6747,6 +6749,7 @@ export default {
     "pickerDescription": {
       "visualizer": {
         "still": "一行だけを静止表示します。アニメーションも背景もなく、負荷を最も抑えられます。",
+        "director": "ディレクターに切り替える",
         "classic": "中央に一行を大きく表示し、歌唱に合わせて文字が回転して光ります。",
         "cadenza": "歌詞の一行が一文字ずつに分かれ、画面を漂います。",
         "partita": "雲の中の階段を下りるように、歌詞がガイドに沿ってブロックごとに降りてきます。",
@@ -7995,6 +7998,7 @@ export default {
         "title": "背景を選ぶ",
         "description": "背景のレイアウトを閲覧し、選択するとその背景に切り替わります。"
       },
+      "visualizer-director": {"title": "ビジュアライザー：ディレクター", "description": "ディレクターに切り替える"},
       "visualizer-still": {
         "title": "ビジュアライザー：Still",
         "description": "描画負荷の低い静止ビジュアライザーに切り替えます。"

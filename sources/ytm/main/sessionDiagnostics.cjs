@@ -5,6 +5,56 @@ const known = new Set(['SID', 'SIDCC', 'HSID', 'SSID', 'APISID', 'SAPISID', 'LOG
   ...['1', '3'].flatMap(n => ['PSID', 'PSIDCC', 'PSIDTS', 'PAPISID'].map(key => '__Secure-' + n + key))]);
 const endpoints = new Set(['browse', 'accounts_list', 'player', 'next', 'search', 'get_queue', 'like', 'edit_playlist']);
 
+// Reconstruct allowed fields on every read, including persisted data. Neither
+// arbitrary keys nor arbitrary strings from earlier versions can reach a report.
+function sessionHistory(store, now) {
+    const SESSION_EVENTS_KEY = 'ytm-session-events';
+    const clean = item => {
+        if (!item || !Number.isSafeInteger(item.at) || !['login', 'logout', 'guest', '401', 'recovered', 'rejected'].includes(item.kind)) return [];
+        const event = { at: item.at, kind: item.kind };
+        if (item.kind === 'login') {
+            event.browser = ['Chrome', 'Brave', 'Edge', 'Chromium'].includes(item.browser) ? item.browser : null;
+            event.version = typeof item.version === 'string' && /^\d{1,4}(?:\.\d{1,6}){1,3}$/.test(item.version) ? item.version : null;
+            event.cookies = Array.isArray(item.cookies) ? item.cookies.filter(c => known.has(c?.name)).slice(0, 32)
+                .map(c => ({ name: c.name, expires: Number.isFinite(c.expires) ? c.expires : null })) : [];
+        } else if (item.kind === 'guest' || item.kind === '401') {
+            event.endpoint = endpoints.has(item.endpoint) ? item.endpoint : 'other';
+            event.elapsedMs = Number.isSafeInteger(item.elapsedMs) ? item.elapsedMs : null;
+        }
+        return [event];
+    };
+    let events = [];
+    try {
+        const saved = store.get(SESSION_EVENTS_KEY);
+        if (Array.isArray(saved)) events = saved.slice(-100).flatMap(clean);
+    } catch { /* Diagnostics are optional. */ }
+    function add(kind, fields = {}) {
+        if (kind === 'logout' && !events.length) return;
+        events = [...events, ...clean({ ...fields, at: now(), kind })].slice(-100);
+        try { store.set(SESSION_EVENTS_KEY, events); } catch { /* Never block login or playback. */ }
+    }
+    function streak() {
+        let last = -Infinity;
+        let count = 0;
+        for (const item of events) {
+            if (['login', 'logout', 'recovered', 'rejected'].includes(item.kind)) {
+                count = 0;
+                last = -Infinity;
+            } else if (item.kind === 'guest' && item.at - last >= 300000) {
+                last = item.at;
+                count++;
+            }
+        }
+        return count;
+    }
+    return {
+        add,
+        recovered() { if (streak()) add('recovered'); },
+        needsReauth: () => streak() >= 3,
+        snapshot() { return { events: structuredClone(events), needsReauth: streak() >= 3, observationScope: 'app-api-only' }; },
+    };
+}
+
 function createDiagnostics(now) {
   let data;
   const reset = () => {
@@ -46,4 +96,4 @@ function createDiagnostics(now) {
     config(value) { if (typeof value === 'boolean') data.isDbsc = value; } };
 }
 
-module.exports = { createDiagnostics };
+module.exports = { createDiagnostics, sessionHistory };

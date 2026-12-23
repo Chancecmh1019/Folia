@@ -238,8 +238,8 @@ describe('createMprisService', () => {
             CanQuit: false,
             CanRaise: true,
             HasTrackList: false,
-            Identity: 'Folia',
-            DesktopEntry: 'folia',
+            Identity: 'Folia Player',
+            DesktopEntry: 'folia-player',
             SupportedUriSchemes: [],
             SupportedMimeTypes: [],
         });

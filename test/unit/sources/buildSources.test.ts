@@ -266,36 +266,36 @@ describe('what a source may not do, each refused by the build', () => {
     const cases: [string, (dir: string) => void, RegExp][] = [
         ['imports a dependency declared native', (dir) => {
             fs.appendFileSync(path.join(dir, 'main/index.ts'), "\nimport 'fixture-native-addon';\n");
-        }, /fixture-native-addon 声明成 native.*api\.native\.load/],
+        }, /fixture-native-addon is declared as native.*api\.native\.load/],
         ['imports a package it did not declare', (dir) => {
             fs.appendFileSync(path.join(dir, 'main/index.ts'), "\nimport 'left-pad';\n");
-        }, /left-pad 没有写进 .*package\.json 的 dependencies/],
+        }, /left-pad is missing from .*package\.json dependencies/],
         ['imports electron', (dir) => {
             fs.appendFileSync(path.join(dir, 'main/index.ts'), "\nimport 'electron';\n");
-        }, /不直接用 electron/],
+        }, /must not import electron directly/],
         ['imports the host', (dir) => {
             fs.appendFileSync(path.join(dir, 'client/index.ts'), "\nimport '@/services/onlineMusic/omni';\n");
         }, /@\/services\/onlineMusic\/omni/],
         ['takes an asar dependency in the client', (dir) => {
             fs.appendFileSync(path.join(dir, 'client/index.ts'), "\nimport 'fixture-asar-dep';\n");
-        }, /fixture-asar-dep 声明成 asar，那只给 main 入口/],
+        }, /fixture-asar-dep is declared as asar, which is restricted to main/],
         ['takes the archive\'s require in the client', (dir) => {
             fs.appendFileSync(path.join(dir, 'client/index.ts'), "\nimport '@folia/source-deps';\n");
-        }, /@folia\/source-deps 只给 main 入口与 worker/],
+        }, /@folia\/source-deps is restricted to main and workers/],
         ['takes the archive\'s require without an archive', (dir) => {
             const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
             delete pkg.folia.dependencies['fixture-asar-dep'];
             fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(pkg));
-        }, /@folia\/source-deps 是绑在 deps 归档上的 require/],
+        }, /@folia\/source-deps binds require to the deps archive/],
         ['takes a Node built-in in the client', (dir) => {
             fs.appendFileSync(path.join(dir, 'client/index.ts'), "\nimport 'node:fs';\n");
-        }, /client 跑在窗口里/],
+        }, /client runs in a browser/],
         ['brings its own React into the client', (dir) => {
             const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
             pkg.dependencies.react = 'file:deps/bundle-dep';
             fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(pkg));
             fs.appendFileSync(path.join(dir, 'client/index.ts'), "\nimport 'react';\n");
-        }, /react 由宿主注入/],
+        }, /react is injected by the host/],
         ['omits the Traditional Chinese catalog', (dir) => {
             fs.unlinkSync(path.join(dir, 'locales/zh-TW.json'));
         }, /needs a Traditional Chinese catalog/],
@@ -303,46 +303,46 @@ describe('what a source may not do, each refused by the build', () => {
             const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'mod.json'), 'utf8'));
             manifest.main = 'main.cjs';
             fs.writeFileSync(path.join(dir, 'mod.json'), JSON.stringify(manifest));
-        }, /mod\.main 要写成 "index\.cjs"/],
+        }, /mod\.main must be "index\.cjs"/],
         ['declares a way the build does not know', (dir) => {
             const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
             pkg.folia.dependencies['fixture-bundle-dep'] = 'inline';
             fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(pkg));
-        }, /"inline" 不认识/],
+        }, /unknown mode "inline"/],
         ['packs a native file into the archive', (dir) => {
             fs.writeFileSync(path.join(dir, 'deps/asar-dep/addon.node'), 'not really');
-        }, /addon\.node 是原生件/],
+        }, /addon\.node is a native binary/],
         // The rules hold for what the source's dependencies import too, not only for the source's own imports.
         ['brings React into the client through a bundled dependency', (dir) => {
             addLocalPackage(dir, 'react-user', "import 'react';\nexport const x = 1;\n");
             fs.appendFileSync(path.join(dir, 'client/index.ts'), "\nimport 'react-user';\n");
-        }, /react 由宿主注入/],
+        }, /react is injected by the host/],
         ['brings electron into main through a bundled dependency', (dir) => {
             addLocalPackage(dir, 'electron-user', "require('electron');\nmodule.exports = 1;\n");
             fs.appendFileSync(path.join(dir, 'main/index.ts'), "\nimport 'electron-user';\n");
-        }, /不直接用 electron/],
+        }, /must not import electron directly/],
         ['takes a Node built-in into the client through a bundled dependency', (dir) => {
             addLocalPackage(dir, 'fs-user', "import 'node:fs';\nexport const x = 1;\n");
             fs.appendFileSync(path.join(dir, 'client/index.ts'), "\nimport 'fs-user';\n");
-        }, /client 跑在窗口里/],
+        }, /client runs in a browser/],
         ['reaches the host through a file: dependency pointing into the repository', (dir) => {
             const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
             pkg.dependencies['folia-root'] = `file:${ROOT.replace(/\\/g, '/')}`;
             fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(pkg));
             fs.appendFileSync(path.join(dir, 'main/index.ts'), "\nimport 'folia-root/shared/networkErrorText.cjs';\n");
-        }, /不 import 宿主的代码：shared/],
+        }, /must not import host code: shared/],
         ['names a worker entry outside its folder', (dir) => {
             fs.writeFileSync(path.join(path.dirname(dir), 'outside.ts'), 'export {};\n');
             const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
             pkg.folia.workers.escape = '../outside.ts';
             fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(pkg));
-        }, /worker "escape" 的入口 \.\.\/outside\.ts 不在音源目录里/],
+        }, /worker "escape" entry \.\.\/outside\.ts is outside the source directory/],
         // An import nothing resolves would stay a bare require in the output: it runs in the repository (node_modules
         // above dist-mods) and fails in the packaged app (no node_modules above resources/builtin-mods).
         ['leaves an import nothing resolves', (dir) => {
             addLocalPackage(dir, 'needs-missing', "require('folia-no-such-package');\nmodule.exports = 1;\n");
             fs.appendFileSync(path.join(dir, 'main/index.ts'), "\nimport 'needs-missing';\n");
-        }, /解析不到的 import/],
+        }, /unresolved imports/],
     ];
     it.each(cases)('%s', async (_name, edit, message) => {
         await expect(buildCopy(edit)).rejects.toThrow(message);

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Folia · Director studies</title>
+<style>
+*{box-sizing:border-box}body{color:#eeeae1;background:#101114;font:15px system-ui;margin:auto;padding:4vw;max-width:1400px}
+header,nav,footer{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:3vw}
+strong{font:italic 34px Georgia}small{font:12px monospace;letter-spacing:.14em}
+button{background:none;border:1px solid #585860;color:inherit;padding:.8rem 1.25rem;border-radius:30px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#ede8dd;color:#171719}
+main{position:relative;overflow:hidden;isolation:isolate;border-radius:1.5vw;aspect-ratio:16/9;display:grid;place-items:center;text-align:center;
+background:radial-gradient(ellipse at 21% 100%,#785d8c,transparent 53%),radial-gradient(ellipse at 85% 5%,#326374,transparent 60%),#101828}
+svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+article{width:85%;text-shadow:0 3px 25px #1119}h1,p{margin:0;font-family:serif;font-weight:400;letter-spacing:.09em}h1{font-size:clamp(18px,4vw,65px)}p{font-size:clamp(14px,2vw,32px);margin-top:1.2em;opacity:.88}
+aside{position:absolute;left:4%;bottom:6%}footer{margin-top:22px}input{flex:1;accent-color:#e8c096;min-width:90px}
+.fold{background:linear-gradient(115deg,#160f17,#81342c 72%,#bd794d);color:#fff2da}
+.fold article{display:flex;align-items:center;flex-direction:row-reverse;justify-content:center;gap:8%}
+.fold h1{writing-mode:vertical-rl;font-size:clamp(15px,2.4vw,36px);max-height:40vw}
+.tide{background:linear-gradient(165deg,#072d2e,#124644 60%,#07161c)}.tide article{text-align:left}.tide p{margin-left:17%;color:#b8efd5}
+@media(max-width:650px){main{aspect-ratio:4/5}.fold h1{max-height:78vw}button{font-size:13px;padding:.6rem}.tide p{margin-left:0}}
+</style>
+<header><strong>Folia</strong><small>DIRECTOR / MOTION STUDIES</small><nav><button>01 Orbit</button><button>02 Fold</button><button>03 Tide</button></nav></header>
+<main><svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><article><h1 lang="ja"></h1><p lang="zh-TW"></p></article><aside><small></small></aside></main>
+<footer><button id="play">Pause</button><input type="range" min="0" max="11999" value="0" aria-label="Seek" id="seek"><output></output><button id="still">Save SVG</button></footer>
+<script>
+const q=s=>document.querySelector(s),stage=q('main'),svg=q('svg'),slider=q('#seek'),play=q('#play');
+const words=[['夜に種をまく','在夜裡播下種子'],['光が川を渡る','微光越過河面'],['朝の色を待つ','等待清晨的顏色']];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let mode=0,time=0,playing=!reduced.matches,last=0,frame=0;
+function draw(){
+ const t=reduced.matches?0:time/12000*Math.PI*2,i=Math.floor(time/4000);
+ const shapes=Array.from({length:24},(_,n)=>{
+ const v=n/24;
+ if(mode===0)return '<ellipse cx="500" cy="280" rx="'+(325+n*8)+'" ry="'+(145+n*5)+'" transform="rotate('+(n*1.2-27+8*Math.sin(t))+ ' 500 280)"/>';
+ if(mode===1)return '<path d="M'+(n*15+550)+' 0l'+(-180+45*Math.cos(t+v))+' 560"/>';
+ return '<path d="M-20 '+(300+n*9)+' Q300 '+(630+75*Math.sin(t+v*4))+' 590 '+(350+n*6)+' T1050 '+(130+n*12)+'"/>';
+ }).join('');
+ svg.innerHTML='<g stroke="#ffedc5" stroke-opacity=".19" fill="none">'+shapes+'</g><circle cx="'+(mode===1?300:770+45*Math.sin(t))+'" cy="'+(mode===1?230:120+25*Math.cos(t))+'" r="'+[12,116,36][mode]+'" fill="#ffd692" opacity=".74"/>';
+ q('h1').textContent=words[i][0];q('p').textContent=words[i][1];q('aside small').textContent=['INTRO','VERSE','CHORUS'][i]+' / 0'+(i+1);
+ slider.value=time;q('output').textContent=(time/1000).toFixed(1)+' / 12 s';play.textContent=playing?'Pause':'Play';
+}
+function tick(now){if(last)time=(time+now-last)%12000;last=now;draw();frame=requestAnimationFrame(tick)}
+function sync(){cancelAnimationFrame(frame);last=0;draw();if(playing&&!document.hidden)frame=requestAnimationFrame(tick)}
+document.querySelectorAll('nav button').forEach((b,n)=>b.onclick=()=>{mode=n;stage.className=['orbit','fold','tide'][n];document.querySelectorAll('nav button').forEach((x,j)=>x.setAttribute('aria-pressed',j===mode));draw()});
+play.onclick=()=>{playing=!playing;sync()};slider.oninput=()=>{time=+slider.value;sync()};document.onvisibilitychange=sync;
+reduced.onchange=()=>{if(reduced.matches)playing=false;sync()};
+q('#still').onclick=()=>{const a=document.createElement('a');const doc='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560"><rect width="1000" height="560" fill="'+['#19253c','#702f2b','#103938'][mode]+'"/>'+svg.innerHTML+'<g fill="white" text-anchor="middle" font-family="serif"><text x="500" y="265" font-size="48">'+q('h1').textContent+'</text><text x="500" y="325" font-size="26">'+q('p').textContent+'</text></g></svg>';a.download='Folia-study.svg';a.href=URL.createObjectURL(new Blob([doc],{type:'image/svg+xml'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+q('nav button').click();sync()
+</script></html>

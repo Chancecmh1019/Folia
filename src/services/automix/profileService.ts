@@ -449,7 +449,7 @@ const readBytes = async (
             });
             return { skipped: 'the download was not audio' };
         }
-        if (rule === 'online' && !ownCache) {
+        if (rule === 'online' && !ownCache && song.itemKind !== 'private-upload') {
             // The same write the audio bridge would have done after playback, under the same check
             // (wholeSongCheck.ts: a preview clip, or a file under half the song, is not stored).
             // Fetching once and feeding both is the whole reason a full read is allowed here at all.

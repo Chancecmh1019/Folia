@@ -341,6 +341,7 @@ export async function loadOnlineSongLyrics(
                 keepOwnWordTiming: settingsLyricSettings.keepProviderWordTiming,
                 alternateArtist: () => omni.getAlternateArtistName(song),
                 searchAlias: () => omni.getLyricSearchAlias(song),
+                searchAlternateAlias: () => omni.getLyricSearchAlias(song, true),
                 songHasLyrics: hasOwnLyricAnswer(resolvedLyrics, processed.isPureMusic),
                 providerCandidate: ownLyricSource
                     ? {

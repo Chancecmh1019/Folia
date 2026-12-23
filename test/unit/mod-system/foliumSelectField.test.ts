@@ -37,11 +37,11 @@ const TOKEN: FoliumParamFieldToken = {
 const codec: FoliumSetting = {
     key: 'codec',
     type: 'select',
-    label: { en: 'Codec', 'zh-CN': '编码' },
+    label: { en: 'Codec', 'zh-TW': '編碼' },
     defaultValue: 'hevc',
     options: [
-        { value: 'h264', label: { en: 'H.264 (compatible)', 'zh-CN': 'H.264（兼容）' } },
-        { value: 'hevc', label: { en: 'HEVC', 'zh-CN': 'HEVC' } },
+        { value: 'h264', label: { en: 'H.264 (compatible)', 'zh-TW': 'H.264（相容）' } },
+        { value: 'hevc', label: { en: 'HEVC', 'zh-TW': 'HEVC' } },
         { value: 'prores', label: { ja: 'ProRes（日本語だけ）' } },
     ],
 };
@@ -111,12 +111,12 @@ describe('Folium select field', () => {
         expect(optionLabels()).toEqual(['H.264 (compatible)', 'HEVC', 'prores']);
         act(() => trigger().click());
 
-        i18nState.language = 'zh-CN';
+        i18nState.language = 'zh-TW';
         render();
-        expect(labelledName(trigger())).toBe('编码 HEVC');
+        expect(labelledName(trigger())).toBe('編碼 HEVC');
         act(() => trigger().click());
-        expect(document.querySelector('[role="listbox"]')?.getAttribute('aria-label')).toBe('编码');
-        expect(optionLabels()).toEqual(['H.264（兼容）', 'HEVC', 'prores']);
+        expect(document.querySelector('[role="listbox"]')?.getAttribute('aria-label')).toBe('編碼');
+        expect(optionLabels()).toEqual(['H.264（相容）', 'HEVC', 'prores']);
     });
 
     it('keeps the current value in the trigger name as the value changes', () => {

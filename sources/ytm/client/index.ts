@@ -22,7 +22,13 @@ export default function activate(folium: FoliumClientApi): void {
     });
     const metadataLanguage = connectYtmMetadataLanguage(registerYtmMetadataLanguage(folium), language =>
         requestYtm('set_metadata_language', { language }));
+    let lastReminder = 0;
     connectYtmTransport({
+        onReauthNeeded() {
+            if (Date.now() - lastReminder < 300000) return;
+            lastReminder = Date.now();
+            folium.ui.toast(folium.i18n.text('login.reauth'), { type: 'info', durationMs: 10000 });
+        },
         call: <T>(name: string, ...args: unknown[]) => folium.rpc.call<T>(name, ...args),
         error: (code, message, details) => folium.sources.error(code, message, details),
         metadataLanguage,

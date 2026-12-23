@@ -144,6 +144,11 @@ export const ytmCatalog: FoliumSourceCatalog = {
     // A mix (a card of the explore page) has no playlist page; it is read as a queue.
     async getPlaylistTracks(id, limit, offset, collection) {
         const mix = ytmMixOf(collection);
+        if (!mix && id.startsWith('RD')) {
+            // A card saved before scope tokens existed cannot safely share the guest page cache.
+            const queue = await requestYtm<YtmWirePage<YtmWireSong>>('mix', { id, accountRoute: 'auto' });
+            return ytmSlicePage(queue.items.map(normalizeYtmSong), offset, limit);
+        }
         if (!mix) {
             const owner = collection?.data?.libraryOwner;
             if (typeof owner === 'string') {

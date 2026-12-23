@@ -22,3 +22,25 @@ test('session reports exclude values, paths, query strings and unrecognized name
   assert.equal(report.copy().firstFailure, null);
   assert.deepEqual(report.copy().cookies, []);
 });
+
+test('history caps events and sanitizes persisted reports on restart', () => {
+  const { sessionHistory } = require('../sources/ytm/main/sessionDiagnostics.cjs');
+  const store = new Map();
+  let time = 0;
+  const history = sessionHistory(store, () => time);
+  for (let i = 0; i < 120; i++) {
+    time += 300001;
+    history.add('guest', { endpoint: 'browse', raw: 'private-value' });
+  }
+  const saved = store.get('ytm-session-events');
+  assert.equal(saved.length, 100);
+  saved[0].endpoint = 'private-value';
+  saved[0].untrusted = 'private-value';
+  const restored = sessionHistory(store, () => time);
+  assert.equal(restored.needsReauth(), true);
+  assert.doesNotMatch(JSON.stringify(restored.snapshot()), /private-value/);
+  restored.recovered();
+  assert.equal(restored.needsReauth(), false);
+  restored.add('logout');
+  assert.equal(restored.snapshot().events.length, 100);
+});

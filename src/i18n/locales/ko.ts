@@ -3716,6 +3716,8 @@ export default {
     "visualizerWorkbench": "가사 애니메이션 실험실",
     "visualizerTemporary": "임시 작업 공간",
     "visualizerMode": "모드",
+    "visualizerDirector": "디렉터",
+    "director": {"another": "다른 버전", "lock": "스타일 고정", "poster": "포스터 저장", "save": "구성 내보내기", "load": "구성 가져오기", "invalid": "이 노래에 사용할 수 없는 구성입니다.", "immersive": "몰입 모드", "seek": "현재 줄의 시작으로 이동"},
     "visualizerStill": "정지",
     "visualizerTune": "조정",
     "options": "옵션",
@@ -6747,6 +6749,7 @@ export default {
     "pickerDescription": {
       "visualizer": {
         "still": "한 줄만 고정해 표시합니다. 애니메이션과 배경이 없어 부하가 가장 낮습니다.",
+        "director": "디렉터로 전환",
         "classic": "가운데에 한 줄을 크게 표시하고, 노래에 맞춰 글자가 회전하며 빛납니다.",
         "cadenza": "가사 한 줄이 글자 단위로 흩어져 화면을 떠다닙니다.",
         "partita": "구름 속 계단을 내려오듯 가사가 안내선을 따라 블록 단위로 내려옵니다.",
@@ -7995,6 +7998,7 @@ export default {
         "title": "배경 선택",
         "description": "배경 레이아웃을 둘러보고 선택한 배경으로 전환합니다."
       },
+      "visualizer-director": {"title": "시각화: 디렉터", "description": "디렉터로 전환"},
       "visualizer-still": {
         "title": "시각화: Still",
         "description": "리소스를 적게 사용하는 정적 시각화로 전환합니다."

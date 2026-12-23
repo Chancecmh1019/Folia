@@ -38,12 +38,12 @@ describe('coven prompts', () => {
         const scope = { items: [{ key: ITEM, kind: 'todo', risk: 'R2', reasons: [], note: '一处' }] };
         const planner = renderTemplate(readTemplate('planner'), plannerVars(state, scope, config, adapter));
         expect(planner).toContain(`R2 \`${ITEM}\`（一处）`);
-        expect(planner).toContain('本次运行 Op. 3，范围 Fugue "boundaries"');
+        expect(planner).toContain('本次執行 Op. 3，範圍 Fugue "boundaries"');
         // 適配層沒給例子時用通用的輸出格式
         expect(planner).toContain('<条目 key>');
         const generator = renderTemplate(readTemplate('generator'), generatorVars(state, config, adapter, contract, null));
         expect(generator).toContain('coven/op3-no1');
-        expect(generator).toContain('任务 Op. 3 No. 1 "fix-a"（编号 `op3-no1`');
+        expect(generator).toContain('任務 Op. 3 No. 1 "fix-a"（編號 `op3-no1`');
         expect(generator).toContain('git -c commit.gpgsign=false commit');
         expect(generator).toContain('先 coven setup。');
         const verify = { mergeBase: 'abc', head: 'def1234', checks: [{ id: 'c1', kind: 'baseline', ok: true, summary: '已消掉' }] };
@@ -76,7 +76,7 @@ describe('coven prompts', () => {
         // 還沒決定的升級不交給 planner
         expect(planner).not.toContain(WAITING);
         // 沒有決定時這一節寫“無”
-        expect(renderTemplate(readTemplate('planner'), plannerVars(state, { items: [{ key: ITEM, risk: 'R2', reasons: [] }] }, config, adapter))).toContain('## 维护者的决定（HD4）');
+        expect(renderTemplate(readTemplate('planner'), plannerVars(state, { items: [{ key: ITEM, risk: 'R2', reasons: [] }] }, config, adapter))).toContain('## 維護者的決定（HD4）');
         const onlyWaiting = { ...withEscalation, items: { [WAITING]: { claim: { state: 'claimed' } } } };
         expect(() => plannerVars(onlyWaiting, scope, config, adapter)).toThrow('--decision replan');
 

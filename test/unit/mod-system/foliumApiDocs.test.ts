@@ -97,7 +97,7 @@ describe('Folium API reference', () => {
         const chapter = docs.indexOf('\n## main 入口（Node）\n');
         expect(chapter).toBeGreaterThan(-1);
         const toc = docs.split('\n').find((line) => line.startsWith('- **main 入口（Node）**'));
-        const clientToc = docs.split('\n').find((line) => line.startsWith('- **客户端入口**'));
+        const clientToc = docs.split('\n').find((line) => line.startsWith('- **客戶端入口**'));
         for (const { name } of mainEntry) {
             const anchor = `(#${name.toLowerCase()})`;
             const heading = docs.indexOf(`\n### ${name}\n`);

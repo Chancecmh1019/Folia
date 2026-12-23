@@ -148,7 +148,7 @@ describe('packing and installing from zip', () => {
         const result = packSource(dist, { outRoot, folia: '>=0.7.29' });
         expect(path.basename(result.zipPath)).toBe('bodian-1.0.0-unsigned.zip');
         expect(result.signature).toBeNull();
-        expect(result.notes.join('\n')).toContain('未签名');
+        expect(result.notes.join('\n')).toContain('Unsigned package');
 
         const entries = Object.keys(unzipSync(fs.readFileSync(result.zipPath)));
         expect(entries.every((name) => name.startsWith('bodian/'))).toBe(true);
@@ -193,7 +193,7 @@ describe('packing and installing from zip', () => {
         });
         expect(path.basename(result.zipPath)).toBe('bodian-1.0.1.zip');
         expect(result.signature).toMatchObject({ status: 'verified', keyId: TEST_KEY_ID });
-        expect(result.notes.join('\n')).not.toContain('版本');
+        expect(result.notes.join('\n')).not.toContain('Version ');
 
         const installed = await install(result.zipPath);
         const manifest = JSON.parse(fs.readFileSync(path.join(installed, 'mod.json'), 'utf8'));
@@ -209,14 +209,14 @@ describe('packing and installing from zip', () => {
         const dist = makeBuilt('bodian', sourceManifest('bodian', 'bodian'));
         const signingKey = loadSigningKey(TEST_PEM, TEST_KEY_ID, TEST_KEYS);
         const result = packSource(dist, { outRoot: temporary('packs'), signingKey, trustedKeys: TEST_KEYS });
-        expect(result.notes.join('\n')).toContain('覆盖内置副本要版本更高');
+        expect(result.notes.join('\n')).toContain('Replacing the built-in copy requires a newer version');
     });
 
     it('carries no native file its trusted row does not list, and a mod the table does not know gets no short id', () => {
         const native = packSource(makeBuilt('bodian', sourceManifest('bodian', 'bodian', { native: ['librespot'] })), { outRoot: temporary('packs'), nativeRoot: fakeRoot() });
         expect(native.files.some((file: string) => file.startsWith('native/'))).toBe(false);
         const stranger = packSource(makeBuilt('thing', sourceManifest('someone-else', 'thing')), { outRoot: temporary('packs') });
-        expect(stranger.notes.join('\n')).toContain('不在受信表里');
+        expect(stranger.notes.join('\n')).toContain('Not in trust registry');
     });
 
     it('produces the same bytes twice when unsigned', () => {
@@ -241,7 +241,7 @@ describe('native files, by system', () => {
             'native/librespot/win32-x64/package.json',
             'native/librespot/win32-x64/prebuilds/win32-x64-msvc/librespot_addon.node',
         ]);
-        expect(result.notes.join('\n')).toContain('带原生件 librespot（win32-x64');
+        expect(result.notes.join('\n')).toContain('Includes native component librespot (win32-x64');
         const installed = await install(result.zipPath);
         const resolved = resolveModNativeFile('librespot', installed, { platform: 'win32', arch: 'x64', fs });
         expect(resolved).toEqual({ path: path.join(installed, 'native', 'librespot', 'win32-x64', 'dist', 'index.js') });
@@ -252,7 +252,7 @@ describe('native files, by system', () => {
     it('says what it leaves out on a system without a build, and with --no-native', () => {
         const none = packSource(spotify(), { outRoot: temporary('packs'), system: 'darwin-x64', nativeRoot: fakeRoot() });
         expect(none.files.some((file: string) => file.startsWith('native/'))).toBe(false);
-        expect(none.notes.join('\n')).toMatch(/不带原生件 librespot：.*darwin-x64.*native-not-in-mod/);
+        expect(none.notes.join('\n')).toMatch(/Excludes native component librespot: .*darwin-x64.*native-not-in-mod/);
         // Nothing carried: the same package as one without native files, named the same way.
         expect(none.system).toBeNull();
         expect(path.basename(none.zipPath)).toBe('spotify-1.0.0-unsigned.zip');
@@ -266,7 +266,7 @@ describe('native files, by system', () => {
     it('carries the Windows companion only, and says how to build it when it is not there', () => {
         const root = fakeRoot();
         const mac = packSource(appleMusic(), { outRoot: temporary('packs'), system: 'darwin-arm64', nativeRoot: root });
-        expect(mac.notes.join('\n')).toMatch(/不带原生件 apple-music-companion：macOS/);
+        expect(mac.notes.join('\n')).toMatch(/Excludes native component apple-music-companion: macOS/);
         expect(() => packSource(appleMusic(), { outRoot: temporary('packs'), system: 'win32-x64', nativeRoot: root })).toThrow(/buildCompanion\.ps1/);
         const companion = path.join(root, 'build', 'apple-music-native', 'windows');
         fs.mkdirSync(companion, { recursive: true });
@@ -280,7 +280,7 @@ describe('native files, by system', () => {
     it('stops at a native file past the install limit', () => {
         expect(() => packSource(spotify(), {
             outRoot: temporary('packs'), system: 'win32-x64', nativeRoot: fakeRoot(), limits: { ...PACK_LIMITS, maxFileBytes: 4096 },
-        })).toThrow(/librespot_addon\.node.*单个文件的上限/);
+        })).toThrow(/librespot_addon\.node.*per-file limit/);
     });
 });
 
@@ -288,7 +288,7 @@ describe('what packing refuses', () => {
     it('a directory that does not match its build.json', () => {
         const dist = makeBuilt('bodian', sourceManifest('bodian', 'bodian'));
         fs.writeFileSync(path.join(dist, 'stray.txt'), 'x');
-        expect(() => packSource(dist, { outRoot: temporary('packs') })).toThrow(/build\.json.*多出 stray\.txt.*关掉应用/);
+        expect(() => packSource(dist, { outRoot: temporary('packs') })).toThrow(/build\.json.*unexpected stray\.txt.*close the app/);
     });
 
     it('leaves room for the signature file under the file limit', () => {
@@ -297,14 +297,14 @@ describe('what packing refuses', () => {
         const limits = { ...PACK_LIMITS, maxFiles: count };
         expect(() => packSource(dist, { outRoot: temporary('packs'), limits })).not.toThrow();
         const signingKey = loadSigningKey(TEST_PEM, TEST_KEY_ID, TEST_KEYS);
-        expect(() => packSource(dist, { outRoot: temporary('packs'), limits, signingKey, trustedKeys: TEST_KEYS })).toThrow(/含签名文件/);
+        expect(() => packSource(dist, { outRoot: temporary('packs'), limits, signingKey, trustedKeys: TEST_KEYS })).toThrow(/including signature file/);
     });
 
     it('a file or a total past the install limits', () => {
         const dist = makeBuilt('bodian', sourceManifest('bodian', 'bodian'));
-        expect(() => packSource(dist, { outRoot: temporary('packs'), limits: { ...PACK_LIMITS, maxFileBytes: 1024 } })).toThrow(/单个文件的上限/);
-        expect(() => packSource(dist, { outRoot: temporary('packs'), limits: { ...PACK_LIMITS, maxTotalBytes: 2048 } })).toThrow(/合计/);
-        expect(() => packSource(dist, { outRoot: temporary('packs'), limits: { ...PACK_LIMITS, maxFiles: 2 } })).toThrow(/个文件/);
+        expect(() => packSource(dist, { outRoot: temporary('packs'), limits: { ...PACK_LIMITS, maxFileBytes: 1024 } })).toThrow(/per-file limit/);
+        expect(() => packSource(dist, { outRoot: temporary('packs'), limits: { ...PACK_LIMITS, maxTotalBytes: 2048 } })).toThrow(/Total size/);
+        expect(() => packSource(dist, { outRoot: temporary('packs'), limits: { ...PACK_LIMITS, maxFiles: 2 } })).toThrow(/files/);
     });
 
     it('a manifest the host would not install', () => {
@@ -313,14 +313,14 @@ describe('what packing refuses', () => {
     });
 
     it('a key that is not in the trusted list, is not the pair of the listed key, is revoked, or has no key id', () => {
-        expect(() => loadSigningKey(TEST_PEM, 'folium-unknown', TEST_KEYS)).toThrow(/没有 folium-unknown/);
+        expect(() => loadSigningKey(TEST_PEM, 'folium-unknown', TEST_KEYS)).toThrow(/No trusted key for folium-unknown/);
         const other = crypto.generateKeyPairSync('ed25519').privateKey.export({ format: 'pem', type: 'pkcs8' }).toString();
-        expect(() => loadSigningKey(other, TEST_KEY_ID, TEST_KEYS)).toThrow(/不是一对/);
-        expect(() => loadSigningKey(TEST_PEM, TEST_KEY_ID, [{ ...TEST_KEYS[0], revoked: true }])).toThrow(/吊销/);
+        expect(() => loadSigningKey(other, TEST_KEY_ID, TEST_KEYS)).toThrow(/does not match the trusted public key/);
+        expect(() => loadSigningKey(TEST_PEM, TEST_KEY_ID, [{ ...TEST_KEYS[0], revoked: true }])).toThrow(/revoked/);
         expect(() => loadSigningKey(TEST_PEM, null, TEST_KEYS)).toThrow(/keyId/);
-        expect(() => loadSigningKey('not a key', TEST_KEY_ID, TEST_KEYS)).toThrow(/读不了私钥/);
+        expect(() => loadSigningKey('not a key', TEST_KEY_ID, TEST_KEYS)).toThrow(/Cannot read private key/);
         // A broken JWK reports only that it is broken, not the text around the fault.
-        expect(() => loadSigningKey('{"kty":"OKP","d":"secretfragment"', TEST_KEY_ID, TEST_KEYS)).toThrow(/：JWK 不是合法 JSON$/);
+        expect(() => loadSigningKey('{"kty":"OKP","d":"secretfragment"', TEST_KEY_ID, TEST_KEYS)).toThrow(/: JWK is not valid JSON$/);
     });
 
     it('reads a JWK private key and its kid', () => {
@@ -336,7 +336,7 @@ describe('the command line', () => {
         expect(parseArgs(['bodian', '--version', '1.0.1', '--folia', 'none', '--key', 'k.pem', '--key-id', 'x']))
             .toMatchObject({ ids: ['bodian'], version: '1.0.1', folia: null, keyFile: 'k.pem', keyId: 'x' });
         expect(() => parseArgs(['--all', 'bodian'])).toThrow();
-        expect(() => parseArgs(['--nope'])).toThrow(/不认识/);
+        expect(() => parseArgs(['--nope'])).toThrow(/Unknown option/);
         expect(parseArgs(['spotify', '--system', 'linux-arm64', '--no-native'])).toMatchObject({ system: 'linux-arm64', native: false });
         expect(parseArgs(['spotify'])).toMatchObject({ system: `${process.platform}-${process.arch}`, native: true });
         expect(() => parseArgs(['--system', '../x'])).toThrow(/platform/);
@@ -352,7 +352,7 @@ describe('the command line', () => {
         expect(packable.map((item: { name: string }) => item.name)).toEqual(['appleMusic']);
         expect(findPackable(packable, 'apple-music').name).toBe('appleMusic');
         expect(findPackable(packable, 'appleMusic').name).toBe('appleMusic');
-        expect(() => findPackable(packable, 'nothing')).toThrow(/没有构建好的 nothing/);
+        expect(() => findPackable(packable, 'nothing')).toThrow(/No build for nothing/);
     });
 
     it('reads the private key from the option first, then the environment', () => {

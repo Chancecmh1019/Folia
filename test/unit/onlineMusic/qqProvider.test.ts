@@ -2278,7 +2278,7 @@ describe('qqProvider (3.3.3 library)', () => {
         expect(requestMock).toHaveBeenCalledTimes(2);
     });
 
-    // 一輪讀到的整份歌單隻給讀它的那個賬號切：換了賬號，後面的頁也重新讀。
+    // 一輪讀到的整份歌單只給讀它的那個賬號切：換了賬號，後面的頁也重新讀。
     it('never pages one account\'s playlists out of another account\'s round', async () => {
         const listOf = (prefix: number) => Array.from({ length: 60 }, (_, index) => ({ tid: prefix + index, dirId: index + 1, dirName: `歌单 ${index}` }));
         requestMock

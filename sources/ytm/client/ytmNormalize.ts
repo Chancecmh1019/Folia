@@ -15,13 +15,21 @@ const artistsOf = (artists: YtmWireArtist[] | undefined): FoliumSourceNamedRef[]
     .filter(artist => artist?.name)
     .map(artist => named(artist.id || '', artist.name));
 
+// Only strip a track number when a recognized audio extension identifies
+// a filename. Catalog titles and intentional numbers stay as supplied.
+const uploadTitle = (name: string): string => {
+    const stem = name.trim().replace(/\.(?:mp3|m4a|flac|wav|ogg|opus|aac)$/iu, '');
+    if (stem === name.trim()) return name;
+    return stem.replace(/^\d{1,3}\s*[-_.]\s+/u, '').trim() || name;
+};
+
 export const normalizeYtmSong = (raw: unknown): FoliumSourceSong => {
     const item = (raw ?? {}) as Partial<YtmWireSong>;
     if (!item.id) throw ytmError('invalid-response', 'YouTube Music song has no id');
     const albumId = item.album?.id || '';
     return {
         id: item.id,
-        title: item.name || '',
+        title: item.privateUpload ? uploadTitle(item.name || '') : item.name || '',
         artists: artistsOf(item.artists),
         album: { ...named(albumId, item.album?.name || ''), coverUrl: item.album?.coverUrl || '' },
         durationMs: Math.max(0, Number(item.durationMs) || 0),
