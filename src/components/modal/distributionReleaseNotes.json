@@ -14,10 +14,58 @@
           "scope": "visualizer",
           "summary": "Compose bilingual lyrics in Director",
           "detail": {
-            "en": "Choose from six styles, save a frame as a poster and share a section plan without embedding lyrics.",
-            "zh-TW": "您可以選用六款雙語歌詞樣式、將畫面儲存為海報，或分享不含歌詞的段落編排。",
-            "ja": "6 種類のスタイルから選び、ポスターを保存したり、歌詞を含まない構成を共有したりできます。",
-            "ko": "여섯 가지 스타일을 선택하고 포스터를 저장하거나 가사를 제외한 구성을 공유할 수 있습니다."
+            "en": "Opt in to six bilingual lyric styles, preserve chorus layouts, save poster frames and share section plans without embedding lyrics.",
+            "zh-TW": "您可選用六款雙語歌詞樣式，保留副歌版面、儲存海報影格，並分享不含歌詞的段落編排。",
+            "ja": "6 種類の対訳歌詞スタイルを任意で選択できます。サビのレイアウトを維持し、ポスター画像を保存したり、歌詞を含まない構成を共有したりできます。",
+            "ko": "여섯 가지 이중 언어 가사 스타일을 선택할 수 있습니다. 후렴 레이아웃을 유지하고 포스터 이미지를 저장하거나 가사를 제외한 구성을 공유할 수 있습니다."
+          }
+        },
+        {
+          "id": "account-mixes",
+          "kind": "fix",
+          "scope": "ytm",
+          "summary": "Keep Mixes and radio on the signed-in account",
+          "detail": {
+            "en": "Use the signed-in account for restored Mix links and song radio rather than substituting a guest queue. Real-account personalization has not been verified.",
+            "zh-TW": "還原 Mix 連結與歌曲電臺時使用登入帳號，不以訪客佇列替代。尚未驗證實際帳號的個人化內容。",
+            "ja": "復元した Mix リンクと曲のラジオにログイン中のアカウントを使用し、ゲストのキューで置き換えません。実アカウントでのパーソナライズは未検証です。",
+            "ko": "복원한 믹스 링크와 곡 라디오에 로그인한 계정을 사용하며 게스트 대기열로 대체하지 않습니다. 실제 계정의 맞춤 추천은 검증하지 않았습니다."
+          }
+        },
+        {
+          "id": "session-continuity",
+          "kind": "fix",
+          "scope": "ytm",
+          "summary": "Keep redacted session evidence across restarts",
+          "detail": {
+            "en": "Keep a bounded, redacted history of sign-in and recovery signals, suppress repeated evidence, and prompt for renewed sign-in after repeated inconclusive requests without treating them as a confirmed sign-out.",
+            "zh-TW": "重新啟動後保留去除敏感資訊的登入與復原紀錄，合併短時間內重複的訊號；多次無法確認時提示您重新登入，不直接視為已登出。",
+            "ja": "再起動後も機密情報を除いたログイン・復旧履歴を保持し、短時間の重複を抑えます。不明な応答が続く場合はログインし直すよう案内し、ログアウトとは判定しません。",
+            "ko": "다시 시작해도 민감한 정보를 제외한 로그인·복구 기록을 유지하며 짧은 시간에 반복된 신호는 줄입니다. 불명확한 응답이 계속되면 다시 로그인하도록 안내하되 로그아웃으로 확정하지 않습니다."
+          }
+        },
+        {
+          "id": "private-uploads",
+          "kind": "fix",
+          "scope": "ytm",
+          "summary": "Keep private uploads out of shared track caches",
+          "detail": {
+            "en": "Skip generic played-track and resource caching for private uploads, and clean audio file extensions and numbered filename prefixes from upload titles. Native playback with a real account is still unverified.",
+            "zh-TW": "私人上傳曲目不寫入一般曲目快取；上傳曲名會移除音訊副檔名及符合檔名格式的編號。尚未驗證實際帳號的原生播放。",
+            "ja": "非公開アップロードを共通の曲キャッシュに保存せず、曲名から音声の拡張子とファイル名形式の番号を取り除きます。実アカウントでの再生は未検証です。",
+            "ko": "비공개 업로드 곡은 공용 곡 캐시에 저장하지 않으며, 제목에서 오디오 확장자와 파일명 형식의 번호를 제거합니다. 실제 계정의 재생은 검증하지 않았습니다."
+          }
+        },
+        {
+          "id": "recording-alias",
+          "kind": "fix",
+          "scope": "lyrics",
+          "summary": "Match lyrics across catalog languages without changing recordings",
+          "detail": {
+            "en": "Try alternate Japanese and English credits for the same track, verify the recording edition and reuse the same matching logic during playback and prefetch.",
+            "zh-TW": "以同一曲目的日文與英文替代資料比對歌詞，確認錄音版本，並在播放及預先載入時採用相同的比對方式。",
+            "ja": "同じ曲の日本語と英語の別表記を試し、音源のバージョンを確認します。再生時と先読み時には同じ照合処理を使用します。",
+            "ko": "같은 곡의 일본어·영어 대체 표기로 가사를 찾고 녹음 버전을 확인합니다. 재생과 미리 불러오기에 같은 일치 확인 방식을 적용합니다."
           }
         },
         {
@@ -26,34 +74,34 @@
           "scope": "sources",
           "summary": "Clarify source build and packaging errors",
           "detail": {
-            "en": "English diagnostics identify missing dependencies, invalid entry points and package limits.",
-            "zh-TW": "音源建置與封裝工具改用英文說明缺少的相依套件、無效的進入點及封裝限制。",
-            "ja": "音源のビルドとパッケージ作成時に、依存関係の不足、無効なエントリーポイント、サイズ制限を英語で表示します。",
-            "ko": "음원 빌드 및 패키징 도구가 누락된 의존성, 잘못된 진입점, 패키지 제한을 영어로 안내합니다."
+            "en": "English diagnostics identify missing dependencies, invalid entry points and package limits; tests and Folium capability documentation cover the matching contract.",
+            "zh-TW": "音源建置與封裝工具以英文說明缺少的相依套件、無效的進入點及封裝限制；測試與 Folium 文件一併補上比對介面。",
+            "ja": "音源のビルドとパッケージ作成時に、依存関係の不足、無効なエントリーポイント、サイズ制限を英語で表示します。照合の仕様もテストと Folium 文書に反映しました。",
+            "ko": "음원 빌드·패키징에서 누락된 의존성, 잘못된 진입점, 패키지 제한을 영어로 안내합니다. 일치 확인 규약을 테스트와 Folium 문서에 반영했습니다."
           }
         },
         {
-          "id": "account-mixes",
+          "id": "ponder-cycle",
           "kind": "fix",
-          "scope": "ytm",
-          "summary": "Keep restored mixes on the signed-in account",
+          "scope": "ponder",
+          "summary": "Report cycles in derived anchors",
           "detail": {
-            "en": "Use the current account for restored Mix links and radio. Preserve sign-in during inconclusive responses and offer redacted session diagnostics.",
-            "zh-TW": "還原 Mix 連結及播放電臺時使用目前的帳號。無法確認工作階段狀態時保留登入，並提供去除敏感資訊的診斷紀錄。",
-            "ja": "復元した Mix とラジオで現在のアカウントを使用し、応答が不明な場合はログインを維持します。機密情報を除いた診断記録を確認できます。",
-            "ko": "복원한 믹스와 라디오에 현재 계정을 사용하고 응답이 불명확하면 로그인을 유지합니다. 민감한 정보를 제외한 진단 기록을 제공합니다."
+            "en": "Report the anchor chain when a derived Ponder anchor depends on itself.",
+            "zh-TW": "Ponder 的衍生錨點形成循環相依時，列出涉及的錨點順序。",
+            "ja": "Ponder の派生アンカーが循環参照するとき、関連するアンカーの順序を表示します。",
+            "ko": "Ponder 파생 앵커에 순환 참조가 생기면 관련 앵커의 순서를 표시합니다."
           }
         },
         {
-          "id": "recording-alias",
-          "kind": "fix",
-          "scope": "lyrics",
-          "summary": "Check recording editions across catalog languages",
+          "id": "release-scope",
+          "kind": "scope",
+          "scope": "release",
+          "summary": "Keep platform and account limits explicit",
           "detail": {
-            "en": "Try Japanese and English metadata for the same recording and remove audio filename extensions from uploaded track titles.",
-            "zh-TW": "比對同一錄音的日文與英文資料，並移除上傳曲名中的音訊副檔名。",
-            "ja": "同じ録音の日本語と英語の情報を照合し、アップロードした曲名から音声ファイルの拡張子を除きます。",
-            "ko": "같은 녹음의 일본어와 영어 정보를 비교하고 업로드한 곡 제목에서 오디오 파일 확장자를 제거합니다."
+            "en": "Targets Windows x64, macOS Apple silicon, Linux x64 and Web. No guest YouTube Music streaming or unattended installation is added.",
+            "zh-TW": "提供 Windows x64、macOS Apple 晶片、Linux x64 與網頁版；未新增訪客模式的 YouTube Music 串流或自動安裝。",
+            "ja": "対象は Windows x64、Apple シリコン搭載 Mac、Linux x64、Web です。YouTube Music のゲスト再生や無人インストールは追加されません。",
+            "ko": "Windows x64, Apple Silicon macOS, Linux x64, 웹을 지원합니다. YouTube Music 게스트 스트리밍이나 무인 설치는 추가되지 않았습니다."
           }
         }
       ]
