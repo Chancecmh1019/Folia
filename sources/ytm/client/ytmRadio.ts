@@ -39,5 +39,5 @@ export const ytmLikedSeeds = async (): Promise<YtmSeed[]> => {
 
 /** The songs of the radio of the song `id`, as YouTube Music lists them (the song itself among them). One request. */
 export const ytmRadioSongs = async (id: string): Promise<YtmWireSong[]> => (
-    (await requestYtm<YtmWirePage<YtmWireSong>>('mix', { id: `RDAMVM${id}`, videoId: id })).items
+    (await requestYtm<YtmWirePage<YtmWireSong>>('mix', { id: `RDAMVM${id}`, videoId: id, accountRoute: 'auto' })).items
 );

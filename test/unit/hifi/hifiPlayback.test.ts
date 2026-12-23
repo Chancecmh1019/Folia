@@ -576,6 +576,8 @@ describe('clock and shim driving', () => {
         void playback.hifiTransport.seek(90);
         expect(api.seek).toHaveBeenCalledWith(90);
         expect(playback.hifiPlaybackClock.state()).toMatchObject({ baseSec: 90, paused: true });
+        // Keep the sample and its immediate assertion at the same instant.
+        vi.useFakeTimers({ toFake: ['Date'] });
         push.clock?.({ trackKey, positionSec: 90, paused: false, reason: 'resume', seq: 5, sampledAtMs: Date.now() });
         expect(playback.hifiPlaybackClock.state()).toMatchObject({ baseSec: 90, paused: false });
 

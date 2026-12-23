@@ -233,14 +233,14 @@ describe('omni.hooks', () => {
 describe('ponder.targets', () => {
     const scene = {
         id: 'intro',
-        titleKey: { 'zh-CN': '认识面板', en: 'Meet the panel' },
+        titleKey: { 'zh-TW': '認識面板', en: 'Meet the panel' },
         action: { kind: 'openUrl', url: 'https://example.com', labelKey: 'Docs: open' },
         anchors: {
-            panel: { kind: 'synthetic', rect: { left: 0.1, top: 0.1, width: 0.5, height: 0.5 }, role: 'surface', labelKey: { 'zh-CN': '面板', en: 'Panel' } },
+            panel: { kind: 'synthetic', rect: { left: 0.1, top: 0.1, width: 0.5, height: 0.5 }, role: 'surface', labelKey: { 'zh-TW': '面板', en: 'Panel' } },
             box: { kind: 'synthetic', rect: { left: 0.2, top: 0.2, width: 0.1, height: 0.1 } },
         },
         steps: [
-            { kind: 'caption', textKey: { 'zh-CN': '按 {{mod}} + K 打开', en: 'Press {{mod}} + K to open' }, durationMs: 1000 },
+            { kind: 'caption', textKey: { 'zh-TW': '按 {{mod}} + K 開啟', en: 'Press {{mod}} + K to open' }, durationMs: 1000 },
             { kind: 'pause', dwellMs: 200 },
         ],
     };
@@ -261,18 +261,18 @@ describe('ponder.targets', () => {
     });
 
     it('localizes every text field per language and interpolates {{mod}}', async () => {
-        const definition = { id: 'tour', titleKey: { 'zh-CN': '导览', en: 'Tour' }, summaryKey: 'Only one text', category: 'playback', hoverSelector: null, scenes: [scene] };
+        const definition = { id: 'tour', titleKey: { 'zh-TW': '導覽', en: 'Tour' }, summaryKey: 'Only one text', category: 'playback', hoverSelector: null, scenes: [scene] };
         const before = JSON.stringify(definition);
         ponderTargetsRegistry.register('mod-a', definition);
         const target = findPonderTarget('mod-a:tour' as never)!;
         const [localized] = target.scenes;
         const caption = localized.steps[0] as { textKey: string };
 
-        await i18n.changeLanguage('zh-CN');
-        expect(i18n.t(target.titleKey)).toBe('导览');
-        expect(i18n.t(localized.titleKey)).toBe('认识面板');
+        await i18n.changeLanguage('zh-TW');
+        expect(i18n.t(target.titleKey)).toBe('導覽');
+        expect(i18n.t(localized.titleKey)).toBe('認識面板');
         expect(i18n.t(localized.anchors.panel.labelKey!)).toBe('面板');
-        expect(i18n.t(caption.textKey, { mod: 'Ctrl' })).toBe('按 Ctrl + K 打开');
+        expect(i18n.t(caption.textKey, { mod: 'Ctrl' })).toBe('按 Ctrl + K 開啟');
 
         await i18n.changeLanguage('en');
         expect(i18n.t(target.titleKey)).toBe('Tour');
@@ -280,8 +280,8 @@ describe('ponder.targets', () => {
         expect(i18n.t(localized.action!.labelKey)).toBe('Docs: open');
         expect(i18n.t(caption.textKey, { mod: '⌘' })).toBe('Press ⌘ + K to open');
         // A language the label does not name falls back like every other mod label.
-        await i18n.changeLanguage('in');
-        expect(i18n.t(localized.titleKey)).toBe('认识面板');
+        await i18n.changeLanguage('ko');
+        expect(i18n.t(localized.titleKey)).toBe('Meet the panel');
         await i18n.changeLanguage('en');
 
         expect(localized.anchors.box.labelKey).toBeUndefined();

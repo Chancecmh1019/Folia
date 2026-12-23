@@ -1021,6 +1021,7 @@ export default {
     "pickerDescription": {
       "visualizer": {
         "still": "歌詞靜止在畫面中央，不做動畫也不渲染背景，最省資源",
+        "director": "切換至導演視覺化",
         "classic": "單行大字置中，逐字旋轉點亮，整行隨呼吸輕浮",
         "cadenza": "整句拆成單字散落畫面，像腦海裡浮起的碎片",
         "partita": "歌詞沿引導線逐塊錯落下行，像一級級雲中階梯",
@@ -1411,6 +1412,7 @@ export default {
       "playback-match-lyrics": { "title": "為當前歌曲匹配歌詞", "description": "開啟當前歌曲的歌詞匹配視窗，在各個歌詞源裡搜尋並儲存選中的一份" },
       "visualizer-picker": { "title": "選擇視覺化", "description": "瀏覽歌詞動畫模式，點選即可切換" },
       "background-picker": { "title": "選擇背景", "description": "瀏覽背景佈局，點選即可切換" },
+      "visualizer-director": {"title": "視覺化：導演", "description": "切換至導演視覺化"},
       "visualizer-still": { "title": "視覺化：靜止", "description": "切換到低佔用的靜態視覺化" },
       "visualizer-tune": { "title": "切換到視覺化：調諧", "description": "切換到調諧：字元畫場景裡漂過的畫素歌詞，有個小角色陪您聽" },
       "settings-scene": { "title": "場景設定", "description": "開啟場景視窗" },
@@ -1555,6 +1557,8 @@ export default {
     "visualizerWorkbench": "歌詞動畫實驗臺",
     "visualizerTemporary": "臨時工作臺",
     "visualizerMode": "模式",
+    "visualizerDirector": "導演",
+    "director": {"another": "換個版本", "lock": "鎖定樣式", "poster": "儲存海報", "save": "匯出編排", "load": "匯入編排", "invalid": "此編排無法套用至這首歌曲。", "immersive": "沉浸模式", "seek": "跳至目前歌詞的開頭"},
     "visualizerStill": "靜止",
     "visualizerTune": "調諧",
     "visualizerClassic": "流光",

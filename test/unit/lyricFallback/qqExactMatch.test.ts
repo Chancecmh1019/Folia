@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // @builtin-sources
+import { Blob as NodeBlob } from 'node:buffer';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FallbackEnv } from '@folia/lyric-fallback';
 import { createLyricFallbackGate } from '@/services/lyricFallback/gate';
@@ -59,6 +60,8 @@ const realClock = {
 const undo: Array<() => void> = [];
 
 beforeEach(() => {
+    // jsdom's Blob lacks the streaming API used by both QQ routes.
+    if (typeof Blob.prototype.stream !== 'function') vi.stubGlobal('Blob', NodeBlob);
     vi.spyOn(console, 'info').mockImplementation(() => {});
     vi.spyOn(console, 'log').mockImplementation(() => {});
     setSourceStates({}, { sourcesOnboarding: false });

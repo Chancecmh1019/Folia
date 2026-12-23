@@ -1,5 +1,63 @@
 {
   "byVersion": {
+    "0.0.1-dev.6": {
+      "intro": {
+        "en": "Changes in Folia v0.0.1-dev.6 since v0.0.1-dev.5.",
+        "zh-TW": "本文件列出 Folia v0.0.1-dev.5 至 v0.0.1-dev.6 的變更。",
+        "ja": "Folia v0.0.1-dev.5 から v0.0.1-dev.6 への変更点です。",
+        "ko": "Folia v0.0.1-dev.5에서 v0.0.1-dev.6까지의 변경 사항입니다."
+      },
+      "changes": [
+        {
+          "id": "director",
+          "kind": "feat",
+          "scope": "visualizer",
+          "summary": "Compose bilingual lyrics in Director",
+          "detail": {
+            "en": "Choose from six styles, save a frame as a poster and share a section plan without embedding lyrics.",
+            "zh-TW": "您可以選用六款雙語歌詞樣式、將畫面儲存為海報，或分享不含歌詞的段落編排。",
+            "ja": "6 種類のスタイルから選び、ポスターを保存したり、歌詞を含まない構成を共有したりできます。",
+            "ko": "여섯 가지 스타일을 선택하고 포스터를 저장하거나 가사를 제외한 구성을 공유할 수 있습니다."
+          }
+        },
+        {
+          "id": "source-diagnostics",
+          "kind": "fix",
+          "scope": "sources",
+          "summary": "Clarify source build and packaging errors",
+          "detail": {
+            "en": "English diagnostics identify missing dependencies, invalid entry points and package limits.",
+            "zh-TW": "音源建置與封裝工具改用英文說明缺少的相依套件、無效的進入點及封裝限制。",
+            "ja": "音源のビルドとパッケージ作成時に、依存関係の不足、無効なエントリーポイント、サイズ制限を英語で表示します。",
+            "ko": "음원 빌드 및 패키징 도구가 누락된 의존성, 잘못된 진입점, 패키지 제한을 영어로 안내합니다."
+          }
+        },
+        {
+          "id": "account-mixes",
+          "kind": "fix",
+          "scope": "ytm",
+          "summary": "Keep restored mixes on the signed-in account",
+          "detail": {
+            "en": "Use the current account for restored Mix links and radio. Preserve sign-in during inconclusive responses and offer redacted session diagnostics.",
+            "zh-TW": "還原 Mix 連結及播放電臺時使用目前的帳號。無法確認工作階段狀態時保留登入，並提供去除敏感資訊的診斷紀錄。",
+            "ja": "復元した Mix とラジオで現在のアカウントを使用し、応答が不明な場合はログインを維持します。機密情報を除いた診断記録を確認できます。",
+            "ko": "복원한 믹스와 라디오에 현재 계정을 사용하고 응답이 불명확하면 로그인을 유지합니다. 민감한 정보를 제외한 진단 기록을 제공합니다."
+          }
+        },
+        {
+          "id": "recording-alias",
+          "kind": "fix",
+          "scope": "lyrics",
+          "summary": "Check recording editions across catalog languages",
+          "detail": {
+            "en": "Try Japanese and English metadata for the same recording and remove audio filename extensions from uploaded track titles.",
+            "zh-TW": "比對同一錄音的日文與英文資料，並移除上傳曲名中的音訊副檔名。",
+            "ja": "同じ録音の日本語と英語の情報を照合し、アップロードした曲名から音声ファイルの拡張子を除きます。",
+            "ko": "같은 녹음의 일본어와 영어 정보를 비교하고 업로드한 곡 제목에서 오디오 파일 확장자를 제거합니다."
+          }
+        }
+      ]
+    },
     "0.0.1-dev.5": {
       "intro": {
         "en": "Changes in Folia v0.0.1-dev.5 since v0.0.1-dev.4.",

@@ -585,7 +585,9 @@ export interface OnlineExternalPlaybackProvider {
 export interface ProviderLyricSearchAlias { song: SongResult; title: string; artist: string; album?: string }
 
 export interface OnlineLyricsProvider {
-    getSearchAlias?(song: SongResult): Promise<ProviderLyricSearchAlias | null>;
+    getSearchAlias?(song: SongResult, alternate?: boolean): Promise<ProviderLyricSearchAlias | null>;
+    /** Can supply a second catalog language when the first alias did not match. */
+    supportsAlternateAlias?: boolean;
     getLyrics(song: SongResult, context?: { userId?: MediaId | null }): Promise<ProviderLyricsResult>;
     /**
      * Where its own lyrics are word-level, the automatic pick asks only the listener's preferred

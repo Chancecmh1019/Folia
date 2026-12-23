@@ -276,7 +276,7 @@ const SECTION_INFO = {
     'Main API': {
         order: 11,
         title: 'main 入口（Node）',
-        intro: '`mod.json` 的 `main` 指向一個 `.cjs` / `.js` 文件，它匯出的 `activate(api)`（[FoliumMainModule](#foliummainmodule)）在 Folia 的主程序裡執行，引數是 [FoliumMainApi](#foliummainapi)。這一節來自 [`src/mods/folium/mainContract.ts`](../../src/mods/folium/mainContract.ts)。',
+        intro: '`mod.json` 的 `main` 指向一個 `.cjs` / `.js` 檔案，它匯出的 `activate(api)`（[FoliumMainModule](#foliummainmodule)）在 Folia 的主程序裡執行，引數是 [FoliumMainApi](#foliummainapi)。這一節來自 [`src/mods/folium/mainContract.ts`](../../src/mods/folium/mainContract.ts)。',
     },
     'Source main API': {
         order: 12,
@@ -411,7 +411,7 @@ const renderKinds = (items) => {
     }
     lines.push(
         '',
-        '「匯出窗口裡不生效」的登入檔在匯出窗口裡照常呼叫、照常返回句柄，但什麼都不登記，所以同一份程式碼兩邊都能跑。',
+        '「匯出窗口裡不生效」的登入檔在匯出窗口裡照常呼叫、照常返回控制代碼，但什麼都不登記，所以同一份程式碼兩邊都能跑。',
         '需要許可權的登入檔，模組沒有在 `mod.json` 裡宣告這個許可權時，`register` 拋 `permission-denied:<許可權>`。',
         '最後一列是這種條目的容器外層 `data-folium-kind` 屬性的取值（沒有容器的寫 —）。',
     );
@@ -516,7 +516,7 @@ export const renderApiDocs = (contractText, mainContractText, sourcesContractTex
         '本文列出模組能用到的全部公開型別，內容直接來自契約檔案 [`src/mods/folium/contract.ts`](../../src/mods/folium/contract.ts)',
         '（client 入口）、[`src/mods/folium/sources/contract.ts`](../../src/mods/folium/sources/contract.ts)（音源）與 [`src/mods/folium/mainContract.ts`](../../src/mods/folium/mainContract.ts)（main 入口），',
         '`mod.json` 寫 `"folium": 1` 的模組看到的介面凍結在 Folium 1.10（`folium.host.folium` 讀到 1.10，沒有標著 Folium 2 的成員）。',
-        '成員說明保留契約裡的原文註釋。平臺規則（清單、許可權、生命周期、安全模型）見 [Folium 規範](../../mods/README.md)，',
+        '成員說明保留契約裡的原文註釋。平臺規則（清單、許可權、生命週期、安全模型）見 [Folium 規範](../../mods/README.md)，',
         '從零開始寫模組、除錯與釋出到模組市場見 [模組開發與貢獻指南](contributing.md)，寫一個音源模組見 [寫一個音源模組](sources.md)。',
         '',
         '## 目錄',

@@ -45,6 +45,7 @@ const STYLES = [
     ['cappella', 'Cappella', 'DOM'],
     ['diorama', '鏡臺', 'three.js'],
     ['still', 'Still', 'DOM，不畫背景'],
+    ['director', 'Director', 'Projected ribbons and bilingual lyrics on canvas'],
     ['tune', '調諧', 'Pixi'],
 ];
 

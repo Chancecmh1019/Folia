@@ -3,6 +3,7 @@
         "short": "YT Music"
     },
     "login": {
+        "reauth": "YouTube Music has repeatedly answered as a guest. Sign in again from the account panel. Your local library is preserved.",
         "title": "Sign in to YouTube Music",
         "note": "A separate browser window opens. Sign in to Google there, and close that window once YouTube Music shows your account.",
         "noteMac": "A separate browser window opens. Sign in to Google there, and quit that browser (⌘Q) once YouTube Music shows your account.",

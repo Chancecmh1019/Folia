@@ -610,7 +610,7 @@ const shownLoginMethodIds = (): string[] => {
     return declaredMethodIds();
 };
 
-// 登入視窗的標題、說明和掃錯 App 那一句要照的樣子：是不是隻給 QQ 音樂 App 掃碼、選擇器裡有沒有它。
+// 登入視窗的標題、說明和掃錯 App 那一句要照的樣子：是不是只給 QQ 音樂 App 掃碼、選擇器裡有沒有它。
 type QqLoginShape = { appOnly: boolean; offersQqMusic: boolean };
 
 const currentLoginShape = (): QqLoginShape => ({

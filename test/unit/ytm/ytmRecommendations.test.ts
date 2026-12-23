@@ -54,7 +54,7 @@ describe('YouTube Music personal FM', () => {
     it('hands out a song radio two songs a call, without the song it was asked with, for two requests', async () => {
         answer(['a']);
         expect([...await fm(), ...await fm()]).toEqual(['a-0', 'a-1', 'a-2', 'a-3']);
-        expect(request.mock.calls).toEqual([['playlist', { id: 'LM' }], ['mix', { id: 'RDAMVMa', videoId: 'a' }]]);
+        expect(request.mock.calls).toEqual([['playlist', { id: 'LM' }], ['mix', { id: 'RDAMVMa', videoId: 'a', accountRoute: 'auto' }]]);
     });
 
     it('drops what was left of a trashed song\'s radio, and hands no song out twice', async () => {

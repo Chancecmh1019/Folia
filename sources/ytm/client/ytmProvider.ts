@@ -47,15 +47,24 @@ const EAST_ASIAN_TITLE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}\
 
 const aliasTitleKey = (value: string) => value.normalize('NFKC').trim().toLowerCase();
 
-async function ytmLyricSearchAlias(song: FoliumSourceSong) {
+const recordingMarkers = [
+    /\blive\b|ライブ|現場版|라이브/iu,
+    /\bremix\b|リミックス|混音版|리믹스/iu,
+    /\b(?:instrumental|inst|karaoke)\b|インスト|伴奏|カラオケ|반주/iu,
+    /\bcover\b|カバー|翻唱|커버/iu,
+];
+const sameEdition = (a: string, b: string) => recordingMarkers.every(marker =>
+    marker.test(a.normalize('NFKC')) === marker.test(b.normalize('NFKC')));
+
+async function ytmLyricSearchAlias(song: FoliumSourceSong, alternate = false) {
     // A raw video/upload is not an authenticated correspondence to a catalog recording.
     const durationMs = song.durationMs ?? 0;
     if (song.video || song.kind === 'private-upload' || !song.title.trim() || !Number.isFinite(durationMs) || durationMs <= 0) return null;
     const detail = await requestYtm<YtmWireSong | null>(
-        EAST_ASIAN_TITLE.test(song.title) ? 'song_detail_en' : 'song_detail_ja', { id: song.id },
+        EAST_ASIAN_TITLE.test(song.title) !== alternate ? 'song_detail_en' : 'song_detail_ja', { id: song.id },
     );
     const title = detail?.name?.trim();
-    if (!detail || detail.id !== song.id || !title
+    if (!detail || detail.id !== song.id || !title || !sameEdition(song.title, title)
         || !Number.isFinite(detail.durationMs) || detail.durationMs <= 0 || Math.abs(detail.durationMs - durationMs) > 4000) return null;
     const originalArtistIds = song.artists.map(artist => artist.id);
     const alternativeArtistIds = detail.artists.map(artist => artist.id);
@@ -228,6 +237,7 @@ export const createYtmSource = (env: YtmSourceEnv): FoliumSourceDef => {
                     return data && timed ? { main: { format: 'lrc' as const, text: data.mainText } } : null;
                 },
                 getSearchAlias: ytmLyricSearchAlias,
+                supportsAlternateAlias: true,
                 // A song is named as the pages of the app's language name it, and each language renames some
                 // artists: the Chinese pages give a few non-Chinese acts a Chinese name ("綠洲合唱團" for Oasis),
                 // the English ones romanise Chinese names ("Eason Chan"). Other sources list an artist under one of

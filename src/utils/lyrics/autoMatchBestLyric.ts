@@ -88,6 +88,7 @@ export interface AutoMatchBestLyricOptions {
      * name, say); asked for only when the given ones find no word-level lyric.
      */
     searchAlias?: () => Promise<ProviderLyricSearchAlias | null>;
+    searchAlternateAlias?: () => Promise<ProviderLyricSearchAlias | null>;
     /**
      * How urgent this match is for a source the anonymous fallback stands in for (its gate orders calls by it):
      * 'foreground' when left out (playback, the match windows); 'prefetch' for the next song's, ahead of time.
@@ -868,14 +869,18 @@ async function matchUnderNames(
     if (settledTiming && !qqAliasBeforeFallback) return match;
     // The alias comes from the song's own provider, not the active Omni one: the caller asks it,
     // since a platform that is not a lyric source has no providerCandidate here.
-    if (options.searchAlias) {
-        const alias = await withTimeout(options.searchAlias().catch(() => null), 10000, 'Song alias', null);
+    const triedAliases = new Set<string>();
+    for (const lookup of [options.searchAlias, options.searchAlternateAlias]) {
+        if (!lookup) continue;
+        const alias = await withTimeout(lookup().catch(() => null), 10000, 'Song alias', null);
         // An original name leaves the bracketed part out, and that may be what said the song is the
         // backing track: the match score keeps such markers apart, the alias would lose them.
         const dropsInstrumental = alias !== null && INSTRUMENTAL_MARKER.test(title) && !INSTRUMENTAL_MARKER.test(alias.title);
         const ytmAlias = alias?.song.sourceRef?.kind === 'online' && alias.song.sourceRef.providerId === 'ytm';
         if (alias && (alias.title !== title || (ytmAlias && strictCredit(alias.artist) !== strictCredit(artist))) && !dropsInstrumental && (!ytmAlias || isSameTitleVersion(title, alias.title))) {
-            console.log(`[autoMatchBestLyric] Searching again as "${alias.title}" by "${alias.artist}"`);
+            const identity = JSON.stringify([strictCredit(alias.title), strictCredit(alias.artist)]);
+            if (triedAliases.has(identity)) continue;
+            triedAliases.add(identity);
             const result = await matchUnderArtist(alias.title, alias.artist, durationMs, {
                 ...options,
                 album: alias.album || options.album,
@@ -883,7 +888,7 @@ async function matchUnderNames(
             }, run, false, ytmAlias);
             if (qqAliasBeforeFallback) {
                 if (result?.source === 'qq' && !result.isPureMusic && !isLastResort(result)) return result;
-                return best;
+                continue;
             }
             if (isLastResort(result)) {
                 best ??= result;

@@ -418,7 +418,7 @@ export type LibrarySuiteStageProps = {
     reportPlayerBackdrop: (backdrop: LibraryPlayerBackdrop) => void;
     /**
      * 回到播放頁（首頁資料的 onBackToPlayer，與網格首頁右下角 › 同一個回撥）。stage 橫跨首頁與集合層，所以在這裡給，
-     * 而不是隻給首頁 surface（實測意見回饋 1）。bravais 左上角的隱藏式返回在首頁根層、有正在播放 / 已載入的歌時用它；
+     * 而不是只給首頁 surface（實測意見回饋 1）。bravais 左上角的隱藏式返回在首頁根層、有正在播放 / 已載入的歌時用它；
      * 不在根層時那顆按鈕是縫裡 ‹ 的層返回，不用它。預設時首頁根層不畫那顆按鈕。
      */
     onBackToPlayer?: () => void;

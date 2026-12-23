@@ -110,6 +110,7 @@ export const FOLIUM_SOURCE_MEMBER_DESTINATIONS = Object.freeze({
     } satisfies Destinations<OnlinePlaybackReportProvider>,
     OnlineLyricsProvider: {
         getSearchAlias: 'lyrics@1.getSearchAlias',
+        supportsAlternateAlias: 'lyrics@1.supportsAlternateAlias',
         getLyrics: 'lyrics@1.getLyrics',
         prefersOwnWordByWord: 'lyrics@1.prefersOwnWordByWord',
         getChorusRanges: 'lyrics@1.getChorusRanges',

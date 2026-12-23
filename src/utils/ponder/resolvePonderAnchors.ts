@@ -91,7 +91,7 @@ export const resolvePonderAnchors = (
             return resolved[name];
         }
         if (visiting.has(name)) {
-            throw new Error(`[ponder] derived 錨點成環：${[...visiting, name].join(' -> ')}`);
+            throw new Error(`[ponder] derived anchor cycle: ${[...visiting, name].join(' -> ')}`);
         }
 
         const source = anchors[name];

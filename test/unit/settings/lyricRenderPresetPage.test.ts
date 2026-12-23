@@ -23,6 +23,8 @@ it('selects a preset, preserves manual changes, and restores them when the graph
     actEnvironment.IS_REACT_ACT_ENVIRONMENT = true;
     localStorage.removeItem(LYRIC_RENDER_QUALITY_STORAGE_KEY);
     const mount = async () => {
+        const { default: i18n } = await import('@/i18n/config');
+        await i18n.changeLanguage('en');
         const { default: GraphicsPage } = await import('@/components/modal/settings/pages/GraphicsPage');
         host = document.createElement('div');
         document.body.append(host);

@@ -108,6 +108,66 @@ const setup = ({ web = false, safeStorage = cipher(), configure, sessionLimitMs,
 };
 
 describe('YouTube Music desktop bridge', () => {
+    it('keeps the login and requests reauthentication after frequent guest answers for 15 minutes', async () => {
+        const { store, safeStorage } = setup({ web: true });
+        store.set('ytm-session-events', [{ kind: 'login', at: 1 }]);
+        const { bridge, advance } = setup({ store, safeStorage, configure: client => {
+            client.actions.execute.mockResolvedValue({ data: asAGuest });
+        } });
+        for (let seconds = 0; seconds <= 900; seconds += 2) {
+            const result = await bridge.request('user_playlists', {});
+            if (seconds < 600) expect(result.error.reason).not.toBe('needs-reauth');
+            else expect(result.error.reason).toBe('needs-reauth');
+            advance(2000);
+        }
+        // Fill the ring with genuinely spaced failures too.
+        for (let i = 0; i < 100; i++) {
+            advance(300000);
+            await bridge.request('user_playlists', {});
+        }
+        const restarted = setup({ store, safeStorage });
+        const report = (await restarted.bridge.request('session_diagnostics')).data;
+        expect(report.events).toHaveLength(100);
+        expect(report.events[0]).toMatchObject({ kind: 'login', at: 1 });
+        expect(report.needsReauth).toBe(true);
+        expect(store.get(WEB_SESSION_KEY)).toBeTruthy();
+    });
+
+    it('asks for sign-in only after spaced guest answers and clears the prompt on recovery', async () => {
+        let guest = true;
+        const { bridge, store, advance, safeStorage } = setup({ web: true, configure: client => {
+            client.actions.execute.mockImplementation(async () => ({ data: guest ? asAGuest : asTheAccount }));
+        } });
+        const read = () => bridge.request('user_playlists', {});
+        for (let i = 0; i < 4; i++) await read();
+        const report = () => bridge.request('session_diagnostics');
+        expect((await report()).data.needsReauth).toBe(false);
+        for (let i = 0; i < 2; i++) {
+            advance(12 * 3600 * 1000);
+            expect((await read()).error.code).toBe('unavailable');
+        }
+        expect((await report()).data.needsReauth).toBe(true);
+        expect(store.get(WEB_SESSION_KEY)).toBeTruthy();
+        guest = false;
+        await read();
+        expect((await report()).data.needsReauth).toBe(false);
+        await bridge.request('logout');
+        const restarted = setup({ store, safeStorage });
+        const history = (await restarted.bridge.request('session_diagnostics')).data.events;
+        expect(history.some((event: { kind: string }) => event.kind === 'guest')).toBe(true);
+        expect(JSON.stringify(history)).not.toContain(COOKIE);
+    });
+
+    it('routes an unscoped legacy RD card and a radio seed through the signed-in client', async () => {
+        const { bridge, yt } = setup({ web: true, configure: client => {
+            if (client.kind === 'web') client.actions.execute.mockResolvedValue({ data: asAGuest });
+        } });
+        for (const id of ['RDTMAK5uy_old', 'RDAMVM' + VIDEO]) {
+            expect(await bridge.request('mix', { id, accountRoute: 'auto' })).toMatchObject({ ok: false, error: { code: 'unavailable' } });
+        }
+        expect(yt.clients.guest).toBeUndefined();
+    });
+
     it('isolates the metadata preference and stored accounts between sources', () => {
         const { store } = setup({ web: true });
         store.set('ytm-metadata-language', 'ja');

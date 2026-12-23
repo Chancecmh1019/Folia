@@ -17,6 +17,7 @@ vi.hoisted(() => {
 
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import '@/i18n/config';
 import { Puzzle } from 'lucide-react';
 import { foliumPanelTabIcon, playerPanelTabsRegistry, useFoliumPanelTabs } from '@/mods/folium/registries/playerPanelTabs';
 import { loadLucideIcons, lucideExportName } from '@/services/lucideIconResolver';

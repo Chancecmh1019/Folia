@@ -3715,7 +3715,9 @@ export interface FoliumSourceLyrics {
     /** The chorus spans of a song by id, seconds. */
     getChorusRanges?(songId: string): Promise<Array<{ startTime: number; endTime: number }>>;
     /** Another title and artist of the same song; null where there are none. */
-    getSearchAlias?(song: FoliumSourceSong): Promise<FoliumSourceLyricAlias | null>;
+    getSearchAlias?(song: FoliumSourceSong, alternate?: boolean): Promise<FoliumSourceLyricAlias | null>;
+    /** Can supply a second catalog language when the first alias did not match. */
+    supportsAlternateAlias?: boolean;
     /** Another name the song's artist goes by elsewhere; null where there is none. */
     getAlternateArtistName?(song: FoliumSourceSong): Promise<string | null>;
     /**

@@ -7,6 +7,9 @@ import { useLibraryAccountProviders, useLibraryAccountSelector } from '../../lib
 import { canLogoutProvider } from '../../library/core/account/accountRules';
 import { omni } from '../../services/onlineMusic/omni';
 import { providerDisplayName } from '../../i18n/providerName';
+import { commandsRegistry, runFoliumCommand } from '../../mods/folium/registries/commands';
+import { useFoliumRegistryEntries } from '../../mods/runtime/registry';
+import { resolveFoliumLabel } from '../../mods/params/params';
 import { openLoginWindow } from '../login/loginWindowStore';
 import { PlatformMark } from '../login/PlatformMark';
 import { Select } from '../modal/settings/kit';
@@ -55,11 +58,13 @@ const AccountTab: React.FC<AccountTabProps> = ({
     isSyncing,
     onNavigateHome,
 }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const reduced = useKitReducedMotion();
     // 當前平臺取 controller 快照裡回落過的那個，賬號是它自己的（不拿別的平臺的賬號頂上）。
     const { providers, activeProviderId } = useLibraryAccountProviders(accountController);
     const activeSummary = providers.find(provider => provider.providerId === activeProviderId);
+    const diagnostics = useFoliumRegistryEntries(commandsRegistry)
+        .find(entry => entry.id === `${activeProviderId}:copy-session-diagnostics`);
     const activeUser = activeSummary?.user || null;
     // 登出按鈕只在 controller 會接受時可用（賬號已經顯示、平臺卻還沒確認登入著的那一會兒不可用），登出進行中同樣不可用。
     const logoutPending = useLibraryAccountSelector(accountController, selectLogoutPending);
@@ -123,6 +128,16 @@ const AccountTab: React.FC<AccountTabProps> = ({
                 </PanelRow>
             )}
 
+            {diagnostics && (
+                <PanelRow label={activeSummary ? providerDisplayName(t, activeSummary, activeProviderId) : activeProviderId}>
+                    <PanelButton onClick={() => void runFoliumCommand(diagnostics, {})}>
+                        {resolveFoliumLabel(diagnostics.def.def.label, i18n.language, diagnostics.id)}
+                    </PanelButton>
+                    {activeUser && (
+                        <PanelButton onClick={() => openLoginWindow(activeProviderId)}>{t('account.loginOnHome')}</PanelButton>
+                    )}
+                </PanelRow>
+            )}
             <GroupLine />
 
             {/* Provider-independent audio quality preference; each online provider maps these semantic presets. */}

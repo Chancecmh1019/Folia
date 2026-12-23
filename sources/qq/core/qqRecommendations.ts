@@ -34,7 +34,7 @@ const loadRecommendedSongs = async (operation: QqOperation): Promise<FoliumSourc
 /** 私人 FM 後端認的頁碼上限（qq-music-api 3.3.6 的 `/user/personal-fm`，page 1–100）。 */
 const PERSONAL_FM_LAST_PAGE = 100;
 // 下一批要第幾頁：官方客戶端每續一批頁碼加一（3.3.6 起後端照收），同一頁再要常拿到差不多的歌。拿到一批才往前推，
-// 失敗的那頁下次再要；到上限回到第 1 頁。分不清這一批是進了佇列還是隻給首頁電臺卡當封面：封面多吃一頁只是跳過一批，
+// 失敗的那頁下次再要；到上限回到第 1 頁。分不清這一批是進了佇列還是只給首頁電臺卡當封面：封面多吃一頁只是跳過一批，
 // 不影響續歌。換賬號、登出時回到第 1 頁（resetQqPersonalFmPage）。
 let personalFmPage = 1;
 // 重設的次數：重設之前就在路上的那一批（上一個賬號的）回來時，不推頁碼，也不交出去。

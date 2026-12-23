@@ -104,11 +104,11 @@ describe('resolvePonderAnchors — derived', () => {
         expect(out).toEqual({});
     });
 
-    it('成环时抛错，而不是无声栈溢出', () => {
+    it('reports the derived anchor cycle before the stack overflows', () => {
         expect(() => resolve({
             a: { kind: 'derived', from: 'b' },
             b: { kind: 'derived', from: 'a' },
-        })).toThrow(/成环/);
+        })).toThrow(/derived anchor cycle: a -> b -> a/);
     });
 
     it('from 指向不存在的锚点时省略，不抛', () => {

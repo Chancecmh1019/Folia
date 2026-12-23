@@ -80,6 +80,7 @@ export type YtmWireWebLoginState =
 export interface YtmTransportEnv {
     call<T>(name: string, ...args: unknown[]): Promise<T>;
     error(code: FoliumSourceErrorCode, message: string, details?: FoliumSourceErrorDetails): FoliumSourceError;
+    onReauthNeeded?(): void;
     metadataLanguage?: { revision(): number; ready(): Promise<void> };
 }
 
@@ -146,6 +147,7 @@ export async function requestYtm<T = unknown>(operation: YtmOperation, params: Y
     }
     if (locale && locale.revision() !== revision) throw ytmError('unavailable', 'YouTube Music metadata language changed; retry the request');
     if (!result.ok) {
+        if (result.error.reason === 'needs-reauth') transport.onReauthNeeded?.();
         console.warn(`[Ytm] ${operation} failed after ${Date.now() - startedAt}ms: ${result.error.code} (${result.error.message})`);
         throw ytmError(result.error.code, result.error.message, result.error.reason);
     }

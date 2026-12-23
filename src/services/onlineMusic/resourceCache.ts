@@ -74,6 +74,7 @@ const isCopyOfAnotherLevel = async (
 };
 
 export const getCachedSongAudioBlob = async (song: SongResult, level?: AudioQualityPreference): Promise<Blob | null> => {
+    if (song.itemKind === 'private-upload') return null;
     const cacheKey = getSongResourceCacheKey('audio', song);
     if (await isCopyOfAnotherLevel(song, cacheKey, level)) return null;
     const current = await getCachedAudioBlob(cacheKey);
@@ -105,6 +106,7 @@ export const deleteCachedSongAudio = async (song: SongResult, size: number): Pro
 };
 
 export const hasCachedSongAudio = async (song: SongResult, level?: AudioQualityPreference): Promise<boolean> => {
+    if (song.itemKind === 'private-upload') return false;
     const cacheKey = getSongResourceCacheKey('audio', song);
     if (await isCopyOfAnotherLevel(song, cacheKey, level)) return false;
     if (await hasCachedAudio(cacheKey)) return true;

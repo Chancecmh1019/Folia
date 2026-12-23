@@ -1525,8 +1525,13 @@ export const omni = {
     },
 
     // Ask only the song's own provider for a paired title and artist alias.
-    async getLyricSearchAlias(song: SongResult): Promise<import('../../types/onlineMusic').ProviderLyricSearchAlias | null> {
-        return await getOnlineMusicProviderForSong(song)?.lyrics?.getSearchAlias?.(song) ?? null;
+    async getLyricSearchAlias(song: SongResult, alternate = false): Promise<import('../../types/onlineMusic').ProviderLyricSearchAlias | null> {
+        const provider = getOnlineMusicProviderForSong(song);
+        if (alternate) {
+            if (!provider?.lyrics?.supportsAlternateAlias) return null;
+            return await provider.lyrics?.getSearchAlias?.(song, true) ?? null;
+        }
+        return await provider?.lyrics?.getSearchAlias?.(song) ?? null;
     },
 
     // Another name the song's artist may be listed under elsewhere, when its provider knows one.

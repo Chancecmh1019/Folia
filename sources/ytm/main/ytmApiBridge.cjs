@@ -281,6 +281,7 @@ function createYtmApiBridge({
 
   // The account's headers go with this session's requests to YouTube and nowhere else.
   const ownershipSignal = new AsyncLocalStorage();
+  const history = require('./sessionDiagnostics.cjs').sessionHistory(store, now);
   const sessionReports = new WeakMap();
   const clientReports = new WeakMap();
   const reportFor = stored => {
@@ -337,7 +338,10 @@ function createYtmApiBridge({
   // An answer given as to a guest is not the account's: withWeb settles what it means.
   const askWeb = async (web, endpoint, body) => {
     const { data } = await web.actions.execute(endpoint, { client: 'YTMUSIC', parse: false, ...body });
-    clientReports.get(web)?.config(data?.IS_DBSC ?? data?.responseContext?.IS_DBSC);
+    const report = clientReports.get(web);
+    report?.config(data?.IS_DBSC ?? data?.responseContext?.IS_DBSC);
+    const active = webRepo.get();
+    if (active && report && sessionReports.get(active) === report && webPages.signedInMarkOf(data) === '1') history.recovered();
     if (webPages.signedInMarkOf(data) === '0') {
       throw Object.assign(new AnsweredAsGuest('YouTube Music answered as to a guest'), { endpoint });
     }
@@ -423,6 +427,8 @@ function createYtmApiBridge({
       if (!isSignedOut(error)) throw error;
       if (webRepo.get() !== stored) throw overtaken();
       reportFor(stored).failure(error.endpoint ?? '', isUnauthorized(error) ? '401' : 'guest');
+      const failed = reportFor(stored).copy().lastFailure;
+      if (failed) history.add(failed.kind, failed);
       const verification = await confirmAccountRefusal(stored);
       if (webRepo.get() !== stored) throw overtaken();
       if (!isUnauthorized(error) || !verification.refused) {
@@ -443,6 +449,7 @@ function createYtmApiBridge({
         warn('[Ytm] A request was not answered as the account; session rejection was not confirmed and the sign-in was kept');
         throw ytmError('unavailable', ACCOUNT_READ_UNCONFIRMED);
       }
+      history.add('rejected');
       rejectedReport = reportFor(stored).copy();
       forgetWeb();
       warn('[Ytm] Google no longer accepts the stored web sign-in; it was removed');
@@ -988,7 +995,11 @@ function createYtmApiBridge({
     },
     onSignIn(path, cookies) {
       const stored = webRepo.get();
-      if (stored) reportFor(stored).start(stored.storedAt, path, cookies.product, cookies);
+      if (stored) {
+        const report = reportFor(stored);
+        report.start(stored.storedAt, path, cookies.product, cookies);
+        history.add('login', report.copy());
+      }
     },
     keep(signIn) {
       const savedWeb = webRepo.get();
@@ -1100,7 +1111,7 @@ function createYtmApiBridge({
   const handlers = {
     session_diagnostics() {
       const stored = webRepo.get();
-      return stored ? reportFor(stored).copy() : rejectedReport;
+      return { ...(stored ? reportFor(stored).copy() : rejectedReport), ...history.snapshot() };
     },
     // The web sign-in (webSignIn.cjs): the listener signs in to YouTube Music in a browser of
     // their own. This answers once that browser was started; its end is what the sign-in waits for.
@@ -1148,6 +1159,7 @@ function createYtmApiBridge({
     // Removes the sign-in from this computer. It does not end the listener's session with Google.
     async logout() {
       rejectedReport = null;
+      history.add('logout');
       webSignIn.cancel('signed out');
       const saved = webRepo.get();
       forgetWeb();
@@ -1423,15 +1435,18 @@ function createYtmApiBridge({
       return true;
     },
 
-    // Mix cards from the signed-in feed keep that account's route. Seeded radio still uses
-    // the guest route. A signed-in error must never silently substitute a guest queue.
+    // Legacy cards and radio seeds use the current account when available.
     async mix(params) {
       const id = entityId(params.id);
       if (!id) throw ytmError('invalid-response', 'Invalid mix id');
       if (params.videoId !== undefined && !(typeof params.videoId === 'string' && tiles.VIDEO_ID.test(params.videoId))) {
         throw ytmError('invalid-response', 'Invalid track id');
       }
-      const stored = params.accountMixScope !== undefined ? requireAccountMix(id, params.accountMixScope) : null;
+      const stored = params.accountMixScope !== undefined ? requireAccountMix(id, params.accountMixScope)
+        : params.accountRoute === 'auto' && id.startsWith('RD') ? webRepo.get() : null;
+      if (!stored && params.accountRoute === 'auto' && webRepo.unreadable()) {
+        throw ytmError('unavailable', 'The saved sign-in is temporarily unavailable');
+      }
       const { Parser, YTNodes } = await library();
       const body = { playlistId: id, ...(params.videoId ? { videoId: params.videoId } : {}) };
       const page = stored
@@ -1675,7 +1690,9 @@ function createYtmApiBridge({
         // An exception of the library or the network reaches the renderer as a code and a fixed
         // sentence; its own words are kept here. What failed in a track's plan, loadPlan has said.
         if (!(error instanceof YtmError) && operation !== 'audio') warn(`[Ytm] ${operation} failed: ${describeError(error)}`);
-        return toErrorResult(error);
+        const result = toErrorResult(error);
+        if (history.needsReauth() && result.error.code === 'unavailable') result.error.reason = 'needs-reauth';
+        return result;
       }
     },
     // Protocol handler for the audio scheme.

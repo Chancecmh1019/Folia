@@ -24,7 +24,7 @@ const KEY_CONSTANTS: Record<string, Array<[file: string, name: string]>> = {
     bodian: [['sources/bodian/main/session.cjs', 'SESSION_KEY'], ['sources/bodian/main/session.cjs', 'DEVICE_KEY']],
     // 已退役的內建音源：移除提示讀、清的是同樣兩個鍵。
     qishui: [['electron/qishuiRetiredNotice.cjs', 'QISHUI_SESSION_KEY'], ['electron/qishuiRetiredNotice.cjs', 'QISHUI_DEVICE_KEY']],
-    ytm: [['sources/ytm/main/session.cjs', 'SESSION_KEY'], ['sources/ytm/main/webSignIn.cjs', 'WEB_SESSION_KEY'], ['sources/ytm/main/ytmApiBridge.cjs', 'METADATA_LANGUAGE_KEY']],
+    ytm: [['sources/ytm/main/session.cjs', 'SESSION_KEY'], ['sources/ytm/main/webSignIn.cjs', 'WEB_SESSION_KEY'], ['sources/ytm/main/ytmApiBridge.cjs', 'METADATA_LANGUAGE_KEY'], ['sources/ytm/main/sessionDiagnostics.cjs', 'SESSION_EVENTS_KEY']],
     spotify: [
         ['sources/spotify/main/session.cjs', 'SESSION_KEY'],
         ['sources/spotify/main/soloist.cjs', 'CONFIG_KEY'],

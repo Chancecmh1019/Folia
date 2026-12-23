@@ -3,6 +3,7 @@
         "short": "YT Music"
     },
     "login": {
+        "reauth": "YouTube Music 多次以訪客身分回應。請在帳號面板重新登入。您的本機音樂庫已保留。",
         "title": "登入 YouTube Music",
         "note": "系統會開啟瀏覽器視窗。請登入 Google，確認 YouTube Music 顯示您的帳號後，再關閉視窗。",
         "noteMac": "系統會開啟瀏覽器視窗。請登入 Google，確認 YouTube Music 顯示您的帳號後，再按 ⌘Q 結束瀏覽器。",

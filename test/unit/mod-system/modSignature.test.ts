@@ -136,7 +136,16 @@ describe('signed digest and message (shared vector)', () => {
 
     it('refuses trees that cannot hash the same on every machine', () => {
         const dir = writeVectorTree();
-        fs.symlinkSync('client.mjs', path.join(dir, 'link.mjs'));
+        const link = path.join(dir, 'link.mjs');
+        try {
+            fs.symlinkSync('client.mjs', link);
+        } catch (error) {
+            if (process.platform !== 'win32' || (error as NodeJS.ErrnoException).code !== 'EPERM') throw error;
+            // An unprivileged Windows process can still create a real directory
+            // reparse point. Verify the link is present before checking refusal.
+            fs.symlinkSync(path.join(dir, 'lib'), link, 'junction');
+        }
+        expect(fs.lstatSync(link).isSymbolicLink()).toBe(true);
         expect(computeSignedDigest(dir)).toBeNull();
     });
 });

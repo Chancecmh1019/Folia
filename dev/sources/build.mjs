@@ -76,8 +76,8 @@ const readSourceManifest = (sourceDir, entries) => {
     if (raw.folium !== 2) problems.push('mod.folium 必須是 2（音源模組只給 Folium 2）');
     if (!Array.isArray(raw.sources) || raw.sources.length === 0) problems.push('mod.sources 要列出這個模組提供的音源');
     const expect = (field, present, value) => {
-        if (present && raw[field] !== value) problems.push(`有 ${field === 'main' ? 'main/' : `${field}/`} 目錄，mod.${field} 要寫成 "${value}"`);
-        if (!present && raw[field] !== undefined && raw[field] !== null) problems.push(`mod.${field} 寫了 "${raw[field]}"，原始碼目錄裡卻沒有對應的入口或目錄`);
+        if (present && raw[field] !== value) problems.push(`Directory ${field}/ exists. mod.${field} must be "${value}"`);
+        if (!present && raw[field] !== undefined && raw[field] !== null) problems.push(`mod.${field} declares "${raw[field]}" without a matching entry or directory`);
     };
     expect('client', Boolean(entries.client), 'client.mjs');
     expect('main', Boolean(entries.main), 'index.cjs');
@@ -137,12 +137,12 @@ export const buildSource = async (sourceDir, { outRoot = DEFAULT_OUT_ROOT, cache
     const { specs, modes, workers } = readSourcePackage(sourceDir);
     const entries = sourceEntries(sourceDir, workers);
     const manifest = readSourceManifest(sourceDir, entries);
-    if (!entries.client) throw new Error(`${sourceDir}: 音源模組要有 client/index.ts（音源只由 client 註冊）`);
+    if (!entries.client) throw new Error(`${sourceDir}: client/index.ts is required for registration`);
 
     for (const [name, spec] of specs) {
         const dir = locatePackage(name, spec, sourceDir);
         if (dir) checkPinnedVersion(name, spec, dir);
-        else if (modes.get(name) !== 'native') throw new Error(`${name}: 沒有裝（從 ${sourceDir} 往上找不到 node_modules/${name}）`);
+        else if (modes.get(name) !== 'native') throw new Error(`${name} is not installed in node_modules above ${sourceDir}`);
     }
 
     const outputs = [];
@@ -150,7 +150,7 @@ export const buildSource = async (sourceDir, { outRoot = DEFAULT_OUT_ROOT, cache
     let asarName = null;
     let archive = null;
     if (asarRoots.length > 0) {
-        if (!entries.main && entries.workers.length === 0) throw new Error(`${sourceDir}: 聲明瞭 asar 依賴（${asarRoots.join('、')}），卻沒有 main 入口或 worker`);
+        if (!entries.main && entries.workers.length === 0) throw new Error(`${sourceDir}: asar dependencies (${asarRoots.join(', ')}) require a main or worker entry`);
         const closureStartedAt = performance.now();
         const closure = dependencyClosure(asarRoots, specs, sourceDir);
         const shape = closureShape(closure);
@@ -256,7 +256,7 @@ export const buildSources = async ({
     const dirs = [...selected.map((id) => path.join(root, id)), ...extra.map((dir) => path.resolve(dir))];
     const names = dirs.map((dir) => path.basename(dir));
     const duplicate = names.find((name, index) => names.indexOf(name) !== index);
-    if (duplicate) throw new Error(`兩個音源目錄同名：${duplicate}`);
+    if (duplicate) throw new Error(`Duplicate source directory: ${duplicate}`);
     fs.mkdirSync(outRoot, { recursive: true });
     const results = [];
     for (const dir of dirs) results.push(await buildSource(dir, { outRoot, cache }));
@@ -300,7 +300,7 @@ export const watchSources = async (options = {}) => {
         const { results } = await buildSources({ root, outRoot, extra, bundled, cache });
         results.forEach(report);
     } catch (error) {
-        log(`建置失敗：${error.message}`);
+        log(`Build failed: ${error.message}`);
     }
     const extraDirs = extra.map((dir) => path.resolve(dir));
     const dirOf = (id) => extraDirs.find((dir) => path.basename(dir) === id) ?? path.join(root, id);
@@ -317,7 +317,7 @@ export const watchSources = async (options = {}) => {
                 try {
                     report(await buildSource(dirOf(id), { outRoot, cache }));
                 } catch (error) {
-                    log(`${id}: 建置失敗：${error.message}`);
+                    log(`${id}: build failed: ${error.message}`);
                 }
             }
         });
@@ -354,7 +354,7 @@ const parseArgs = (argv) => {
         const arg = argv[index];
         const value = () => {
             const next = argv[index + 1];
-            if (next === undefined) throw new Error(`${arg} 後面要跟一個路徑`);
+            if (next === undefined) throw new Error(`${arg} requires a path`);
             index += 1;
             return next;
         };
@@ -363,7 +363,7 @@ const parseArgs = (argv) => {
         else if (arg === '--stamp') options.stamp = value();
         else if (arg === '--root') options.root = path.resolve(value());
         else if (arg === '--out') options.outRoot = path.resolve(value());
-        else throw new Error(`不認識的引數 ${arg}`);
+        else throw new Error(`Unknown argument ${arg}`);
     }
     return options;
 };

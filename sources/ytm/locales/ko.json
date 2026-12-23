@@ -3,6 +3,7 @@
         "short": "YT Music"
     },
     "login": {
+        "reauth": "YouTube Music이 여러 번 게스트로 응답했습니다. 계정 패널에서 다시 로그인하세요. 로컬 라이브러리는 유지됩니다.",
         "title": "YouTube Music에 로그인",
         "note": "별도의 브라우저 창이 열립니다. 해당 창에서 Google에 로그인한 후 YouTube Music에 계정이 표시되면 창을 닫아 주세요.",
         "noteMac": "별도의 브라우저 창이 열립니다. 해당 창에서 Google에 로그인한 후 YouTube Music에 계정이 표시되면 ⌘Q를 눌러 브라우저를 종료해 주세요.",

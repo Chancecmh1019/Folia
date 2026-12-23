@@ -1022,6 +1022,7 @@ export default {
     "pickerDescription": {
       "visualizer": {
         "still": "One line held still — no animation, no background, lowest load",
+        "director": "Switch to the Director visualizer",
         "classic": "One big centred line; each character turns and lights up as it is sung",
         "cadenza": "The line breaks into single characters that drift across the screen",
         "partita": "Lyrics step down block by block along guide lines, like stairs through cloud",
@@ -1412,6 +1413,7 @@ export default {
       "playback-match-lyrics": { "title": "Match lyrics for current song", "description": "Open the lyric match window of the current song to search each lyric source and save the one you pick" },
       "visualizer-picker": { "title": "Pick a visualizer", "description": "Browse lyric animation modes and click one to switch" },
       "background-picker": { "title": "Pick a background", "description": "Browse background layouts and click one to switch" },
+      "visualizer-director": {"title": "Visualizer: Director", "description": "Switch to the Director visualizer"},
       "visualizer-still": { "title": "Visualizer: Still", "description": "Switch to the static low-resource visualizer" },
       "visualizer-tune": { "title": "Visualizer: Tune", "description": "Switch to Tune: pixel lyrics drifting over ASCII scenes, with a little character listening along" },
       "settings-scene": { "title": "Scene settings", "description": "Open the scene window" },
@@ -1556,6 +1558,8 @@ export default {
     "visualizerWorkbench": "Lyrics Animation Lab",
     "visualizerTemporary": "Temporary Workbench",
     "visualizerMode": "Mode",
+    "visualizerDirector": "Director",
+    "director": {"another": "Another version", "lock": "Lock style", "poster": "Save poster", "save": "Export plan", "load": "Import plan", "invalid": "This plan cannot be used with this song.", "immersive": "Immersive view", "seek": "Seek to current line"},
     "visualizerStill": "Still",
     "visualizerTune": "Tune",
     "visualizerClassic": "Luminous",
