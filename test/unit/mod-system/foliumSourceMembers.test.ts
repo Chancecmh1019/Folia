@@ -52,6 +52,7 @@ const VALUES: Record<string, unknown> = {
     previewNotice: 'a clip',
     crossSource: { linesOnly: false },
     prefersOwnWordByWord: true,
+    supportsAlternateAlias: true,
     showsKeptAccountAtStart: true,
     localService: { subscribe: () => () => {}, getStatus: () => ({ failed: false, error: null, restarting: false }), restart: async () => true },
     personalFmModes: true,
@@ -197,8 +198,9 @@ describe('every member of the internal contract has a place for a Folium 2.0 sou
         // And the two of songs@1 that name a counterpart of another source's song (counterpartSources, getCounterparts),
         // and the words in place of the quality pick list (audioQualityNoticeKey, playback.audio@1.audioQualityNotice),
         // and the other names a source lists for its artists, for the match (lyrics@1.getArtistAliases),
-        // and the form of one way to sign in (auth@1.submitLoginMethodForm).
-        expect(count).toBe(165 + 3 + 2 + 1 + 1 + 1);
+        // and the form of one way to sign in (auth@1.submitLoginMethodForm),
+        // and support for a second catalog alias (lyrics@1.supportsAlternateAlias).
+        expect(count).toBe(165 + 3 + 2 + 1 + 1 + 1 + 1);
         // No sub-interface of the provider is left out of the table.
         const slots = Object.entries(FOLIUM_SOURCE_MEMBER_DESTINATIONS.OnlineMusicProvider)
             .filter(([slot, destination]) => slot !== 'capabilities' && (destination.startsWith('derived from') || destination === 'dto'))

@@ -36,7 +36,9 @@ export function planSong({ songId, seed, durationMs, pack, previous, lines = [],
     const marks = beats.length ? beats : lines;
     for (let t = 16000; t < duration - 2500; t += 16000) {
         const nearest = marks.reduce((best, x) => Math.abs(t - x) < Math.abs(t - best) ? x : best, t + 1800);
-        points.add(nearest === t + 1800 ? t : nearest);
+        const cut = nearest === t + 1800 ? t : nearest;
+        if (choruses.some(([start, end]) => cut >= start - 2500 && cut <= end + 2500)) continue;
+        points.add(cut);
     }
     if (lines.length && lines[0] > 1500) points.add(lines[0]);
     for (const [start, end] of choruses) {

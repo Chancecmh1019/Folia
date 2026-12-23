@@ -7,7 +7,8 @@ export type RandomVisualizerMode = typeof BUILTIN_VISUALIZER_MODES[number];
 export const normalizeRandomVisualizerModes = (value: unknown): RandomVisualizerMode[] => {
     const selected = new Set(Array.isArray(value) ? value : []);
     const modes = BUILTIN_VISUALIZER_MODES.filter(mode => selected.has(mode));
-    return modes.length > 0 ? modes : [...BUILTIN_VISUALIZER_MODES];
+    // Director is opt-in. Preserve explicit selections, including a Director-only list.
+    return modes.length > 0 ? modes : BUILTIN_VISUALIZER_MODES.filter(mode => mode !== 'director');
 };
 
 /** Picks within the saved selection, excluding the current style whenever another choice exists. */

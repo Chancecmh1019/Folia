@@ -9,6 +9,7 @@ const endpoints = new Set(['browse', 'accounts_list', 'player', 'next', 'search'
 // arbitrary keys nor arbitrary strings from earlier versions can reach a report.
 function sessionHistory(store, now) {
     const SESSION_EVENTS_KEY = 'ytm-session-events';
+    const spacingMs = 5 * 60 * 1000;
     const clean = item => {
         if (!item || !Number.isSafeInteger(item.at) || !['login', 'logout', 'guest', '401', 'recovered', 'rejected'].includes(item.kind)) return [];
         const event = { at: item.at, kind: item.kind };
@@ -30,7 +31,24 @@ function sessionHistory(store, now) {
     } catch { /* Diagnostics are optional. */ }
     function add(kind, fields = {}) {
         if (kind === 'logout' && !events.length) return;
-        events = [...events, ...clean({ ...fields, at: now(), kind })].slice(-100);
+        const at = now();
+        if (kind === 'guest' || kind === '401') {
+            // Sample each failure kind independently. A success starts a new window.
+            for (let i = events.length - 1; i >= 0; i--) {
+                const previous = events[i];
+                if (previous.kind !== 'guest' && previous.kind !== '401') break;
+                if (previous.kind === kind) {
+                    if (at - previous.at < spacingMs) return;
+                    break;
+                }
+            }
+        }
+        events = [...events, ...clean({ ...fields, at, kind })];
+        if (events.length > 100) {
+            // Reserve a slot for the latest login, preserving chronological order.
+            const pinned = events[0].kind === 'login' && !events.slice(1).some(item => item.kind === 'login');
+            events.splice(pinned ? 1 : 0, 1);
+        }
         try { store.set(SESSION_EVENTS_KEY, events); } catch { /* Never block login or playback. */ }
     }
     function streak() {
@@ -40,7 +58,7 @@ function sessionHistory(store, now) {
             if (['login', 'logout', 'recovered', 'rejected'].includes(item.kind)) {
                 count = 0;
                 last = -Infinity;
-            } else if (item.kind === 'guest' && item.at - last >= 300000) {
+            } else if (item.kind === 'guest' && item.at - last >= spacingMs) {
                 last = item.at;
                 count++;
             }

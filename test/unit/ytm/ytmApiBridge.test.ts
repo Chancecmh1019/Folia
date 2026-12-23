@@ -108,6 +108,31 @@ const setup = ({ web = false, safeStorage = cipher(), configure, sessionLimitMs,
 };
 
 describe('YouTube Music desktop bridge', () => {
+    it('keeps the login and requests reauthentication after frequent guest answers for 15 minutes', async () => {
+        const { store, safeStorage } = setup({ web: true });
+        store.set('ytm-session-events', [{ kind: 'login', at: 1 }]);
+        const { bridge, advance } = setup({ store, safeStorage, configure: client => {
+            client.actions.execute.mockResolvedValue({ data: asAGuest });
+        } });
+        for (let seconds = 0; seconds <= 900; seconds += 2) {
+            const result = await bridge.request('user_playlists', {});
+            if (seconds < 600) expect(result.error.reason).not.toBe('needs-reauth');
+            else expect(result.error.reason).toBe('needs-reauth');
+            advance(2000);
+        }
+        // Fill the ring with genuinely spaced failures too.
+        for (let i = 0; i < 100; i++) {
+            advance(300000);
+            await bridge.request('user_playlists', {});
+        }
+        const restarted = setup({ store, safeStorage });
+        const report = (await restarted.bridge.request('session_diagnostics')).data;
+        expect(report.events).toHaveLength(100);
+        expect(report.events[0]).toMatchObject({ kind: 'login', at: 1 });
+        expect(report.needsReauth).toBe(true);
+        expect(store.get(WEB_SESSION_KEY)).toBeTruthy();
+    });
+
     it('asks for sign-in only after spaced guest answers and clears the prompt on recovery', async () => {
         let guest = true;
         const { bridge, store, advance, safeStorage } = setup({ web: true, configure: client => {
