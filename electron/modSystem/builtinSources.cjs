@@ -89,7 +89,7 @@ const BUILTIN_SOURCE_TABLE = Object.freeze({
     }),
     ytm: Object.freeze({
         sources: ['ytm'],
-        storeKeys: ['YTM_SESSION_V1', 'YTM_WEB_SESSION_V1', 'ytm-metadata-language', 'ytm-session-events'],
+        storeKeys: ['YTM_SESSION_V1', 'YTM_WEB_SESSION_V1', 'ytm-metadata-language', 'ytm-session-events', 'ytm-api-observation'],
         // The second partition holds no sign-in: the hidden sandbox page of the player's own code ran in it, kept in memory.
         partitions: ['folia-ytm', 'folia-ytm-sandbox', 'folia-ytm-uploads'],
         userDataDirs: ['ytm-sign-in'],

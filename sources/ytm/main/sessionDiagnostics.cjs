@@ -9,6 +9,34 @@ const endpoints = new Set(['browse', 'accounts_list', 'player', 'next', 'search'
 // arbitrary keys nor arbitrary strings from earlier versions can reach a report.
 function sessionHistory(store, now) {
     const SESSION_EVENTS_KEY = 'ytm-session-events';
+    const API_OBSERVATION_KEY = 'ytm-api-observation';
+    const flag = value => typeof value === 'boolean' ? value : 'unknown';
+    const sanitize = data => {
+        if (!data || !Number.isSafeInteger(data.at) || data.at < 0) return null;
+        return {
+            at: data.at,
+            status: Number.isInteger(data.status) && data.status >= 100 && data.status < 600 ? data.status : 'unknown',
+            sessionHeader: flag(data.sessionHeader),
+            registration: flag(data.registration),
+            isDbsc: flag(data.isDbsc),
+            updates: Array.isArray(data.updates) ? [...new Set(data.updates.filter(name => known.has(name)))] : [],
+        };
+    };
+    let observed = null;
+    let storageAvailable = true;
+    try { observed = sanitize(store.get(API_OBSERVATION_KEY)); } catch { storageAvailable = false; }
+    function observe(data) {
+        const next = data ? sanitize({ ...data, at: now() }) : null;
+        if (next && observed && next.at - observed.at < 60000
+            && next.status === observed.status && next.sessionHeader === observed.sessionHeader
+            && next.registration === observed.registration && next.isDbsc === observed.isDbsc
+            && next.updates.join() === observed.updates.join()) return;
+        observed = next;
+        try {
+            if (next) store.set(API_OBSERVATION_KEY, next);
+            else store.delete(API_OBSERVATION_KEY);
+        } catch { storageAvailable = false; }
+    }
     const spacingMs = 5 * 60 * 1000;
     const clean = item => {
         if (!item || !Number.isSafeInteger(item.at) || !['login', 'logout', 'guest', '401', 'recovered', 'rejected'].includes(item.kind)) return [];
@@ -30,6 +58,7 @@ function sessionHistory(store, now) {
         if (Array.isArray(saved)) events = saved.slice(-100).flatMap(clean);
     } catch { /* Diagnostics are optional. */ }
     function add(kind, fields = {}) {
+        if (kind === 'logout' || kind === 'login') observe(null);
         if (kind === 'logout' && !events.length) return;
         const at = now();
         if (kind === 'guest' || kind === '401') {
@@ -69,15 +98,22 @@ function sessionHistory(store, now) {
         add,
         recovered() { if (streak()) add('recovered'); },
         needsReauth: () => streak() >= 3,
-        snapshot() { return { events: structuredClone(events), needsReauth: streak() >= 3, observationScope: 'app-api-only' }; },
+        observe,
+        snapshot() {
+            return {
+                events: structuredClone(events), needsReauth: streak() >= 3, observationScope: 'app-api-only',
+                browserObservation: 'unknown', storageAvailable,
+                apiObservation: observed ? { ...structuredClone(observed), ageMs: Math.max(0, now() - observed.at) } : null,
+            };
+        },
     };
 }
 
-function createDiagnostics(now) {
+function createDiagnostics(now, publish = () => {}) {
   let data;
   const reset = () => {
     data = { startedAt: null, browser: null, version: null, cookies: [], updates: [],
-      sessionHeader: null, registration: null, isDbsc: null, firstFailure: null, lastFailure: null };
+      sessionHeader: 'unknown', registration: 'unknown', isDbsc: 'unknown', status: 'unknown', firstFailure: null, lastFailure: null };
   };
   reset();
   function start(time, path = '', product = '', cookies = []) {
@@ -101,17 +137,19 @@ function createDiagnostics(now) {
       if (!['https://www.youtube.com', 'https://music.youtube.com'].includes(url.origin)) return;
       if (response.status === 401) failure(url.pathname, '401');
       const headers = response.headers;
-      if (!headers) return;
-      data.sessionHeader ||= [...headers.keys()].some(key => /^sec-session-/i.test(key));
-      data.registration ||= headers.has('secure-session-registration');
+      data.status = Number.isInteger(response.status) ? response.status : 'unknown';
+      if (!headers) { publish(data); return; }
+      if ([...headers.keys()].some(key => /^sec-session-/i.test(key))) data.sessionHeader = true;
+      if (headers.has('secure-session-registration')) data.registration = true;
       for (const line of headers.getSetCookie?.() ?? []) {
         const name = line.split('=', 1)[0].trim();
         if (known.has(name) && !data.updates.includes(name)) data.updates.push(name);
       }
-    } catch { /* Incomplete response metadata must never interrupt playback. */ }
+      publish(data);
+    } catch { data.status = 'unknown'; }
   }
   return { start, reset, observe, failure, copy: () => structuredClone(data),
-    config(value) { if (typeof value === 'boolean') data.isDbsc = value; } };
+    config(value) { if (typeof value === 'boolean') { data.isDbsc = value; publish(data); } } };
 }
 
 module.exports = { createDiagnostics, sessionHistory };
