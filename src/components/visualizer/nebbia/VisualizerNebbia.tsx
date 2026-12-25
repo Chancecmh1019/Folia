@@ -13,7 +13,7 @@ import VisualizerShell from '../VisualizerShell';
 import VisualizerSubtitleOverlay from '../VisualizerSubtitleOverlay';
 import { useLyricRenderQuality } from '../renderQuality/useLyricRenderQuality';
 import { NebbiaRuntime } from './createNebbiaRuntime';
-import { nebbiaSeesThrough } from './nebbiaBehind';
+import { nebbiaSeesThrough, nebbiaWindowScene } from './nebbiaBehind';
 import { DEFAULT_NEBBIA_TUNING, type NebbiaTuning } from './types';
 
 // src/components/visualizer/nebbia/VisualizerNebbia.tsx
@@ -45,8 +45,8 @@ const VisualizerNebbia: React.FC<Props> = (props) => {
     const renderQuality = useLyricRenderQuality(nebbiaTuning.render);
     const renderScale = isPreviewMode ? 1 : renderQuality.scale;
     const seeThrough = nebbiaSeesThrough(nebbiaTuning, props.background, props.isPreviewMode);
-    // 透出後面時（播放頁透明）窗外不畫，但選了水族箱時水珠裡折射的還是水族箱（水母照樣遊，車不顛）；選了共用背景就折射街景
-    const scene = nebbiaTuning.behind === 'aquarium' ? 'aquarium' : 'night';
+    // 透出后面时（播放页透明）窗外不画，但选了水族箱时水珠里折射的还是水族箱（水母照样游，车不颠）；选了共用背景就折射街景
+    const scene = nebbiaWindowScene(nebbiaTuning.behind);
     const glass = nebbiaTuning.glass;
 
     // 真正在畫的歌：切歌時滯後於 props，免得對著還沒到的歌詞排版（songHandover.ts）

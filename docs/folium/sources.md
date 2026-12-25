@@ -182,7 +182,24 @@ export default function activate(folium) {
   （「Opening」「Theme」這類通用標題太容易撞上）。
 - Folium 2.1 及更早的宿主不認這個成員，也不會問；寫了它的模組在舊宿主上照常載入，不用檢查 `minor`。
 
-### 用表單登入的一種方式（登入方式的 `form`，Folium 2.3）
+### 用表单登录的一种方式（登录方式的 `form`，Folium 2.3）
+
+扫码或浏览器登录之外，有的平台还能让用的人粘贴一把 token 或 cookie 登录。这种方式和别的方式并列在登录窗口的选择器里：
+
+- 在 `getLoginMethods`（或 `resolveLoginMethods`）答的那一种方式上写 `form`，字段、按钮、说明和失败文字的写法同 `getLoginForm`；
+  再写 `auth@1.submitLoginMethodForm(methodId, values)`。没有 `submitLoginMethodForm` 的音源，带 `form` 的方式被宿主去掉。
+- 选中这种方式时宿主停下正在进行的扫码或浏览器登录，不向平台要码、不开浏览器，在选择器下面画表单，标题和说明用这种方式的
+  `label`、`note`；换回别的方式照常开始。
+- 扫码是主要的方式时，给扫码那一种标 `preferred`：登录窗口一打开就用它要码，表单那一种留在选择器里。Folium 2.3 起扫码登录才认
+  `preferred`；更早的宿主在几种扫码方式之间先等用的人选。
+- 提交走 `submitLoginMethodForm`：reject 时错误留在表单上（按 `errors` 里的码显示）；resolve 之后宿主读账号，读不到时表单上说
+  登录了却没读到账号，窗口不关。凭据怎么验、存在哪，由音源自己决定。
+- 和 `getLoginForm` 的区别：写了 `getLoginForm` 的音源整个只用表单登录，选中它就给表单，没有别的方式；`form` 只管那一种方式。
+- Folium 2.2 及更早的宿主不读 `form`，会把这种方式当成普通方式开始（`startLogin(methodId)`）。所以只在
+  `folium.host.folium.minor >= 3` 时列出它；网页版的模块没有 folium API，看 `createSource` 拿到的 `env.folium`
+  （[网页音源](web-sources.md)，没有它的是更早的网页版）。
+
+## 4. `playback.surface@1`：播放页上的画面
 
 掃碼或瀏覽器登入之外，有的平臺還能讓用的人貼上一把 token 或 cookie 登入。這種方式和別的方式並列在登入視窗的選擇器裡：
 

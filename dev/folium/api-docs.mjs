@@ -245,8 +245,8 @@ const SECTION_INFO = {
     },
     Services: {
         order: 5,
-        title: '服務',
-        intro: '`folium.playback` / `folium.ui` / `folium.net`，以及 Folium 1.7 的登入狀態 `folium.account` 和經 Omni 只讀線上音源的 `folium.omni`（兩者都不需要許可權；`folium.omni` 以使用者在 Folia 登入的平臺賬號發請求），以及宿主均衡器 `folium.equalizer`（讀不需要許可權，寫需 `equalizer.control`）；Folium 1.8 加了歌詞顯示設定 `folium.visualizer`：歌詞畫布渲染質量、歌詞動畫模式、內建模式的樣式引數與智慧動感效果（讀不需要許可權，寫分別需 `visualizer.renderQuality`、`visualizer.mode`、`visualizer.tuning`、`visualizer.beatEffects`）；Folium 1.9 加了返回一層的 `folium.ui.back()`，以及 `folium.visualizer` 的背景型別與動畫強度（寫分別需 `visualizer.background`、`visualizer.animationIntensity`）；Folium 1.10 給 `folium.theme` 加了螢幕上的主題：讀當前主題、按顏色做主題、把模組自己的主題蓋在歌曲主題上（`apply`、`release` 需 `theme.write`）。需要許可權的方法見[許可權一覽](#許可權一覽)；匯出窗口裡呼叫會拋 `*-unavailable-in-export-context`（`ui.icon` 除外）。',
+        title: '服务',
+        intro: '`folium.playback` / `folium.ui` / `folium.net`，以及 Folium 1.7 的登录状态 `folium.account` 和经 Omni 只读在线音源的 `folium.omni`（两者都不需要权限；`folium.omni` 以用户在 Folia 登录的平台账号发请求），以及宿主均衡器 `folium.equalizer`（读不需要权限，写需 `equalizer.control`）；Folium 1.8 加了歌词显示设置 `folium.visualizer`：歌词画布渲染质量、歌词动画模式、内置模式的样式参数与智能动感效果（读不需要权限，写分别需 `visualizer.renderQuality`、`visualizer.mode`、`visualizer.tuning`、`visualizer.beatEffects`）；Folium 1.9 加了返回一层的 `folium.ui.back()`，以及 `folium.visualizer` 的背景类型与动画强度（写分别需 `visualizer.background`、`visualizer.animationIntensity`）；Folium 1.10 给 `folium.theme` 加了屏幕上的主题：读当前主题、按颜色做主题、把模组自己的主题盖在歌曲主题上（`apply`、`release` 需 `theme.write`）；Folium 2.5 给 `folium.visualizer` 加了场景（`listScenes` / `getScene` / `setScene`，写需 `visualizer.scene`），并加了只读的 `folium.analysis`（已存下的拍点、鼓点、人声包络）和根上的 `folium.audio`（实时频段与频谱）。需要权限的方法见[权限一览](#权限一览)；导出窗口里调用会抛 `*-unavailable-in-export-context`（`ui.icon` 除外）。',
     },
     'Shared helpers': {
         order: 6,

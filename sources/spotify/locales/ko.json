@@ -97,5 +97,11 @@
             "startFailed": "Soloist를 시작할 수 없습니다.",
             "failed": "작업을 완료하지 못했습니다. 자세한 내용은 실행 로그를 확인해 주세요."
         }
+    },
+    "connect": {
+        "title": "Spotify Connect",
+        "description": "Folia를 Spotify Connect 기기로 등록하면 휴대전화나 다른 기기에서 재생 상태를 확인하고 제어할 수 있습니다(표준 재생 모드 전용).",
+        "enabled": "Spotify Connect 사용",
+        "enabledDescription": "끄면 Folia가 Spotify Connect에 연결되지 않으며 계정의 기기 목록에도 표시되지 않습니다."
     }
 }

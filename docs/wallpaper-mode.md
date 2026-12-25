@@ -45,16 +45,17 @@ store 中平臺共享的持久化鍵：
 
 ### 3. 渲染端與命令門控
 
-- 桌布模式下自繪標題欄整體停用：`usesCustomWindowChrome = isElectronWindow && !wallpaperMode`，視窗控制按鈕、拖拽區、穿透開關都不渲染。
-- 命令面板隱藏 `browser-fullscreen` 與 `desktop-toggle-main-window-always-on-top`（navigation 上下文 `isWallpaperMode` 門控）；主程序對應 IPC（minimize/maximize/fullscreen/close/always-on-top/overlay 預設）一律拒絕；桌布視窗建立時帶 `movable:false`。
-- 三語文案（zh-TW / en / in）與本地儲存契約快照（`storeContract.test.ts.snap`）隨新鍵同步。
-- Windows classic 桌面下透明背景視窗被拒絕並 toast（見 Windows 節）。
+- 壁纸模式下自绘标题栏整体禁用：`usesCustomWindowChrome = isElectronWindow && !wallpaperMode`，窗口控制按钮、拖拽区、穿透开关都不渲染。
+- 文本框可输入：任何文本框拿到焦点时，页面向主进程要一个**输入浮窗**（`electron/wallpaper/textInputOverlay.cjs`、页面 `wallpaper-input.html`，渲染端 `src/components/app/wallpaper-text-input/`）。它是一个普通顶层窗口，精确盖住字段的内容框，因此真正拥有键盘和输入法；页面把原字段文字隐藏、把浮窗每次输入写回真实 input，Enter 提交表单 / Escape 交给页面处理。见「交互边界」。
+- 命令面板隐藏 `browser-fullscreen` 与 `desktop-toggle-main-window-always-on-top`（navigation 上下文 `isWallpaperMode` 门控）；主进程对应 IPC（minimize/maximize/fullscreen/close/always-on-top/overlay 预设）一律拒绝；壁纸窗口创建时带 `movable:false`。
+- 三语文案（zh-CN / en / in）与本地存储契约快照（`storeContract.test.ts.snap`）随新键同步。
+- Windows classic 桌面下透明背景窗口被拒绝并 toast（见 Windows 节）。
 
 ### 4. 互動邊界
 
-- **鍵盤/IME 不可達**：桌布模式下鍵盤一律不轉發，退出或控制走托盤等入口。
-- **滑鼠轉發統一經主程序 `webContents.sendInputEvent` 注入**：主程序把系統事件換算成視窗相對座標後注入渲染端。直接給 Chromium 視窗投遞視窗訊息（如 PostMessage）會讓 TrackMouseEvent 因真實游標位於桌面圖示層而立刻回發 WM_MOUSELEAVE，hover 在每兩條 move 之間被清空。
-- **桌面點過濾**：只轉發落在「裸桌面」上的事件；點在應用自己的視窗、Dock/工作列或其他浮層上時不轉發。
+- **控制键不可达，文本输入走输入浮窗**：壁纸窗口不是前台窗口，控制键一律不转发，退出或控制走托盘等入口。文本框例外：焦点进入文本框时，页面经 `wallpaper-text-input-open` 请求主进程在字段位置开一个无边框透明小窗（`electron/wallpaper/textInputOverlay.cjs`），它作为普通顶层窗口拿到键盘与输入法。页面用 `.wallpaper-text-input-source` 隐藏原字段的文字、占位符和光标（`src/components/app/wallpaper-text-input/wallpaperTextInputDom.ts` 注入那条规则），浮窗按字段的内容框和计算样式（含 `::placeholder` 的颜色和透明度）重画同一段文字；每次输入在 `wallpaper-text-input-event` 里回写真实 input（原生 value setter + `input` 事件，受控组件也认），光标跟随。字段在输入期间移动或改变大小（首页搜索框聚焦时从 224px 变宽到 288px、Sheet 弹出时输入框随动画上移、内层列表滚动）时，页面每 100ms 采样一次字段的内容框，变化就经 `wallpaper-text-input-reposition` 把浮窗挪过去（`ResizeObserver` 只看布局尺寸，看不到 transform 和内层滚动，所以不用它）。Enter 在单行字段里提交所在表单，Escape（输入法组合中除外）以合成 `keydown` 交还页面。字段失焦、字段被移除、页面滚动/缩放、切到别的窗口、主窗口隐藏或重建、关闭壁纸模式，都会结束会话并销毁浮窗；浮窗 3 秒内没报到、或者显示后 1200ms 仍拿不到键盘焦点（否则按键会落到别的窗口；这段时间也够点一下浮窗让它成为前台窗口），也会关掉并恢复字段。结束会话后字段仍是 `document.activeElement`，再点它会在 `pointerup`/`mouseup` 之后重新开一个浮窗，不会出现“看起来有焦点却吞掉点击”。值只从浮窗写回页面：页面在 `onChange` 里改写字段的值（过滤、截断、补全）时浮窗不会跟着变，下一次输入会用浮窗里的整段值盖掉。值超过 20000 字符的字段不开浮窗：每次输入都整段回写，截断会把丢字写回字段。Wayland 上客户端不能给顶层窗口定位，不启用输入浮窗（文本字段保持旧行为）。主进程只接受会话所属的主窗口发来的请求，浮窗自己的消息按它的 webContents 校验，通道登记在 `dev/dedicatus/ipcChannels.mjs`。
+- **鼠标转发统一经主进程 `webContents.sendInputEvent` 注入**：主进程把系统事件换算成窗口相对坐标后注入渲染端。直接给 Chromium 窗口投递窗口消息（如 PostMessage）会让 TrackMouseEvent 因真实光标位于桌面图标层而立刻回发 WM_MOUSELEAVE，hover 在每两条 move 之间被清空。
+- **桌面点过滤**：只转发落在「裸桌面」上的事件；点在应用自己的窗口、Dock/任务栏或其他浮层上时不转发。
 
 ### 5. 會話恢復與退出清理
 
@@ -118,12 +119,14 @@ Electron 主程序 (main.cjs)，下面三個檔案在 electron/wallpaper/
 
 ### 5. 已知局限
 
-1. 鍵盤/IME、右/中/側鍵不轉發。
-2. z 序只能「最後調整者在上」，與 WE 的競爭靠低頻守衛兜底。
-3. 只建立一塊桌布視窗：桌布只鋪在目標屏上，其它顯示器保持系統桌布，點它們的桌面不轉發給 Folia（屬預期）。
-4. 換屏在設定「桌面」頁裡選（見一、2「選顯示器」），桌布模式開著也能換，換的時候視窗重建一次。選「自動」時目標屏仍只在**進入桌布模式時**確定（桌布視窗 `movable:false`，不可拖動）：要換屏需先退出桌布模式、把視窗拖到目標屏再重新開啟。
-5. 目標屏判定依賴 Electron 的顯示器幾何，落地依賴 helper 選中該屏的 WorkerW 宿主；宿主匹配失敗時回退到「唯一的 WorkerW + 視窗所在屏」，多屏異縮放佈局下可能落到相鄰屏（桌布與視窗實際所在屏一致，屬可接受偏差）。
-6. 安全桌面/RDP 會話切換期間桌布不可見屬預期。
+1. 控制键、右/中/侧键不转发；文本输入靠输入浮窗（见一、4），所以输入时浮窗是前台窗口，此时点壁纸其它位置会先结束输入（点击本身仍会转发进壁纸）：先按 Enter/Escape 或点浮窗以外的地方结束输入，再点结果。
+2. Wayland 壁纸模式下没有输入浮窗：合成器自己摆顶层窗口，客户端给不了位置，文本字段仍不能输入。
+3. 单段超过 20000 字符的文本框不开输入浮窗（每次输入整段回写，截断会丢字），仍不能输入。
+4. z 序只能「最后调整者在上」，与 WE 的竞争靠低频守卫兜底。
+5. 只创建一块壁纸窗口：壁纸只铺在目标屏上，其它显示器保持系统壁纸，点它们的桌面不转发给 Folia（属预期）。
+6. 换屏在设置「桌面」页里选（见一、2「选显示器」），壁纸模式开着也能换，换的时候窗口重建一次。选「自动」时目标屏仍只在**进入壁纸模式时**确定（壁纸窗口 `movable:false`，不可拖动）：要换屏需先退出壁纸模式、把窗口拖到目标屏再重新开启。
+7. 目标屏判定依赖 Electron 的显示器几何，落地依赖 helper 选中该屏的 WorkerW 宿主；宿主匹配失败时回退到「唯一的 WorkerW + 窗口所在屏」，多屏异缩放布局下可能落到相邻屏（壁纸与窗口实际所在屏一致，属可接受偏差）。
+8. 安全桌面/RDP 会话切换期间壁纸不可见属预期。
 
 ### 6. 參考來源
 
@@ -175,20 +178,20 @@ Electron 主程序 (main.cjs)，下面三個檔案在 electron/wallpaper/
 
 ### 3. 交互接入
 
-- **授權**：開啟桌布模式前置檢查 `hasPermission()`（Input Monitoring）；未授權時呼叫 `requestPermission()` 彈系統授權，renderer toast + 設定頁文案指引「系統設定 → 隱私與安全性 → 輸入監控」，並保持模式關閉。macOS 對已勾選但未重啟的程序仍可能報未授權，需完全退出重開生效。
-- **轉發 `forwardMacWallpaperMouse(evt)`**：僅轉發 `isDesktopPoint` 判定的裸桌面事件（點在 App/Dock/小元件上不轉發）；down 記憶起點、期間 drag 持續、up 結束（含右鍵）；`mouseMoved` 時間節流 ~40ms；scroll 讀 `ScrollWheelEventDeltaAxis1/2`。
-- **注入 `sendMacWallpaperMouseEvent(evt)`**：螢幕點換算為視窗內容點後 `webContents.sendInputEvent`；down/up → `mouseDown/mouseUp`（clickCount 500ms/8px 雙擊合成），drag/move → `mouseMove`（拖拽時帶 `leftbuttondown` modifier 維持 buttons=1），scroll → `mouseWheel`（增量 ×16，軸向/倍率需真機校準）。drag 事件合併到最新位置後 ~16ms flush。
-- **tap 生命周期**：進桌布預設開（`wallpaper_forward_mouse !== false`），`start/stop` 即開關；tap 啟動失敗計數達到閾值 → 降級為非互動桌布並提示。
-- **臺前排程與接點面板（#698）**：listen-only tap 只是旁聽，點選照樣落到 Finder 的桌面視窗；開著臺前排程時，系統把這當成「點了桌面」，把別的程式視窗彈到前面。所以控制元件顯示在螢幕上時，主程序在每個控制元件上方各放一個**完全透明、無邊框、不啟用應用的 NSPanel**（`electron/wallpaper/macWallpaperHitPanels.cjs`，koffi 直接建 AppKit 視窗，不開渲染程序）。它的層級比 Finder 圖示高一層、低於所有普通視窗。點選落在 Folia 自己的面板上，不會啟用 Folia，Finder 收不到，臺前排程也就不會反應（macOS 15.3 開著臺前排程實測）；tap 照樣看到這次點選，`isDesktopPoint` 把 Folia 自己在負層級的視窗當桌面放行，所以轉發不變。不吞點選，也不需要輔助功能許可權（對比 PR #709）。
-  - 蓋哪裡：渲染端 `src/hooks/useMacWallpaperHitRegions.ts` 訂閱現成的播放頁浮層佈局（`services/playerOverlayLayout.ts`，控制元件自己登記、80ms 去抖），取 `kind === 'control'` 的矩形，有變化才經 `wallpaper-hit-regions` 發給主程序；主程序按視窗原點與頁面縮放換成螢幕點（`toScreenHitRects`），最多 `MAX_HIT_PANELS` 個。
-  - 蓋得到的：底部膠囊、右下角面板開關和展開的面板、播放提示卡片。蓋不到的：只有播放頁登記了這份佈局，主頁沒有；左上角返回按鈕；monet / pendolo 點歌詞行跳轉。點這些地方仍然轉發，只是臺前排程照常反應。
-  - 臺前排程開著時，只蓋控制元件不夠：歌詞、空白處、控制元件設成始終隱藏時的整張桌布，點下去都還是點在 Finder 桌面上。按臺前排程的設定（`com.apple.WindowManager` 的 `GloballyEnabled` / `HideDesktop`，`readStageManagerDesktop` 經 CFPreferences 讀，不起子程序）分兩種：
-    - **臺前排程中隱藏桌面專案**：桌面上沒有圖示可點，一個面板蓋住整張桌布，不需要任何許可權。代價：點桌布不再是「顯示桌面」，右鍵也不再出 Finder 的桌面選單。
-    - **顯示桌面圖示**：載入 `libfolia_click_guard.dylib`（`packaging/macos/desktop-click-guard/ClickGuard.swift`，由 `electron/wallpaper/macDesktopClickGuard.cjs` 通過 koffi 載入 Folia 主程序）。它在自己的原生執行緒上掛一個排在會話最後的 active tap：左鍵手勢（按下、拖動、抬起一起）從桌布範圍內的裸桌面開始時吞掉，Finder 收不到，臺前排程不反應（macOS 15.3 實測：吞掉的點選不收走視窗，沒吞的照常收走）。點在桌面圖示或圖示名字上（訪達輔助功能樹裡的 `AXImage`，后台每 12 秒重新整理，按下時快取沒命中再即時問一次）、任何視窗上、桌布外、右鍵和 Ctrl+點選（觸控板的輔助點按，桌面選單照常彈出），都放行。程式塢在視窗列表裡任何狀態下都是一整塊鋪滿螢幕的層，分不出圖示欄在哪，所以判成裸桌面後再問一次程式塢自己的輔助功能樹，點在程式塢上就放行（實測：不問時點程式塢圖示會被吞）；Folia 自己全屏展示時的桌布視窗不算遮擋（與控制器的 `isDesktopPoint` 同一規則）。Folia 自己的 listen-only tap 排在它前面，照樣看到並轉發這次點選。判斷全在原生程式碼裡，點選路徑上沒有 JavaScript；查不到或超時一律放行；讀訪達資料只做檢查過的型別轉換，不會在 Folia 程序裡當機。為什麼不用單獨程序：macOS 按子程序自己的身份判斷輔助功能許可權，Folia 已授權、它派生的 helper 仍然不被信任（實測）；載入主程序後用的就是 Folia 自己那一項。需要「輔助功能」許可權；沒有時只蓋控制元件，提示一次並彈系統授權框（問過一次就記進設定，之後不再彈），不關桌布模式；執行中剛授權時 macOS 可能要等 Folia 重啟才放行 tap，提示裡寫了重啟。已知：拖桌面圖示時，Folia 的 listen-only tap 仍會把這次拖動轉發進桌布（新版 macOS 的圖示不是獨立視窗，轉發判斷分不出圖示和空白），與本修復無關，暫不處理。代價：在裸桌面上拉框多選會被吞掉。對比 PR #709：那版在 koffi worker 里挂 tap 並回調 JavaScript 判斷，所有 Mac 使用者都要授權，只吞按下抬起不吞拖動，退出不關 tap。
-    - 設定和許可權在桌布接收輸入期間每 3 秒重讀一次，改了不用重啟。桌面小元件沒有實測。
-  - 什麼時候在：只在 tap 執行時存在（面板把點選從 Finder 那里拿走，只有 tap 會把它交給桌布；沒有 tap 時面板會讓控制元件點不動）。控制元件自動隱藏後面板跟著撤掉，下面的桌面圖示照常能點；控制元件顯示期間，被蓋住的圖示點不到。退出桌布模式時收起，退出應用時釋放。
-- **鍵盤不轉發**：與 Windows 互動邊界一致，桌布模式下鍵盤不可達；退出/控制走托盤等入口。
-- **Dock**：`wallpaper_mac_autohide_dock`（mac 專屬，**預設開**）。位置感知：僅在 Dock 位於螢幕底部時，桌布會話期間自動隱藏 Dock、置 `autohide-delay=0`（貼邊立即喚出）；左/右側 Dock 不動。開關是顯式覆蓋：關閉後即使 Dock 在底部也不隱藏。退出桌布/退出應用恢復使用者原值；marker 防當機殘留，下次啟動對賬恢復。
+- **授权**：开启壁纸模式前置检查 `hasPermission()`（Input Monitoring）；未授权时调用 `requestPermission()` 弹系统授权，renderer toast + 设置页文案指引「系统设置 → 隐私与安全性 → 输入监控」，并保持模式关闭。macOS 对已勾选但未重启的进程仍可能报未授权，需完全退出重开生效。
+- **转发 `forwardMacWallpaperMouse(evt)`**：仅转发 `isDesktopPoint` 判定的裸桌面事件（点在 App/Dock/小组件上不转发）；down 记忆起点、期间 drag 持续、up 结束（含右键）；`mouseMoved` 时间节流 ~40ms；scroll 读 `ScrollWheelEventDeltaAxis1/2`。
+- **注入 `sendMacWallpaperMouseEvent(evt)`**：屏幕点换算为窗口内容点后 `webContents.sendInputEvent`；down/up → `mouseDown/mouseUp`（clickCount 500ms/8px 双击合成），drag/move → `mouseMove`（拖拽时带 `leftbuttondown` modifier 维持 buttons=1），scroll → `mouseWheel`（增量 ×16，轴向/倍率需真机校准）。drag 事件合并到最新位置后 ~16ms flush。
+- **tap 生命周期**：进壁纸默认开（`wallpaper_forward_mouse !== false`），`start/stop` 即开关；tap 启动失败计数达到阈值 → 降级为非交互壁纸并提示。
+- **台前调度与接点面板（#698）**：listen-only tap 只是旁听，点击照样落到 Finder 的桌面窗口；开着台前调度时，系统把这当成「点了桌面」，把别的程序窗口弹到前面。所以控件显示在屏幕上时，主进程在每个控件上方各放一个**完全透明、无边框、不激活应用的 NSPanel**（`electron/wallpaper/macWallpaperHitPanels.cjs`，koffi 直接建 AppKit 窗口，不开渲染进程）。它的层级比 Finder 图标高一层、低于所有普通窗口。点击落在 Folia 自己的面板上，不会激活 Folia，Finder 收不到，台前调度也就不会反应（macOS 15.3 开着台前调度实测）；tap 照样看到这次点击，`isDesktopPoint` 把 Folia 自己在负层级的窗口当桌面放行，所以转发不变。不吞点击，也不需要辅助功能权限（对比 PR #709）。
+  - 盖哪里：渲染端 `src/hooks/useMacWallpaperHitRegions.ts` 订阅现成的播放页浮层布局（`services/playerOverlayLayout.ts`，控件自己登记、80ms 去抖），取 `kind === 'control'` 的矩形，有变化才经 `wallpaper-hit-regions` 发给主进程；主进程按窗口原点与页面缩放换成屏幕点（`toScreenHitRects`），最多 `MAX_HIT_PANELS` 个。
+  - 盖得到的：底部胶囊、右下角面板开关和展开的面板、播放提示卡片。盖不到的：只有播放页登记了这份布局，主页没有；左上角返回按钮；monet / pendolo 点歌词行跳转。点这些地方仍然转发，只是台前调度照常反应。
+  - 台前调度开着时，只盖控件不够：歌词、空白处、控件设成始终隐藏时的整张壁纸，点下去都还是点在 Finder 桌面上。按台前调度的设置（`com.apple.WindowManager` 的 `GloballyEnabled` / `HideDesktop`，`readStageManagerDesktop` 经 CFPreferences 读，不起子进程）分两种：
+    - **台前调度中隐藏桌面项目**：桌面上没有图标可点，一个面板盖住整张壁纸，不需要任何权限。代价：点壁纸不再是「显示桌面」，右键也不再出 Finder 的桌面菜单。
+    - **显示桌面图标**：加载 `libfolia_click_guard.dylib`（`packaging/macos/desktop-click-guard/ClickGuard.swift`，由 `electron/wallpaper/macDesktopClickGuard.cjs` 通过 koffi 载入 Folia 主进程）。它在自己的原生线程上挂一个排在会话最后的 active tap：左键手势（按下、拖动、抬起一起）从壁纸范围内的裸桌面开始时吞掉，Finder 收不到，台前调度不反应（macOS 15.3 实测：吞掉的点击不收走窗口，没吞的照常收走）。点在桌面图标或图标名字上（访达辅助功能树里的 `AXImage`，后台每 12 秒刷新，按下时缓存没命中再即时问一次）、任何窗口上、壁纸外、右键和 Ctrl+点击（触控板的辅助点按，桌面菜单照常弹出），都放行。程序坞在窗口列表里任何状态下都是一整块铺满屏幕的层，分不出图标栏在哪，所以判成裸桌面后再问一次程序坞自己的辅助功能树，点在程序坞上就放行（实测：不问时点程序坞图标会被吞）；Folia 自己全屏展示时的壁纸窗口不算遮挡（与控制器的 `isDesktopPoint` 同一规则）。Folia 自己的 listen-only tap 排在它前面，照样看到并转发这次点击。判断全在原生代码里，点击路径上没有 JavaScript；查不到或超时一律放行；读访达数据只做检查过的类型转换，不会在 Folia 进程里崩溃。为什么不用单独进程：macOS 按子进程自己的身份判断辅助功能权限，Folia 已授权、它派生的 helper 仍然不被信任（实测）；载入主进程后用的就是 Folia 自己那一项。需要「辅助功能」权限；没有时只盖控件，提示一次并弹系统授权框（问过一次就记进设置，之后不再弹），不关壁纸模式；运行中刚授权时 macOS 可能要等 Folia 重启才放行 tap，提示里写了重启。已知：拖桌面图标时，Folia 的 listen-only tap 仍会把这次拖动转发进壁纸（新版 macOS 的图标不是独立窗口，转发判断分不出图标和空白），与本修复无关，暂不处理。代价：在裸桌面上拉框多选会被吞掉。对比 PR #709：那版在 koffi worker 里挂 tap 并回调 JavaScript 判断，所有 Mac 用户都要授权，只吞按下抬起不吞拖动，退出不关 tap。
+    - 设置和权限在壁纸接收输入期间每 3 秒重读一次，改了不用重启。桌面小组件没有实测。
+  - 什么时候在：只在 tap 运行时存在（面板把点击从 Finder 那里拿走，只有 tap 会把它交给壁纸；没有 tap 时面板会让控件点不动）。控件自动隐藏后面板跟着撤掉，下面的桌面图标照常能点；控件显示期间，被盖住的图标点不到。退出壁纸模式时收起，退出应用时释放。
+- **控制键不转发**：与 Windows 交互边界一致，壁纸模式下控制键不可达；文本框走输入浮窗（见一、4），退出/控制走托盘等入口。
+- **Dock**：`wallpaper_mac_autohide_dock`（mac 专属，**默认开**）。位置感知：仅在 Dock 位于屏幕底部时，壁纸会话期间自动隐藏 Dock、置 `autohide-delay=0`（贴边立即唤出）；左/右侧 Dock 不动。开关是显式覆盖：关闭后即使 Dock 在底部也不隐藏。退出壁纸/退出应用恢复用户原值；marker 防崩溃残留，下次启动对账恢复。
 
 ### 4. 渲染與文案
 

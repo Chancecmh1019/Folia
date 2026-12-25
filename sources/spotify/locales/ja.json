@@ -97,5 +97,11 @@
             "startFailed": "Soloistを起動できませんでした。",
             "failed": "操作を完了できませんでした。詳細は実行ログをご確認ください。"
         }
+    },
+    "connect": {
+        "title": "Spotify Connect",
+        "description": "Folia を Spotify Connect デバイスとして登録し、スマートフォンなどのデバイスから再生状況を確認・操作できます（標準再生モードのみ）。",
+        "enabled": "Spotify Connect を有効にする",
+        "enabledDescription": "オフにすると Folia は Spotify Connect に接続せず、アカウントのデバイス一覧にも表示されません。"
     }
 }

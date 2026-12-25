@@ -3,8 +3,8 @@ import { getNavidromeConfig, navidromeApi } from '../services/navidromeService';
 import type { HomeOnlineViewTab, HomeViewTab, LocalSong, SongResult, UnifiedSong } from '../types';
 import type { OmniCollection, OmniSearchKind, OnlineProviderId, ProviderAccountSummary } from '../types/onlineMusic';
 import {
-    applyLocalLibraryEntityDisplay,
-    buildUnifiedLocalSong,
+    LIST_ROW_COVER_SIZE,
+    buildLocalPlaybackSong,
     type LocalLibraryDisplayCatalog,
 } from '../services/playbackAdapters';
 import { omni } from '../services/onlineMusic/omni';
@@ -200,15 +200,12 @@ export const resolveCommandPaletteSearchSource = (
     return searchSourceTab;
 };
 
+// A result row shows the cover the player shows (its own, the online one where it uses that, or the one its album lends
+// it, #1507), at the list rows' size.
 const mapLocalSongToUnifiedSong = (
     song: LocalSong,
     catalog?: LocalLibraryDisplayCatalog,
-): UnifiedSong => applyLocalLibraryEntityDisplay(buildUnifiedLocalSong({
-        localSong: song,
-        matchedSong: null,
-        coverUrl: song.useOnlineCover ? song.onlineMetadata?.coverUrl || null : null,
-        preferOnlineMetadata: false,
-    }), catalog);
+): UnifiedSong => buildLocalPlaybackSong(song, catalog, undefined, LIST_ROW_COVER_SIZE);
 
 // 本地曲庫一次全篩完（總數就有了），但和線上一樣一頁一頁交出去：只給這一頁做展示對映，翻頁從 offset 接著切。
 const searchLocalSongs = (

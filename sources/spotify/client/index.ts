@@ -2,6 +2,7 @@ import type { FoliumClientApi, FoliumSourceHandle } from '@folia/folium';
 import { connectSpotifyTransport } from './spotifyTransport';
 import { connectSpotifyPlaybackMode } from './spotifySoloistPlayback';
 import { createSpotifySource } from './spotifyProvider';
+import { startSpotifyConnect } from './spotifyConnect';
 
 // sources/spotify/client/index.ts
 // Spotify 音源模組的 client 入口：請求經 folium.rpc 交給 main 入口；短名、登入視窗的字、兩種播放方式與 Soloist
@@ -21,4 +22,5 @@ export default function activate(folium: FoliumClientApi): void {
         text: (key, params) => folium.i18n.key(key, params),
         translate: key => folium.i18n.text(key),
     }));
+    folium.onDispose(startSpotifyConnect(folium));
 }

@@ -21,6 +21,7 @@ const WINDOWS_KEY = 'library_wall_windows_per_block';
 const STACK_EDGES_KEY = 'library_wall_stack_edges';
 const COLLECTION_TILT_KEY = 'library_wall_collection_tilt';
 const HOME_FINITE_KEY = 'library_wall_home_finite';
+const HOME_WIDE_SEAM_KEY = 'library_wall_home_wide_seam';
 const SEAM_CLEAR_KEY = 'library_wall_seam_clear';
 const SEAM_STYLE_KEY = 'library_wall_seam_style';
 const SEAM_DIRECTION_KEY = 'library_wall_seam_direction';
@@ -238,8 +239,23 @@ describe('useLibraryWallLookStore', () => {
         expect((await loadStore({ [HOME_FINITE_KEY]: 'true' }, { throwOnGet: true })).getState().homeFinite).toBe(false);
     });
 
-    // 2026-10-09：資訊條的材質與牆後的畫面。資訊條始終透明預設開（使用者定，只認 'false' 為關）；歌詞 / 模糊預設關、
-    // 只認 'true'；預設預設主題紙色，非法值回預設。
+    it('keeps the wide home strip on by default and persists turning it off', async () => {
+        const store = await loadStore();
+        expect(store.getState().homeWideSeam).toBe(true);
+        expect(storage.size).toBe(0);
+
+        store.getState().setHomeWideSeam(false);
+        expect(storage.get(HOME_WIDE_SEAM_KEY)).toBe('false');
+        const restarted = await loadStore(Object.fromEntries(storage));
+        expect(restarted.getState().homeWideSeam).toBe(false);
+
+        // 只认 'false' 为关；读不到或别的值按默认（开）。
+        expect((await loadStore({ [HOME_WIDE_SEAM_KEY]: 'nope' })).getState().homeWideSeam).toBe(true);
+        expect((await loadStore({ [HOME_WIDE_SEAM_KEY]: 'false' }, { throwOnGet: true })).getState().homeWideSeam).toBe(true);
+    });
+
+    // 2026-10-09：信息条的材质与墙后的画面。信息条始终透明默认开（用户定，只认 'false' 为关）；歌词 / 模糊默认关、
+    // 只认 'true'；预设默认主题纸色，非法值回默认。
     it('keeps the info strip clear and the backdrop plain by default, and persists the changes', async () => {
         const store = await loadStore();
         expect(store.getState()).toMatchObject({ seamClear: true, seamStyle: 'paper', backdropLyrics: false, backdropBlur: false });

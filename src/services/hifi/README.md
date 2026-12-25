@@ -234,15 +234,15 @@ HiFi 在放時（HiFi 路線、有曲目），主程序自己在會話總線上�
 
 ## 已知限制
 
-- **Windows、macOS 上系統媒體控制只在共享輸出時有**：mpv 發聲時頁面裡沒有在放的媒體元素，Chromium 就不登記媒體會話。`useHifiMediaSessionKeepAlive.ts` 在 HiFi 放著時迴圈一段音量為 0 的 6 秒靜音，讓 Windows 的 SMTC、macOS 的「正在播放」一直在。開著獨佔時不放：頁面裡多開一路流會和 mpv 搶裝置，系統媒體控制和媒體鍵這時沒有。Linux 上不靠保活，由主程序登記 MPRIS，任何輸出裝置（包括 hw: 直連）都有系統媒體控制。
-- 不能匯出歌詞影片，沒有頻譜（見上表）。
-- **裝置被佔**：別的程式佔著輸出裝置（獨佔時尤其）時載入報 `DEVICE_BUSY`；Windows、macOS 上這首停著等按播放重試，Linux 上回落 Web 引擎。不會自己在裝置放開時重試：Folia 看不到別的程式什麼時候放開。Linux 上 PipeWire 正在用的音效卡的 hw: 裝置也算被佔；放著放著輸出斷流也報 `DEVICE_BUSY`。
-- **裝置名只認裝置表裡的**：設定裡的裝置要在這個 mpv 列出的裝置表裡（Linux 再加主程序補的 hw:）才交給 mpv，不在就留在 `auto` 並記日誌；之後每次載入（至少隔 5 秒）再核對一次，DAC 插上了就換過去。
-- 沒有 ASIO；DoP 只在 Windows，要比 0.41.0 新的 mpv。
-- 格式變化處的無縫接播會有一下輸出重開（`--gapless-audio=weak`）；同格式的兩首才嚴絲合縫。
-- 只有本地曲庫和 Navidrome；線上歌曲不走 HiFi。
-- **Linux 經 PipeWire 時只能說 PipeWire 報了什麼**：取樣率直通（經 PipeWire）只說 PipeWire 報的裝置取樣率和 mpv 的一致，不是原生直通，DAC 實際收到的要看 DAC 的指示；PipeWire 只在 `default.clock.allowed-rates` 允許、裝置空閒時才切取樣率（別的程式在同一裝置上出聲就不切）。流接到 EasyEffects 這類虛擬裝置時，連聲音最後到了哪塊音效卡都看不出。
-- **恢復出來的那首的起播憑據**：會話恢復、視窗重建接過來的那首拿的是 `startRestore()` 的答案，它在任何一次點播（包括被頂替的點播撤回時那一下）之後就一直是 false。很窄的連點競態下，這首隨後會丟掉無縫跟進、失敗回落和關掉 HiFi 時的換引擎；換一首歌就恢復。
+- **Windows、macOS 上系统媒体控制只在共享输出时有**：mpv 发声时页面里没有在放的媒体元素，Chromium 就不登记媒体会话。`useHifiMediaSessionKeepAlive.ts` 在 HiFi 放着时循环一段音量为 0 的 6 秒静音，让 Windows 的 SMTC、macOS 的「正在播放」一直在。开着独占时不放：页面里多开一路流会和 mpv 抢设备，系统媒体控制和媒体键这时没有。Linux 上不靠保活，由主进程登记 MPRIS，任何输出设备（包括 hw: 直连）都有系统媒体控制。Windows 上打开「设置 → 桌面 → 系统媒体控制 → 由 Folia 自己登记系统媒体控制」（#1506，重启生效）后同样不靠保活：主进程用 WinRT 自己登记 SMTC（`electron/systemMediaControls/`，状态和封面校验复用 `mpris/mprisIpc.cjs`），独占输出时也有媒体键和系统浮窗，封面还能按选的挡位给大图；没打开时照旧。
+- 不能导出歌词视频，没有频谱（见上表）。
+- **设备被占**：别的程序占着输出设备（独占时尤其）时载入报 `DEVICE_BUSY`；Windows、macOS 上这首停着等按播放重试，Linux 上回落 Web 引擎。不会自己在设备放开时重试：Folia 看不到别的程序什么时候放开。Linux 上 PipeWire 正在用的声卡的 hw: 设备也算被占；放着放着输出断流也报 `DEVICE_BUSY`。
+- **设备名只认设备表里的**：设置里的设备要在这个 mpv 列出的设备表里（Linux 再加主进程补的 hw:）才交给 mpv，不在就留在 `auto` 并记日志；之后每次载入（至少隔 5 秒）再核对一次，DAC 插上了就换过去。
+- 没有 ASIO；DoP 只在 Windows，要比 0.41.0 新的 mpv。
+- 格式变化处的无缝接播会有一下输出重开（`--gapless-audio=weak`）；同格式的两首才严丝合缝。
+- 只有本地曲库和 Navidrome；在线歌曲不走 HiFi。
+- **Linux 经 PipeWire 时只能说 PipeWire 报了什么**：采样率直通（经 PipeWire）只说 PipeWire 报的设备采样率和 mpv 的一致，不是原生直通，DAC 实际收到的要看 DAC 的指示；PipeWire 只在 `default.clock.allowed-rates` 允许、设备空闲时才切采样率（别的程序在同一设备上出声就不切）。流接到 EasyEffects 这类虚拟设备时，连声音最后到了哪块声卡都看不出。
+- **恢复出来的那首的起播凭据**：会话恢复、窗口重建接过来的那首拿的是 `startRestore()` 的答案，它在任何一次点播（包括被顶替的点播撤回时那一下）之后就一直是 false。很窄的连点竞态下，这首随后会丢掉无缝跟进、失败回落和关掉 HiFi 时的换引擎；换一首歌就恢复。
 
 ## 測試
 

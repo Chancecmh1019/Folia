@@ -43,6 +43,12 @@ const homeFinite = (page: Page) => page.evaluate(async () => {
     return useLibraryWallLookStore.getState().homeFinite as boolean;
 });
 
+const setHomeWideSeam = (page: Page, enabled: boolean) => page.evaluate(async (value) => {
+    const modulePath = '/src/stores/useLibraryWallLookStore.ts';
+    const { useLibraryWallLookStore } = await import(/* @vite-ignore */ modulePath);
+    useLibraryWallLookStore.getState().setHomeWideSeam(value);
+}, enabled);
+
 const loginWindow = (page: Page) => page.evaluate(async () => {
     const modulePath = '/src/components/login/loginWindowStore.ts';
     const { useLoginWindowStore } = await import(/* @vite-ignore */ modulePath);
@@ -69,6 +75,18 @@ test.describe('[bravais-only] the wide home seam', () => {
         await expect(wide(page)).toHaveCount(0);
 
         await page.setViewportSize({ width: 1440, height: 1100 });
+        await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'home-wide');
+        await expectWidth(page, 272);
+    });
+
+    test('with the wide home strip setting off, a wide viewport keeps the 120px narrow seam; on again it widens', async ({ page }) => {
+        await expectWidth(page, 272);
+        await setHomeWideSeam(page, false);
+        await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'home');
+        await expectWidth(page, 120);
+        await expect(wide(page)).toHaveCount(0);
+
+        await setHomeWideSeam(page, true);
         await expect(seam(page)).toHaveAttribute('data-bravais-seam', 'home-wide');
         await expectWidth(page, 272);
     });

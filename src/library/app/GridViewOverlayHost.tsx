@@ -42,7 +42,12 @@ import { COVER_PICK_THUMBNAIL_SIZE } from '../../components/local-collection-cov
 import FoliaPlaylistOrderEditor from '../../components/folia-playlist-order/FoliaPlaylistOrderEditor';
 import FoliaPlaylistDialogsHost from '../../components/folia-playlists/FoliaPlaylistDialogsHost';
 import { describeFoliaProvenance } from '../../components/folia-playlists/foliaTransferText';
-import { buildFoliaPlaylistCoverSongs, resolveLocalCollectionCover } from '../core/collection/cover/localCollectionCover';
+import {
+    buildFoliaPlaylistCoverSongs,
+    resolveLocalCollectionCover,
+    resolveLocalCollectionTrackCover,
+} from '../core/collection/cover/localCollectionCover';
+import { LIST_ROW_COVER_SIZE } from '../../services/playbackAdapters';
 import { useLocalCollectionCoverUrls } from '../core/collection/cover/useLocalCollectionCoverUrls';
 import { followEntityRedirect } from '../../utils/localLibraryIndex';
 import { buildLocalCatalogIndex, resolveLocalCatalogLink } from '../core/shared/localCatalogLinks';
@@ -312,13 +317,19 @@ const GridViewOverlayHost: React.FC<GridViewOverlayHostProps> = ({
         // 不會把導航棧裡帶著的那張當成自動封面。）
         const automaticCoverUrl = resolvedLocalCollectionCoverUrl || getPersistentCoverUrl(liveSelectedCollection.coverUrl);
         const coverUrl = resolveLocalCollectionCover(liveSelectedCollection, automaticCoverUrl, localCollectionCoverUrls);
+        const trackCoverUrl = resolveLocalCollectionTrackCover(
+            liveSelectedCollection,
+            automaticCoverUrl,
+            localLibraryCatalog.albumCoverOf,
+            LIST_ROW_COVER_SIZE,
+        );
 
         return {
             ...liveSelectedCollection,
             coverUrl,
-            automaticCoverUrl: automaticCoverUrl ?? null,
+            automaticCoverUrl: trackCoverUrl ?? null,
         };
-    }, [liveSelectedCollection, localCollectionCoverUrls, resolvedLocalCollectionCoverUrl]);
+    }, [liveSelectedCollection, localCollectionCoverUrls, localLibraryCatalog.albumCoverOf, resolvedLocalCollectionCoverUrl]);
 
     // 本地集合的曲目在渲染期算好：放在 effect 裡的話，新開啟的網格第一幀會帶著上一個集合的曲目。
     // Folia 聚合歌單（描述帶 playlistId）的曲目是歌單的全部條目，混著各個來源；別的本地集合按 songIds 從曲庫裡取。

@@ -1,4 +1,4 @@
-import { normalizeLrcLineHead } from './lrcTimestamp';
+import { normalizeLrcLineHeads } from './lrcTimestamp';
 
 export type TimedLyricFormat = 'lrc' | 'enhanced-lrc' | 'vtt' | 'ttml';
 export type NonTtmlTimedLyricFormat = Exclude<TimedLyricFormat, 'ttml'>;
@@ -41,14 +41,17 @@ export function detectTimedLyricFormat(content?: string): TimedLyricFormat {
         return 'vtt';
     }
 
-    if (ENHANCED_LRC_ANGLE_REGEX.test(normalized) || ENHANCED_LRC_INLINE_BRACKET_REGEX.test(normalized)) {
+    if (
+        ENHANCED_LRC_ANGLE_REGEX.test(normalized) ||
+        ENHANCED_LRC_INLINE_BRACKET_REGEX.test(normalizeLrcLineHeads(normalized))
+    ) {
         return 'enhanced-lrc';
     }
     // Try the compatibility form only on candidate line heads; don't rewrite
     // the ordinary input or interpret a loose bracket deeper in a lyric.
     const legacyLineHead = /(?:^|\n)\s*(?:\[\[|\[\d{2,3}:\d{2}\])/;
     if (legacyLineHead.test(normalized)) {
-        const lrcHeads = normalized.split(/\r?\n/).map(line => normalizeLrcLineHead(line.trimStart())).join('\n');
+        const lrcHeads = normalizeLrcLineHeads(normalized);
         if (ENHANCED_LRC_INLINE_BRACKET_REGEX.test(lrcHeads)) return 'enhanced-lrc';
     }
 

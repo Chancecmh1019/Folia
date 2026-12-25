@@ -42,6 +42,8 @@ export type LibraryLocalCatalogSnapshot = {
     /** 讀不出來，也沒有之前的可用（hooks/useLocalLibraryCatalog）：等下去不會 ready。 */
     failed?: boolean;
     reload: () => Promise<void>;
+    /** 本地专辑借给自己没封面的歌的那张（services/playbackAdapters 的 LocalLibraryDisplayCatalog.albumCoverOf，#1507）。 */
+    albumCoverOf?: (albumEntityId: string, size?: number) => string | undefined;
 };
 
 /** 首頁模型給出的資料與回撥（即原 HomeSurfaceProps）。集合宿主與埠也從這裡取來源回撥。 */

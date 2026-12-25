@@ -97,5 +97,11 @@
       "startFailed": "Soloist 沒能啟動。",
       "failed": "操作沒有完成，詳情見執行日誌。"
     }
-  }
+  },
+    "connect": {
+        "title": "Spotify Connect",
+        "description": "將 Folia 註冊為 Spotify Connect 裝置，即可透過手機或其他裝置查看和控制播放（僅限標準播放模式）。",
+        "enabled": "啟用 Spotify Connect",
+        "enabledDescription": "停用後，Folia 不會連線至 Spotify Connect，也不會顯示在您帳號的裝置清單中。"
+    }
 }

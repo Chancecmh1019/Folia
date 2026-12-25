@@ -51,8 +51,10 @@ export const resolvePosterWidth = (viewportWidth: number) => Math.round(Math.max
 
 export type BravaisSeamContentVariant = BravaisSeamVariant | 'home-wide' | 'panel' | 'form' | 'search' | 'poster';
 
-/** 這個視口下首頁窄縫用不用寬版（書背 + 目錄頁）。 */
-export const usesWideHomeSeam = (viewportWidth: number) => viewportWidth >= BRAVAIS_SEAM_HOME_WIDE_MIN_VIEWPORT_PX;
+/** 这个视口下首页窄缝用不用宽版（书背 + 目录页）；enabled 是设置「首页宽信息条」，关掉时始终用窄缝。 */
+export const usesWideHomeSeam = (viewportWidth: number, enabled = true) => (
+    enabled && viewportWidth >= BRAVAIS_SEAM_HOME_WIDE_MIN_VIEWPORT_PX
+);
 
 /** 資訊條橫向時走橫向的那幾套內容；面板、表單、海報總是豎的。 */
 const ROW_VARIANTS: ReadonlySet<BravaisSeamContentVariant> = new Set(['home', 'home-spine', 'full', 'spine', 'search']);
@@ -80,6 +82,8 @@ export type BravaisSeamTargetInput = {
     poster?: boolean;
     /** 資訊條此刻橫著開（useLibraryWallLookStore 的 seamDirection 按視口解析後的結果）。 */
     horizontal?: boolean;
+    /** 设置「首页宽信息条」（useLibraryWallLookStore 的 homeWideSeam）；不给按开。 */
+    homeWide?: boolean;
 };
 
 /** 這一刻的生效等級：過濾框、面板、表單都要求完整的縫。 */
@@ -106,7 +110,7 @@ export const resolveSeamTarget = (input: BravaisSeamTargetInput): { width: numbe
         return { width: resolvePosterWidth(input.viewportWidth), variant: 'poster' };
     }
     const variant = resolveSeamVariant(input.surface, level);
-    if (variant === 'home' && !row && usesWideHomeSeam(input.viewportWidth)) {
+    if (variant === 'home' && !row && usesWideHomeSeam(input.viewportWidth, input.homeWide ?? true)) {
         return { width: BRAVAIS_SEAM_HOME_WIDE_WIDTH, variant: 'home-wide' };
     }
     return { width: resolveSeamOpenWidth(input.surface, level, row ? 'y' : 'x'), variant };

@@ -74,6 +74,11 @@ const AQUA_SLIDERS: SliderSpec[] = [
     ['jellySize', 'options.nebbiaJellySize', 0.05, times],
     ['bubbles', 'options.nebbiaBubbles', 0.05, percent],
 ];
+/** 雪夜街道才有的地面积雪：弱时雪晶越堆越多、化得慢；光照强度压雪地的亮度和灯斑。 */
+const SNOW_GROUND_SLIDERS: SliderSpec[] = [
+    ['snowGroundMelt', 'options.nebbiaSnowGroundMelt', 0.05, times],
+    ['snowGroundLight', 'options.nebbiaSnowGroundLight', 0.05, times],
+];
 const GLASS_GROUP: SettingsGroupDef = { id: 'vis-nebbia-glass', titleKey: 'options.nebbiaGlass' };
 const GLASS_SLIDERS: Record<NebbiaTuning['glass'], SliderSpec[]> = {
     rain: [
@@ -112,7 +117,8 @@ const NebbiaSettingsPanel: React.FC<VisualizerSettingsPanelProps<NebbiaTuning>> 
     const resolved = tuning ?? DEFAULT_NEBBIA_TUNING;
     const drag = { onDragStart: onSliderPointerDown, onDragEnd: onSliderCommit };
     const aquarium = resolved.behind === 'aquarium';
-    // 播放頁透明時窗外固定透出後面：提示換一句，說明這裡選的只決定水珠裡折射什麼（開著原生模糊也算透明，和 App.tsx 的 isPlayerPageTransparent 一樣）
+    const snowNight = resolved.behind === 'snowNight';
+    // 播放页透明时窗外固定透出后面：提示换一句，说明这里选的只决定水珠里折射什么（开着原生模糊也算透明，和 App.tsx 的 isPlayerPageTransparent 一样）
     const transparent = usePlayerChromeSettingsStore(state => state.transparentPlayerBackground || state.enablePlayerPageNativeBlur);
     // 開關和雨的文案：水族箱換一套說法
     const sceneryKey = aquarium ? 'options.nebbiaAquaScenery' : 'options.nebbiaScenery';
@@ -171,7 +177,7 @@ const NebbiaSettingsPanel: React.FC<VisualizerSettingsPanelProps<NebbiaTuning>> 
                 {/* 街景的雨只畫在聚光燈光柱裡（被照亮的雨絲），聚光燈關著或強度為 0 時這項看不出來；水族箱的細氣泡不看聚光燈；雪窗時街景窗外不下雨，這項不管用 */}
                 <Row label={t(rainKey)} note={t(`${rainKey}Hint`)}>
                     <Segmented<NebbiaTuning['rain']>
-                        disabled={resolved.behind === 'backdrop' || (!aquarium && (resolved.glass === 'snow' || !resolved.scenery.includes('spot') || resolved.spot <= 0))}
+                        disabled={resolved.behind === 'backdrop' || (!aquarium && (resolved.glass === 'snow' || snowNight || !resolved.scenery.includes('spot') || resolved.spot <= 0))}
                         value={resolved.rain}
                         options={NEBBIA_RAIN.map(rain => ({ value: rain, label: t(`${rainKey}_${rain}`) }))}
                         onChange={rain => onTuningChange({ rain })}
@@ -196,7 +202,7 @@ const NebbiaSettingsPanel: React.FC<VisualizerSettingsPanelProps<NebbiaTuning>> 
             <Group def={LAYOUT_GROUP} foot={t('options.nebbiaLayoutsHint')}>
                 {toggles(NEBBIA_LAYOUTS, resolved.layouts, LAYOUT_LABEL_KEYS, layouts => ({ layouts }))}
             </Group>
-            <Group def={WINDOW_GROUP}>{sliders(aquarium ? AQUA_WINDOW_SLIDERS : WINDOW_SLIDERS)}</Group>
+            <Group def={WINDOW_GROUP}>{sliders(aquarium ? AQUA_WINDOW_SLIDERS : WINDOW_SLIDERS)}{snowNight && sliders(SNOW_GROUND_SLIDERS)}</Group>
             <Group def={GLASS_GROUP}>
                 <Row label={t('options.nebbiaGlassStyle')} note={t('options.nebbiaGlassHint')}>
                     <Segmented<NebbiaTuning['glass']>

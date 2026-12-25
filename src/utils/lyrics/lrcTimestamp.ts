@@ -13,16 +13,12 @@ export const formatLrcTimestamp = (timestampMs: number): string => {
     return `[${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(centiseconds).padStart(2, '0')}]`;
 };
 
-// Accept the legacy forms at the line head only. Keep inline word markers,
-// metadata, and time-like lyric text untouched.
-const LEADING_TIMED_TAGS = /^(?:\[\[\d{2,3}:\d{2}(?:[.:]\d{2,3})?\]\]|\[\d{2,3}:\d{2}(?:[.:]\d{2,3})?\])+/;
-const LEGACY_LRC_TAG = /\[\[(\d{2,3}:\d{2})([.:]\d{2,3})?\]\]|\[(\d{2,3}:\d{2})\]/g;
+// Only the run of tags at the start of a line is its time (several when a line repeats). A clock
+// later in the text must not become a word timestamp.
+const LINE_HEAD_TAGS = /^[ \t]*(?:(?:\[\[\d{2,3}:\d{2}(?:[.:]\d{2,3})?\]\]|\[\d{2,3}:\d{2}(?:[.:]\d{2,3})?\])(?!\]))+/gm;
+const HEAD_TAG = /\[\[?(\d{2,3}:\d{2})([.:]\d{2,3})?\]\]?/g;
 
-export function normalizeLrcLineHead(line: string): string {
-    if (line[0] !== '[') return line;
-    return line.replace(LEADING_TIMED_TAGS, tags => (
-        tags.replace(LEGACY_LRC_TAG, (_tag, doubledTime: string | undefined, fraction: string | undefined, seconds: string | undefined) => (
-            `[${doubledTime ?? seconds}${fraction ?? '.00'}]`
-        ))
-    ));
-}
+export const normalizeLrcLineHeads = (text: string): string => text.replace(
+    LINE_HEAD_TAGS,
+    (head) => head.trim().replace(HEAD_TAG, (_tag, clock: string, fraction?: string) => `[${clock}${fraction ?? '.00'}]`)
+);

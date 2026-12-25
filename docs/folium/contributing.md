@@ -128,38 +128,40 @@ function mountHello(folium, container, ctx) {
 
 | 想做的事 | 用什麼 | 需要的許可權 | 參考 |
 | --- | --- | --- | --- |
-| 新的歌詞動畫模式 | `registries.visualizers` | — | [FoliumVisualizerDef](api.md#foliumvisualizerdef)，`sample-aurora-visualizer`、`visualizer52hz` |
-| 新的背景型別 | `registries.backgrounds` | — | [FoliumBackgroundDef](api.md#foliumbackgrounddef) |
-| 在播放頁上疊加內容 | `registries.stageLayers` | `stageLayers` | [FoliumStageLayerDef](api.md#foliumstagelayerdef)，`sample-rickroll` |
-| 給內建模式加調參項 | `registries.tunings` | — | [FoliumTuningDef](api.md#foliumtuningdef)，`k3panel` |
-| 模組自己的設定 | `registries.settingsSections` | — | [FoliumSettingsSectionDef](api.md#foliumsettingssectiondef) |
-| 命令（模組面板與命令面板） | `registries.commands` | — | [FoliumCommandDef](api.md#foliumcommanddef) |
-| 系統級熱鍵（Folia 在后台也能按，1.7） | 無引數的命令標 `globalShortcut: true`，使用者在「設定 → 全域性快捷鍵」裡按下組合鍵（一般兩個以上修飾鍵，規則由宿主管）；不要在 main 入口用 Electron 的 `globalShortcut`。原生 Wayland 下暫不提供 | — | [FoliumCommandDef](api.md#foliumcommanddef)，規範裡的「系統級全域性快捷鍵」，`dev/folium/sample-account-console` |
-| 播放器面板裡的標籤頁 | `registries.playerPanelTabs` | — | [FoliumPlayerPanelTabDef](api.md#foliumplayerpaneltabdef) |
-| 首頁導航裡的完整頁面 | `registries.homeTabs`，用 `folium.ui.openHomeTab` 開啟 | — | [FoliumHomeTabDef](api.md#foliumhometabdef)，[首頁頁面](home-tabs.md)，`dev/folium/sample-home-tab` |
-| 進度條旁的按鈕、軌道上的標記 | `registries.progressButtons` / `progressLayers` | — | [FoliumProgressContext](api.md#foliumprogresscontext)，`sample-progress-bar` |
-| 改宿主外觀 | `registries.styles`（只針對公開 part） | — | [FoliumStyleDef](api.md#foliumstyledef)，規範裡的「styles 與公開 part」 |
-| 改寫歌詞、攔截播放 | `events.on('lyrics.transform' / 'playback.beforePlay')` | — | [FoliumHookEvents](api.md#foliumhookevents) |
-| 讀取或控制播放、點選歌詞跳轉 | `folium.playback` | 控制需 `playback.control` | [FoliumPlaybackService](api.md#foliumplaybackservice) |
-| 音量、靜音、迴圈模式，瀏覽並點播播放佇列，整表替換播放佇列（1.7） | `folium.playback.getVolume` / `setVolume` / `setMuted` / `getLoopMode` / `setLoopMode` / `getQueue` / `playQueueItem` / `replaceQueue`，變化看 `playback.volumeChanged` / `loopModeChanged` / `queueChanged` | 讀取不需要；設定與點播需 `playback.control`；整表替換需 `playback.queue` | [FoliumPlaybackService](api.md#foliumplaybackservice)，[FoliumQueueSnapshot](api.md#foliumqueuesnapshot)，[FoliumQueueReplaceResult](api.md#foliumqueuereplaceresult)，`dev/folium/sample-playback-console` |
-| 得知一首歌放不了 | `events.on('playback.failed')` | — | [FoliumNotificationEvents](api.md#foliumnotificationevents)，規範裡的「事件」 |
-| 訪問網路（不受 CORS 限制） | `folium.net.fetch` | `net.fetch` | [FoliumNetService](api.md#foliumnetservice) |
-| 嵌入外部網頁 | `folium.ui.embed` | `net.embed` + `embedOrigins` | [FoliumUiService](api.md#foliumuiservice) |
-| 儲存資料 | 設定大小的資料（上限 1 MB）：`folium.storage`，與 main 入口的 `api.storage` 共用；文件：main 入口寫進 `api.storage.paths.data`，可重建的放 `api.storage.paths.cache`。金鑰不放這裡，見下一行 | `filesystem.data` | [FoliumStorage](api.md#foliumstorage)，[FoliumModPaths](api.md#foliummodpaths)，`dev/folium/sample-playback-console` |
-| 讓使用者填 API 金鑰、令牌（1.7） | 設定分割槽裡 `type: 'secret'` 的字段，值用 `folium.secrets` / `api.secrets` 讀 | — | [FoliumSettingType](api.md#foliumsettingtype)，[FoliumSecretAccess](api.md#foliumsecretaccess)，`dev/folium/sample-account-console` |
-| 讓使用者選擇本地檔案 | `folium.ui.pickFile` / `restoreFile` | — | [FoliumFileHandle](api.md#foliumfilehandle) |
-| 使用宿主圖示 | `folium.ui.icon` | — | [FoliumIconOptions](api.md#foliumiconoptions) |
-| 需要 Node 的工作（檔案、程序、ffmpeg） | `main` 入口 + `folium.rpc` | 視用到的 api 而定 | [main 入口](api.md#main-入口node)，`sample-transparent-mov-export` |
-| main 入口主動通知 client（1.7） | main 入口 `api.rpc.send`，client `folium.rpc.on` | — | [FoliumMainRpc](api.md#foliummainrpc)，[FoliumRpc](api.md#foliumrpc)，`dev/folium/sample-account-console` |
-| 知道誰登入了線上音源、換號時丟掉舊資料（1.7） | `folium.account.getState`，變化看 `account.changed` | — | [FoliumAccountService](api.md#foliumaccountservice)，[FoliumAccountState](api.md#foliumaccountstate)，`dev/folium/sample-account-console` |
-| 讀線上音源：搜歌、按存下的 `{ source, id }` 找回歌、歌詞、專輯與歌手（1.7） | `folium.omni`；放和入隊把拿到的歌交給 `folium.playback.playSong` / `enqueue` | 不需要（以使用者在 Folia 登入的平臺賬號發請求，按模組限額）；放和入隊需 `playback.control` | [FoliumOmniService](api.md#foliumomniservice)，[FoliumSongResolution](api.md#foliumsongresolution)，規範裡的「folium.omni」，`dev/folium/sample-omni-console` |
-| 讀當前均衡器、切換使用者的音效、施加自己的曲線（1.7） | `folium.equalizer`，變化看 `equalizer.changed` | 讀不需要；寫需 `equalizer.control` | [FoliumEqualizerService](api.md#foliumequalizerservice)，規範裡的「folium.equalizer」，`dev/folium/sample-equalizer-console` |
-| 讀或改歌詞畫布的全域性解析度與抗鋸齒（1.8） | `folium.visualizer.getRenderQuality` / `setRenderQuality`，變化看 `visualizer.renderQualityChanged` | 讀不需要；寫需 `visualizer.renderQuality` | [FoliumVisualizerService](api.md#foliumvisualizerservice)，規範裡的「folium.visualizer」 |
-| 替使用者切換歌詞動畫模式、改內建模式的樣式引數、開關智慧動感效果（1.8） | `folium.visualizer.listModes` / `setMode` / `setTuning` / `setBeatEffects`，變化看 `visualizer.modeChanged`、`visualizer.tuningChanged`、`visualizer.beatEffectsChanged` 的 `origin` | 讀不需要；寫分別需 `visualizer.mode`、`visualizer.tuning`、`visualizer.beatEffects` | [FoliumVisualizerService](api.md#foliumvisualizerservice)，[FoliumVisualizerModeInfo](api.md#foliumvisualizermodeinfo)，規範裡的「folium.visualizer」 |
-| 替使用者切換背景型別、改動畫強度（1.9） | `folium.visualizer.listBackgrounds` / `setBackground` / `setAnimationIntensity`，變化看 `visualizer.backgroundChanged`、`visualizer.animationIntensityChanged` 的 `origin` | 讀不需要；寫分別需 `visualizer.background`、`visualizer.animationIntensity` | [FoliumVisualizerService](api.md#foliumvisualizerservice)，規範裡的「背景型別與動畫強度」 |
-| 把滑鼠按鍵或手勢綁成「返回一層」（1.9） | `folium.ui.back()`，返回宿主有沒有接 | — | [FoliumUiService](api.md#foliumuiservice)，規範裡的「folium.ui.back」 |
-| 讀螢幕上的主題、按顏色做主題、把自己的主題蓋在歌曲主題上（1.10） | `folium.theme.getCurrent` / `fromColors` / `apply` / `release`，變化看 `theme.overrideChanged` 的 `origin` | 讀和 `fromColors` 不需要；`apply`、`release` 需 `theme.write` | [FoliumThemeHelpers](api.md#foliumthemehelpers)，規範裡的「folium.theme」 |
-| 呼叫 Omni 還沒有的平臺專有介面（後備，1.7） | `experimental['platform.raw']`，清單選用 `platform.raw`；`folium.omni` 有的不要用它讀 | `platform.<平台>.read`，改動賬號的介面另要 `.write` | [FoliumPlatformService](api.md#foliumplatformservice)，規範裡的「platform.raw」，`dev/folium/sample-account-console` |
+| 新的歌词动画模式 | `registries.visualizers` | — | [FoliumVisualizerDef](api.md#foliumvisualizerdef)，`sample-aurora-visualizer`、`visualizer52hz` |
+| 新的背景类型 | `registries.backgrounds` | — | [FoliumBackgroundDef](api.md#foliumbackgrounddef) |
+| 在播放页上叠加内容 | `registries.stageLayers` | `stageLayers` | [FoliumStageLayerDef](api.md#foliumstagelayerdef)，`sample-rickroll` |
+| 给内置模式加调参项 | `registries.tunings` | — | [FoliumTuningDef](api.md#foliumtuningdef)，`k3panel` |
+| 模组自己的设置 | `registries.settingsSections` | — | [FoliumSettingsSectionDef](api.md#foliumsettingssectiondef) |
+| 命令（模组面板与命令面板） | `registries.commands` | — | [FoliumCommandDef](api.md#foliumcommanddef) |
+| 系统级热键（Folia 在后台也能按，1.7） | 无参数的命令标 `globalShortcut: true`，用户在「设置 → 全局快捷键」里按下组合键（一般两个以上修饰键，规则由宿主管）；不要在 main 入口用 Electron 的 `globalShortcut`。原生 Wayland 下暂不提供 | — | [FoliumCommandDef](api.md#foliumcommanddef)，规范里的「系统级全局快捷键」，`dev/folium/sample-account-console` |
+| 播放器面板里的标签页 | `registries.playerPanelTabs` | — | [FoliumPlayerPanelTabDef](api.md#foliumplayerpaneltabdef) |
+| 首页导航里的完整页面 | `registries.homeTabs`，用 `folium.ui.openHomeTab` 打开 | — | [FoliumHomeTabDef](api.md#foliumhometabdef)，[首页页面](home-tabs.md)，`dev/folium/sample-home-tab` |
+| 进度条旁的按钮、轨道上的标记 | `registries.progressButtons` / `progressLayers` | — | [FoliumProgressContext](api.md#foliumprogresscontext)，`sample-progress-bar` |
+| 改宿主外观 | `registries.styles`（只针对公开 part） | — | [FoliumStyleDef](api.md#foliumstyledef)，规范里的「styles 与公开 part」 |
+| 改写歌词、拦截播放 | `events.on('lyrics.transform' / 'playback.beforePlay')` | — | [FoliumHookEvents](api.md#foliumhookevents) |
+| 读取或控制播放、点击歌词跳转 | `folium.playback` | 控制需 `playback.control` | [FoliumPlaybackService](api.md#foliumplaybackservice) |
+| 音量、静音、循环模式，浏览并点播播放队列，整表替换播放队列（1.7） | `folium.playback.getVolume` / `setVolume` / `setMuted` / `getLoopMode` / `setLoopMode` / `getQueue` / `playQueueItem` / `replaceQueue`，变化看 `playback.volumeChanged` / `loopModeChanged` / `queueChanged` | 读取不需要；设置与点播需 `playback.control`；整表替换需 `playback.queue` | [FoliumPlaybackService](api.md#foliumplaybackservice)，[FoliumQueueSnapshot](api.md#foliumqueuesnapshot)，[FoliumQueueReplaceResult](api.md#foliumqueuereplaceresult)，`dev/folium/sample-playback-console` |
+| 得知一首歌放不了 | `events.on('playback.failed')` | — | [FoliumNotificationEvents](api.md#foliumnotificationevents)，规范里的「事件」 |
+| 访问网络（不受 CORS 限制） | `folium.net.fetch` | `net.fetch` | [FoliumNetService](api.md#foliumnetservice) |
+| 嵌入外部网页 | `folium.ui.embed` | `net.embed` + `embedOrigins` | [FoliumUiService](api.md#foliumuiservice) |
+| 保存数据 | 设置大小的数据（上限 1 MB）：`folium.storage`，与 main 入口的 `api.storage` 共用；文件：main 入口写进 `api.storage.paths.data`，可重建的放 `api.storage.paths.cache`。密钥不放这里，见下一行 | `filesystem.data` | [FoliumStorage](api.md#foliumstorage)，[FoliumModPaths](api.md#foliummodpaths)，`dev/folium/sample-playback-console` |
+| 让用户填 API 密钥、令牌（1.7） | 设置分区里 `type: 'secret'` 的字段，值用 `folium.secrets` / `api.secrets` 读 | — | [FoliumSettingType](api.md#foliumsettingtype)，[FoliumSecretAccess](api.md#foliumsecretaccess)，`dev/folium/sample-account-console` |
+| 让用户选择本地文件 | `folium.ui.pickFile` / `restoreFile` | — | [FoliumFileHandle](api.md#foliumfilehandle) |
+| 使用宿主图标 | `folium.ui.icon` | — | [FoliumIconOptions](api.md#foliumiconoptions) |
+| 需要 Node 的工作（文件、进程、ffmpeg） | `main` 入口 + `folium.rpc` | 视用到的 api 而定 | [main 入口](api.md#main-入口node)，`sample-transparent-mov-export` |
+| main 入口主动通知 client（1.7） | main 入口 `api.rpc.send`，client `folium.rpc.on` | — | [FoliumMainRpc](api.md#foliummainrpc)，[FoliumRpc](api.md#foliumrpc)，`dev/folium/sample-account-console` |
+| 知道谁登录了在线音源、换号时丢掉旧数据（1.7） | `folium.account.getState`，变化看 `account.changed` | — | [FoliumAccountService](api.md#foliumaccountservice)，[FoliumAccountState](api.md#foliumaccountstate)，`dev/folium/sample-account-console` |
+| 读在线音源：搜歌、按存下的 `{ source, id }` 找回歌、歌词、专辑与歌手（1.7） | `folium.omni`；放和入队把拿到的歌交给 `folium.playback.playSong` / `enqueue` | 不需要（以用户在 Folia 登录的平台账号发请求，按模组限额）；放和入队需 `playback.control` | [FoliumOmniService](api.md#foliumomniservice)，[FoliumSongResolution](api.md#foliumsongresolution)，规范里的「folium.omni」，`dev/folium/sample-omni-console` |
+| 读当前均衡器、切换用户的音效、施加自己的曲线（1.7） | `folium.equalizer`，变化看 `equalizer.changed` | 读不需要；写需 `equalizer.control` | [FoliumEqualizerService](api.md#foliumequalizerservice)，规范里的「folium.equalizer」，`dev/folium/sample-equalizer-console` |
+| 读或改歌词画布的全局分辨率与抗锯齿（1.8） | `folium.visualizer.getRenderQuality` / `setRenderQuality`，变化看 `visualizer.renderQualityChanged` | 读不需要；写需 `visualizer.renderQuality` | [FoliumVisualizerService](api.md#foliumvisualizerservice)，规范里的「folium.visualizer」 |
+| 替用户切换歌词动画模式、改内置模式的样式参数、开关智能动感效果（1.8） | `folium.visualizer.listModes` / `setMode` / `setTuning` / `setBeatEffects`，变化看 `visualizer.modeChanged`、`visualizer.tuningChanged`、`visualizer.beatEffectsChanged` 的 `origin` | 读不需要；写分别需 `visualizer.mode`、`visualizer.tuning`、`visualizer.beatEffects` | [FoliumVisualizerService](api.md#foliumvisualizerservice)，[FoliumVisualizerModeInfo](api.md#foliumvisualizermodeinfo)，规范里的「folium.visualizer」 |
+| 替用户切换背景类型、改动画强度（1.9） | `folium.visualizer.listBackgrounds` / `setBackground` / `setAnimationIntensity`，变化看 `visualizer.backgroundChanged`、`visualizer.animationIntensityChanged` 的 `origin` | 读不需要；写分别需 `visualizer.background`、`visualizer.animationIntensity` | [FoliumVisualizerService](api.md#foliumvisualizerservice)，规范里的「背景类型与动画强度」 |
+| 把鼠标按键或手势绑成「返回一层」（1.9） | `folium.ui.back()`，返回宿主有没有接 | — | [FoliumUiService](api.md#foliumuiservice)，规范里的「folium.ui.back」 |
+| 读屏幕上的主题、按颜色做主题、把自己的主题盖在歌曲主题上（1.10） | `folium.theme.getCurrent` / `fromColors` / `apply` / `release`，变化看 `theme.overrideChanged` 的 `origin` | 读和 `fromColors` 不需要；`apply`、`release` 需 `theme.write` | [FoliumThemeHelpers](api.md#foliumthemehelpers)，规范里的「folium.theme」 |
+| 替用户切换播放页场景（2.5） | `folium.visualizer.listScenes` / `getScene` / `setScene`，变化看 `visualizer.sceneChanged` 的 `origin` | 读不需要；写需 `visualizer.scene` | [FoliumVisualizerService](api.md#foliumvisualizerservice)，规范里的「场景（2.5）」 |
+| 读已存下的拍点、鼓点、人声包络，以及实时频段与频谱（2.5） | `folium.analysis.getBeats` / `getDrums` / `getVocalEnvelope`、`folium.audio` | — | [FoliumAnalysisService](api.md#foliumanalysisservice)，规范里的「只读分析与实时音频（2.5）」 |
+| 调用 Omni 还没有的平台专有接口（后备，1.7） | `experimental['platform.raw']`，清单选用 `platform.raw`；`folium.omni` 有的不要用它读 | `platform.<平台>.read`，改动账号的接口另要 `.write` | [FoliumPlatformService](api.md#foliumplatformservice)，规范里的「platform.raw」，`dev/folium/sample-account-console` |
 
 ## 5. 寫好一個模組
 
@@ -290,14 +292,16 @@ const mount = async (container, ctx) => {
 
 ### 相容與版本
 
-- 清單裡寫 `"folium": 1`。Folium 1.10 的宿主上，[API 參考](api.md)裡的每個成員都在；`folium.host` 給顯示和日誌用。用到 1.7 新加的成員（`rpc.send` / `rpc.on`、`secret` 欄位與 `secrets`、`account`、`omni`、`equalizer`、`playback.replaceQueue`）時先檢查 `folium.host.folium.minor >= 7`（main 入口是 `api.host.folium.minor`；`replaceQueue` 再加上 `typeof folium.playback.replaceQueue === 'function'`）：舊宿主上沒有它們（`folium.omni`、`folium.equalizer` 讀出來是 `undefined`），`secret` 欄位會被丟掉，分割槽丟完欄位一個不剩時註冊會拋錯。`minor` 檢查救不了新許可權：聲明瞭 `playback.queue` 或 `equalizer.control` 的清單在 Folium 1.6 的宿主上整份被拒（未知許可權一律拒絕），模組根本裝不上。要相容 1.6，均衡器只能只讀、不宣告 `equalizer.control`（見規範裡的「folium.equalizer」）；`replaceQueue` 離不開 `playback.queue`，用它的模組裝不上 1.6（見規範裡的 replaceQueue）。命令的 `globalShortcut` 不用檢查：舊宿主只是不認它，命令照常出現在命令面板和模組面板裡。用到 1.8 的 `folium.visualizer` 時先檢查 `folium.host.folium.minor >= 8`（1.7 的宿主上它讀出來是 `undefined`）；聲明瞭 `visualizer.renderQuality`、`visualizer.mode`、`visualizer.tuning` 或 `visualizer.beatEffects` 的清單在 1.7 及更早的宿主上同樣整份被拒，要相容它們就只讀、不宣告這些許可權。用到 1.9 新加的成員（`folium.ui.back`、`folium.visualizer` 的背景型別與動畫強度）時先檢查 `folium.host.folium.minor >= 9`；聲明瞭 `visualizer.background` 或 `visualizer.animationIntensity` 的清單在 1.8 及更早的宿主上整份被拒，要相容它們就只讀。用到 1.10 新加的成員（`folium.theme` 的 `getCurrent`、`getOverride`、`fromColors`、`apply`、`release`）時先檢查 `folium.host.folium.minor >= 10`；聲明瞭 `theme.write` 的清單在 1.9 及更早的宿主上整份被拒。`playerPanelTabs` 的 `icon` 不用檢查：舊宿主只是不認它，標籤照常用拼圖圖示。
-- 為 Folium 1.5 寫的模組照舊能用，用到的舊名字在「設定 → 模組」裡這個模組那一行各提醒一次，`npm run folium:check` 也會列出來。改成現在的寫法見 API 參考的[仍可用的舊名字](api.md#仍可用的舊名字)，Folium 2 起舊名字不再有效。
-- 實驗介面（`omni.providers`、`omni.hooks`、`ponder.targets`、`player.layout`、`remote.actions`、`platform.raw`）需要在清單的 `experimental` 裡選用，任何 minor 版本都可能變化。`platform.raw` 返回的是平台原始 JSON，跟著宿主釘住的後端庫變，按欄位防禦著讀。讀歌曲詳情、歌詞、搜尋、專輯與歌手先用穩定的 `folium.omni`（1.7），它給的是宿主的歌曲 DTO，可以直接交給 `playSong` / `enqueue`；`platform.raw` 只留給 `folium.omni` 沒有的平臺專有介面。
-- 模組更新時提升 `mod.json` 的 `version`（`MAJOR.MINOR.PATCH`）。
-- **`folia` 範圍只寫下界**，例如 `">=0.7.29"`（寫您實際用到的最低版本）。不要寫比 Folium 介面凍結承諾更緊的上界：`folium: 1` 的模組在 2.x 的宿主上照舊能跑，寫了 `<0.8.0` 的模組到 0.8.0 就不會自動載入，使用者只能在模組詳情裡手動「仍然嘗試載入」。`npm run folium:check` 遇到這種上界會提示。
-- 音源模組的 `lyrics@1.getArtistAliases`（歌手別名）是 Folium 2.2 加的，可選：2.1 及更早的宿主不問它，寫了也照常載入，不用檢查 `minor`（見 [sources.md](sources.md) 的「歌手別名」）。
-- 登入方式上的 `form` 和 `auth@1.submitLoginMethodForm`（某一種方式用表單登入）是 Folium 2.3 加的：2.2 及更早的宿主不讀 `form`，會把這種方式當成普通方式開始，所以要在 `folium.host.folium.minor >= 3` 時才列出這種方式（見 [sources.md](sources.md) 的「用表單登入的一種方式」）。
-- **寫上 `repository` 和 `bugs`**（Folium 2.1，只在 `"folium": 2` 的清單裡認）：使用者在「設定 → 模組」的模組詳情裡會直接看到「原始碼儲存庫」「意見回饋問題」，出了問題就去您的儲存庫意見回饋，而不是去 Folia 的儲存庫。兩個都只收 https；沒寫 `bugs` 時，GitHub、GitLab、Codeberg 的儲存庫會推出它的 issues 頁。`folium: 1` 的模組寫不了這兩個欄位，模組市場按 id 用您登記的原始碼儲存庫兜底。
+- 清单里写 `"folium": 1`。Folium 1.10 的宿主上，[API 参考](api.md)里的每个成员都在；`folium.host` 给显示和日志用。用到 1.7 新加的成员（`rpc.send` / `rpc.on`、`secret` 字段与 `secrets`、`account`、`omni`、`equalizer`、`playback.replaceQueue`）时先检查 `folium.host.folium.minor >= 7`（main 入口是 `api.host.folium.minor`；`replaceQueue` 再加上 `typeof folium.playback.replaceQueue === 'function'`）：旧宿主上没有它们（`folium.omni`、`folium.equalizer` 读出来是 `undefined`），`secret` 字段会被丢掉，分区丢完字段一个不剩时注册会抛错。`minor` 检查救不了新权限：声明了 `playback.queue` 或 `equalizer.control` 的清单在 Folium 1.6 的宿主上整份被拒（未知权限一律拒绝），模组根本装不上。要兼容 1.6，均衡器只能只读、不声明 `equalizer.control`（见规范里的「folium.equalizer」）；`replaceQueue` 离不开 `playback.queue`，用它的模组装不上 1.6（见规范里的 replaceQueue）。命令的 `globalShortcut` 不用检查：旧宿主只是不认它，命令照常出现在命令面板和模组面板里。用到 1.8 的 `folium.visualizer` 时先检查 `folium.host.folium.minor >= 8`（1.7 的宿主上它读出来是 `undefined`）；声明了 `visualizer.renderQuality`、`visualizer.mode`、`visualizer.tuning` 或 `visualizer.beatEffects` 的清单在 1.7 及更早的宿主上同样整份被拒，要兼容它们就只读、不声明这些权限。用到 1.9 新加的成员（`folium.ui.back`、`folium.visualizer` 的背景类型与动画强度）时先检查 `folium.host.folium.minor >= 9`；声明了 `visualizer.background` 或 `visualizer.animationIntensity` 的清单在 1.8 及更早的宿主上整份被拒，要兼容它们就只读。用到 1.10 新加的成员（`folium.theme` 的 `getCurrent`、`getOverride`、`fromColors`、`apply`、`release`）时先检查 `folium.host.folium.minor >= 10`；声明了 `theme.write` 的清单在 1.9 及更早的宿主上整份被拒。`playerPanelTabs` 的 `icon` 不用检查：旧宿主只是不认它，标签照常用拼图图标。
+- 为 Folium 1.5 写的模组照旧能用，用到的旧名字在「设置 → 模组」里这个模组那一行各提醒一次，`npm run folium:check` 也会列出来。改成现在的写法见 API 参考的[仍可用的旧名字](api.md#仍可用的旧名字)，Folium 2 起旧名字不再有效。
+- 实验接口（`omni.providers`、`omni.hooks`、`ponder.targets`、`player.layout`、`remote.actions`、`platform.raw`）需要在清单的 `experimental` 里选用，任何 minor 版本都可能变化。`platform.raw` 返回的是平台原始 JSON，跟着宿主钉住的后端库变，按字段防御着读。读歌曲详情、歌词、搜索、专辑与歌手先用稳定的 `folium.omni`（1.7），它给的是宿主的歌曲 DTO，可以直接交给 `playSong` / `enqueue`；`platform.raw` 只留给 `folium.omni` 没有的平台专有接口。
+- 模组更新时提升 `mod.json` 的 `version`（`MAJOR.MINOR.PATCH`）。
+- **`folia` 范围只写下界**，例如 `">=0.7.29"`（写你实际用到的最低版本）。不要写比 Folium 接口冻结承诺更紧的上界：`folium: 1` 的模组在 2.x 的宿主上照旧能跑，写了 `<0.8.0` 的模组到 0.8.0 就不会自动加载，用户只能在模组详情里手动「仍然尝试加载」。`npm run folium:check` 遇到这种上界会提示。
+- 音源模组的 `lyrics@1.getArtistAliases`（歌手别名）是 Folium 2.2 加的，可选：2.1 及更早的宿主不问它，写了也照常加载，不用检查 `minor`（见 [sources.md](sources.md) 的「歌手别名」）。
+- 播放页场景、只读分析和实时音频是 Folium 2.5 加的：2.4 及更早的宿主没有 `visualizer.scene` 权限、`folium.analysis` 与根上的 `folium.audio`；要兼容旧宿主先检查 `folium.host.folium.major > 2 || (folium.host.folium.major === 2 && folium.host.folium.minor >= 5)`，声明了 `visualizer.scene` 的清单在 2.4 及更早的宿主上整份被拒。
+- 登录方式上的 `form` 和 `auth@1.submitLoginMethodForm`（某一种方式用表单登录）是 Folium 2.3 加的：2.2 及更早的宿主不读 `form`，会把这种方式当成普通方式开始，所以要在 `folium.host.folium.minor >= 3` 时才列出这种方式（见 [sources.md](sources.md) 的「用表单登录的一种方式」）。
+- 当前歌曲 `FoliumSong` 上的 `coverUrl`（封面地址）是 Folium 2.4 加的：2.3 及更早的宿主给的歌曲没有这个字段，读到 `undefined` 时当作没有封面。
+- **写上 `repository` 和 `bugs`**（Folium 2.1，只在 `"folium": 2` 的清单里认）：用户在「设置 → 模组」的模组详情里会直接看到「源码仓库」「反馈问题」，出了问题就去你的仓库反馈，而不是去 Folia 的仓库。两个都只收 https；没写 `bugs` 时，GitHub、GitLab、Codeberg 的仓库会推出它的 issues 页。`folium: 1` 的模组写不了这两个字段，模组市场按 id 用你登记的源码仓库兜底。
 
 ## 6. 釋出到模組市場
 
@@ -316,12 +320,12 @@ const mount = async (container, ctx) => {
 
 ### 準備
 
-- 公開的 https 儲存庫（GitHub、GitLab、Codeberg 等）。模組可以在儲存庫根目錄，也可以在某個子目錄。
-- `mod.json` 通過 Folia 的清單校驗，`id` 與收錄時的目錄名相同、沒有被佔用。
-- **介紹圖片**：`"preview"` 指向模組目錄裡的 PNG / JPG / WebP。推荐 1280×720（接近 16:9，至少 640×360），不超過 1 MB。它顯示在模組市場的卡片頂部，最好是模組執行時的真實截圖。
-- 為要釋出的版本打一個 tag。
-- 以 `.` 開頭的檔案和目錄（`.git`、`.github`、編輯器配置）和 `node_modules` 不會被收錄，其餘檔案原樣收錄；不要包含 `folium.sig.json`；不能有符號連結；最多 300 個檔案、16 MB。
-- 包含第三方庫時，把它們的許可證檔案放在模組目錄裡。
+- 公开的 https 仓库（GitHub、GitLab、Codeberg 等）。模组可以在仓库根目录，也可以在某个子目录。
+- `mod.json` 通过 Folia 的清单校验，`id` 与收录时的目录名相同、没有被占用。
+- **介绍图片**：`"preview"` 指向模组目录里的 PNG / JPG / WebP。推荐 1280×720（接近 16:9，至少 640×360），不超过 1 MB。它显示在模组市场的卡片顶部，最好是模组运行时的真实截图。
+- 为要发布的版本打一个 tag。
+- 以 `.` 开头的文件和目录（`.git`、`.github`、编辑器配置）和 `node_modules` 不会被收录，其余文件原样收录；不要包含 `folium.sig.json`；不能有符号链接；最多 300 个文件、24 MB。
+- 包含第三方库时，把它们的许可证文件放在模组目录里。
 
 ### 提交
 

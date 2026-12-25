@@ -8,7 +8,13 @@ export interface NebbiaUniforms {
     spotSrc: [number, number]; spotSrc2: [number, number]; spotTgt: [number, number]; spotR: number; spotI: number;
     /** 窗外畫哪幾樣，位和著色器的 SCN_* 對應（nebbiaFrameUniforms.ts 的 SCENERY_BITS）。 */
     scenery: number;
-    /** 凝露玻璃的冷凝水珠高光（tuning.dewGlint；雨窗的程式裡沒有這個 uniform）。 */
+    /** 风雪街道：街景着色器把湿路面换成雪地、路边立个雪人（1 是风雪街道）。 */
+    snowNight: number;
+    /** 浅色主题下的白天街景（1 是白天）：阴天的天色、立面提亮、霓虹路灯压暗；深色主题仍是夜景。 */
+    day: number;
+    /** 雪地的实际光照亮度（tuning.snowGroundLight 按主题映射后）：管雪面底色和灯在雪上的光斑。 */
+    snowLight: number;
+    /** 凝露玻璃的冷凝水珠高光（tuning.dewGlint；雨窗的程序里没有这个 uniform）。 */
     dewGlint: number;
     /** 窗外是水族箱時：水母（nebbiaJellies.ts 每幀算好）和氣泡多少；街景時 null。 */
     aqua: NebbiaAquaUniforms | null;
@@ -58,7 +64,13 @@ export const checkLinked = (gl: WebGL2RenderingContext, p: WebGLProgram) => {
     throw new Error(`Nebbia program: ${gl.getProgramInfoLog(p)}${shaderLogs ? `\n${shaderLogs}` : ''}`);
 };
 
-/** 一張線性過濾、邊緣夾緊的紋理，掛在取樣單元 `unit` 上（程式編好後再把取樣器指過來）。 */
+/** 一张线性过滤、边缘夹紧的纹理，挂在采样单元 `unit` 上（程序编好后再把采样器指过来）。 */
+/** createTexture/createBuffer/createVertexArray 的结果：只有上下文丢了才会是 null，那时直接报错。 */
+export const glObject = <T>(v: T | null, what: string): T => {
+    if (v === null) throw new Error(`雾笺: WebGL ${what} 建不出来（上下文丢了？）`);
+    return v;
+};
+
 export const makeTex = (gl: WebGL2RenderingContext, unit: number): Tex => {
     const t = gl.createTexture()!;
     gl.activeTexture(gl.TEXTURE0 + unit);
