@@ -73,7 +73,7 @@ export const usePlayerPanelModel = ({
     const lyricTimelineOffsetMs = usePlaybackStore(state => state.lyricTimelineOffsetMs);
     const activePlaybackContext = usePlaybackStore(state => state.activePlaybackContext);
     const displayCoverUrl = usePlaybackStore(selectDisplayCoverUrl);
-    const displayLyrics = traditionalDisplayLyrics(usePlaybackStore(selectDisplayLyrics));
+    const displayLyrics = traditionalDisplayLyrics(usePlaybackStore(selectDisplayLyrics), deps.currentSong);
 
     // 冗餘但保留的訂閱：`omni.isSongLiked` 走 getState 讀賬號 store，讀不到變化。今天 App 已經
     // 訂閱了整張 accounts 表，所以這裡其實總會被重渲染帶到；

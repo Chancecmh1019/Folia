@@ -10,7 +10,6 @@
 export const STORAGE_KEYS = [
     'main:AI_PROVIDER',
     'main:AI_PROVIDER_PRESET',
-    'main:APP_LOCALE',
     'main:BACKGROUND_THROTTLING',
     'main:BODIAN_DEVICE_ID',
     'main:BODIAN_SESSION_V2',
@@ -72,6 +71,7 @@ export const STORAGE_KEYS = [
     'main:YTM_WEB_SESSION_V1',
     'main:ytm-metadata-language',
     'main:ytm-session-events',
+    'main:ytm-api-observation',
     'main:enable_player_page_native_blur',
     'main:fnmusic-config',
     'main:fnmusic-device-id',

@@ -1,4 +1,4 @@
-import { getYtmUploadPageUrl } from '../../../services/onlineMusic/ytmUploadPage';
+import { traditionalMusicText } from '../../../utils/traditionalMusicDisplay';
 import type { SongResult, UnifiedSong } from '../../../types';
 import type { LibraryHomeCard } from '../../core/home/homeModel.contract';
 import type { BravaisItem, BravaisItemKind } from './bravaisLayer';
@@ -47,7 +47,7 @@ export const projectHomeCardItem = (
     const item: BravaisItem = {
         key,
         kind,
-        title: card.name,
+        title: traditionalMusicText(card.name),
         subtitle: [count, card.description].filter(Boolean).join(' · '),
         coverUrl: card.coverUrl,
         badge: formatCollectionBadge(labels.kindLabel(kind), collectionCount),
@@ -105,25 +105,23 @@ export const projectCollectionTracks = (
         const key = entryKeyAt(index);
         if (!key) return;
         const description = describeTrack(track);
-        const uploadPageUrl = getYtmUploadPageUrl(track);
         const listenCount = (track as UnifiedSong).listenCount;
-        const named = description.artists.join(', ') || description.album || unknownArtist;
+        const named = traditionalMusicText(description.artists.join(', ') || description.album || unknownArtist, track);
         const who = description.note ? `${named} · ${description.note}` : named;
         items.push({
             key,
             kind: 'track',
-            title: track.name,
+            title: traditionalMusicText(track.name, track),
             subtitle: typeof listenCount === 'number' && listenCountLabel ? `${who} · ${listenCountLabel(listenCount)}` : who,
             coverUrl: description.coverUrl,
             ...(description.albumCoverLent ? { albumCoverLent: true } : {}),
             badge: formatEntryBadge(index, tracks.length),
             badgeIsIndex: true,
             playbackKey: description.playbackKey,
-            album: description.album || undefined,
-            artists: description.artists,
+            album: traditionalMusicText(description.album || '', track) || undefined,
+            artists: description.artists.map(name => traditionalMusicText(name, track)),
             durationLabel: formatDuration(description.durationMs),
             unavailable: description.unavailable || undefined,
-            ...(uploadPageUrl ? { uploadPageUrl } : {}),
             ...(description.hint ? { subtitleHint: description.hint } : {}),
         });
     });

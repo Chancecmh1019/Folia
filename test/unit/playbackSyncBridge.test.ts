@@ -312,3 +312,51 @@ describe('playbackSyncBridge previous / next availability', () => {
         }
     });
 });
+
+it('publishes converted title and artist without touching the queue or source metadata', async () => {
+    const { default: i18n } = await import('../../src/i18n/config');
+    const before = i18n.language;
+    await i18n.changeLanguage('zh-TW');
+    try {
+        const currentSong = makeSong(2, '发如雪');
+        currentSong.artists[0].name = '周杰伦';
+        const model = buildPlaybackSyncBridgeModel({
+            activePlaybackContext: 'main',
+            currentSong,
+            playQueue: [makeSong(1, 'Previous Song'), currentSong, makeSong(3, 'Next Song')],
+            currentTimeSec: 42,
+            stagePositionSec: 43,
+            durationSec: 180,
+            stageDurationSec: 181,
+            playerState: PlayerState.PLAYING,
+            coverUrl: null,
+            cachedCoverUrl: 'https://example.com/cached.jpg',
+            effectiveLoopMode: 'off',
+            isFmMode: false,
+            isStageActive: false,
+            controlsDisabled: false,
+            transparentModeEnabled: true,
+            mainWindowClickThroughEnabled: false,
+            mainWindowBorderVisible: true,
+            playerChromeHidden: false,
+            exportState,
+            isDaylight: true,
+            isLiked: true,
+            mainWindowWidth: 1280,
+            mainWindowHeight: 720,
+            sampledAt: 1234,
+        });
+
+        const label = { title: '發如雪', artist: '周杰倫' };
+        expect(model).toMatchObject(label);
+        expect(buildRemoteControlSnapshotFromPlaybackSyncBridge(model, {
+            playerChromeVisibilityMode: 'auto-hide', subtitleContentMode: 'both',
+        })).toMatchObject(label);
+        expect(buildStagePlayerSnapshotFromPlaybackSyncBridge(model).current).toMatchObject(label);
+        expect(buildDiscordPresenceSnapshotFromPlaybackSyncBridge(model)).toMatchObject(label);
+        expect(currentSong.name).toBe('发如雪');
+        expect(model.playQueue[1].artists[0].name).toBe('周杰伦');
+    } finally {
+        await i18n.changeLanguage(before);
+    }
+});

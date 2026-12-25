@@ -14,7 +14,7 @@
       "repo": "Folia"
     }
   },
-  "version": "0.0.1-dev.6",
+  "version": "0.0.1-dev.7",
   "license": "AGPL-3.0",
   "type": "module",
   "main": "electron/main.cjs",
@@ -149,14 +149,8 @@
         "to": "models",
         "filter": [
           "beat_this-wgsl.bin",
-          "htdemucs-wgsl.bin",
-          "strokes-full6-wgsl.bin",
-          "strokes-own2-wgsl.bin"
+          "htdemucs-wgsl.bin"
         ]
-      },
-      {
-        "from": "build/strokesModels.LICENSE.md",
-        "to": "models/strokes-LICENSE.md"
       },
       {
         "from": "build/icon.png",

@@ -20,7 +20,7 @@ const YTM_OPERATIONS = Object.freeze([
   'login_status', 'logout',
   'set_metadata_language',
   'session_diagnostics', 'web_login_start', 'web_login_check', 'web_login_open', 'web_login_cancel',
-  'search_songs', 'search_albums', 'search_playlists', 'song_detail', 'song_detail_en', 'song_detail_zh', 'song_detail_ja', 'lyrics', 'album', 'artist', 'playlist', 'public_playlist', 'user_playlists', 'user_albums', 'user_upload_albums', 'user_upload_tracks', 'verify_upload_owner', 'play_upload', 'audio',
+  'search_songs', 'search_albums', 'search_playlists', 'song_detail', 'song_detail_en', 'song_detail_zh', 'song_detail_ja', 'lyrics', 'album', 'artist', 'playlist', 'public_playlist', 'user_playlists', 'user_albums', 'user_upload_albums', 'user_upload_tracks', 'verify_upload_owner', 'audio',
   'explore', 'recommended_home', 'mix', 'verify_account_mix', 'playlist_edit', 'list_save', 'list_saved', 'song_like', 'song_versions', 'played_as',
 ]);
 
@@ -186,7 +186,7 @@ function createYtmApiBridge({
   loadLibraries = loadYtmLibraries, now = Date.now, log = (...args) => console.log(...args), warn = (...args) => console.warn(...args), sessionLimitMs = SESSION_LIMIT_MS,
   randomKey = () => crypto.randomBytes(16).toString('hex'),
   // The address a track is served at (audio.cjs's `urlOf`): the source mod's `_media/audio` route.
-  audioUrl = undefined, uploadPlayer,
+  audioUrl = undefined,
   // Told of each web sign-in's work a quit is to wait for, as it begins (webSignIn.cjs's `onLeaving`).
   onSignInWork = () => {},
   mintToken = createYtmTokenMinter({ fetch, evaluate, now }).mint,
@@ -286,7 +286,9 @@ function createYtmApiBridge({
   const clientReports = new WeakMap();
   const reportFor = stored => {
     if (!sessionReports.has(stored)) {
-      const report = require('./sessionDiagnostics.cjs').createDiagnostics(now);
+      const report = require('./sessionDiagnostics.cjs').createDiagnostics(now, data => {
+        if (webRepo.get() === stored) history.observe(data);
+      });
       report.start(stored.storedAt ?? now(), '', '', (stored.cookie ?? '').split(';').map(pair => ({ name: pair.split('=', 1)[0].trim() })));
       sessionReports.set(stored, report);
     }
@@ -324,7 +326,6 @@ function createYtmApiBridge({
     urlOf: audioUrl, now, randomKey: () => 'upload-' + randomKey(), log, warn,
   });
   const forgetWeb = () => {
-    uploadPlayer?.close();
     webRepo.clear();
     webSession.reset();
     memberSession.reset();
@@ -1003,7 +1004,6 @@ function createYtmApiBridge({
     },
     keep(signIn) {
       const savedWeb = webRepo.get();
-      uploadPlayer?.close();
       webRepo.set(signIn);
       rejectedReport = null;
       // The session in use asks as the account stored before; the next request builds one for this one.
@@ -1327,15 +1327,6 @@ function createYtmApiBridge({
     user_playlists: webLibraryPage(PLAYLISTS_TAB, 'playlist'),
     user_albums: webLibraryPage(ALBUMS_TAB, 'album'),
     user_upload_albums: webLibraryPage(PRIVATE_RELEASES_TAB, 'album', true),
-
-    async play_upload({ id }) {
-      const stored = webRepo.get();
-      if (!uploadPlayer || typeof id !== 'string' || !/^[\w-]{11}$/.test(id) || !uploads.get(stored)?.has(id)) {
-        throw ytmError('not-public', 'Reload the uploads of the current account');
-      }
-      await uploadPlayer.open(id, stored);
-      return true;
-    },
 
     verify_upload_owner({ owner }) {
       requireUploadOwner(owner);
@@ -1705,7 +1696,6 @@ function createYtmApiBridge({
     // that browser has ended and its folder is removed, or after SHUTDOWN_LIMIT_MS (the folder is
     // then removed by the next run, as one that was left).
     shutdown() {
-      uploadPlayer?.close();
       const leaving = webSignIn.quit();
       return leaving && Promise.race([leaving, wait(SHUTDOWN_LIMIT_MS)]);
     },

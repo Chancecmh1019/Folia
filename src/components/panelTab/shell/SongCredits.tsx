@@ -1,3 +1,4 @@
+import { keepOriginal, keepsOriginal, traditionalMusicText, useMusicDisplayRevision } from '../../../utils/traditionalMusicDisplay';
 import React from 'react';
 import { Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -94,7 +95,8 @@ const SongCredits: React.FC<SongCreditsProps> = ({
     onCopySongInfoSuccess,
     onEditLocalSongInfo,
 }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    useMusicDisplayRevision();
     const isLocalSong = Boolean(currentSong && (((currentSong as any).isLocal === true) || (currentSong as any).localRef?.songId));
     const isNavidromeSong = Boolean(currentSong && (currentSong as any).isNavidrome === true);
     const isStageSong = Boolean(currentSong && (currentSong as any).isStage === true);
@@ -155,7 +157,7 @@ const SongCredits: React.FC<SongCreditsProps> = ({
                     className={`line-clamp-2 text-lg font-semibold leading-[26px]${canCopySongInfo ? ' st-t-fast cursor-pointer transition-opacity hover:opacity-80' : ''}`}
                     onClick={handleSongTitleClick}
                 >
-                    {currentSong?.name || t('ui.noTrack')}
+                    {currentSong ? traditionalMusicText(currentSong.name, currentSong) : t('ui.noTrack')}
                 </h2>
             </EditableLine>
             {displayArtists.length > 0 && (
@@ -187,13 +189,20 @@ const SongCredits: React.FC<SongCreditsProps> = ({
                                             if (currentSong) onSelectArtist(currentSong, a);
                                         }}
                                     >
-                                        {a.name}
+                                        {traditionalMusicText(a.name, currentSong)}
                                     </span>
                                 </React.Fragment>
                             );
                         })}
                     </p>
                 </EditableLine>
+            )}
+            {currentSong && i18n?.resolvedLanguage === 'zh-TW' && (
+                <label className="inline-flex cursor-pointer items-center gap-2 text-xs">
+                    <input type="checkbox" checked={keepsOriginal(currentSong)}
+                        onChange={event => keepOriginal(currentSong, event.currentTarget.checked)} />
+                    {t('ui.keepTrackScript')}
+                </label>
             )}
             {displayAlbumName && (
                 <EditableLine onEdit={onEdit} label={t('panel.localSongEditAlbum')}>
@@ -216,7 +225,7 @@ const SongCredits: React.FC<SongCreditsProps> = ({
                                 if (currentSong && album) onAlbumSelect(currentSong, album);
                             }}
                         >
-                            {displayAlbumName}
+                            {traditionalMusicText(displayAlbumName, currentSong)}
                         </span>
                     </p>
                 </EditableLine>
