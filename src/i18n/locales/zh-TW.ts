@@ -533,7 +533,8 @@ export default {
     "helpFilter": "直接打字：過濾當前頁",
     "helpSearch": "搜尋線上平臺（首頁）",
     "filterPlaceholder": "過濾當前頁",
-    "kind": {"track": "歌曲", "playlist": "歌單", "album": "專輯", "artist": "歌手", "folder": "資料夾", "feed": "電臺", "tag": "標籤"}
+    "kind": {"track": "歌曲", "playlist": "歌單", "album": "專輯", "artist": "歌手", "folder": "資料夾", "feed": "電臺", "tag": "標籤"},
+    "enqueueFiltered": "將 {{count}} 首歌曲加入佇列",
   },
   "wallTools": {
     "shuffle": "打亂播放佇列",
@@ -866,6 +867,8 @@ export default {
     "themeSourceCover": "主題生成已切換為封面取色",
     "aiThemeUpdatedCustomPreferred": "AI 主題已更新，自定義主題仍為首選",
     "aiThemeGeneratedCustomPreferred": "AI 主題已生成，但當前仍優先使用自定義主題",
+    "nativeSmtcChanged": "系統媒體控制已變更，請重新啟動 Folia 以套用",
+    "nativeSmtcFailed": "無法註冊系統媒體控制，本次啟動期間無法使用。請在「設定 → 桌面」關閉「由 Folia 註冊系統媒體控制」後重新啟動 Folia",
   },
   "status": {
     "playerChromeAlwaysHidden": "UI 將始終隱藏",
@@ -1497,7 +1500,43 @@ export default {
       "settings-language-zh-TW": { "title": "切換為繁體中文", "description": "介面使用繁體中文" },
       "settings-language-en": { "title": "切換為英文", "description": "介面使用 English" },
       "settings-language-ja": {"title": "切換為日文", "description": "介面使用日文"},
-      "settings-language-ko": {"title": "切換為韓文", "description": "介面使用韓文"}
+      "settings-language-ko": {"title": "切換為韓文", "description": "介面使用韓文"},
+      "clear-handwriting-stroke-cache": {
+        "title": "清除手寫筆順快取",
+        "description": "刪除已儲存的字型筆順資料，必要時會在背景重新計算"
+      },
+      "settings-native-smtc": {
+        "title": "系統媒體控制設定",
+        "description": "前往 Folia 系統媒體控制與封面尺寸設定"
+      },
+      "desktop-toggle-native-smtc": {
+        "title": "由 Folia 註冊系統媒體控制",
+        "description": "切換由 Folia 或 Chromium 註冊 Windows 系統媒體控制，重新啟動後生效"
+      },
+      "native-smtc-cover-size-original": {
+        "title": "系統媒體控制封面：原始尺寸",
+        "description": "向系統媒體控制提供原始封面"
+      },
+      "native-smtc-cover-size-1024": {
+        "title": "系統媒體控制封面：1024 px",
+        "description": "向系統媒體控制提供最長邊不超過 1024 像素的封面"
+      },
+      "native-smtc-cover-size-512": {
+        "title": "系統媒體控制封面：512 px",
+        "description": "向系統媒體控制提供最長邊不超過 512 像素的封面"
+      },
+      "native-smtc-cover-size-300": {
+        "title": "系統媒體控制封面：300 px",
+        "description": "向系統媒體控制提供最長邊不超過 300 像素的封面"
+      },
+      "library-wall-home-wide-seam-toggle": {
+        "title": "首頁寬版資訊欄",
+        "description": "在寬螢幕上切換首頁的書脊與目錄雙欄，或維持窄欄"
+      },
+      "settings-toggle-track-click-filtered-queue": {
+        "title": "點選歌曲時只播放篩選結果",
+        "description": "切換在篩選後的歌單點選歌曲時，將篩選結果或完整歌單加入佇列"
+      },
     }
   },
   "ui": {
@@ -1944,7 +1983,8 @@ export default {
         "net_embed": "嵌入網頁",
         "stageLayers": "在播放頁上疊加圖層",
         "platform_netease_read": "用您的網易雲帳號讀取資料",
-        "platform_netease_write": "用您的網易雲帳號改動內容"
+        "platform_netease_write": "用您的網易雲帳號改動內容",
+        "visualizer_scene": "切換播放器場景",
       }
     },
     "trustRevoked": "該模組的檔案在您上次確認之後發生了變化，已自動停用。請確認來源無誤後重新啟用。",
@@ -2132,7 +2172,8 @@ export default {
     "warnings": {
       "export-alpha-unavailable": "當前平臺未保留 Alpha 通道，影片為不透明底。請改用「主題背景色」+ 純文字動畫，或在 Windows 上匯出。",
       "export-alpha-not-guaranteed": "當前平臺可能不保留 Alpha 通道，請核對匯出檔案，或在 Windows 上匯出以保證透明背景。"
-    }
+    },
+    "visualizerSceneHint": "切換播放器場景，不會變更各場景的畫質、設定或座位配置。",
   },
   "account": {
     "syncData": "同步資料",
@@ -2402,7 +2443,9 @@ export default {
     "noteMaybeRegion": "可能受地區限制",
     "skipCountdown": "{{seconds}} 秒後跳到下一首",
     "signIn": "登入",
-    "openSetup": "播放設定"
+    "openSetup": "播放設定",
+    "retryLaterIn": "{{provider}}：請在 {{seconds}} 秒後再試",
+    "signInRequired": "{{provider}}：請登入後播放",
   },
   "home": {
     "foliaEmpty": "還沒有歌單。新建一張，或者在任何來源的歌上用「加入歌單」。",
@@ -4779,6 +4822,33 @@ export default {
     "autoAiLyricSegmentation": "自動 AI 分詞",
     "autoAiLyricSegmentationDesc": "播放含中文或日文歌詞、且還沒有儲存分詞的歌曲時，自動用 AI 給歌詞分詞。只影響按詞排版的歌詞樣式；每首歌只自動跑一次，會消耗 AI 請求額度。",
     "noDescription": "暫無詳細介紹",
+    "bravaisHomeWideSeam": "首頁寬版資訊欄",
+    "bravaisHomeWideSeamDesc": "視窗寬度達 1100 像素時，首頁資訊欄以書脊和目錄雙欄呈現，分頁、區段和捷徑各占一列。關閉後維持窄欄；橫向資訊欄不受影響。",
+    "handwriting": "手寫筆順",
+    "handwritingHint": "使用筆順模型，依照筆順寫出正在演唱的中日韓文字",
+    "fumeHandwriting": "手寫筆順",
+    "fumeHandwritingHint": "使用筆順模型，依照筆順寫出正在演唱的中日韓文字",
+    "beatEffect_nebbiaSnowRide": "雪夜巴士",
+    "beatEffect_nebbiaSnowRideDesc": "Nebbia 的降雪與巴士會跟隨 HTDemucs 分離的音軌：歌聲越響，窗外降雪與玻璃積雪越多；車身隨底鼓顛簸。可分別調整強度，設為 0 即關閉該效果。分析完成前，降雪跟隨混音的人聲頻段，車身隨機顛簸。僅在窗外為雪街時生效。",
+    "beatEffectPart_nebbiaSnow": "降雪強度",
+    "nebbiaBehind_snowNight": "雪夜街景",
+    "nebbiaSnowGroundMelt": "地面積雪融化速度",
+    "nebbiaSnowGroundLight": "地面積雪亮度",
+    "systemMediaControls": "系統媒體控制",
+    "nativeSmtc": "由 Folia 註冊系統媒體控制",
+    "nativeSmtcDesc": "取代 Chromium 的系統媒體控制（SMTC），讓 Wallpaper Engine 等讀取播放資訊的程式取得更清晰的封面。Web 與 HiFi 播放引擎皆支援；使用 HiFi 獨占輸出時，媒體按鍵與系統控制面板也可使用。重新啟動後生效。",
+    "nativeSmtcNote": "Chromium 的控制會將封面縮至最多 150 像素。要提供更大的封面，請開啟此設定；開啟後 Chromium 的控制會停用，因此系統只會顯示一個 Folia 播放工作階段。",
+    "nativeSmtcRegistered": "已註冊",
+    "nativeSmtcFailed": "註冊失敗",
+    "nativeSmtcRestartNotice": "重新啟動 Folia 後生效",
+    "nativeSmtcUnavailable": "這部電腦不支援",
+    "nativeSmtcUnavailableNotice": "這部電腦沒有可用的 Windows 系統媒體控制元件，本次仍由 Chromium 提供控制。",
+    "nativeSmtcFailedNotice": "本次啟動期間無法使用系統媒體控制。請關閉此設定並重新啟動 Folia 以恢復。",
+    "nativeSmtcCoverSize": "封面尺寸",
+    "nativeSmtcCoverSizeDesc": "提供給系統媒體控制的封面最長邊。選擇「原始尺寸」時不會縮放。",
+    "nativeSmtcCoverSizeOriginal": "原始尺寸",
+    "trackClickFilteredQueue": "點選歌曲時只播放篩選結果",
+    "trackClickFilteredQueueDesc": "篩選歌單、專輯、資料夾或其他歌曲清單後，點選歌曲只會將篩選結果加入佇列。關閉後，會從點選的歌曲開始播放完整清單，篩選只影響顯示。「全部播放」、「隨機播放」及「加入佇列」不受影響；篩選時仍會使用篩選結果。",
   },
   "export": {
     "noRecordableContent": "當前沒有可錄製的播放內容。",
@@ -5743,7 +5813,14 @@ export default {
       "notReady": "檔案標籤還沒讀完，稍後再試",
       "switchesOff": "線上補全的歌名、歌手、專輯、封面開關都關著，所以不會匹配。",
       "noSource": "現在沒有能匹配本地歌的音源，所以不會匹配。",
-      "openSettings": "開啟本機曲庫設定"
+      "openSettings": "開啟本機曲庫設定",
+      "near": "歌手不同，未採用",
+      "nearHint": "標題、時長和專輯相同，但歌手與檔名不同的候選共 {{count}} 首，尚未採用。確認後可一次採用，只會補齊檔案標籤缺少的資料。請先取消勾選不需要的候選。",
+      "applyNear": "採用近似候選（{{count}}）",
+      "replaceCover": "以線上封面取代檔案原有封面",
+      "replaceCoverHint": "本機已有專輯名稱時，預設只使用專輯名稱相符的結果。可使用本機資訊還原封面。",
+      "allowDifferentAlbum": "本次允許專輯名稱不同或缺漏（可能使用其他版本的封面）",
+      "replaceCoverSwitchOff": "線上封面設定已關閉，無法取代封面",
     }
   },
   "librarySuiteOnboarding": {

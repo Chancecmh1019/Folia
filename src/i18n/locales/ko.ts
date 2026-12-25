@@ -343,9 +343,11 @@ export default {
         "net_embed": "웹 페이지 삽입",
         "stageLayers": "플레이어 위에 레이어 그리기",
         "platform_netease_read": "회원님의 NetEase 계정 데이터 읽기",
-        "platform_netease_write": "회원님의 NetEase 계정 데이터 변경"
+        "platform_netease_write": "회원님의 NetEase 계정 데이터 변경",
+        "visualizer_scene": "플레이어 장면 전환",
       }
-    }
+    },
+    "visualizerSceneHint": "플레이어 장면을 전환합니다. 각 장면의 화질, 설정 및 좌석 배치는 변경하지 않습니다.",
   },
   "scratchpad": {
     "saveAllToPlaylist": "메모장의 모든 곡을 재생목록으로 저장…",
@@ -2825,7 +2827,9 @@ export default {
     "noteMaybeRegion": "현재 거주 지역에서는 재생이 제한될 수 있습니다.",
     "skipCountdown": "{{seconds}}초 후 다음 곡으로 이동합니다.",
     "signIn": "로그인",
-    "openSetup": "재생 설정"
+    "openSetup": "재생 설정",
+    "retryLaterIn": "{{provider}}: {{seconds}}초 후에 다시 시도해 주세요",
+    "signInRequired": "{{provider}}: 재생하려면 로그인해 주세요",
   },
   "lyricExport": {
     "exported": "가사를 내보냈습니다.",
@@ -4135,7 +4139,9 @@ export default {
     "themeSourceAi": "AI 추론을 바탕으로 테마를 만듭니다",
     "themeSourceCover": "앨범 표지의 색상을 바탕으로 테마를 만듭니다",
     "aiThemeUpdatedCustomPreferred": "AI 테마를 업데이트했습니다. 화면에는 사용자 지정 테마가 우선 적용됩니다.",
-    "aiThemeGeneratedCustomPreferred": "AI 테마를 만들었습니다. 화면에는 사용자 지정 테마가 우선 적용됩니다."
+    "aiThemeGeneratedCustomPreferred": "AI 테마를 만들었습니다. 화면에는 사용자 지정 테마가 우선 적용됩니다.",
+    "nativeSmtcChanged": "시스템 미디어 컨트롤이 변경되었습니다. 적용하려면 Folia를 다시 시작해 주세요",
+    "nativeSmtcFailed": "시스템 미디어 컨트롤을 등록하지 못해 이번 실행에서는 사용할 수 없습니다. ‘설정 → 데스크톱’에서 ‘Folia가 시스템 미디어 컨트롤 등록’을 끄고 Folia를 다시 시작해 주세요",
   },
   "options": {
     "subscribeAlbum": "앨범 구독",
@@ -6084,7 +6090,34 @@ export default {
     "enablePlayerPageNativeBlurDesc": "데스크톱 앱에서 투명 모드를 사용하지 않을 때만 적용됩니다. 창을 옮길 때 움직임이 느려질 수 있습니다.",
     "enablePlayerPageNativeBlurUnsupported": "Windows 11 22H2 이상이 필요합니다. 이 환경에서는 사용할 수 없습니다.",
     "nativeBlurConfirmTitle": "시스템 반투명 효과",
-    "nativeBlurConfirmDesc": "창 배경이 시스템 반투명 효과로 바뀌며 Folia 배경은 표시되지 않습니다."
+    "nativeBlurConfirmDesc": "창 배경이 시스템 반투명 효과로 바뀌며 Folia 배경은 표시되지 않습니다.",
+    "bravaisHomeWideSeam": "홈 넓은 정보 표시줄",
+    "bravaisHomeWideSeamDesc": "창 너비가 1100px 이상이면 홈 정보 표시줄이 책등과 목차의 두 열로 펼쳐지고 탭, 섹션, 바로가기가 한 줄씩 표시됩니다. 끄면 좁은 표시줄이 유지됩니다. 가로 정보 표시줄에는 영향을 주지 않습니다.",
+    "handwriting": "손글씨 필순",
+    "handwritingHint": "필순 모델을 사용해 노래에 나오는 한중일 문자를 필순대로 그립니다",
+    "fumeHandwriting": "손글씨 필순",
+    "fumeHandwritingHint": "필순 모델을 사용해 노래에 나오는 한중일 문자를 필순대로 그립니다",
+    "beatEffect_nebbiaSnowRide": "눈 내리는 밤의 버스",
+    "beatEffect_nebbiaSnowRideDesc": "Nebbia의 눈과 버스가 HTDemucs로 분리한 소리에 반응합니다. 목소리가 클수록 눈이 많이 내리고 창에 더 많이 쌓이며 버스는 킥 드럼에 맞춰 흔들립니다. 강도는 각각 조절할 수 있으며 0으로 설정하면 해당 효과가 꺼집니다. 분석 전에는 믹스의 보컬 대역에 눈이 반응하고 버스는 무작위로 흔들립니다. 창밖이 눈 내리는 거리일 때만 적용됩니다.",
+    "beatEffectPart_nebbiaSnow": "강설 강도",
+    "nebbiaBehind_snowNight": "눈 내리는 거리",
+    "nebbiaSnowGroundMelt": "지면에 쌓인 눈이 녹는 속도",
+    "nebbiaSnowGroundLight": "지면에 쌓인 눈의 밝기",
+    "systemMediaControls": "시스템 미디어 컨트롤",
+    "nativeSmtc": "Folia가 시스템 미디어 컨트롤 등록",
+    "nativeSmtcDesc": "Chromium의 시스템 미디어 컨트롤(SMTC)을 대체하여 Wallpaper Engine 같은 앱에 더 선명한 커버를 제공합니다. Web 및 HiFi 엔진에서 작동하며 HiFi 단독 출력에서도 미디어 키와 시스템 패널을 사용할 수 있습니다. 다시 시작하면 적용됩니다.",
+    "nativeSmtcNote": "Chromium 컨트롤은 커버를 최대 150픽셀로 축소합니다. 더 큰 커버를 제공하려면 이 설정을 켜 주세요. 켜면 Chromium 컨트롤이 꺼지고 시스템에 Folia 세션 하나만 표시됩니다.",
+    "nativeSmtcRegistered": "등록됨",
+    "nativeSmtcFailed": "등록 실패",
+    "nativeSmtcRestartNotice": "Folia를 다시 시작하면 적용됩니다",
+    "nativeSmtcUnavailable": "이 PC에서 사용할 수 없음",
+    "nativeSmtcUnavailableNotice": "이 PC에서는 Windows 시스템 미디어 컨트롤 구성 요소를 사용할 수 없어 이번 실행에서는 기존대로 Chromium이 제공합니다.",
+    "nativeSmtcFailedNotice": "이번 실행에서는 시스템 미디어 컨트롤을 사용할 수 없습니다. 복구하려면 이 설정을 끄고 Folia를 다시 시작해 주세요.",
+    "nativeSmtcCoverSize": "커버 크기",
+    "nativeSmtcCoverSizeDesc": "시스템 미디어 컨트롤에 전달할 커버의 긴 변입니다. ‘원본 크기’를 선택하면 크기를 변경하지 않습니다.",
+    "nativeSmtcCoverSizeOriginal": "원본 크기",
+    "trackClickFilteredQueue": "곡을 선택할 때 필터링된 결과만 재생",
+    "trackClickFilteredQueueDesc": "재생목록, 앨범, 폴더 등의 목록을 필터링한 뒤 곡을 선택하면 표시된 곡만 대기열에 추가됩니다. 끄면 선택한 곡부터 전체 목록을 재생하며 필터는 표시에만 적용됩니다. 전체 재생, 셔플 및 대기열에 추가에는 영향이 없으며 필터가 적용된 동안에는 필터링된 곡을 사용합니다.",
   },
   "remote": {
     "backgroundDefault": "기본 배경",
@@ -6364,7 +6397,8 @@ export default {
       "folder": "폴더",
       "feed": "라디오",
       "tag": "태그"
-    }
+    },
+    "enqueueFiltered": "곡 {{count}}개를 재생 대기열에 추가",
   },
   "libraryBravaisHome": {
     "hide": "숨기기",
@@ -6705,7 +6739,14 @@ export default {
       "notReady": "파일 태그를 아직 읽지 않았습니다. 잠시 후 다시 시도해 주세요.",
       "switchesOff": "제목, 아티스트, 앨범, 표지에 대한 온라인 보완 설정이 모두 꺼져 있어 대조하지 않았습니다.",
       "noSource": "현재 로컬 음악을 대조할 수 있는 음악 소스가 없어 작업을 수행하지 않았습니다.",
-      "openSettings": "로컬 라이브러리 설정 열기"
+      "openSettings": "로컬 라이브러리 설정 열기",
+      "near": "아티스트가 달라 적용하지 않음",
+      "nearHint": "제목, 재생 시간, 앨범은 같지만 파일명의 아티스트와 다른 후보 {{count}}곡은 적용하지 않았습니다. 확인 후 한꺼번에 적용할 수 있으며 파일 태그에 없는 항목만 채웁니다. 원하지 않는 후보는 먼저 선택을 해제해 주세요.",
+      "applyNear": "유사 후보 적용 ({{count}})",
+      "replaceCover": "파일의 기존 커버를 온라인 커버로 교체",
+      "replaceCoverHint": "로컬 앨범 이름이 있으면 기본적으로 앨범 이름이 일치하는 결과만 사용합니다. 로컬 정보로 커버를 복원할 수 있습니다.",
+      "allowDifferentAlbum": "이번에는 앨범 이름이 다르거나 없어도 허용 (다른 버전의 커버가 사용될 수 있음)",
+      "replaceCoverSwitchOff": "온라인 커버 설정이 꺼져 있어 커버를 교체할 수 없습니다",
     }
   },
   "artistGrid": {
@@ -8341,7 +8382,43 @@ export default {
         "description": "인터페이스에 영어를 사용합니다."
       },
       "settings-language-ja": {"title": "日本語로 전환", "description": "인터페이스에 일본어를 사용합니다."},
-      "settings-language-ko": {"title": "한국어로 전환", "description": "인터페이스에 한국어를 사용합니다."}
+      "settings-language-ko": {"title": "한국어로 전환", "description": "인터페이스에 한국어를 사용합니다."},
+      "clear-handwriting-stroke-cache": {
+        "title": "손글씨 필순 캐시 지우기",
+        "description": "저장된 글꼴 필순 데이터를 삭제합니다. 필요할 때 백그라운드에서 다시 계산합니다"
+      },
+      "settings-native-smtc": {
+        "title": "시스템 미디어 컨트롤 설정",
+        "description": "Folia의 미디어 컨트롤 및 커버 크기 설정으로 이동합니다"
+      },
+      "desktop-toggle-native-smtc": {
+        "title": "Folia가 시스템 미디어 컨트롤 등록",
+        "description": "Folia와 Chromium 중 Windows 시스템 미디어 컨트롤을 등록할 앱을 전환합니다. 다시 시작하면 적용됩니다"
+      },
+      "native-smtc-cover-size-original": {
+        "title": "미디어 컨트롤 커버: 원본 크기",
+        "description": "시스템 미디어 컨트롤에 원본 커버를 전달합니다"
+      },
+      "native-smtc-cover-size-1024": {
+        "title": "미디어 컨트롤 커버: 1024 px",
+        "description": "긴 변이 1024픽셀 이하인 커버를 미디어 컨트롤에 전달합니다"
+      },
+      "native-smtc-cover-size-512": {
+        "title": "미디어 컨트롤 커버: 512 px",
+        "description": "긴 변이 512픽셀 이하인 커버를 미디어 컨트롤에 전달합니다"
+      },
+      "native-smtc-cover-size-300": {
+        "title": "미디어 컨트롤 커버: 300 px",
+        "description": "긴 변이 300픽셀 이하인 커버를 미디어 컨트롤에 전달합니다"
+      },
+      "library-wall-home-wide-seam-toggle": {
+        "title": "홈 넓은 정보 표시줄",
+        "description": "넓은 화면에서 홈 정보 표시줄을 책등과 목차의 두 열로 표시할지, 좁은 표시줄로 유지할지 전환합니다"
+      },
+      "settings-toggle-track-click-filtered-queue": {
+        "title": "곡을 선택할 때 필터링된 결과만 재생",
+        "description": "필터링된 재생목록에서 곡을 선택할 때 필터링된 곡만 대기열에 넣을지 전체 재생목록을 넣을지 전환합니다"
+      },
     }
   }
 } as const;

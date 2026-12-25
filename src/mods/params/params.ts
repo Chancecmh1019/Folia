@@ -1,6 +1,6 @@
 import type { FoliumSetting, FoliumSettingOption, FoliumSettingType } from '../folium/contract';
 import { reportFoliumIssue } from '../runtime/status';
-import { traditionalMusicText } from '@/utils/traditionalMusicDisplay';
+import { traditionalMarketText } from '../market/traditionalMarketText';
 
 // src/mods/params/params.ts
 // The one implementation of FoliumSetting semantics: schema sanitizing, default
@@ -248,10 +248,10 @@ export const resolveFoliumLabel = (
     if (!label) return fallback;
     const base = language.toLowerCase().split(/[-_]/)[0];
     if (base === 'zh') {
-        return traditionalMusicText(label['zh-TW'] ?? label['zh-Hant'] ?? label[language] ?? label['zh-CN'] ?? label.zh ?? label.en ?? fallback);
+        return traditionalMarketText(label['zh-TW'] ?? label['zh-Hant'] ?? label[language] ?? label['zh-CN'] ?? label.zh ?? label.en ?? fallback);
     }
     const localized = label[language] ?? label[base] ?? label.en;
     if (localized !== undefined) return localized;
     const legacyChinese = label['zh-TW'] ?? label['zh-Hant'] ?? label['zh-CN'] ?? label.zh;
-    return legacyChinese === undefined ? fallback : traditionalMusicText(legacyChinese);
+    return legacyChinese === undefined ? fallback : traditionalMarketText(legacyChinese);
 };

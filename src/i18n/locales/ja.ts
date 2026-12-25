@@ -343,9 +343,11 @@ export default {
         "net_embed": "Web ページを埋め込む",
         "stageLayers": "プレーヤーにレイヤーを描画",
         "platform_netease_read": "お使いの NetEase アカウントのデータを読み取る",
-        "platform_netease_write": "お使いの NetEase アカウントのデータを変更"
+        "platform_netease_write": "お使いの NetEase アカウントのデータを変更",
+        "visualizer_scene": "プレーヤーのシーンを切り替える",
       }
-    }
+    },
+    "visualizerSceneHint": "プレーヤーのシーンを切り替えます。各シーンの画質、設定、座席配置は変更しません。",
   },
   "scratchpad": {
     "saveAllToPlaylist": "メモ帳のすべての曲をプレイリストに保存…",
@@ -2825,7 +2827,9 @@ export default {
     "noteMaybeRegion": "お住まいの地域では再生できない場合があります。",
     "skipCountdown": "{{seconds}} 秒後に次の曲へ移動します。",
     "signIn": "ログイン",
-    "openSetup": "再生設定"
+    "openSetup": "再生設定",
+    "retryLaterIn": "{{provider}}：{{seconds}} 秒後に再試行してください",
+    "signInRequired": "{{provider}}：再生するにはログインしてください",
   },
   "lyricExport": {
     "exported": "歌詞をエクスポートしました。",
@@ -4135,7 +4139,9 @@ export default {
     "themeSourceAi": "AI の推論をもとにテーマを生成します",
     "themeSourceCover": "ジャケット画像の色をもとにテーマを生成します",
     "aiThemeUpdatedCustomPreferred": "AI テーマを更新しました。表示はカスタムテーマが優先されます。",
-    "aiThemeGeneratedCustomPreferred": "AI テーマを生成しました。表示はカスタムテーマが優先されます。"
+    "aiThemeGeneratedCustomPreferred": "AI テーマを生成しました。表示はカスタムテーマが優先されます。",
+    "nativeSmtcChanged": "システムのメディアコントロールを変更しました。Folia を再起動すると適用されます",
+    "nativeSmtcFailed": "システムのメディアコントロールを登録できなかったため、今回は使用できません。「設定 → デスクトップ」で「Folia がシステムのメディアコントロールを登録」をオフにして再起動してください",
   },
   "options": {
     "subscribeAlbum": "アルバムをフォロー",
@@ -6084,7 +6090,34 @@ export default {
     "enablePlayerPageNativeBlurDesc": "デスクトップ版で、透明モードを使用していない場合にのみ適用されます。ウィンドウの移動が遅くなることがあります。",
     "enablePlayerPageNativeBlurUnsupported": "Windows 11 22H2 以降が必要です。この環境では使用できません。",
     "nativeBlurConfirmTitle": "システムの半透明効果",
-    "nativeBlurConfirmDesc": "ウィンドウの背景がシステムの半透明効果に切り替わり、Folia の背景は表示されなくなります。"
+    "nativeBlurConfirmDesc": "ウィンドウの背景がシステムの半透明効果に切り替わり、Folia の背景は表示されなくなります。",
+    "bravaisHomeWideSeam": "ホームのワイド情報欄",
+    "bravaisHomeWideSeamDesc": "ウィンドウ幅が 1100 px 以上のとき、ホームの情報欄は背表紙と目次の2列に広がり、タブ、セクション、ショートカットが1行ずつ並びます。オフでは細い欄のままです。横向きの情報欄には影響しません。",
+    "handwriting": "手書きの筆順",
+    "handwritingHint": "筆順モデルを使い、歌唱中の中国語・日本語・韓国語の文字を筆順どおりに描きます",
+    "fumeHandwriting": "手書きの筆順",
+    "fumeHandwritingHint": "筆順モデルを使い、歌唱中の中国語・日本語・韓国語の文字を筆順どおりに描きます",
+    "beatEffect_nebbiaSnowRide": "雪夜のバス",
+    "beatEffect_nebbiaSnowRideDesc": "Nebbia の雪とバスが HTDemucs で分離した音に反応します。歌声が大きいほど降雪と窓の積雪が増え、バスはキックに合わせて揺れます。強さは個別に調整でき、0 で無効になります。解析前はミックスの声域に雪が反応し、揺れはランダムです。窓外が雪の街のときのみ有効です。",
+    "beatEffectPart_nebbiaSnow": "降雪の強さ",
+    "nebbiaBehind_snowNight": "雪の街",
+    "nebbiaSnowGroundMelt": "地面の雪が解ける速さ",
+    "nebbiaSnowGroundLight": "地面の雪の明るさ",
+    "systemMediaControls": "システムのメディアコントロール",
+    "nativeSmtc": "Folia がシステムのメディアコントロールを登録",
+    "nativeSmtcDesc": "Chromium のメディアコントロール（SMTC）に代わり、Wallpaper Engine などのアプリに高解像度のカバーを渡します。Web と HiFi の両エンジンで使え、HiFi の排他出力でもメディアキーとシステムの操作パネルが使えます。再起動後に適用されます。",
+    "nativeSmtcNote": "Chromium のコントロールはカバーを最大 150 ピクセルに縮小します。より大きいカバーにはこの設定が必要です。有効にすると Chromium 側は無効になり、システムには Folia のセッションが1つだけ表示されます。",
+    "nativeSmtcRegistered": "登録済み",
+    "nativeSmtcFailed": "登録に失敗",
+    "nativeSmtcRestartNotice": "Folia の再起動後に適用されます",
+    "nativeSmtcUnavailable": "この PC では使用できません",
+    "nativeSmtcUnavailableNotice": "この PC では Windows のメディアコントロールのコンポーネントが使えないため、今回は従来どおり Chromium が提供します。",
+    "nativeSmtcFailedNotice": "今回はシステムのメディアコントロールを使用できません。復元するにはこの設定をオフにして Folia を再起動してください。",
+    "nativeSmtcCoverSize": "カバーサイズ",
+    "nativeSmtcCoverSizeDesc": "システムのメディアコントロールに渡すカバーの長辺です。「元のサイズ」では縮小しません。",
+    "nativeSmtcCoverSizeOriginal": "元のサイズ",
+    "trackClickFilteredQueue": "曲を選んだときに絞り込み結果だけを再生",
+    "trackClickFilteredQueueDesc": "プレイリスト、アルバム、フォルダーなどを絞り込んで曲を選ぶと、表示中の曲だけをキューに追加します。オフでは選んだ曲から全曲を再生し、絞り込みは表示のみに適用されます。すべて再生、シャッフル、キューに追加は、この設定に関係なく絞り込み結果を使います。",
   },
   "remote": {
     "backgroundDefault": "既定の背景",
@@ -6364,7 +6397,8 @@ export default {
       "folder": "フォルダー",
       "feed": "ラジオ",
       "tag": "タグ"
-    }
+    },
+    "enqueueFiltered": "{{count}} 曲をキューに追加",
   },
   "libraryBravaisHome": {
     "hide": "非表示",
@@ -6705,7 +6739,14 @@ export default {
       "notReady": "ファイルタグの読み取りが完了していません。しばらくしてからもう一度お試しください。",
       "switchesOff": "曲名・アーティスト・アルバム・ジャケット画像のオンライン補完がすべてオフのため、照合しませんでした。",
       "noSource": "現在、ローカルの曲を照合できる音楽ソースがないため、処理を行いませんでした。",
-      "openSettings": "ローカルライブラリの設定を開く"
+      "openSettings": "ローカルライブラリの設定を開く",
+      "near": "アーティストが異なるため未適用",
+      "nearHint": "タイトル、長さ、アルバムが一致しても、ファイル名とアーティストが異なる {{count}} 曲は適用していません。確認後に一括で適用でき、ファイルタグの不足項目だけを補います。不要な候補は先に選択を外してください。",
+      "applyNear": "類似候補を適用（{{count}}）",
+      "replaceCover": "ファイルのカバーをオンラインの画像に置き換える",
+      "replaceCoverHint": "ローカルのアルバム名がある場合、既定ではアルバム名が一致する候補のみを使います。ローカル情報を使うとカバーを復元できます。",
+      "allowDifferentAlbum": "今回のみアルバム名の相違・欠落を許可（別エディションのカバーを使う場合があります）",
+      "replaceCoverSwitchOff": "オンラインカバーが無効のため、カバーを置き換えられません",
     }
   },
   "artistGrid": {
@@ -8341,7 +8382,43 @@ export default {
         "description": "インターフェースに英語を使用します。"
       },
       "settings-language-ja": {"title": "日本語に切り替え", "description": "インターフェースに日本語を使用します。"},
-      "settings-language-ko": {"title": "한국어に切り替え", "description": "インターフェースに韓国語を使用します。"}
+      "settings-language-ko": {"title": "한국어に切り替え", "description": "インターフェースに韓国語を使用します。"},
+      "clear-handwriting-stroke-cache": {
+        "title": "手書きの筆順キャッシュを消去",
+        "description": "保存されたフォントの筆順データを削除します。必要に応じてバックグラウンドで再計算します"
+      },
+      "settings-native-smtc": {
+        "title": "システムのメディアコントロール設定",
+        "description": "Folia のメディアコントロールとカバーサイズの設定を開きます"
+      },
+      "desktop-toggle-native-smtc": {
+        "title": "Folia がシステムのメディアコントロールを登録",
+        "description": "Windows のメディアコントロールの登録を Folia と Chromium の間で切り替えます。再起動後に適用されます"
+      },
+      "native-smtc-cover-size-original": {
+        "title": "メディアコントロールのカバー：元のサイズ",
+        "description": "システムのメディアコントロールに元のカバーを渡します"
+      },
+      "native-smtc-cover-size-1024": {
+        "title": "メディアコントロールのカバー：1024 px",
+        "description": "長辺が 1024 ピクセル以下のカバーをメディアコントロールに渡します"
+      },
+      "native-smtc-cover-size-512": {
+        "title": "メディアコントロールのカバー：512 px",
+        "description": "長辺が 512 ピクセル以下のカバーをメディアコントロールに渡します"
+      },
+      "native-smtc-cover-size-300": {
+        "title": "メディアコントロールのカバー：300 px",
+        "description": "長辺が 300 ピクセル以下のカバーをメディアコントロールに渡します"
+      },
+      "library-wall-home-wide-seam-toggle": {
+        "title": "ホームのワイド情報欄",
+        "description": "画面が広いとき、ホームの情報欄を背表紙と目次の2列表示にするか、細い欄のままにするかを切り替えます"
+      },
+      "settings-toggle-track-click-filtered-queue": {
+        "title": "曲を選んだときに絞り込み結果だけを再生",
+        "description": "絞り込んだプレイリストで曲を選んだとき、絞り込み結果だけをキューに入れるか、全曲を入れるかを切り替えます"
+      },
     }
   }
 } as const;
