@@ -160,8 +160,25 @@ async function qualifyPlayer() {
         && window.electron?.platform === 'win32'
         && (document.getElementById('root')?.childElementCount ?? 0) > 0, undefined, { timeout: 60_000 });
       if (onlineSmoke) {
-        await renderer.waitForFunction(() => document.documentElement.lang === 'zh-TW', undefined, { timeout: 20_000 });
-        console.log('PASS fresh Windows profile renders Traditional Chinese');
+        // A new desktop profile follows the runner's browser language. Verify that
+        // before checking that a saved Traditional Chinese choice overrides it.
+        const fresh = await renderer.evaluate(() => ({
+          requested: navigator.languages?.[0] ?? navigator.language,
+          preference: localStorage.getItem('folia_app_language'),
+          rendered: document.documentElement.lang,
+        }));
+        const primary = fresh.requested?.trim().toLowerCase().split(/[-_]/)[0];
+        const expected = primary === 'zh' ? 'zh-TW' : primary === 'ja' || primary === 'ko' ? primary : 'en';
+        assert(fresh.preference === null || fresh.preference === 'system',
+          'Expected an unconfigured language preference on the fresh Windows profile');
+        assert.equal(fresh.rendered, expected, 'Fresh Windows profile must follow the system language');
+        console.log(`PASS fresh Windows profile follows the system language (${fresh.rendered})`);
+
+        await renderer.evaluate(() => localStorage.setItem('folia_app_language', 'zh-TW'));
+        await renderer.reload({ waitUntil: 'domcontentloaded' });
+        await renderer.waitForFunction(() => document.documentElement.lang === 'zh-TW'
+          && (document.getElementById('root')?.childElementCount ?? 0) > 0, undefined, { timeout: 20_000 });
+        console.log('PASS saved Traditional Chinese preference renders after reload');
       }
       const real = await app.evaluate(({ app }) => ({
         packaged: app.isPackaged, version: app.getVersion(), userData: app.getPath('userData'), sessionData: app.getPath('sessionData'),
