@@ -67,9 +67,7 @@ export const useCollectionActions = ({
     );
 
     const callbacks = useMemo(() => ({
-        playTrack: (track: SongResult) => {
-            latest.current.port.playTrack(track, latest.current.view.contextTracks);
-        },
+        playTrack: (track: SongResult) => latest.current.port.playTrack(track, latest.current.view.trackClickQueue),
         playTrackInFullList: (track: SongResult) => latest.current.port.playTrack(track, latest.current.view.playableTracks),
         enqueueTrack: (track: SongResult) => latest.current.port.enqueueTrack(track),
         playScope: () => {

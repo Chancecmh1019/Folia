@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { LyricData } from '../../../src/types';
 import { traditionalDisplayLyrics, traditionalMusicText } from '../../../src/utils/traditionalMusicDisplay';
 
@@ -46,3 +46,13 @@ describe('Traditional Chinese music presentation', () => {
         expect(line.alternateTexts?.map(item => item.text)).toEqual(['zhe ye', '葉子']);
     });
 });
+
+it.each(['残響散歌', '学校', '恋', '声'])('preserves %s across a Japanese song', title => {
+    const source = { title, artist: 'あいみょん', lines: [{ fullText: title, words: [], startTime: 0, endTime: 2, translation: '发如雪' }] } as LyricData;
+    const view = traditionalDisplayLyrics(source)!;
+    expect(view.title).toBe(title);
+    expect(view.lines[0].fullText).toBe(title);
+    expect(view.lines[0].translation).toBe('發如雪');
+});
+
+vi.mock('i18next', async original => ({ ...await original<typeof import('i18next')>(), default: { ...(await original<typeof import('i18next')>()).default, resolvedLanguage: 'zh-TW' } }));

@@ -1,3 +1,4 @@
+import { traditionalMusicText } from '../../../../utils/traditionalMusicDisplay';
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Disc, NotebookPen, Pause, Play, Plus, Star, X } from 'lucide-react';
@@ -158,7 +159,7 @@ export const PolaroidCardArtists: React.FC<{
                             ? 'hover:underline hover:opacity-100 cursor-pointer text-current font-semibold'
                             : 'text-current font-semibold'}
                     >
-                        {artist.name}{idx < artists.length - 1 ? ',' : ''}
+                        {traditionalMusicText(artist.name, item.rawTrack)}{idx < artists.length - 1 ? ',' : ''}
                     </span>
                 );
             })}

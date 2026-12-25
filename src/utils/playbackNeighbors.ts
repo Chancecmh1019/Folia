@@ -1,3 +1,4 @@
+import { traditionalMusicText } from './traditionalMusicDisplay';
 import { getPlaybackSongKey } from './appPlaybackGuards';
 import { resolvePlaybackSongArtist, resolvePlaybackSongCoverUrl } from './playbackSongMeta';
 import type { SongResult, StageLoopMode } from '../types';
@@ -219,8 +220,8 @@ export const resolvePlaybackNeighbors = ({
         return {
             canGo: true,
             key: song ? getPlaybackSongKey(song) : null,
-            title: song?.name ?? null,
-            artist: withMetadata ? resolvePlaybackSongArtist(song) : null,
+            title: song ? traditionalMusicText(song.name, song) : null,
+            artist: withMetadata ? traditionalMusicText(resolvePlaybackSongArtist(song) ?? '', song) || null : null,
             coverUrl: withMetadata ? resolvePlaybackSongCoverUrl(song) : null,
         };
     };

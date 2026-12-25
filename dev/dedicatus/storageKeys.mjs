@@ -10,7 +10,6 @@
 export const STORAGE_KEYS = [
     'main:AI_PROVIDER',
     'main:AI_PROVIDER_PRESET',
-    'main:APP_LOCALE',
     'main:BACKGROUND_THROTTLING',
     'main:BODIAN_DEVICE_ID',
     'main:BODIAN_SESSION_V2',
@@ -31,6 +30,8 @@ export const STORAGE_KEYS = [
     'main:MODELS_DIRECTORY',
     'main:MOD_COMMUNITY_ENABLED',
     'main:MOD_SYSTEM_ENABLED',
+    // Windows「由 Folia 自己登记系统媒体控制」（#1506），启动前读（electron/systemMediaControls/nativeSmtcSetting.cjs）。
+    'main:NATIVE_SMTC',
     'main:OBS_BROWSER_SOURCE_ENABLED',
     'main:OBS_BROWSER_SOURCE_PORT',
     'main:OBS_BROWSER_SOURCE_TOKEN',
@@ -70,6 +71,7 @@ export const STORAGE_KEYS = [
     'main:YTM_WEB_SESSION_V1',
     'main:ytm-metadata-language',
     'main:ytm-session-events',
+    'main:ytm-api-observation',
     'main:enable_player_page_native_blur',
     'main:fnmusic-config',
     'main:fnmusic-device-id',

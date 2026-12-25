@@ -64,6 +64,7 @@ export interface VisualizerSongHandoff {
 
 export interface VisualizerSharedProps {
     currentTime: MotionValue<number>;
+    sourceChorusRanges?: { startTime: number; endTime: number }[];
     /** The song's length in seconds, 0 or absent while unknown; in a preview, the preview's length. Mod styles read it (getDuration). */
     duration?: number;
     currentLineIndex: number;

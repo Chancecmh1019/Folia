@@ -32,7 +32,7 @@ export type NebbiaRain = typeof NEBBIA_RAIN[number];
 /**
  * 窗外是什麼：霧箋自己畫的雨夜街景、水族箱，或者共用背景（霧變成一層半透明的霧、日白夜深，擦開的字透出後面；透明模式下就是桌面）。
  */
-export const NEBBIA_BEHIND = ['night', 'aquarium', 'backdrop'] as const;
+export const NEBBIA_BEHIND = ['night', 'snowNight', 'aquarium', 'backdrop'] as const;
 export type NebbiaBehind = typeof NEBBIA_BEHIND[number];
 /**
  * 前面的霧玻璃上掛的水，和窗外是什麼分開選：雨窗（大大小小的凝結水珠、雨點打窗）、凝露（一層很密的細小冷凝水珠慢慢滲出來，
@@ -41,11 +41,11 @@ export type NebbiaBehind = typeof NEBBIA_BEHIND[number];
  */
 export const NEBBIA_GLASS = ['rain', 'dew', 'snow'] as const;
 export type NebbiaGlass = typeof NEBBIA_GLASS[number];
-/** 窗外的預設搭配（只給沒存過玻璃的舊 tuning 用）：雨夜街景配雨窗、水族箱配凝露；共用背景不換。 */
-export const NEBBIA_GLASS_FOR: Partial<Record<NebbiaBehind, NebbiaGlass>> = { night: 'rain', aquarium: 'dew' };
-/** 霧箋自己畫的窗外場景（著色器按它編，nebbiaShaders.ts）：選了共用背景時水珠裡折射的還是街景；透明時選了水族箱就折射水族箱。 */
-export type NebbiaWindowScene = 'night' | 'aquarium';
-/** 水族箱裡最多幾隻水母（著色器裡 uniform 陣列的長度）。 */
+/** 窗外的默认搭配（只给没存过玻璃的旧 tuning 用）：雨夜街景配雨窗、雪夜街道配融雪、水族箱配凝露；共用背景不换。 */
+export const NEBBIA_GLASS_FOR: Partial<Record<NebbiaBehind, NebbiaGlass>> = { night: 'rain', snowNight: 'snow', aquarium: 'dew' };
+/** 雾笺自己画的窗外场景（着色器按它编，nebbiaShaders.ts）：雪夜街道和雨夜共用街景着色器，只把雨换成雪；选了共用背景时水珠里折射的还是街景；透明时选了水族箱就折射水族箱。 */
+export type NebbiaWindowScene = 'night' | 'snowNight' | 'aquarium';
+/** 水族箱里最多几只水母（着色器里 uniform 数组的长度）。 */
 export const NEBBIA_MAX_JELLIES = 24;
 /** 著色器裡跟拍冒泡最多同時幾排（nebbiaBubbleGlsl.ts 的 uBurst）。 */
 export const NEBBIA_MAX_BURSTS = 12;
@@ -114,6 +114,10 @@ export interface NebbiaTuning {
     snow: number;
     snowSize: number;
     snowMelt: number;
+    /** 风雪街道地面积雪的融化强度：弱时雪晶长时间堆积、化得慢，强时化得快、积不起来。 */
+    snowGroundMelt: number;
+    /** 风雪街道雪地的光照强度滑杆 0..1：深色主题映射到 0..0.33（夜里暗），浅色主题映射到 0.67..1（白天亮）。 */
+    snowGroundLight: number;
 }
 
 /** 各個數值項的範圍：設定面板的滑塊和歸一化共用。 */
@@ -142,6 +146,8 @@ export const NEBBIA_LIMITS = {
     snow: { min: 0, max: 3 },
     snowSize: { min: 0.5, max: 2 },
     snowMelt: { min: 0.25, max: 3 },
+    snowGroundMelt: { min: 0.2, max: 3 },
+    snowGroundLight: { min: 0, max: 1 },
 } as const satisfies Partial<Record<keyof NebbiaTuning, { min: number; max: number }>>;
 
 export type NebbiaNumberKey = keyof typeof NEBBIA_LIMITS;
@@ -180,6 +186,8 @@ export const DEFAULT_NEBBIA_TUNING: NebbiaTuning = {
     snow: 1,
     snowSize: 1,
     snowMelt: 1,
+    snowGroundMelt: 1,
+    snowGroundLight: 0.55,
 };
 
 /** 執行時（createNebbiaRuntime.ts）的歌：歌詞、隨機種子，片尾寫的曲名和歌手。 */

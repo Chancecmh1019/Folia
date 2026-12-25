@@ -172,31 +172,33 @@ client 只能用相對路徑 import 模組目錄裡的 `.mjs/.js`，**不能 imp
 | `filesystem.data` | `api.storage.*`（main）與 `folium.storage.*`（client），兩邊共用一個資料檔案；main 入口還有檔案目錄 `api.storage.paths`（`data` / `cache`） |
 | `playback.read` | `api.runtime.getPlaybackSnapshot()`（main） |
 | `render.export` | `api.render.exportVideo()`（main） |
-| `playback.control` | `folium.playback` 的播放、暫停、跳轉、切歌、入隊、打亂佇列、喜愛；1.5 起還有設定音量、靜音、迴圈模式與點播佇列裡的歌 |
-| `playback.queue` | 1.7：`folium.playback.replaceQueue`（整表替換播放佇列，並結束私人 FM）。不需要同時宣告 `playback.control` |
-| `equalizer.control` | 1.7：`folium.equalizer` 的 `setMode`、`applyCurve`、`releaseCurve`（改寫使用者的音效設定） |
-| `visualizer.renderQuality` | 1.8：`folium.visualizer.setRenderQuality`（改寫「效能與動效」裡歌詞畫布的全域性解析度與抗鋸齒） |
-| `visualizer.mode` | 1.8：`folium.visualizer.setMode`（切換歌詞動畫模式，和使用者在播放頁切換一樣） |
-| `visualizer.tuning` | 1.8：`folium.visualizer.setTuning`（改寫內建歌詞模式的樣式引數，畫質設定除外） |
-| `visualizer.beatEffects` | 1.8：`folium.visualizer.setBeatEffects`（開關智慧動感效果、調強度；智慧動感模式本身不能改） |
-| `visualizer.background` | 1.9：`folium.visualizer.setBackground`（切換背景型別，和使用者在背景選擇器裡切換一樣） |
-| `visualizer.animationIntensity` | 1.9：`folium.visualizer.setAnimationIntensity`（改動畫強度，和使用者在播放頁面板裡改一樣） |
-| `theme.write` | 1.10：`folium.theme.apply`、`folium.theme.release`（把模組自己的主題蓋在歌曲主題上，或撤下它） |
-| `net.fetch` | `folium.net.fetch()`（經主程序代發，不受 CORS 限制） |
-| `net.embed` | `folium.ui.embed()`，還需要 `embedOrigins` |
-| `stageLayers` | `registries.stageLayers`（往播放頁上畫東西） |
-| `platform.<平台>.read` | 1.7，實驗：`experimental['platform.raw'].request` 以使用者在 Folia 登入的帳號呼叫這個平臺的只讀介面。目前只有 `platform.netease.read` |
-| `platform.<平台>.write` | 1.7，實驗：再加上會改動帳號內容的介面（點贊、歌單、關注……）。目前只有 `platform.netease.write` |
+| `playback.control` | `folium.playback` 的播放、暂停、跳转、切歌、入队、打乱队列、喜爱；1.5 起还有设置音量、静音、循环模式与点播队列里的歌 |
+| `playback.queue` | 1.7：`folium.playback.replaceQueue`（整表替换播放队列，并结束私人 FM）。不需要同时声明 `playback.control` |
+| `equalizer.control` | 1.7：`folium.equalizer` 的 `setMode`、`applyCurve`、`releaseCurve`（改写用户的音效设置） |
+| `visualizer.renderQuality` | 1.8：`folium.visualizer.setRenderQuality`（改写「性能与动效」里歌词画布的全局分辨率与抗锯齿） |
+| `visualizer.mode` | 1.8：`folium.visualizer.setMode`（切换歌词动画模式，和用户在播放页切换一样） |
+| `visualizer.tuning` | 1.8：`folium.visualizer.setTuning`（改写内置歌词模式的样式参数，画质设置除外） |
+| `visualizer.beatEffects` | 1.8：`folium.visualizer.setBeatEffects`（开关智能动感效果、调强度；智能动感模式本身不能改） |
+| `visualizer.background` | 1.9：`folium.visualizer.setBackground`（切换背景类型，和用户在背景选择器里切换一样） |
+| `visualizer.animationIntensity` | 1.9：`folium.visualizer.setAnimationIntensity`（改动画强度，和用户在播放页面板里改一样） |
+| `visualizer.scene` | 2.5：`folium.visualizer.setScene`（切换播放页场景，或传 `null` 关掉场景；场景自己的画质、设置和座位图不动） |
+| `theme.write` | 1.10：`folium.theme.apply`、`folium.theme.release`（把模组自己的主题盖在歌曲主题上，或撤下它） |
+| `net.fetch` | `folium.net.fetch()`（经主进程代发，不受 CORS 限制） |
+| `net.embed` | `folium.ui.embed()`，还需要 `embedOrigins` |
+| `stageLayers` | `registries.stageLayers`（往播放页上画东西） |
+| `platform.<平台>.read` | 1.7，实验：`experimental['platform.raw'].request` 以用户在 Folia 登录的账号调用这个平台的只读接口。目前只有 `platform.netease.read` |
+| `platform.<平台>.write` | 1.7，实验：再加上会改动账号内容的接口（点赞、歌单、关注……）。目前只有 `platform.netease.write` |
 
-兩個 `platform.*` 許可權都要在 `experimental` 裡選用 `platform.raw`，宣告 `write` 也必須同時宣告 `read`，否則清單校驗不通過、模組不載入。
-啟用確認視窗和模組面板的展開行會用一句話寫明模組能以使用者的帳號讀取（或改動）哪些平臺的資料，見 [platform.raw](#platformraw實驗17)。
-啟用確認視窗和模組面板的展開行也會為 `playback.queue` 寫一句說明：模組可以一次換掉整個播放佇列並結束私人 FM，替換後宿主會提示是哪個模組換的，在佇列再被改動之前可以撤銷。
-金鑰欄位（`secret`）、`rpc.send` / `rpc.on`、`folium.account` 和 `folium.omni` 不需要許可權。`folium.omni` 以您在 Folia 登入的平臺帳號向平臺發請求，
-啟用確認窗口裡不會為它多寫一句，見 [folium.omni](#foliumomni17)。`folium.equalizer` 的讀和 `equalizer.changed` 也不需要許可權；
-寫需要 `equalizer.control`，啟用確認視窗和模組面板會為它寫一句「會改寫您的音效設定」，見 [folium.equalizer](#foliumequalizer17)。
-`folium.visualizer` 的讀和 `visualizer.*` 事件同樣不需要許可權；`setRenderQuality` 需要 `visualizer.renderQuality`，`setMode`、`setTuning`、`setBeatEffects` 分別需要 `visualizer.mode`、`visualizer.tuning`、`visualizer.beatEffects`，啟用確認視窗和模組面板會為每個寫一句說明，見 [folium.visualizer](#foliumvisualizer18)。
-1.9 的 `setBackground`、`setAnimationIntensity` 分別需要 `visualizer.background`、`visualizer.animationIntensity`，同樣各有一句說明，見[背景型別與動畫強度](#背景型別與動畫強度19)。
-1.10 的 `folium.theme.apply`、`release` 需要 `theme.write`，啟用確認視窗和模組面板會為它寫一句「會把模組自己的主題蓋在歌曲主題上」；`getCurrent`、`getOverride`、`fromColors` 和 `theme.overrideChanged` 不需要許可權，見 [folium.theme](#foliumtheme110)。
+两个 `platform.*` 权限都要在 `experimental` 里选用 `platform.raw`，声明 `write` 也必须同时声明 `read`，否则清单校验不通过、模组不加载。
+启用确认窗口和模组面板的展开行会用一句话写明模组能以用户的账号读取（或改动）哪些平台的数据，见 [platform.raw](#platformraw实验17)。
+启用确认窗口和模组面板的展开行也会为 `playback.queue` 写一句说明：模组可以一次换掉整个播放队列并结束私人 FM，替换后宿主会提示是哪个模组换的，在队列再被改动之前可以撤销。
+密钥字段（`secret`）、`rpc.send` / `rpc.on`、`folium.account` 和 `folium.omni` 不需要权限。`folium.omni` 以你在 Folia 登录的平台账号向平台发请求，
+启用确认窗口里不会为它多写一句，见 [folium.omni](#foliumomni17)。`folium.equalizer` 的读和 `equalizer.changed` 也不需要权限；
+写需要 `equalizer.control`，启用确认窗口和模组面板会为它写一句「会改写你的音效设置」，见 [folium.equalizer](#foliumequalizer17)。
+`folium.visualizer` 的读和 `visualizer.*` 事件同样不需要权限；`setRenderQuality` 需要 `visualizer.renderQuality`，`setMode`、`setTuning`、`setBeatEffects` 分别需要 `visualizer.mode`、`visualizer.tuning`、`visualizer.beatEffects`，启用确认窗口和模组面板会为每个写一句说明，见 [folium.visualizer](#foliumvisualizer18)。
+1.9 的 `setBackground`、`setAnimationIntensity` 分别需要 `visualizer.background`、`visualizer.animationIntensity`，同样各有一句说明，见[背景类型与动画强度](#背景类型与动画强度19)。
+1.10 的 `folium.theme.apply`、`release` 需要 `theme.write`，启用确认窗口和模组面板会为它写一句「会把模组自己的主题盖在歌曲主题上」；`getCurrent`、`getOverride`、`fromColors` 和 `theme.overrideChanged` 不需要权限，见 [folium.theme](#foliumtheme110)。
+2.5 的 `setScene` 需要 `visualizer.scene`，同样有一句说明；`folium.analysis` 和 `folium.audio` 只读，不需要权限。
 
 每個許可權解鎖的成員以 API 參考的[許可權一覽](../docs/folium/api.md#許可權一覽)為準，`npm run folium:check` 用同一張表查模組。
 `platform.*` 例外：`folium:check` 只按程式碼裡 `request('<平台>', …)` 寫出的平臺 id 查 `platform.<平台>.read`，平台 id 是變數時只提示一句，`.write` 查不到（要看調的介面）。
@@ -237,22 +239,24 @@ export default function activate(folium) {
 
 | 成員 | 說明 |
 | --- | --- |
-| `modId` / `host` / `env` / `log` | 基本資訊與日誌（`log.error` 會記到模組面板） |
-| `registries.*` | 見[登入檔](#登入檔) |
-| `events.on(type, handler, { priority })` | 見[事件](#事件)，返回取消函式 |
-| `playback` / `ui` / `net` | 見[服務](#服務) |
-| `storage.get/set/has/delete/keys` | 非同步；需 `filesystem.data`；單模組資料上限 1 MB。更大的內容由 main 入口寫成檔案，放進 `api.storage.paths.data` |
-| `secrets.get/has/set/subscribe` | 1.7。本模組 `secret` 設定欄位的值，和 main 入口的 `api.secrets` 是同一份；不需要許可權。見[金鑰欄位](#金鑰欄位secret17) |
-| `rpc.call(name, ...args)` | 呼叫本模組 main 側 `api.rpc.handle(name, fn)` 註冊的函式；引數與返回值需可 JSON 序列化 |
-| `rpc.on(name, listener)` | 1.7。收本模組 main 入口 `api.rpc.send(name, payload)` 發來的訊息，返回取消函式。見 [main 入口向 client 推送消息](#main-入口向-client-推送消息17) |
-| `account.getState(providerId?)` | 1.7。線上音源的登入狀態，不需要許可權。見 [folium.account](#foliumaccount17) |
-| `omni.*` | 1.7。經 Omni 只讀線上音源：搜尋、按 `{ source, id }` 解析、歌詞、專輯與歌手；不需要許可權，以您在 Folia 登入的平臺帳號發請求。見 [folium.omni](#foliumomni17) |
-| `equalizer.*` | 1.7。宿主的圖形均衡器：`getState()` 讀當前聽到的均衡器（不需要許可權）；`setMode` 切到宿主已有的音效、`applyCurve` 施加本模組的曲線、`releaseCurve` 撤下它（需 `equalizer.control`）。見 [folium.equalizer](#foliumequalizer17) |
-| `visualizer.*` | 1.8。歌詞畫布的全域性渲染質量：`getRenderQuality()` 讀（不需要許可權），`setRenderQuality(patch)` 改（需 `visualizer.renderQuality`）；歌詞動畫模式 `listModes()` / `getMode()` / `setMode(id)`（需 `visualizer.mode`）、內建模式的樣式引數 `getTuning(mode)` / `setTuning(mode, patch)`（需 `visualizer.tuning`）、智慧動感效果 `getBeatEffects()` / `setBeatEffects(patch)`（需 `visualizer.beatEffects`）；1.9 加了背景型別 `listBackgrounds()` / `getBackground()` / `setBackground(id)`（需 `visualizer.background`）與動畫強度 `getAnimationIntensity()` / `setAnimationIntensity(value)`（需 `visualizer.animationIntensity`）。見 [folium.visualizer](#foliumvisualizer18) |
-| `every(ms, fn)` / `onDispose(fn)` | 定時呼叫、登記清理函式；模組停掉時宿主替它停掉定時、呼叫清理函式。見[現成的函式](../docs/folium/contributing.md#現成的函式) |
-| `theme.*`（1.10） | 1.10。螢幕上的主題：`getCurrent()` 讀、`getOverride()` 讀是誰的主題（不需要許可權），`fromColors(colors)` 按顏色做一套主題，`apply(theme)` 把本模組的主題蓋在歌曲主題上、`release()` 撤下（需 `theme.write`）。見 [folium.theme](#foliumtheme110) |
-| `lyrics` / `theme` | 內建模式共用的函式，見[歌詞與主題](#歌詞與主題)；匯出窗口裡也能用。`lyrics.parse` 把歌詞原文交給宿主解析；`lyrics.getLines()`、`lyrics.refresh()` 讀正在顯示的歌詞（匯出窗口裡不能用） |
-| `experimental[name]` | 選用了才能訪問，否則拋 `experimental-not-declared:<name>` |
+| `modId` / `host` / `env` / `log` | 基本信息与日志（`log.error` 会记到模组面板） |
+| `registries.*` | 见[注册表](#注册表) |
+| `events.on(type, handler, { priority })` | 见[事件](#事件)，返回取消函数 |
+| `playback` / `ui` / `net` | 见[服务](#服务) |
+| `storage.get/set/has/delete/keys` | 异步；需 `filesystem.data`；单模组数据上限 1 MB。更大的内容由 main 入口写成文件，放进 `api.storage.paths.data` |
+| `secrets.get/has/set/subscribe` | 1.7。本模组 `secret` 设置字段的值，和 main 入口的 `api.secrets` 是同一份；不需要权限。见[密钥字段](#密钥字段secret17) |
+| `rpc.call(name, ...args)` | 调用本模组 main 侧 `api.rpc.handle(name, fn)` 注册的函数；参数与返回值需可 JSON 序列化 |
+| `rpc.on(name, listener)` | 1.7。收本模组 main 入口 `api.rpc.send(name, payload)` 发来的消息，返回取消函数。见 [main 入口向 client 推送消息](#main-入口向-client-推送消息17) |
+| `account.getState(providerId?)` | 1.7。在线音源的登录状态，不需要权限。见 [folium.account](#foliumaccount17) |
+| `omni.*` | 1.7。经 Omni 只读在线音源：搜索、按 `{ source, id }` 解析、歌词、专辑与歌手；不需要权限，以你在 Folia 登录的平台账号发请求。见 [folium.omni](#foliumomni17) |
+| `equalizer.*` | 1.7。宿主的图形均衡器：`getState()` 读当前听到的均衡器（不需要权限）；`setMode` 切到宿主已有的音效、`applyCurve` 施加本模组的曲线、`releaseCurve` 撤下它（需 `equalizer.control`）。见 [folium.equalizer](#foliumequalizer17) |
+| `visualizer.*` | 1.8。歌词画布的全局渲染质量：`getRenderQuality()` 读（不需要权限），`setRenderQuality(patch)` 改（需 `visualizer.renderQuality`）；歌词动画模式 `listModes()` / `getMode()` / `setMode(id)`（需 `visualizer.mode`）、内置模式的样式参数 `getTuning(mode)` / `setTuning(mode, patch)`（需 `visualizer.tuning`）、智能动感效果 `getBeatEffects()` / `setBeatEffects(patch)`（需 `visualizer.beatEffects`）；1.9 加了背景类型 `listBackgrounds()` / `getBackground()` / `setBackground(id)`（需 `visualizer.background`）与动画强度 `getAnimationIntensity()` / `setAnimationIntensity(value)`（需 `visualizer.animationIntensity`）；2.5 加了场景 `listScenes()` / `getScene()` / `setScene(id)`（需 `visualizer.scene`）。见 [folium.visualizer](#foliumvisualizer18) |
+| `analysis.*` | 2.5。只读的已存分析：`getBeats(song?)`、`getDrums(song?)`、`getVocalEnvelope(song?)`，都是异步的，只读缓存、不会触发生成，没有分析时回 `null`；不需要权限。见 [只读分析与实时音频](#只读分析与实时音频25) |
+| `audio` | 2.5。`folium.audio` 是任意模组都能读的实时分析器：`getPower()`、`getBands()`、`getSpectrum()`，和挂载上下文里的 `ctx.audio` 一样；不需要权限。见 [只读分析与实时音频](#只读分析与实时音频25) |
+| `every(ms, fn)` / `onDispose(fn)` | 定时调用、登记清理函数；模组停掉时宿主替它停掉定时、调用清理函数。见[现成的函数](../docs/folium/contributing.md#现成的函数) |
+| `theme.*`（1.10） | 1.10。屏幕上的主题：`getCurrent()` 读、`getOverride()` 读是谁的主题（不需要权限），`fromColors(colors)` 按颜色做一套主题，`apply(theme)` 把本模组的主题盖在歌曲主题上、`release()` 撤下（需 `theme.write`）。见 [folium.theme](#foliumtheme110) |
+| `lyrics` / `theme` | 内置模式共用的函数，见[歌词与主题](#歌词与主题)；导出窗口里也能用。`lyrics.parse` 把歌词原文交给宿主解析；`lyrics.getLines()`、`lyrics.refresh()` 读正在显示的歌词（导出窗口里不能用） |
+| `experimental[name]` | 选用了才能访问，否则抛 `experimental-not-declared:<name>` |
 
 ## 登入檔
 
@@ -630,19 +634,20 @@ CSS 放進 `@layer folium-mods`（在 Tailwind 各層之後宣告），不用 `!
 | `app.viewChanged` | `{ view }` |
 | `visualizer.modeChanged` | `{ mode, origin }`，每次切換髮一次；`origin` 是 1.8 加的，說是誰換的（`user` / `mod`）。見 [folium.visualizer](#foliumvisualizer18) |
 | `theme.changed` | `{ theme }` |
-| `theme.overrideChanged` | 1.10。`{ override, origin }`：螢幕上是誰的主題變了，或 `apply` 能不能改它變了；`origin` 說是誰（`user` / `mod` / `host`），同一任務合成一次。見 [folium.theme](#foliumtheme110) |
-| `playback.likeChanged` | `{ liked }`，`getState().liked` 變了（喜愛、取消喜愛，或換到喜愛狀態不同的歌） |
-| `playback.volumeChanged` | `{ volume, muted }`，音量或靜音開關變了，不論是誰改的；`volume` 在 0–1 |
-| `playback.loopModeChanged` | `{ mode }`：`'off'`、`'all'`（列表迴圈）或 `'one'`（單曲迴圈） |
-| `playback.queueChanged` | `{ length, currentIndex, version, byThisMod }`，佇列變了或顯示中的歌在佇列裡換了位置；只是輪廓，歌曲用 `playback.getQueue()` 讀。同一個任務裡的多次變化合成一次，不按載荷去重（打亂後長度和位置可能都沒變）。1.7 起多出 `version`（佇列版本，和 `getQueue()` 的一樣）與 `byThisMod`（只在本模組 `replaceQueue` 排出的那一個事件裡為 `true`，見 [replaceQueue](#服務)）；automix 過渡結束時也發一次 |
-| `playback.failed` | `{ song, reason, phase, willAutoSkip }`，一首歌放不了，見下 |
-| `account.changed` | 1.7。`FoliumAccountState`（`{ providerId, status, user, accountKey }`），某個線上音源有人登入、退出或換了號，見 [folium.account](#foliumaccount17) |
-| `equalizer.changed` | 1.7。`{ state, origin }`：均衡器變了（開關、模式、增益、`hostPlaysAudio`、`writable`），`origin` 說是誰改的（`user` / `command` / `mod` / `host`），同一任務合成一次。見 [folium.equalizer](#foliumequalizer17) |
-| `visualizer.renderQualityChanged` | 1.8。`{ quality, origin }`：歌詞畫布的全域性解析度或抗鋸齒變了，`origin` 說是誰改的（`user` / `mod`），同一任務合成一次。見 [folium.visualizer](#foliumvisualizer18) |
-| `visualizer.tuningChanged` | 1.8。`{ mode, tuning, origin }`：某個內建模式對模組開放的樣式引數變了，同一任務每個模式合成一次。見 [folium.visualizer](#foliumvisualizer18) |
-| `visualizer.beatEffectsChanged` | 1.8。`{ state, origin }`：智慧動感效果或智慧動感模式開關變了，同一任務合成一次。見 [folium.visualizer](#foliumvisualizer18) |
-| `visualizer.backgroundChanged` | 1.9。`{ background, origin }`：背景型別變了，同一任務合成一次。見[背景型別與動畫強度](#背景型別與動畫強度19) |
-| `visualizer.animationIntensityChanged` | 1.9。`{ intensity, origin }`：動畫強度變了。見[背景型別與動畫強度](#背景型別與動畫強度19) |
+| `theme.overrideChanged` | 1.10。`{ override, origin }`：屏幕上是谁的主题变了，或 `apply` 能不能改它变了；`origin` 说是谁（`user` / `mod` / `host`），同一任务合成一次。见 [folium.theme](#foliumtheme110) |
+| `playback.likeChanged` | `{ liked }`，`getState().liked` 变了（喜爱、取消喜爱，或换到喜爱状态不同的歌） |
+| `playback.volumeChanged` | `{ volume, muted }`，音量或静音开关变了，不论是谁改的；`volume` 在 0–1 |
+| `playback.loopModeChanged` | `{ mode }`：`'off'`、`'all'`（列表循环）或 `'one'`（单曲循环） |
+| `playback.queueChanged` | `{ length, currentIndex, version, byThisMod }`，队列变了或显示中的歌在队列里换了位置；只是轮廓，歌曲用 `playback.getQueue()` 读。同一个任务里的多次变化合成一次，不按载荷去重（打乱后长度和位置可能都没变）。1.7 起多出 `version`（队列版本，和 `getQueue()` 的一样）与 `byThisMod`（只在本模组 `replaceQueue` 排出的那一个事件里为 `true`，见 [replaceQueue](#服务)）；automix 过渡结束时也发一次 |
+| `playback.failed` | `{ song, reason, phase, willAutoSkip }`，一首歌放不了，见下 |
+| `account.changed` | 1.7。`FoliumAccountState`（`{ providerId, status, user, accountKey }`），某个在线音源有人登录、退出或换了号，见 [folium.account](#foliumaccount17) |
+| `equalizer.changed` | 1.7。`{ state, origin }`：均衡器变了（开关、模式、增益、`hostPlaysAudio`、`writable`），`origin` 说是谁改的（`user` / `command` / `mod` / `host`），同一任务合成一次。见 [folium.equalizer](#foliumequalizer17) |
+| `visualizer.renderQualityChanged` | 1.8。`{ quality, origin }`：歌词画布的全局分辨率或抗锯齿变了，`origin` 说是谁改的（`user` / `mod`），同一任务合成一次。见 [folium.visualizer](#foliumvisualizer18) |
+| `visualizer.tuningChanged` | 1.8。`{ mode, tuning, origin }`：某个内置模式对模组开放的样式参数变了，同一任务每个模式合成一次。见 [folium.visualizer](#foliumvisualizer18) |
+| `visualizer.beatEffectsChanged` | 1.8。`{ state, origin }`：智能动感效果或智能动感模式开关变了，同一任务合成一次。见 [folium.visualizer](#foliumvisualizer18) |
+| `visualizer.backgroundChanged` | 1.9。`{ background, origin }`：背景类型变了，同一任务合成一次。见[背景类型与动画强度](#背景类型与动画强度19) |
+| `visualizer.animationIntensityChanged` | 1.9。`{ intensity, origin }`：动画强度变了。见[背景类型与动画强度](#背景类型与动画强度19) |
+| `visualizer.sceneChanged` | 2.5。`{ scene, origin }`：播放页场景变了（`null` 是普通播放页），同一任务合成一次。见[场景](#场景25) |
 
 **`playback.failed`**只在使用者看得見「這首歌放不了」時報一次：
 
@@ -1344,6 +1349,27 @@ export default function activate(folium) {
 
 **檢查順序與限頻**和上面幾種寫入相同，這兩種寫入各有各的額度。聲明瞭這兩個許可權的清單在 Folium 1.8 及更早的宿主上**整份被拒**；要相容舊宿主就只讀、不宣告許可權，用 `folium.host.folium.minor >= 9` 判斷。
 
+### 场景（2.5）
+
+`folium.visualizer` 多了播放页面板「场景」一行的读写：`listScenes()` 按场景选择器的顺序列出现有的场景，每项是冻结的 `{ id, label, available }`（`available` 为 true 表示现在能选）；普通播放页不单独列，用 `null` 表示。`getScene()` 同步读当前场景 id，普通播放页为 `null`；`setScene(id)` 和用户在「场景」行里点一格一样，传 `null` 回到普通播放页，返回 `{ ok: true, scene }` 或 `{ ok: false, reason }`。
+
+- `setScene` 需要新权限 `visualizer.scene`。读和 `visualizer.sceneChanged` 不需要权限。
+- `id` 不是现有场景时抛 `TypeError`；检查顺序、限频和别的 `visualizer.*` 写入一样（`stopped` / `rate-limited`，没有变化不算）。
+- 只切「选了哪个场景」：场景自己的画质、设置和座位图保持用户设的，不经过 API。
+- `visualizer.sceneChanged` 带 `{ scene, origin }`，同一任务合成一次，改了又改回去不发；`origin` 和 `visualizer.modeChanged` 的一样。
+- 声明了 `visualizer.scene` 的清单在 Folium 2.4 及更早的宿主上整份被拒；要兼容它们就只读，或用 `folium.host.folium.minor >= 5` 判断（Folium 2.5 起）。
+
+### 只读分析与实时音频（2.5）
+
+`folium.analysis` 只读宿主已经存下的歌曲分析，不需要权限，方法都是异步的，传给 `song` 的要是宿主给的歌曲 DTO（带 `ref`；不传就读正在显示的歌曲）：
+
+- `getBeats(song?)`：冻结的 `{ key, times, strengths, kinds, downbeats, accents? }`。`times` 是拍点秒数，`strengths` 是 0..1 的力度（没量过重音时全是 1），`kinds` 是 0（拍）或 1（小节第一拍）；`accents` 有力度、低/中/高频占比、`rhythmic` / `pulse` 和 `trackScale`。
+- `getDrums(song?)`：冻结的 `{ key, times, strengths, kinds }`，`kinds` 是 0 底鼓、1 军鼓、2 镲；分析过但没有鼓的歌是空数组。
+- `getVocalEnvelope(song?)`：冻结的 `{ key, fps: 10, levels }`，`levels` 是整首歌每秒 10 帧、0..1 的人声响度曲线。
+
+没有存下的分析时回 `null`，**不会启动任何分析或分轨**；`key` 是宿主缓存用的分析键，不透明，可能随播放表示（转码等）变化。
+`folium.audio` 是任意模组都能读的实时分析器（不用注册视觉器或背景）：`getPower()`、`getBands()`、`getSpectrum()`，和挂载上下文的 `ctx.audio` 同样读数，值每帧变但不发通知；没有分析器时 `getSpectrum()` 是 `null`，暂停时 bands 带宿主分析器的 idle breath（和 `ctx.audio` 一样）。不需要权限。
+
 ### folium.theme（1.10）
 
 `folium.theme` 原來只有內建模式共用的三個字型函式；1.10 加了螢幕上的主題：讀它、按顏色做一套主題、把模組自己的主題蓋在歌曲主題上。
@@ -1755,16 +1781,16 @@ const { body, accountKey } = await platform.request('netease', 'user_record', { 
 
 ## 版本與演進
 
-- 清單裡的 `folium: 1` 是 major；宿主通過 `folium.host.folium.minor` / `api.host.folium.minor` 暴露 minor。當前是 Folium 1.10，契約裡的每個成員 1.10 的宿主上都有；
-  用到 1.7 新加的成員時先檢查 `minor >= 7`，用到 1.8 新加的成員時先檢查 `minor >= 8`，用到 1.9 新加的成員時先檢查 `minor >= 9`，用到 1.10 新加的成員時先檢查 `minor >= 10`，舊宿主上沒有它們。
-- 1.x 內只做新增：可選的清單欄位、新登入檔、新事件、新服務方法、新許可權、新設定欄位型別、新公開 part。
-- DTO（`contract.ts`）欄位只增不減；宿主內部型別不出現在任何穩定契約裡。
-- 刪除或改變語義必須升 major；之前至少有一個 minor 在日誌裡標記廢棄。
-- 實驗介面可以在任何 minor 變動；穩定下來後原名字保留，`experimental` 裡的選用變成空操作。
-- Folium 2 要去掉的名字在 1.x 裡照舊能用：為 Folium 1.5 寫的模組不用改，用到一箇舊名字，「設定 → 模組」裡這個模組那一行提醒一次。
-  舊名字和現在的寫法見 API 參考的[仍可用的舊名字](../docs/folium/api.md#仍可用的舊名字)，`npm run folium:check` 也會列出來。
-- 模組停掉之後，它原來那個 `folium` 物件的 `register` 和 `events.on` 不再生效；掛載結束之後經 `ctx` 訂的監聽同樣不再生效。
-- 監聽屬於訂閱它的那一次掛載：同一個函式在兩處掛載裡各訂一次，每次變化各呼叫一次。
+- 清单里的 `folium: 1` 是 major；宿主通过 `folium.host.folium.minor` / `api.host.folium.minor` 暴露 minor。`folium: 1` 的模组读到 Folium 1.10，契约里的每个成员 1.10 的宿主上都有；
+  用到 1.7 新加的成员时先检查 `minor >= 7`，用到 1.8 新加的成员时先检查 `minor >= 8`，用到 1.9 新加的成员时先检查 `minor >= 9`，用到 1.10 新加的成员时先检查 `minor >= 10`，旧宿主上没有它们。
+- 1.x 内只做新增：可选的清单字段、新注册表、新事件、新服务方法、新权限、新设置字段类型、新公开 part。
+- DTO（`contract.ts`）字段只增不减；宿主内部类型不出现在任何稳定契约里。
+- 删除或改变语义必须升 major；之前至少有一个 minor 在日志里标记废弃。
+- 实验接口可以在任何 minor 变动；稳定下来后原名字保留，`experimental` 里的选用变成空操作。
+- Folium 2 要去掉的名字在 1.x 里照旧能用：为 Folium 1.5 写的模组不用改，用到一个旧名字，「设置 → 模组」里这个模组那一行提醒一次。
+  旧名字和现在的写法见 API 参考的[仍可用的旧名字](../docs/folium/api.md#仍可用的旧名字)，`npm run folium:check` 也会列出来。
+- 模组停掉之后，它原来那个 `folium` 对象的 `register` 和 `events.on` 不再生效；挂载结束之后经 `ctx` 订的监听同样不再生效。
+- 监听属于订阅它的那一次挂载：同一个函数在两处挂载里各订一次，每次变化各调用一次。
 
 **Folium 2.2 的變化**（只加不改，為 2.1 寫的模組不用改）：
 
@@ -1777,7 +1803,14 @@ const { body, accountKey } = await platform.request('netease', 'user_record', { 
 - 清單加兩個可選欄位 `repository`、`bugs`（https 連結，只限 `folium: 2`），「設定 → 模組」的詳情與出錯提示旁的「向作者意見回饋」用它們，讓使用者把模組的問題帶給作者，而不是 Folia 主儲存庫。
   `folium: 1` 的模組凍結在 1.10，不能寫這兩個欄位；面板改用模組市場登記的來源儲存庫。
 
-**Folium 1.10 的變化**（都是新增，為 1.9 寫的模組不用改）：
+**Folium 2.5 的变化**（都是新增，为 2.4 写的模组不用改）：
+
+- 播放页场景：`folium.visualizer` 的 `listScenes` / `getScene` / `setScene`（读不需要权限，写需新权限 `visualizer.scene`），通知事件 `visualizer.sceneChanged`。只切场景，场景自己的画质、设置和座位图不动。稳定。见[场景](#场景25)。
+- 只读分析：`folium.analysis` 的 `getBeats` / `getDrums` / `getVocalEnvelope`，只读缓存、不启动分析，没有时回 `null`；不需要权限。见[只读分析与实时音频](#只读分析与实时音频25)。
+- 实时音频：根上的 `folium.audio`（`getPower` / `getBands` / `getSpectrum`），任意模组可读，不需要权限。见[只读分析与实时音频](#只读分析与实时音频25)。
+- `folium.playback.getState()` 多了当前歌曲的 `coverUrl`（和 `song.coverUrl` 一样；`song.coverUrl` 及 `getQueue()` 每一行歌曲里的封面从 Folium 2.4 起就有）。
+
+**Folium 1.10 的变化**（都是新增，为 1.9 写的模组不用改）：
 
 - 螢幕上的主題：`folium.theme` 加 `getCurrent`、`getOverride`、`fromColors`、`apply`、`release`，通知事件 `theme.overrideChanged`；新許可權 `theme.write`（`apply`、`release` 需要，別的不需要）。
   模組的主題是蓋在歌曲主題上的一層，不寫使用者的主題、歌曲主題快取和同步，使用者一選主題就撤下。穩定。見 [folium.theme](#foliumtheme110)。

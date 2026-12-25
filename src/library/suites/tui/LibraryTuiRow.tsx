@@ -1,7 +1,6 @@
+import { traditionalMusicText } from '../../../utils/traditionalMusicDisplay';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { YtmUploadPageAction } from '../../../components/shared/YtmUploadPageAction';
-import { getYtmUploadPageUrl } from '../../../services/onlineMusic/ytmUploadPage';
 import type { RowComponentProps } from 'react-window';
 import type { SongResult, UnifiedSong } from '../../../types';
 import { isSongUnavailable } from '../../../services/onlineMusic/songAvailability';
@@ -76,14 +75,13 @@ const LibraryTuiRow = ({
 
     const isFocused = index === focusedRow;
     const unavailable = isSongUnavailable(track);
-    const uploadPageUrl = getYtmUploadPageUrl(track);
-    const tag = !uploadPageUrl && unavailable ? unavailableLabel : track.isVideo ? videoLabel : '';
+    const tag = unavailable ? unavailableLabel : track.isVideo ? videoLabel : '';
     const entryKey = rowKeys[index];
     const isPending = pendingKeys.has(entryKey);
     const canMatch = Boolean(onMatchRow && (track as UnifiedSong).localRef?.songId);
     const artistLinks = onOpenArtistRow ? resolveTrackArtistLinks(track, canResolveSongCatalogRef) : [];
     const hasArtistLink = artistLinks.some(link => link.targetId !== undefined);
-    const albumName = track.album?.name || '';
+    const albumName = traditionalMusicText(track.album?.name || '', track);
     const canOpenAlbum = Boolean(onOpenAlbumRow && albumName && resolveTrackAlbumLink(track, canResolveSongCatalogRef));
     return (
         <div
@@ -105,7 +103,7 @@ const LibraryTuiRow = ({
             <span style={{ color: isFocused ? accentColor : undefined }}>{isPending ? '~' : isFocused ? '>' : ' '}</span>
             <span className="tabular-nums opacity-50">{String(displayIndex + 1).padStart(4, '0')}</span>
             <span className={cell}>
-                {track.name}
+                {traditionalMusicText(track.name, track)}
                 {tag ? <span className="opacity-70">{`  (${tag})`}</span> : null}
             </span>
             <span className={`${cell} opacity-70`}>
@@ -122,11 +120,11 @@ const LibraryTuiRow = ({
                                 }}
                                 className={linkClass}
                             >
-                                {link.artist.name}
+                                {traditionalMusicText(link.artist.name, track)}
                             </button>
-                        ) : link.artist.name}
+                        ) : traditionalMusicText(link.artist.name, track)}
                     </React.Fragment>
-                )) : getSongArtistLabel(track)}
+                )) : traditionalMusicText(getSongArtistLabel(track), track)}
             </span>
             <span className={`${cell} opacity-55`}>
                 {canOpenAlbum ? (
@@ -160,7 +158,6 @@ const LibraryTuiRow = ({
                         [i]
                     </button>
                 ) : <span className="w-[3ch]" />}
-                {uploadPageUrl && <YtmUploadPageAction url={uploadPageUrl} t={t} />}
                 <button
                     type="button"
                     title={enqueueLabel}

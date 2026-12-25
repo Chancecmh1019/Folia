@@ -17,15 +17,15 @@ export const formatSongName = (song: SongResult): React.ReactNode => {
 
   // 如果都沒有，只返回歌曲名
   if (!hasAlia && !hasTns) {
-    return <span>{traditionalMusicText(song.name)}</span>;
+    return <span>{traditionalMusicText(song.name, song)}</span>;
   }
 
   // 如果只有 alia，在名字後面用括號顯示
   if (hasAlia && !hasTns) {
     return (
       <span>
-        {traditionalMusicText(song.name)}
-        <span className="opacity-60 font-normal"> ({aliaText === null ? null : traditionalMusicText(aliaText)})</span>
+        {traditionalMusicText(song.name, song)}
+        <span className="opacity-60 font-normal"> ({aliaText === null ? null : traditionalMusicText(aliaText, song)})</span>
       </span>
     );
   }
@@ -34,8 +34,8 @@ export const formatSongName = (song: SongResult): React.ReactNode => {
   if (!hasAlia && hasTns) {
     return (
       <span>
-        {traditionalMusicText(song.name)}
-        <span className="opacity-60 font-normal"> ({tnsText === null ? null : traditionalMusicText(tnsText)})</span>
+        {traditionalMusicText(song.name, song)}
+        <span className="opacity-60 font-normal"> ({tnsText === null ? null : traditionalMusicText(tnsText, song)})</span>
       </span>
     );
   }
@@ -44,10 +44,10 @@ export const formatSongName = (song: SongResult): React.ReactNode => {
   return (
     <span className="block">
       <span>
-        {traditionalMusicText(song.name)}
-        <span className="opacity-60 font-normal"> ({aliaText === null ? null : traditionalMusicText(aliaText)})</span>
+        {traditionalMusicText(song.name, song)}
+        <span className="opacity-60 font-normal"> ({aliaText === null ? null : traditionalMusicText(aliaText, song)})</span>
       </span>
-      <span className="block text-xs opacity-50 font-normal mt-0.5">{tnsText === null ? null : traditionalMusicText(tnsText)}</span>
+      <span className="block text-xs opacity-50 font-normal mt-0.5">{tnsText === null ? null : traditionalMusicText(tnsText, song)}</span>
     </span>
   );
 };

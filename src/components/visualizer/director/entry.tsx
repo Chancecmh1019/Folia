@@ -1,3 +1,4 @@
+import { BEAT_EFFECT_IDS } from '../../../services/beatFx/beatEffects';
 import React from 'react';
 import { defineVisualizer } from '../definition';
 
@@ -18,5 +19,11 @@ export default defineVisualizer({
     },
     seeksOnLineClick: true,
     background: false,
+    beatEffects: [{
+        id: BEAT_EFFECT_IDS.directorCuts,
+        nameKey: 'options.beatEffect_directorCuts',
+        descKey: 'options.beatEffect_directorCutsDesc',
+        source: 'beats',
+    }],
     render: props => <Director {...props} />,
 });

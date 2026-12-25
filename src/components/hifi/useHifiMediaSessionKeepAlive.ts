@@ -5,6 +5,7 @@ import { usePlaybackStore } from '../../stores/usePlaybackStore';
 import { hifiMediaShim } from '../../services/hifi/hifiMediaShim';
 import { useHifiTrackStore } from '../../services/hifi/hifiTrackStore';
 import { useMainProcessMediaControls } from './useHifiMpris';
+import { useNativeSmtcActive } from '../systemMediaControls/useNativeSmtc';
 
 // src/components/hifi/useHifiMediaSessionKeepAlive.ts
 // mpv 發聲時頁面裡沒有在放的媒體元素，Chromium 就不向系統登記媒體會話（Linux 的 MPRIS、Windows 的 SMTC、macOS 的正在播放）。
@@ -162,7 +163,8 @@ export function useHifiMediaSessionKeepAlive() {
     }, [route, trackKey]);
 
     const exclusiveOutput = isExclusiveHifiOutput({ platform: currentPlatform(), exclusive, audioDevice });
-    const mainProcessMediaControls = useMainProcessMediaControls();
+    const nativeSmtc = useNativeSmtcActive();
+    const mainProcessMediaControls = useMainProcessMediaControls() || nativeSmtc;
     const action = keepAliveAction({ route, enginePlaying, exclusiveOutput, mainProcessMediaControls });
 
     useEffect(() => {

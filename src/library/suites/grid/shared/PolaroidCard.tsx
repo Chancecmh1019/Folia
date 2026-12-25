@@ -1,4 +1,4 @@
-import { YtmUploadPageAction } from '../../../../components/shared/YtmUploadPageAction';
+import { traditionalMusicText } from '../../../../utils/traditionalMusicDisplay';
 import React, { useMemo } from 'react';
 import { Pencil } from 'lucide-react';
 import type { TFunction } from 'i18next';
@@ -40,7 +40,6 @@ export interface PolaroidCardProps {
     onSelect: () => void;
     onCenter: () => void;
     onAddQueue?: () => void;
-    ytmUploadPageUrl?: string | null;
     /** 收進速記簿；懸浮按鈕（指標在卡片上才出現）。 */
     onCollect?: () => void;
     /** 收藏到歌單（應用的歌單選擇器，含「我喜歡」）；懸浮按鈕。 */
@@ -84,7 +83,6 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
         onSelect,
         onCenter,
         onAddQueue,
-        ytmUploadPageUrl,
         onCollect,
         onSaveToPlaylist,
         mode,
@@ -245,7 +243,7 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
                                 {...{ [CARD_TITLE_ATTR]: '' }}
                                 className="text-sm font-bold tracking-tight leading-snug line-clamp-3 whitespace-normal break-words"
                             >
-                                {item.name}
+                                {typeof item.name === 'string' ? traditionalMusicText(item.name, item.rawTrack) : item.name}
                             </div>
                             {editMetadataButton}
                         </div>
@@ -271,7 +269,7 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
                                                 canOpenAlbum ? 'hover:underline hover:opacity-90 cursor-pointer' : ''
                                             }`}
                                         >
-                                            {item.rawTrack.album?.name || ''}
+                                            {traditionalMusicText(item.rawTrack.album?.name || '', item.rawTrack)}
                                         </span>
                                         <span className="text-[9px] opacity-55 font-mono">
                                             {formatCardDuration(item.rawTrack.durationMs)}{item.rawTrack.isVideo && !isUnavailable && ` · ${t('status.songVideoTag')}`}{listenCountText}{sourceTag}
@@ -279,7 +277,6 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
                                     </>
                                 )}
                             </div>
-                            {ytmUploadPageUrl && !isEditMode && <YtmUploadPageAction url={ytmUploadPageUrl} t={t} />}
                             <PolaroidCardActions
                                 mode={mode}
                                 isEditMode={isEditMode}
@@ -333,7 +330,7 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
                                 {...{ [CARD_TITLE_ATTR]: '' }}
                                 className="text-s font-bold tracking-tight opacity-90 max-w-full line-clamp-4 whitespace-normal break-words"
                             >
-                                {item.name}
+                                {typeof item.name === 'string' ? traditionalMusicText(item.name, item.rawTrack) : item.name}
                             </div>
                             {editMetadataButton}
                         </div>
@@ -361,7 +358,7 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
                                             canOpenAlbum ? 'hover:underline hover:opacity-85 cursor-pointer' : ''
                                         }`}
                                     >
-                                        {item.rawTrack.album?.name || ''}
+                                        {traditionalMusicText(item.rawTrack.album?.name || '', item.rawTrack)}
                                     </span>
                                     <span className="text-[9px] opacity-35 font-mono">
                                         {formatCardDuration(item.rawTrack.durationMs)}{item.rawTrack.isVideo && !isUnavailable && ` · ${t('status.songVideoTag')}`}{listenCountText}{sourceTag}
@@ -371,7 +368,6 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
                         </div>
 
                         {/* Right: Buttons in bottom right corner */}
-                        {ytmUploadPageUrl && !isEditMode && <YtmUploadPageAction url={ytmUploadPageUrl} t={t} />}
                         <PolaroidCardActions
                             mode={mode}
                             isEditMode={isEditMode}
@@ -396,7 +392,6 @@ export const PolaroidCard = React.memo<PolaroidCardProps>(
             prev.isDaylight === next.isDaylight &&
             prev.theme === next.theme &&
             prev.mode === next.mode &&
-            prev.ytmUploadPageUrl === next.ytmUploadPageUrl &&
             prev.cardWidth === next.cardWidth &&
             prev.cardHeight === next.cardHeight &&
             prev.isEditMode === next.isEditMode &&

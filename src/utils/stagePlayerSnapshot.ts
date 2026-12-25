@@ -1,3 +1,4 @@
+import { traditionalMusicText } from './traditionalMusicDisplay';
 import { PlayerState, type SongResult, type StagePlayerPlaybackContext, type StagePlayerQueueItem, type StagePlayerSnapshot } from '../types';
 import { getPlaybackSongSource, isLocalPlaybackSong, isNavidromePlaybackSong, isStagePlaybackSong, resolveNavidromePlaybackCarrier } from './appPlaybackGuards';
 import { getProviderSongMetadata } from '../services/onlineMusic/songMetadata';
@@ -126,9 +127,9 @@ const buildQueueItem = (song: SongResult, index: number, fallbackCoverUrl: strin
         queueItemId: buildStagePlayerQueueItemId(song, index),
         id,
         source,
-        title: song.name || 'Unknown Song',
-        artist: getSongArtists(song),
-        album: getSongAlbum(song),
+        title: traditionalMusicText(song.name || 'Unknown Song', song),
+        artist: traditionalMusicText(getSongArtists(song), song),
+        album: traditionalMusicText(getSongAlbum(song), song),
         durationMs: getSongDurationMs(song),
         coverUrl,
     };
@@ -207,9 +208,9 @@ export const buildStagePlayerSnapshot = ({
             ? {
                 id: currentId,
                 source: currentSource,
-                title: currentSong.name || 'Unknown Song',
-                artist: getSongArtists(currentSong),
-                album: getSongAlbum(currentSong),
+                title: traditionalMusicText(currentSong.name || 'Unknown Song', currentSong),
+                artist: traditionalMusicText(getSongArtists(currentSong), currentSong),
+                album: traditionalMusicText(getSongAlbum(currentSong), currentSong),
                 durationMs: safeDurationMs,
                 coverUrl: coverUrl || getProviderSongMetadata(currentSong).coverUrl || null,
             }

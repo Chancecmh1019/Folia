@@ -18,12 +18,17 @@ Docker 的 `FOLIA_EXTRA_SOURCES=<id>=<上游>` 會在 `/runtime-config.js` 提�
 
 ## 模組契約 V1
 
-```ts
-export const foliaWebSource = 1;
-export const manifest = { /* mod.json */ };
-export const locales = { en: { /* ... */ } };
-export function createSource(env) { /* FoliumSourceDef or FoliumSourceDef[] */ }
-```
+| 成员 | 说明 |
+| --- | --- |
+| `modId` | `manifest.id` |
+| `call(name, …args)` | 网页没有 main 入口：总是失败 |
+| `text(key, params?)` | 模组语言表里的一条文字，交回 [`FoliumText`](api.md#foliumtext) |
+| `translate(key, params?)` | 同一条文字按当前界面语言写出来 |
+| `error(code, message, details?)` | 宿主读得懂的错，[`FoliumSourceError`](api.md#foliumsourceerror) |
+| `isPureMusicText(text)` | 一段歌词是不是“纯音乐”提示，按宿主的规则 |
+| `pageStore(sourceId)` | 页面内的同步存储，[`FoliumSourcePageStore`](api.md#foliumsourcepagestore) |
+| `folium` | 宿主的 Folium 版本 `{ major, minor }`，同桌面版的 `folium.host.folium`。Folium 2.3 起才给：没有它的是更早的网页版 |
+| `web.apiBase` | 部署者配置的后端地址，不带结尾斜杠；可能是同源路径（`/demo`）或绝对地址 |
 
 `manifest` 與桌面 `mod.json` 相容；需含 `id`、`name`、`version` 以及至少一項 `sources`。模組 ID 格式為 `[a-z0-9][a-z0-9-]*`；音源 ID 格式為 `[A-Za-z0-9][A-Za-z0-9_-]{0,63}`，使用它本身，不加模組前綴。音源名稱可用字串或語言對照表，可選 `requires`、`keepForMatching`。請分別提供各語言的資源檔。
 

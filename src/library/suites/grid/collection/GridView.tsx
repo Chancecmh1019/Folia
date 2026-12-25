@@ -59,7 +59,7 @@ import PlaylistSelectionDialog from '../../../../components/shared/PlaylistSelec
 import TextInputDialog from '../../../../components/shared/TextInputDialog';
 import ConfirmDialog from '../../../../components/shared/ConfirmDialog';
 import GridDailyRecommendationControls from './GridDailyRecommendationControls';
-import { getYtmUploadPageUrl, isYtmPrivateUpload, isYtmUploadsReadFailure, playYtmUploadOnYouTubeMusic } from '../../../../services/onlineMusic/ytmUploadPage';
+import { isYtmUploadsReadFailure } from '../../../../services/onlineMusic/ytmUploadPage';
 import { SidePanelList, TrackListItem } from '../../../../components/shared/SidePanelList';
 import { GridListSearchButton } from '../../../../components/shared/GridListSearchButton';
 import { LocalTrackSortDirectionButton, LocalTrackSortMenu } from '../../../../components/shared/LocalTrackSortMenu';
@@ -590,8 +590,14 @@ export const GridView: React.FC<GridViewProps> = ({
         playableTracks,
         matchIndexes,
         contextTracks: contextActionTracks,
+        trackClickQueue,
         occurrences: trackOccurrences,
     } = collectionView;
+    // PolaroidCard 的 memo 比较不看 onSelect，卡片手里可能是早先渲染的闭包：点的那一刻再读最新的队列。
+    const trackClickQueueRef = useRef(trackClickQueue);
+    useEffect(() => {
+        trackClickQueueRef.current = trackClickQueue;
+    }, [trackClickQueue]);
 
     useEffect(() => {
         if (isDraggingRef.current || pendingFocusCommitTimeoutRef.current) return;
@@ -1217,7 +1223,6 @@ export const GridView: React.FC<GridViewProps> = ({
                                 sourceLabel={showTrackSource && item.rawTrack ? getTrackSourceLabel(item.rawTrack, t) : undefined}
                                 swappedFromLabel={showTrackSource && item.rawTrack ? getTrackSwappedFromLabel(item.rawTrack, t) || undefined : undefined}
                                 sourceHue={showTrackSource && item.rawTrack ? trackSourceHue(getTrackSourceKey(item.rawTrack)) : undefined}
-                                ytmUploadPageUrl={mode === 'tracks' && item.rawTrack ? getYtmUploadPageUrl(item.rawTrack) : null}
                                 sourcesVersion={sourcesVersion}
                                 isEditMode={isEditMode}
                                 onRemoveTrack={isRemovingTrack ? undefined : () => {
@@ -1237,7 +1242,7 @@ export const GridView: React.FC<GridViewProps> = ({
                                 onSelect={() => {
                                     if (mode === 'tracks' && onSelectTrack && item.rawTrack) {
                                         persistNavigationState(idx);
-                                        onSelectTrack(item.rawTrack, playableTracks);
+                                        onSelectTrack(item.rawTrack, trackClickQueueRef.current);
                                     } else if (mode === 'collection' && onSelectCollection) {
                                         onSelectCollection(item.rawCollection || item);
                                     }
@@ -1292,7 +1297,6 @@ export const GridView: React.FC<GridViewProps> = ({
         fullBleedCover,
         isEditMode,
         focusedIndex,
-        playableTracks,
         onSelectTrack,
         onSelectCollection,
         onSelectArtist,
@@ -1410,7 +1414,7 @@ export const GridView: React.FC<GridViewProps> = ({
                 if (mode === 'tracks' && onSelectTrack && focusedItem.rawTrack) {
                     e.preventDefault();
                     persistNavigationState(focusedIndex);
-                    onSelectTrack(focusedItem.rawTrack, playableTracks);
+                    onSelectTrack(focusedItem.rawTrack, trackClickQueue);
                 } else if (mode === 'collection' && onSelectCollection) {
                     e.preventDefault();
                     onSelectCollection(focusedItem.rawCollection || focusedItem);
@@ -1457,7 +1461,7 @@ export const GridView: React.FC<GridViewProps> = ({
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [
         baseCoords,
-        playableTracks,
+        trackClickQueue,
         focusedIndex,
         gridItems,
         isCreatePlaylistOpen,
@@ -2359,7 +2363,6 @@ export const GridView: React.FC<GridViewProps> = ({
                             index={index}
                             style={style}
                             isUnavailable={isTrackShownUnplayable(track)}
-                            ytmUploadPageUrl={getYtmUploadPageUrl(track)}
                             // 列表裡一行只有一串字：換過來源的在來源後面帶同一個記號（懸停說明在卡片上）。
                             sourceLabel={showTrackSource ? `${getTrackSourceLabel(track, t)}${getTrackSwappedFromLabel(track, t) ? ` ${TRACK_SWAPPED_MARK}` : ''}` : undefined}
                             unavailableLabel={getTrackUnplayableLabel(track, t, t('status.songUnavailableTag'))}

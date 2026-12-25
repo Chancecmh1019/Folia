@@ -1,3 +1,4 @@
+import { traditionalMusicText } from '../../../utils/traditionalMusicDisplay';
 import React, { useRef } from 'react';
 import { Disc } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -70,8 +71,8 @@ const SongHeader: React.FC<SongHeaderProps> = ({ isBig, currentSong, coverUrl, l
                 inert={isBig}
                 className={`st-page-in st-t-move absolute left-[60px] right-11 top-[5px] flex flex-col text-left transition-[opacity,translate] ${isBig ? '-translate-y-1 opacity-0' : ''}`}
             >
-                <span className="truncate text-sm font-semibold leading-5">{currentSong?.name || t('ui.noTrack')}</span>
-                <span className="truncate text-xs leading-[18px] text-[color:var(--st-t2)]">{artists}</span>
+                <span className="truncate text-sm font-semibold leading-5">{currentSong ? traditionalMusicText(currentSong.name, currentSong) : t('ui.noTrack')}</span>
+                <span className="truncate text-xs leading-[18px] text-[color:var(--st-t2)]">{traditionalMusicText(artists, currentSong)}</span>
             </button>
             <LikeButton
                 like={like}

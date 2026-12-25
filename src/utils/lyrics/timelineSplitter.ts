@@ -1,4 +1,4 @@
-import { normalizeLrcLineHead } from './lrcTimestamp';
+import { normalizeLrcLineHeads } from './lrcTimestamp';
 
 export const hasCjkScript = (text: string): boolean => /[\u3400-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]/u.test(text);
 
@@ -27,7 +27,7 @@ export function splitCombinedTimeline(rawText: string): { main: string, trans: s
     }> = [];
 
     for (const raw of lines) {
-        const line = normalizeLrcLineHead(raw);
+        const line = normalizeLrcLineHeads(raw);
         timeRegex.lastIndex = 0;
         let match: RegExpExecArray | null;
         let timestampSignature = '';

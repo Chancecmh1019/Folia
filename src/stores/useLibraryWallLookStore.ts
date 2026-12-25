@@ -45,6 +45,7 @@ const LIBRARY_WALL_BACKDROP_BLUR_KEY = 'library_wall_backdrop_blur';
 const LIBRARY_WALL_SEAM_DIRECTION_KEY = 'library_wall_seam_direction';
 const LIBRARY_WALL_COLLECTION_TILT_KEY = 'library_wall_collection_tilt';
 const LIBRARY_WALL_HOME_FINITE_KEY = 'library_wall_home_finite';
+const LIBRARY_WALL_HOME_WIDE_SEAM_KEY = 'library_wall_home_wide_seam';
 
 const readStored = (key: string): string | null => {
     if (typeof window === 'undefined') return null;
@@ -87,6 +88,8 @@ const readAll = () => ({
     collectionTilt: readStored(LIBRARY_WALL_COLLECTION_TILT_KEY) !== 'false',
     /** 預設關；只認 'true' 為開。 */
     homeFinite: readStoredFlag(LIBRARY_WALL_HOME_FINITE_KEY),
+    /** 默认开；只认 'false' 为关。 */
+    homeWideSeam: readStored(LIBRARY_WALL_HOME_WIDE_SEAM_KEY) !== 'false',
 });
 
 export type LibraryWallLookState = {
@@ -115,7 +118,9 @@ export type LibraryWallLookState = {
     collectionTilt: boolean;
     /** 首頁只用有限牆：開著時首頁牆一直是以縫為中心、不重複的有限拼貼（拖到盡頭停住），關掉是平常的無限拼貼。 */
     homeFinite: boolean;
-    /** 非法值回預設檔後再寫入。 */
+    /** 首页宽信息条：开着时宽视口下首页的竖缝是书背 + 目录页的宽版；关掉后始终是窄缝。 */
+    homeWideSeam: boolean;
+    /** 非法值回默认档后再写入。 */
     setLook: (look: LibraryWallLook) => void;
     /** 先鉗到 1–6 再寫入。 */
     setWindowsPerBlock: (windowsPerBlock: number) => void;
@@ -129,7 +134,8 @@ export type LibraryWallLookState = {
     setSeamDirection: (direction: LibraryWallSeamDirection) => void;
     setCollectionTilt: (enabled: boolean) => void;
     setHomeFinite: (enabled: boolean) => void;
-    /** 從儲存重新讀一遍（儲存被別處改寫、或測試模擬重啟時用）。 */
+    setHomeWideSeam: (enabled: boolean) => void;
+    /** 从存储重新读一遍（存储被别处改写、或测试模拟重启时用）。 */
     hydrate: () => void;
 };
 
@@ -171,5 +177,6 @@ export const useLibraryWallLookStore = create<LibraryWallLookState>(set => ({
     },
     setCollectionTilt: enabled => set({ collectionTilt: writeFlag(LIBRARY_WALL_COLLECTION_TILT_KEY, enabled) }),
     setHomeFinite: enabled => set({ homeFinite: writeFlag(LIBRARY_WALL_HOME_FINITE_KEY, enabled) }),
+    setHomeWideSeam: enabled => set({ homeWideSeam: writeFlag(LIBRARY_WALL_HOME_WIDE_SEAM_KEY, enabled) }),
     hydrate: () => set(readAll()),
 }));

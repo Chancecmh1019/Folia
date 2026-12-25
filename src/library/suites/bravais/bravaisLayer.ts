@@ -25,7 +25,9 @@ export type BravaisItem = {
     /** 副標題的懸停說明（換過來源的行）；沒有就不給。 */
     subtitleHint?: string;
     coverUrl?: string;
-    /** 專輯牆（has-album-wall）上這首的封面畫法；沒有就照常畫整張封面。 */
+    /** coverUrl 是专辑借给这首歌的（它自己没封面，#1507）：专辑墙把它当作没封面的歌，切专辑封面画。 */
+    albumCoverLent?: boolean;
+    /** 专辑墙（has-album-wall）上这首的封面画法；没有就照常画整张封面。 */
     coverArt?: BravaisCoverArt;
     /** 徽標文字：集合層是條目序號（01、02…），首頁與歌手頁是種類（歌單 / 專輯…），集合帶曲目數（「歌單 · 124」）。 */
     badge: string;
@@ -46,7 +48,6 @@ export type BravaisItem = {
     artists?: readonly string[];
     durationLabel?: string;
     /** The official playback page for a listener’s private upload. */
-    uploadPageUrl?: string;
     /** 不可播放（灰顯）。 */
     unavailable?: boolean;
     /** B9 首頁：歌單類卡片可隱藏（右上角眼睛按鈕）；hidden 是它此刻在隱藏表裡（管理隱藏視圖裡顯示）。 */

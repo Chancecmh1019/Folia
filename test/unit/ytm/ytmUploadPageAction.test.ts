@@ -45,21 +45,24 @@ describe('YouTube Music private uploads', () => {
         }
     });
 
-    it('opens a private upload only on explicit click, while an ordinary row still plays in Folia', async () => {
+    it('offers no external action on uploads and plays available tracks in Folia', async () => {
         const host = document.createElement('div');
         const root = createRoot(host);
         const play = vi.fn();
         const queue = vi.fn();
         env.open.mockClear();
         try {
-            act(() => root.render(React.createElement(TrackListItem, { track: upload, index: 0, style: {}, onPlay: play, onAddToQueue: queue, isUnavailable: true, ytmUploadPageUrl: official })));
+            act(() => root.render(React.createElement(TrackListItem, { track: upload, index: 0, style: {}, onPlay: play, onAddToQueue: queue, isUnavailable: true })));
             expect(env.open).not.toHaveBeenCalled();
             expect(host.querySelector('button')).toBeNull();
-            const link = host.querySelector('a')!;
-            expect(link.getAttribute('aria-label')).toBe('status.openYtmUpload');
-            await act(async () => link.click());
-            expect(env.open).toHaveBeenCalledExactlyOnceWith(official);
+            expect(host.querySelector('a')).toBeNull();
+            expect(host.textContent).not.toContain('YouTube Music');
             expect(play).not.toHaveBeenCalled();
+            act(() => root.render(React.createElement(TrackListItem, { track: upload, index: 0, style: {}, onPlay: play, onAddToQueue: queue })));
+            act(() => host.querySelector<HTMLElement>('.cursor-pointer')!.click());
+            expect(play).toHaveBeenCalledOnce();
+            expect(env.open).not.toHaveBeenCalled();
+            play.mockClear();
             act(() => root.render(React.createElement(TrackListItem, { track: { ...upload, itemKind: undefined }, index: 0, style: {}, onPlay: play, onAddToQueue: queue })));
             expect(host.querySelector('a')).toBeNull();
             act(() => host.querySelector<HTMLElement>('.cursor-pointer')!.click());

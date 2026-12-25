@@ -48,7 +48,7 @@ export const normalizeSupportedLanguage = (value: string | null | undefined): Ap
 );
 
 export const readStoredAppLanguagePreference = (): AppLanguagePreference => {
-  if (typeof window === 'undefined') return 'zh-TW';
+  if (typeof window === 'undefined') return 'system';
   try {
     const saved = localStorage.getItem(APP_LANGUAGE_STORAGE_KEY);
     if (saved === 'system' || isSupportedManualLanguage(saved)) return saved;
@@ -58,7 +58,7 @@ export const readStoredAppLanguagePreference = (): AppLanguagePreference => {
       return migrated;
     }
   } catch { /* storage may be blocked in the browser */ }
-  return 'zh-TW';
+  return 'system';
 };
 
 const initialLanguagePreference = readStoredAppLanguagePreference();

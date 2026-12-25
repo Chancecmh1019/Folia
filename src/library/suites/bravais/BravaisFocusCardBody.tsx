@@ -1,7 +1,6 @@
 import React, { useState, type MouseEvent } from 'react';
 import { Check, Maximize2, MoreHorizontal, Pause, Play, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { YtmUploadPageAction } from '../../../components/shared/YtmUploadPageAction';
 import { WallTitle } from '../../../components/wall/WallTitle';
 import { PlayerState } from '../../../types';
 import { selectDisplayPlayerState, usePlaybackStore } from '../../../stores/usePlaybackStore';
@@ -142,7 +141,6 @@ const BravaisFocusCardBody: React.FC<BravaisFocusCardBodyProps> = ({ slotKey, it
                 )}
             </span>
             <span className="bravais-focus-actions">
-                {item.uploadPageUrl && <YtmUploadPageAction url={item.uploadPageUrl} t={t} />}
                 <button
                     type="button"
                     className="bravais-chrome-button is-icon"
@@ -173,7 +171,7 @@ const BravaisFocusCardBody: React.FC<BravaisFocusCardBodyProps> = ({ slotKey, it
                     className={`bravais-chrome-button${queued && !current ? ' has-hover-label' : ''}`}
                     data-bravais-action="enqueue"
                     data-bravais-queued={queued || undefined}
-                    disabled={item.unavailable || Boolean(item.uploadPageUrl)}
+                    disabled={item.unavailable}
                     onClick={handled(() => actions.enqueue(slotKey))}
                 >
                     {queued && !current ? (

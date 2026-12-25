@@ -47,6 +47,7 @@ export const BEAT_EFFECT_DEFAULT: BeatEffectSetting = { on: true, strength: 1 };
 
 /** Every effect id in the app, so code that plays one names it rather than spelling it. */
 export const BEAT_EFFECT_IDS = {
+    directorCuts: 'director.cuts',
     sonnetLensTear: 'sonnet.lensTear',
     dioramaRipple: 'diorama.ripple',
     pendoloDrumhead: 'pendolo.drumhead',
@@ -59,6 +60,7 @@ export const BEAT_EFFECT_IDS = {
     machiDrumRipple: 'machi.drumRipple',
     machiScreenFlash: 'machi.screenFlash',
     nebbiaDrizzleRide: 'nebbia.drizzleRide',
+    nebbiaSnowRide: 'nebbia.snowRide',
     nebbiaAquaBeat: 'nebbia.aquaBeat',
     metaphorAnnihilation: 'metaphor.annihilation',
     tuneActorBeat: 'tune.actorBeat',

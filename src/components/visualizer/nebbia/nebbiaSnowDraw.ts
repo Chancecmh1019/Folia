@@ -15,6 +15,8 @@ export interface Flake {
     water: number; drops: (WaterDrop | null)[] | null;
     /** 落在水上：水已經並進去了，雪只是很快化沒。 */
     quick: boolean;
+    /** 被颠簸抖下去的底边雪晶：往下（带一点横甩）掉，掉出画面就移除；场上没有的不带这项。 */
+    drop?: { vx: number; vy: number; spin: number };
 }
 
 /**
@@ -56,8 +58,23 @@ export const packFlakes = (flakes: readonly Flake[], buf: Float32Array, start = 
 };
 
 /**
- * 結了冰的水珠的冰芯（nebbiaSnowWater.ts 的 ice > 0）排在 buf 的第 start 片起：冰芯和看得見的水珠差不多大、放在水滴下面圓的那團（重心）上，凍得越透階段越靠前
- * （bead 貼圖的階段倒過來用，冰芯從中間往外長），跟著水珠被拉長的樣子壓扁；返回用到的 buf 和排了幾顆。
+ * 底边积着的雪晶（nebbiaSnow.ts）排在 buf 的第 start 片起，只取前 count 颗；它们已经贴稳，packFlake 按贴上后的样子画。
+ * 扩缓冲时把前面窗外的雪和玻璃上的雪一起留下。
+ */
+export const packCrystals = (crystals: readonly Flake[], count: number, buf: Float32Array, start: number): [Float32Array, number] => {
+    const n = Math.min(count, crystals.length);
+    if (buf.length < (start + n) * FLAKE_FLOATS) {
+        const next = new Float32Array(Math.ceil((start + n) * 1.5) * FLAKE_FLOATS);
+        next.set(buf.subarray(0, start * FLAKE_FLOATS));
+        buf = next;
+    }
+    for (let i = 0; i < n; i += 1) packFlake(crystals[i], buf, (start + i) * FLAKE_FLOATS);
+    return [buf, n];
+};
+
+/**
+ * 结了冰的水珠的冰芯（nebbiaSnowWater.ts 的 ice > 0）排在 buf 的第 start 片起：冰芯和看得见的水珠差不多大、放在水滴下面圆的那团（重心）上，冻得越透阶段越靠前
+ * （bead 贴图的阶段倒过来用，冰芯从中间往外长），跟着水珠被拉长的样子压扁；返回用到的 buf 和排了几颗。
  */
 export const packIce = (drops: readonly WaterDrop[], radius: (d: WaterDrop) => number, beads: readonly FlakeKind[], buf: Float32Array, start: number): [Float32Array, number] => {
     let n = 0;

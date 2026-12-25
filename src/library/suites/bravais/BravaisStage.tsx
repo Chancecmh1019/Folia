@@ -154,11 +154,14 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
     const stackEdges = useLibraryWallLookStore(state => state.collectionStackEdges);
     const seamDirection = useLibraryWallLookStore(state => state.seamDirection);
     const collectionTilt = useLibraryWallLookStore(state => state.collectionTilt);
+    const homeWideSeam = useLibraryWallLookStore(state => state.homeWideSeam);
     const portrait = useMediaQuery(LIBRARY_WALL_PORTRAIT_QUERY);
     const seamHorizontal = resolveLibraryWallSeamHorizontal(seamDirection, portrait);
     // 換層編排裡按層算開口時讀最新的（不進回撥的依賴）。
     const seamHorizontalRef = useRef(seamHorizontal);
     seamHorizontalRef.current = seamHorizontal;
+    const homeWideSeamRef = useRef(homeWideSeam);
+    homeWideSeamRef.current = homeWideSeam;
 
     // 當前層：首頁時是首頁層，集合層開啟時是頂層；頂層還沒到（lazy、交接、回退給 grid）時沿用上一次畫的層。
     const home = useBravaisStageStore(state => state.home);
@@ -195,6 +198,7 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
             // 海報（歌手頁、歌手的「全部歌曲」、專輯頁）只畫在無限拼貼上：過濾生效（有限拼貼）時 rank 圍著錨點兩邊排，海報會擋住一半。
             poster: (target.surface === 'artist' || Boolean(target.seam.artistSongs) || Boolean(target.seam.album)) && target.mode !== 'finite',
             horizontal: seamHorizontalRef.current,
+            homeWide: homeWideSeamRef.current,
         };
     }, [frameRef]);
     const resolvedSeamTarget = layer
@@ -203,6 +207,7 @@ const BravaisStage: React.FC<LibrarySuiteStageProps> = ({
             // 與 seamInputFor 同一個退路：視口還沒量到時按視窗寬，免得首幀先畫窄縫、量到後再翻成寬版。
             viewportWidth: view?.width ?? window.innerWidth,
             horizontal: seamHorizontal,
+            homeWide: homeWideSeam,
         })
         : { width: 0, variant: 'none' as const };
     const seamAxis = resolveSeamAxis(resolvedSeamTarget.variant, seamHorizontal);

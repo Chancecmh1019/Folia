@@ -206,9 +206,10 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'remember_home_card_position': bundle('home', 'boolean'),
     // The lattice wall's shape and its radio card's question tiles: options of the queue collage,
     // which the web OBS page does not draw, so they are not in the visual config code either.
-    'lattice_wall_form': bundle('home', 'string', { notInConfig: `佇列拼貼牆（Lattice）用海報牆還是電臺牆，OBS 頁面沒有這面牆${OBS_RULE}` }),
-    'lattice_radio_hide_upcoming': bundle('home', 'boolean', { notInConfig: `佇列拼貼牆（Lattice）電臺牆的問號卡，OBS 頁面沒有這面牆${OBS_RULE}` }),
-    'library_wall_collection_tilt': bundle('home', 'boolean', { notInConfig: `資料庫牆集合頁的傾斜，OBS 頁面沒有這面牆${OBS_RULE}` }),
+    'lattice_wall_form': bundle('home', 'string', { notInConfig: `队列拼贴墙（Lattice）用海报墙还是电台墙，OBS 页面没有这面墙${OBS_RULE}` }),
+    'lattice_radio_hide_upcoming': bundle('home', 'boolean', { notInConfig: `队列拼贴墙（Lattice）电台墙的问号卡，OBS 页面没有这面墙${OBS_RULE}` }),
+    'library_wall_collection_tilt': bundle('home', 'boolean', { notInConfig: `资料库墙集合页的倾斜，OBS 页面没有这面墙${OBS_RULE}` }),
+    'library_wall_home_wide_seam': bundle('home', 'boolean', { notInConfig: `资料库首页宽信息条（书背 + 目录页），OBS 页面没有这面墙${OBS_RULE}` }),
 
     // 歌詞
     'local_lyric_format_order': bundle('lyrics', 'json'),
@@ -257,6 +258,7 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'folia_hifi_navidrome': bundle('playback', 'boolean'),
     'audio_equalizer_settings': bundle('playback', 'json', { note: 'the ten-band equalizer model' }),
     'folia_shuffle_round_no_repeat': bundle('playback', 'boolean'),
+    'folia_track_click_filtered_queue': bundle('playback', 'boolean'),
     'folia_stem_mixer_enabled': bundle('playback', 'boolean'),
     'folia_stem_mixer_gains': bundle('playback', 'json', { note: 'per-stem gain of the mixer' }),
 
@@ -465,6 +467,10 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     // A preference (auto / high-performance / low-power), not a GPU name — another machine's cards
     // only make it fall back. Excluded for the same snapshot reason as the switches above.
     'gpu_preference': local('held by the main process; the launch snapshot overwrites an imported value'),
+    // Windows only (#1506): which program registers the system media controls on this machine.
+    'native_smtc': local('held by the main process; the launch snapshot overwrites an imported value'),
+    // Goes with the switch above: how large a cover this machine hands to programs like Wallpaper Engine.
+    'native_smtc_cover_size': local('belongs with the native_smtc switch of this machine, which stays here too'),
     // Also the only switch on a confirmation: writing it straight would put a machine into wallpaper
     // mode without the first-entry prompt (review of #1041).
     'wallpaper_mode': local('held by the main process, and it must not skip the first-entry confirmation'),
@@ -522,6 +528,7 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'last_applied_theme_pointer': local('which theme was applied last, by id on this install'),
     // Folium 2.0（2026-11-20）：每個音源上次在本視窗載入時宣告的能否只用於匹配（音源 id → 布林），停用的音源靠它在設定與命令面板裡仍給三態。
     'folia.sources.matchOnly': local('what each source mod declared when it last loaded here'),
+    'folia_original_script_tracks': local('Track identifiers whose original writing is displayed on this device'),
     'i18nextLng': local('a legacy language cache the app deletes on start; folia_app_language is the preference'),
     // 使用者資料
     'lyric_timeline_offsets': local('per-song lyric offsets: data about songs in this library, not a setting'),

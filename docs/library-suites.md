@@ -262,30 +262,30 @@ suite 自己的外觀操作（bravais 的縫等級、打開面板、定位正在
 
 | 動作 | 是什麼 | 分級 | 用到的 core |
 | --- | --- | --- | --- |
-| `play` | 播放某一首（佇列 = 當前篩選範圍） | 基礎 | `useCollectionActions().playTrack` |
-| `enqueue` | 某一首加入佇列 | 基礎 | `.enqueueTrack` |
-| `play-scope` | 播放當前篩選範圍 | 基礎 | `.playScope` |
-| `shuffle-scope` | 隨機播放當前篩選範圍（打亂後成為佇列，第一首也是隨機的） | 推荐 | `.shuffleScope`（端口 `playAll(tracks, { shuffle: true })`，打亂由宿主做）；能力與 `play-scope` 相同；命令面板的 `shuffle-play-filtered` 由 `buildCoreSurfaceParams` 的 `shufflePlayFiltered` 釋出 |
-| `enqueue-scope` | 當前篩選範圍加入佇列 | 基礎 | `.enqueueScope` |
-| `collect` / `collect-scope` | 某一首 / 當前篩選範圍收進速記簿（不動佇列的暫存區，出處記集合名） | 推荐 | `.collectTrack` / `.collectScope`（`useCollectionActions` 傳 `collectionName`）；能力 `capabilities.collect`（宿主播放埠給了 `collectTracks`）；命令面板的 `collect-filtered` 由 `buildCoreSurfaceParams` 的 `collectFiltered` 釋出 |
-| `save-to-playlist` | 某一首收藏到歌單：開啟應用的歌單選擇器（按歌自己的來源列歌單，線上歌還有「我喜歡」一行）。與只管 Navidrome 的 `add-to-playlist` 不同 | 推荐 | `.saveTrackToPlaylist`，能不能由 `.canSaveTrackToPlaylist(track)` 說（宿主播放埠給了 `pickPlaylistFor` / `canPickPlaylistFor`） |
-| `filter` | 按關鍵詞篩選 | 基礎 | `useLibrarySessionQuery` + 命令面板篩選框（`useGridCommandFilter`）；自己畫輸入框的 suite 在註冊裡給 `ownInput`（見第 4 步，bravais） |
-| `reload` | 跳過快取重新拉取線上集合 | 推荐 | `.reload`，能力 `capabilities.reload` |
-| `resume-sync` | 後臺補頁中斷後續傳 | 推荐 | `.resumeSync`；快照的 `sync.status === 'interrupted'` |
-| `remove-entry` | 刪一首（每日推薦裡是「不喜歡」） | 推荐 | `mutations.removeEntry`；能力 `capabilities.removeEntry` |
-| `subscribe` | 收藏 / 取消收藏歌單或專輯 | 推荐 | `mutations.toggleSubscribe`；快照 `subscribed` / `subscribing` |
-| `sort` | 本地資料夾排序 | 推薦（有本地曲庫時） | `useLocalTrackSortStore` |
-| `rename` | 改名（本地 / Navidrome 歌單） | 可選，需要輸入框 | `mutations.rename` |
-| `delete-collection` | 刪除歌單 / 資料夾 | 可選，需要確認 | `mutations.deleteCollection` |
-| `resync-folder` / `resync-all-folders` | 重新掃描資料夾 | 可選 | `mutations.resyncFolder` / `resyncAllFolders` |
-| `export-playlist` | 匯出本地歌單 | 可選 | `mutations.exportPlaylist` |
-| `save-to-folia` | 把平臺歌單 / 專輯（線上音源或 Navidrome）存成 Folia 歌單（開啟宿主的對話方塊） | 可選 | `mutations.saveToFolia` |
-| `refresh-from-origin` | 轉存來的 Folia 歌單從原歌單更新（開啟宿主的對話方塊） | 可選 | `mutations.refreshFromOrigin` |
-| `edit-entity` / `organize-song-info` / `match-song` | 開啟宿主的編輯 / 整理 / 匹配對話方塊 | 可選，幾乎零成本（對話方塊由宿主提供） | `mutations.editEntity` / `organizeSongInfo` / `matchSong` |
-| `set-cover` | 開啟宿主的集合封面對話方塊（本地資料夾 / 專輯 / 歌單的自定義封面：poster.png、上傳、選一首歌的封面，或恢復預設） | 可選，幾乎零成本（對話方塊由宿主提供） | `mutations.setCover`；能力 `capabilities.setCover`。封面本身由 core 解析好（首頁分組、集合描述的 `coverUrl`、本地歌手頁的專輯），suite 不必自己查；畫曲目本身時用描述的 `automaticCoverUrl` |
-| `daily-date` | 切換每日推薦的歷史日期 | 可選 | `mutations.setDailyDate` |
-| `add-to-playlist` / `create-playlist` | 加入 / 新建 Navidrome 歌單 | 可選，需要歌單選擇器 | `mutations.addToPlaylist` / `createPlaylist` |
-| `open-album` / `open-artist` | 開啟曲目上的專輯 / 歌手（巢狀壓棧） | 推荐 | `resolveTrackAlbumLink` / `resolveTrackArtistLinks`（`core/shared/trackLinks`，線上曲目注入 `canResolveSongCatalogRef`）→ `onOpenAlbum` / `onOpenArtist` |
+| `play` | 播放某一首（队列 = 视图的 `trackClickQueue`：默认整个集合，设置「点歌只播放筛选结果」开着时是当前筛选范围） | 基础 | `useCollectionActions().playTrack` |
+| `enqueue` | 某一首加入队列 | 基础 | `.enqueueTrack` |
+| `play-scope` | 播放当前筛选范围 | 基础 | `.playScope` |
+| `shuffle-scope` | 随机播放当前筛选范围（打乱后成为队列，第一首也是随机的） | 推荐 | `.shuffleScope`（端口 `playAll(tracks, { shuffle: true })`，打乱由宿主做）；能力与 `play-scope` 相同；命令面板的 `shuffle-play-filtered` 由 `buildCoreSurfaceParams` 的 `shufflePlayFiltered` 发布 |
+| `enqueue-scope` | 当前筛选范围加入队列 | 基础 | `.enqueueScope` |
+| `collect` / `collect-scope` | 某一首 / 当前筛选范围收进速记簿（不动队列的暂存区，出处记集合名） | 推荐 | `.collectTrack` / `.collectScope`（`useCollectionActions` 传 `collectionName`）；能力 `capabilities.collect`（宿主播放端口给了 `collectTracks`）；命令面板的 `collect-filtered` 由 `buildCoreSurfaceParams` 的 `collectFiltered` 发布 |
+| `save-to-playlist` | 某一首收藏到歌单：打开应用的歌单选择器（按歌自己的来源列歌单，在线歌还有「我喜欢」一行）。与只管 Navidrome 的 `add-to-playlist` 不同 | 推荐 | `.saveTrackToPlaylist`，能不能由 `.canSaveTrackToPlaylist(track)` 说（宿主播放端口给了 `pickPlaylistFor` / `canPickPlaylistFor`） |
+| `filter` | 按关键词筛选 | 基础 | `useLibrarySessionQuery` + 命令面板筛选框（`useGridCommandFilter`）；自己画输入框的 suite 在注册里给 `ownInput`（见第 4 步，bravais） |
+| `reload` | 跳过缓存重新拉取在线集合 | 推荐 | `.reload`，能力 `capabilities.reload` |
+| `resume-sync` | 后台补页中断后续传 | 推荐 | `.resumeSync`；快照的 `sync.status === 'interrupted'` |
+| `remove-entry` | 删一首（每日推荐里是「不喜欢」） | 推荐 | `mutations.removeEntry`；能力 `capabilities.removeEntry` |
+| `subscribe` | 收藏 / 取消收藏歌单或专辑 | 推荐 | `mutations.toggleSubscribe`；快照 `subscribed` / `subscribing` |
+| `sort` | 本地文件夹排序 | 推荐（有本地曲库时） | `useLocalTrackSortStore` |
+| `rename` | 改名（本地 / Navidrome 歌单） | 可选，需要输入框 | `mutations.rename` |
+| `delete-collection` | 删除歌单 / 文件夹 | 可选，需要确认 | `mutations.deleteCollection` |
+| `resync-folder` / `resync-all-folders` | 重新扫描文件夹 | 可选 | `mutations.resyncFolder` / `resyncAllFolders` |
+| `export-playlist` | 导出本地歌单 | 可选 | `mutations.exportPlaylist` |
+| `save-to-folia` | 把平台歌单 / 专辑（在线音源或 Navidrome）存成 Folia 歌单（打开宿主的对话框） | 可选 | `mutations.saveToFolia` |
+| `refresh-from-origin` | 转存来的 Folia 歌单从原歌单更新（打开宿主的对话框） | 可选 | `mutations.refreshFromOrigin` |
+| `edit-entity` / `organize-song-info` / `match-song` | 打开宿主的编辑 / 整理 / 匹配对话框 | 可选，几乎零成本（对话框由宿主提供） | `mutations.editEntity` / `organizeSongInfo` / `matchSong` |
+| `set-cover` | 打开宿主的集合封面对话框（本地文件夹 / 专辑 / 歌单的自定义封面：poster.png、上传、选一首歌的封面，或恢复默认） | 可选，几乎零成本（对话框由宿主提供） | `mutations.setCover`；能力 `capabilities.setCover`。封面本身由 core 解析好（首页分组、集合描述的 `coverUrl`、本地歌手页的专辑），suite 不必自己查；画曲目本身时，自己没封面的歌用描述的 `automaticCoverUrl`（本地专辑是专辑借给这些歌的那张，设了自定义专辑封面就是它，与播放器、列表行一致；自带封面的歌照旧画自己的） |
+| `daily-date` | 切换每日推荐的历史日期 | 可选 | `mutations.setDailyDate` |
+| `add-to-playlist` / `create-playlist` | 加入 / 新建 Navidrome 歌单 | 可选，需要歌单选择器 | `mutations.addToPlaylist` / `createPlaylist` |
+| `open-album` / `open-artist` | 打开曲目上的专辑 / 歌手（嵌套压栈） | 推荐 | `resolveTrackAlbumLink` / `resolveTrackArtistLinks`（`core/shared/trackLinks`，在线曲目注入 `canResolveSongCatalogRef`）→ `onOpenAlbum` / `onOpenArtist` |
 
 此外建議：
 

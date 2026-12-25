@@ -3,7 +3,8 @@ import { isSyncConfigured } from '../../../services/sync/syncConfig';
 import { buildObsCustomCss } from '../../../services/obs/obsCustomCss';
 import { hasUploadedObsAsset } from '../../../services/obs/visualSettingsConfig';
 import type { CommandPaletteCommand, CommandPaletteContext } from '../types';
-import type { GpuPreference } from '../../../stores/useDesktopSettingsStore';
+import type { GpuPreference, NativeSmtcCoverSize } from '../../../stores/useDesktopSettingsStore';
+import { nativeSmtcCoverSizeAvailable } from '../../../stores/useDesktopSettingsStore';
 import { createToggleCommand, createAppLanguageCommand, createSettingsCommand, createSettingsAnchorCommand, defineCommand } from '../commandFactories';
 import { nowPlayingCardPositionCommand } from './nowPlayingCardPositionCommand';
 import { sleepTimerCommand } from './sleepTimerCommand';
@@ -17,6 +18,7 @@ import { gridViewCardsSurface } from '../surfaces/gridViewCardsSurface';
 import { reduceMotionSurface } from '../surfaces/reduceMotionSurface';
 import { librarySuitePickerSurface } from '../surfaces/librarySuitePickerSurface';
 import { libraryWallLookCommands } from './libraryWallLookCommands';
+import { getFontStrokesStore } from '../../../services/fontStrokes/fontStrokesStore';
 import { openCurrentPagePonder } from '../../../services/ponder/pagePonderTarget';
 import { copyText } from '../../../utils/system/clipboard';
 
@@ -50,6 +52,31 @@ function gpuPreferenceCommand(preference: GpuPreference, title: string, descript
     });
 }
 
+/**
+ * One command per cover size of Folia's own system media controls (Windows only): shown when Settings shows the size
+ * (nativeSmtcCoverSizeAvailable: the switch is on), hidden while it is the saved one.
+ */
+function nativeSmtcCoverSizeCommand(size: NativeSmtcCoverSize, title: string, description: string, keywords: string[]): CommandPaletteCommand {
+    return defineCommand({
+        id: `native-smtc-cover-size-${size}`,
+        platform: ['win'],
+        isAvailable: context => (context
+            ? nativeSmtcCoverSizeAvailable(context.settings.nativeSmtcEnabled()) && context.settings.nativeSmtcCoverSize() !== size
+            : true),
+        group: 'settings',
+        title,
+        description,
+        keywords,
+        execute: (_input, context) => {
+            if (context.settings.nativeSmtcCoverSize() === size) return false;
+            context.settings.setNativeSmtcCoverSize(size);
+            return true;
+        },
+    });
+}
+
+const SMTC_COVER_KEYWORDS = ['smtc cover', 'system media controls cover', 'wallpaper engine cover', 'media flyout artwork', '系统媒体控制封面', '媒体控制封面', '封面分辨率'];
+
 export const settingsCommands: CommandPaletteCommand[] = [
     createSettingsCommand('settings-help', 'Open Help', 'Open help and shortcuts', ['help', '幫助'], 'help', null, { executeShortcut: 'h' }),
     {
@@ -60,6 +87,19 @@ export const settingsCommands: CommandPaletteCommand[] = [
         keywords: ['ponder', 'guide', 'tutorial', '思索', '頁面教程'],
         execute: () => {
             openCurrentPagePonder();
+            return true;
+        },
+    },
+    // 清掉盘上的手写笔画结果（services/fontStrokes）：删了不可撤销但会在后台按需重算，不给执行快捷键
+    {
+        id: 'clear-handwriting-stroke-cache',
+        group: 'settings',
+        platform: ['electron'],
+        title: 'Clear handwriting stroke cache',
+        description: 'Delete the stored stroke-order results for fonts; they are recomputed in the background when needed',
+        keywords: ['handwriting', 'stroke order', 'stroke cache', 'clear cache', '手写笔画', '笔顺', '清除缓存', '笔画缓存'],
+        execute: () => {
+            void getFontStrokesStore().clearAll();
             return true;
         },
     },
@@ -559,13 +599,27 @@ export const settingsCommands: CommandPaletteCommand[] = [
             return true;
         },
     },
-    createSettingsCommand('settings-graphics', 'Graphics settings', 'Open static mode, frame rate cap, Linux glow fix and reduced motion', ['graphics', 'performance', 'frame rate', 'fps', 'rendering', '圖形', '圖形設定', '性能', '幀率', '渲染'], 'options', 'graphics'),
-    createSettingsAnchorCommand('settings-lyric-render-quality', 'Lyric canvas resolution and anti-aliasing', 'Jump to the resolution and anti-aliasing every canvas / WebGL lyric style follows by default', ['render quality', 'resolution', 'supersampling', 'anti-aliasing', 'msaa', 'dpr', 'pixel ratio', '分辨率', '超取樣', '抗鋸齒', '渲染倍率', '畫質'], 'lyricRenderScale'),
-    createSettingsAnchorCommand('settings-gpu-preference', 'Render GPU settings', 'Jump to the choice of graphics card the app renders on', ['render gpu', 'graphics card', 'discrete gpu', 'integrated gpu', 'dual gpu', '渲染顯示卡', '顯示卡', '獨顯', '核顯', '雙顯示卡'], 'gpuPreference', { platform: ['win'] }),
-    gpuPreferenceCommand('auto', 'Render GPU: Auto', 'Let Windows choose the graphics card; applies after a restart', ['render gpu auto', 'default gpu', '渲染顯示卡自動', '顯示卡自動']),
-    gpuPreferenceCommand('high-performance', 'Render GPU: High performance', 'Render on the discrete GPU; applies after a restart', ['render gpu high performance', 'discrete gpu', 'dedicated gpu', 'dgpu', 'nvidia', '渲染顯示卡高效能', '獨顯', '獨立顯示卡']),
-    gpuPreferenceCommand('low-power', 'Render GPU: Power saving', 'Render on the integrated GPU; applies after a restart', ['render gpu power saving', 'integrated gpu', 'igpu', 'battery', '渲染顯示卡省電', '核顯', '整合顯示卡']),
-    createSettingsCommand('settings-mods', 'Mod settings', 'Open the mod system switch and the installed mods', ['mod manager', 'mod system', 'plugins', '模組設定', '模組系統', '插件'], 'options', 'mods', { platform: ['electron'] }),
+    createSettingsCommand('settings-graphics', 'Graphics settings', 'Open static mode, frame rate cap, Linux glow fix and reduced motion', ['graphics', 'performance', 'frame rate', 'fps', 'rendering', '图形', '图形设置', '性能', '帧率', '渲染'], 'options', 'graphics'),
+    createSettingsAnchorCommand('settings-lyric-render-quality', 'Lyric canvas resolution and anti-aliasing', 'Jump to the resolution and anti-aliasing every canvas / WebGL lyric style follows by default', ['render quality', 'resolution', 'supersampling', 'anti-aliasing', 'msaa', 'dpr', 'pixel ratio', '分辨率', '超采样', '抗锯齿', '渲染倍率', '画质'], 'lyricRenderScale'),
+    createSettingsAnchorCommand('settings-gpu-preference', 'Render GPU settings', 'Jump to the choice of graphics card the app renders on', ['render gpu', 'graphics card', 'discrete gpu', 'integrated gpu', 'dual gpu', '渲染显卡', '显卡', '独显', '核显', '双显卡'], 'gpuPreference', { platform: ['win'] }),
+    gpuPreferenceCommand('auto', 'Render GPU: Auto', 'Let Windows choose the graphics card; applies after a restart', ['render gpu auto', 'default gpu', '渲染显卡自动', '显卡自动']),
+    gpuPreferenceCommand('high-performance', 'Render GPU: High performance', 'Render on the discrete GPU; applies after a restart', ['render gpu high performance', 'discrete gpu', 'dedicated gpu', 'dgpu', 'nvidia', '渲染显卡高性能', '独显', '独立显卡']),
+    gpuPreferenceCommand('low-power', 'Render GPU: Power saving', 'Render on the integrated GPU; applies after a restart', ['render gpu power saving', 'integrated gpu', 'igpu', 'battery', '渲染显卡省电', '核显', '集成显卡']),
+    createSettingsAnchorCommand('settings-native-smtc', 'System media controls settings', 'Jump to Folia\'s own Windows system media controls and their cover size', ['system media controls', 'smtc', 'media keys', 'media flyout', 'cover resolution', '系统媒体控制', '媒体键', '封面分辨率'], 'systemMediaControls', { platform: ['win'] }),
+    createToggleCommand(
+        'desktop-toggle-native-smtc',
+        'settings',
+        'Folia\'s own system media controls',
+        'Toggle Folia registering the Windows system media controls itself instead of Chromium; applies after a restart',
+        ['system media controls', 'smtc', 'native smtc', 'high resolution cover', 'wallpaper engine', '系统媒体控制', '自己登记', '高清封面'],
+        context => context.settings.toggleNativeSmtc(),
+        { platform: ['win'] },
+    ),
+    nativeSmtcCoverSizeCommand('original', 'System media controls cover: Original', 'Hand the original cover to the system media controls', [...SMTC_COVER_KEYWORDS, 'original size', '原图']),
+    nativeSmtcCoverSizeCommand(1024, 'System media controls cover: 1024 px', 'Hand a cover of at most 1024 pixels to the system media controls', [...SMTC_COVER_KEYWORDS, '1024']),
+    nativeSmtcCoverSizeCommand(512, 'System media controls cover: 512 px', 'Hand a cover of at most 512 pixels to the system media controls', [...SMTC_COVER_KEYWORDS, '512']),
+    nativeSmtcCoverSizeCommand(300, 'System media controls cover: 300 px', 'Hand a cover of at most 300 pixels to the system media controls', [...SMTC_COVER_KEYWORDS, '300']),
+    createSettingsCommand('settings-mods', 'Mod settings', 'Open the mod system switch and the installed mods', ['mod manager', 'mod system', 'plugins', '模组设置', '模组系统', '插件'], 'options', 'mods', { platform: ['electron'] }),
     // The lab category is gone; its largest group, the player page switches, keeps the command.
     createSettingsAnchorCommand('settings-lab', 'Player page interface', 'Jump to the switches that hide or pin parts of the player page', ['player interface', 'hide player controls', 'lab', 'experimental', '播放頁介面', '實驗', '實驗室'], 'labPlayerUi'),
     createSettingsAnchorCommand(
@@ -812,23 +866,24 @@ export const settingsCommands: CommandPaletteCommand[] = [
     }),
     // The queue collage is the surface #370 was filed about, so it gets a direct toggle as well as
     // a row on the panel above: the listener who lost its animation should not have to find it.
-    createToggleCommand('settings-toggle-reduce-lattice-motion', 'settings', 'Reduce queue collage motion', 'Turn the queue collage expansion, camera flight and entrance wave down to instant', ['reduce lattice motion', 'lattice animation', 'queue collage animation', 'collage motion', 'poster wall animation', '佇列拼貼動畫', '拼貼動效', '降低拼貼動態效果', '海報牆動畫'], context => context.settings.toggleReduceLatticeMotion()),
-    createToggleCommand('settings-toggle-follow-system-reduced-motion', 'settings', 'Follow system reduced motion', 'Toggle whether the system animation setting is allowed to reduce motion in the app', ['system animation setting', 'os reduced motion', 'system motion preference', '跟隨系統動畫設定', '跟隨系統減少動畫', '系統動效偏好'], context => context.settings.toggleFollowSystemReducedMotion()),
-    createToggleCommand('settings-toggle-track-switch-buttons', 'settings', 'Always show track switch arrows', 'Toggle whether the progress bar track switch arrows stay visible beside the title', ['track switch buttons', 'previous next arrows', 'progress bar arrows', 'song switch buttons', '切歌箭頭', '切換箭頭', '始終顯示切歌按鈕', '進度條切歌按鈕', '上一首下一首按鈕', 'jinduting qiege', 'sysqgan'], context => context.settings.toggleAlwaysShowTrackSwitchButtons()),
-    createToggleCommand('settings-toggle-main-window-titlebar', 'settings', 'Always show window control buttons', 'Toggle whether the main window control buttons stay visible', ['always show window controls', 'window control buttons', 'always show titlebar', 'main window titlebar', 'titlebar', '標題欄', '控制按鈕', '始終顯示標題欄', '始終顯示控制按鈕', '主視窗標題欄', 'kongzhi annniu', 'bt', 'zckbt'], context => context.settings.toggleAlwaysShowMainWindowTitlebar()),
-    createToggleCommand('settings-toggle-progress-chorus-marker', 'settings', 'Chorus marker on progress bar', 'Toggle the small tick on the progress bar where the chorus starts, shown when the lyric source marks the chorus', ['chorus marker', 'progress bar chorus', 'chorus start', 'highlight marker', 'seek bar tick', '副歌標記', '進度條副歌', '副歌起點', '高潮標記', '進度條標記'], context => context.settings.toggleProgressBarChorusMarker()),
-    createToggleCommand('settings-toggle-player-header-blur', 'settings', 'Blurred player header', 'Toggle a frosted bar behind the window titlebar on the player page so its buttons stay readable', ['player header blur', 'titlebar blur', 'frosted titlebar', 'header background', 'window controls visibility', '播放頁頂欄模糊背景', '頂欄模糊', '標題欄模糊', '標題欄背景', '磨砂標題欄'], context => context.settings.togglePlayerHeaderBlur(), { platform: ['electron'] }),
-    createToggleCommand('settings-toggle-titlebar-side', 'settings', 'Switch window controls side', 'Move window controls between left and right', ['window buttons placement', 'titlebar side', '視窗按鈕位置', '左右切換'], context => context.settings.toggleTitlebarSide(), { platform: ['electron'] }),
-    createToggleCommand('settings-toggle-fullscreen-titlebar-button', 'settings', 'Toggle fullscreen button visibility', 'Show or hide the fullscreen button in the desktop window controls', ['fullscreen button', 'titlebar fullscreen', 'window fullscreen button', 'show fullscreen control', 'hide fullscreen button', 'fullscreen button visibility', '全屏按鈕', '標題欄全屏按鈕', '顯示全屏按鈕', '隱藏全屏按鈕', '窗口全屏控制', 'quanping annniu', 'biaotilan quanping'], context => context.settings.toggleHideFullscreenButton(), { platform: ['electron'] }),
-    createToggleCommand('settings-toggle-native-mac-traffic-lights', 'settings', 'Native macOS traffic lights', 'Toggle the system traffic lights in place of the drawn minimize, maximize and close buttons (after a restart)', ['mac window control', 'traffic lights', 'window buttons', 'macOS 紅綠燈', '原生紅綠燈', '視窗按鈕'], context => context.settings.toggleNativeMacTrafficLights(), { platform: ['mac'] }),
-    createToggleCommand('settings-toggle-native-mac-fullscreen-button', 'settings', 'Native macOS fullscreen button', 'Toggle whether the macOS window control enters native fullscreen instead of maximizing', ['mac window control', 'native fullscreen', 'maximize button', 'macOS 全屏', '原生全屏', '視窗按鈕'], context => context.settings.toggleNativeMacFullscreenButton(), { platform: ['mac'] }),
-    createToggleCommand('settings-toggle-cursor-auto-hide', 'settings', 'Hide cursor with player controls', 'Toggle whether the mouse pointer disappears together with the auto-hidden player controls', ['cursor', 'mouse pointer', 'hide cursor', 'hide mouse', 'pointer', '滑鼠', '滑鼠指標', '隱藏滑鼠', '隱藏指標', '指標自動隱藏'], context => context.settings.toggleAutoHideCursorWithPlayerChrome()),
-    createToggleCommand('settings-toggle-cursor-idle-hide', 'settings', 'Hide cursor when idle', 'Toggle hiding the mouse pointer after a pause while the player controls stay visible', ['idle cursor', 'auto hide cursor', 'hide mouse pointer', 'cursor idle', '滑鼠空閒隱藏', '空閒隱藏滑鼠', '單獨隱藏滑鼠', '自動隱藏滑鼠'], context => context.settings.toggleHideCursorWhenIdle()),
-    createToggleCommand('settings-toggle-auto-play-on-launch', 'settings', 'Auto-play on launch', 'Toggle whether opening the app resumes the last session by itself', ['autoplay', 'auto play', 'resume on open', 'play on startup', '自動播放', '啟動自動播放', '進入應用自動播放', '續播'], context => context.settings.toggleAutoPlayOnLaunch()),
-    createToggleCommand('settings-toggle-transcode-fallback', 'settings', 'Transcode unsupported audio', 'Toggle Electron recovery for local and Navidrome audio Chromium cannot decode', ['ffmpeg', 'unsupported audio', 'decode fallback', '無法解碼', '轉碼恢復'], context => context.settings.toggleTranscodeFallback(), { platform: ['electron'] }),
-    createToggleCommand('settings-toggle-playback-fade', 'settings', 'Fade on pause and resume', 'Toggle the short fade when pausing and resuming playback', ['fade', 'fade in', 'fade out', 'pause fade', 'smooth pause', 'crossfade pause', '淡入淡出', '暫停淡出', '播放淡入', '漸入漸出'], context => context.settings.togglePlaybackFade()),
-    createToggleCommand('settings-toggle-auto-skip-unplayable', 'settings', 'Skip unplayable songs', 'Toggle counting down to a skip when a song is restricted or fails for an unknown reason', ['auto skip', 'skip unavailable', 'skip restricted songs', 'cannot play', 'unplayable', 'vip only', '自動跳過', '跳過無法播放', '無法播放', '跳過會員歌曲', '跳過灰色歌曲', '播放失敗跳過'], context => context.settings.toggleAutoSkipUnplayable()),
-    createToggleCommand('settings-toggle-shuffle-round-no-repeat', 'settings', 'Shuffle in rounds', 'Toggle keeping songs heard this round after the rest when shuffling, and reshuffling a finished round under list loop', ['shuffle round', 'no repeat', 'shuffle without repeats', '一輪不重複', '洗牌不重複', '隨機不重複', '打亂不重複'], context => context.settings.toggleShuffleRoundNoRepeat()),
+    createToggleCommand('settings-toggle-reduce-lattice-motion', 'settings', 'Reduce queue collage motion', 'Turn the queue collage expansion, camera flight and entrance wave down to instant', ['reduce lattice motion', 'lattice animation', 'queue collage animation', 'collage motion', 'poster wall animation', '队列拼贴动画', '拼贴动效', '降低拼贴动态效果', '海报墙动画'], context => context.settings.toggleReduceLatticeMotion()),
+    createToggleCommand('settings-toggle-follow-system-reduced-motion', 'settings', 'Follow system reduced motion', 'Toggle whether the system animation setting is allowed to reduce motion in the app', ['system animation setting', 'os reduced motion', 'system motion preference', '跟随系统动画设置', '跟随系统减少动画', '系统动效偏好'], context => context.settings.toggleFollowSystemReducedMotion()),
+    createToggleCommand('settings-toggle-track-switch-buttons', 'settings', 'Always show track switch arrows', 'Toggle whether the progress bar track switch arrows stay visible beside the title', ['track switch buttons', 'previous next arrows', 'progress bar arrows', 'song switch buttons', '切歌箭头', '切换箭头', '始终显示切歌按钮', '进度条切歌按钮', '上一首下一首按钮', 'jinduting qiege', 'sysqgan'], context => context.settings.toggleAlwaysShowTrackSwitchButtons()),
+    createToggleCommand('settings-toggle-main-window-titlebar', 'settings', 'Always show window control buttons', 'Toggle whether the main window control buttons stay visible', ['always show window controls', 'window control buttons', 'always show titlebar', 'main window titlebar', 'titlebar', '标题栏', '控制按钮', '始终显示标题栏', '始终显示控制按钮', '主窗口标题栏', 'kongzhi annniu', 'bt', 'zckbt'], context => context.settings.toggleAlwaysShowMainWindowTitlebar()),
+    createToggleCommand('settings-toggle-progress-chorus-marker', 'settings', 'Chorus marker on progress bar', 'Toggle the small tick on the progress bar where the chorus starts, shown when the lyric source marks the chorus', ['chorus marker', 'progress bar chorus', 'chorus start', 'highlight marker', 'seek bar tick', '副歌标记', '进度条副歌', '副歌起点', '高潮标记', '进度条标记'], context => context.settings.toggleProgressBarChorusMarker()),
+    createToggleCommand('settings-toggle-player-header-blur', 'settings', 'Blurred player header', 'Toggle a frosted bar behind the window titlebar on the player page so its buttons stay readable', ['player header blur', 'titlebar blur', 'frosted titlebar', 'header background', 'window controls visibility', '播放页顶栏模糊背景', '顶栏模糊', '标题栏模糊', '标题栏背景', '磨砂标题栏'], context => context.settings.togglePlayerHeaderBlur(), { platform: ['electron'] }),
+    createToggleCommand('settings-toggle-titlebar-side', 'settings', 'Switch window controls side', 'Move window controls between left and right', ['window buttons placement', 'titlebar side', '窗口按钮位置', '左右切换'], context => context.settings.toggleTitlebarSide(), { platform: ['electron'] }),
+    createToggleCommand('settings-toggle-fullscreen-titlebar-button', 'settings', 'Toggle fullscreen button visibility', 'Show or hide the fullscreen button in the desktop window controls', ['fullscreen button', 'titlebar fullscreen', 'window fullscreen button', 'show fullscreen control', 'hide fullscreen button', 'fullscreen button visibility', '全屏按钮', '标题栏全屏按钮', '显示全屏按钮', '隐藏全屏按钮', '窗口全屏控制', 'quanping annniu', 'biaotilan quanping'], context => context.settings.toggleHideFullscreenButton(), { platform: ['electron'] }),
+    createToggleCommand('settings-toggle-native-mac-traffic-lights', 'settings', 'Native macOS traffic lights', 'Toggle the system traffic lights in place of the drawn minimize, maximize and close buttons (after a restart)', ['mac window control', 'traffic lights', 'window buttons', 'macOS 红绿灯', '原生红绿灯', '窗口按钮'], context => context.settings.toggleNativeMacTrafficLights(), { platform: ['mac'] }),
+    createToggleCommand('settings-toggle-native-mac-fullscreen-button', 'settings', 'Native macOS fullscreen button', 'Toggle whether the macOS window control enters native fullscreen instead of maximizing', ['mac window control', 'native fullscreen', 'maximize button', 'macOS 全屏', '原生全屏', '窗口按钮'], context => context.settings.toggleNativeMacFullscreenButton(), { platform: ['mac'] }),
+    createToggleCommand('settings-toggle-cursor-auto-hide', 'settings', 'Hide cursor with player controls', 'Toggle whether the mouse pointer disappears together with the auto-hidden player controls', ['cursor', 'mouse pointer', 'hide cursor', 'hide mouse', 'pointer', '鼠标', '鼠标指针', '隐藏鼠标', '隐藏指针', '指针自动隐藏'], context => context.settings.toggleAutoHideCursorWithPlayerChrome()),
+    createToggleCommand('settings-toggle-cursor-idle-hide', 'settings', 'Hide cursor when idle', 'Toggle hiding the mouse pointer after a pause while the player controls stay visible', ['idle cursor', 'auto hide cursor', 'hide mouse pointer', 'cursor idle', '鼠标空闲隐藏', '空闲隐藏鼠标', '单独隐藏鼠标', '自动隐藏鼠标'], context => context.settings.toggleHideCursorWhenIdle()),
+    createToggleCommand('settings-toggle-auto-play-on-launch', 'settings', 'Auto-play on launch', 'Toggle whether opening the app resumes the last session by itself', ['autoplay', 'auto play', 'resume on open', 'play on startup', '自动播放', '启动自动播放', '进入应用自动播放', '续播'], context => context.settings.toggleAutoPlayOnLaunch()),
+    createToggleCommand('settings-toggle-transcode-fallback', 'settings', 'Transcode unsupported audio', 'Toggle Electron recovery for local and Navidrome audio Chromium cannot decode', ['ffmpeg', 'unsupported audio', 'decode fallback', '无法解码', '转码恢复'], context => context.settings.toggleTranscodeFallback(), { platform: ['electron'] }),
+    createToggleCommand('settings-toggle-playback-fade', 'settings', 'Fade on pause and resume', 'Toggle the short fade when pausing and resuming playback', ['fade', 'fade in', 'fade out', 'pause fade', 'smooth pause', 'crossfade pause', '淡入淡出', '暂停淡出', '播放淡入', '渐入渐出'], context => context.settings.togglePlaybackFade()),
+    createToggleCommand('settings-toggle-auto-skip-unplayable', 'settings', 'Skip unplayable songs', 'Toggle counting down to a skip when a song is restricted or fails for an unknown reason', ['auto skip', 'skip unavailable', 'skip restricted songs', 'cannot play', 'unplayable', 'vip only', '自动跳过', '跳过无法播放', '无法播放', '跳过会员歌曲', '跳过灰色歌曲', '播放失败跳过'], context => context.settings.toggleAutoSkipUnplayable()),
+    createToggleCommand('settings-toggle-shuffle-round-no-repeat', 'settings', 'Shuffle in rounds', 'Toggle keeping songs heard this round after the rest when shuffling, and reshuffling a finished round under list loop', ['shuffle round', 'no repeat', 'shuffle without repeats', '一轮不重复', '洗牌不重复', '随机不重复', '打乱不重复'], context => context.settings.toggleShuffleRoundNoRepeat()),
+    createToggleCommand('settings-toggle-track-click-filtered-queue', 'settings', 'Clicked song plays filtered results only', 'Toggle whether clicking a song in a filtered playlist queues only the filtered songs instead of the whole playlist', ['filtered queue', 'click song queue', 'play filtered only', 'whole playlist', '只播放筛选结果', '点歌队列', '筛选后播放', '整张歌单', '过滤播放'], context => context.settings.toggleTrackClickFilteredQueue()),
     createToggleCommand('settings-toggle-bottom-subtitle-overlay', 'settings', 'Toggle bottom subtitle overlay', 'Show or hide the whole bottom subtitle overlay', [
         'bottom subtitle overlay',
         'subtitle overlay',

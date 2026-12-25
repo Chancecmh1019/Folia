@@ -1,3 +1,4 @@
+import { useMusicDisplayRevision } from '../../../../utils/traditionalMusicDisplay';
 import { useRemoteSeekRevision } from '../../../remote/useRemoteSeekRevision';
 import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
@@ -160,6 +161,7 @@ export const useElectronPlaybackBridge = ({
     // on the remote over a track the listener could still hear, offering a play button.
     const currentSong = usePlaybackStore(selectDisplaySong);
     const lyrics = usePlaybackStore(selectDisplayLyrics);
+    const scriptRevision = useMusicDisplayRevision();
     const coverUrl = usePlaybackStore(selectDisplayCoverUrl);
     const duration = usePlaybackStore(selectDisplayDuration);
     const playerState = usePlaybackStore(selectDisplayPlayerState);
@@ -273,6 +275,7 @@ export const useElectronPlaybackBridge = ({
         return buildPlaybackSyncBridgeModel({
             activePlaybackContext,
             currentSong,
+            displayLyrics: lyrics,
             playQueue,
             currentTimeSec,
             stagePositionSec,
@@ -468,7 +471,7 @@ export const useElectronPlaybackBridge = ({
             console.warn('[Electron] Failed to update playback controls', error);
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [currentSong, effectiveLoopMode, externalTrackTitle, externalTrackArtist, isFmMode, isNowPlayingStageActive, playQueue, playbackRoute, playerState]);
+    }, [scriptRevision, currentSong, effectiveLoopMode, externalTrackTitle, externalTrackArtist, isFmMode, isNowPlayingStageActive, playQueue, playbackRoute, playerState]);
 
     // System/IME voice input pauses playback and resumes it afterwards. Resume only
     // fires when this bridge caused the pause and the track is still paused, so a
@@ -569,7 +572,7 @@ export const useElectronPlaybackBridge = ({
             window.removeEventListener('resize', handleResize);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [cachedCoverUrl, coverUrl, currentSong, duration, effectiveLoopMode, exportState, isDaylight, isFmMode, isNowPlayingStageActive, isPlayerChromeHidden, playerChromeVisibilityMode, lyrics, lyricTimelineOffsetMs, mainWindowClickThroughEnabled, playbackRoute, playbackSyncBridgeStatus, playQueue, playerState, showTransparentWindowBorder, subtitleContentMode, remoteLyricLayout, transparentPlayerBackground, isLiked]);
+    }, [scriptRevision, cachedCoverUrl, coverUrl, currentSong, duration, effectiveLoopMode, exportState, isDaylight, isFmMode, isNowPlayingStageActive, isPlayerChromeHidden, playerChromeVisibilityMode, lyrics, lyricTimelineOffsetMs, mainWindowClickThroughEnabled, playbackRoute, playbackSyncBridgeStatus, playQueue, playerState, showTransparentWindowBorder, subtitleContentMode, remoteLyricLayout, transparentPlayerBackground, isLiked]);
 
     useEffect(() => {
         if (!playbackSyncBridgeStatus.discordPresenceEnabled || !window.electron?.publishDiscordPresenceSnapshot) {
@@ -580,7 +583,7 @@ export const useElectronPlaybackBridge = ({
         const intervalId = window.setInterval(publishDiscordPresenceSnapshot, DISCORD_PRESENCE_SNAPSHOT_INTERVAL_MS);
         return () => window.clearInterval(intervalId);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [cachedCoverUrl, coverUrl, currentSong, duration, isNowPlayingStageActive, playbackRoute, playbackSyncBridgeStatus.discordPresenceEnabled, playerState]);
+    }, [scriptRevision, cachedCoverUrl, coverUrl, currentSong, duration, isNowPlayingStageActive, playbackRoute, playbackSyncBridgeStatus.discordPresenceEnabled, playerState]);
 
     useEffect(() => {
         if (!isStagePlayerSnapshotEnabled || !window.electron?.publishStagePlayerSnapshot) {

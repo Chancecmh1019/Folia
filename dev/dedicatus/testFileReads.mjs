@@ -85,4 +85,5 @@ export const TEST_FILE_READS = [
     { file: 'test/unit/triage/supportedPlatforms.test.ts', kind: 'data', reads: 'sources/*/mod.json 清單的模組名，核對 triage 配置的 supportedPlatforms 和它們一致' },
     { file: 'test/unit/utils/paperShaderUniforms.test.ts', kind: 'data', reads: '第三方包 @paper-design/shaders 的 shader-mount.js，升級後看它還提供 setUniformValues' },
     { file: 'test/unit/visualizer/tune.test.ts', kind: 'data', reads: '隨應用發出的畫素字型 src/components/visualizer/tune/fonts/fusion-pixel-10px.fpx，核對能解析、各种文字都有字形' },
+    { file: 'test/unit/electron/updateLog.test.ts', kind: 'data', reads: 'Verify rotation of the temporary update logs' },
 ];

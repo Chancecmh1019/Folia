@@ -2,6 +2,7 @@ import type { layoutWithLines, PreparedTextWithSegments } from '@chenglou/pretex
 import type { CadenzaTuning, Line, Theme, Word as WordType } from '../../../types';
 import type { GraphemeTiming } from '../../../utils/lyrics/graphemeTiming';
 import type { LineTransitionTiming } from '../../../utils/lyrics/renderHints';
+import type { CadenzaHwNodes } from './cadenzaHandwriting';
 
 // src/components/visualizer/cadenza/cadenzaTypes.ts
 // Cadenza 的佈局 / 動畫中間結構：pretext 分段元資訊、詞範圍、跨行片段、落點，以及執行時快取的準備態。
@@ -88,6 +89,8 @@ export interface OverlayWordNodes {
     glyphShadows: string[];
     /** The draw-loop frame that last used these nodes; older ones are removed at the end of a frame. */
     frame: number;
+    /** 手写笔画开着、落点里有汉字 / 假名时才有（cadenzaHandwriting.ts）：正文拆成逐字，不再整串写 textContent。 */
+    hw: CadenzaHwNodes | null;
 }
 
 /** One word's DOM state for a frame, as strings ready to assign. */

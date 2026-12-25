@@ -16,7 +16,7 @@ void main() { vUv = aPos * 0.5 + 0.5; vUv.y = 1.0 - vUv.y; gl_Position = vec4(aP
 
 // 窗外場景（nebbiaSceneGlsl.ts 或 nebbiaAquaGlsl.ts）讀的 uniform，幾個程式共用
 const sceneUniforms = (sceneGlsl: string) => /* glsl */ `precision highp float;
-uniform vec2 uRes, uSceneShift; uniform float uTime, uBus, uNeon;
+uniform vec2 uRes, uSceneShift; uniform float uTime, uBus, uNeon, uSnowNight, uDay, uSnowLight;
 uniform vec3 uSky0, uSky1, uLa, uLb, uLc;
 // 聚光燈：光源（遠處樓底）、照到玻璃上的點、光斑半徑，都在 scene 座標；uSpotI 強度
 uniform vec2 uSpotSrc, uSpotSrc2, uSpotTgt; uniform float uSpotR, uSpotI;
@@ -128,12 +128,14 @@ void main() {
   // 只讓那兒的白氣薄一點，糊糊的留個淺淺的印子。在周圍四下取樣糊開；新寫的字在遮罩上是滿的，取到的有一下超過 0.15
   // 就是挨着新字，不薄（不然新字外面也薄一圈）
   if (breath > 0.001) {
+    // 旧字被白气糊开的这一阵（melt，B 通道）门槛放宽到字自己消失的阈值，印子和字接得上；糊开完了（新字这时才写上来）门槛收回去，新字外面不薄一圈
+    float mg = smoothstep(0.0, 0.3, melt);
     float gr = 0.006 * uRes.y, ga = hash(px + 17.0) * 6.2832, gm = 0.0, gx = m;
     for (int i = 0; i < 4; i++) {
       float a = ga + float(i) * 1.5708, g = texture(uMask, gv + vec2(cos(a), sin(a)) * gr / uRes).r;
       gm += g; gx = max(gx, g);
     }
-    breath *= 1.0 - 0.55 * smoothstep(0.0, 0.07, gm * 0.25) * (1.0 - smoothstep(0.1, 0.15, gx));
+    breath *= 1.0 - 0.55 * smoothstep(0.0, 0.07, gm * 0.25) * (1.0 - smoothstep(0.1 + 0.1 * mg, 0.15 + 0.35 * mg, gx));
   }
   // 霧：模糊的窗外提亮發灰，光暈散得更開，加濃淡起伏和細顆粒，下半部分略濃
   float dens = uMist * (0.82 + 0.3 * vnoise(px / 380.0 + uTime * 0.015)) * (0.9 + 0.2 * vUv.y) + breath * 0.9;

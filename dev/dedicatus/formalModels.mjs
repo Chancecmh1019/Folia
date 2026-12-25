@@ -56,6 +56,11 @@ export const FORMAL_MODELS = [
         invariants: '同一音源同時最多一次下載，後來的請求並進正在進行的那次；running 就是在路上的下載，結束（成敗）都會放開',
     },
     {
+        module: 'src/services/fontStrokes/fontStrokesPlanner.ts',
+        model: 'test/formal/fontStrokesPlanner.model.test.ts',
+        invariants: '没有使用方时不查盘、不推理，也不留退避或字体等待的计时器；同一时刻最多一批在推理；盘上或内存里已有的字不再推理；退避中只有到点的计时器能开新推理，确定用不了以后不再推理、不排重试；「在算」的标记只在正在推理的字上；字体加载好、推理都答上之后停下，有使用方时要的字都进了内存',
+    },
+    {
         module: 'src/services/localMetadataFillQueue.ts',
         model: 'test/formal/localMetadataFillQueue.model.test.ts',
         invariants: '同一首同時最多一次在跑，同時在跑的不超過併發數，名額空著又有能跑的歌時一定開跑；取消或關掉之後不開跑新的、在跑的都 abort、等著的和重試計時器清空；放棄一首隻 abort、移出那一首；no-match 不自己重試；failed 退避重試、連續三次後不再重試，已重新入隊的不另排重試；abort 的那次結果作廢；連續失敗的不同的歌到閾值就熔斷暫停（同一首再失敗不加長這一串，佇列報的這一串和規格的賬一致），暫停時不開跑，這一串裡和暫停裡沒被放過的歌的失敗撤回（不計次、不排重試、回去排隊、如實告知），每首最多放過一次，這一串只在一輪之內累計，取消和關掉解除暫停；暫停指數退避，成功之前只增不減、不超過上限，熔斷時沒有能撤回的、且撤回後無事可做或上次暫停已到上限，或上限那一檔暫停滿兩次，就結束這一輪（記作音源連不上）；暫停時一定還有事可做，上次熔斷後沒有回答就跑完的一輪也記作連不上；進度 0 ≤ completed ≤ total 且 total − completed 不少於在等加沒 abort 的在跑；放著不管都成功時最終停下，都失敗（暫停照常放行）時這一輪在有限步內結束，每首要麼放棄要麼沒失敗；曲庫無限大（每首了結前當新歌再入隊）都失敗時也在有限步內結束，最多暫停 1000、2000、2000 三次（不插隊的那一遍，本機約 2 分鐘）',
@@ -126,9 +131,24 @@ export const FORMAL_MODELS = [
         invariants: '同一首不會同時在草稿和寫入中的批裡、也不會進兩批；模式關著時沒有草稿；草稿退出前都還在歌單裡（能撤銷）；退出和成功的寫入回來時螢幕上的歌不變（不閃回），失敗的那批重新出現；已藏起的再按 X 不改狀態；寫入都回來、模式關著時什麼都不藏',
     },
     {
+        module: 'electron/wallpaper/textInputOverlay.cjs',
+        model: 'test/formal/wallpaperTextInputOverlay.model.test.ts',
+        invariants: '有会话就恰好一个窗口、没有会话一个都不留（不显示也不残留，任何时候最多一个 alive）；窗口只有 ready 后才显示；每次结束会话都按它自己的 id 回报，过期 id 的 change、close、reposition 不改状态；输入只会在会话开着时写回页面；没 ready 时一定有超时计时器，会话结束后不留计时器；换字段复用同一个窗口',
+    },
+    {
         module: 'src/components/visualizer/tune/pet.ts',
         model: 'test/formal/tunePet.model.test.ts',
         invariants: '調諧小角色的桌寵小動作：同時最多一個；要的身體這個停留點不允許、平緩主題下不可保留、音樂的動作進行中時都在 0.3 s 的收尾里；音樂的動作進行中不開始新的；不超過自己的長度；閒置的不在冷卻裡、不是最近三個之一（別的都做不了時只避開上一個）；開始時長度放得進停留點剩下的時間；關鍵字道具只在唱著那一行時開始，兩次之間至少 25 s、同一個至少 90 s；靜態模式什麼都沒有；坐着、暫停、拖進度、只剩幾秒的停留點都走過；站著的空停留點上 20 s 內會做點什麼，平緩主題的飛機上 150 s 至少做五個；變異（去掉最近三個、去掉冷卻、忙時照樣開始、忙時不收尾、關鍵字兩種間隔、關鍵字等過了那一行、不看停留點、平緩不篩、長度不裁、只剩最近三個時不放寬、靜態模式不記冷卻）都抓得到',
+    },
+    {
+        module: 'electron/systemMediaControls/smtcIpc.cjs',
+        model: 'test/formal/smtcArtwork.model.test.ts',
+        invariants: '没在放时会话关着、在放时标题是当前这首；显示的缩略图总是当前这首的（别的歌的封面晚到不写）；同一首放着时不倒退回更早交的封面（晚到的旧下载被 artworkSeq 丢掉，去掉这道检查模型抓得到）；下载都了结后显示这首变成当前之后最后交的那张，下载失败就是没有；交封面至多 3 次的序列状态空间走完（exhausted）',
+    },
+    {
+        module: 'sources/spotify/main/connect.cjs',
+        model: 'test/formal/spotifyConnect.model.test.ts',
+        invariants: '同一时刻最多一个打开的 dealer WebSocket 和最多一个在飞的 connect-state PUT；ready 状态必有打开的 socket；覆盖连接握手超时、心跳 ping/pong 超时、PUT 401/404 重连与旧 PUT 在新连接上回 404 不误杀新连接；stop/dispose 后旧 epoch 的异步回调不改状态、不建新资源；dispose 后进入 stopped 且无残留 socket 和定时器；放着不管最终停在稳定态',
     },
 ];
 

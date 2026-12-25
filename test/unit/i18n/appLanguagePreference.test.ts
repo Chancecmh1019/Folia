@@ -45,7 +45,7 @@ describe('app language preference', () => {
         storage.set('i18nextLng', 'en');
         if (preference) storage.set('folia_app_language', preference);
         const { default: i18n, readStoredAppLanguagePreference } = await start();
-        expect(readStoredAppLanguagePreference()).toBe(preference ?? 'zh-TW');
+        expect(readStoredAppLanguagePreference()).toBe(preference ?? 'system');
         expect(i18n.resolvedLanguage).toBe('zh-TW');
         expect(document.documentElement.lang).toBe('zh-TW');
         expect(setAppLocale).toHaveBeenCalledWith('zh-TW');
@@ -79,10 +79,15 @@ describe('app language preference', () => {
         await expect(applyAppLanguagePreference('system')).resolves.toBe(expected);
     });
 
-    it('uses Traditional Chinese for a fresh profile even on an English OS', async () => {
-        systemLanguage('en-US');
-        const { default: i18n } = await start();
-        expect(i18n.resolvedLanguage).toBe('zh-TW');
+    it.each([
+        ['zh-TW', 'zh-TW'], ['zh-CN', 'zh-TW'], ['ja-JP', 'ja'], ['ko-KR', 'ko'],
+        ['en-US', 'en'], ['fr-FR', 'en'], ['', 'en'],
+    ])('follows %s on a fresh profile without saving a manual language', async (os, expected) => {
+        systemLanguage(os);
+        const { default: i18n, readStoredAppLanguagePreference } = await start();
+        expect(readStoredAppLanguagePreference()).toBe('system');
+        expect(i18n.resolvedLanguage).toBe(expected);
+        expect(setItem).not.toHaveBeenCalled();
     });
 
     it.each([

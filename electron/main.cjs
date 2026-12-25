@@ -68,6 +68,7 @@ const {
   toScreenHitRects,
 } = require('./wallpaper/macWallpaperHitPanels.cjs');
 const { createMacDesktopClickGuard, isAccessibilityTrusted } = require('./wallpaper/macDesktopClickGuard.cjs');
+const { createTextInputOverlay, registerTextInputOverlayIpc } = require('./wallpaper/textInputOverlay.cjs');
 const {
   WALLPAPER_DISPLAY_SETTING_KEY,
   normalizeWallpaperDisplayChoice,
@@ -105,6 +106,8 @@ const { bindSafeNetFetch } = require('./safeNetFetch.cjs');
 // Electron's net.fetch, except that a status no Response can hold rejects instead of crashing main (safeNetFetch.cjs).
 const safeNetFetch = bindSafeNetFetch(electronNet);
 const { createUpdateDownloadPhase } = require('./updateDownloadPhase.cjs');
+const { describeCachedBlockmapCheck, getUpdaterCacheDir, removeStaleCachedBlockmap } = require('./updateCachedBlockmap.cjs');
+const { createUpdateLog } = require('./updateLog.cjs');
 const { createSourcePruneLimit, resolveCacheLimit, selectEvictions, sourceCacheEntries, sourceCacheEntryOf } = require('./audioCachePrune.cjs');
 const { removeAudioCacheFileOfSize } = require('./audioCacheRemove.cjs');
 const { createAnalysisHost } = require('./analysis/host.cjs');
@@ -129,6 +132,8 @@ const { registerHifiIpc } = require('./hifi/hifiIpc.cjs');
 const { createPipewireProbe, collectOwnPids } = require('./hifi/pipewireProbe.cjs');
 const { createApprovedMpvPathStore, isReservedHifiSettingKey } = require('./hifi/approvedMpvPath.cjs');
 const { registerMprisIpc } = require('./hifi/mpris/mprisIpc.cjs');
+const { NATIVE_SMTC_SETTING_KEY, applyNativeSmtcSetting, probeWinrt } = require('./systemMediaControls/nativeSmtcSetting.cjs');
+const { registerSmtcIpc } = require('./systemMediaControls/smtcIpc.cjs');
 const { sanitizeDualTheme: sanitizeGeneratedDualTheme } = require('../shared/themeSanitizer.cjs');
 const {
   aiProviderLabel,
@@ -306,6 +311,8 @@ if (communityModsMigrated !== null) {
 }
 // Before ready: the GPU process reads its switches when it starts.
 const gpuPreferenceApplied = applyGpuPreference({ app, store });
+// Before ready as well (#1506): when Folia registers the Windows SMTC itself, Chromium's own one is switched off.
+const nativeSmtcStatus = applyNativeSmtcSetting({ store, appendFeature: appendChromiumFeature, probe: probeWinrt });
 const readActiveGpu = createActiveGpuReader(app);
 const transcodeService = createTranscodeService({
   app,
@@ -387,6 +394,19 @@ const hifiMpris = process.platform === 'linux'
     getArtworkDirectory: () => path.join(app.getPath('userData'), 'mpris-artwork'),
   })
   : null;
+// Windows (#1506, opt-in): main registers the SMTC itself (on a hidden window of its own), for the web and the
+// HiFi route alike, so other programs get the cover at the chosen size instead of Chromium's 150 px thumbnail.
+const nativeSmtc = registerSmtcIpc({
+  ipcMain,
+  isTrustedSender: event => isTrustedMainWindowContents(event.sender),
+  getMainWindow: () => mainWindow,
+  status: nativeSmtcStatus,
+  nativeImage,
+  fetch: safeNetFetch,
+});
+if (nativeSmtcStatus.active) {
+  console.info('[SMTC] Folia registers the system media controls itself; Chromium\'s are off for this run');
+}
 // Last resort for every way out, app.exit() included: an mpv left behind would keep playing.
 process.on('exit', () => hifiSession.killSync());
 // AI API keys are sealed with safeStorage instead of sitting in config.json as plaintext, and never
@@ -2185,7 +2205,7 @@ async function prepareMainProcessStartup() {
 const mainProcessStartupPromise = prepareMainProcessStartup();
 
 // --- Electron main process locale map ---
-const APP_LOCALE_KEY = 'APP_LOCALE';
+let rendererLocale = null;
 const mainLocale = {
   'zh-TW': {
     dockNotPlaying: '未播放',
@@ -2355,10 +2375,9 @@ function normalizeMainLocaleKey(value) {
   return null;
 }
 
-// Match a fresh renderer before it has sent its startup locale. Existing
-// supported non-Chinese choices survive; old Simplified Chinese values migrate.
+// The legacy cache stored resolved values even for automatic choices.
 function getMainLocaleKey() {
-  return normalizeMainLocaleKey(store.get(APP_LOCALE_KEY)) ?? 'zh-TW';
+  return rendererLocale ?? normalizeMainLocaleKey(app.getPreferredSystemLanguages?.()[0]) ?? 'en';
 }
 
 function getMainLocale() {
@@ -2735,6 +2754,7 @@ function getPublicSettings() {
     'enable_player_page_native_blur': NATIVE_BLUR_SUPPORTED && store.get('enable_player_page_native_blur') === true,
     'wallpaper_attach_mode': process.platform === 'win32' ? wallpaperWindowsAttachMode : null,
     [GPU_PREFERENCE_SETTING_KEY]: normalizeGpuPreference(store.get(GPU_PREFERENCE_SETTING_KEY)),
+    [NATIVE_SMTC_SETTING_KEY]: nativeSmtcStatus.supported && readStoredBoolean(NATIVE_SMTC_SETTING_KEY, false),
     [WALLPAPER_MODE_SETTING_KEY]: isWallpaperModeEnabled(),
     [WALLPAPER_ENTRY_CONFIRMED_SETTING_KEY]: readStoredBoolean(WALLPAPER_ENTRY_CONFIRMED_SETTING_KEY, false),
     [WALLPAPER_MAC_AUTOHIDE_DOCK_SETTING_KEY]: readStoredBoolean(WALLPAPER_MAC_AUTOHIDE_DOCK_SETTING_KEY, true),
@@ -3998,6 +4018,35 @@ function isPackagedUpdateRuntime() {
 // Which of the updater's downloads (only the changed blocks, or the whole installer) is running.
 const updateDownloadPhase = createUpdateDownloadPhase();
 let lastUpdateDownloadMode = null;
+let updateLog = null;
+
+function getUpdateLog() {
+  if (!updateLog) {
+    updateLog = createUpdateLog({ filePath: path.join(app.getPath('userData'), 'logs', 'updater.log') });
+  }
+  return updateLog;
+}
+
+// Run before every download the updater starts: removes a cached blockmap that does not describe the
+// cached installer, which would make the differential download fail (electron/updateCachedBlockmap.cjs).
+// Not during a download, which has read its blockmap already.
+function prepareUpdaterCacheForDownload() {
+  if (process.platform !== 'win32' || updateState.status === 'downloading') {
+    return;
+  }
+  const cacheDir = getUpdaterCacheDir({
+    resourcesPath: process.resourcesPath,
+    localAppData: process.env.LOCALAPPDATA,
+    homeDir: app.getPath('home'),
+  });
+  if (!cacheDir) {
+    return;
+  }
+  const line = describeCachedBlockmapCheck(removeStaleCachedBlockmap(cacheDir), app.getVersion());
+  if (line) {
+    getUpdateLog()[line.level](line.text);
+  }
+}
 
 const updateState = {
   status: 'idle',
@@ -4078,6 +4127,7 @@ function setupAutoUpdater() {
     return;
   }
 
+  updater.logger = getUpdateLog();
   updater.autoDownload = false;
   if (getCurrentReleaseChannel().updateEnabled) {
     configureAutoUpdaterChannel(updater);
@@ -4124,9 +4174,9 @@ function setupAutoUpdater() {
   updater.on('download-progress', (progress) => {
     const { mode, fallback } = updateDownloadPhase.phaseOf(progress);
     if (mode !== null && mode !== lastUpdateDownloadMode) {
-      console.info(fallback
-        ? '[Updater] Differential download failed, downloading the full installer'
-        : `[Updater] Downloading the update: ${mode}`);
+      getUpdateLog().info(fallback
+        ? 'Differential download failed, downloading the full installer'
+        : `Downloading the update: ${mode}`);
       lastUpdateDownloadMode = mode;
     }
     setUpdateState({
@@ -4237,6 +4287,7 @@ async function downloadAvailableUpdate() {
   try {
     // The updater hands back the running download instead of starting another: only a new one starts over.
     if (updateState.status !== 'downloading') {
+      prepareUpdaterCacheForDownload();
       updateDownloadPhase.restart();
       lastUpdateDownloadMode = null;
     }
@@ -4296,6 +4347,10 @@ async function checkForUpdates({ manual = false } = {}) {
     }
 
     updater.autoDownload = getAutoUpdateEnabled();
+    if (updater.autoDownload) {
+      // The updater starts the download itself when the check finds an update.
+      prepareUpdaterCacheForDownload();
+    }
     await runUpdaterCheck(updater);
   } catch (error) {
     // The independent release path fails closed instead of consulting public mirrors.
@@ -6027,6 +6082,16 @@ function createWindow(options = {}) {
     }
   });
 
+  // #1506: the page that fed Folia's own SMTC is gone or has been replaced: take the session down
+  // until the new page pushes its state, so the system does not keep showing a track nobody plays.
+  // did-navigate fires once a main-frame, cross-document navigation (a reload too) has committed, so a
+  // navigation that will-navigate cancels (isolateFirstPartyWindow) leaves the session alone.
+  win.webContents.on('render-process-gone', () => {
+    if (win === mainWindow) nativeSmtc.suspend();
+  });
+  win.webContents.on('did-navigate', () => {
+    if (win === mainWindow) nativeSmtc.suspend();
+  });
   // Watchdog trigger point 1: a crashed renderer breaks the wallpaper connection.
   win.webContents.on('render-process-gone', (_event, details) => {
     // Whatever ended it, the page that may have been stuck is gone.
@@ -6170,6 +6235,8 @@ function createWindow(options = {}) {
   win.on('closed', () => {
     if (mainWindow === win) {
       mainWindow = null;
+      // #1506: a destroyed window sends no render-process-gone; its page no longer feeds the SMTC.
+      nativeSmtc.suspend();
       modSystem?.noteMainWindowChanged();
       macDockMenu.reset();
       // macOS keeps the app running when its window is closed, so no `before-quit` follows: for
@@ -6260,6 +6327,9 @@ function recreateMainWindowWithTransparencyMode(enabled, handoff = null) {
   }
 
   const previousWindow = mainWindow;
+  // #1506: the old window is destroyed without a render-process-gone or a navigation of its own: take Folia's
+  // own SMTC session down now, so it does not keep the old page's last state until the new page pushes.
+  nativeSmtc.suspend();
   saveWindowState(previousWindow);
   // Capture the monitor the app window is on *before* it is destroyed: the wallpaper window that
   // replaces it must land on that display, and a maximized window never updates WINDOW_BOUNDS, so
@@ -6754,6 +6824,8 @@ app.on('before-quit', (event) => {
   // parented leaves its last frame stuck on the desktop. killHelper() is the fallback for
   // anything that races the graceful path (the helper also self-detaches on stdin EOF).
   windowsWallpaper.detach();
+  // The typing window is a normal window and would otherwise keep the app alive past its main one.
+  wallpaperTextInput.dispose();
   // macOS wallpaper: stop the event tap and restore the Dock. Tap/level state dies with the
   // process, but the Dock is SYSTEM state — the async restore chain could be cut short by the
   // process exiting mid-way, so restore synchronously (execFileSync + killall Dock).
@@ -6860,7 +6932,67 @@ ipcMain.on('wallpaper-hit-regions', (event, rects) => {
   syncMacWallpaperHitPanels();
 });
 
-// The 後臺節流 switch as the main window sees it: in force (on, not standing down), and the window
+// Wallpaper mode: a text field opens a small focused window at itself, because the wallpaper window
+// is parented under the desktop and never receives keyboard or IME input (see
+// electron/wallpaper/textInputOverlay.cjs and docs/wallpaper-mode.md). The window is built here so
+// it is isolated like the app's other windows (D605); the session logic lives in the module.
+function loadWallpaperTextInputPage(win) {
+  if (isElectronDevRuntime()) {
+    win.loadURL(new URL('wallpaper-input.html', getDevServerOrigin()).toString());
+    return;
+  }
+  win.loadFile(path.join(__dirname, '../dist/wallpaper-input.html'));
+}
+
+function createWallpaperTextInputWindow(bounds) {
+  const win = new BrowserWindow({
+    ...bounds,
+    show: false,
+    frame: false,
+    thickFrame: false,
+    transparent: true,
+    hasShadow: false,
+    backgroundColor: '#00000000',
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    acceptFirstMouse: true,
+    autoHideMenuBar: true,
+    title: 'Folia',
+    webPreferences: {
+      preload: path.join(__dirname, 'wallpaperTextInputPreload.cjs'),
+      nodeIntegration: false,
+      contextIsolation: true,
+      webSecurity: true,
+      backgroundThrottling: false,
+      sandbox: true,
+    },
+  });
+  isolateFirstPartyWindow(win);
+  loadWallpaperTextInputPage(win);
+  return win;
+}
+
+const wallpaperTextInput = createTextInputOverlay({
+  getMainWindow: () => mainWindow,
+  createOverlayWindow: createWallpaperTextInputWindow,
+  getWorkAreas: () => screen.getAllDisplays().map(display => display.workArea),
+  isWallpaperModeEnabled,
+  // Wayland places top-level windows itself (Electron's x/y are ignored), so the typing window
+  // cannot cover the field there; text fields keep the old no-keyboard behaviour on Wayland.
+  isWindowPositioningSupported: () => !(process.platform === 'linux' && Boolean(process.env.WAYLAND_DISPLAY)),
+});
+
+registerTextInputOverlayIpc({
+  ipcMain,
+  overlay: wallpaperTextInput,
+  isTrustedOwner: isFirstPartyWindowContents,
+});
+
+// The 后台节流 switch as the main window sees it: in force (on, not standing down), and the window
 // minimised or hidden while it is.
 ipcMain.handle('background-throttling-get', (event) => (
   isTrustedMainWindowContents(event.sender)
@@ -6878,7 +7010,7 @@ ipcMain.handle('playback-display-sleep-set-active', (event, active) => {
 ipcMain.handle('set-app-locale', firstParty('set-app-locale', (event, localeKey) => {
   const normalized = normalizeMainLocaleKey(localeKey);
   if (normalized) {
-    store.set(APP_LOCALE_KEY, normalized);
+    rendererLocale = normalized;
     refreshTrayMenu();
   }
   return normalized;
@@ -6919,6 +7051,12 @@ ipcMain.handle('save-settings', firstParty('save-settings', (event, key, value) 
     }
     console.info(`[Gpu] Preference set to ${value}; takes effect on the next launch`);
   }
+  if (key === NATIVE_SMTC_SETTING_KEY) {
+    if (!nativeSmtcStatus.supported) {
+      return getPublicSettings();
+    }
+    console.info(`[SMTC] Folia's own system media controls set ${value ? 'on' : 'off'}; takes effect on the next launch`);
+  }
   if (
     key === MINIMIZE_TO_TRAY_SETTING_KEY ||
     key === CLOSE_TO_TRAY_SETTING_KEY ||
@@ -6935,6 +7073,7 @@ ipcMain.handle('save-settings', firstParty('save-settings', (event, key, value) 
     key === PREVENT_DISPLAY_SLEEP_DURING_PLAYBACK_SETTING_KEY ||
     key === MOD_SYSTEM_ENABLED_SETTING_KEY ||
     key === BACKGROUND_THROTTLING_SETTING_KEY ||
+    key === NATIVE_SMTC_SETTING_KEY ||
     key === WALLPAPER_MODE_SETTING_KEY ||
     key === WALLPAPER_ENTRY_CONFIRMED_SETTING_KEY ||
     key === WALLPAPER_FORWARD_MOUSE_SETTING_KEY ||
@@ -7834,6 +7973,7 @@ app.on('will-quit', () => {
   globalShortcutController?.dispose();
   hifiSession.killSync();
   hifiMpris?.dispose();
+  nativeSmtc.dispose();
   hifiInstaller.cancel();
 });
 

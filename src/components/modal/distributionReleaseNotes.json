@@ -1,5 +1,39 @@
 {
   "byVersion": {
+    "0.0.1-dev.7": {
+      "intro": {
+        "en": "Folia v0.0.1-dev.7 development preview.",
+        "zh-TW": "Folia v0.0.1-dev.7 開發預覽版。",
+        "ja": "Folia v0.0.1-dev.7 開発プレビュー。",
+        "ko": "Folia v0.0.1-dev.7 개발 미리보기."
+      },
+      "changes": [
+        {
+          "id": "system-language",
+          "kind": "fix",
+          "scope": "language",
+          "summary": "Follow the system language on first launch",
+          "detail": {
+            "en": "Manual choices take priority. The player can keep the original script per track.",
+            "zh-TW": "手動設定優先，您也可以在播放器中為個別歌曲保留原始文字。",
+            "ja": "手動設定を優先し、曲ごとに元の表記を保持できます。",
+            "ko": "수동 설정을 우선하며 곡별로 원문 표기를 유지할 수 있습니다."
+          }
+        },
+        {
+          "id": "uploads",
+          "kind": "fix",
+          "scope": "library",
+          "summary": "Keep upload playback in Folia",
+          "detail": {
+            "en": "Removed the extra player link. Account playback and desktop upgrades remain unverified.",
+            "zh-TW": "已移除額外的播放連結。實際帳號播放及桌面版升級尚未驗證。",
+            "ja": "追加リンクを削除しました。実際のアカウントでの再生とデスクトップ版の更新は未検証です。",
+            "ko": "추가 링크를 제거했습니다. 실제 계정 재생과 데스크톱 업데이트는 아직 확인되지 않았습니다."
+          }
+        }
+      ]
+    },
     "0.0.1-dev.6": {
       "intro": {
         "en": "Changes in Folia v0.0.1-dev.6 since v0.0.1-dev.5.",
