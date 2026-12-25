@@ -1,3 +1,4 @@
+import { useMusicDisplayRevision, traditionalDisplayLyrics, traditionalMusicText } from '../utils/traditionalMusicDisplay';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MutableRefObject } from 'react';
 import type { MotionValue } from 'framer-motion';
@@ -148,6 +149,7 @@ export const useObsBrowserSourcePublisher = ({
     // signal, and App.tsx was naming 22 of them purely to forward them to this hook.
     const activePlaybackContext = usePlaybackStore(state => state.activePlaybackContext);
     const playbackRoute = usePlaybackStore(state => state.playbackRoute);
+    const scriptRevision = useMusicDisplayRevision();
     const currentSong = usePlaybackStore(selectDisplaySong);
     const lyrics = usePlaybackStore(selectDisplayLyrics);
     const duration = usePlaybackStore(selectDisplayDuration);
@@ -283,11 +285,11 @@ export const useObsBrowserSourcePublisher = ({
             activePlaybackContext,
             stageSource,
             hasTrack: Boolean(currentSong || lyrics),
-            song: currentSong ? { id: currentSong.id, name: currentSong.name } : null,
-            songArtist: getSongArtist(currentSong),
-            songAlbum: getSongAlbum(currentSong),
+            song: currentSong ? { id: currentSong.id, name: traditionalMusicText(currentSong.name, currentSong, lyrics) } : null,
+            songArtist: traditionalMusicText(getSongArtist(currentSong) ?? '', currentSong, lyrics) || null,
+            songAlbum: traditionalMusicText(getSongAlbum(currentSong) ?? '', currentSong, lyrics) || null,
             coverUrl: obsCoverUrl,
-            lyrics,
+            lyrics: traditionalDisplayLyrics(lyrics, currentSong),
             theme,
             subtitleTheme,
             isDaylight,
@@ -322,6 +324,7 @@ export const useObsBrowserSourcePublisher = ({
         nowPlayingCard,
         language,
         background,
+        scriptRevision,
         currentSong,
         hideTranslationSubtitle,
         showSubtitleTranslation,

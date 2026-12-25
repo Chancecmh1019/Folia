@@ -2185,7 +2185,7 @@ async function prepareMainProcessStartup() {
 const mainProcessStartupPromise = prepareMainProcessStartup();
 
 // --- Electron main process locale map ---
-const APP_LOCALE_KEY = 'APP_LOCALE';
+let rendererLocale = null;
 const mainLocale = {
   'zh-TW': {
     dockNotPlaying: '未播放',
@@ -2355,10 +2355,9 @@ function normalizeMainLocaleKey(value) {
   return null;
 }
 
-// Match a fresh renderer before it has sent its startup locale. Existing
-// supported non-Chinese choices survive; old Simplified Chinese values migrate.
+// The legacy cache stored resolved values even for automatic choices.
 function getMainLocaleKey() {
-  return normalizeMainLocaleKey(store.get(APP_LOCALE_KEY)) ?? 'zh-TW';
+  return rendererLocale ?? normalizeMainLocaleKey(app.getPreferredSystemLanguages?.()[0]) ?? 'en';
 }
 
 function getMainLocale() {
@@ -6878,7 +6877,7 @@ ipcMain.handle('playback-display-sleep-set-active', (event, active) => {
 ipcMain.handle('set-app-locale', firstParty('set-app-locale', (event, localeKey) => {
   const normalized = normalizeMainLocaleKey(localeKey);
   if (normalized) {
-    store.set(APP_LOCALE_KEY, normalized);
+    rendererLocale = normalized;
     refreshTrayMenu();
   }
   return normalized;

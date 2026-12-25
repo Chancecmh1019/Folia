@@ -1,4 +1,4 @@
-import { YtmUploadPageAction } from './YtmUploadPageAction';
+import { traditionalMusicText } from '../../utils/traditionalMusicDisplay';
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Play, Plus, NotebookPen } from 'lucide-react';
@@ -171,15 +171,14 @@ export const TrackListItem = React.memo<{
     isUnavailable?: boolean;
     isActive?: boolean;
     albumTrackLabel?: string | null;
-    ytmUploadPageUrl?: string | null;
     /** 這一首來自哪裡（混合來源的歌單裡才給），跟在歌手後面。 */
     sourceLabel?: string;
     /** 播不了的原因（音源已停用之類），跟在最後。 */
     unavailableLabel?: string;
-}>(({ track, index, style, onPlay, onAddToQueue, onCollect, isUnavailable, isActive, albumTrackLabel, sourceLabel, unavailableLabel, ytmUploadPageUrl }) => {
+}>(({ track, index, style, onPlay, onAddToQueue, onCollect, isUnavailable, isActive, albumTrackLabel, sourceLabel, unavailableLabel }) => {
     const { t } = useTranslation();
     const coverUrl = getSongCoverUrl(track) || '';
-    const artistName = getSongArtistLabel(track).split(',')[0]?.trim() || 'Unknown Artist';
+    const artistName = traditionalMusicText(getSongArtistLabel(track), track).split(',')[0]?.trim() || 'Unknown Artist';
     
     return (
         <div 
@@ -190,7 +189,7 @@ export const TrackListItem = React.memo<{
                 onClick={isUnavailable ? undefined : onPlay}
                 className={`flex items-center gap-3 p-2 rounded-lg transition-colors w-full h-full ${
                     isUnavailable 
-                        ? (ytmUploadPageUrl ? '' : 'opacity-40 cursor-not-allowed')
+                        ? 'opacity-40 cursor-not-allowed'
                         : isActive
                             ? 'bg-black/10 dark:bg-white/10 cursor-pointer group'
                             : 'hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer group'
@@ -200,7 +199,7 @@ export const TrackListItem = React.memo<{
                     {coverUrl && (
                         <img 
                             src={getSizedCoverUrl(coverUrl, 50)} 
-                            alt={track.name}
+                            alt={traditionalMusicText(track.name, track)}
                             className="w-full h-full object-cover"
                             loading="lazy"
                         />
@@ -213,7 +212,7 @@ export const TrackListItem = React.memo<{
                 </div>
                 <div className="flex flex-col min-w-0 flex-1 justify-center">
                     <div className="flex min-w-0 items-baseline gap-1.5 leading-tight">
-                        <span className="text-sm font-semibold truncate">{track.name}</span>
+                        <span className="text-sm font-semibold truncate">{traditionalMusicText(track.name, track)}</span>
                         {albumTrackLabel && (
                             <span className="shrink-0 text-[10px] font-medium tabular-nums opacity-45">
                                 {albumTrackLabel}
@@ -224,7 +223,6 @@ export const TrackListItem = React.memo<{
                         {[artistName, sourceLabel, isUnavailable ? unavailableLabel : ''].filter(Boolean).join(' · ')}
                     </div>
                 </div>
-                {ytmUploadPageUrl && <YtmUploadPageAction url={ytmUploadPageUrl} t={t} />}
                 {!isUnavailable && onCollect && (
                     <button
                         onClick={(e) => {

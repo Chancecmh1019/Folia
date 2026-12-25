@@ -1,3 +1,4 @@
+import { traditionalMusicText } from '../../../../utils/traditionalMusicDisplay';
 import type { SongResult } from '../../../../types';
 import type { RemoteControlCommand, RemoteQueueCommand, RemoteQueueItem } from '../../../../types/remoteControl';
 import { getSongTag } from '../../../../services/onlineMusic/songAvailability';
@@ -17,8 +18,8 @@ export type RemoteQueueTagLabels = { unavailable: string; video: string };
 export const buildRemoteQueueItems = (queue: SongResult[], labels: RemoteQueueTagLabels): RemoteQueueItem[] => (
     buildQueueSearchIndex(queue).map(({ song, searchText }) => ({
         key: getPlaybackSongKey(song),
-        title: song.name,
-        artist: getSongArtistLabel(song),
+        title: traditionalMusicText(song.name, song),
+        artist: traditionalMusicText(getSongArtistLabel(song), song),
         tag: getSongTag(song, labels),
         searchText,
     }))

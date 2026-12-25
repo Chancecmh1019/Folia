@@ -125,7 +125,7 @@ const SearchResultRow: React.FC<SearchResultRowProps> = ({
                                             onClick={() => onOpenArtist(track, artist.name, artist.id, artist.entityId)}
                                             className="enabled:hover:underline disabled:cursor-default"
                                         >
-                                            {traditionalMusicText(artist.name)}
+                                            {traditionalMusicText(artist.name, track)}
                                         </button>
                                     </React.Fragment>
                                 );
@@ -140,7 +140,7 @@ const SearchResultRow: React.FC<SearchResultRowProps> = ({
                                     onClick={() => onOpenAlbum(track, album.name, album.id, album.entityId)}
                                     className="max-w-[45%] truncate text-left enabled:hover:underline disabled:cursor-default"
                                 >
-                                    {traditionalMusicText(album.name)}
+                                    {traditionalMusicText(album.name, track)}
                                 </button>
                             </>
                         )}

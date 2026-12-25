@@ -70,3 +70,16 @@ describe('remote queue commands', () => {
         expect(planRemoteQueueCommand(queue, command('queue-remove', 'online:qq:3', 2), readOnly)).toBe(-1);
     });
 });
+
+it('shows Traditional Chinese in the remote queue without rewriting the search or source', async () => {
+    const { default: i18n } = await import('../../../src/i18n/config');
+    const before = i18n.language;
+    await i18n.changeLanguage('zh-TW');
+    const source = song(99, '发如雪', '周杰伦');
+    const [row] = buildRemoteQueueItems([source], { unavailable: '', video: '' });
+    await i18n.changeLanguage(before);
+    expect(row.title).toBe('發如雪');
+    expect(row.artist).toBe('周杰倫');
+    expect(source.name).toBe('发如雪');
+    expect(row.searchText).toContain('发如雪');
+});

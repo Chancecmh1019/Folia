@@ -10,7 +10,6 @@
 export const STORAGE_KEYS = [
     'main:AI_PROVIDER',
     'main:AI_PROVIDER_PRESET',
-    'main:APP_LOCALE',
     'main:BACKGROUND_THROTTLING',
     'main:BODIAN_DEVICE_ID',
     'main:BODIAN_SESSION_V2',

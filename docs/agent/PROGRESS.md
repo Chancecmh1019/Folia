@@ -1,3 +1,47 @@
+# Folia v0.0.1-dev.7
+
+Fork base f258e70be. Status describes automated evidence only unless explicitly verified by the owner. No release approval.
+
+| Gate | Status | Evidence or dependency |
+| --- | --- | --- |
+| M1 Upload link and RPC | Passing tests | No action or alternate handler in Grid, Bravais or TUI. TrackListItem interaction and member audio fixture passed. Live playback unverified. |
+| M1 First launch | Passing tests | System on fresh launch. Ignore the legacy main-process locale cache, then synchronize manual choices. |
+| M1 Presentation | In progress | Confirmed the small window is Remote Control. See boundary inventory below. Device screenshots unverified. |
+| M2 Input, beat grid, sections, timed words, motion, layout | Not started | Real-time Pixi host required. |
+| M2 Five-shot 30 second MP4 and approval | Not started | Synthetic lines, licensed assets, verse to chorus. |
+| M2 Four themes, fourteen templates, fitting and safety | Not started | Pixel differences, seek parity, reduced motion, hidden tab, 50 swaps. |
+| M3A Diagnostics, report, fix and 7 days on Mac | Not started | Owner declined uploading a test binary. Do not infer a cause. |
+| M3B Inspector and remembered choices | Not started | Rejection reasons, timing and translation. |
+| M3C Japanese metadata | Not started | Reuse same-recording guards and measure matches. |
+| M3D Mix and uploads | Not started | Owner comparison and replay after restart. |
+| M4 Scope approval, upstream and reviewed PRs | In progress | Upstream a5e21ea22, 27 open PRs, 132 open issues. |
+| M4 Stroke, scene and beat API review | Not started | After integration. |
+| M5 VJ keys | Not started | After slice approval. |
+| M5 Song memory | Not started | Store seed and theme only. |
+| M5 Chorus clip export | Not started | Landscape and portrait. |
+| M5 Japanese readings | Not started | Reading, original and translation. |
+| M5 Poster | Not started | Offscreen PNG. |
+| M5 Timeline | Not started | Seek and lock shot. |
+| M5 Cover direction | Not started | Palette and crop. |
+| M6 Release | Not started | All gates, full checks, both desktop upgrades and explicit approval. |
+
+## Presentation boundaries
+
+| Destination | Handling |
+| --- | --- |
+| Remote title, artist, neighbors, queue and lyrics | Converted at playbackSyncBridge, playbackNeighbors and remoteQueueFeed. Search text and keys stay raw. |
+| MediaSession, tray and taskbar | Labels converted by useMediaSessionBridge and playbackSyncBridge. Native UI unverified. |
+| Discord and stage | Converted by playbackSyncBridge and stagePlayerSnapshot. |
+| OBS | Title, artist, album and lyric display copy in useObsBrowserSourcePublisher. |
+| Director and captured video | View data from useVisualizerRendererModel. Raw source tags preserved. |
+| Grid, Bravais, TUI | Track labels converted in card, projection or row. Secondary collection surfaces still require review. |
+| Mod API and matching | Preserve original metadata, lyrics, identifiers, cache and query text. |
+| Notifications | Not yet verified across native surfaces. |
+
+M1 evidence on Node 24.24.0: targeted Vitest (10 files, 149 passed), release and boundary checks (22 passed), npm run typecheck (exit 0).
+
+## Historical notes
+
 # Folia development verification
 
 Snapshot on 2026-12-22. The two checklists use different numbering. The table uses T numbers and records the acceptance gates separately. A passing fixture is not a live account test.

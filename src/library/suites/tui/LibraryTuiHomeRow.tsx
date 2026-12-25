@@ -1,3 +1,4 @@
+import { traditionalMusicText } from '../../../utils/traditionalMusicDisplay';
 import React from 'react';
 import type { RowComponentProps } from 'react-window';
 import type { LibraryDirectoryItem } from '../../core/directory/directory.contract';
@@ -62,7 +63,7 @@ const LibraryTuiHomeRow = (props: RowComponentProps<LibraryTuiHomeRowProps>): Re
     const hideable = item ? isHideableDirectoryItem(item) : false;
     const indent = '  '.repeat(row.depth);
     const fold = row.expandable ? (row.expanded ? '▾ ' : '▸ ') : (row.node ? '  ' : '');
-    const name = row.kind === 'node' || row.node ? (row.node?.name ?? '') : item?.name ?? '';
+    const name = traditionalMusicText(row.kind === 'node' || row.node ? (row.node?.name ?? '') : item?.name ?? '');
     const ignored = row.kind === 'node' && row.node.ignored;
     const description = item
         ? (item.type === 'folder' ? resolveDirectoryFolderLabel(item) : item.description ?? '')

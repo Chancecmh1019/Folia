@@ -59,7 +59,7 @@ import PlaylistSelectionDialog from '../../../../components/shared/PlaylistSelec
 import TextInputDialog from '../../../../components/shared/TextInputDialog';
 import ConfirmDialog from '../../../../components/shared/ConfirmDialog';
 import GridDailyRecommendationControls from './GridDailyRecommendationControls';
-import { getYtmUploadPageUrl, isYtmPrivateUpload, isYtmUploadsReadFailure, playYtmUploadOnYouTubeMusic } from '../../../../services/onlineMusic/ytmUploadPage';
+import { isYtmUploadsReadFailure } from '../../../../services/onlineMusic/ytmUploadPage';
 import { SidePanelList, TrackListItem } from '../../../../components/shared/SidePanelList';
 import { GridListSearchButton } from '../../../../components/shared/GridListSearchButton';
 import { LocalTrackSortDirectionButton, LocalTrackSortMenu } from '../../../../components/shared/LocalTrackSortMenu';
@@ -1217,7 +1217,6 @@ export const GridView: React.FC<GridViewProps> = ({
                                 sourceLabel={showTrackSource && item.rawTrack ? getTrackSourceLabel(item.rawTrack, t) : undefined}
                                 swappedFromLabel={showTrackSource && item.rawTrack ? getTrackSwappedFromLabel(item.rawTrack, t) || undefined : undefined}
                                 sourceHue={showTrackSource && item.rawTrack ? trackSourceHue(getTrackSourceKey(item.rawTrack)) : undefined}
-                                ytmUploadPageUrl={mode === 'tracks' && item.rawTrack ? getYtmUploadPageUrl(item.rawTrack) : null}
                                 sourcesVersion={sourcesVersion}
                                 isEditMode={isEditMode}
                                 onRemoveTrack={isRemovingTrack ? undefined : () => {
@@ -2359,7 +2358,6 @@ export const GridView: React.FC<GridViewProps> = ({
                             index={index}
                             style={style}
                             isUnavailable={isTrackShownUnplayable(track)}
-                            ytmUploadPageUrl={getYtmUploadPageUrl(track)}
                             // 列表裡一行只有一串字：換過來源的在來源後面帶同一個記號（懸停說明在卡片上）。
                             sourceLabel={showTrackSource ? `${getTrackSourceLabel(track, t)}${getTrackSwappedFromLabel(track, t) ? ` ${TRACK_SWAPPED_MARK}` : ''}` : undefined}
                             unavailableLabel={getTrackUnplayableLabel(track, t, t('status.songUnavailableTag'))}

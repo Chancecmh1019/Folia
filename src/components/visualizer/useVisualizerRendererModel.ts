@@ -1,4 +1,4 @@
-import { traditionalDisplayLyrics, traditionalMusicText } from '../../utils/traditionalMusicDisplay';
+import { useMusicDisplayRevision, traditionalDisplayLyrics, traditionalMusicText } from '../../utils/traditionalMusicDisplay';
 import { useCallback, useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { PlayerState, type Theme, type VisualizerMode } from '../../types';
@@ -110,8 +110,9 @@ export const useVisualizerRendererModel = ({
     const currentLineIndex = usePlaybackStore(state => state.currentLineIndex);
     // The held picture throughout: song, lyrics, cover and transport must describe one track for the
     // whole length of a blend.
+    const scriptRevision = useMusicDisplayRevision();
     const displaySong = usePlaybackStore(selectDisplaySong);
-    const displayLyrics = traditionalDisplayLyrics(usePlaybackStore(selectDisplayLyrics));
+    const displayLyrics = traditionalDisplayLyrics(usePlaybackStore(selectDisplayLyrics), displaySong);
     const displayCoverUrl = usePlaybackStore(selectDisplayCoverUrl);
     const displayPlayerState = usePlaybackStore(selectDisplayPlayerState);
     const displayDuration = usePlaybackStore(selectDisplayDuration);
@@ -127,12 +128,12 @@ export const useVisualizerRendererModel = ({
     const visualizerTunings = useVisualizerTunings();
 
     const songArtist = useMemo(
-        () => (displaySong ? traditionalMusicText(getSongArtistLabel(displaySong)) || null : null),
-        [displaySong],
+        () => (displaySong ? traditionalMusicText(getSongArtistLabel(displaySong), displaySong, displayLyrics) || null : null),
+        [displaySong, displayLyrics, scriptRevision],
     );
     const songAlbum = useMemo(
-        () => (displaySong ? traditionalMusicText(getSongAlbumLabel(displaySong)) || null : null),
-        [displaySong],
+        () => (displaySong ? traditionalMusicText(getSongAlbumLabel(displaySong), displaySong, displayLyrics) || null : null),
+        [displaySong, displayLyrics, scriptRevision],
     );
 
     const background = useMemo<VisualizerBackgroundConfig>(() => ({
@@ -159,7 +160,7 @@ export const useVisualizerRendererModel = ({
         isDaylight,
         audioPower,
         audioBands,
-        songTitle: displaySong ? traditionalMusicText(displaySong.name) : undefined,
+        songTitle: displaySong ? traditionalMusicText(displaySong.name, displaySong, displayLyrics) : undefined,
         songArtist,
         songAlbum,
         coverUrl: displayCoverUrl,

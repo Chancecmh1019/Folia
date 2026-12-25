@@ -1,3 +1,4 @@
+import { traditionalMusicText, useMusicDisplayRevision } from '../utils/traditionalMusicDisplay';
 import { useEffect } from 'react';
 import type { RefObject } from 'react';
 import { PlayerState } from '../types';
@@ -59,6 +60,7 @@ export const useMediaSessionBridge = ({
     const playbackRoute = usePlaybackStore(state => state.playbackRoute);
     const hifiTrackKey = useHifiTrackStore(state => state.current?.trackKey ?? null);
 
+    const scriptRevision = useMusicDisplayRevision();
     useEffect(() => {
         if (!('mediaSession' in navigator)) {
             return;
@@ -151,9 +153,9 @@ export const useMediaSessionBridge = ({
 
             try {
                 publishMediaSessionTrack(navigator.mediaSession, audio, {
-                    title: currentSong.name,
-                    artist: getSongArtistLabel(currentSong) || unknownArtistLabel,
-                    album: getSongAlbumLabel(currentSong),
+                    title: traditionalMusicText(currentSong.name, currentSong),
+                    artist: traditionalMusicText(getSongArtistLabel(currentSong) || unknownArtistLabel, currentSong),
+                    album: traditionalMusicText(getSongAlbumLabel(currentSong), currentSong),
                     artworkUrl,
                 });
             } catch (e) {
@@ -218,7 +220,7 @@ export const useMediaSessionBridge = ({
             audio.removeEventListener('ratechange', updatePosition);
             if (disposableArtworkUrl) URL.revokeObjectURL(disposableArtworkUrl);
         };
-    }, [audioRef, audioSrc, cachedCoverUrl, currentSong, getDisplayAudioElement, hifiTrackKey, playbackRoute, unknownArtistLabel]);
+    }, [scriptRevision, audioRef, audioSrc, cachedCoverUrl, currentSong, getDisplayAudioElement, hifiTrackKey, playbackRoute, unknownArtistLabel]);
 
     useEffect(() => {
         if (!('mediaSession' in navigator)) {

@@ -1,3 +1,4 @@
+import { traditionalDisplayLyrics, traditionalMusicText } from './traditionalMusicDisplay';
 import { PlayerState, type LyricData, type PlaybackContext, type SongResult, type StagePlayerSnapshot, type SubtitleContentMode } from '../types';
 import type { PlayerChromeVisibilityMode, RemoteControlSnapshot, RemoteTrackTransition } from '../types/remoteControl';
 import type { VideoExportState } from '../types/videoExport';
@@ -44,6 +45,7 @@ export interface PlaybackSyncBridgeModel {
 }
 
 export interface BuildPlaybackSyncBridgeModelArgs {
+    displayLyrics?: LyricData | null;
     activePlaybackContext: PlaybackContext;
     currentSong: SongResult | null;
     playQueue: SongResult[];
@@ -105,6 +107,7 @@ const getPlaybackSyncBridgeCoverUrl = (
 
 // Builds the single playback model used by Electron publishers with protocol-specific adapters.
 export const buildPlaybackSyncBridgeModel = ({
+    displayLyrics,
     activePlaybackContext,
     currentSong,
     playQueue,
@@ -150,8 +153,8 @@ export const buildPlaybackSyncBridgeModel = ({
         currentSong,
         playQueue,
         hasTrack,
-        title: currentSong?.name ?? null,
-        artist: resolvePlaybackSongArtist(currentSong),
+        title: currentSong ? traditionalMusicText(currentSong.name, currentSong, displayLyrics) : null,
+        artist: traditionalMusicText(resolvePlaybackSongArtist(currentSong) ?? '', currentSong, displayLyrics) || null,
         coverUrl: getPlaybackSyncBridgeCoverUrl(currentSong, coverUrl, cachedCoverUrl),
         currentIndex,
         currentTimeSec: safeCurrentTimeSec,
@@ -227,7 +230,7 @@ export const buildRemoteControlSnapshotFromPlaybackSyncBridge = (
     playerChromeVisibilityMode: options.playerChromeVisibilityMode,
     exportState: model.exportState,
     isDaylight: model.isDaylight,
-    ...(options.includeLyrics ? { lyrics: options.lyrics ?? null } : {}),
+    ...(options.includeLyrics ? { lyrics: traditionalDisplayLyrics(options.lyrics ?? null, model.currentSong) } : {}),
     lyricOffsetMs: model.lyricOffsetMs,
     subtitleContentMode: options.subtitleContentMode,
     isLiked: model.isLiked,

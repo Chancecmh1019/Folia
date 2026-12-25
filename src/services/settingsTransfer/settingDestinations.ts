@@ -522,6 +522,7 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'last_applied_theme_pointer': local('which theme was applied last, by id on this install'),
     // Folium 2.0（2026-11-20）：每個音源上次在本視窗載入時宣告的能否只用於匹配（音源 id → 布林），停用的音源靠它在設定與命令面板裡仍給三態。
     'folia.sources.matchOnly': local('what each source mod declared when it last loaded here'),
+    'folia_original_script_tracks': local('Track identifiers whose original writing is displayed on this device'),
     'i18nextLng': local('a legacy language cache the app deletes on start; folia_app_language is the preference'),
     // 使用者資料
     'lyric_timeline_offsets': local('per-song lyric offsets: data about songs in this library, not a setting'),
