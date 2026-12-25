@@ -3873,6 +3873,8 @@ export default {
     "beatEffectStrength": "Strength",
     "beatEffectNeedsDrums": "The HTDemucs model is missing from this install; reinstall Folia. On a song without drums there is no effect either.",
     "beatEffectNeedsStems": "The HTDemucs model is missing from this install; reinstall Folia.",
+    "beatEffect_directorCuts": "Beat cuts",
+    "beatEffect_directorCutsDesc": "Cut between lyric shots using the analyzed beat grid.",
     "beatEffect_sonnetLensTear": "Lens Tear",
     "beatEffect_sonnetLensTearDesc": "On the beats beat_this detects: every beat punches the camera in; each bar's first beat tears and flares.",
     "beatEffect_dioramaRipple": "Mirror Ripples",

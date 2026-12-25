@@ -7,14 +7,14 @@ Fork base f258e70be. Status describes automated evidence only unless explicitly 
 | M1 Upload link and RPC | Passing tests | No action or alternate handler in Grid, Bravais or TUI. TrackListItem interaction and member audio fixture passed. Live playback unverified. |
 | M1 First launch | Passing tests | System on fresh launch. Ignore the legacy main-process locale cache, then synchronize manual choices. |
 | M1 Presentation | In progress | Confirmed the small window is Remote Control. See boundary inventory below. Device screenshots unverified. |
-| M2 Input, beat grid, sections, timed words, motion, layout | Not started | Real-time Pixi host required. |
-| M2 Five-shot 30 second MP4 and approval | Not started | Synthetic lines, licensed assets, verse to chorus. |
+| M2 Input, beat grid, sections, timed words, motion, layout | In progress | Pixi host, media-time sampling, late beat grid handoff and five compositions. Targeted Vitest 577 passed. Typecheck exit 0. |
+| M2 Five-template 30 second MP4 and approval | Verified by owner | Direction approved. 1280 x 720 at 24 fps. 20 changing frame pairs, matching seek, 20 live textures before and after 50 swaps. |
 | M2 Four themes, fourteen templates, fitting and safety | Not started | Pixel differences, seek parity, reduced motion, hidden tab, 50 swaps. |
 | M3A Diagnostics, report, fix and 7 days on Mac | Not started | Owner declined uploading a test binary. Do not infer a cause. |
 | M3B Inspector and remembered choices | Not started | Rejection reasons, timing and translation. |
 | M3C Japanese metadata | Not started | Reuse same-recording guards and measure matches. |
 | M3D Mix and uploads | Not started | Owner comparison and replay after restart. |
-| M4 Scope approval, upstream and reviewed PRs | In progress | Upstream a5e21ea22, 27 open PRs, 132 open issues. |
+| M4 Scope approval, upstream and reviewed PRs | In progress | Owner approved a5e21ea22, 27 open PRs, 132 open issues and proposed deferrals in PR #144. |
 | M4 Stroke, scene and beat API review | Not started | After integration. |
 | M5 VJ keys | Not started | After slice approval. |
 | M5 Song memory | Not started | Store seed and theme only. |

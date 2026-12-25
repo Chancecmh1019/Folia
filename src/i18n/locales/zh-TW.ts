@@ -3872,6 +3872,8 @@ export default {
     "beatEffectStrength": "強度",
     "beatEffectNeedsDrums": "這次安裝缺少 HTDemucs 模型，請重新安裝 Folia。沒有鼓的歌也不出效果。",
     "beatEffectNeedsStems": "這次安裝缺少 HTDemucs 模型，請重新安裝 Folia。",
+    "beatEffect_directorCuts": "節拍切鏡",
+    "beatEffect_directorCutsDesc": "依歌曲分析出的節拍切換歌詞鏡頭。",
     "beatEffect_sonnetLensTear": "推鏡裂光",
     "beatEffect_sonnetLensTearDesc": "跟著 beat_this 識別的節拍：每拍鏡頭推近，小節第一拍撕裂並泛起輝光。",
     "beatEffect_dioramaRipple": "水鏡漣漪",

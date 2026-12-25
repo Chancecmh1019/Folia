@@ -4310,6 +4310,8 @@ export default {
     "nebbiaScenery_lights": "光のぼけ",
     "nebbiaScenery_cars": "車のライト",
     "nebbiaScenery_road": "道路",
+    "beatEffect_directorCuts": "ビート編集",
+    "beatEffect_directorCutsDesc": "解析した拍に合わせて歌詞のカットを切り替えます。",
     "beatEffect_sonnetLensTear": "レンズの裂け目",
     "beatEffect_sonnetLensTearDesc": "beat_this が検出した拍に合わせてカメラが鋭く寄り、小節の頭では映像が裂けて光ります。",
     "beatEffect_dioramaRipple": "鏡の波紋",

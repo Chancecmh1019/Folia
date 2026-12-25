@@ -4310,6 +4310,8 @@ export default {
     "nebbiaScenery_lights": "빛망울",
     "nebbiaScenery_cars": "자동차 불빛",
     "nebbiaScenery_road": "도로",
+    "beatEffect_directorCuts": "비트 전환",
+    "beatEffect_directorCutsDesc": "분석한 박자에 맞춰 가사 장면을 전환합니다.",
     "beatEffect_sonnetLensTear": "렌즈 찢김",
     "beatEffect_sonnetLensTearDesc": "beat_this가 감지한 박자마다 카메라가 빠르게 다가가고, 마디의 첫 박에는 화면이 찢어지며 빛이 번집니다.",
     "beatEffect_dioramaRipple": "거울의 물결",

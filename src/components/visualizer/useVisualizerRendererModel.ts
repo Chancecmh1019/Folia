@@ -155,6 +155,7 @@ export const useVisualizerRendererModel = ({
         duration: Number.isFinite(displayDuration) ? displayDuration : 0,
         currentLineIndex,
         lines: displayLyrics?.lines || NO_LYRIC_LINES,
+        sourceChorusRanges: displayLyrics?.sourceChorusRanges,
         theme: shownThemes.theme,
         subtitleTheme: shownThemes.subtitleTheme,
         isDaylight,
