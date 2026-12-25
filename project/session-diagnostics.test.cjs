@@ -44,3 +44,29 @@ test('history caps events and sanitizes persisted reports on restart', () => {
   restored.add('logout');
   assert.equal(restored.snapshot().events.length, 100);
 });
+
+test('API observations survive restart with explicit unknown browser state and no values', () => {
+  const { sessionHistory } = require('../sources/ytm/main/sessionDiagnostics.cjs');
+  const store = new Map();
+  let time = 101;
+  const history = sessionHistory(store, () => time);
+  const report = createDiagnostics(() => time, data => history.observe(data));
+  report.start(100);
+  assert.equal(report.copy().isDbsc, 'unknown');
+  assert.equal(report.copy().sessionHeader, 'unknown');
+  report.observe('https://music.youtube.com/youtubei/v1/browse?private-path', {
+    headers: new Headers({ 'Set-Cookie': 'SIDCC=private-token', 'Sec-Session-Test': 'private-value' }), status: 401,
+  });
+  report.config(true);
+  time += 500;
+  const saved = sessionHistory(store, () => time).snapshot();
+  assert.equal(saved.browserObservation, 'unknown');
+  assert.deepEqual(saved.apiObservation.updates, ['SIDCC']);
+  assert.equal(saved.apiObservation.status, 401);
+  assert.equal(saved.apiObservation.isDbsc, true);
+  assert.equal(saved.apiObservation.sessionHeader, true);
+  assert.equal(saved.apiObservation.ageMs, 500);
+  assert.doesNotMatch(JSON.stringify([...store.values()]), /private-/);
+  history.add('logout');
+  assert.equal(sessionHistory(store, () => time).snapshot().apiObservation, null);
+});

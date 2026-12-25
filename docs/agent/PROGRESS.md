@@ -10,7 +10,8 @@ Fork base f258e70be. Status describes automated evidence only unless explicitly 
 | M2 Input, beat grid, sections, timed words, motion, layout | In progress | Pixi host, media-time sampling, late beat grid handoff and five compositions. Targeted Vitest 577 passed. Typecheck exit 0. |
 | M2 Five-template 30 second MP4 and approval | Verified by owner | Direction approved. 1280 x 720 at 24 fps. 20 changing frame pairs, matching seek, 20 live textures before and after 50 swaps. |
 | M2 Four themes, fourteen templates, fitting and safety | Not started | Pixel differences, seek parity, reduced motion, hidden tab, 50 swaps. |
-| M3A Diagnostics, report, fix and 7 days on Mac | Not started | Owner declined uploading a test binary. Do not infer a cause. |
+| M3A Diagnostics | Passing tests | Redacted API observation survives restart. Unknown browser signals stay unknown. Node 3 passed, targeted Vitest 88 passed, source types exit 0. |
+| M3A Owner report, fix and 7 days on Mac | In progress | Owner declined uploading a test binary. No change to renewal. |
 | M3B Inspector and remembered choices | Not started | Rejection reasons, timing and translation. |
 | M3C Japanese metadata | Not started | Reuse same-recording guards and measure matches. |
 | M3D Mix and uploads | Not started | Owner comparison and replay after restart. |

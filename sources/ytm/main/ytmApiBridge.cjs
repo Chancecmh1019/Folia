@@ -286,7 +286,9 @@ function createYtmApiBridge({
   const clientReports = new WeakMap();
   const reportFor = stored => {
     if (!sessionReports.has(stored)) {
-      const report = require('./sessionDiagnostics.cjs').createDiagnostics(now);
+      const report = require('./sessionDiagnostics.cjs').createDiagnostics(now, data => {
+        if (webRepo.get() === stored) history.observe(data);
+      });
       report.start(stored.storedAt ?? now(), '', '', (stored.cookie ?? '').split(';').map(pair => ({ name: pair.split('=', 1)[0].trim() })));
       sessionReports.set(stored, report);
     }
